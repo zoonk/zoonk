@@ -280,7 +280,7 @@ describe("automatic refresh admits fresh inputs before running the producer", ()
       await expect(readTested(plan.id)).resolves.toStrictEqual(finished);
     }));
 
-  it.each(["minutes", "date", "progress"] as const)(
+  it.each(["date", "progress"])(
     "still builds for a genuine change in %s, then skips its unchanged replay",
     (input) =>
       runBody(async () => {

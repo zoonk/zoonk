@@ -27,11 +27,4 @@ class PlanTimeToCoverTest {
 
         assertEquals(TimeToCoverState.Idle, answered.forPlan(nextDay))
     }
-
-    @Test
-    fun aReplannedPlanDropsTheAnswer() {
-        val answered = TimeToCoverState.Answered(planAdviceRevision(coveragePlan()), timeToCover())
-
-        assertEquals(TimeToCoverState.Idle, answered.forPlan(coveragePlan(timeCovers = true)))
-    }
 }

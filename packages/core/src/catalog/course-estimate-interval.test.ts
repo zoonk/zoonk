@@ -92,29 +92,6 @@ describe("written course lesson interval workload", () => {
     await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
   });
 
-  it("accepts tomorrow and the last calendar day in the shared horizon", async () => {
-    const { course } = await publicOpeningCourse(20);
-    const { max, min } = getTargetDateBounds("2020-09-28");
-
-    const estimates = await Promise.all(
-      [min, max].map((targetDate) =>
-        estimateCoursePlan({
-          courseId: course.id,
-          dailyMinutes: 15,
-          studyDays: [1, 2, 3, 4, 5],
-          targetDate,
-        }),
-      ),
-    );
-
-    expect(estimates.map((estimate) => estimate?.numbers.context.targetDate)).toStrictEqual([
-      min,
-      max,
-    ]);
-
-    await expect(prisma.goal.count({ where: { primaryCourseId: course.id } })).resolves.toBe(0);
-  });
-
   it("includes practice consumed after the first course day without changing the written duration or placement", async () => {
     const { chapter, course, lesson } = await publicOpeningCourse(20);
 

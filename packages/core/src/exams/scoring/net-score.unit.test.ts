@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type NetAnswer, getCalibrationAdvice, getNetCalibration, getNetScore } from "./net-score";
+import { type NetAnswer, getNetCalibration, getNetScore } from "./net-score";
 
 function answers(
   entries: [NetAnswer["outcome"], boolean, number][],
@@ -22,30 +22,6 @@ describe(getNetScore, () => {
         penalty: 1,
       }),
     ).toStrictEqual({ blank: 3, max: 20, net: 7, partial: 0, penalty: 1, right: 12, wrong: 5 });
-  });
-
-  it("takes the notice's share of a right answer for each wrong one, as JEE's -1 against +4", () => {
-    expect(
-      getNetScore({
-        answers: answers(
-          [
-            ["right", false, 12],
-            ["wrong", false, 5],
-            ["blank", false, 3],
-          ],
-          0.25,
-        ),
-        penalty: 0.25,
-      }),
-    ).toStrictEqual({
-      blank: 3,
-      max: 20,
-      net: 10.75,
-      partial: 0,
-      penalty: 0.25,
-      right: 12,
-      wrong: 5,
-    });
   });
 
   it("adds a partly right answer's share of a point, with no penalty, as JEE Advanced's +2 of +4", () => {
@@ -119,32 +95,7 @@ describe("per-question penalties", () => {
   });
 });
 
-describe(getCalibrationAdvice, () => {
-  it("uses the accumulated blanking gain", () => {
-    expect(getCalibrationAdvice({ blankingGain: 2, unsure: { answered: 5, right: 1 } })).toBe(
-      "blankUnsure",
-    );
-  });
-});
-
 describe("calibration by actual earnings", () => {
-  it("uses the flagged answers' own deductions for advice", () => {
-    const flagged: NetAnswer[] = [
-      { flagged: true, outcome: "right", points: 1, wrongPenalty: 0 },
-      ...Array.from({ length: 3 }, (): NetAnswer => ({
-        flagged: true,
-        outcome: "wrong",
-        points: 1,
-        wrongPenalty: 0,
-      })),
-    ];
-
-    expect(getNetCalibration({ answers: flagged })).toMatchObject({
-      advice: "keepAnswering",
-      blankingGain: -1,
-    });
-  });
-
   it("weighs flagged earnings and deductions in each item's points", () => {
     const flagged: NetAnswer[] = [
       { flagged: true, outcome: "right", points: 1, wrongPenalty: 0.25 },

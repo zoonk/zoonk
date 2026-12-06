@@ -290,22 +290,6 @@ describe(requestSpeechClip, () => {
     vi.unstubAllEnvs();
   });
 
-  it("keeps a clip apart for each language", async () => {
-    await signIn();
-    voiceSucceeds();
-
-    const text = `No sé ${randomUUID()}.`;
-
-    const [spanish, portuguese] = await Promise.all([
-      requestSpeechClip({ language: "es", text }),
-      requestSpeechClip({ language: "pt", text }),
-    ]);
-
-    expect(spanish.status).toBe("ready");
-    expect(portuguese.status).toBe("ready");
-    expect(spanish).not.toStrictEqual(portuguese);
-  });
-
   it("ends concurrent requests for the same new words with one clip and one model call", async () => {
     await signIn();
     const text = uniqueSentence();

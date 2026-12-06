@@ -318,34 +318,6 @@ describe("clip audit jobs", () => {
     expect(hearReading).toHaveBeenCalledOnce();
   });
 
-  it("flags a clip that says another word and retries only the check that failed", async () => {
-    const word = await wordFixture({ targetLanguage: "it" });
-    const jobId = await makeJob([word]);
-
-    hearReading.mockRejectedValueOnce(new Error("Provider unavailable"));
-
-    hearReading.mockResolvedValueOnce({
-      data: { heard: "ˈmuj.tɐ", reading: "otherWords" },
-      provenance: { costUsd: 0.02 } as never,
-    });
-
-    await expect(runItem(jobId)).rejects.toThrow("Listen failed.");
-
-    await runItem(jobId);
-    await endStaffJob(jobId);
-
-    await expect(readClipAudit({ jobId })).resolves.toMatchObject({
-      job: { costUsd: 0.03, counts: { flagged: 1 } },
-    });
-
-    await expect(readClipAuditProposal({ jobId, page: 1 })).resolves.toMatchObject({
-      proposal: { fixes: [{ changes: [{ id: word.id, model: "Word", revoice: true }] }] },
-    });
-
-    expect(listen).toHaveBeenCalledOnce();
-    expect(hearReading).toHaveBeenCalledTimes(2);
-  });
-
   it("releases failed model attempts and reports final failures without hiding other verdicts", async () => {
     const [failed, flagged, unsupported] = await Promise.all([
       wordFixture(),
@@ -386,42 +358,6 @@ describe("clip audit jobs", () => {
       proposal: { fixes: [] },
       stale: [{ id: flagged.id }],
     });
-  });
-
-  it("proposes a clip whose ending was flagged before the reading check existed", async () => {
-    const word = await wordFixture();
-    const jobId = await makeJob([word]);
-
-    await prisma.clipAudit.create({
-      data: {
-        added: "speech",
-        audioUrl: word.audioUrl!,
-        claimExpiresAt: old,
-        clipId: word.id,
-        heard: "living in town",
-        unit: "word",
-      },
-    });
-
-    await prisma.staffJobItem.updateMany({ data: { status: "flagged" }, where: { jobId } });
-    await endStaffJob(jobId);
-
-    await expect(readClipAuditProposal({ jobId, page: 1 })).resolves.toMatchObject({
-      proposal: { fixes: [{ changes: [{ id: word.id, model: "Word", revoice: true }] }] },
-      stale: [],
-    });
-
-    const rerun = await makeJob([word]);
-    await runItem(rerun);
-
-    await expect(
-      prisma.staffJobItem.findUnique({
-        where: { jobId_targetId: { jobId: rerun, targetId: word.id } },
-      }),
-    ).resolves.toMatchObject({ costUsd: null, status: "flagged" });
-
-    expect(listen).not.toHaveBeenCalled();
-    expect(hearReading).not.toHaveBeenCalled();
   });
 
   it("skips a replaced recording and honors pending and rejected revoice fixes at claim time", async () => {

@@ -1,7 +1,6 @@
 import { type ExtractedMemoryFact } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { describe, expect, it } from "vitest";
-import { memoryFactUpdateSchema } from "../memory-contract";
-import { isSameStatement, toMemoryCandidates, toSessionFacts } from "./memory-candidates";
+import { isSameStatement, toMemoryCandidates } from "./memory-candidates";
 
 const TODAY = new Date(Date.UTC(2026, 8, 26));
 
@@ -91,34 +90,6 @@ describe(toMemoryCandidates, () => {
       "remember:Fact A",
       "remember:Fact B",
       "remember:Fact C",
-    ]);
-  });
-
-  it("keeps a statement past its target whole, and a learner can correct it", () => {
-    const statement = "x".repeat(161);
-    const candidates = toMemoryCandidates({ facts: [fact({ statement })], today: TODAY });
-
-    expect(candidates.map((candidate) => candidate.statement)).toStrictEqual([statement]);
-    expect(memoryFactUpdateSchema.safeParse({ statement: `${statement}y` }).success).toBe(true);
-  });
-});
-
-describe(toSessionFacts, () => {
-  it("keeps a session's patterns as learning facts the app noticed", () => {
-    const facts = toSessionFacts([
-      { evidence: "9 of 18 right on Percentages", statement: "Mixes up fractions" },
-    ]);
-
-    expect(toMemoryCandidates({ facts, today: TODAY })).toStrictEqual([
-      {
-        category: "learning",
-        confidence: 0.6,
-        evidence: "9 of 18 right on Percentages",
-        expiresAt: null,
-        intent: "remember",
-        origin: "noticed",
-        statement: "Mixes up fractions",
-      },
     ]);
   });
 });

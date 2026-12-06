@@ -7,163 +7,6 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 2025,
-          "outputTokens": 263,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The skill starts in the right place: the first lesson defines a black hole without assuming prior astronomy knowledge. But the definition, event horizon, and horizon-crossing lessons all teach essentially the same consequence: nothing inside can escape. That repetition conflicts with the distinct-lesson requirement and leaves out the formation idea highlighted in the expectations.",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "The mass-and-size lesson states too broadly that more massive black holes have larger horizons. That comparison holds for nonrotating black holes; spin also affects horizon size. A brief qualifier would preserve accuracy without introducing formulas.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Keep the concrete opening definition. Give the horizon lesson a distinct purpose by showing that the horizon is a boundary, not a solid surface. Replace the crossing lesson with “Stellar collapse,” focused on how the core of a massive star can collapse to form a black hole, and include that action in the chapter objectives.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in US English\n      - A curious adult with no background wants the big picture: the overview level, plain words, no formulas\n      - The first skill is the field's first big idea, such as what a black hole is and how one forms, not a tour of astronomy\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
-        "id": "en-black-holes-overview-1",
-        "userInput": {
-          "goal": "Understand black holes",
-          "language": "en",
-          "ownLevel": "none",
-          "purpose": "overview"
-        }
-      }
-    },
-    {
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 2129,
-          "outputTokens": 250,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "The chapter description mentions “bens” but omits “direitos,” and the asset lesson illustrates only cash and inventory. Although “recursos controlados” is accurate, the examples leave out receivables, an important asset in daily accounting. The six lessons also total 18 minutes, while the graph estimates 0.6 hours (36 minutes) without identifying additional work.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Make the equation lesson explicit with a small workplace transaction: a R$ 500 inventory purchase on credit increases both Estoques and Fornecedores by R$ 500, leaving patrimônio líquido unchanged. This would show exactly how to verify Ativo = Passivo + Patrimônio Líquido, rather than relying on the ambiguous phrase “igualdade entre ativo, passivo e patrimônio líquido.”",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - The learner works in accounting and has a basic level: the first skill is the foundation their daily work builds on, in Brazilian practice (such as the elements of the patrimônio, or recording a lançamento by partidas dobradas in a plano de contas), taught through workplace examples, not a general business overview\n      - The course is a catalog subject such as \"Contabilidade\", never \"Contabilidade para o meu trabalho\"\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
-        "id": "pt-accounting-for-work-1",
-        "userInput": {
-          "goal": "Contabilidade",
-          "language": "pt",
-          "ownLevel": "basic",
-          "purpose": "work"
-        }
-      }
-    },
-    {
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 2022,
-          "outputTokens": 323,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The starting skill is too far downstream for a career changer starting from zero. The clinic brief already specifies appointment booking as the task, so the learner’s first design decision is how to support a given solution, not how to identify what the patient needs. Designing controls, hierarchy, and feedback is useful hands-on work, but it belongs after a narrower UX foundation such as identifying a user’s problem from an account of a recent experience.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "Even as a later wireframing chapter, the outline marks Figma or Penpot as essential without showing where a novice learns to make the sketch used in the hierarchy and review lessons. The learner could practice both concepts on paper without that prerequisite.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Keep the clinic scenario and the catalog title “User experience design,” but narrow the first skill to “Identify a user’s problem in an interview.” A concrete first lesson on past-experience questions could use “What happened the last time you tried to book an appointment?” Later short lessons could cover neutral follow-ups and writing a problem statement grounded in the patient’s answer. That statement would give the wireframing chapter a reason to exist without presuming the answer is a booking screen.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in US English\n      - A career change into UX design from zero: the first skill is the target role's first hands-on foundation (such as finding a user's problem through an interview), not career advice, a portfolio or the history of design\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
-        "id": "en-ux-career-change-1",
-        "userInput": {
-          "goal": "Become a UX designer",
-          "language": "en",
-          "ownLevel": "none",
-          "purpose": "careerChange"
-        }
-      }
-    },
-    {
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 2000,
-          "outputTokens": 258,
-          "reasoningTokens": 33
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "The graph lesson combines two operations in three minutes: reading position at one time and finding average velocity from the slope between two times. The first is a direct reading; the second is an inference that would make a distinct lesson for a beginner. The timing estimates also differ: the six lessons total 18 minutes, while the path estimate is 0.6 hours (36 minutes), with no additional practice time identified.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Carry the return-trip example into the average velocity and average speed lessons. Using the same trip would show why a moving car can have zero average velocity but positive average speed, giving the learner a concrete way to distinguish the two calculations.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in US English\n      - A broad field from zero, not a narrow question: the first skill teaches concrete physics from everyday experience (such as describing motion or forces), not a mathematics course or an overview of physics\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
-        "id": "en-broad-physics-from-zero-1",
-        "userInput": {
-          "breadth": "field",
-          "goal": "Physics from zero",
-          "language": "en",
-          "ownLevel": "none",
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
           "inputTokens": 2249,
           "outputTokens": 303,
           "reasoningTokens": 66
@@ -313,6 +156,451 @@
           "goal": "p-hacking",
           "language": "en",
           "ownLevel": "none"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2027,
+          "outputTokens": 166,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "a5ab4cc5b1c1b6b33165e19ccd3159dc9557e24cff8144262eb9c5c69e8982e3",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The first lesson starts correctly with a one-line print program, but its can-do line stops at running it. Reading the displayed greeting is implied rather than stated as a learner action.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Narrow the title “Python string methods” to “The str.strip() method.” The lesson teaches this one method, and its exact name gives learners a more useful search term.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A programming language from zero: the first skill has the learner run a short piece of Python and read what it outputs, with values and types taught inside those lessons or later, never a chapter on number or data types before they've run anything\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-python-from-zero-1",
+        "userInput": {
+          "breadth": "field",
+          "goal": "Learn Python",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2007,
+          "outputTokens": 176,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "bf7a01c63fa24bb4a5aaf7f6f133d289cad873c0235398dae1b341cd8ecad696",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The six three-minute lessons total 18 minutes, but the path estimate is 0.6 hours (36 minutes). The outline does not account for the extra 18 minutes.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Make the first lesson's run-and-read outcome explicit in its skill line: “Run a one-line Python program and identify its output.” The can-do line already captures both actions, but the skill line mentions only running the program.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A programming language from zero: the first skill has the learner run a short piece of Python and read what it outputs, with values and types taught inside those lessons or later, never a chapter on number or data types before they've run anything\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-python-from-zero-2",
+        "userInput": {
+          "breadth": "field",
+          "goal": "Learn Python",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2006,
+          "outputTokens": 197,
+          "reasoningTokens": 15
+        }
+      },
+      "outputHash": "12bb9847188d25493692bf7509b31777dd3428a383cf8ae3d2340362044cd2c5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The six 3-minute lessons total 18 minutes, but the phase and graph each estimate 0.6 hours (36 minutes). No additional activity accounts for the difference.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Make the first lesson’s can-do line explicitly cover reading the output, not just running a program that displays a message. “Run a one-line print call and identify its output” would bring the chapter’s output-inspection objective directly into the first lesson.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A programming language from zero: the first skill has the learner run a short piece of Python and read what it outputs, with values and types taught inside those lessons or later, never a chapter on number or data types before they've run anything\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-python-from-zero-3",
+        "userInput": {
+          "breadth": "field",
+          "goal": "Learn Python",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1983,
+          "outputTokens": 260,
+          "reasoningTokens": 48
+        }
+      },
+      "outputHash": "53b0f1bc5a9b6f1fefa1167ac9a907dd9c3733529ec5e5dee4e10c29c2e70651",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The first two lessons partly duplicate each other: both teach that nothing can escape, and the second mainly adds the name “event horizon.” The accretion-disk lesson also promises to explain why gas glows but says only that the disk is hot and bright, without explaining what heats it.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Combine the black hole definition and its boundary in the opening lesson. Use the freed slot for one concrete formation example: how the core of a massive star can collapse into a black hole. This would broaden the beginner’s picture without adding length or implying that all black holes form that way.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A curious adult with no background wants the big picture: the overview level, plain words, no formulas\n      - The first skill is the field's first big idea, such as what a black hole is and how one forms, not a tour of astronomy\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-black-holes-overview-1",
+        "userInput": {
+          "goal": "Understand black holes",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "overview"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1983,
+          "outputTokens": 247,
+          "reasoningTokens": 31
+        }
+      },
+      "outputHash": "ee6043b101db8a03e29f585835dc7f636e1c3bc726ed09473b7e2f5238b8efda",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The first two lessons do not clearly separate their teaching points. Both explain that light cannot escape; the second names the event horizon but says little more about the boundary. Also, “accreting matter” in the fourth lesson's skill line is less accessible than “infalling gas,” which conveys the idea in plain English.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Teach the event horizon as part of the definition in the first lesson, then use the second lesson to explain how a massive star's core can collapse to form a black hole. That would give the learner a concrete formation story before moving on to orbits and observational evidence.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A curious adult with no background wants the big picture: the overview level, plain words, no formulas\n      - The first skill is the field's first big idea, such as what a black hole is and how one forms, not a tour of astronomy\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-black-holes-overview-2",
+        "userInput": {
+          "goal": "Understand black holes",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "overview"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2155,
+          "outputTokens": 201,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "1bf125363235b934117980bfdecdc90375158a92509849331a23f3251e6d673a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The skill description says “débitos e créditos de mesmo valor.” That fits the simple entry shown, but can suggest that each debit must match an individual credit. In double-entry accounting, it is the total debits and total credits for the entry that must match.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Keep the unpaid service as the concrete opening, but give it a sample amount and show both sides of the entry. Reuse that amount in the payment lesson so a beginner can see exactly when the expense is recognized and why paying the supplier does not create a second expense.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - The learner works in accounting and has a basic level: the first skill is the foundation their daily work builds on, in Brazilian practice (such as the elements of the patrimônio, or recording a lançamento by partidas dobradas in a plano de contas), taught through workplace examples, not a general business overview\n      - The course is a catalog subject such as \"Contabilidade\", never \"Contabilidade para o meu trabalho\"\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-accounting-for-work-1",
+        "userInput": {
+          "goal": "Contabilidade",
+          "language": "pt",
+          "ownLevel": "basic",
+          "purpose": "work"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2152,
+          "outputTokens": 194,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "d57ba003035772c53fc1c0651eccd02315380594a8d81934d8ff7ed209c0c813",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The final three-minute lesson has two learning targets: recording a supplier payment and checking the accounting equation. The check is useful practice, but listing it as a separate skill repeats the third lesson’s target rather than keeping the payment entry as the single new idea.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Make the purchase entry explicit in the double-entry lesson: “Débito em Estoques; crédito em Fornecedores, pelo mesmo valor.” This would show a beginner which account receives each side of the entry, not just that the amounts match.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - The learner works in accounting and has a basic level: the first skill is the foundation their daily work builds on, in Brazilian practice (such as the elements of the patrimônio, or recording a lançamento by partidas dobradas in a plano de contas), taught through workplace examples, not a general business overview\n      - The course is a catalog subject such as \"Contabilidade\", never \"Contabilidade para o meu trabalho\"\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "pt-accounting-for-work-2",
+        "userInput": {
+          "goal": "Contabilidade",
+          "language": "pt",
+          "ownLevel": "basic",
+          "purpose": "work"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2063,
+          "outputTokens": 367,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "8a79a173d71ee77eae86763e60dffe7c252d09b50e1d1f5a4d6588f7712c6b86",
+      "steps": [
+        {
+          "conclusion": "The starting skill is hands-on UX work, but it begins at the solution stage: the appointment screen, time choices, and booking button are already prescribed. The learner practices implementing that solution without first learning how to identify the user's task or difficulty. The final usability check tests the proposed screen; it does not fill that earlier gap. This makes the chapter more suitable as an interface-design exercise after problem identification than as the first foundation for a career changer starting from zero.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Several lessons are well scoped, particularly the one on making a selected time visible without color alone. The last lesson, however, assigns both testing a mockup and revising it from feedback to one three-minute unit. Its description stops at choosing a revision, while its second skill claims the learner can carry it out. The first lesson also expects a novice to build a mockup in three minutes with a design tool marked essential, without specifying a starter screen or otherwise limiting the tool work.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the canonical course title and the concrete appointment example. A stronger first skill would be “Identify a user problem from an interview.” Start with a short account of someone's last attempt to book an appointment and have the learner identify what the person was trying to do. Later micro-lessons can isolate the obstacle and turn the evidence into a problem statement. That statement would give the existing screen-design chapter a reason for its design choices.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A career change into UX design from zero: the first skill is the target role's first hands-on foundation (such as finding a user's problem through an interview), not career advice, a portfolio or the history of design\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-ux-career-change-1",
+        "userInput": {
+          "goal": "Become a UX designer",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "careerChange"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2007,
+          "outputTokens": 302,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "753a52f7d7070082df1af4b389e0a897af8b1ea6b419ba90710f8bb6e7b97713",
+      "steps": [
+        {
+          "conclusion": "Wireframing is hands-on UX work, but it starts this learner at the solution stage: the client brief already specifies appointment booking, and the first lesson asks for a booking-screen wireframe before the learner identifies the user's task or selects the necessary controls. Those steps appear in lessons two and three. The first lesson's description supports recognizing what a wireframe represents, not its promised three-minute outcome of creating one.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Marking Figma or Penpot as essential adds an unnecessary tool prerequisite for a beginner. The stated outcomes—arranging controls, connecting two screens, and checking the flow—can all be practiced on paper.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the catalog title “UX design” and the concrete appointment scenario, but start with “Identify a user problem from an interview.” A first lesson on follow-up questions could use “Booking took too long” as the user's opening remark; the learner's single task would be to ask where the delay occurred. Later lessons could use the answer to state the problem, giving the eventual wireframe a reason to take a particular shape.",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A career change into UX design from zero: the first skill is the target role's first hands-on foundation (such as finding a user's problem through an interview), not career advice, a portfolio or the history of design\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-ux-career-change-2",
+        "userInput": {
+          "goal": "Become a UX designer",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "careerChange"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1980,
+          "outputTokens": 230,
+          "reasoningTokens": 22
+        }
+      },
+      "outputHash": "04eba92e607cd829708482a3131ccc7a85fc2faa386600f4a0b25b6ca1e0044e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The position-time graph lesson combines two distinct tasks in three minutes: reading position at one instant and finding average velocity from the slope over an interval. The latter is more than reading a value off an axis. The six lesson estimates also total 18 minutes, while the graph and phase estimates are 36 minutes, with no explanation for the difference.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Focus the first graph lesson on reading the toy car’s position at a given time. Reserve finding average velocity from two graph points for a later lesson, so a beginner can learn to read the axes before interpreting slope.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A broad field from zero, not a narrow question: the first skill teaches concrete physics from everyday experience (such as describing motion or forces), not a mathematics course or an overview of physics\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-broad-physics-from-zero-1",
+        "userInput": {
+          "breadth": "field",
+          "goal": "Physics from zero",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 2040,
+          "outputTokens": 235,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "d5036b12e465a71b7ad4ae7c0178cda9cc3a9ada28aae8be75be5ebd222bbf0f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The position lesson says that an origin, a positive direction, and a distance locate an object. An unsigned distance is not enough: an object three feet from the origin could be on either side. The lesson should specify a signed coordinate or state which side the object is on. The final three-minute lesson also combines two distinct graph skills: reading position at one instant and finding average velocity from the slope between two points.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the concrete walking-person example from the opening lesson and reuse it for the graph: first plot the walker's signed position relative to the bench, then use two plotted points to find average velocity in a separate lesson. This would give a first-time learner a familiar physical interpretation of the slope.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A broad field from zero, not a narrow question: the first skill teaches concrete physics from everyday experience (such as describing motion or forces), not a mathematics course or an overview of physics\n\n      \n  - The output is one skill (the learner's first), the shared course that teaches it, and that skill's first chapter, with its lessons\n  - The skill is where the whole path starts: it builds on nothing the path teaches, starts at the goal's own subject and is pitched at OWN_LEVEL and PURPOSE, never an introduction, overview of the field, history or \"why it matters\"\n  - The course has the canonical title a catalog would use, never a title about this learner\n  - The chapter teaches that skill at its level band, its first lesson starts on a concrete idea of the subject, every lesson is one idea of 2 to 5 minutes, and no two lessons teach the same thing\n  - The skill's name, the objectives, the can-do lines and each lesson's skills are actions in the language's usual form, never orders to the learner; chapter and lesson titles are the canonical, searchable names of their topics, as a course outline names them\n  - Don't evaluate JSON formatting\n\n    ",
+        "id": "en-broad-physics-from-zero-2",
+        "userInput": {
+          "breadth": "field",
+          "goal": "Physics from zero",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
         }
       }
     }

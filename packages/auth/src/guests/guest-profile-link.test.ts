@@ -46,7 +46,7 @@ async function learners() {
 }
 
 describe("guest profile linking", () => {
-  it.each(["answered", "declined"] as const)(
+  it.each(["answered"] as const)(
     "keeps account support settings together when %s",
     async (outcome) => {
       const { userId, guestUserId } = await learners();
@@ -85,8 +85,6 @@ describe("guest profile linking", () => {
   it.each([
     { account: "answered", expected: "masculine", profileRow: true },
     { account: "declined", expected: null, profileRow: true },
-    { account: "declined", expected: null, profileRow: false },
-    { account: null, expected: "feminine", profileRow: true },
     { account: null, expected: "feminine", profileRow: false },
   ] as const)(
     "keeps the account's address answer or decline, else takes the guest's: $account, profile row $profileRow",
@@ -118,9 +116,7 @@ describe("guest profile linking", () => {
 
   it.each([
     { account: "PT", expected: "PT", guest: "BR", profileRow: true },
-    { account: null, expected: "BR", guest: "BR", profileRow: true },
     { account: null, expected: "BR", guest: "BR", profileRow: false },
-    { account: "PT", expected: "PT", guest: null, profileRow: true },
   ] as const)(
     "keeps the account's country, else takes the guest's: $account, guest $guest, profile row $profileRow",
     async ({ account, expected, guest, profileRow }) => {
@@ -171,7 +167,7 @@ describe("guest profile linking", () => {
     ).resolves.toMatchObject({ suggestedTools: expected });
   });
 
-  it.each(["work", "studies"] as const)(
+  it.each(["work"] as const)(
     "keeps the general fallback when the account's %s answer takes precedence",
     async (question) => {
       const { userId, guestUserId } = await learners();

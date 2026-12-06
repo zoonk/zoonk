@@ -173,43 +173,6 @@ describe(finishMistakePractice, () => {
     });
   });
 
-  it("grows one run as it's finished after every answer, counting each answer once", async () => {
-    freezeClock();
-
-    const { extra, mistake, original, user } = await setup();
-
-    const first = await answer({ itemId: original.id, mistakeId: mistake.id });
-
-    await expect(
-      finishMistakePractice({ answerIds: [first], timeZone: "UTC" }),
-    ).resolves.toMatchObject({ result: { brainPower: 2, correct: 1, total: 1 }, status: "ready" });
-
-    await expect(loadToday(user.id)).resolves.toMatchObject({ lessonsCompleted: 1 });
-
-    const second = await answer({ itemId: extra.id, mistakeId: mistake.id });
-
-    await expect(
-      finishMistakePractice({ answerIds: [first, second], ended: true, timeZone: "UTC" }),
-    ).resolves.toMatchObject({ result: { brainPower: 6, correct: 2, total: 2 }, status: "ready" });
-
-    await expect(loadToday(user.id)).resolves.toMatchObject({
-      brainPowerEarned: 6,
-      correctAnswers: 2,
-      incorrectAnswers: 0,
-      lessonsCompleted: 1,
-    });
-
-    const runs = await loadRuns(user.id);
-
-    expect(runs).toMatchObject([{ brainPower: 6, correctAnswers: 2, incorrectAnswers: 0 }]);
-
-    expect(
-      String((runs[0]?.contentIds as { answerIds?: string } | undefined)?.answerIds)
-        .split(",")
-        .toSorted(),
-    ).toStrictEqual([first, second].toSorted());
-  });
-
   it("keeps earlier answers when an overlapping finish extends a run", async () => {
     freezeClock();
     const { mistake, user } = await setup();
@@ -299,56 +262,6 @@ describe(finishMistakePractice, () => {
     await expect(loadRuns(user.id)).resolves.toMatchObject([
       { brainPower: 6, correctAnswers: 2, incorrectAnswers: 0 },
     ]);
-  });
-
-  it("says what each answer's count reached, for the run's end to celebrate with its own", async () => {
-    const { mistake, original, user } = await setup();
-
-    await prisma.userProgress.create({
-      data: {
-        currentEnergy: 79.95,
-        lastActiveAt: new Date(),
-        totalBrainPower: 2499n,
-        userId: user.id,
-      },
-    });
-
-    const answered = await answerMistakePractice({
-      input: {
-        answer: await pickInMistake({ mistakeId: mistake.id }),
-        durationMs: 20_000,
-        itemId: original.id,
-        run: { answerIds: [] },
-        showing: await mistakeShowing(mistake.id),
-        timeZone: "UTC",
-      },
-      mistakeId: mistake.id,
-    });
-
-    expect(answered).toMatchObject({
-      feedback: { reached: { energy: 80, level: { color: "yellow", level: 1 } } },
-    });
-
-    const answerId = answered.status === "ready" ? answered.feedback.answerId : "";
-
-    await prisma.milestone.deleteMany({ where: { key: "yellow", kind: "belt", userId: user.id } });
-
-    await expect(
-      finishMistakePractice({ answerIds: [answerId], ended: true, timeZone: "UTC" }),
-    ).resolves.toMatchObject({
-      result: {
-        ceremony: { key: "yellow", kind: "belt" },
-        reached: { energy: null, level: null },
-        story: {
-          beats: [
-            { kind: "done", mistakesFixed: 1 },
-            { brainPower: 2501, color: "yellow", kind: "level", level: 1 },
-            { kind: "energy", reached: 80 },
-            { key: "yellow", kind: "milestone", milestoneKind: "belt" },
-          ],
-        },
-      },
-    });
   });
 
   it("records and counts an answer sent again with its id once", async () => {

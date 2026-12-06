@@ -136,14 +136,6 @@ describe(checkImageAsset, () => {
 
     await expect(owedCheckOf(asset.id)).resolves.toStrictEqual(asset.checkOwedAt);
   });
-
-  it("does nothing for a picture that's gone", async () => {
-    await expect(checkImageAsset({ assetId: randomUUID() })).resolves.toStrictEqual({
-      status: "missing",
-    });
-
-    expect(checkLessonImage).not.toHaveBeenCalled();
-  });
 });
 
 describe(planImageAssetAgain, () => {

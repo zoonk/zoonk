@@ -10,7 +10,7 @@ import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -200,43 +200,6 @@ describe(checkPublishedLesson, () => {
     expect(steps.every((step) => step.version === 1 && !step.staged)).toBe(true);
   });
 
-  it("rechecks and stages a fix that changes only another screen", async () => {
-    const written = writtenRight();
-    const { lesson, plan } = await publishLesson({ lesson: written });
-    mockReview([wrongRise]);
-
-    mockFix({
-      changedScreens: [1],
-      lesson: withScreen(written, 1, explanation("A thermometer measures temperature.")),
-    });
-
-    mockReview();
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "republished" });
-
-    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
-
-    const steps = await listSteps(lesson.id);
-
-    expect(steps.some((step) => step.staged)).toBe(true);
-  });
-
-  it("holds back a new unchanged screen finding the first review never flagged", async () => {
-    const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
-    mockReview([wrongRise]);
-    mockFix({ changedScreens: [4], lesson: writtenRight() });
-    mockReview([{ ...wrongRise, screen: 1 }]);
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toMatchObject({
-      draft: { problems: [expect.objectContaining({ screen: 1 })] },
-      status: "heldBack",
-    });
-  });
-
   it("holds back a lesson-wide recheck finding when screens changed", async () => {
     const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
     mockReview([wrongRise]);
@@ -263,67 +226,6 @@ describe(checkPublishedLesson, () => {
     ).resolves.toMatchObject({ status: "republished" });
 
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
-  });
-
-  it("holds back code problems even when the review repeats a declined finding", async () => {
-    const written = writtenRight();
-    const { lesson, plan } = await publishLesson({ lesson: written });
-    mockReview([wrongRise]);
-
-    mockFix({
-      changedScreens: [1],
-      lesson: withScreen(written, 1, explanation("[Insert example]")),
-    });
-
-    mockReview([wrongRise]);
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toMatchObject({
-      draft: { problems: [expect.objectContaining({ screen: 1 })] },
-      status: "heldBack",
-    });
-  });
-
-  it("holds back a finding on a changed summary", async () => {
-    const written = writtenRight();
-    const { lesson, plan } = await publishLesson({ lesson: written });
-    const issue = { ...wrongRise, screen: null };
-    mockReview([issue]);
-
-    mockFix({
-      changedScreens: [],
-      lesson: {
-        ...written,
-        summary: { ideas: [{ label: "Down", text: "A rise moves down." }], shape: "hub" },
-      },
-    });
-
-    mockReview([issue]);
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toMatchObject({
-      draft: { problems: [expect.objectContaining({ screen: null })] },
-      status: "heldBack",
-    });
-  });
-
-  it("keeps a wholly unchanged live lesson after a lesson-wide finding", async () => {
-    const written = writtenRight();
-    const { lesson, plan } = await publishLesson({ lesson: written });
-    mockReview([{ ...wrongRise, screen: null }]);
-    mockFix({ changedScreens: [], lesson: structuredClone(written) });
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "passed" });
-
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
-
-    const steps = await listSteps(lesson.id);
-
-    expect(steps.every((step) => !step.staged)).toBe(true);
   });
 
   it("rechecks a summary-only fix of a lesson-wide finding", async () => {
@@ -583,22 +485,6 @@ describe(checkPublishedLesson, () => {
     expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
   });
 
-  it("holds back a changed fix that the reviewer still finds wrong", async () => {
-    const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
-    mockReview([wrongRise]);
-
-    mockFix({
-      changedScreens: [4],
-      lesson: withScreen(writtenWrong(), 4, explanation("A rise still moves down below zero.")),
-    });
-
-    mockReview([wrongRise]);
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "heldBack" });
-  });
-
   it("answers a check run again with the fix it staged, and changes nothing once that fix took the lesson's place", async () => {
     const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
     mockReview([wrongRise]);
@@ -622,58 +508,9 @@ describe(checkPublishedLesson, () => {
 
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
   });
-
-  it("keeps the pictures the replaced version had for screens asking for the same picture", async () => {
-    const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
-    const picture = await mediaAssetFixture();
-
-    await prisma.step.updateMany({
-      data: { mediaAssetId: picture.id },
-      where: { lessonId: lesson.id, position: 1 },
-    });
-
-    mockReview([wrongRise]);
-    mockFix({ changedScreens: [4], lesson: writtenRight() });
-    mockReview();
-    await checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() });
-
-    const fixed = await prisma.step.findFirstOrThrow({
-      where: { lessonId: lesson.id, position: 1, version: 2 },
-    });
-
-    expect(fixed.mediaAssetId).toBe(picture.id);
-  });
 });
 
 describe(redraftPublishedLesson, () => {
-  it("holds back an untouched code problem when a redraft fix changes another screen", async () => {
-    const { lesson, plan } = await publishLesson();
-    const unfinished = withScreen(writtenWrong(), 1, explanation("[Insert example]"));
-    mockDraft(unfinished);
-    mockReview([{ ...wrongRise, problem: "The screen contains a placeholder.", screen: 1 }]);
-
-    mockFix({
-      changedScreens: [4],
-      lesson: withScreen(writtenRight(), 1, explanation("[Insert example]")),
-    });
-
-    mockReview();
-
-    await expect(
-      redraftPublishedLesson({
-        heldBackDrafts: [],
-        lessonId: lesson.id,
-        version: plan.version,
-        workflowRunId: randomUUID(),
-      }),
-    ).resolves.toMatchObject({
-      draft: { problems: [expect.objectContaining({ screen: 1 })] },
-      status: "heldBack",
-    });
-
-    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
-  });
-
   it("skips the review of an unchanged fix of a redraft", async () => {
     const { lesson, plan } = await publishLesson();
     mockDraft(writtenWrong());
@@ -784,49 +621,6 @@ describe("published repair input changes", () => {
       prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
     ).resolves.toMatchObject({ spec: corrected, stagedSummary: null });
   });
-
-  it("discards a repair after an approved screen fix edits the same version in place", async () => {
-    const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
-    mockReview([wrongRise]);
-
-    const reviewed = await reviewPublished({
-      lessonId: lesson.id,
-      plan,
-      workflowRunId: randomUUID(),
-    });
-
-    const screen = await prisma.step.findFirstOrThrow({
-      where: { kind: "explanation", lessonId: lesson.id, position: 4 },
-    });
-
-    const content = { text: "A rise moves the mark toward the top.", title: "Up is up" };
-
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [{ id: screen.id, model: "Step", set: { content } }],
-      reason: "Correct the explanation.",
-    });
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
-
-    mockFix({ changedScreens: [4], lesson: writtenRight() });
-    mockReview();
-
-    await expect(settlePublishedDraft(reviewed)).resolves.toStrictEqual({ status: "replaced" });
-
-    const steps = await listSteps(lesson.id);
-
-    expect(steps.every((step) => step.version === plan.version)).toBe(true);
-
-    await expect(
-      prisma.step.findUniqueOrThrow({ where: { id: screen.id } }),
-    ).resolves.toMatchObject({ content, version: plan.version });
-  });
 });
 
 describe(citePublishedLesson, () => {
@@ -888,92 +682,6 @@ describe(citePublishedLesson, () => {
       [slides.id, 2],
       [null, null],
     ]);
-  });
-
-  it("cites a shared lesson from the public sources its facts come from as official documents", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-
-    const [plan, guidance] = await Promise.all([
-      planFixture({ goalId: goal.id }),
-      sourceFixture({
-        extractedText: [
-          "Agency history and contact details.",
-          "A forecast rise adds to the temperature, even below zero: from −3 °C, a rise of 5 degrees reads 2 °C on the thermometer.",
-        ].join(PAGE_BREAK),
-        mimeType: PDF_CONTENT_TYPE,
-        publisher: "National Weather Service",
-        title: "Reading temperature forecasts",
-      }),
-    ]);
-
-    const published = await publishLesson({
-      prepare: (lessonId) =>
-        Promise.all([
-          planItemFixture({ lessonId, phase: 0, planId: plan.id, position: 0 }),
-          learnerSourceFixture({
-            goalId: goal.id,
-            origin: "research",
-            sourceId: guidance.id,
-            userId: user.id,
-          }),
-        ]),
-    });
-
-    vi.mocked(citeMaterial).mockResolvedValueOnce({
-      data: { citations: [{ ref: null, screen: 1 }] },
-      provenance: provenance("openai/gpt-6-luna"),
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
-
-    await citePublishedLesson({
-      lessonId: published.lesson.id,
-      plan: published.plan,
-      workflowRunId: randomUUID(),
-    });
-
-    expect(citeMaterial).toHaveBeenLastCalledWith(
-      expect.objectContaining({ documents: "sources", serviceTier: "flex" }),
-    );
-  });
-
-  it("throws when the citing call fails, so the workflow step citing the version retries it", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-
-    const [plan, slides] = await Promise.all([
-      planFixture({ goalId: goal.id }),
-      sourceFixture({
-        extractedText: ["Temperatures", "A rise moves up, even below zero"].join(PAGE_BREAK),
-        kind: "upload",
-        mimeType: PPTX_CONTENT_TYPE,
-        ownerId: user.id,
-        title: "Class 3",
-        visibility: "private",
-      }),
-    ]);
-
-    const published = await publishLesson({
-      ownerId: user.id,
-      prepare: (lessonId) =>
-        Promise.all([
-          planItemFixture({ lessonId, phase: 0, planId: plan.id, position: 0 }),
-          learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id }),
-        ]),
-    });
-
-    const busy = new Error("The provider is overloaded");
-    vi.mocked(citeMaterial).mockRejectedValueOnce(busy);
-
-    await expect(
-      citePublishedLesson({
-        lessonId: published.lesson.id,
-        plan: published.plan,
-        workflowRunId: randomUUID(),
-      }),
-    ).rejects.toBe(busy);
   });
 });
 

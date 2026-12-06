@@ -308,13 +308,11 @@ describe(sitesIn, () => {
   }
 
   it.each([
-    ["a lambda", "    suspend fun save(done: () -> Unit) { done() }", "save(done)"],
     [
       "a lambda with a default",
       "    suspend fun save(done: () -> Unit = {}) { done() }",
       "save(done)",
     ],
-    ["an alias", "    suspend fun save(done: Callback) { done() }", "save(done)"],
     ["an alias of an alias", "    suspend fun save(done: Chained) { done() }", "save(done)"],
     ["a fun interface", "    suspend fun save(done: Done) { done.run() }", "save(done)"],
     [

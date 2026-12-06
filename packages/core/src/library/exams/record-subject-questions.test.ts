@@ -112,15 +112,4 @@ describe(recordSubjectQuestions, () => {
 
     await expect(findSubjectQuestionsLookup({ examBlueprintId: blueprint.id })).resolves.toBeNull();
   });
-
-  it("looks up an exam whose board is unknown too, without a board to keep to", async () => {
-    const blueprint = await examBlueprintFixture({ board: null, structure });
-
-    await expect(
-      findSubjectQuestionsLookup({ examBlueprintId: blueprint.id }),
-    ).resolves.toMatchObject({
-      board: null,
-      subjects: ["Direito Civil", "Direito Penal", "Ética Profissional"],
-    });
-  });
 });

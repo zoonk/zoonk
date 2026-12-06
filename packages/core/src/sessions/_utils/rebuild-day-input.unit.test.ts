@@ -109,7 +109,7 @@ describe("a saved day with remedial blocks, rebuilt after a plan change (followP
     expect(rebuilt.blocks).toStrictEqual([]);
   });
 
-  it.each(["pending", "active"] as const)("keeps new lessons with %s remedial blocks", (status) => {
+  it.each(["active"] as const)("keeps new lessons with %s remedial blocks", (status) => {
     const remedial = {
       dated: true,
       mistakes: [

@@ -72,7 +72,7 @@ async function waitForQuietDatabase(file: string) {
   }
 }
 
-export function label(sql: string): string {
+function label(sql: string): string {
   return sql
     .replaceAll('"public".', "")
     .replaceAll('"', "")

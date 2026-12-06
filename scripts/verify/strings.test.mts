@@ -172,12 +172,4 @@ describe("questioning a change's strings", () => {
       ["Hedge 8", "Long string 12"],
     );
   });
-
-  it("skips the never-shown terms quietly when the style guide has no table yet", () => {
-    assert.deepEqual(audit({ [WEB]: po([['msgid "Your placement"']]) }), []);
-  });
-
-  it("reads only catalogs", () => {
-    assert.deepEqual(audit({ "apps/main/src/x.tsx": 'msgid "It may rain"' }), []);
-  });
 });

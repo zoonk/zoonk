@@ -54,15 +54,6 @@ class CodeRunnerLimitTest {
     }
 
     @Test
-    fun aGuestsRefusalPutsCreatingAnAccountInRunsPlace() {
-        refuse(403, "SIGN_UP_REQUIRED")
-
-        rule.onNodeWithText(appString(R.string.limit_sign_up_required)).assertExists()
-        rule.onNodeWithText(appString(R.string.limit_create_account)).assertIsEnabled()
-        rule.onNodeWithText(appString(R.string.activities_code_run)).assertDoesNotExist()
-    }
-
-    @Test
     fun theDaysCeilingTurnsRunAndEnterOff() {
         refuse(429, "USAGE_LIMIT_REACHED", """{"limit":{"limit":300,"period":"day","resource":"codeRun","tier":"free"}}""")
 

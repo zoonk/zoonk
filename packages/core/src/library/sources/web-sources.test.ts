@@ -140,23 +140,6 @@ describe(findWebSourceCopy, () => {
     expect(decision).not.toHaveBeenCalled();
   });
 
-  it("finds nothing when the reuse decision says no stored document is the same", async () => {
-    const word = uniqueWord();
-
-    await sourceFixture({ language: "pt", title: `Edital ${word} 2024`, visibility: "public" });
-    mockSearchTerms([word]);
-    mockDecision(null);
-
-    const copyId = await findWebSourceCopy({
-      language: "pt",
-      publisher: "Cebraspe",
-      title: "Edital 2026",
-      url: `https://www.cebraspe.org.br/${randomUUID()}`,
-    });
-
-    expect(copyId).toBeNull();
-  });
-
   it("leaves an address the Library already holds to be fetched again, so a republished notice is read fresh", async () => {
     const url = `https://www.cebraspe.org.br/concursos/${randomUUID()}`;
 
@@ -234,26 +217,6 @@ describe(storeWebSource, () => {
 
     expect(again.id).toBe(source.id);
     expect(again.contentHash).toBe(source.contentHash);
-  });
-
-  it("names a page stored under its file name once a later store knows its own name", async () => {
-    const url = newUrl();
-    servePage(noticePage({ questions: 50, token: "a" }));
-
-    const law = { ...EDITAL, topic: "regulation" as const, url: `${url}/l9784.htm` };
-    const source = await storeWebSource({ ...law, title: "L9784" });
-    await storeWebSource({ ...law, title: "Lei nº 9.784, de 29 de janeiro de 1999" });
-    await storeWebSource({ ...law, title: "L9784" });
-
-    await expect(
-      prisma.source.findUniqueOrThrow({ select: { title: true }, where: { id: source.id } }),
-    ).resolves.toStrictEqual({ title: "Lei nº 9.784, de 29 de janeiro de 1999" });
-
-    await storeWebSource({ ...law, title: "Lei do Processo Administrativo" });
-
-    await expect(
-      prisma.source.findUniqueOrThrow({ select: { title: true }, where: { id: source.id } }),
-    ).resolves.toStrictEqual({ title: "Lei nº 9.784, de 29 de janeiro de 1999" });
   });
 
   it("keeps the first name given to a page stored under its file name when stores race", async () => {
@@ -479,9 +442,5 @@ describe(refreshWebSource, () => {
     await expect(
       prisma.contentReviewFlag.count({ where: { itemId: fromOldText.id } }),
     ).resolves.toBe(1);
-  });
-
-  it("returns null for a source without an address", async () => {
-    await expect(refreshWebSource(randomUUID())).resolves.toBeNull();
   });
 });

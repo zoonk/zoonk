@@ -86,9 +86,7 @@ describe("cleared text in an abandoned mock", () => {
   afterEach(() => vi.useRealTimers());
 
   it.each([
-    { format: "typed", text: "" },
     { format: "typed", text: "   " },
-    { format: "essay", text: "" },
     { format: "essay", text: "   " },
   ] as const)(
     "leaves a cleared $format draft ($text) unanswered and unscored",

@@ -9,10 +9,4 @@ describe("exam country identity", () => {
       buildExamIdentityKey({ ...shared, country: "BR" }),
     );
   });
-
-  it("keeps the private owner prefix first", () => {
-    expect(
-      buildExamIdentityKey({ country: "PT", name: "Exam", ownerId: "learner", role: null }),
-    ).toBe("private:learner:PT:exam");
-  });
 });

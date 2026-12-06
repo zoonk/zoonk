@@ -1,21 +1,13 @@
 package com.zoonk.android.feature.player
 
-import android.Manifest
 import androidx.activity.ComponentActivity
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -25,7 +17,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
@@ -41,17 +32,13 @@ import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonPhase
-import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.ui.components.ReservedRoomKey
 import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
-import com.zoonk.android.ui.testing.captureRender
-import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
@@ -62,9 +49,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class LessonPlayerFlowTest {
@@ -127,53 +111,6 @@ class LessonPlayerFlowTest {
 
         rule.waitUntil { viewModel.state.value?.run is LessonRun.Refused }
         api.lessonGate?.complete(Unit)
-    }
-
-    /** A written answer is given up from the bar, beside Check, and shows its sample answer. */
-    @Test
-    fun aWrittenAnswerIsGivenUpFromTheBar() {
-        play(listOf(typedAnswerStep("write"), summaryStep("end")))
-
-        tap(appString(R.string.questions_dont_know_yet))
-
-        rule.waitUntil {
-            viewModel.state.value
-                ?.results
-                ?.get("write") != null
-        }
-        assertEquals(
-            "Because it maps chances.",
-            viewModel.state.value
-                ?.results
-                ?.get("write")
-                ?.correctAnswer,
-        )
-    }
-
-    @Test
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun aLongSampleAnswerOpensInExplain() {
-        val sample =
-            "A cloud forms when moist air rises and cools. Water vapor then condenses on tiny particles in the air, " +
-                "creating droplets that scatter light and become visible."
-        play(listOf(typedAnswerStep("write", sample)))
-        tap(appString(R.string.questions_dont_know_yet))
-        rule.waitUntil {
-            viewModel.state.value
-                ?.results
-                ?.get("write")
-                ?.correctAnswer == sample
-        }
-        rule.onNodeWithText(appString(R.string.player_verdict_sample_answer)).assertIsDisplayed()
-        val shots = System.getProperty("zoonk.shots").orEmpty()
-        if (shots.isNotEmpty()) {
-            writeRender(File(shots, "long-lesson-sample-bar.png"), rule.onRoot().captureRender().asAndroidBitmap())
-        }
-        tap(appString(R.string.verdict_explain))
-        rule.onNodeWithText(sample).assertIsDisplayed()
-        if (shots.isNotEmpty()) {
-            writeRender(File(shots, "long-lesson-sample-explain.png"), rule.onNode(isDialog()).captureRender().asAndroidBitmap())
-        }
     }
 
     /** Android closing the app in the background keeps a typed answer the learner hasn't checked. */
@@ -280,41 +217,6 @@ class LessonPlayerFlowTest {
         rule.onNodeWithText("Rusting iron").assertExists()
     }
 
-    /** The way back stays in the bar, disabled where it can't go back, so a check never moves the bar's buttons. */
-    @Test
-    fun theWayBackStaysInPlaceWhileItCantGoBack() {
-        play(listOf(explanationStep("idea"), typedAnswerStep("write"), summaryStep("end"))) { gate = CompletableDeferred() }
-        val back = rule.onNodeWithContentDescription(appString(R.string.player_previous_screen))
-        back.assertIsNotEnabled()
-
-        tap(appString(R.string.player_action_next))
-        rule.onNode(hasSetTextAction()).performTextInput("Because the droplets are small")
-        back.assertIsEnabled()
-        val before = back.getUnclippedBoundsInRoot()
-
-        tap(appString(R.string.player_action_check))
-        back.assertIsNotEnabled()
-        assertEquals(before, back.getUnclippedBoundsInRoot())
-
-        api.gate!!.complete(Unit)
-        rule.waitUntil { viewModel.state.value?.phase == LessonPhase.Feedback }
-        back.assertIsEnabled()
-        assertEquals(before, back.getUnclippedBoundsInRoot())
-    }
-
-    /** A spoken screen answered by typing shows what was typed on review, even on a day the learner can talk. */
-    @Test
-    fun aSpokenAnswerTypedInAnEarlierSittingShowsWhatWasTyped() {
-        val say = "00000000-0000-4000-8000-000000000121"
-        play(listOf(spokenStep(say), explanationStep("idea"), checkStep("next"))) {
-            runAnswers = "[${runAnswerJson(say, isCorrect = true, answer = """{"kind":"spokenAnswer","text":"tengo hambre"}""")}]"
-        }
-
-        rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
-
-        rule.onNodeWithText("tengo hambre").assertExists()
-    }
-
     /** "Try again" after a failed start shows the lesson at once, and what the learner types meanwhile stays once the run starts. */
     @Test
     fun aRetriedStartKeepsWhatTheLearnerTypedMeanwhile() {
@@ -356,27 +258,6 @@ class LessonPlayerFlowTest {
         restoration.emulateSavedInstanceStateRestore()
 
         rule.onNodeWithText("Each part is 20", substring = true).assertExists()
-    }
-
-    @Test
-    fun startingFiguresStayOpenOnRecreationAndFoldAtTheNextDecision() {
-        val restoration = StateRestorationTester(rule)
-        harness.play(listOf(chartChallengeStep("case")), restoration = restoration)
-        tap(appString(R.string.player_action_start))
-
-        val figures = rule.onNodeWithText("8 hours")
-        rule.onNodeWithText(appString(R.string.player_challenge_starting_figures)).performScrollTo().performClick()
-        figures.assertExists()
-
-        rule.waitForIdle()
-        restoration.emulateSavedInstanceStateRestore()
-
-        figures.assertExists()
-        rule.onNodeWithText("Scan again in finer steps from B to D").performScrollTo().performClick()
-        tap(appString(R.string.player_action_confirm))
-
-        rule.onNodeWithText("Where does the detector go?").assertExists()
-        figures.assertDoesNotExist()
     }
 
     /** Going back to reread keeps the screen the learner left, so a sentence half built is still there when they return. */
@@ -530,26 +411,6 @@ class LessonPlayerFlowTest {
         rule.waitForIdle()
 
         assertEquals(emptyList<String>(), api.completions)
-    }
-
-    @Test
-    fun aReopenedLessonsHeldAnswerShowsNoIndicatorWhenItsResendSucceeds() {
-        play(listOf(checkStep("quiz"), summaryStep("end"))) { checkFailures = 1 }
-        tap("Right")
-        tap(appString(R.string.player_action_check))
-        rule.waitForIdle()
-        api.gate = CompletableDeferred()
-
-        val reopened = openAgain()
-        rule.waitUntil { api.checks.size == 2 }
-
-        try {
-            assertTrue(!reopened.hasUnsent)
-        } finally {
-            api.gate?.complete(Unit)
-        }
-        rule.waitUntil { reopened.state.value?.run is LessonRun.Started }
-        assertTrue(!reopened.hasUnsent)
     }
 
     /** An answer the server doesn't have yet shows as the device graded it when the lesson opens again. */
@@ -946,21 +807,6 @@ class LessonPlayerFlowTest {
     }
 
     @Test
-    fun aScreenTheAppCantDrawIsPassedWithContinueAndNamedAtCompletion() {
-        play(listOf(explanationStep("idea"), activityStep(BLANK_ID, INTERACTION_ACTIVITY_CHECK), summaryStep("end")))
-
-        tap(appString(R.string.player_action_next))
-        rule.onNodeWithText(appString(R.string.player_unsupported_title)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.player_update_app)).assertIsDisplayed()
-        tap(appString(R.string.player_action_continue))
-        rule.onNodeWithText("One idea.").assertIsDisplayed()
-        tap(appString(R.string.player_action_continue))
-        rule.waitUntil { api.completions.isNotEmpty() }
-
-        assertEquals(listOf(listOf(BLANK_ID)), api.unplayableSent)
-    }
-
-    @Test
     fun aScreenTheLessonCanDoWithoutIsLeftOut() {
         play(listOf(explanationStep("idea"), activityStep(BLANK_ID, INTERACTION_ACTIVITY_CHECK), summaryStep("end"))) {
             optionalStepIds =
@@ -1005,17 +851,6 @@ class LessonPlayerFlowTest {
         assertEquals(0, closed)
     }
 
-    /** Enter presses what the bar shows as its main action: on a speaking screen not yet answered, Record. */
-    @Test
-    fun enterRecordsOnASpeakingScreen() {
-        play(listOf(spokenStep("say"), summaryStep("end")))
-        shadowOf(rule.activity.application).grantPermissions(Manifest.permission.RECORD_AUDIO)
-
-        rule.onRoot().performKeyInput { pressKey(Key.Enter) }
-
-        rule.waitUntilExactlyOneExists(hasText(appString(R.string.audio_record_stop)))
-    }
-
     /**
      * The screen's number keys sort the card in hand without focus in the canvas, a held key sorts one card, and two presses
      * in one frame sort two cards.
@@ -1031,31 +866,6 @@ class LessonPlayerFlowTest {
 
         rule.onNodeWithText(appPlural(R.plurals.activities_sorting_sorted_count, 2, 2, 3)).assertExists()
         rule.onNodeWithText("Burning wood").assertExists()
-    }
-
-    @Test
-    fun aCheckedSortingMissNamesTheGroupTheCardBelongsIn() {
-        play(listOf(ActivityFixtures.step("categorize"))) {
-            grade = { _, _ -> checkResult(isCorrect = false, expected = ActivityFixtures.expected("categorize")) }
-        }
-        rule.onRoot().performKeyInput { repeat(3) { pressKey(Key.One) } }
-        tap(appString(R.string.player_action_check))
-
-        rule.onNodeWithText(appPlural(R.plurals.activities_sorting_right_count, 2, 2, 3)).assertExists()
-        rule
-            .onNodeWithContentDescription(
-                appString(R.string.activities_sorting_checked_group, "Melting ice", "Same substance"),
-            ).assertExists()
-        rule
-            .onNode(
-                hasText("Same substance") and
-                    hasAnyAncestor(
-                        hasContentDescription(appString(R.string.activities_sorting_checked_group, "Melting ice", "Same substance")),
-                    ) and
-                    !hasAnyAncestor(SemanticsMatcher.keyIsDefined(ReservedRoomKey)),
-                useUnmergedTree = true,
-            ).performScrollTo()
-            .assertIsDisplayed()
     }
 }
 

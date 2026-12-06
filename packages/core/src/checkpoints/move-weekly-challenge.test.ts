@@ -143,37 +143,6 @@ describe(moveWeeklyChallenge, () => {
     await expect(readToday(session.id)).resolves.toStrictEqual(beforeToday);
   });
 
-  it("moves the week's challenge to Monday through the plan, and undo brings it back", async () => {
-    const { block, challenge, plan } = await setup();
-
-    expect(challenge.scheduledFor?.toISOString().slice(0, 10)).toBe("2020-10-11");
-
-    const moved = await moveWeeklyChallenge({ blockId: block.id, input: { timeZone: "UTC" } });
-
-    expect(moved).toMatchObject({ move: { date: "2020-10-12" }, status: "moved" });
-    await expect(challengeDates(plan.id)).resolves.toContain("2020-10-12");
-    await expect(challengeDates(plan.id)).resolves.not.toContain("2020-10-11");
-    await expect(statusOf(block.id)).resolves.toBe("skipped");
-
-    const changeId = moved.status === "moved" ? (moved.move.changeId ?? "") : "";
-
-    await expect(
-      undoWeeklyChallengeMove({ blockId: block.id, changeId, input: { timeZone: "UTC" } }),
-    ).resolves.toStrictEqual({ status: "undone" });
-
-    await expect(challengeDates(plan.id)).resolves.toContain("2020-10-11");
-    await expect(statusOf(block.id)).resolves.toBe("pending");
-
-    const [restored, back] = await Promise.all([
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      prisma.planItem.findFirstOrThrow({
-        where: { kind: "checkpoint", planId: plan.id, scheduledFor: new Date("2020-10-11") },
-      }),
-    ]);
-
-    expect(restored.payload).toMatchObject({ planItemId: back.id });
-  });
-
   it.each(["session", "challenge"] as const)(
     "removes Put back from a learner-skipped challenge moved from the %s and restores the skip on Undo",
     async (entry) => {

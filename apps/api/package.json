@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "analyze": "next experimental-analyze",
+    "analyze": "next analyze",
     "build": "next build",
     "build:e2e": "node ../../scripts/e2e/prepare-catalogs.mts api && node ../../scripts/run-test-env.mts e2e --quiet-on-success next build",
     "dev": "node ../../scripts/dev/run-service.mts api",

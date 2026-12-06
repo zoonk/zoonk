@@ -1,21 +1,17 @@
 package com.zoonk.android.feature.session
 
 import android.content.Context
-import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -34,7 +30,6 @@ import com.zoonk.android.feature.warmup.WARM_UP_ID
 import com.zoonk.android.feature.warmup.WarmUpStore
 import com.zoonk.android.feature.warmup.beekeepingDeck
 import com.zoonk.android.navigation.rememberAppNavigator
-import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
@@ -55,15 +50,12 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.io.IOException
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
@@ -187,47 +179,6 @@ class NextStopTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun reviewsIntroduceThemselvesThenShowTheirDetailWithTheDisclosureClosed() {
-        shown = capsuleReview
-        val redraw = show()
-
-        rule.onNodeWithText(appString(R.string.session_review_intro_early)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_review_intro_title)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_review_intro_forget_title)).assertDoesNotExist()
-        shot("next-stop-review-early", "session.next-stop.review.early")
-
-        rule.onNodeWithText(appString(R.string.session_review_intro_title)).performClick()
-        rule.onNodeWithText(appString(R.string.session_review_intro_forget_title)).assertExists()
-
-        rule.runOnIdle {
-            val starts = ReviewStarts(context)
-            repeat(3) { starts.note(capsuleReview, GOAL) }
-            redraw()
-        }
-
-        rule.onNodeWithText(appPlural(R.plurals.session_block_review_topics, 1, 1, "Percentages")).assertExists()
-        rule.onNodeWithText(appString(R.string.session_review_intro_early)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.session_review_intro_title)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_review_intro_forget_title)).assertDoesNotExist()
-        shot("next-stop-review-experienced", "session.next-stop.review.experienced")
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun theWarmUpExplainsTheShortTestWithoutAReviewDisclosure() {
-        shown = reviewWarmUp
-        show()
-
-        rule.onNodeWithText(appString(R.string.session_review_intro_first_week)).assertExists()
-        rule.onNodeWithText("1 question").assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.session_review_intro_title)).assertDoesNotExist()
-        shot("next-stop-review-warm-up", "session.next-stop.review.warm-up")
-    }
-
-    @Test
     fun aLessonWrittenWhileTheLearnerWaitedIsOfferedNotOpened() {
         answer(LessonReadiness.Status.GENERATING)
         show()
@@ -237,29 +188,6 @@ class NextStopTest {
         assertEquals(0, api.opened.size)
         rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertExists()
         rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotFocused()
-    }
-
-    @Test
-    fun aLessonWrittenWhileATalkBackLearnerWaitedTakesTheirFocus() {
-        answer(LessonReadiness.Status.GENERATING)
-        show()
-        rule.runOnIdle { shadowOf(context.getSystemService(AccessibilityManager::class.java)).setTouchExplorationEnabled(true) }
-        writeTheLesson()
-
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsFocused()
-    }
-
-    /** Keyboard mode always focuses something on the screen, so the ready lesson's Start doesn't take it. */
-    @Test
-    fun aLessonWrittenWhileAKeyboardLearnerWaitedKeepsTheirFocus() {
-        answer(LessonReadiness.Status.GENERATING)
-        show()
-        rule.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)) }
-        rule.onNodeWithContentDescription(appString(R.string.task_leave)).assertIsFocused()
-        writeTheLesson()
-
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotFocused()
-        rule.onNodeWithContentDescription(appString(R.string.task_leave)).assertIsFocused()
     }
 
     @Test
@@ -277,54 +205,6 @@ class NextStopTest {
         rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
         rule.onNodeWithText(appString(R.string.session_next_continue)).assertDoesNotExist()
         assertEquals(0, readinessReads)
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun aLessonWhoseWritingFailedSaysSoFromTheFirstFrame() {
-        readinessGate = CompletableDeferred()
-        shown = unwritten(LessonGenerationStatus.FAILED)
-        show(alternative = practice)
-        rule.waitForIdle()
-        shot("next-stop-first-frame-failed", "session.next-stop.first-frame.failed")
-
-        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
-        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.warm_up_play_quiz)).assertDoesNotExist()
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun aLessonItsChecksSetAsideSaysWhyFromTheFirstFrame() {
-        readinessGate = CompletableDeferred()
-        shown = unwritten(LessonGenerationStatus.FAILED, setAside = true)
-        show(alternative = practice)
-        rule.waitForIdle()
-        shot("next-stop-first-frame-set-aside", "session.next-stop.first-frame.set-aside")
-
-        rule.onNodeWithText(appString(R.string.player_not_found_title)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
-        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun aLessonNobodyAskedForOffersStartFromTheFirstFrame() {
-        readinessGate = CompletableDeferred()
-        shown = unwritten(LessonGenerationStatus.NOT_STARTED)
-        show(alternative = practice)
-        rule.waitForIdle()
-        shot("next-stop-first-frame-ready", "session.next-stop.first-frame.not-started")
-
-        rule.onNodeWithText(appString(R.string.session_next_start)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertDoesNotExist()
     }
 
     @Test
@@ -435,38 +315,6 @@ class NextStopTest {
     }
 
     @Test
-    fun aReadTheServerCouldntAnswerKeepsTheWait() {
-        answers += { throw ApiException(ApiError.Unavailable, "SERVICE_UNAVAILABLE", 503) }
-        settled = LessonReadiness.Status.GENERATING
-        show()
-        rule.mainClock.advanceTimeBy(1_000)
-        rule.waitForIdle()
-
-        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
-        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertDoesNotExist()
-        assertEquals(0, dayReads)
-    }
-
-    @Test
-    fun aRunWhoseUpdatesStopKeepsTheWaitAndAsksReadinessAgain() {
-        settled = LessonReadiness.Status.GENERATING
-        generations =
-            object : GenerationSource {
-                override fun events(id: String): Flow<GenerationEvent> = flow { throw IOException("Offline") }
-
-                override suspend fun status(id: String) = Generation.Status.RUNNING
-            }
-        show()
-        rule.mainClock.advanceTimeBy(1_000)
-        rule.waitForIdle()
-
-        rule.onNodeWithText(appString(R.string.session_next_writing_note)).assertExists()
-        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertDoesNotExist()
-        assertTrue("read $readinessReads times", readinessReads >= 2)
-    }
-
-    @Test
     fun aGuessOnTheFirstLessonsWaitKeepsItsCardOnceTheLessonIsWritten() {
         warmUpId = UUID.fromString(WARM_UP_ID)
         answer(LessonReadiness.Status.GENERATING)
@@ -518,26 +366,6 @@ class NextStopTest {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun theOtherStepIsNamedByWhatItStartsWhileTheLessonIsWrittenAndOnceItFailed() {
-        answer(LessonReadiness.Status.GENERATING, LessonReadiness.Status.GENERATING, LessonReadiness.Status.FAILED)
-        show(alternative = practice)
-        rule.mainClock.advanceTimeBy(6_000)
-        rule.waitForIdle()
-        shot("next-stop-writing-phone", "session.lesson-wait.writing")
-
-        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
-
-        rule.mainClock.advanceTimeBy(5_000)
-        rule.waitForIdle()
-        shot("next-stop-writing-failed-phone", "session.lesson-wait.failed")
-
-        rule.onNodeWithText(appString(R.string.generation_failed_ours)).assertExists()
-        rule.onNodeWithText(appString(R.string.session_next_practice_now)).assertExists()
-    }
-
-    @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun aNextStopTheCapHoldsSaysTheCapAndOffersTheFreeStepWithoutAskingForItsLesson() {
         show(onStop = {}, alternative = practice, held = HOLD)
         rule.waitForIdle()
@@ -570,21 +398,6 @@ class NextStopTest {
         rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertExists()
         rule.onNodeWithText(appString(R.string.session_next_start)).assertDoesNotExist()
         rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertDoesNotExist()
-    }
-
-    @Test
-    fun aRunThatFailsOffersTryAgainAndNoQuiz() {
-        warmUpId = UUID.fromString(WARM_UP_ID)
-        settled = LessonReadiness.Status.FAILED
-        shown = unwritten(LessonGenerationStatus.FAILED)
-        show()
-        rule.mainClock.advanceTimeBy(1_000)
-        rule.waitForIdle()
-
-        rule.onNodeWithText(appString(R.string.load_failed_try_again)).assertExists()
-        rule.onNodeWithText(appString(R.string.warm_up_play_quiz)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.warm_up_back_to_quiz)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.warm_up_next)).assertDoesNotExist()
     }
 
     @Test

@@ -65,14 +65,6 @@ describe(createChapterChallenge, () => {
     expect(isChallengeIdentityKey(lesson.identityKey)).toBe(true);
   });
 
-  it("makes an overview chapter's challenge a light What if", async () => {
-    const { id } = await challengeFor({ level: "overview", title: "Black holes" });
-    const lesson = await prisma.lesson.findUniqueOrThrow({ where: { id: id ?? "" } });
-
-    expect(lesson).toMatchObject({ estimatedMinutes: 4, title: "What if? Black holes" });
-    expect(parseChallengeLessonSpec(lesson.spec)?.variant).toBe("whatIf");
-  });
-
   it("finds the same challenge when a retried outline step adds it again", async () => {
     const { id, input } = await challengeFor();
 

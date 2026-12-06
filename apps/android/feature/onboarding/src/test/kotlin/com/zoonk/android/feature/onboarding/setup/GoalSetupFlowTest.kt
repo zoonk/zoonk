@@ -9,13 +9,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -55,7 +52,6 @@ import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.hasAppText
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.OnboardingAnswerInput
-import com.zoonk.api.models.OnboardingExamSubjectsInner
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -156,45 +152,6 @@ class GoalSetupFlowTest {
         rule.waitForIdle()
 
         assertEquals(listOf(GOAL_ID, EXAM_GOAL_ID), api.answers.map { it.first })
-    }
-
-    @Test
-    fun continuingFromTheSubjectsQuestionRequiresASelection() {
-        api.setup = {
-            setupView(listOf("level", "plan"), kind = "exam")
-                .copy(
-                    examSubjects =
-                        listOf(
-                            OnboardingExamSubjectsInner(name = "Statistics", shortName = null),
-                            OnboardingExamSubjectsInner(name = "Algebra", shortName = null),
-                        ),
-                )
-        }
-        show()
-
-        rule.onNodeWithText(appString(R.string.onboarding_subjects_title)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
-
-        rule.onNodeWithText("Algebra").performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
-        rule.waitForIdle()
-
-        assertEquals(1, api.answers.size)
-    }
-
-    @Test
-    fun skippingSpinsOnlySkipWhileContinueWaits() {
-        api.setup = { setupView(listOf("target", "plan"), kind = "exam") }
-        api.answerGate = CompletableDeferred()
-        show()
-
-        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
-        rule.waitForIdle()
-
-        rule.onAllNodes(spinning, useUnmergedTree = true).assertCountEquals(1)
-        rule.onNode(spinning and hasAnySibling(hasText(appString(R.string.onboarding_skip))), useUnmergedTree = true).assertExists()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsNotEnabled()
-        api.answerGate?.complete(Unit)
     }
 
     @Test

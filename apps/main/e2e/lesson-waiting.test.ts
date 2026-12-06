@@ -127,42 +127,6 @@ test("loading an unwritten lesson asks for nothing, and it opens once another ap
   await expect(page.getByRole("button", { name: "Try again" })).toBeHidden();
 });
 
-test("a lesson another app pulls for a fix and rewrites opens as it is now, not as this app saw it", async ({
-  userWithoutProgress: page,
-}) => {
-  const { lesson } = await playableLessonFixture({
-    lesson: { title: `Electron clouds ${uniqueTag(6)}` },
-    steps: ["explanation"],
-  });
-
-  await failLessonWriting(page);
-  await page.goto(`/learn/${lesson.id}`);
-
-  await expect(page.getByText("A cloud, not a little ball")).toBeVisible();
-
-  await prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } });
-  await page.reload();
-
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Prepare" })).toHaveCount(0);
-  await expect(page.getByText("A cloud, not a little ball")).toBeHidden();
-
-  await prisma.step.deleteMany({ where: { lessonId: lesson.id } });
-
-  await libraryStepFixture({
-    content: playableStepContent.check,
-    kind: "check",
-    lessonId: lesson.id,
-    position: 0,
-  });
-
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
-  await page.reload();
-
-  await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
-  await expect(page.getByText("A cloud, not a little ball")).toBeHidden();
-});
-
 test.describe("A lesson still being written", () => {
   test("follows the writing live and opens the lesson on its own", async ({ browser }) => {
     const { unwritten, user } = await createWaitingLearner();

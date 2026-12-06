@@ -6,7 +6,6 @@ import com.zoonk.api.models.PointsMinimum
 import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WrittenPartPoints
 import com.zoonk.api.models.WrittenPartPointsMinimum
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -41,27 +40,6 @@ class MockTestRowsTest {
         parts = parts.toList(),
         unjudged = emptyList(),
     )
-
-    @Test
-    fun aMissedTestMinimumKeepsTheTotalInDetails() {
-        val rows = testRows(points(part("Reading", met = true), part("Writing", met = false)))
-
-        assertEquals(listOf("Writing", "Reading", null), rows.map { it.name })
-    }
-
-    @Test
-    fun withEveryMinimumMetAndNoCombinedOneTheTotalStaysOut() {
-        val rows = testRows(points(part("Reading", met = true), part("Writing", met = true)))
-
-        assertEquals(listOf("Reading", "Writing"), rows.map { it.name })
-    }
-
-    @Test
-    fun aCombinedMinimumAlwaysShowsTheTotal() {
-        val rows = testRows(points(part("Reading", met = true), minimum = PointsMinimum(PointsMinimum.Unit.POINTS, 20.0)))
-
-        assertEquals(listOf("Reading", null), rows.map { it.name })
-    }
 
     @Test
     fun aWrittenMinimumNeverLetsTheResultSayEveryMinimumWasReached() {

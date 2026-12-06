@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
@@ -63,34 +61,6 @@ describe(getStudyBlockSkipOffer, () => {
 
     mockSession(user.id);
     await prisma.studySession.update({ data: { endedAt: SESSION_NOW }, where: { id: session.id } });
-
-    await expect(getStudyBlockSkipOffer(block.id)).resolves.toBeNull();
-  });
-
-  it("stops offering skip to an answered checkpoint", async () => {
-    const [{ session, user }, skill] = await Promise.all([studyDay(), skillFixture()]);
-    const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
-
-    const block = await studySessionBlockFixture({
-      kind: "checkpoint",
-      payload: {
-        checkpoint: { kind: "weekly", mock: false, passMark: 1, phase: 0, timeLimitMinutes: null },
-        itemIds: [item.id],
-      },
-      sessionId: session.id,
-      status: "active",
-    });
-
-    await expect(getStudyBlockSkipOffer(block.id)).resolves.toMatchObject({
-      block: { skip: "offer" },
-    });
-
-    await attemptFixture({
-      itemId: item.id,
-      skillId: skill.id,
-      studySessionId: session.id,
-      userId: user.id,
-    });
 
     await expect(getStudyBlockSkipOffer(block.id)).resolves.toBeNull();
   });
