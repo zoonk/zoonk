@@ -19,6 +19,7 @@ import { moveOnFromHeldTakes } from "./_test-utils/move-on";
 import {
   SENTENCE,
   TIME_ZONE,
+  dropNextHeldTake,
   learnerWithReview,
   sayInLesson,
   sayInReplay,
@@ -485,6 +486,28 @@ describe(disputeSpokenTake, () => {
     await expect(
       finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
     ).resolves.toMatchObject({ result: { correct: 0, total: 1 }, status: "ready" });
+  });
+
+  it("grades a notebook take again when its saved grade names no recording, as grades saved before November 28 didn't", async () => {
+    const user = await userFixture();
+    const { mistake, step } = await spokenMistake(user.id);
+    const take = { attemptId: crypto.randomUUID(), mistakeId: mistake.id, stepId: step.id };
+
+    dropNextHeldTake();
+    await expect(sayInReplay({ ...take, heard: MISSED })).rejects.toThrow("Connection lost");
+    vi.restoreAllMocks();
+
+    const rewritten = await prisma.$executeRaw`
+      UPDATE model_grades SET result = jsonb_build_object('grade', result -> 'grade')
+      WHERE user_id = ${user.id}::uuid AND question_id = ${step.id}::uuid
+    `;
+
+    expect(rewritten).toBe(1);
+
+    await expect(sayInReplay({ ...take, heard: MISSED })).resolves.toMatchObject({
+      disputeId: expect.any(String),
+      isCorrect: false,
+    });
   });
 
   it("defers a disputed pronunciation review until the next local day without counting it", async () => {

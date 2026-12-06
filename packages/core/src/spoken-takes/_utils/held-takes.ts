@@ -35,11 +35,12 @@ export function toGradedRecording(audio: SpokenAudio): GradedRecording {
 }
 
 /**
- * Whether a saved grade can be reused: one whose `status` may hold a take must name the recording it
- * judged. A grade saved before grades kept it is graded again.
+ * Whether a saved grade can be reused: one whose `status` may hold a take, or that has no status
+ * at all, must name the recording it judged. A grade saved before grades kept it is graded again.
  */
 export function namesGradedRecording(saved: JsonObject, status: string): boolean {
-  return saved.status !== status || gradedRecordingSchema.safeParse(saved.recording).success;
+  const mayHold = typeof saved.status !== "string" || saved.status === status;
+  return !mayHold || gradedRecordingSchema.safeParse(saved.recording).success;
 }
 
 /** Dates become strings, as in every other stored snapshot. */
