@@ -547,7 +547,7 @@ private struct LessonMapEnlarged: View {
         .padding(.vertical, 12)
       }
       .background(Color.card)
-      .taskTitle(Text(model.map.title))
+      .taskTitle(Text(model.map.title), maximumLines: 2)
       .taskClose {
         Button(role: .close) {
           dismiss()
