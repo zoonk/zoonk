@@ -12,7 +12,7 @@ import { useRouter } from "@/i18n/navigation";
 import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
 import { findGoalTimeToCover } from "@/lib/goals/goal-time-advice";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
-import { readGoalRebuild } from "@/lib/goals/read-goal-rebuild";
+import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
 import { answerHere, openingHere, stayingHere } from "@/lib/session/tap-answer";
@@ -20,7 +20,6 @@ import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-a
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { type FieldMapView } from "@zoonk/core/view-models/map/map-contract";
-import { usePoll } from "@zoonk/learn/_utils/use-poll";
 import { JourneyBuilding, JourneySetup } from "@zoonk/learn/journey/journey-planless";
 import {
   type GoalStatusControl,
@@ -80,34 +79,6 @@ export function JourneySetupClient({ goalId, goalStatus, goalTitle }: PlanlessGo
   return (
     <JourneySetup continueHref={`/start/${goalId}`} goalStatus={status} goalTitle={goalTitle} />
   );
-}
-
-const REBUILD_POLL_MS = 10_000;
-
-/**
- * A new country's plan is prepared in the background. The goal's run ID can still be the previous
- * run's until the rebuild starts, so the Plan follows the rebuild itself and reads itself again once
- * it's saved or failed.
- */
-function PlanRebuildFollower({ goalId }: { goalId: string }) {
-  const router = useRouter();
-
-  usePoll({
-    active: true,
-    intervalMs: REBUILD_POLL_MS,
-    // A read that keeps failing (the goal gone, the API down) stops after usePoll's few errors.
-    onPoll: async (signal) => {
-      const rebuild = await readGoalRebuild(goalId);
-
-      if (rebuild !== "preparing" && !signal.aborted) {
-        router.refresh();
-      }
-    },
-    startNow: false,
-    timeoutMs: Number.POSITIVE_INFINITY,
-  });
-
-  return null;
 }
 
 /** "Try again" starts the run only on the learner's tap. */
@@ -304,7 +275,7 @@ export function JourneyClient({
   return (
     <TopicOutlineProvider value={outlineActions}>
       {(contentCountry ?? audience)?.rebuild === "preparing" && (
-        <PlanRebuildFollower goalId={goalId} />
+        <RebuildFollower goalId={goalId} onSettled={() => router.refresh()} />
       )}
 
       <JourneyScreen

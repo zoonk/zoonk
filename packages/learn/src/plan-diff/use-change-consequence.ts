@@ -217,7 +217,7 @@ function useEventConsequence() {
 }
 
 /** A switch the app offered says what it came from in the same sentence as what it does. */
-function useAudienceText() {
+export function useAudienceText() {
   const t = useExtracted();
 
   return function audienceText({ after, cause }: NonNullable<PlanEffect["audience"]>): string {

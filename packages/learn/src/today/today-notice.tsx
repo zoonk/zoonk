@@ -11,6 +11,7 @@ import { TodayExamMoment } from "./today-exam-moment";
 import { TodayFocusTest } from "./today-focus-test";
 import { TodayInsight } from "./today-insight";
 import { TodayPlanChange } from "./today-plan-change";
+import { TodayRebuild } from "./today-rebuild";
 import { TodaySuggestedGoal } from "./today-suggested-goal";
 
 /**
@@ -47,6 +48,8 @@ function NoticeOfKind({ kind }: { kind: TodayNoticeKind | null }) {
       return <TodayPlanChange />;
     case "practice":
       return notices.practice;
+    case "rebuild":
+      return <TodayRebuild />;
     case "sourceChange":
       return notices.sourceChange;
     case "suggestedGoal":

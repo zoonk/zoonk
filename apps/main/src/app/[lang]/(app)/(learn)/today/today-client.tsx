@@ -1,6 +1,9 @@
 "use client";
 
-import { setGoalStatusAction } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
+import {
+  retryGoalRebuildAction,
+  setGoalStatusAction,
+} from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
 import {
   changePlanAction,
   chooseExamOptionAction,
@@ -9,6 +12,7 @@ import { getFocusTestActions } from "@/app/[lang]/(app)/(onboarding)/start/focus
 import { UploadRequestClient } from "@/components/learn/upload-request-client";
 import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
+import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { useAnswerSuggestedGoal } from "@/lib/goals/use-answer-suggested-goal";
 import { useFollowTimeZone } from "@/lib/goals/use-follow-time-zone";
 import { toStudyDayDate } from "@/lib/learn/tab-missions";
@@ -238,79 +242,85 @@ export function TodayClient({
   usePrefetchSessionFrame(sessionHref);
 
   return (
-    <TodayScreen
-      banner={banner}
-      readAt={readAt}
-      actions={{
-        ...focusTestActions,
-        addExtraTime: taps.addExtraTime,
-        adjustTimeHref: "/plan?focus=time",
-        answerInsight: answerMemoryInsightAction,
-        answerSuggestedGoal,
-        archiveGoal: async () => {
-          const outcome = await setGoalStatusAction(today.goal.id, "archived");
+    <>
+      {today.rebuild === "preparing" && (
+        <RebuildFollower goalId={today.goal.id} onSettled={refresh} />
+      )}
+      <TodayScreen
+        banner={banner}
+        readAt={readAt}
+        actions={{
+          ...focusTestActions,
+          addExtraTime: taps.addExtraTime,
+          adjustTimeHref: "/plan?focus=time",
+          answerInsight: answerMemoryInsightAction,
+          answerSuggestedGoal,
+          archiveGoal: async () => {
+            const outcome = await setGoalStatusAction(today.goal.id, "archived");
 
-          if (outcome === "saved") {
-            refresh();
-          }
+            if (outcome === "saved") {
+              refresh();
+            }
 
-          return outcome === "saved";
-        },
-        buddyHref: "/buddy",
-        catchUp: taps.catchUp,
-        challengeHref: (planItemId) => `/challenge/${planItemId}`,
-        changePlan: async (operations) => {
-          const outcome = await changePlanAction(today.goal.id, operations);
-          return outcome?.status === "applied" ? outcome.change : null;
-        },
-        chooseExamOption: async (input) => {
-          const outcome = await chooseExamOptionAction(today.goal.id, input);
-          return outcome?.change ?? null;
-        },
-        chooseFocusHref: "/plan?focus=choose",
-        completedLessonsHref: "/completed-lessons",
-        continueHref: getContinueHref(today),
-        continueSession: () => {
-          const next = stepAt(today.session.nextPosition);
-          return next ? taps.next(next) : Promise.resolve(false);
-        },
-        decidePlanChange,
-        examHref: "/exam",
-        lessonAgainHref: (lessonId) => getLessonAgainHref({ lessonId, origin: "/today" }),
-        lessonHref: (block) =>
-          getStudyLessonHref({ block, goalId: today.goal.id, session: today.session }),
-        missionLinks,
-        mistakesHref: "/mistakes",
-        openBlock: (block: DayStep) => {
-          const step = stepAt(block.position);
-          return step ? taps.open(step) : Promise.resolve(false);
-        },
-        plusHref: "/subscription",
-        prepareLessons: taps.prepareLessons,
-        readLesson: readLessonReadiness,
-        refresh: refreshOnPlanChange,
-        reread: refresh,
-        savedLessonsHref: "/saved-lessons",
-        setBlockSkipped: (block) =>
-          setSkipped(toStudyBlockSkip(block, { goalId, localDate: today.session.localDate })),
-        startTestOut: (chapterId) =>
-          startTestOut({ chapterId, fromSession: true, goalId: today.goal.id }),
-        studyEverythingHref: "/plan?focus=everything",
-        summaryHref: getSessionHref({ goalId, limit: null, summary: true }),
-        weekSummaryHref: getMenu("logbook").url,
-      }}
-      buddy={data.buddy}
-      completedLessons={data.completedLessons}
-      missions={{ fullMeal: today.session.fullMeal, missions: today.session.missions }}
-      mistakes={data.mistakes}
-      mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
-      notices={toHostNotices({ ...uploadAnswer, data, goalId: today.goal.id })}
-      planEnd={data.planEnd}
-      savedLessons={data.savedLessons}
-      speakingEntry={data.language?.speaking && <SpeakingPracticeRow href="/speaking" />}
-      today={today}
-      unfinishedGoal={unfinishedGoal}
-    />
+            return outcome === "saved";
+          },
+          buddyHref: "/buddy",
+          catchUp: taps.catchUp,
+          challengeHref: (planItemId) => `/challenge/${planItemId}`,
+          changePlan: async (operations) => {
+            const outcome = await changePlanAction(today.goal.id, operations);
+            return outcome?.status === "applied" ? outcome.change : null;
+          },
+          chooseExamOption: async (input) => {
+            const outcome = await chooseExamOptionAction(today.goal.id, input);
+            return outcome?.change ?? null;
+          },
+          chooseFocusHref: "/plan?focus=choose",
+          completedLessonsHref: "/completed-lessons",
+          continueHref: getContinueHref(today),
+          continueSession: () => {
+            const next = stepAt(today.session.nextPosition);
+            return next ? taps.next(next) : Promise.resolve(false);
+          },
+          decidePlanChange,
+          examHref: "/exam",
+          lessonAgainHref: (lessonId) => getLessonAgainHref({ lessonId, origin: "/today" }),
+          lessonHref: (block) =>
+            getStudyLessonHref({ block, goalId: today.goal.id, session: today.session }),
+          missionLinks,
+          mistakesHref: "/mistakes",
+          openBlock: (block: DayStep) => {
+            const step = stepAt(block.position);
+            return step ? taps.open(step) : Promise.resolve(false);
+          },
+          plusHref: "/subscription",
+          prepareLessons: taps.prepareLessons,
+          readLesson: readLessonReadiness,
+          refresh: refreshOnPlanChange,
+          reread: refresh,
+          retryRebuild: () => retryGoalRebuildAction(today.goal.id),
+          savedLessonsHref: "/saved-lessons",
+          setBlockSkipped: (block) =>
+            setSkipped(toStudyBlockSkip(block, { goalId, localDate: today.session.localDate })),
+          startTestOut: (chapterId) =>
+            startTestOut({ chapterId, fromSession: true, goalId: today.goal.id }),
+          studyEverythingHref: "/plan?focus=everything",
+          summaryHref: getSessionHref({ goalId, limit: null, summary: true }),
+          weekSummaryHref: getMenu("logbook").url,
+        }}
+        buddy={data.buddy}
+        completedLessons={data.completedLessons}
+        missions={{ fullMeal: today.session.fullMeal, missions: today.session.missions }}
+        mistakes={data.mistakes}
+        mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
+        notices={toHostNotices({ ...uploadAnswer, data, goalId: today.goal.id })}
+        planEnd={data.planEnd}
+        savedLessons={data.savedLessons}
+        speakingEntry={data.language?.speaking && <SpeakingPracticeRow href="/speaking" />}
+        today={today}
+        unfinishedGoal={unfinishedGoal}
+      />
+    </>
   );
 }
 

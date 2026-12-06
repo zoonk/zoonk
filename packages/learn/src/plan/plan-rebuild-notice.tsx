@@ -18,8 +18,21 @@ import { useChangeSaveFailed } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";
 import { usePlanScreen } from "./plan-context";
 
-function PreparingNotice() {
+/** One set of words for new lessons on their way, on the Plan and on Today alike. */
+export function useRebuildWords() {
   const t = useExtracted();
+
+  return {
+    failed: { body: t("Your plan is as it was."), title: t("Your new plan couldn't be made") },
+    preparing: {
+      body: t("Keep studying this one until then."),
+      title: t("Getting your new plan ready"),
+    },
+  };
+}
+
+function PreparingNotice() {
+  const { preparing } = useRebuildWords();
 
   return (
     <NoticeCard>
@@ -27,8 +40,8 @@ function PreparingNotice() {
         <Spinner className="size-4" />
       </NoticeCardLeading>
       <NoticeCardContent>
-        <NoticeCardTitle>{t("Getting your new plan ready")}</NoticeCardTitle>
-        <NoticeCardDescription>{t("Keep studying this one until then.")}</NoticeCardDescription>
+        <NoticeCardTitle>{preparing.title}</NoticeCardTitle>
+        <NoticeCardDescription>{preparing.body}</NoticeCardDescription>
       </NoticeCardContent>
     </NoticeCard>
   );
@@ -42,6 +55,7 @@ function FailedNotice({
   onRetry: () => Promise<boolean>;
 }) {
   const t = useExtracted();
+  const { failed } = useRebuildWords();
   const [retrying, startRetry] = useTransition();
   const saveFailed = useChangeSaveFailed();
 
@@ -67,8 +81,8 @@ function FailedNotice({
         <TriangleAlertIcon />
       </NoticeCardLeading>
       <NoticeCardContent>
-        <NoticeCardTitle>{t("Your new plan couldn't be made")}</NoticeCardTitle>
-        <NoticeCardDescription>{t("Your plan is as it was.")}</NoticeCardDescription>
+        <NoticeCardTitle>{failed.title}</NoticeCardTitle>
+        <NoticeCardDescription>{failed.body}</NoticeCardDescription>
         <NoticeCardActions>
           <form action={retry} className="contents">
             <Button

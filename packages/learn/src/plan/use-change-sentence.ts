@@ -31,19 +31,19 @@ function useEstimatedDateQuestion() {
   };
 }
 
+/**
+ * What an applied change did to the learner's days. A switch of whom the lessons are for says
+ * nothing here: its new lessons are still being written, and the goal's rebuild says how that goes.
+ */
 export function useAppliedLine() {
   const t = useExtracted();
 
   return (
     todaySession: PlanChangeView["todaySession"],
     effect?: PlanChangeView["effect"],
-  ): string => {
+  ): string | null => {
     if (effect?.audience) {
-      return t({
-        description:
-          "The learner switched whom their lessons are written for; new ones are being written",
-        message: "Done. Keep studying these lessons until the new ones are ready.",
-      });
+      return null;
     }
 
     if (todaySession === "changed") {

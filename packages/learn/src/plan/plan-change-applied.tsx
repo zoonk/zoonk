@@ -29,6 +29,7 @@ export function PlanChangeSummary({
   // A choice that sets back what the latest change set is its Undo (see `changeGoalPlan`).
   const undone = change.status === "undone";
   const byDate = plan.schedule.targetDate !== null && !plan.schedule.fullCourse;
+  const applied = appliedLine(change.todaySession, change.effect);
 
   return (
     <div className="flex items-start gap-3" role="status">
@@ -40,11 +41,7 @@ export function PlanChangeSummary({
           {undone ? t("Undone. Your plan is back as it was.") : sentence(change)}
         </p>
         {!undone && <PlanEffectDiff byDate={byDate} dateKind={dateKind} effect={change.effect} />}
-        {!undone && (
-          <p className="text-muted-foreground text-sm">
-            {appliedLine(change.todaySession, change.effect)}
-          </p>
-        )}
+        {!undone && applied && <p className="text-muted-foreground text-sm">{applied}</p>}
         {children}
       </div>
     </div>

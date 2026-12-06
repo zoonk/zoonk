@@ -5,6 +5,9 @@ import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { AudienceMark } from "../_components/audience-mark";
+import { useAudienceSectionTitle } from "./plan-audience";
+import { usePlanScreen } from "./plan-context";
 import { usePickedNames } from "./use-picked-names";
 
 function PlanChoiceLine({
@@ -48,4 +51,29 @@ export function PlanChoiceLines({
   return choices.map((choice) => (
     <PlanChoiceLine choice={choice} className={className} key={choice.group} onChange={onChange} />
   ));
+}
+
+/** Lessons written for professionals, said where the plan is first shown, with the way to change it. */
+export function PlanAudienceLine({ onChange }: { onChange: () => void }) {
+  const t = useExtracted();
+  const id = useId();
+  const audience = usePlanScreen().goal.audience;
+  const sectionTitle = useAudienceSectionTitle();
+
+  if (audience?.built !== "practitioner") {
+    return null;
+  }
+
+  return (
+    <p className="text-muted-foreground text-sm" data-slot="plan-choice-line">
+      <AudienceMark audience="practitioner" className="align-baseline" />
+      <span aria-hidden="true">{"\u00A0·\u00A0"}</span>
+      <Button aria-describedby={id} onClick={onChange} variant="link">
+        {t("Change")}
+      </Button>
+      <span className="sr-only" id={id}>
+        {sectionTitle}
+      </span>
+    </p>
+  );
 }

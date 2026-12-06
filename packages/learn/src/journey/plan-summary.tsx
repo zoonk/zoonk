@@ -11,7 +11,9 @@ import { type Standing, StandingRowContent } from "../_components/standing-row";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { useLevelRangeFacts } from "../language/level-test/level-test-parts";
 import { LevelValue } from "../language/progress/level-value";
+import { PlanAudienceRow } from "../plan/plan-audience";
 import { usePlanScreen } from "../plan/plan-context";
+import { type PlanEditorSection } from "../plan/plan-editor-sections";
 import { type PlanStatus, usePlanStatusText } from "../plan/plan-status-label";
 import { PlanEndReadout, PlanMeter, READOUT_CLASS } from "./plan-top";
 import { ScheduleDetails } from "./schedule-details";
@@ -137,7 +139,7 @@ export function PlanSummary({
   className?: string;
   examHref: string | null;
   logbookHref: string | null;
-  onAdjust: () => void;
+  onAdjust: (section?: PlanEditorSection) => void;
   onOpenPath: (() => void) | null;
   standing: JourneyStanding | null;
   /** What the plan suggests now, above where the learner stands, as the first thing to answer. */
@@ -169,11 +171,10 @@ export function PlanSummary({
 
       {suggestion && <div className="mt-4 empty:hidden">{suggestion}</div>}
 
-      {status && (
-        <ListGroup className="mt-4">
-          <PlanStanding onOpen={() => setOpen("schedule")} status={status} />
-        </ListGroup>
-      )}
+      <ListGroup className="mt-4 empty:hidden">
+        {status && <PlanStanding onOpen={() => setOpen("schedule")} status={status} />}
+        <PlanAudienceRow onOpen={() => onAdjust("audience")} />
+      </ListGroup>
 
       {standing && title && (
         <NumberSheet

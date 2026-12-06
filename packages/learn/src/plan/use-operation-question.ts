@@ -4,6 +4,7 @@ import { type PlanOperation } from "@zoonk/core/plans/plan-contract";
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate, useFormatWeekday } from "../_utils/iso-date";
 import { useFormatDuration } from "../_utils/time-format";
+import { useAudienceSwitchWords } from "./audience-words";
 import { type GoalDateKind } from "./goal-date-kind";
 import { useActivityNames, useAreaNames } from "./use-operation-names";
 import { useShortList } from "./use-short-list";
@@ -142,6 +143,7 @@ function useDifficultyQuestion() {
 function useLessonsQuestion() {
   const t = useExtracted();
   const activityNames = useActivityNames();
+  const audienceWords = useAudienceSwitchWords();
 
   return function lessonsQuestion(operation: PlanOperation): string | null {
     if (operation.kind === "skipActivities" || operation.kind === "restoreActivities") {
@@ -161,15 +163,7 @@ function useLessonsQuestion() {
     }
 
     if (operation.kind === "setAudience") {
-      return operation.audience === "practitioner"
-        ? t({
-            description: "Asks to write the lessons for someone who works in the goal's field",
-            message: "Lessons for someone in the field?",
-          })
-        : t({
-            description: "Asks to write the lessons for someone new to the goal's field",
-            message: "Lessons for someone new to the field?",
-          });
+      return audienceWords.question(operation.audience);
     }
 
     if (operation.kind === "setExtras") {

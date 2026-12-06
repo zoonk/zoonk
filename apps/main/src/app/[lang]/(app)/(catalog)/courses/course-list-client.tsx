@@ -2,11 +2,11 @@
 
 import { CatalogBackToTop } from "@/components/catalog/catalog-back-to-top";
 import { CourseMark } from "@/components/catalog/course-mark";
-import { ForProfessionalsMark } from "@/components/catalog/for-professionals-mark";
 import { LessonCountDuration } from "@/components/public/lesson-count-duration";
 import { Link } from "@/i18n/navigation";
 import { getTotalDuration } from "@/lib/public/total-duration";
 import { type CourseWithOrg } from "@zoonk/core/courses/list-courses";
+import { AudienceMark } from "@zoonk/learn/_components/audience-mark";
 import { SubjectLabel, getSubject } from "@zoonk/learn/_components/subject-label";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -49,14 +49,15 @@ function useDurationLabel(totalMinutes: number) {
 }
 
 /**
- * A course written for people who work in its field says so, since another course for everyone can
- * share its title.
+ * A course written for people who work in its field says so; when another course for everyone
+ * shares its title, that one says so too, so neither reads as a copy.
  */
 function CourseMeta({ course }: { course: CourseWithOrg }) {
   const duration = useDurationLabel(course.estimatedMinutes);
   const forProfessionals = course.audience === "practitioner";
+  const marked = forProfessionals || course.audienceTwin;
 
-  if (course.lessonCount === 0 && !forProfessionals) {
+  if (course.lessonCount === 0 && !marked) {
     return null;
   }
 
@@ -69,7 +70,7 @@ function CourseMeta({ course }: { course: CourseWithOrg }) {
             key: "lessonCountDuration",
           },
         ]}
-        lead={forProfessionals && <ForProfessionalsMark />}
+        lead={marked && <AudienceMark audience={forProfessionals ? "practitioner" : "general"} />}
       />
     </span>
   );

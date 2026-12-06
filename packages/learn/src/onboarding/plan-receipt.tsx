@@ -9,6 +9,7 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { isJsonObject } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
+import { useAudienceNames } from "../_components/audience-mark";
 import { useDaysLeftText } from "../_components/days-left";
 import { daysBetween, getTodayInZone, useFormatIsoDate } from "../_utils/iso-date";
 import { useLearnerClock } from "../_utils/learner-clock";
@@ -66,20 +67,7 @@ function useLevelFact(goal: GoalView, testRanges?: LevelTestRanges | null): Rece
 
   const level = levelText(goal.details);
 
-  // Lessons written for someone in the field say so beside the level, which alone reads as a
-  // beginner's course when the learner knows nothing of this topic yet.
-  const field =
-    goal.audience?.built === "practitioner"
-      ? t({
-          description:
-            "Under what the learner knows about their goal's subject: their lessons are written for someone who works in its field, such as a doctor.",
-          message: "Lessons for someone in the field",
-        })
-      : null;
-
-  const value = level ?? field;
-
-  return value === null
+  return level === null
     ? null
     : {
         id: "level",
@@ -88,9 +76,25 @@ function useLevelFact(goal: GoalView, testRanges?: LevelTestRanges | null): Rece
             'Row with what the learner said they already know about their goal\'s subject, such as "I know a few things".',
           message: "What you know",
         }),
-        note: level && field ? field : undefined,
-        value,
+        value: level,
       };
+}
+
+function useAudienceFact(goal: GoalView): ReceiptFact | null {
+  const t = useExtracted();
+  const names = useAudienceNames();
+
+  return goal.audience?.built === "practitioner"
+    ? {
+        id: "audience",
+        label: t({
+          description:
+            'Row with whom the learner\'s lessons are written for, such as "For professionals"',
+          message: "Lessons",
+        }),
+        value: names.practitioner,
+      }
+    : null;
 }
 
 function useDateFact() {
@@ -135,6 +139,7 @@ function useReceiptFacts(goal: GoalView, testRanges?: LevelTestRanges | null): R
   const detailRows = useDetailRows();
   const dateFact = useDateFact();
   const level = useLevelFact(goal, testRanges);
+  const audience = useAudienceFact(goal);
 
   const facts: (ReceiptFact | null | false)[] = [
     { id: "title", label: t("Goal"), value: goal.displayName },
@@ -148,6 +153,7 @@ function useReceiptFacts(goal: GoalView, testRanges?: LevelTestRanges | null): R
         : null,
     ),
     level,
+    audience,
     isAnswered({ goal, question: "schedule" }) && {
       id: "time",
       label: t("Time a day"),
