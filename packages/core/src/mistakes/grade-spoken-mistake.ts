@@ -157,7 +157,7 @@ async function gradeOpenRecording({
 
   if (usage.status !== "allowed") {
     if (fields.blockId && (usage.status === "limitReached" || usage.status === "signUpRequired")) {
-      await countRunSoFar({ input });
+      await countRunSoFar({ input, userId });
     }
 
     return usage;
@@ -167,8 +167,8 @@ async function gradeOpenRecording({
     acceptsSaved: (saved) => namesGradedRecording(saved, "graded"),
     attemptId,
     cacheWithoutModelClaim: true,
-    grade: () =>
-      gradeSpokenRecording({
+    grade: async () => {
+      const result = await gradeSpokenRecording({
         audio,
         cacheExplanation: false,
         micStartupMs: fields.micStartupMs,
@@ -181,7 +181,14 @@ async function gradeOpenRecording({
           targetText: step.content.targetText,
         },
         userId,
-      }),
+      });
+
+      if (result.status === "graded" && !result.grade.isCorrect && input.run?.answerIds.length) {
+        await countRunSoFar({ heldScope: "named", input, userId });
+      }
+
+      return result;
+    },
     questionId: step.id,
     userId,
   });

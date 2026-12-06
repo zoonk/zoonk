@@ -5,7 +5,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { logError } from "@zoonk/utils/logger";
 import { NOTHING_REACHED, type Reached } from "../../sessions/reached";
 import { type MistakePracticeAnswerInput } from "../contract";
-import { finishMistakePractice } from "../finish-mistake-practice";
+import { settleMistakePractice } from "../finish-mistake-practice";
 import { type MistakePracticeFeedback, mistakePracticeFeedbackSchema } from "../practice-feedback";
 import { readFixedMistakeIds } from "./practice-runs";
 import { recordPracticeAnswer } from "./record-practice-answer";
@@ -53,7 +53,7 @@ export async function finishPracticeAnswer({
     fixedMistakeIds,
     isCorrect,
     mistakeStatus: fixed ? "fixed" : "open",
-    reached: await countRunSoFar({ answerId: attempt.id, input }),
+    reached: await countRunSoFar({ answerId: attempt.id, input, userId: attempt.userId }),
     requiresLaterDay: isCorrect && !fixed,
   };
 }
@@ -85,10 +85,14 @@ export async function recordPracticeAnswerFeedback({
 
 export async function countRunSoFar({
   answerId,
+  heldScope,
   input,
+  userId,
 }: {
   answerId?: string;
+  heldScope?: "named";
   input: PracticeRunInput;
+  userId: string;
 }): Promise<Reached> {
   const { run } = input;
 
@@ -97,12 +101,16 @@ export async function countRunSoFar({
   }
 
   const { data, error } = await safeAsync(() =>
-    finishMistakePractice({
-      answerIds: answerId ? [...run.answerIds, answerId] : run.answerIds,
-      blockId: run.blockId,
-      goalId: run.goalId,
-      mockId: run.mockId,
-      timeZone: input.timeZone,
+    settleMistakePractice({
+      heldScope,
+      input: {
+        answerIds: answerId ? [...run.answerIds, answerId] : run.answerIds,
+        blockId: run.blockId,
+        goalId: run.goalId,
+        mockId: run.mockId,
+        timeZone: input.timeZone,
+      },
+      userId,
     }),
   );
 

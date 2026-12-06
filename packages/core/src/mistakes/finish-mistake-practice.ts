@@ -131,6 +131,7 @@ function getPracticeId({
 
 type PracticeSettlement = {
   held?: SpokenTakeWhereInput;
+  heldScope?: "named";
   input: MistakePracticeFinishInput;
   runAt?: Date;
   userId: string;
@@ -138,6 +139,7 @@ type PracticeSettlement = {
 
 async function loadCompletionScope({
   held: heldWhere,
+  heldScope,
   input,
   runAt = new Date(),
   userId,
@@ -146,6 +148,7 @@ async function loadCompletionScope({
 
   const held = await resolveHeldAnswers({
     held: heldWhere ?? { createdAt: { gte: since } },
+    heldScope,
     input,
     userId,
   });

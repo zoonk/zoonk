@@ -12,15 +12,19 @@ import { type MistakePracticeFinishInput } from "../contract";
  */
 export async function resolveHeldAnswers({
   held = {},
+  heldScope,
   input,
   userId,
 }: {
   held?: SpokenTakeWhereInput;
+  heldScope?: "named";
   input: MistakePracticeFinishInput;
   userId: string;
 }): Promise<{ answerIds: string[]; uncountedIds: string[] }> {
   const named = input.answerIds.length > 0 ? [{ id: { in: input.answerIds } }] : [];
-  const inBlock = input.blockId ? [{ practiceBlockId: input.blockId }] : [];
+
+  const inBlock =
+    input.blockId && heldScope !== "named" ? [{ practiceBlockId: input.blockId }] : [];
 
   await countHeldTakes({
     userId,
