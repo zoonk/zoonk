@@ -7,6 +7,7 @@ import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/
 import { spokenPracticeAnswerSchema } from "../mistakes/_utils/record-spoken-practice";
 import { settleMistakePractice } from "../mistakes/finish-mistake-practice";
 import { countHeldTakes } from "./_utils/count-held-takes";
+import { DISPUTED_REVIEW_GRADE } from "./_utils/held-takes";
 import { getRetentionStart } from "./_utils/kept-recordings";
 
 /** Learners per step, so each step stays well within a function's time. */
@@ -121,7 +122,7 @@ export async function deleteExpiredSpokenTakes(): Promise<{ deleted: number; rem
 
   const expired = await prisma.spokenTake.findMany({
     orderBy: { disputedAt: "asc" },
-    select: { id: true, recordingPath: true, recordingUrl: true },
+    select: { id: true, recordingPath: true, recordingUrl: true, surface: true },
     take: EXPIRED_PER_BATCH + 1,
     where: {
       disputedAt: { lt: getRetentionStart() },
@@ -138,9 +139,19 @@ export async function deleteExpiredSpokenTakes(): Promise<{ deleted: number; rem
 
   const ids = batch.map((take) => take.id);
 
-  const [, { count }] = await prisma.$transaction([
-    prisma.modelGrade.deleteMany({ where: { id: { in: ids } } }),
+  const [{ count }] = await prisma.$transaction([
     prisma.spokenTake.deleteMany({ where: { id: { in: ids } } }),
+    prisma.modelGrade.deleteMany({
+      where: {
+        id: { in: batch.filter((take) => take.surface !== "review").map((take) => take.id) },
+      },
+    }),
+    prisma.modelGrade.updateMany({
+      data: { result: DISPUTED_REVIEW_GRADE },
+      where: {
+        id: { in: batch.filter((take) => take.surface === "review").map((take) => take.id) },
+      },
+    }),
   ]);
 
   return { deleted: count, remaining: expired.length > EXPIRED_PER_BATCH };

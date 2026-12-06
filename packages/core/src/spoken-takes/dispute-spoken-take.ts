@@ -11,6 +11,7 @@ import { nextPronunciationDay } from "../language/pronunciation/pronunciation-ru
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { addUncheckedBlockMistakes } from "../mistakes/_utils/practice-block";
 import { getSession } from "../users/get-session";
+import { DISPUTED_REVIEW_GRADE } from "./_utils/held-takes";
 import { keptRecordingsWhere } from "./_utils/kept-recordings";
 import {
   type DisputeSpokenTakeResult,
@@ -123,6 +124,12 @@ export async function disputeSpokenTake({
     }
 
     if (take.surface === "review") {
+      await tx.modelGrade.upsert({
+        create: { id: take.id, questionId: take.questionId, result: DISPUTED_REVIEW_GRADE, userId },
+        update: { result: DISPUTED_REVIEW_GRADE },
+        where: { id: take.id },
+      });
+
       await deferDisputedReview(tx, take, now);
     }
 

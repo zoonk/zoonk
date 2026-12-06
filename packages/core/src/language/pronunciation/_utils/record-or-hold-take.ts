@@ -1,8 +1,13 @@
 import "server-only";
+import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { publishLearnerAnswer } from "../../../learner/record-learner-answer";
-import { gradedRecordingSchema, holdSpokenTake } from "../../../spoken-takes/_utils/held-takes";
+import {
+  DISPUTED_REVIEW_GRADE,
+  gradedRecordingSchema,
+  holdSpokenTake,
+} from "../../../spoken-takes/_utils/held-takes";
 import {
   type PronunciationAnswerGrade,
   pronunciationAnswerGradeSchema,
@@ -91,7 +96,7 @@ export async function recordOrHoldTake({
   review: { id: string; language: string; userLanguage: string; word: { word: string } };
   sentence: { sentence: string };
   userId: string;
-}): Promise<PronunciationAnswerGrade> {
+}): Promise<PronunciationAnswerGrade | null> {
   const { answer } = heard;
 
   if (answer.isCorrect) {
@@ -99,6 +104,10 @@ export async function recordOrHoldTake({
   }
 
   const held = await holdSpokenTake({
+    canHold: async (tx) => {
+      const saved = await tx.modelGrade.findUnique({ where: { id: recordingId } });
+      return !isJsonObject(saved?.result) || saved.result.status !== DISPUTED_REVIEW_GRADE.status;
+    },
     context: answer,
     focusWord: review.word.word,
     id: recordingId,
@@ -114,6 +123,10 @@ export async function recordOrHoldTake({
     userLanguage: review.userLanguage,
     words: heard.words,
   });
+
+  if (held === "unavailable") {
+    return null;
+  }
 
   return {
     attemptId: recordingId,

@@ -15,7 +15,11 @@ import {
 import { hasMissedStart } from "../../library/language/spoken-answer-match";
 import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
-import { namesGradedRecording, toGradedRecording } from "../../spoken-takes/_utils/held-takes";
+import {
+  DISPUTED_REVIEW_GRADE,
+  namesGradedRecording,
+  toGradedRecording,
+} from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
 import { heardTakeSchema, recordOrHoldTake } from "./_utils/record-or-hold-take";
 import { type PronunciationAnswer } from "./_utils/record-pronunciation-answer";
@@ -222,10 +226,10 @@ export async function answerPronunciationReview({
     result = await runAnswerGrade({
       ...claim,
       acceptsSaved: (saved) => saved.status !== "heard",
-      grade: async () => ({
-        grade: await recordOrHoldTake({ heard, recordingId, review, sentence, userId }),
-        status: "graded",
-      }),
+      grade: async () => {
+        const grade = await recordOrHoldTake({ heard, recordingId, review, sentence, userId });
+        return grade ? { grade, status: "graded" } : DISPUTED_REVIEW_GRADE;
+      },
     });
   }
 
@@ -234,6 +238,10 @@ export async function answerPronunciationReview({
   }
 
   const { grade, status } = result.result;
+
+  if (status === DISPUTED_REVIEW_GRADE.status) {
+    return { status: "notFound" };
+  }
 
   return status === "noSpeech" || status === "missedStart"
     ? { status }

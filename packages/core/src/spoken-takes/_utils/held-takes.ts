@@ -15,6 +15,8 @@ import { type SpokenWordResult } from "../../library/language/spoken-answer-matc
 /** A held take another write already counted or deleted, so this write must count nothing. */
 export const HELD_TAKE_GONE = "heldTakeGone";
 
+export const DISPUTED_REVIEW_GRADE = { status: "disputed" } as const;
+
 export function hashSpokenAudio(audio: SpokenAudio): string {
   return createHash("sha256").update(audio.bytes).digest("hex");
 }
@@ -47,6 +49,7 @@ export function namesGradedRecording(saved: JsonObject, status: string): boolean
 const storedContextSchema = z.record(z.string(), z.json());
 
 export type HeldTake = {
+  canHold?: (tx: TransactionClient) => Promise<boolean>;
   /** What counting the take later reads; the surface's schema reads it back. */
   context: object;
   focusWord?: string | null;
@@ -78,7 +81,7 @@ export type HeldTake = {
  * learner's lock, which the write that counts a take also takes, so a retry never holds a take
  * again after it counted.
  */
-export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held"> {
+export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held" | "unavailable"> {
   const count = await prisma.$transaction(async (tx) => {
     await lockLearner(tx, { userId: take.userId });
 
@@ -87,11 +90,19 @@ export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held"
       where: { id: take.id, userId: take.userId },
     });
 
-    return counted ? null : insertHeldTake(tx, take);
+    if (counted) {
+      return "counted" as const;
+    }
+
+    if (take.canHold && !(await take.canHold(tx))) {
+      return "unavailable" as const;
+    }
+
+    return insertHeldTake(tx, take);
   });
 
-  if (count === null) {
-    return "counted";
+  if (typeof count === "string") {
+    return count;
   }
 
   if (count > 0) {

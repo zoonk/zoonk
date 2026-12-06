@@ -1,15 +1,38 @@
 import { prisma } from "@zoonk/db";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { answerPronunciationReview } from "../language/pronunciation/answer-pronunciation-review";
 import { finishPronunciationRound } from "../language/pronunciation/finish-pronunciation-round";
 import {
+  AUDIO,
   TIME_ZONE,
   dropNextHeldTake,
   learnerWithReview,
   sayReview,
 } from "./_test-utils/spoken-takes";
 import { disputeSpokenTake } from "./dispute-spoken-take";
+import { SPOKEN_TAKE_RETENTION_DAYS } from "./spoken-take-contract";
+import { deleteExpiredSpokenTakes } from "./spoken-take-sweeps";
+
+function submitReview({
+  attemptId,
+  goalId,
+  reviewId,
+  roundId,
+}: {
+  attemptId: string;
+  goalId: string;
+  reviewId: string;
+  roundId: string;
+}) {
+  return answerPronunciationReview({
+    audio: AUDIO,
+    fields: { attemptId, durationMs: 900, goalId, roundId, timeZone: TIME_ZONE },
+    reviewId,
+  });
+}
 
 describe("held pronunciation review takes", () => {
   it("a later pronunciation success retains its schedule when an earlier hold is retried", async () => {
@@ -63,5 +86,46 @@ describe("held pronunciation review takes", () => {
     await expect(disputeSpokenTake({ takeId: first.attemptId })).resolves.toMatchObject({
       status: "counted",
     });
+  });
+
+  it("a late replay of the original grade cannot count a previously disputed recording", async () => {
+    const { goal, review } = await learnerWithReview();
+
+    const take = {
+      attemptId: crypto.randomUUID(),
+      goalId: goal.id,
+      reviewId: review.id,
+      roundId: crypto.randomUUID(),
+    };
+
+    const first = await sayReview({ ...take, heard: "hent" });
+
+    await expect(disputeSpokenTake({ takeId: first.attemptId })).resolves.toMatchObject({
+      status: "disputed",
+    });
+
+    await prisma.spokenTake.update({
+      data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
+      where: { id: first.attemptId },
+    });
+
+    await deleteExpiredSpokenTakes();
+
+    await expect(prisma.spokenTake.count({ where: { id: first.attemptId } })).resolves.toBe(0);
+
+    const replay = await submitReview(take);
+
+    const finished = await finishPronunciationRound({
+      input: { goalId: goal.id, timeZone: TIME_ZONE },
+      roundId: take.roundId,
+    });
+
+    await expect(prisma.attempt.count({ where: { id: first.attemptId } })).resolves.toBe(0);
+    expect(finished).toStrictEqual({ status: "invalid" });
+    expect(replay).toStrictEqual({ status: "notFound" });
+
+    const saved = await prisma.modelGrade.findUnique({ where: { id: first.attemptId } });
+
+    expect(saved?.result).toStrictEqual({ status: "disputed" });
   });
 });
