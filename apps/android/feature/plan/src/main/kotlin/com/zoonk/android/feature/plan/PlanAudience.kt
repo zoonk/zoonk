@@ -3,7 +3,6 @@ package com.zoonk.android.feature.plan
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,16 +48,14 @@ internal fun PlanAudienceChoice(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionLabel(stringResource(R.string.plan_audience_title))
-        Column(Modifier.selectableGroup()) {
-            AUDIENCE_CHOICES.forEach { choice ->
-                ChoiceRow(
-                    label = stringResource(choice.label),
-                    description = stringResource(choice.detail),
-                    selected = choice.audience == audience.shown,
-                    onSelect = { if (choice.audience != audience.shown) asking = choice.audience },
-                    enabled = !pending,
-                )
-            }
+        ChoiceRows(AUDIENCE_CHOICES, selected = { it.audience == audience.shown }) { choice ->
+            ChoiceRow(
+                label = stringResource(choice.label),
+                description = stringResource(choice.detail),
+                selected = choice.audience == audience.shown,
+                onSelect = { if (choice.audience != audience.shown) asking = choice.audience },
+                enabled = !pending,
+            )
         }
     }
 

@@ -103,7 +103,6 @@ private fun ToolRow(
     val button =
         @Composable {
             val described = Modifier.semantics { contentDescription = action }
-            // Main's: a tool still to answer asks with an outline; an answered one's Change is quiet.
             if (tool.choice == null) {
                 OutlinedButton(onClick = onChoose, modifier = described) { Text(stringResource(R.string.plan_choose)) }
             } else {
@@ -298,16 +297,14 @@ internal fun ColumnScope.ToolChoiceForm(
         title = tool.name,
         description = stringResource(R.string.plan_tool_have_question),
         body = {
-            Column(Modifier.selectableGroup()) {
-                TOOL_CHOICES.forEach { option ->
-                    ChoiceRow(
-                        label = stringResource(option.label),
-                        description = stringResource(option.description),
-                        selected = option.choice == chosen,
-                        onSelect = { onDraft(draft.copy(choice = option.choice)) },
-                        enabled = !pending,
-                    )
-                }
+            ChoiceRows(TOOL_CHOICES, selected = { it.choice == chosen }) { option ->
+                ChoiceRow(
+                    label = stringResource(option.label),
+                    description = stringResource(option.description),
+                    selected = option.choice == chosen,
+                    onSelect = { onDraft(draft.copy(choice = option.choice)) },
+                    enabled = !pending,
+                )
             }
             if (chosen == PlanTool.Choice.SETUP) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
