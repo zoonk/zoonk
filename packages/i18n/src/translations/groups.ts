@@ -57,6 +57,7 @@ function plainShape(english: string): Shape {
     exact: new Set(),
     key: `${RAW}${english.trim()}`,
     names: [],
+    numbers: new Set(),
     selectors: [],
     words: english.trim().split(/\s+/u).length,
   };

@@ -18,8 +18,10 @@ export type Shape = {
   selectors: string[];
   /** Per selector, the argument this copy shows as the plural's count instead of `#`. */
   counts: (string | undefined)[];
-  /** Exact plural branches the English itself has, such as `=0`. */
+  /** Exact plural branches the English itself has, such as `=0`, left out when they read like their category. */
   exact: Set<string>;
+  /** Arguments the English formats as `{name, number}`, which reads like a native `%d` and the same as `{name}`. */
+  numbers: Set<string>;
   words: number;
 };
 
@@ -48,6 +50,11 @@ export function isBranching(
   element: MessageFormatElement,
 ): element is PluralElement | SelectElement {
   return element.type === TYPE.plural || element.type === TYPE.select;
+}
+
+/** `{name, number}` without a style formats like an argument does on Apple and Android. */
+export function isPlainNumber(element: MessageFormatElement) {
+  return element.type === TYPE.number && !element.style;
 }
 
 export function isNamed(element: MessageFormatElement) {
@@ -151,7 +158,8 @@ function tokenize({
 
     if (isNamed(element)) {
       const index = tokens.names.indexOf(element.value);
-      return { ...element, value: index === -1 ? element.value : token(NAME, index) };
+      const value = index === -1 ? element.value : token(NAME, index);
+      return isPlainNumber(element) ? { type: TYPE.argument, value } : { ...element, value };
     }
 
     if (isBranching(element)) {
@@ -202,14 +210,60 @@ function exactBranches(elements: MessageFormatElement[]) {
   );
 }
 
+/**
+ * An English exact branch that reads like the category its number falls in, such as `=0 {# lessons}` beside
+ * `other {# lessons}`, says nothing a native plural can't, so it doesn't make the string another one.
+ */
+function withoutRedundantExact(elements: MessageFormatElement[]): MessageFormatElement[] {
+  const rules = new Intl.PluralRules("en");
+
+  return elements.map((element) => {
+    if (!isBranching(element)) {
+      return element;
+    }
+
+    const options = Object.fromEntries(
+      Object.entries(element.options).flatMap(([key, option]) => {
+        const value = withoutRedundantExact(option.value);
+        const isExact = element.type === TYPE.plural && key.startsWith("=");
+
+        const twin = isExact
+          ? element.options[rules.select(Number(key.slice(1)))]?.value
+          : undefined;
+
+        const isRedundant =
+          twin !== undefined && canonicalText(withoutRedundantExact(twin)) === canonicalText(value);
+
+        return isRedundant ? [] : [[key, { ...option, value }]];
+      }),
+    );
+
+    return { ...element, options };
+  });
+}
+
+function plainNumbers(elements: MessageFormatElement[]) {
+  const numbers = new Set<string>();
+
+  walk(elements, (element) => {
+    if (isPlainNumber(element) && "value" in element) {
+      numbers.add(element.value);
+    }
+  });
+
+  return numbers;
+}
+
 /** Reads an English source message's shape, or undefined when it doesn't parse as ICU. */
 export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kinds }) {
   const normalized = english.normalize("NFC").replaceAll(SPACES, " ").trim();
-  const elements = normalized ? parseMessage(normalized) : undefined;
+  const parsed = normalized ? parseMessage(normalized) : undefined;
 
-  if (!elements) {
+  if (!parsed) {
     return;
   }
+
+  const elements = withoutRedundantExact(parsed);
 
   const selectors = selectorsOf(elements);
 
@@ -227,6 +281,7 @@ export function shapeOf({ english, kinds = {} }: { english: string; kinds?: Kind
     exact: exactBranches(elements),
     key,
     names,
+    numbers: plainNumbers(elements),
     selectors: tokens.selectors,
     words: key.split(/\s+/u).length,
   } satisfies Shape;

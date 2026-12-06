@@ -17,7 +17,8 @@ describe(shapeOf, () => {
   });
 
   it("tells arguments apart by format and by which one repeats", () => {
-    expect(shape("{count} left").key).not.toBe(shape("{count, number} left").key);
+    expect(shape("{count} left").key).toBe(shape("{count, number} left").key);
+    expect(shape("{count} left").key).not.toBe(shape("{count, number, percent} left").key);
     expect(shape("{a} and {a}").key).not.toBe(shape("{a} and {b}").key);
   });
 
@@ -47,6 +48,17 @@ describe(shapeOf, () => {
     );
 
     expect(android.key).toBe(web.key);
+  });
+
+  it("ignores an English exact branch that reads like its category", () => {
+    const web = shape("{count, plural, =0 {# lessons} one {# lesson} other {# lessons}}");
+    const native = shape("{n, plural, one {{arg1} lesson} other {{arg1} lessons}}", { arg1: "d" });
+
+    expect(web.key).toBe(native.key);
+
+    expect(shape("{count, plural, =0 {No lessons} other {# lessons}}").exact).toStrictEqual(
+      new Set(["=0"]),
+    );
   });
 
   it("leaves ICU quotes and broken ICU out", () => {
@@ -164,6 +176,38 @@ describe(rewrite, () => {
         translation: "{lessons_left, plural, one {{arg1} aula} other {{arg1} aulas}}",
       }),
     ).toBe("{count, plural, one {# aula} other {# aulas}}");
+  });
+
+  it("writes each copy's number arguments in the form its own English uses", () => {
+    expect(
+      rewrite({
+        from: shape("{done, number} of {total, number} done"),
+        to: shape("{arg1} of {arg2} done"),
+        translation: "{done, number} de {total, number} feitos",
+      }),
+    ).toBe("{arg1} de {arg2} feitos");
+
+    expect(
+      rewrite({
+        from: shape("{arg1} of {arg2} done"),
+        to: shape("{done, number} of {total, number} done"),
+        translation: "{arg1} de {arg2} feitos",
+      }),
+    ).toBe("{done, number} de {total, number} feitos");
+  });
+
+  it("drops exact plural branches for a catalog that can't store them", () => {
+    const english = shape("{count, plural, one {Opens tomorrow} other {Opens in # days}}");
+
+    expect(
+      rewrite({
+        from: english,
+        storesExact: false,
+        to: english,
+        translation:
+          "{count, plural, =1 {Ouvre demain} one {Ouvre dans # jour} other {Ouvre dans # jours}}",
+      }),
+    ).toBe("{count, plural, one {Ouvre dans # jour} other {Ouvre dans # jours}}");
   });
 
   it("gives up when the translation's arguments aren't its English's", () => {

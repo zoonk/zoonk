@@ -5,6 +5,7 @@ import {
   addressOf,
   groupsOf,
   hasTranslation,
+  isWeb,
   wordingOf,
 } from "./groups.ts";
 import { rewrite } from "./rewrite.ts";
@@ -38,6 +39,7 @@ export function spreadFrom({
 
       const translation = rewrite({
         from: from.shape,
+        storesExact: isWeb(occurrence),
         to: occurrence.shape,
         translation: from.message.translations[locale] ?? "",
       });

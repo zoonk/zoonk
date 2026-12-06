@@ -3,7 +3,15 @@ import {
   type PluralElement,
   TYPE,
 } from "@formatjs/icu-messageformat-parser";
-import { type Shape, isBranching, isNamed, parseMessage, selectorsOf, walk } from "./messages.ts";
+import {
+  type Shape,
+  isBranching,
+  isNamed,
+  isPlainNumber,
+  parseMessage,
+  selectorsOf,
+  walk,
+} from "./messages.ts";
 
 type Edit = { start: number; end: number; text: string };
 
@@ -27,6 +35,70 @@ function nameEdit({
   return [{ end: start + value.length, start, text: name }];
 }
 
+/** A plain argument and an unstyled number read alike, so each copy keeps the form its own English uses. */
+function namedEdit({
+  message,
+  element,
+  name,
+  to,
+}: {
+  message: string;
+  element: MessageFormatElement;
+  name: string;
+  to: Shape;
+}): Edit[] {
+  const { location } = element;
+  const isPlain = element.type === TYPE.argument;
+  const wantsNumber = to.numbers.has(name);
+
+  if (location && (isPlain || isPlainNumber(element)) && isPlain === wantsNumber) {
+    const text = wantsNumber ? `{${name}, number}` : `{${name}}`;
+    return [{ end: location.end.offset, start: location.start.offset, text }];
+  }
+
+  return nameEdit({ element, message, name });
+}
+
+/** Removes the exact plural branches `keep` lacks, for a catalog that can't store them. */
+function withoutExact({ message, keep }: { message: string; keep: Set<string> }) {
+  const elements = parseMessage(message);
+
+  if (!elements) {
+    return message;
+  }
+
+  const edits: Edit[] = [];
+
+  function visit(list: MessageFormatElement[]) {
+    for (const element of list.filter((item) => isBranching(item))) {
+      for (const [key, option] of Object.entries(element.options)) {
+        const removed = element.type === TYPE.plural && key.startsWith("=") && !keep.has(key);
+
+        if (removed && option.location) {
+          const start = message.lastIndexOf(key, option.location.start.offset);
+          const end = option.location.end.offset;
+          const trailing = /^\s*/u.exec(message.slice(end))?.[0].length ?? 0;
+          edits.push({ end: end + trailing, start, text: "" });
+        } else {
+          visit(option.value);
+        }
+      }
+    }
+  }
+
+  visit(elements);
+  return applyEdits({ edits, text: message });
+}
+
+function applyEdits({ edits, text }: { edits: Edit[]; text: string }) {
+  return edits
+    .toSorted((first, second) => second.start - first.start)
+    .reduce(
+      (result, edit) => `${result.slice(0, edit.start)}${edit.text}${result.slice(edit.end)}`,
+      text,
+    );
+}
+
 /**
  * Rewrites a translation of one copy for another copy of the same string: argument and selector names follow the
  * target's English, and a plural's count moves between `#` and a named argument as the target writes it. The
@@ -37,10 +109,13 @@ export function rewrite({
   translation,
   from,
   to,
+  storesExact = true,
 }: {
   translation: string;
   from: Shape;
   to: Shape;
+  /** False for Apple and Android, whose catalogs can't store a plural branch for one number. */
+  storesExact?: boolean;
 }) {
   const elements = parseMessage(translation);
 
@@ -76,8 +151,9 @@ export function rewrite({
 
     if (isNamed(element)) {
       const index = from.names.indexOf(element.value);
+      const name = to.names[index] ?? "";
       isValid.value &&= index !== -1;
-      edits.push(...nameEdit({ element, message: translation, name: to.names[index] ?? "" }));
+      edits.push(...namedEdit({ element, message: translation, name, to }));
       return;
     }
 
@@ -94,10 +170,6 @@ export function rewrite({
     return;
   }
 
-  return edits
-    .toSorted((first, second) => second.start - first.start)
-    .reduce(
-      (text, edit) => `${text.slice(0, edit.start)}${edit.text}${text.slice(edit.end)}`,
-      translation,
-    );
+  const renamed = applyEdits({ edits, text: translation });
+  return storesExact ? renamed : withoutExact({ keep: new Set(), message: renamed });
 }
