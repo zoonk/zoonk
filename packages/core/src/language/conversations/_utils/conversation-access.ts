@@ -30,8 +30,9 @@ function findTaskSitting({ row, userId }: { row: OwnedCall["row"]; userId: strin
 
 /**
  * Internal: `userId` owns `owned`, from an authenticated core boundary. The call as its owner reads
- * it on every route: locked without Plus where it needs it, and without its result while it's a
- * task of a mock still running.
+ * it on every route: locked without Plus where it needs it, and without its grades while it's a
+ * task of a mock still running. The result itself stays, so an installed app that predates
+ * `runningMockId` shows a finished task with no estimate rather than offering to call again.
  */
 export async function deliverConversationView({
   owned,
@@ -54,7 +55,10 @@ export async function deliverConversationView({
   return {
     ...conversation,
     locked,
-    result: runningMockId ? null : conversation.result,
+    result:
+      runningMockId && conversation.result
+        ? { ...conversation.result, feedback: null }
+        : conversation.result,
     runningMockId,
   };
 }

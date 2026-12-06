@@ -58,17 +58,17 @@ function replayCompletion(conversationId: string) {
 }
 
 describe("a running mock's speaking task", () => {
-  it("withholds its result on every read until the sitting ends, then shows it", async () => {
+  it("withholds its grades on every read until the sitting ends, then shows them", async () => {
     const { call, mock, sectionId } = await sittingTask();
 
     await expect(readCall(call.id)).resolves.toMatchObject({
-      result: null,
+      result: { feedback: null },
       runningMockId: mock.id,
       status: "completed",
     });
 
     await expect(replayCompletion(call.id)).resolves.toMatchObject({
-      conversation: { result: null, runningMockId: mock.id, status: "completed" },
+      conversation: { result: { feedback: null }, runningMockId: mock.id, status: "completed" },
       status: "completed",
     });
 

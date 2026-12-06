@@ -199,7 +199,7 @@ export const languageConversationViewSchema = z
       .nullable()
       .meta({
         description:
-          "Null until the call ends, and while `runningMockId` is set: a mock's tasks are graded once its sitting ends",
+          "Null until the call ends. While `runningMockId` is set, `feedback` is null: a mock's tasks are graded once its sitting ends",
       }),
     runningMockId: uuidSchema()
       .nullable()

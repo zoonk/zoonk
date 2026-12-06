@@ -44712,7 +44712,7 @@
           },
           "result": {
             "nullable": true,
-            "description": "Null until the call ends, and while `runningMockId` is set: a mock's tasks are graded once its sitting ends",
+            "description": "Null until the call ends. While `runningMockId` is set, `feedback` is null: a mock's tasks are graded once its sitting ends",
             "type": "object",
             "properties": {
               "brainPower": {
@@ -45453,7 +45453,7 @@
           },
           "result": {
             "nullable": true,
-            "description": "Null until the call ends, and while `runningMockId` is set: a mock's tasks are graded once its sitting ends",
+            "description": "Null until the call ends. While `runningMockId` is set, `feedback` is null: a mock's tasks are graded once its sitting ends",
             "type": "object",
             "properties": {
               "brainPower": {
