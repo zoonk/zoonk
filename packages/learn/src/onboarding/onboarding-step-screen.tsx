@@ -9,10 +9,10 @@ import {
 import { useAppLocale } from "../_utils/locale";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
-import { type PlanActions } from "../plan/plan-context";
 import { ClaimedDeckProvider, usePreloadedDeck } from "../wait/wait-deck";
 import { getExamTarget, readKnownSubjects } from "./_utils/onboarding-view-reads";
 import { getGoalSubject } from "./goal-subject";
+import { type RevealPlanActions } from "./onboarding-actions";
 import {
   type OnboardingActions,
   type OnboardingRoutes,
@@ -180,7 +180,7 @@ function StepScreen({
   plan: {
     buddy?: LearnBuddy | null;
     initialPlan: RevealedPlan | null;
-    planActions: Omit<PlanActions, "readPlanAgain">;
+    planActions: RevealPlanActions;
   };
   profile: ProfileStepState;
   routes: OnboardingRoutes;
@@ -283,7 +283,14 @@ function StepScreen({
           {...wait}
           actions={actions}
           buddy={plan.buddy}
-          goal={{ displayName: view.goal.displayName, kind: view.goal.kind }}
+          goal={{
+            audience:
+              view.goal.audience && plan.planActions.audience
+                ? { ...view.goal.audience, ...plan.planActions.audience }
+                : null,
+            displayName: view.goal.displayName,
+            kind: view.goal.kind,
+          }}
           goalId={view.goal.id}
           initialPlan={plan.initialPlan}
           isGuest={isGuest}

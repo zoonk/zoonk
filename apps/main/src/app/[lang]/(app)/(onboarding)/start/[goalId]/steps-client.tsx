@@ -10,8 +10,10 @@ import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
 import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
 import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
-import { type PlanActions } from "@zoonk/learn/journey/journey-screen";
-import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
+import {
+  type RevealPlanActions,
+  type RevealedPlan,
+} from "@zoonk/learn/onboarding/onboarding-actions";
 import { StepsFlow } from "@zoonk/learn/onboarding/steps-flow";
 import { PageDeckProvider } from "@zoonk/learn/wait/wait-deck";
 import { retryGenerationAction } from "../onboarding-actions";
@@ -23,7 +25,7 @@ export function StepsClient(props: {
   initialPlan: RevealedPlan | null;
   isGuest: boolean;
   onboarding: OnboardingView;
-  planActions: Omit<PlanActions, "adviseOnBases" | "findTimeToCover" | "readPlanAgain">;
+  planActions: Omit<RevealPlanActions, "adviseOnBases" | "findTimeToCover">;
   userId: string;
 }) {
   const navigation = useOnboardingNavigation();

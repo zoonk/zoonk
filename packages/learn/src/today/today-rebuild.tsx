@@ -114,12 +114,13 @@ export function TodayRebuild({ asked = false }: { asked?: boolean }) {
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         <ListRowDescription>{body}</ListRowDescription>
+        {/* Under the words, as Plan's notice has it, so a narrow column never squeezes them. */}
+        {shown === "failed" && (
+          <span className="mt-2 flex">
+            <RetryButton onRetried={() => setRetried(true)} />
+          </span>
+        )}
       </ListRowContent>
-      {shown === "failed" && (
-        <span className="flex shrink-0 items-center">
-          <RetryButton onRetried={() => setRetried(true)} />
-        </span>
-      )}
     </ListRow>
   );
 }

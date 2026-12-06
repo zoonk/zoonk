@@ -15,7 +15,6 @@ import { useFormatDuration } from "../_utils/time-format";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
-import { type PlanActions } from "../plan/plan-context";
 import {
   type FlowState,
   applyAnswer,
@@ -23,6 +22,7 @@ import {
   isStepScreen,
   openStep,
 } from "./_utils/answered-step";
+import { type RevealPlanActions } from "./onboarding-actions";
 import {
   type AnswerOutcome,
   type OnboardingActions,
@@ -72,7 +72,7 @@ type StepsFlowProps = {
   isGuest: boolean;
   navigation: OnboardingNavigation;
   onboarding: OnboardingView;
-  planActions: Omit<PlanActions, "readPlanAgain">;
+  planActions: RevealPlanActions;
   routes: OnboardingRoutes;
 };
 
