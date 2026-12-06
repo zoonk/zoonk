@@ -2,13 +2,12 @@ import SwiftUI
 import UIKit
 
 extension View {
-  /// `isFooter`: the bar ends a sheet, so on a phone its buttons stack with the main one on top
-  /// (`BarLines`).
+  /// In a sheet (`zoonkSheet()`) the bar is the sheet's footer: on a phone its buttons stack with
+  /// the main one on top (`BarLines`).
   func bottomBar<Actions: View>(
-    note: BarNote? = nil, band: BarBand? = nil, isFooter: Bool = false,
-    @ViewBuilder _ actions: () -> Actions
+    note: BarNote? = nil, band: BarBand? = nil, @ViewBuilder _ actions: () -> Actions
   ) -> some View {
-    modifier(BottomBarPlacement(note: note, band: band, isFooter: isFooter, actions: actions()))
+    modifier(BottomBarPlacement(note: note, band: band, actions: actions()))
   }
 }
 
@@ -133,9 +132,9 @@ private struct BandArrival: ViewModifier {
 private struct BottomBarPlacement<Actions: View>: ViewModifier {
   let note: BarNote?
   let band: BarBand?
-  let isFooter: Bool
   let actions: Actions
 
+  @Environment(\.isInSheet) private var isInSheet
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.isTaskScreen) private var isTask
   @Environment(\.windowWidth) private var windowWidth
@@ -173,7 +172,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
           .padding(.top, 16)
       }
 
-      BarLines(spacing: 8, isWide: isWide, isFooter: isFooter) {
+      BarLines(spacing: 8, isWide: isWide, isFooter: isInSheet) {
         actions
       }
       .buttonSizing(.flexible)
