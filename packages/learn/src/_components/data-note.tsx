@@ -18,7 +18,7 @@ export function DataNote({ source, url }: { source: string | null; url?: string 
     <p className="text-muted-foreground text-xs" data-slot="data-note">
       {label.slice(0, start)}
       <a
-        className="hover:text-foreground focus-visible:ring-ring/50 hit-area relative rounded-sm underline underline-offset-2 outline-none focus-visible:ring-[3px]"
+        className="hover:text-foreground focus-visible:ring-ring/50 hit-area relative rounded-sm underline underline-offset-2 outline-none focus-visible:ring-3"
         href={url}
         rel="noreferrer"
         target="_blank"
