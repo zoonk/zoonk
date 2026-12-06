@@ -1,11 +1,17 @@
 package com.zoonk.android.feature.practice
 
+import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.SayItListeningInput
+import com.zoonk.api.models.SpokenAnswerGrade
+import com.zoonk.android.feature.audio.VoiceRecording
 import android.content.Context
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.mistakes.noChoices
+import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.AppCache
@@ -163,6 +169,21 @@ internal fun practiceViewModel(
                 key: BlockKey,
                 timeZone: String,
             ): StudyBlockCompletion = error("Not used")
+
+            override suspend fun speakSayIt(
+                session: AuthenticatedSession,
+                key: BlockKey,
+                stepId: UUID,
+                recording: VoiceRecording,
+                attemptId: UUID,
+                timeZone: String,
+            ): SpokenAnswerGrade = error("Not used")
+
+            override suspend fun listenSayIt(
+                session: AuthenticatedSession,
+                key: BlockKey,
+                input: SayItListeningInput,
+            ): LessonStepCheckResult = error("Not used")
         }
     return QuestionBlockViewModel(
         BlockKey(
@@ -174,13 +195,16 @@ internal fun practiceViewModel(
         },
         UnusedSessionSteps,
         unusedFocusTests(cache),
+        noChoices(),
+        FakeSession(null),
     )
 }
 
 /** Loads the block and starts its run, as the screen does once its questions show. */
 internal fun QuestionBlockViewModel.started() =
     runBlocking { block.load() }.let {
-        questions((block.state.value as LoadState.Loaded).value).also { begin(it.questions) }
+        begin((block.state.value as LoadState.Loaded).value)
+        requireNotNull(read.value)
     }
 
 internal class FailingSessionContinuation : SessionSteps {

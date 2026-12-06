@@ -288,7 +288,7 @@ private val LESSON_BANK_GAP = 16.dp
  * and the buddy's [ask].
  */
 @Composable
-private fun practiceVerdict(
+internal fun practiceVerdict(
     shown: ShownVerdict?,
     feedback: AnswerFeedback?,
     index: Int,
