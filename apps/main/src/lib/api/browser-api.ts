@@ -30,8 +30,7 @@ type BrowserWrite = {
   /** The page's language, for answers whose labels and saved words are in it. */
   language?: string;
   path: `/v1/${string}`;
-  /** A request that gets no answer in this time counts as not reaching the API. */
-  timeoutMs?: number;
+  signal?: AbortSignal;
 };
 
 /**
@@ -44,21 +43,22 @@ export async function sendFromBrowser({
   language,
   method,
   path,
-  timeoutMs,
+  signal,
 }: BrowserWrite & {
   /** For a save made as the page goes away: the request outlives the page. */
   keepalive?: boolean;
   method: "DELETE" | "PATCH" | "POST" | "PUT";
 }): Promise<Response | null> {
   const { data: response } = await safeAsync(async () => {
-    const auth = await getWorkflowAuthHeaders();
+    const auth = await getWorkflowAuthHeaders(signal);
+    signal?.throwIfAborted();
     const headers = language ? { ...auth, "Accept-Language": language } : auth;
 
     return fetch(`${getBrowserApiUrl()}${path}`, {
       ...toRequestBody({ body, headers }),
       keepalive,
       method,
-      signal: timeoutMs === undefined ? undefined : AbortSignal.timeout(timeoutMs),
+      signal,
     });
   });
 

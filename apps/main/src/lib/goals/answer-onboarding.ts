@@ -44,13 +44,15 @@ export async function answerOnboarding({
   goalId: string;
   input: OnboardingAnswerInput;
 }): Promise<AnswerOutcome> {
+  const signal = AbortSignal.timeout(ANSWER_DEADLINE_MS);
+
   const response = await sendFromBrowser({
     body: input,
     keepalive: true,
     language: getPageLanguage(),
     method: "POST",
     path: `/v1/goals/${encodeURIComponent(goalId)}/onboarding/answers`,
-    timeoutMs: ANSWER_DEADLINE_MS,
+    signal,
   });
 
   if (!response) {
@@ -58,6 +60,10 @@ export async function answerOnboarding({
   }
 
   const body: unknown = await response.json().catch(() => null);
+
+  if (signal.aborted) {
+    return { status: "failed" };
+  }
 
   if (response.ok) {
     const view = onboardingViewSchema.safeParse(body);
