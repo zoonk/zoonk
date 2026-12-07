@@ -17,8 +17,15 @@ export type ExamDaysFinding =
 
 const UNKNOWN: ExamDaysFinding = { dates: [], source: null, status: "unknown" };
 
+/** A day the calendar has: "2027-02-30" parses, but reads back as March 2. */
 function isRealDate(date: string): boolean {
-  return ISO_DATE_PATTERN.test(date) && !Number.isNaN(Date.parse(date));
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+
+  return (
+    ISO_DATE_PATTERN.test(date) &&
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().startsWith(date)
+  );
 }
 
 function cleanDays(dates: FoundDay[]): FoundDay[] {

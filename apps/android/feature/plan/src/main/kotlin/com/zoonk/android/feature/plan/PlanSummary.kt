@@ -291,8 +291,10 @@ private fun PlanMeter(
                 fontWeight = FontWeight.Medium,
             )
             page.finish?.let {
-                val date = formatDate(it.date, locale, DateStyle.Short)
-                val spoken = "${stringResource(R.string.plan_exam_day)} $date"
+                val day = formatDate(it.date, locale, DateStyle.Short)
+                val date = if (it.estimate) stringResource(R.string.plan_date_estimate, day) else day
+                val said = if (it.estimate) stringResource(R.string.plan_date_estimate_spoken, day) else day
+                val spoken = "${stringResource(R.string.plan_exam_day)} $said"
                 Row(
                     Modifier.clearAndSetSemantics { contentDescription = spoken },
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

@@ -30,7 +30,7 @@ export function DaysLeft({ days, estimated = false }: { days: number; estimated?
   const daysLeftText = useDaysLeftText();
 
   if (!estimated || days <= 0) {
-    return daysLeftText(days);
+    return daysLeftText(days, { estimated });
   }
 
   return (

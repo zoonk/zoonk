@@ -1,5 +1,5 @@
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
-import { type ExamDate, type ExamEdition } from "./blueprint-contract";
+import { type ExamDate, type ExamEdition, examDateSchema } from "./blueprint-contract";
 import { isPassageExactlyInDocument, normalizeText } from "./passage-check";
 
 type FoundDays = Exclude<ExamDaysFinding, { status: "unknown" }>;
@@ -49,119 +49,165 @@ function statesDay({ date, passage }: { date: string; passage: string }): boolea
   return new RegExp(`(?<!\\d)0?${day}(?!\\d)`, "u").test(line);
 }
 
-const GOVERNMENT_LABELS = new Set(["go", "gob", "gouv", "gov", "govt"]);
-const COUNTRY_CODE_LENGTH = 2;
-const SHORT_SECOND_LEVEL = 3;
+const DRAFT_MARKS = [
+  "draft",
+  "проект",
+  "proyecto",
+  "projeto",
+  "projet",
+  "entwurf",
+  "bozza",
+  "minuta",
+  "taslak",
+  "projekt",
+  "草案",
+  "초안",
+];
 
-function toHost(url: string | null): string | null {
-  return url
-    ? (URL.parse(url)
-        ?.hostname.toLowerCase()
-        .replace(/^www\./u, "") ?? null)
-    : null;
+/** An order still out for comment isn't the edition's own days, whatever the finding calls it. */
+function readStatus(finding: FoundDays): FoundDays["status"] {
+  const words = [finding.source.title ?? "", ...finding.dates.map((day) => day.passage)]
+    .join(" ")
+    .toLowerCase();
+
+  return finding.status === "official" && DRAFT_MARKS.some((mark) => words.includes(mark))
+    ? "draft"
+    : finding.status;
 }
 
-function toSite(host: string): string {
-  const labels = host.split(".");
-  const [tld = "", second = ""] = labels.toReversed();
+function monthNames({ date, language }: { date: string; language: string }): string[] {
+  const at = new Date(`${date}T12:00:00.000Z`);
 
-  const keeps =
-    labels.length > 2 && tld.length === COUNTRY_CODE_LENGTH && second.length <= SHORT_SECOND_LEVEL
-      ? 3
-      : 2;
+  const styles: Intl.DateTimeFormatOptions[] = [
+    { day: "numeric", month: "long" },
+    { day: "numeric", month: "short" },
+    { month: "long" },
+    { month: "short" },
+  ];
 
-  return labels.slice(-keeps).join(".");
+  return [language, "en"].flatMap((locale) =>
+    styles.flatMap((style) =>
+      new Intl.DateTimeFormat(locale, { ...style, timeZone: "UTC" })
+        .formatToParts(at)
+        .filter((part) => part.type === "month")
+        .map((part) => part.value.toLowerCase().replace(/\.$/u, "")),
+    ),
+  );
 }
 
-function isGovernmentHost(host: string): boolean {
-  const [tld = "", second = ""] = host.split(".").toReversed();
-  return tld === "gov" || (tld.length === COUNTRY_CODE_LENGTH && GOVERNMENT_LABELS.has(second));
-}
-
-/** A timetable counts only from the exam's own sites (its notice's and sources') or a government's. */
-export function isOfficialHost({
-  knownUrls,
-  url,
+/** The quoted line names the day's month, in words or with the day in numbers ("10.06", "6/10"). */
+function statesMonth({
+  date,
+  language,
+  passage,
 }: {
-  knownUrls: readonly (string | null)[];
-  url: string | null;
+  date: string;
+  language: string;
+  passage: string;
 }): boolean {
-  const host = toHost(url);
+  const line = (passage.split("…").at(-1) ?? "").toLowerCase();
+  const [, month = "", day = ""] = date.split("-");
+  const numeric = [`${day}.${month}`, `${month}/${day}`, `${day}/${month}`, `${month}-${day}`];
 
-  if (!host) {
-    return false;
-  }
+  const short = [
+    `${Number(day)}.${month}`,
+    `${Number(month)}/${Number(day)}`,
+    `${Number(day)}/${Number(month)}`,
+  ];
 
-  const sites = knownUrls.flatMap((known) => {
-    const knownHost = toHost(known);
-    return knownHost ? [toSite(knownHost)] : [];
-  });
-
-  return isGovernmentHost(host) || sites.includes(toSite(host));
+  return (
+    [...numeric, ...short].some((form) => line.includes(form)) ||
+    monthNames({ date, language }).some((name) => name.length >= 3 && line.includes(name))
+  );
 }
 
 function isDayStated({
   day,
   edition,
+  language,
   status,
   text,
-  today,
 }: {
   day: FoundDays["dates"][number];
   edition: ExamEdition;
+  language: string;
   status: FoundDays["status"];
   text: string;
-  today: string;
 }): boolean {
   const isThisEdition = status !== "lastSitting";
 
   return (
+    examDateSchema.shape.date.safeParse(day.date).success &&
     isQuoted({ passage: day.passage, text }) &&
     statesDay({ date: day.date, passage: day.passage }) &&
+    statesMonth({ date: day.date, language, passage: day.passage }) &&
     statesYear({ passage: day.passage, year: day.date.slice(0, YEAR_LENGTH) }) &&
     (!isThisEdition ||
       edition.year === null ||
-      statesYear({ passage: day.passage, year: edition.year })) &&
-    (status !== "official" || day.date >= today) &&
-    (status !== "lastSitting" || day.date < today)
+      statesYear({ passage: day.passage, year: edition.year }))
   );
 }
 
+/** The days a finding of that kind can hold: an order's days still ahead, a past sitting's past. */
+function isInItsTime({
+  date,
+  status,
+  today,
+}: {
+  date: string;
+  status: FoundDays["status"];
+  today: string;
+}) {
+  if (status === "official") {
+    return date >= today;
+  }
+
+  return status === "draft" || date < today;
+}
+
+export type StatedExamDays = { days: ExamDate[]; status: FoundDays["status"] };
+
 /**
- * The days the finding's document states, as the edition's cited days, or null when the document
- * has no text or any day isn't stated as found: last year's order can't pass as this year's.
+ * The days the finding's document states, as cited days of the kind they are, or null when the
+ * document has no text or any day isn't stated as found: last year's order can't pass as this
+ * year's, a draft can't pass as final, and a real line can't carry another day.
  */
 export function toStatedExamDays({
   edition,
   finding,
+  language,
   now,
   sourceId,
   text,
 }: {
   edition: ExamEdition;
   finding: FoundDays;
+  language: string;
   now: Date;
   sourceId: string;
   text: string | null;
-}): ExamDate[] | null {
+}): StatedExamDays | null {
   const today = toDay(now);
+  const status = readStatus(finding);
+  const dates = finding.dates.filter((day) => isInItsTime({ date: day.date, status, today }));
 
   if (
     !text ||
-    !finding.dates.every((day) =>
-      isDayStated({ day, edition, status: finding.status, text, today }),
-    )
+    dates.length === 0 ||
+    !dates.every((day) => isDayStated({ day, edition, language, status, text }))
   ) {
     return null;
   }
 
-  return finding.dates.map((day) => ({
+  const days = dates.map((day) => ({
     citation: { passage: day.passage, sourceId },
     date: day.date,
-    kind: "exam",
+    kind: "exam" as const,
     label: day.label,
     startTime: null,
   }));
+
+  return { days, status };
 }
 
 function basisYear(dates: readonly ExamDate[]): number | null {

@@ -144,6 +144,15 @@ describe(recordExamDays, () => {
     ]);
 
     expect(confirmed.edition.sourceIds).toContain(order.id);
+
+    await expect(
+      recordExamDays({
+        examBlueprintId: blueprint.id,
+        finding: { dates: [official], source: SOURCE, status: "official" },
+        sourceId: order.id,
+      }),
+    ).resolves.toBe("days");
+
     expect(confirmed.edition.expectedFrom?.dates).toHaveLength(1);
     expect(confirmed.examDate).toStrictEqual(new Date("2027-06-03T00:00:00.000Z"));
   });

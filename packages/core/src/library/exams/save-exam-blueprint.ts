@@ -22,6 +22,7 @@ import {
   topicFrequencySchema,
 } from "./blueprint-contract";
 import { type BlueprintChange, mergeBlueprintContent, movesExamDays } from "./blueprint-diff";
+import { carryLookups } from "./blueprint-lookups";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 import { isSameNotice } from "./stored-facts";
 import { readOverStored } from "./stored-reading";
@@ -217,9 +218,24 @@ async function updateBlueprint({
   const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, current.id);
 
+    const locked = await tx.examBlueprint.findUnique({
+      select: { edition: true },
+      where: { id: current.id },
+    });
+
+    const written = {
+      ...content,
+      edition: carryLookups({
+        datesChanged: changes.some(({ field }) => field === "edition.dates"),
+        latest: examEditionSchema.safeParse(locked?.edition).data ?? read.edition,
+        merged: content.edition,
+        read: read.edition,
+      }),
+    };
+
     const updated = await tx.examBlueprint.update({
       data: {
-        ...toContentColumns(content),
+        ...toContentColumns(written),
         board,
         sourceId: input.sourceId,
         ...(input.reread && { noticeRereadSource: content.edition.sourceHash ?? input.sourceId }),

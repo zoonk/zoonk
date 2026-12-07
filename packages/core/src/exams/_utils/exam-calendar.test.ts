@@ -255,6 +255,11 @@ describe(getExamCalendar, () => {
       estimated: false,
       stageDays: [{ date: "2027-09-10" }],
     });
+
+    expect(getExamCalendar({ blueprint: ege, goal: goalOn("2027-06-04") })).toMatchObject({
+      estimated: false,
+      stageDays: [{ date: "2027-06-04" }],
+    });
   });
 
   it("falls back to the goal's own date when the year the learner named has passed", () => {

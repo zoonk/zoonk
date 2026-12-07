@@ -10,11 +10,12 @@ import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type ExamDate, type ExamEdition, examEditionSchema } from "./blueprint-contract";
 import {
+  type StatedExamDays,
   hasNoExamDayAhead,
   isNewerBasis,
-  isOfficialHost,
   toStatedExamDays,
 } from "./exam-days-check";
+import { isOfficialHost } from "./exam-days-host";
 import { readBlueprintContent, toDateColumns } from "./save-exam-blueprint";
 
 export type ExamDaysLookup = {
@@ -46,7 +47,7 @@ async function hasOrganizerDayGoals(examBlueprintId: string): Promise<boolean> {
   );
 }
 
-/** Claims the lookup by stamping its check, so learners joining at once pay for one. */
+/** Claims the lookup by stamping it, so learners joining at once pay for one. */
 async function claimExamDaysLookup({
   examBlueprintId,
   weekly,
@@ -56,22 +57,22 @@ async function claimExamDaysLookup({
 }): Promise<boolean> {
   const now = new Date();
   const interval = weekly ? WEEKLY_INTERVAL_DAYS : RESEARCH_INTERVAL_DAYS;
-  const checkedBefore = new Date(now.getTime() - interval * MS_PER_DAY);
+  const claimedBefore = new Date(now.getTime() - interval * MS_PER_DAY);
 
   const claimed = await prisma.$executeRaw`
     UPDATE exam_blueprints
     SET edition = jsonb_set(
       COALESCE(edition, '{}'::jsonb),
       '{expectedFrom}',
-      jsonb_build_object(
-        'checkedAt', ${now.toISOString()}::text,
-        'dates', COALESCE(edition->'expectedFrom'->'dates', '[]'::jsonb)
-      )
+      CASE
+        WHEN jsonb_typeof(edition->'expectedFrom') = 'object' THEN edition->'expectedFrom'
+        ELSE '{"dates": []}'::jsonb
+      END || jsonb_build_object('claimedAt', ${now.toISOString()}::text)
     )
     WHERE id = ${examBlueprintId}::uuid
       AND (
-        edition->'expectedFrom'->>'checkedAt' IS NULL
-        OR (edition->'expectedFrom'->>'checkedAt')::timestamptz <= ${checkedBefore}
+        edition->'expectedFrom'->>'claimedAt' IS NULL
+        OR (edition->'expectedFrom'->>'claimedAt')::timestamptz <= ${claimedBefore}
       )
   `;
 
@@ -120,38 +121,65 @@ function withExamDays({ days, edition }: { days: ExamDate[]; edition: ExamEditio
   );
 }
 
+function listDays(dates: readonly ExamDate[]): string {
+  return dates
+    .map((date) => date.date)
+    .toSorted()
+    .join(",");
+}
+
+function hasSameDays(first: readonly ExamDate[], second: readonly ExamDate[]): boolean {
+  return first.length > 0 && listDays(first) === listDays(second);
+}
+
+/** A replayed recording reports what it found again, so the plans it owes still follow it. */
 function applyFinding({
   checkedAt,
-  days,
   edition,
-  finding,
   sourceId,
+  stated,
 }: {
   checkedAt: string;
-  days: ExamDate[] | null;
   edition: ExamEdition;
-  finding: ExamDaysFinding;
   sourceId: string | null;
+  stated: StatedExamDays | null;
 }): { change: ExamDaysChange; edition: ExamEdition } {
   const basis = edition.expectedFrom?.dates ?? [];
-  const checked = { ...edition, expectedFrom: { checkedAt, dates: basis } };
 
-  if (!days || !sourceId || !hasNoExamDayAhead({ edition, now: new Date(checkedAt) })) {
+  const checked = {
+    ...edition,
+    expectedFrom: { ...edition.expectedFrom, checkedAt, dates: basis },
+  };
+
+  const examDays = edition.dates.filter((date) => date.kind === "exam");
+
+  if (!stated || !sourceId) {
     return { change: null, edition: checked };
   }
 
-  if (finding.status === "official") {
-    const sourceIds = [...new Set([...(edition.sourceIds ?? []), sourceId])];
+  if (stated.status !== "official") {
+    const isNewer = isNewerBasis({ next: stated.days, stored: basis });
+    const expectedFrom = { ...checked.expectedFrom, dates: stated.days };
 
-    return {
-      change: "days",
-      edition: { ...checked, dates: withExamDays({ days, edition }), sourceIds },
-    };
+    if (isNewer) {
+      return { change: "basis", edition: { ...edition, expectedFrom } };
+    }
+
+    return { change: hasSameDays(stated.days, basis) ? "basis" : null, edition: checked };
   }
 
-  return isNewerBasis({ next: days, stored: basis })
-    ? { change: "basis", edition: { ...edition, expectedFrom: { checkedAt, dates: days } } }
-    : { change: null, edition: checked };
+  if (hasSameDays(stated.days, examDays)) {
+    return { change: "days", edition: checked };
+  }
+
+  if (!hasNoExamDayAhead({ edition, now: new Date(checkedAt) })) {
+    return { change: null, edition: checked };
+  }
+
+  const sourceIds = [...new Set([...(edition.sourceIds ?? []), sourceId])];
+  const dates = withExamDays({ days: stated.days, edition });
+
+  return { change: "days", edition: { ...checked, dates, sourceIds } };
 }
 
 /** The document's text, when it's on the exam's own sites or a government's; else nothing vouches. */
@@ -219,18 +247,12 @@ export async function recordExamDays({
 
     const { edition } = readBlueprintContent(blueprint);
 
-    const days =
+    const stated =
       finding.status === "unknown" || !sourceId
         ? null
-        : toStatedExamDays({ edition, finding, now, sourceId, text });
+        : toStatedExamDays({ edition, finding, language: blueprint.language, now, sourceId, text });
 
-    const applied = applyFinding({
-      checkedAt: now.toISOString(),
-      days,
-      edition,
-      finding,
-      sourceId,
-    });
+    const applied = applyFinding({ checkedAt: now.toISOString(), edition, sourceId, stated });
 
     await tx.examBlueprint.update({
       data: {

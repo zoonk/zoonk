@@ -12,12 +12,7 @@ import {
   readExamMonth,
   readExamYear,
 } from "./exam-edition-days";
-import {
-  findLearnerSitting,
-  findNearestSitting,
-  isWithinSitting,
-  moveSittingToDate,
-} from "./exam-sittings";
+import { findLearnerSitting, findNearestSitting, moveSittingToDate } from "./exam-sittings";
 
 type ExamCalendar = {
   days: ExamDay[];
@@ -34,12 +29,15 @@ function toExamDay(day: ExamDay): ExamDay {
   return { date: day.date, label: day.label, startTime: day.startTime };
 }
 
-/** A date the plan took from the basis stays an estimate until the learner takes the official one. */
+/**
+ * A date the plan took from the basis stays an estimate until the learner takes the official one;
+ * a day of the learner's own, however near, stays theirs.
+ */
 function isExpectedDate({ edition, goalDate }: { edition: ExamEdition | null; goalDate: string }) {
   const year = Number(goalDate.slice(0, YEAR_LENGTH));
   const { days } = getExpectedDays({ edition, examYear: year, from: goalDate });
 
-  return days.some((day) => isWithinSitting({ date: day.date, other: goalDate }));
+  return days.some((day) => day.date === goalDate);
 }
 
 function findOfficialSitting({

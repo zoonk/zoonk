@@ -1,7 +1,8 @@
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { describe, expect, it } from "vitest";
 import { type ExamDate, type ExamEdition } from "./blueprint-contract";
-import { isNewerBasis, isOfficialHost, toStatedExamDays } from "./exam-days-check";
+import { isNewerBasis, toStatedExamDays } from "./exam-days-check";
+import { isOfficialHost } from "./exam-days-host";
 
 const NOW = new Date("2026-12-08T10:00:00.000Z");
 
@@ -40,7 +41,14 @@ function found(
 }
 
 function stated(finding: Exclude<ExamDaysFinding, { status: "unknown" }>, text: string | null) {
-  return toStatedExamDays({ edition: EDITION, finding, now: NOW, sourceId: "order", text });
+  return toStatedExamDays({
+    edition: EDITION,
+    finding,
+    language: "ru",
+    now: NOW,
+    sourceId: "order",
+    text,
+  });
 }
 
 describe(toStatedExamDays, () => {
@@ -50,21 +58,27 @@ describe(toStatedExamDays, () => {
       passage: "ЕГЭ в 2026 году … 4 июня 2026 года (четверг) – физика, литература",
     };
 
-    expect(stated(found("lastSitting", day), ORDER_2026)).toStrictEqual([
-      {
-        citation: { passage: day.passage, sourceId: "order" },
-        date: "2026-06-04",
-        kind: "exam",
-        label: "Физика",
-        startTime: null,
-      },
-    ]);
+    expect(stated(found("lastSitting", day), ORDER_2026)).toStrictEqual({
+      days: [
+        {
+          citation: { passage: day.passage, sourceId: "order" },
+          date: "2026-06-04",
+          kind: "exam",
+          label: "Физика",
+          startTime: null,
+        },
+      ],
+      status: "lastSitting",
+    });
   });
 
   it("takes the edition's own order as its days", () => {
     const day = { date: "2027-06-03", passage: "3 июня 2027 года (четверг) – физика, литература" };
 
-    expect(stated(found("official", day), ORDER_2027)).toHaveLength(1);
+    expect(stated(found("official", day), ORDER_2027)).toMatchObject({
+      days: [{ date: "2027-06-03" }],
+      status: "official",
+    });
   });
 
   it("never takes last year's order as this edition's days", () => {
@@ -124,6 +138,7 @@ describe(toStatedExamDays, () => {
       toStatedExamDays({
         edition: pastEdition,
         finding: found("official", past),
+        language: "ru",
         now: NOW,
         sourceId: "order",
         text: ORDER_2026,
@@ -148,6 +163,78 @@ function basis(date: string): ExamDate {
     startTime: null,
   };
 }
+
+describe("what a looked-up day must prove", () => {
+  const DRAFT_2027 = [
+    "Проект приказа об утверждении единого расписания ЕГЭ в 2027 году",
+    "10 июня 2027 года (четверг) – обществознание, физика",
+  ].join("\n");
+
+  it("keeps a draft as a draft, whatever the finding calls it", () => {
+    const day = {
+      date: "2027-06-10",
+      passage: "Проект приказа … 10 июня 2027 года (четверг) – обществознание, физика",
+    };
+
+    expect(stated(found("official", day), DRAFT_2027)).toMatchObject({ status: "draft" });
+  });
+
+  it("refuses a day in another month than its line, and a day no calendar has", () => {
+    const july = {
+      date: "2027-07-10",
+      passage: "10 июня 2027 года (четверг) – обществознание, физика",
+    };
+
+    expect(stated(found("draft", july), DRAFT_2027)).toBeNull();
+
+    const text = "Расписание 2027 года\n30 января 2027 года – физика";
+
+    const february = {
+      date: "2027-02-30",
+      passage: "Расписание 2027 года … 30 января 2027 года – физика",
+    };
+
+    expect(stated(found("draft", february), text)).toBeNull();
+  });
+
+  it("keeps an order's sittings still ahead when one already passed", () => {
+    const sat = [
+      "SAT 2026-27 test dates",
+      "December 5, 2026 – SAT",
+      "March 6, 2027 – SAT",
+      "May 1, 2027 – SAT",
+    ].join("\n");
+
+    const finding: Exclude<ExamDaysFinding, { status: "unknown" }> = {
+      dates: [
+        {
+          date: "2026-12-05",
+          label: "SAT",
+          passage: "SAT 2026-27 test dates … December 5, 2026 – SAT",
+        },
+        {
+          date: "2027-03-06",
+          label: "SAT",
+          passage: "SAT 2026-27 test dates … March 6, 2027 – SAT",
+        },
+        { date: "2027-05-01", label: "SAT", passage: "SAT 2026-27 test dates … May 1, 2027 – SAT" },
+      ],
+      source: { title: "SAT dates", url: "https://satsuite.collegeboard.org/sat/dates" },
+      status: "official",
+    };
+
+    const result = toStatedExamDays({
+      edition: { ...EDITION, year: null },
+      finding,
+      language: "en",
+      now: NOW,
+      sourceId: "dates",
+      text: sat,
+    });
+
+    expect(result?.days.map((day) => day.date)).toStrictEqual(["2027-03-06", "2027-05-01"]);
+  });
+});
 
 describe(isNewerBasis, () => {
   it("moves only to a later year's days, so a run that misses a draft can't undo it", () => {

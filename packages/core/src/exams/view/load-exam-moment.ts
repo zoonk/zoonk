@@ -87,7 +87,10 @@ export async function loadExamMoment({
 
   return {
     checklist: hasChecklist ? getExamDayChecklist(blueprint) : [],
-    day: pickDay({ days: calendar.days, today }),
+    day: pickDay({
+      days: calendar.stageDays.length > 0 ? calendar.stageDays : calendar.days,
+      today,
+    }),
     dayBefore: getDayBeforePlan({ includesMockExams, shortPlan, today }),
     examName: getExamName({ blueprint, goal }),
     mocksTaken,
