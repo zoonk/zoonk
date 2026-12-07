@@ -10506,9 +10506,9 @@ msgid "{group}: which one will you take?"
 msgstr "{group}: quale sosterrai?"
 
 #: src/plan/notice-day.tsx
-msgctxt "tI8qvu"
-msgid "The exam's likely date is now {date}."
-msgstr "La data più probabile per l’esame è ora {date}."
+msgctxt "ji11z3"
+msgid "The exam's likely date is {date}."
+msgstr "La data probabile dell’esame è {date}."
 
 #: src/plan/notice-day.tsx
 msgctxt "ukTc8H"
@@ -11104,9 +11104,9 @@ msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · first le
 msgstr "{count, plural, one {# prerequisito} other {# prerequisiti}} · solo le prime lezioni · {time}"
 
 #: src/plan/use-change-sentence.ts
-msgctxt "m8Su88"
-msgid "Move your exam date to around {date}?"
-msgstr "Vuoi spostare la data dell’esame intorno al {date}?"
+msgctxt "vTRlTp"
+msgid "Set your exam date to around {date}?"
+msgstr "Imposta la data dell’esame intorno al {date}?"
 
 #. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
 #: src/plan/use-change-sentence.ts

@@ -29,7 +29,7 @@
   "plan_ask_end_at_exam": "6884cc035fff9b61ba02365dcc9764151d373732b1cfdc0ac0587691fcee4d84",
   "plan_ask_end_date": "3ce46b272ab6368ad53c92b7487749c34a127eb1d2c9637cf3b86ebf58d0a887",
   "plan_ask_exam_date": "0236a97657aa1b74f4b39f5c227ee8b9b2fb134358a2c6a9e86553b35d5f9364",
-  "plan_ask_exam_date_around": "6e18273ecfa4046a016290d2e101e58c23635b4a7bd32347ae791c16f35a909d",
+  "plan_ask_exam_date_around": "a05a3e62c3490a6e23c51ac573f759aaca6d4813d37701970dfb8c73bdd86b6f",
   "plan_ask_fit_lessons": "41c7c759ab138946fabbd6933a3f78d5b6b6f69ee56a4cf14564948658a136db",
   "plan_ask_focus": "203ef5b7beb561ecd57966a1575fc1673280f03813d15e4f0977c8a8f73315dc",
   "plan_ask_from_basics": "7b39e31583d72afabb19a414e6be4e58f818fdf2369dab9390e8ee239c85b962",
@@ -124,7 +124,7 @@
   "plan_change_left_out_include": "b71213b46828d768a983cb5ec55f85b0e8fbd02541f0895310136c46492234b8",
   "plan_change_less_time_for": "40f72e721b5eaa0b665e7fae3fea009a0929993929156402b18b81b53bf58b57",
   "plan_change_light_week": "e67c3185360b853879c43ba90c0309ebc59f1bfc1da840798460fe96b806d074",
-  "plan_change_likely_date": "416561b8a770956b65ef92483ff74376d84877744dacc99635389d8a256f9580",
+  "plan_change_likely_date": "1e83d1af8ac3a5c58120d9cd978439f9f2b63846e1c7e373b243cdd965633951",
   "plan_change_missed_days": "f999c99665e587a46f7d20d449665b7e679b3b1c712f255dec872c5a90ad8c86",
   "plan_change_more_and_fewer": "62f13ea5a46f500ee6a4a1cc6c3b883b642ad7b821cd3fc1bc9fd84767bc17eb",
   "plan_change_more_explanation": "584338babc703b488f54e9a71a62830eb8ec6a844e5c65ed4a84887243255648",
@@ -826,7 +826,7 @@
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">学習計画から外れた項目：%1$s</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
-    <string name="plan_change_likely_date">試験日は現在、%1$sの見込みです。</string>
+    <string name="plan_change_likely_date">試験日は%1$sごろの見込みです。</string>
     <string name="plan_change_notice_says">公式な試験日は%1$sです。この日付を使いますか？</string>
     <string name="plan_change_keep_official_date">公式の日付をそのまま使う</string>
     <string name="plan_change_daily_time_changed">1日の学習時間が%1$sになります。</string>
@@ -1256,7 +1256,7 @@
     <string name="plan_ask_exam_date">試験日を%1$sに変更しますか？</string>
     <string name="plan_ask_end_date">終了日を%1$sに変更しますか？</string>
     <string name="plan_ask_date">目標の日を%1$sに変更しますか？</string>
-    <string name="plan_ask_exam_date_around">試験日を%1$sごろに変更しますか？</string>
+    <string name="plan_ask_exam_date_around">試験日を%1$sごろに設定しますか？</string>
     <string name="plan_ask_no_end_date">終了予定日を決めずに学習しますか？</string>
     <string name="plan_ask_keep_studying">試験後も学習を続けますか？</string>
     <string name="plan_ask_end_at_exam">試験日に学習計画を終えますか？</string>

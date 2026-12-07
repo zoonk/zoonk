@@ -213,7 +213,7 @@
   "onboarding_reveal_building_title": "d3c86e343b8e90c8b39f01fb5d537cab4b9905b19a584cf5526bce8b186c0655",
   "onboarding_reveal_estimated_finish": "4f28bf04dd98130ab14c0635abc52d34a2b8ac0ac78cb17f1c067847a1f75a12",
   "onboarding_reveal_no_sitting": "28f0d1a969762ea58c337fde783df573ab86a366307969e79e1398848ed5e71e",
-  "onboarding_reveal_notice_day_estimated": "823310474bb3ad5aa48a4476eed254c8651860296a9c080cdb41354ddab890a6",
+  "onboarding_reveal_notice_day_estimated": "e97e644bd831dc6fd74c21f93f9a468155d5d12d292de75c75762070461793f7",
   "onboarding_reveal_notice_day_notice": "12d677310cee28d1020d83de5e8160b6318d4271e4a3e3c93e6b35c3bebb4f00",
   "onboarding_reveal_phases": "9884e451d3f1ebacb974f1bbf151c5bd005acc265bf6dad89758a93f35da41e1",
   "onboarding_reveal_reading_done_step": "2e605a301bb6ca6fa14c4d8efb85034af76c2742ab92bec92ada2f964c96e052",
@@ -586,7 +586,7 @@
     <string name="onboarding_reveal_phases">Etapy</string>
     <string name="onboarding_reveal_usual_structure">Ten plan opiera się na typowej strukturze egzaminu, a my kończymy czytać jego oficjalne dokumenty. Jeśli będą potrzebne zmiany w planie, zdecydujesz o nich w zakładce Dziś.</string>
     <!-- %1$s is a date, such as "November 8". -->
-    <string name="onboarding_reveal_notice_day_estimated">Przewidywany termin egzaminu to teraz %1$s.</string>
+    <string name="onboarding_reveal_notice_day_estimated">Prawdopodobny termin egzaminu: %1$s.</string>
     <string name="onboarding_reveal_notice_day_notice">Oficjalny termin egzaminu to %1$s. Przyjąć ten termin?</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">Brak terminu egzaminu na %1$s</string>

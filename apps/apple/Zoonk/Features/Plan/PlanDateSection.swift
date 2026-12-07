@@ -157,11 +157,7 @@ func planNoticeDayText(_ noticeDay: GoalPlan.Schedule.NoticeDay, document: ExamD
   let date = PlanDate.format(noticeDay.date, .sentence, today: PlanDate.today())
 
   if noticeDay.estimated {
-    return Text(
-      "The exam's likely date is now \(date).", tableName: "Plan",
-      comment:
-        "The exam's likely day while its notice isn't out; the argument is a date like 'May 5, 2027'"
-    )
+    return Text("The exam's likely date is \(date).", tableName: "Plan")
   }
 
   return Text("The official exam date is \(date). Use it?", tableName: "Plan")

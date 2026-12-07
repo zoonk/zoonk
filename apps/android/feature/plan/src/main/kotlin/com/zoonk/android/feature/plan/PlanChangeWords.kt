@@ -67,7 +67,7 @@ fun planChangeWords(
         return ChangeWords(if (ops.isEmpty()) stringResource(R.string.plan_change_changed) else statements(), null)
     }
 
-    if (change.source == NOTICE_SOURCE) return ChangeWords(guideQuestion(ops), change.reason)
+    estimatedDateQuestion(ops)?.let { return ChangeWords(it, change.reason) }
     if (change.source == PHASE_DATES_SOURCE) {
         val phaseDates = phaseDatesQuestion(change.effect)
         return ChangeWords(phaseDates.title, change.reason ?: phaseDates.why)
@@ -183,7 +183,6 @@ internal fun endDateText(end: EndDate): String {
     }
 }
 
-private const val NOTICE_SOURCE = "notice"
 private const val NOTICE_CHANGED = "noticeChanged"
 private const val PHASE_DATES_SOURCE = "phaseDates"
 
@@ -239,11 +238,11 @@ internal fun topicWords(name: String): String = (ITEM_NUMBER.matchEntire(name) ?
 private val ITEM_NUMBER = Regex("""^\s*(\d{1,3}(?:\.\d{1,3})*)\.?\s+(\S.*)$""", RegexOption.DOT_MATCHES_ALL)
 private val ITEM_CODE = Regex("""^\s*([A-Z]{1,3}\d{1,3})\s*[-–—:]\s+(\S.*)$""", RegexOption.DOT_MATCHES_ALL)
 
-/** Main's `useGuideQuestion`: the date the exam's guide gives. Its subjects and topics need no answer: the plan follows them. */
+/** Main's `useEstimatedDateQuestion`: a notice that gives only a likely date asks about that date; every other date reads as any date. */
 @Composable
-private fun guideQuestion(ops: List<PlanOp>): String {
-    val day = ops.filterIsInstance<PlanOp.NoticeDate>().firstOrNull() ?: return stringResource(R.string.plan_change_follows_guide)
-    return stringResource(if (day.estimated) R.string.plan_ask_exam_date_around else R.string.plan_ask_exam_date, longDate(day.date))
+private fun estimatedDateQuestion(ops: List<PlanOp>): String? {
+    val day = ops.filterIsInstance<PlanOp.NoticeDate>().firstOrNull()?.takeIf { it.estimated } ?: return null
+    return stringResource(R.string.plan_ask_exam_date_around, longDate(day.date))
 }
 
 /** The plan followed the exam's guide by itself: what left it, by name, never as a count of lessons. */

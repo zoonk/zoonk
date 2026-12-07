@@ -29,7 +29,7 @@
   "plan_ask_end_at_exam": "d56f767fd619068fa99d73af4b3bf5390dd6cebfac7c6e42c2a812e4e7f0dc76",
   "plan_ask_end_date": "872eb6bb67d32d4bc2124d6879fe6f08512f156dee478dc297dd055d6672aac0",
   "plan_ask_exam_date": "097c42b3369dba0ec386f5003d9fe3bdd6e5a251a4686ab83196b11d2549c4df",
-  "plan_ask_exam_date_around": "6403201a4c486bd11904361bfe36ae4ff8e910d8f4623db5bab94525e87ca955",
+  "plan_ask_exam_date_around": "113bf773540a9f9fab6ae4e29d9cf42d8215b8ea4b8c32dc62bd3e979d6bc35c",
   "plan_ask_fit_lessons": "a5a54e13224bf31942758529cb52470195a2424c20449b6009e3825802678f08",
   "plan_ask_focus": "50116dd9fe23632901159d068dd37fe5e32c34f878f87e83743b45d22ad27dfb",
   "plan_ask_from_basics": "f5399eb87de4b60ba8e66b5c9766548ef88fddb4ea3414e7e9c260e66c5fd309",
@@ -124,7 +124,7 @@
   "plan_change_left_out_include": "7e88a565a2bb64ffa4a5071b214a0a2a9dfd4933b59b73747825d3e2a65540cd",
   "plan_change_less_time_for": "c6fadc923f22cf7d70757c1bab9b2caf91a0c3885cccef5fc9af34e0019ce888",
   "plan_change_light_week": "b82e91870f447582b42d754be4f85464bdf666b2910c38651b549fdf50c561a7",
-  "plan_change_likely_date": "0d9bcabada8cbc5e6fa3f498c7e7dc4a39262e51b00356b16339ed100da852ca",
+  "plan_change_likely_date": "60d56f145adca24825591fbd099067733738d335da167c8192295d113983da56",
   "plan_change_missed_days": "e98651baa0d77ff408f785725ed1ad6d83b30394d0756b41ea2509dd9c9964c2",
   "plan_change_more_and_fewer": "c4b3e7b3847e024bc164f132f4c4e387a6280b27e22adecb269e7a549e8466b2",
   "plan_change_more_explanation": "921c420bd2d98be59a90cefb4c789b2e1d4e2d10e68f588e8e2695f3b0e36c51",
@@ -826,7 +826,7 @@
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">계획에서 제외: %1$s</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
-    <string name="plan_change_likely_date">현재 예상 시험일은 %1$s이에요.</string>
+    <string name="plan_change_likely_date">시험 예상일은 %1$s예요.</string>
     <string name="plan_change_notice_says">공식 시험일은 %1$s예요. 이 날짜를 사용할까요?</string>
     <string name="plan_change_keep_official_date">공식 시험일 유지하기</string>
     <string name="plan_change_daily_time_changed">이제 하루에 %1$s씩 공부해요.</string>
@@ -1256,7 +1256,7 @@
     <string name="plan_ask_exam_date">시험 날짜를 %1$s로 옮길까요?</string>
     <string name="plan_ask_end_date">종료일을 %1$s로 바꿀까요?</string>
     <string name="plan_ask_date">목표 날짜를 %1$s로 옮길까요?</string>
-    <string name="plan_ask_exam_date_around">시험일을 %1$s쯤으로 바꿀까요?</string>
+    <string name="plan_ask_exam_date_around">시험 날짜를 %1$s쯤으로 설정할까요?</string>
     <string name="plan_ask_no_end_date">종료일 없이 공부할까요?</string>
     <string name="plan_ask_keep_studying">시험 후에도 계속 공부할까요?</string>
     <string name="plan_ask_end_at_exam">시험 날짜에 계획을 끝낼까요?</string>

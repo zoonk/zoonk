@@ -96,6 +96,10 @@ enum PlanChangeWords {
     source: String, operations: [PlanChangeOperation], reason: String?, effect: PlanEffect?,
     dateKind: GoalDateKind
   ) -> Words {
+    if let around = estimatedDateQuestion(operations) {
+      return Words(title: around, why: reason)
+    }
+
     if source == "phaseDates" {
       let phaseDates = phaseDatesQuestion(effect)
       return Words(title: phaseDates.title, why: reason ?? phaseDates.why)
@@ -112,6 +116,19 @@ enum PlanChangeWords {
         localized: "Change your plan?", table: "Plan",
         comment: "Title of a plan change that makes several changes at once"),
       why: reason ?? (operations.isEmpty ? nil : statements(operations, dateKind: dateKind)))
+  }
+
+  /// Main's `useEstimatedDateQuestion`: a notice that gives only a likely date asks about that
+  /// date; every other date reads as any date.
+  private static func estimatedDateQuestion(_ operations: [PlanChangeOperation]) -> String? {
+    guard let day = operations.first(where: { $0.kind == "setNoticeDate" }),
+      day.estimated == true, let target = day.targetDate
+    else {
+      return nil
+    }
+
+    let date = PlanDate.format(target, .sentence, today: PlanDate.today())
+    return String(localized: "Set your exam date to around \(date)?", table: "Plan")
   }
 
   /// Main's `useSourceReason`: why a proposal the plan made by itself is asked, where it saved no

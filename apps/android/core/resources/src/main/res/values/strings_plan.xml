@@ -325,7 +325,7 @@
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">Out of your plan: %1$s</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
-    <string name="plan_change_likely_date">The exam\'s likely date is now %1$s.</string>
+    <string name="plan_change_likely_date">The exam\'s likely date is %1$s.</string>
     <string name="plan_change_notice_says">The official exam date is %1$s. Use it?</string>
     <string name="plan_change_keep_official_date">Keep official date</string>
     <string name="plan_change_daily_time_changed">You now study %1$s a day.</string>
@@ -800,7 +800,7 @@
     <string name="plan_ask_exam_date">Move your exam date to %1$s?</string>
     <string name="plan_ask_end_date">Move your end date to %1$s?</string>
     <string name="plan_ask_date">Move your date to %1$s?</string>
-    <string name="plan_ask_exam_date_around">Move your exam date to around %1$s?</string>
+    <string name="plan_ask_exam_date_around">Set your exam date to around %1$s?</string>
     <string name="plan_ask_no_end_date">Study without an end date?</string>
     <string name="plan_ask_keep_studying">Keep studying after the exam?</string>
     <string name="plan_ask_end_at_exam">End your plan at the exam?</string>

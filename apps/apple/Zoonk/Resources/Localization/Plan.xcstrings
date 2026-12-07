@@ -30992,6 +30992,64 @@
         }
       }
     },
+    "Set your exam date to around %@?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deinen Prüfungstermin auf etwa %@ festlegen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Fijar tu fecha de examen alrededor del %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixer la date de ton examen aux alentours du %@ ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta la data dell’esame intorno al %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験日を%@ごろに設定しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험 날짜를 %@쯤으로 설정할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw orientacyjny termin egzaminu: %@?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir a data da sua prova para aproximadamente %@?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınav tarihini %@ civarı olarak ayarla?"
+          }
+        }
+      }
+    },
     "Setup lesson first" : {
       "comment" : "A setup lesson comes first",
       "localizations" : {
@@ -34402,61 +34460,60 @@
         }
       }
     },
-    "The exam's likely date is now %@." : {
-      "comment" : "The exam's likely day while its notice isn't out; the argument is a date like 'May 5, 2027'",
+    "The exam's likely date is %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der voraussichtliche Prüfungstermin ist jetzt der %@."
+            "value" : "Der voraussichtliche Prüfungstermin ist %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahora la fecha probable del examen es el %@."
+            "value" : "La fecha probable del examen es %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’examen devrait maintenant avoir lieu le %@."
+            "value" : "La date probable de ton examen est %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La data probabile dell’esame ora è %@."
+            "value" : "La data probabile dell’esame è %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試験の予想日が%@に変わりました。"
+            "value" : "試験日は%@ごろの見込みです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "현재는 %@에 시험이 열릴 것으로 예상돼요."
+            "value" : "시험 예상일은 %@예요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przewidywany termin egzaminu to teraz %@."
+            "value" : "Prawdopodobny termin egzaminu: %@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A data provável da prova agora é %@."
+            "value" : "A data provável da prova é %@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sınavın yeni tahmini tarihi %@."
+            "value" : "Sınavın olası tarihi %@."
           }
         }
       }

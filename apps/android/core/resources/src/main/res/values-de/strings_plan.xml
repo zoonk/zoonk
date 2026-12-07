@@ -29,7 +29,7 @@
   "plan_ask_end_at_exam": "ed230993bfee3ec639d1255856a29c248a30cfcbb8ba1cb2767b890a7be76c8d",
   "plan_ask_end_date": "6e38ece1fd320087b0f044d91f580d73592256b0056179fcf9b56e873b026ed8",
   "plan_ask_exam_date": "b1cdfaf8dd28c946e317270c54c8441357fd4f4141274b8f59e93036717b1270",
-  "plan_ask_exam_date_around": "00d9e6e992ad38f34462a977053b7b39b6c639d469819bd2f6bbda239aeb3f32",
+  "plan_ask_exam_date_around": "577fbdb3ab4face0a8a268047245f4d892e01f7e5ae135debf2f92924e1a5c4d",
   "plan_ask_fit_lessons": "8cb584912645076fe6c02cc0bbf0da519ea9b90270f95068b1338825ff364d5d",
   "plan_ask_focus": "8ae007b543c60bd3373107cf15f92905087145da3f69c87ff24b1db4bcb2e765",
   "plan_ask_from_basics": "adfb048d3f4f5afae42d337e8f90c0db2b304f30b756a05380577240ef8646f7",
@@ -124,7 +124,7 @@
   "plan_change_left_out_include": "38acc3b409271fc63f6db7968cdc896d60a889bf12b3f949bdc0438e7b076d41",
   "plan_change_less_time_for": "ddf2121b58bd0e7ad0f713d9a556ec40418e66efed93d8043956783482610f13",
   "plan_change_light_week": "b99ddaff7cfef3c7037c3ed57002dc05ba334fd25f496f4097ddf449cdcd69cb",
-  "plan_change_likely_date": "16566bd2f09dd196aab4ae00dd89b031d93efc0a9fc9a99fdc753814aeee5471",
+  "plan_change_likely_date": "505bae0c9d9b57085205117e57bd357afa4904fadf8fa9d329704c29e125cf98",
   "plan_change_missed_days": "3fcb7b85984b8c72736ed7cc65a68fbf1dd668f2a8c503f3de9ffb10ec51d5fb",
   "plan_change_more_and_fewer": "3d7c687eb33774e638ce90296242f025fdcc19d08c2534ee74ab2a1553cc6298",
   "plan_change_more_explanation": "ba404545cbf68f3e8e352fd85b8b97fb794e01107a8495457903321755d07621",
@@ -850,7 +850,7 @@
     <!-- Lists every subject or topic the plan no longer holds, like "Portuguese, Logic and English". -->
     <string name="plan_change_out_of_plan">Nicht mehr in deinem Plan: %1$s</string>
     <!-- %1$s is the exam's date, such as "November 8". -->
-    <string name="plan_change_likely_date">Die Prüfung findet jetzt voraussichtlich am %1$s statt.</string>
+    <string name="plan_change_likely_date">Der voraussichtliche Prüfungstermin ist %1$s.</string>
     <string name="plan_change_notice_says">Der offizielle Prüfungstermin ist der %1$s. Möchtest du ihn verwenden?</string>
     <string name="plan_change_keep_official_date">Offiziellen Termin beibehalten</string>
     <string name="plan_change_daily_time_changed">Du lernst jetzt %1$s am Tag.</string>
@@ -1319,7 +1319,7 @@
     <string name="plan_ask_exam_date">Deinen Prüfungstermin auf %1$s verschieben?</string>
     <string name="plan_ask_end_date">Dein Enddatum auf %1$s verschieben?</string>
     <string name="plan_ask_date">Deinen Termin auf %1$s verschieben?</string>
-    <string name="plan_ask_exam_date_around">Deinen Prüfungstermin auf etwa den %1$s verschieben?</string>
+    <string name="plan_ask_exam_date_around">Deinen Prüfungstermin auf etwa %1$s festlegen?</string>
     <string name="plan_ask_no_end_date">Ohne Zieldatum lernen?</string>
     <string name="plan_ask_keep_studying">Nach der Prüfung weiterlernen?</string>
     <string name="plan_ask_end_at_exam">Deinen Plan am Prüfungstag beenden?</string>

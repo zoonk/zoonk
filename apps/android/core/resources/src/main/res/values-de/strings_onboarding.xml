@@ -213,7 +213,7 @@
   "onboarding_reveal_building_title": "d626892696aef0113c6c310e2569bd6f8bf80e6dd120431095947d69f7e72f5f",
   "onboarding_reveal_estimated_finish": "6c22bc1f557378ff885c8b0c797143a7a0ee32e10eee82d4dc3c73b25dcecc00",
   "onboarding_reveal_no_sitting": "58f272f5d419f222cef2ff2975d4e45aef9bfcec572225051e8a14f61d59c212",
-  "onboarding_reveal_notice_day_estimated": "78da05bfff4d5f6f9a18f299410d1a9156153e10b7609b42943ef1d5c0986124",
+  "onboarding_reveal_notice_day_estimated": "c738376767d76ac9627a4e62ce2c6f8f651eb0e5c5addfd7903ae2993510901c",
   "onboarding_reveal_notice_day_notice": "9be3ff63203470aae016296cc6844e84a380a079b1056aee957956874677e04c",
   "onboarding_reveal_phases": "1dccb767c944c3e16839f13accaa118c0dc92db34b6eb3182bd048a90bd83e69",
   "onboarding_reveal_reading_done_step": "2ae426aa290e7f3818f2ebbb5f7f859861b69340c199400254c21bca88a16947",
@@ -582,7 +582,7 @@
     <string name="onboarding_reveal_phases">Phasen</string>
     <string name="onboarding_reveal_usual_structure">Dieser Plan folgt dem üblichen Aufbau der Prüfung, während wir die offiziellen Unterlagen fertig lesen. Falls sich dadurch Änderungen an deinem Plan ergeben, entscheidest du unter „Heute“ darüber.</string>
     <!-- %1$s is a date, such as "November 8". -->
-    <string name="onboarding_reveal_notice_day_estimated">Die Prüfung findet jetzt voraussichtlich am %1$s statt.</string>
+    <string name="onboarding_reveal_notice_day_estimated">Der voraussichtliche Prüfungstermin ist %1$s.</string>
     <string name="onboarding_reveal_notice_day_notice">Der offizielle Prüfungstermin ist der %1$s. Möchtest du ihn verwenden?</string>
     <!-- %1$s is a month and year, such as "March 2027". -->
     <string name="onboarding_reveal_no_sitting">Kein Prüfungstermin im %1$s</string>
