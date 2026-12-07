@@ -92,8 +92,8 @@ function monthNames({ date, language }: { date: string; language: string }): str
 const WORDS = String.raw`[^\d|;]{0,12}`;
 
 /** Other days of a range or list before or after this one ("10–12 июня", "June 10 and 11"). */
-const OTHER_DAYS_BEFORE = String.raw`(?:(?<!\d)\d{1,2}(?!\d)[^\d|;]{1,4}){0,3}`;
-const OTHER_DAYS_AFTER = String.raw`(?:[^\d|;]{1,4}\d{1,2}(?!\d)){0,3}`;
+const OTHER_DAYS_BEFORE = String.raw`(?:(?<!\d)\d{1,2}(?!\d)[^\d|;]{1,6}){0,3}`;
+const OTHER_DAYS_AFTER = String.raw`(?:[^\d|;]{1,6}\d{1,2}(?!\d)){0,3}`;
 
 /**
  * The quoted line states the day and its month together, in numbers ("10.06", "10.6", "6/10",

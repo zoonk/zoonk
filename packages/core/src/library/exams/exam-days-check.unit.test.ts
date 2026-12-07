@@ -253,6 +253,16 @@ describe("what a looked-up day must prove", () => {
     expect(stated(found("official", first), range)).toMatchObject({
       days: [{ date: "2027-06-10" }],
     });
+
+    const english = "SAT 2027\nJune 10 and 11, 2027";
+    const second = found("official", { date: "2027-06-11", passage: "June 10 and 11, 2027" });
+
+    expect(stated(second, english, "en")).toMatchObject({ days: [{ date: "2027-06-11" }] });
+
+    const listed = "Prüfungstermine 2027\n10 und 11 Juni 2027";
+    const firstListed = found("official", { date: "2027-06-10", passage: "10 und 11 Juni 2027" });
+
+    expect(stated(firstListed, listed, "de")).toMatchObject({ days: [{ date: "2027-06-10" }] });
   });
 
   it("keeps an order's sittings still ahead when one already passed", () => {
