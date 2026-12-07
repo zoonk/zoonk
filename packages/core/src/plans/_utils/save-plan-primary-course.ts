@@ -63,6 +63,7 @@ export async function savePlanPrimaryCourse({
   goal,
   graph,
   isFirst,
+  linkedAudience,
   primaryCourseId,
   replacementOpening,
   tx,
@@ -70,6 +71,7 @@ export async function savePlanPrimaryCourse({
   goal: Goal;
   graph: PlanGraph;
   isFirst: boolean;
+  linkedAudience?: Goal["audience"];
   primaryCourseId?: string;
   replacementOpening?: AudienceOpening;
   tx: TransactionClient;
@@ -84,11 +86,16 @@ export async function savePlanPrimaryCourse({
   const changesCourse = primaryCourseId && primaryCourseId !== goal.primaryCourseId;
   const changesStart = changesCourse && !isFirst && primaryCourseId !== getPreviousCourseId(goal);
 
-  const audience = replacementOpening?.audience === "practitioner" ? "practitioner" : null;
+  const replacementAudience =
+    replacementOpening?.audience === "practitioner" ? "practitioner" : null;
 
-  if (changesCourse || localizedName || replacementOpening) {
+  const audience = replacementOpening ? replacementAudience : linkedAudience;
+  const changesAudience = audience !== undefined && audience !== goal.audience;
+
+  if (changesCourse || localizedName || replacementOpening || changesAudience) {
     await tx.goal.update({
       data: {
+        audience,
         ...localizedName,
         ...(changesCourse && { primaryCourseId }),
         ...(changesStart && {
@@ -102,9 +109,8 @@ export async function savePlanPrimaryCourse({
           warmUpId: null,
         }),
         ...(replacementOpening && {
-          audience,
           openingLessonId: replacementOpening.lessonId,
-          openingSkill: { ...replacementOpening.skill, audience },
+          openingSkill: { ...replacementOpening.skill, audience: replacementAudience },
           sourceCourseId: null,
           warmUpId: null,
         }),

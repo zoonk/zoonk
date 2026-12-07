@@ -1,12 +1,16 @@
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { getOnboarding } from "../view-models/onboarding/get-onboarding";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { changeOwnLevel } from "./change-own-level";
 import { createGoalPlan } from "./create-goal-plan";
 import { DAILY_TIME_CHOICES } from "./daily-minutes";
 import { getPlanLink } from "./get-plan-link";
@@ -146,6 +150,7 @@ describe("plan links", () => {
     const own = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
 
     expect(own).toMatchObject({
+      audience: null,
       prompt: "How the stock market works",
       subjectIsDiscipline: true,
       userId: visitor.id,
@@ -154,6 +159,108 @@ describe("plan links", () => {
     const questions = await getOnboarding({ goalId });
 
     expect(questions.status === "ready" && questions.onboarding.steps).not.toContain("schedule");
+  });
+
+  it("copies practitioner lessons while letting the visitor choose their own audience", async () => {
+    const [owner, visitor, course, skill, lesson] = await Promise.all([
+      userFixture(),
+      userFixture(),
+      courseFixture({ audience: "practitioner", title: "Market Microstructure" }),
+      skillFixture({ audience: "practitioner", name: "Estimate market impact" }),
+      libraryLessonFixture({ title: "Estimate market impact from order book depth" }),
+    ]);
+
+    const { goal, plan } = await unplannedGoalFixture({
+      audience: "practitioner",
+      audienceBuildStartedAt: NOW,
+      audienceEvidenceHash: "owner-background-evidence",
+      audienceJudgedPractitioner: true,
+      primaryCourseId: course.id,
+      subjectIsDiscipline: true,
+      userId: owner.id,
+    });
+
+    await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
+
+    await createGoalPlan({
+      goalId: goal.id,
+      graph: {
+        phases: [{ milestone: null, name: "Trading Costs" }],
+        skills: plannedSkills([skill]),
+      },
+    });
+
+    const input = { audience: "general", timeZone: "UTC" } as const;
+    mockSession(owner.id);
+
+    await expect(changeOwnLevel({ goalId: goal.id, input })).resolves.toMatchObject({
+      ownLevel: {
+        audienceChange: { effect: { audience: { after: "general", before: "practitioner" } } },
+      },
+      status: "ready",
+    });
+
+    mockSession(visitor.id);
+
+    const result = await startGoalFromPlanLink({
+      input: { dailyMinutes: 20, timeZone: "UTC" },
+      planId: plan.id,
+    });
+
+    expect(result).toMatchObject({
+      goal: { audience: { built: "practitioner", choice: null, rebuild: "none", switching: null } },
+      status: "created",
+    });
+
+    const goalId = result.status === "created" ? result.goal.id : "";
+
+    const copy = await prisma.goal.findUniqueOrThrow({
+      include: { plan: { include: { items: true } } },
+      where: { id: goalId },
+    });
+
+    expect(copy).toMatchObject({
+      audience: "practitioner",
+      audienceBuildStartedAt: null,
+      audienceChoice: null,
+      audienceEvidenceHash: null,
+      audienceJudgedPractitioner: null,
+      userId: visitor.id,
+    });
+
+    expect(copy.plan?.items).toContainEqual(expect.objectContaining({ lessonId: lesson.id }));
+
+    await expect(changeOwnLevel({ goalId, input })).resolves.toMatchObject({
+      ownLevel: {
+        audienceChange: { effect: { audience: { after: "general", before: "practitioner" } } },
+      },
+      status: "ready",
+    });
+
+    await expect(listOwed(visitor.id)).resolves.toContainEqual({
+      input: { audience: "general", goalId },
+      key: goalId,
+      kind: "rebuildGoalCurriculum",
+    });
+  });
+
+  it("leaves the audience unset when the link has no public curriculum", async () => {
+    const [owner, visitor] = await Promise.all([userFixture(), userFixture()]);
+
+    const { plan } = await unplannedGoalFixture({
+      audience: "practitioner",
+      subjectIsDiscipline: true,
+      userId: owner.id,
+    });
+
+    mockSession(visitor.id);
+
+    await expect(
+      startGoalFromPlanLink({ input: { dailyMinutes: 20, title: "Markets" }, planId: plan.id }),
+    ).resolves.toMatchObject({
+      goal: { audience: { built: "general", choice: null } },
+      status: "created",
+    });
   });
 
   it("asks the time a day of a start that didn't choose one", async () => {

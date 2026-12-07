@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanSetupTask, prisma } from "@zoonk/db";
+import { type Goal, type PlanSetupTask, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { verifyGoalRebuild } from "../goals/_utils/verify-goal-rebuild";
@@ -54,6 +54,7 @@ type GraphPlanning = {
   followNotice: boolean;
   goalId: string;
   graph: PlanGraph;
+  linkedAudience?: Goal["audience"];
   provenance: Provenance | null;
   replacementOpening?: AudienceOpening;
   waitsForNotice: boolean;
@@ -83,6 +84,7 @@ async function planFromGraph({
   followNotice,
   goalId,
   graph,
+  linkedAudience,
   provenance,
   replacementOpening,
   waitsForNotice,
@@ -165,6 +167,7 @@ async function planFromGraph({
         goal,
         graph: computed.state.graph,
         isFirst,
+        linkedAudience: computed.state.graph.skills.length > 0 ? linkedAudience : undefined,
         primaryCourseId,
         replacementOpening,
         tx,
@@ -224,7 +227,7 @@ export async function createGoalPlan({
   membersCheckedAt,
   primaryCourseId,
   followNotice = false,
-  fromPlanLink = false,
+  fromPlanLink,
   goalId,
   graph,
   platform,
@@ -242,7 +245,7 @@ export async function createGoalPlan({
   /** Null leaves the graph's member check owed to the daily sweep; omitted keeps the plan's mark. */
   membersCheckedAt?: Date | null;
   primaryCourseId?: string;
-  fromPlanLink?: boolean;
+  fromPlanLink?: { audience: Goal["audience"] };
   goalId: string;
   graph: PlanGraph;
   platform?: AnalyticsPlatform | null;
@@ -270,6 +273,7 @@ export async function createGoalPlan({
       followUp,
       goalId,
       graph: planGraphSchema.parse(graph),
+      linkedAudience: fromPlanLink?.audience,
       membersMark: membersCheckedAt === undefined ? {} : { membersCheckedAt },
       primaryCourseId,
       provenance,
@@ -289,7 +293,7 @@ export async function createGoalPlan({
 
     await trackPlanCreated({
       estimateHours: final.built.estimate.totalMinutes / MINUTES_PER_HOUR,
-      fromPlanLink,
+      fromPlanLink: fromPlanLink !== undefined,
       goal: built.goal,
       phases: final.built.phases.length,
       platform,

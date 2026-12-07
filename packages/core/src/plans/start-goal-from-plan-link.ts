@@ -76,7 +76,12 @@ export async function startGoalFromPlanLink({
     return { status: "unauthorized" };
   }
 
-  const source = isUuid(planId) ? await loadLinkedPlan(planId) : null;
+  // A rebuild can publish a new graph and audience while the link is being opened.
+  const source = isUuid(planId)
+    ? await prisma.$transaction((db) => loadLinkedPlan({ db, planId }), {
+        isolationLevel: "RepeatableRead",
+      })
+    : null;
 
   if (!source) {
     return { status: "notFound" };
@@ -144,7 +149,7 @@ export async function startGoalFromPlanLink({
   await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
 
   await createGoalPlan({
-    fromPlanLink: true,
+    fromPlanLink: { audience: source.goal.audience },
     goalId: goal.id,
     graph: await readLinkedGraph(source),
   });
