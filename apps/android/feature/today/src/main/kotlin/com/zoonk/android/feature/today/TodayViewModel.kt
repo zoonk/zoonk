@@ -286,9 +286,14 @@ class TodayViewModel(
     var isRetryingRebuild by mutableStateOf(false)
         private set
 
-    /** Started again: shows as preparing until Today's next read says how it's going. */
+    /** Started again: shows as preparing until a read sees the new run. */
     var rebuildRetried by mutableStateOf(false)
         private set
+
+    /** A read that doesn't say the rebuild stopped has seen the new run, so the next stop offers Try again. */
+    fun rebuildRead(saved: Today.Rebuild?) {
+        if (saved != Today.Rebuild.FAILED) rebuildRetried = false
+    }
 
     var rebuildRetryFailed by mutableStateOf(false)
         private set

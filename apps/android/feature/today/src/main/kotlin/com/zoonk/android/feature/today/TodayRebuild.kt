@@ -6,6 +6,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,8 +45,8 @@ internal fun TodayRebuildRow(
     val saved = state.read.today.rebuild
     var seen by remember { mutableStateOf(false) }
     if (saved != null && !seen) seen = true
-    val retried = viewModel.rebuildRetried && saved == Today.Rebuild.FAILED
-    val failed = saved == Today.Rebuild.FAILED && !retried
+    LaunchedEffect(saved, viewModel.rebuildRetried) { viewModel.rebuildRead(saved) }
+    val failed = saved == Today.Rebuild.FAILED && !viewModel.rebuildRetried
     val preparing = !failed && (saved != null || (asked && !seen))
 
     if (!failed && !preparing) return
