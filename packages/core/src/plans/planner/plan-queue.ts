@@ -123,20 +123,25 @@ function getPhaseEnds(graph: PlanGraph): Set<string> {
   return new Set(lastOf.values());
 }
 
+/**
+ * A skill is never studied in an earlier phase than what it builds on, whatever phase a graph
+ * stored for it; an outcome comes forward to the phase its prerequisites reach.
+ */
 function getStudyPhases(input: QueueInput): Map<string, number> {
   const isExam = input.goal.kind === "exam";
   const phaseEnds = getPhaseEnds(input.graph);
 
+  // Kept prerequisites come earlier in the graph, so each one's phase is already settled.
   return input.graph.skills.reduce((phases, skill) => {
-    const required = input.prerequisites.get(skill.skillId) ?? [];
+    const required = (input.prerequisites.get(skill.skillId) ?? []).filter((id) => phases.has(id));
     const stays = !skill.outcome || required.length === 0 || phaseEnds.has(skill.skillId);
+    const reached = Math.max(0, ...required.map((id) => phases.get(id) ?? 0));
 
     if (isExam || stays) {
-      return phases.set(skill.skillId, skill.phase);
+      return phases.set(skill.skillId, Math.max(skill.phase, reached));
     }
 
-    const reached = Math.max(...required.map((id) => phases.get(id) ?? skill.phase));
-    return phases.set(skill.skillId, Math.min(skill.phase, reached));
+    return phases.set(skill.skillId, reached);
   }, new Map<string, number>());
 }
 
@@ -294,6 +299,7 @@ export function buildPlanQueue(queueInput: QueueInput): {
 
   const lessonUnits = putStartLessonFirst({
     lessonId: input.startLessonId,
+    prerequisites: input.prerequisites,
     units: inProgressFirst,
   });
 

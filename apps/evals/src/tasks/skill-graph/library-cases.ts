@@ -23,6 +23,8 @@ export type SkillGraphExpected = {
    */
   ask?: { terms: string[][]; withinLessons?: number };
   coursesByArea?: Record<string, string[]>;
+  /** A skill the first skill lists as a prerequisite, whose name holds one term of every group. */
+  firstSkillBuildsOn?: string[][];
   courses?: string[][];
   maxHours?: number;
   minHours?: number;
