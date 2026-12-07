@@ -83,11 +83,11 @@ const SETTING_NAME_LISTS = [
   "skippedAreas",
 ] as const;
 
-function renameText(value: unknown, names: Names): unknown {
+export function renameText(value: unknown, names: Names): unknown {
   return typeof value === "string" ? (names.get(value) ?? value) : value;
 }
 
-function renameList(value: unknown, names: Names): unknown {
+export function renameList(value: unknown, names: Names): unknown {
   return Array.isArray(value) ? value.map((item: unknown) => renameText(item, names)) : value;
 }
 
@@ -197,13 +197,45 @@ export function renameSettingNames(settings: unknown, names: Names): unknown {
     record: listed,
   });
 
-  return renameKeys({
+  const focused = renameKeys({
     change: (parts) =>
       renameEach(parts, (part) =>
         renameKeys({ change: (value) => renameText(value, names), keys: ["area"], record: part }),
       ),
     keys: ["focusParts"],
     record: picked,
+  });
+
+  return renameKeys({
+    change: (schedule) => renameEach(schedule, (entry) => renameScheduledWriting(entry, names)),
+    keys: ["writingSchedule"],
+    record: focused,
+  });
+}
+
+/** A title can join several names, as a written test that takes two parts. */
+export function renameJoined(value: unknown, names: Names): unknown {
+  return typeof value === "string"
+    ? value
+        .split(" / ")
+        .map((part) => names.get(part) ?? part)
+        .join(" / ")
+    : value;
+}
+
+function renameTitle(record: Json, names: Names): Json {
+  return renameKeys({ change: (title) => renameJoined(title, names), keys: ["title"], record });
+}
+
+function renameScheduledWriting(entry: Json, names: Names): Json {
+  return renameKeys({
+    change: (tasks) => renameEach(tasks, (task) => renameTitle(task, names)),
+    keys: ["tasks"],
+    record: renameKeys({
+      change: (test) => renameRecord(test, (written) => renameTitle(written, names)),
+      keys: ["test"],
+      record: entry,
+    }),
   });
 }
 
@@ -288,50 +320,4 @@ function renameAreaRows(record: Json, key: string, names: Names) {
     keys: [key],
     record,
   });
-}
-
-const MOCK_NAME_KEYS = new Set(["area", "movedTopics", "name", "part", "subject", "unpicked"]);
-const PROPOSAL_NAME_KEYS = new Set(["area", "areas", "group", "name", "subjects"]);
-
-/** Renames each name stored under `keys` wherever it sits, so a record's names move together. */
-function renameNamedValues(value: unknown, names: Names, keys: ReadonlySet<string>): unknown {
-  if (Array.isArray(value)) {
-    return value.map((item: unknown) => renameNamedValues(item, names, keys));
-  }
-
-  if (!isJsonObject(value)) {
-    return value;
-  }
-
-  return Object.fromEntries(
-    Object.entries(value).map(([key, child]) => {
-      if (keys.has(key) && typeof child === "string") {
-        return [key, renameText(child, names)];
-      }
-
-      return [
-        key,
-        keys.has(key) && Array.isArray(child) && child.every((item) => typeof item === "string")
-          ? renameList(child, names)
-          : renameNamedValues(child, names, keys),
-      ];
-    }),
-  );
-}
-
-/** A listening set is found by the task its recording answers, so the task moves with the exam's words. */
-export function renameListeningTask(content: unknown, names: Names): unknown {
-  return renameRecord(content, (record) =>
-    renameKeys({ change: (task) => renameText(task, names), keys: ["task"], record }),
-  );
-}
-
-/** A mock names sections, subjects, parts, tasks and topics all through its snapshot, marking and result. */
-export function renameMockNames(value: unknown, names: Names): unknown {
-  return renameNamedValues(value, names, MOCK_NAME_KEYS);
-}
-
-/** A plan proposal still waiting for the learner names the areas, parts and picks it would change. */
-export function renameProposalNames(payload: unknown, names: Names): unknown {
-  return renameNamedValues(payload, names, PROPOSAL_NAME_KEYS);
 }

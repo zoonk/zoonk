@@ -300,6 +300,13 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["examSkillGraph.update", "item.update", "itemSet.update"],
     },
   ],
+  "library/exams/words/rename-learner-records.ts": [
+    {
+      verdict: "covered",
+      why: "the exam word fix and release repair lock the exam and mark its plans",
+      writes: ["courseChapter.updateMany"],
+    },
+  ],
   "library/explanations/save-explanation.ts": [
     {
       fields: ["contentStatus", "relatedQuestions", "summary"],

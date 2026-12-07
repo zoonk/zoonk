@@ -11,13 +11,12 @@ import { changedExamNames } from "./changed-exam-names";
 import { type ExamText } from "./exam-text";
 import { type ExamWords, localizeExam } from "./exam-words";
 import { inLanguage } from "./lock-exam-language";
+import { renameLearnerRecords } from "./rename-learner-records";
+import { renameListeningTask, renameMockNames, renamePlanChangeNames } from "./rename-named-values";
 import {
   type ExamRenames,
   examRenames,
   renameGraphNames,
-  renameListeningTask,
-  renameMockNames,
-  renameProposalNames,
   renameSettingNames,
   renameWeightedSubjects,
   renameWritingNames,
@@ -136,21 +135,21 @@ async function renamePlans(
     }),
   );
 
-  const proposals = await tx.planChange.findMany({
+  const changes = await tx.planChange.findMany({
     select: { id: true, payload: true },
-    where: { planId: { in: plans.map((plan) => plan.id) }, status: "proposed" },
+    where: { planId: { in: plans.map((plan) => plan.id) } },
   });
 
   await Promise.all(
-    proposals.flatMap((proposal) => {
-      const payload = renameProposalNames(proposal.payload, names.names);
+    changes.flatMap((change) => {
+      const payload = renamePlanChangeNames(change.payload, names.names);
 
-      return isDeepStrictEqual(payload, proposal.payload)
+      return isDeepStrictEqual(payload, change.payload)
         ? []
         : [
             tx.planChange.update({
               data: { payload: storedJson.parse(payload) },
-              where: { id: proposal.id },
+              where: { id: change.id },
             }),
           ];
     }),
@@ -314,5 +313,7 @@ export async function renameExamNames(
     changed.plans && renamePlans(tx, input),
     changed.results && renameResults(tx, input),
     changed.histories && renameHistories(tx, input),
+    (changed.plans || changed.histories || changed.writing) &&
+      renameLearnerRecords(tx, { ...input, names: names.names }),
   ]);
 }

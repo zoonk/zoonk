@@ -1,8 +1,13 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { toKey } from "../../../view-models/syllabus/_utils/syllabus-subjects";
 import { addExamWords } from "./_test-utils/add-exam-words";
 import { EGE, EGE_PASS_MARK, EGE_ROW, EGE_WORDS } from "./_test-utils/ege-exam";
 import { loadExamWords } from "./exam-words-store";
@@ -194,6 +199,90 @@ describe(addExamWords, () => {
     await expect(prisma.examResult.findUnique({ where: { id: result.id } })).resolves.toMatchObject(
       { examName: "EGE, 2, Advanced Mathematics" },
     );
+  });
+
+  it("moves what a learner's goal, schedule, history, questions and day stored under the exam's names", async () => {
+    const { id: examBlueprintId } = await examBlueprintFixture(EGE_ROW);
+    const { id: userId } = await userFixture();
+    const paper = JSON.stringify(["area", null, "Алгебра"]);
+
+    const goal = await goalFixture({
+      details: {
+        focusTest: {
+          focus: ["Алгебра"],
+          summary: { suggested: [{ areas: ["Алгебра"], name: "Алгебра" }] },
+        },
+        knownSubjects: ["Геометрия"],
+      },
+      examBlueprintId,
+      kind: "exam",
+      language: "en",
+      requestedMock: { papers: [paper], shape: { area: "Алгебра", day: null, kind: "area" } },
+      userId,
+    });
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      settings: {
+        writingSchedule: [{ tasks: [{ title: "Часть 1" }], test: { title: "Часть 1 / Алгебра" } }],
+      },
+    });
+
+    const [applied, thread, session] = await Promise.all([
+      prisma.planChange.create({
+        data: {
+          kind: "edit",
+          payload: { operations: [{ areas: ["Алгебра"], kind: "focusAreas" }] },
+          planId: plan.id,
+          reason: "Focus on algebra",
+          status: "applied",
+        },
+      }),
+      prisma.lessonQuestionThread.create({
+        data: { kind: "subject", subjectGoalId: goal.id, subjectKey: toKey("Алгебра"), userId },
+      }),
+      studySessionFixture({ goalId: goal.id, userId }),
+    ]);
+
+    const block = await studySessionBlockFixture({
+      kind: "practice",
+      payload: { areas: ["Алгебра"], title: "Часть 1" },
+      sessionId: session.id,
+    });
+
+    await addExamWords({ exam: EGE, examBlueprintId, language: "en", words: EGE_WORDS });
+
+    await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+      details: {
+        focusTest: {
+          focus: ["Algebra"],
+          summary: { suggested: [{ areas: ["Algebra"], name: "Algebra" }] },
+        },
+        knownSubjects: ["Geometry"],
+      },
+      requestedMock: {
+        papers: [JSON.stringify(["area", null, "Algebra"])],
+        shape: { area: "Algebra" },
+      },
+    });
+
+    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+      settings: {
+        writingSchedule: [{ tasks: [{ title: "Part 1" }], test: { title: "Part 1 / Algebra" } }],
+      },
+    });
+
+    await expect(
+      prisma.planChange.findUnique({ where: { id: applied.id } }),
+    ).resolves.toMatchObject({ payload: { operations: [{ areas: ["Algebra"] }] } });
+
+    await expect(
+      prisma.lessonQuestionThread.findUnique({ where: { id: thread.id } }),
+    ).resolves.toMatchObject({ subjectKey: toKey("Algebra") });
+
+    await expect(
+      prisma.studySessionBlock.findUnique({ where: { id: block.id } }),
+    ).resolves.toMatchObject({ payload: { areas: ["Algebra"], title: "Part 1" } });
   });
 
   it("only changes the plans in the language of a stored name and leaves captions out of plan writes", async () => {

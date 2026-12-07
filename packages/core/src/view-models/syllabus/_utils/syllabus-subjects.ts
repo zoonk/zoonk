@@ -190,7 +190,7 @@ export function getShortName({
 
 const KEY_MAX_LENGTH = 48;
 
-function toKey(name: string): string {
+export function toKey(name: string): string {
   const words = name.split(/\s+/u).filter(Boolean);
   const prefixes = words.map((_, index) => toSlug(words.slice(0, index + 1).join(" ")));
 
