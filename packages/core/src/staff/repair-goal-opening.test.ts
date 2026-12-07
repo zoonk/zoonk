@@ -119,9 +119,10 @@ describe(repairGoalOpening, () => {
     await expect(repair()).resolves.toStrictEqual({ status: "notFound" });
     await expect(owedRebuilds(goal.id)).resolves.toBe(1);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject(
-      { openingLessonId: null, openingSkill: null },
-    );
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      openingLessonId: null,
+      openingSkill: null,
+    });
 
     await expect(
       prisma.planItem.findUniqueOrThrow({ where: { id: finished.id } }),
