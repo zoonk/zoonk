@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { callScopeSnapshotSchema } from "./call-snapshot-schema";
 
 const lessonQuestionStepContextSchema = z.object({
   // Questions saved before screens were marked keep the rules they were asked under when retried.
@@ -179,6 +180,7 @@ export const standaloneScreenSnapshotSchema = z.union([
   lessonScopeSnapshotSchema,
   chapterScopeSnapshotSchema,
   mockScopeSnapshotSchema,
+  callScopeSnapshotSchema,
 ]);
 
 export const screenSnapshotSchema = z.union([

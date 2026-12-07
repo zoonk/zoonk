@@ -6,7 +6,7 @@ import { mindMapStructureSchema } from "@zoonk/ai/tasks/mind-maps/mind-map-schem
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
-import { readStoredImage } from "../images/read-stored-image";
+import { readStoredFile } from "../files/read-stored-file";
 import { loadMindMapSource } from "./_utils/load-mind-map-source";
 import { saveMindMapImage } from "./_utils/save-mind-map-image";
 
@@ -264,7 +264,7 @@ export async function checkChapterMindMapImage({
   }
 
   const ownerId = map.chapter.visibility === "private" ? map.chapter.ownerId : null;
-  const image = await readStoredImage({ url: map.imageUrl });
+  const image = await readStoredFile({ url: map.imageUrl });
 
   const { data } = await checkMindMapImage({
     analytics: toContext({ analytics, ownerId }),

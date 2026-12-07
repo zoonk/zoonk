@@ -12,6 +12,9 @@
     <string name="tutor_ask_answer">Ask %1$s about your answer</string>
     <string name="tutor_ask_question">Ask %1$s about this question</string>
     <string name="tutor_ask_screen">Ask %1$s about this screen</string>
+    <string name="tutor_ask_call">Ask %1$s about this call</string>
+    <string name="tutor_ask_speaking_mock">Ask %1$s about this speaking mock</string>
+    <string name="tutor_ask_task">Ask %1$s about this task</string>
 
     <string name="tutor_description_answer">Ask about your answer</string>
     <string name="tutor_description_step">Ask about this screen</string>
@@ -22,6 +25,9 @@
     <string name="tutor_description_subject">Ask questions about this subject</string>
     <string name="tutor_description_module">Ask questions about this module</string>
     <string name="tutor_description_item">Ask about this question</string>
+    <string name="tutor_description_call">Ask questions about this call</string>
+    <string name="tutor_description_speaking_mock">Ask questions about this speaking mock</string>
+    <string name="tutor_description_task">Ask questions about this task</string>
     <string name="tutor_close">Close questions</string>
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">About “%1$s”</string>
@@ -37,6 +43,9 @@
     <string name="tutor_about_subject">About this subject</string>
     <string name="tutor_about_module">About this module</string>
     <string name="tutor_about_question">About this question</string>
+    <string name="tutor_about_call">About this call</string>
+    <string name="tutor_about_speaking_mock">About this speaking mock</string>
+    <string name="tutor_about_task">About this task</string>
 
     <string name="tutor_empty_ai">%1$s is an AI study buddy and can make mistakes.</string>
     <string name="tutor_guest_title">Create a free account to ask questions</string>
@@ -74,6 +83,15 @@
     <string name="tutor_suggest_subject_cover">Does my plan cover all of it?</string>
     <string name="tutor_suggest_item_asking">What is this question asking?</string>
     <string name="tutor_suggest_item_idea">What idea is this question about?</string>
+    <!-- A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for. -->
+    <string name="tutor_suggest_call_goals">Why didn\'t I get every goal across?</string>
+    <!-- A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better. -->
+    <string name="tutor_suggest_call_fix">How else could I say it?</string>
+    <!-- A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning. -->
+    <string name="tutor_suggest_call_word">How do I say “%1$s”?</string>
+    <string name="tutor_suggest_call_next">What should I practice next?</string>
+    <string name="tutor_suggest_call_approach">How could I approach this situation?</string>
+    <string name="tutor_suggest_estimate">Why did I get this estimate?</string>
     <string name="tutor_suggest_simpler">Explain it more simply</string>
     <string name="tutor_suggest_deeper">I want to go deeper</string>
     <string name="tutor_suggest_example">Give me another example</string>

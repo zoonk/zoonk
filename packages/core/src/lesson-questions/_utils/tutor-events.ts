@@ -1,5 +1,5 @@
 import "server-only";
-import { type AnalyticsEvent } from "../../analytics/events";
+import { type AnalyticsEvent, CONVERSATION_EVENT_KINDS } from "../../analytics/events";
 import { type CreateLessonQuestionInput, type LessonScreenSuggestion } from "../contract";
 import { type TutorSubject } from "./tutor-subject";
 
@@ -21,6 +21,15 @@ export function getTutorAskedEvent({
   suggestion: LessonScreenSuggestion | null;
 }): AnalyticsEvent {
   switch (subject.kind) {
+    case "call":
+      return {
+        name: "Tutor Asked",
+        properties: {
+          call_id: subject.call.id,
+          call_kind: CONVERSATION_EVENT_KINDS[subject.call.kind],
+          scope: "call",
+        },
+      };
     case "chapter":
       return {
         name: "Tutor Asked",
