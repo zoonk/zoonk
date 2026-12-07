@@ -1,3 +1,4 @@
+import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { type FocusPart, joinPartsByArea, toPartName } from "./focus-part-names";
 import { matchAreas } from "./plan-edit-areas";
@@ -36,6 +37,7 @@ type PlanEditOperation =
   | { areas: string[]; kind: "setAreaStart"; start: (typeof AREA_STARTS)[number] }
   | { bias: (typeof DIFFICULTY_BIASES)[number]; kind: "setDifficultyBias" }
   | { bias: (typeof PRACTICE_BIASES)[number]; kind: "setPracticeBias" }
+  | { focus: LanguageFocus; kind: "setLanguageFocus" }
   | DateOperation
   | TimeOperation
   | { cadence: (typeof WRITTEN_CADENCES)[number]; kind: "setWrittenCadence" }
@@ -63,6 +65,7 @@ type RawChange = {
   parts: RawPart[] | null;
   bias: string | null;
   date: string | null;
+  focus?: string | null;
   kind: string;
   lessons?: number | null;
   minutes: number | null;
@@ -81,6 +84,7 @@ type Context = {
   openProposal?: OpenDeepeningProposal;
   areas: readonly string[];
   goalKind: string;
+  languageFocus?: LanguageFocus;
   request?: string;
   language?: string;
   skills?: readonly PlanEditSkill[];
@@ -225,6 +229,32 @@ function toBiasOperation(change: RawChange): PlanEditOperation | null {
   return null;
 }
 
+function toFocusChange({
+  change,
+  context,
+}: {
+  change: RawChange;
+  context: Context;
+}): PlanEditOperation | null {
+  const { focus = null } = change;
+
+  if (
+    !context.languageFocus ||
+    !includes(LANGUAGE_FOCUSES, focus) ||
+    focus === context.languageFocus
+  ) {
+    return null;
+  }
+
+  return { focus, kind: "setLanguageFocus" };
+}
+
+function toSettingOperation({ change, context }: { change: RawChange; context: Context }) {
+  return change.kind === "setLanguageFocus"
+    ? toFocusChange({ change, context })
+    : toBiasOperation(change);
+}
+
 /** Before the goal's date, since topics after it are never studied. Null spreads them instead. */
 function toTopicsStart({ context, date }: { context: Context; date: string | null }) {
   if (!isValidDate(date) || date < context.today) {
@@ -277,7 +307,7 @@ function toOperation({
         topics: change.topics ?? [],
       });
     default:
-      return toBiasOperation(change);
+      return toSettingOperation({ change, context });
   }
 }
 

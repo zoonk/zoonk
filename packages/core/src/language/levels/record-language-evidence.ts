@@ -23,6 +23,8 @@ import {
   getStepLanguageSkill,
 } from "./skill-level-rules";
 
+const SPOKEN_EVIDENCE_SCORE = 0.8;
+
 const WORD_STEP_KINDS = new Set<StepKind>(["translation", "vocabulary"]);
 
 export type SkillEvidence = {
@@ -219,4 +221,21 @@ export async function recordLanguageLessonWindow(
   });
 
   return closed;
+}
+
+export function loadSpokenAnswerEvidence({
+  lesson,
+  score,
+  userId,
+}: {
+  lesson: { level: CourseLevel; targetLanguage: string | null };
+  score: number;
+  userId: string;
+}) {
+  return loadLanguageStepEvidence({
+    isCorrect: score >= SPOKEN_EVIDENCE_SCORE,
+    lesson,
+    step: { kind: "spokenAnswer", wordId: null },
+    userId,
+  });
 }

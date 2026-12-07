@@ -51,6 +51,7 @@ export function toPlanEditInput(
     dailyMinutes: state.goal.dailyMinutes,
     goalKind: goal.kind,
     language: goal.language,
+    ...(state.goal.languageFocus && { languageFocus: state.goal.languageFocus }),
     skills: state.graph.skills.map((skill) => ({
       area: getSkillArea({ graph: state.graph, skill }),
       name: skill.name,

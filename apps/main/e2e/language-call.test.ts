@@ -18,6 +18,7 @@ import {
 } from "./live-peer";
 import { stopTest, testLeave, testQuestion } from "./onboarding-fixtures";
 import { openAs, pressThrough } from "./study-day";
+import { stubBuddy } from "./tutor-answer";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
 const GOAL_DAYS_AHEAD = 90;
@@ -46,6 +47,52 @@ function createCall({
       liveModel: "openai/gpt-live-1.1",
       minutes,
       scenario: RENTING_SCENARIO,
+      targetLanguage: "en",
+      titleSnapshot: RENTING_SCENARIO.title,
+      userId,
+    },
+  });
+}
+
+/** Two of its three goals met, with a line to say better. */
+function createFinishedCall({
+  chapterId,
+  goalId,
+  userId,
+}: {
+  chapterId: string;
+  goalId: string;
+  userId: string;
+}) {
+  const [available, viewing] = RENTING_SCENARIO.objectives;
+
+  return prisma.languageConversation.create({
+    data: {
+      chapterId,
+      endedAt: new Date(),
+      feedback: {
+        encouragement: "You kept the call going.",
+        improve: {
+          better: "Can I see it on Saturday?",
+          said: "I want see Saturday.",
+          why: "Pergunte com “Can I”.",
+        },
+        kind: "call",
+        missedGoals: [],
+        pronunciation: [],
+        wentWell: ["Is it still available?"],
+      },
+      goalId,
+      kind: "practice",
+      language: "pt",
+      level: "A2",
+      liveModel: "openai/gpt-live-1.1",
+      minutes: 2,
+      objectivesMet: [available?.label, viewing?.label].filter((label) => label !== undefined),
+      scenario: RENTING_SCENARIO,
+      spokenSeconds: 70,
+      startedAt: new Date(),
+      status: "completed",
       targetLanguage: "en",
       titleSnapshot: RENTING_SCENARIO.title,
       userId,
@@ -287,6 +334,51 @@ test.describe("Language calls", () => {
     await expect(
       prisma.languageConversation.findUniqueOrThrow({ where: { id: call.id } }),
     ).resolves.toMatchObject({ endedAt: null, status: "ready" });
+
+    await page.context().close();
+  });
+
+  test("a learner asks the buddy about a finished call from its result, and the answer is there when the result opens again", async ({
+    browser,
+  }) => {
+    const { goal, renting, user } = await createLanguageLearner();
+    const page = await openAs(browser, user);
+
+    const call = await createFinishedCall({
+      chapterId: renting.id,
+      goalId: goal.id,
+      userId: user.id,
+    });
+
+    const answer = "Your call never asked about the deposit.";
+
+    await stubBuddy({ answers: [{ answer }], page });
+    await page.goto(`/conversation/${call.id}`);
+
+    const ask = page.getByRole("button", { name: "Ask Zu about this call" });
+    await ask.click();
+
+    const drawer = page.getByRole("dialog", { name: "Zu" });
+
+    await expect(drawer.getByText("Ask questions about this call")).toBeVisible();
+    await expect(drawer.getByRole("button", { name: "How else could I say it?" })).toBeVisible();
+
+    await drawer.getByRole("button", { name: "Why didn't I get every goal across?" }).click();
+
+    await expect(drawer.getByText(answer)).toBeVisible();
+
+    await expect(
+      prisma.lessonQuestionThread.findFirstOrThrow({
+        select: { languageConversationId: true },
+        where: { userId: user.id },
+      }),
+    ).resolves.toEqual({ languageConversationId: call.id });
+
+    await page.reload();
+    await ask.click();
+
+    await expect(drawer.getByText("Why didn't I get every goal across?")).toBeVisible();
+    await expect(drawer.getByText(answer)).toBeVisible();
 
     await page.context().close();
   });

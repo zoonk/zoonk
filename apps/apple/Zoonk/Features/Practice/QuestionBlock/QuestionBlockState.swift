@@ -54,6 +54,13 @@ struct NetTally: Equatable {
   var net: Int { right - wrong }
 }
 
+/// Where a block's say-it plays among its questions (after them), and its answer once given.
+struct SayItSlot: Equatable {
+  let index: Int
+  /// Whether it was right, once answered.
+  var answer: Bool?
+}
+
 /// `answers` holds this visit's grades; the block's own `answered` marks the ones saved before it,
 /// so a reload still counts a blank as neither right nor wrong.
 struct QuestionBlockState: Equatable {
@@ -62,20 +69,45 @@ struct QuestionBlockState: Equatable {
   private(set) var hyperdrive = 1
   private(set) var index: Int
   private(set) var phase: QuestionBlockPhase
+  private(set) var sayIt: SayItSlot?
   let questions: [PracticeQuestion]
 
-  init(questions: [PracticeQuestion]) {
+  init(questions: [PracticeQuestion], sayIt: SayItSlot? = nil) {
     self.questions = questions
-    let first = questions.firstIndex { $0.answered == nil } ?? questions.count
+    self.sayIt = sayIt
+    let total = questions.count + (sayIt == nil ? 0 : 1)
+    let first =
+      (0..<total).first { position in
+        sayIt?.index == position
+          ? sayIt?.answer == nil
+          : Self.question(at: position, in: questions, sayIt: sayIt)?.answered == nil
+      } ?? total
     index = first
-    phase = first >= questions.count ? .finishReady : .answering
+    phase = first >= total ? .finishReady : .answering
+  }
+
+  /// The say-it's slot holds no question, and the questions after it move one on.
+  private static func question(
+    at position: Int, in questions: [PracticeQuestion], sayIt: SayItSlot?
+  ) -> PracticeQuestion? {
+    if let sayIt, position == sayIt.index {
+      return nil
+    }
+
+    let shifted = sayIt.map { position > $0.index ? position - 1 : position } ?? position
+    return questions.indices.contains(shifted) ? questions[shifted] : nil
   }
 
   var question: PracticeQuestion? {
-    questions.indices.contains(index) ? questions[index] : nil
+    Self.question(at: index, in: questions, sayIt: sayIt)
   }
 
-  var total: Int { questions.count }
+  /// The say-it is in view, waiting for its answer.
+  var isSayingIt: Bool {
+    sayIt?.index == index && phase == .answering
+  }
+
+  var total: Int { questions.count + (sayIt == nil ? 0 : 1) }
 
   mutating func check(_ sent: SentAnswer) {
     phase = .checking(sent)
@@ -101,7 +133,13 @@ struct QuestionBlockState: Equatable {
 
   mutating func next() {
     index += 1
-    phase = index >= questions.count ? .finishing : .answering
+    phase = index >= total ? .finishing : .answering
+  }
+
+  /// Ends the say-it's slot with its answer and goes on.
+  mutating func saidIt(isCorrect: Bool) {
+    sayIt?.answer = isCorrect
+    next()
   }
 
   mutating func finish() {
@@ -119,7 +157,15 @@ struct QuestionBlockState: Equatable {
   }
 
   var segments: [TaskSegment] {
-    questions.enumerated().map { position, question in
+    (0..<total).map { position in
+      guard let question = Self.question(at: position, in: questions, sayIt: sayIt) else {
+        guard let said = sayIt?.answer else {
+          return position == index ? .current : .ahead
+        }
+
+        return said ? .right : .wrong
+      }
+
       guard let mark = answers[question.itemId] ?? question.answered else {
         return position == index ? .current : .ahead
       }

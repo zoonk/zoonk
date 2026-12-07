@@ -1,27 +1,9 @@
 "use client";
 
 import { type LanguageAim, toLanguageAimBand } from "@zoonk/core/language/aims/language-aims";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerPopup,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@zoonk/ui/components/drawer";
-import {
-  Popover,
-  PopoverContent,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@zoonk/ui/components/popover";
-import { useIsMobile } from "@zoonk/ui/hooks/use-mobile";
-import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
-import { ChangeSaveError } from "../_components/save-error";
-import { SheetHeader } from "../_components/sheet-header";
-import { ChoiceList } from "../onboarding/choice-list";
+import { ChoicePicker } from "../_components/choice-picker";
+import { SettingChoiceList } from "../onboarding/choice-list";
 import { useAimWords } from "./use-aim-words";
 
 /** `name` is how the row names its aim when the goal's own aim is a half band in it ("B1+"). */
@@ -57,18 +39,8 @@ export function AimChoices({
   /** The picked aim, as a band or as the plan names it ("B1+"). */
   value: string | null;
 }) {
-  const saved = toLanguageAimBand(value);
-  const [highlighted, setHighlighted] = useState(saved);
-  const [shownSaved, setShownSaved] = useState(saved);
-
-  // An undo or another screen's change moves the saved aim, and the highlight follows it.
-  if (shownSaved !== saved) {
-    setShownSaved(saved);
-    setHighlighted(saved);
-  }
-
   return (
-    <ChoiceList
+    <SettingChoiceList
       choices={options.map((option) => ({
         description: option.detail,
         label: <AimName aim={option.name ?? option.aim} />,
@@ -76,11 +48,9 @@ export function AimChoices({
       }))}
       label={label}
       numberKeys={numberKeys}
-      onChange={setHighlighted}
       onPick={onPick}
-      pickOnEnter
-      readOnly={pending}
-      value={highlighted}
+      pending={pending}
+      value={toLanguageAimBand(value)}
     />
   );
 }
@@ -104,67 +74,20 @@ export function AimPicker({
   value: string | null;
 }) {
   const t = useExtracted();
-  const isPhone = useIsMobile();
-  const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [isSaving, startSaving] = useTransition();
   const title = t("How far do you want to go?");
 
-  const changeOpen = (next: boolean) => {
-    setOpen(next);
-
-    if (next) {
-      onOpen?.();
-    }
-  };
-
-  const pick = (aim: LanguageAim) => {
-    if (aim === toLanguageAimBand(value)) {
-      setOpen(false);
-      return;
-    }
-
-    startSaving(async () => {
-      setFailed(false);
-      const { data: saved } = await safeAsync(() => onPick(aim));
-      setFailed(!saved);
-
-      if (saved) {
-        setOpen(false);
-      }
-    });
-  };
-
-  const choices = (
-    <>
-      <AimChoices label={title} onPick={pick} options={options} pending={isSaving} value={value} />
-      {failed && <ChangeSaveError />}
-    </>
-  );
-
-  if (isPhone) {
-    return (
-      <Drawer onOpenChange={changeOpen} open={open}>
-        <DrawerTrigger render={trigger}>{children}</DrawerTrigger>
-        <DrawerPopup>
-          <SheetHeader>
-            <DrawerTitle>{title}</DrawerTitle>
-          </SheetHeader>
-          <DrawerContent className="flex flex-col gap-3 pt-2">{choices}</DrawerContent>
-        </DrawerPopup>
-      </Drawer>
-    );
-  }
-
   return (
-    <Popover onOpenChange={changeOpen} open={open}>
-      <PopoverTrigger render={trigger}>{children}</PopoverTrigger>
-      <PopoverContent align="end" className="w-96 gap-3">
-        <PopoverHeader>
-          <PopoverTitle>{title}</PopoverTitle>
-        </PopoverHeader>
-        {choices}
-      </PopoverContent>
-    </Popover>
+    <ChoicePicker
+      renderChoices={({ pending, pick }) => (
+        <AimChoices label={title} onPick={pick} options={options} pending={pending} value={value} />
+      )}
+      current={toLanguageAimBand(value)}
+      onOpen={onOpen}
+      onPick={onPick}
+      title={title}
+      trigger={trigger}
+    >
+      {children}
+    </ChoicePicker>
   );
 }

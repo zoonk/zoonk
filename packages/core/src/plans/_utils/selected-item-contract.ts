@@ -3,6 +3,7 @@ import { z } from "zod";
 import { WEEKLY_ACTIVITIES } from "../../sessions/brain-power";
 import { type PlannedItem } from "../planner/plan-items";
 import { type SelectedItemFacts } from "../planner/selected-item-facts";
+import { unitCallFactSchema } from "./unit-call-fact";
 
 const minutesSchema = z.number().nonnegative();
 
@@ -18,6 +19,7 @@ export const selectedItemFactsSchema = z
         waiting: z.boolean(),
       })
       .optional(),
+    callMinutes: z.int().positive().optional(),
     days: z.array(z.tuple([z.iso.date(), minutesSchema, minutesSchema])).optional(),
     minutes: minutesSchema,
     parts: z.object({
@@ -29,6 +31,7 @@ export const selectedItemFactsSchema = z
     schemaVersion: z.literal(1),
     skillIds: z.array(z.string()),
     teachingEnd: z.iso.date().optional(),
+    unitCall: unitCallFactSchema.optional(),
     weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
   })
   .strict();

@@ -4,6 +4,7 @@ import { type Item } from "@zoonk/db";
 import { logError } from "@zoonk/utils/logger";
 import { type ParsedItemContent, parseItemContent } from "../../library/items/item-content";
 import { type ItemImage, toItemImage } from "../../library/items/item-image";
+import { toLearnerVisual } from "../../library/quality/learner-visual";
 import { type RecordedMistakeSnapshot as MistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { type BankItem } from "./choice-items";
 
@@ -57,7 +58,7 @@ export function toTypedQuestionView(item: TypedItem): TypedQuestionView {
     options: null,
     question: item.content.question,
     skillId: item.skillId,
-    visual: item.content.visual,
+    visual: toLearnerVisual(item.content.visual),
   };
 }
 

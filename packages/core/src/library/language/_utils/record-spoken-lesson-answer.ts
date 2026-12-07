@@ -5,7 +5,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type AnalyticsPlatform } from "../../../analytics/shared-properties";
 import {
-  loadLanguageStepEvidence,
+  loadSpokenAnswerEvidence,
   writeLanguageStepEvidence,
 } from "../../../language/levels/record-language-evidence";
 import {
@@ -23,7 +23,6 @@ import { type MistakeReplay } from "../../../mistakes/mistake-replay";
 import { recordLessonWindowAnswer } from "../../../sessions/_utils/record-lesson-window";
 import { HELD_TAKE_GONE, claimHeldTake } from "../../../spoken-takes/_utils/held-takes";
 import { type SpokenStep } from "./find-spoken-step";
-import { SPOKEN_EVIDENCE_SCORE } from "./grade-spoken-recording";
 
 /**
  * Everything counting a lesson's spoken take reads, kept with a held take so it counts later
@@ -129,10 +128,9 @@ export async function recordSpokenLessonAnswer({
   const answeredAt = new Date(answer.receivedAt);
 
   const [evidence, reviewWords] = await Promise.all([
-    loadLanguageStepEvidence({
-      isCorrect: answer.score >= SPOKEN_EVIDENCE_SCORE,
+    loadSpokenAnswerEvidence({
       lesson: { level: step.level, targetLanguage: step.targetLanguage },
-      step: { kind: "spokenAnswer", wordId: null },
+      score: answer.score,
       userId,
     }),
     findPronunciationReviewWords({

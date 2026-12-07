@@ -189,14 +189,41 @@ function formulaIssues(template: ActivityTemplate, fields: unknown): ActivityIss
   });
 }
 
+function dataIssues(
+  template: ActivityTemplate,
+  content: { data?: unknown; fields: unknown },
+): ActivityIssue[] {
+  if (!template.showsData(content.fields)) {
+    return [];
+  }
+
+  if (!isJsonObject(content.data)) {
+    return [
+      issue(
+        "missingDataSource",
+        "data",
+        template.drawsData
+          ? "Draw its data from a DATA table or mark it as an example"
+          : "Mark its data as an example",
+      ),
+    ];
+  }
+
+  const unbound = template.drawsData
+    ? 'Only data drawn from a DATA table names a source: set `data` to `{ "table", "observations" }` or to `{ "isExample": true }`'
+    : "This template can't show a table's cells: set `data` to `{ \"isExample\": true }` and name no source";
+
+  return "source" in content.data && (!template.drawsData || content.data.drawnFrom === undefined)
+    ? [issue("unboundDataSource", "data", unbound)]
+    : [];
+}
+
 function fieldIssues(
   template: ActivityTemplate,
   content: { data?: unknown; fields: unknown },
 ): ActivityIssue[] {
   return [
-    ...(template.showsData(content.fields) && !content.data
-      ? [issue("missingDataSource", "data", "Cite the data's source or mark it as an example")]
-      : []),
+    ...dataIssues(template, content),
     ...formulaIssues(template, content.fields),
     ...template.verifyFields(content.fields),
   ];

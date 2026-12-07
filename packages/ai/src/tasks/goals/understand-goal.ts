@@ -1,5 +1,6 @@
 import "server-only";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -40,6 +41,7 @@ const goalSchema = z.object({
   followUps: z.array(z.string()),
   institution: z.string().nullable(),
   kind: z.enum(["learn", "exam", "language"]),
+  languageFocus: z.enum(LANGUAGE_FOCUSES).nullable(),
   level: z.string().nullable(),
   nativeLanguage: z.string().nullable(),
   ownLevel: z.enum(["none", "basic", "intermediate", "advanced"]).nullable(),

@@ -1,3 +1,4 @@
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { targetCutoffSchema } from "../../exams/cutoffs/target-cutoff-contract";
@@ -80,6 +81,13 @@ const understoodGoalSchema = z
       .meta({
         description:
           "Language goals only: the level the words aim for and the aims the card offers instead. Edit it with field targetScore set to one of the choices' aims; null for other goals",
+      }),
+    languageFocus: z
+      .enum(LANGUAGE_FOCUSES)
+      .optional()
+      .meta({
+        description:
+          "Language goals not studied for a certificate only: `conversation` when the plan leans toward speaking with people, `balanced` when it gives every skill alike. Read from the words; edit it with field languageFocus. The goal takes it from the stored card, never from a request. Absent for other goals",
       }),
     regionChoices: z
       .array(regionChoiceSchema)

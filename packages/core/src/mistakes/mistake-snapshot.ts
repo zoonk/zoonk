@@ -2,6 +2,7 @@ import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { z } from "zod";
 import { itemImageSchema } from "../library/items/item-image";
 import { itemSetViewSchema } from "../library/items/item-set-view";
+import { withLearnerVisual } from "../library/quality/learner-visual";
 import { type MistakeReplay } from "./mistake-replay";
 
 /** Preserve snapshot text after content changes; true/false answers are stored as literals for apps to localize. */
@@ -56,4 +57,9 @@ const EMPTY_SNAPSHOT: MistakeSnapshot = { answer: null, question: "" };
 export function readMistakeSnapshot(value: unknown): MistakeSnapshot {
   const snapshot = mistakeSnapshotSchema.safeParse(value);
   return snapshot.success ? snapshot.data : EMPTY_SNAPSHOT;
+}
+
+export function toMistakeSnapshotView(value: unknown): MistakeSnapshot {
+  const snapshot = withLearnerVisual(readMistakeSnapshot(value));
+  return snapshot.set ? { ...snapshot, set: withLearnerVisual(snapshot.set) } : snapshot;
 }

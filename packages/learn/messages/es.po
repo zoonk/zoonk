@@ -257,6 +257,17 @@ msgctxt "_BQlil"
 msgid "Daily study time"
 msgstr "Tiempo diario de estudio"
 
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "Números de ejemplo, no datos reales"
+
+#: src/_components/data-note.tsx
+#: src/onboarding/understood/understood-source-link.tsx
+msgctxt "_gUYR-"
+msgid "Source: {source}"
+msgstr "Fuente: {source}"
+
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
@@ -2295,9 +2306,11 @@ msgctxt "oTjSo7"
 msgid "What to get across"
 msgstr "Qué comunicar"
 
+#. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #. A week's live voice call in the language being learned, a lesson with no pass mark.
 #. The name of a study step: the week's live voice call in the language being learned.
 #: src/challenge/challenge-call-intro.tsx
+#: src/language-aim/language-focus-words.ts
 #: src/language/conversation/conversation-labels.ts
 #: src/language/conversation/conversation-live.tsx
 #: src/session/use-block-copy.ts
@@ -5064,6 +5077,7 @@ msgid ", up next"
 msgstr ", a continuación"
 
 #: src/journey/path-phase-row.tsx
+#: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
 #: src/session/session-queue.tsx
@@ -5439,11 +5453,49 @@ msgctxt "vzHrGX"
 msgid "Here's what to study next."
 msgstr "Esto es lo que toca estudiar ahora."
 
+#: src/journey/unit-call-row.tsx
+#: src/today/today-block-row.tsx
+msgctxt "bUQLj8"
+msgid ", skipped"
+msgstr ", se saltó"
+
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
 msgctxt "OIMmZ8"
 msgid "How far do you want to go?"
 msgstr "¿Hasta dónde quieres llegar?"
+
+#. A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "r0q_a1"
+msgid "Balanced"
+msgstr "Equilibrado"
+
+#. Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.
+#: src/language-aim/language-focus-words.ts
+msgctxt "mUFo4P"
+msgid "More speaking: practice you say out loud. A short call after each unit needs a subscription."
+msgstr "Más práctica de expresión oral: ejercicios para decir en voz alta. Para hacer una llamada breve después de cada unidad, necesitas una suscripción."
+
+#. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
+#: src/language-aim/language-focus-words.ts
+msgctxt "P-v23D"
+msgid "More speaking: a short call after each unit and practice you say out loud"
+msgstr "Más expresión oral: una llamada breve después de cada unidad y ejercicios para decir en voz alta"
+
+#. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "8hQwmQ"
+msgid "What to practice most"
+msgstr "Qué practicar más"
+
+#: src/language-aim/language-focus.tsx
+#: src/onboarding/understood/understood-aim-picker.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/understood-row.tsx
+msgctxt "C9D4Tz"
+msgid "Edit {field}"
+msgstr "Editar {field}"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "DV8li2"
@@ -5735,7 +5787,9 @@ msgctxt "l3VAtp"
 msgid "The call didn't start. Try again in a moment."
 msgstr "La llamada no se inició. Vuelve a intentarlo en un momento."
 
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "7YNWfY"
 msgid "Call {name}"
 msgstr "Llamar a {name}"
@@ -5945,7 +5999,9 @@ msgctxt "WPHuGO"
 msgid "Unit challenge"
 msgstr "Desafío de la unidad"
 
+#. A short live voice call after a unit whose character and situation aren't written yet.
 #: src/language/conversation/conversation-labels.ts
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "waQKY7"
 msgid "Practice call"
 msgstr "Llamada de práctica"
@@ -9998,13 +10054,6 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "Materias que conoces bien"
 
-#: src/onboarding/understood/understood-aim-picker.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/understood-row.tsx
-msgctxt "C9D4Tz"
-msgid "Edit {field}"
-msgstr "Editar {field}"
-
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
 msgid "{year}, to be confirmed"
@@ -10115,12 +10164,6 @@ msgstr "Esto es lo que entendimos"
 msgctxt "GFj9pN"
 msgid "These goals share your daily time."
 msgstr "Estos objetivos comparten tu tiempo diario."
-
-#: src/onboarding/understood/understood-source-link.tsx
-#: src/visuals/chart-frame.tsx
-msgctxt "_gUYR-"
-msgid "Source: {source}"
-msgstr "Fuente: {source}"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"
@@ -11018,6 +11061,12 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "¿Cambiar la fecha de tu examen por una cercana al {date}?"
 
+#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
+#: src/plan/use-change-sentence.ts
+msgctxt "8CYih_"
+msgid "You skipped most of your calls lately."
+msgstr "Últimamente te saltaste la mayoría de tus llamadas."
+
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11192,6 +11241,18 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "¿Estudiar hasta {level}?"
 
+#. Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.
+#: src/plan/use-operation-question.ts
+msgctxt "qzofsr"
+msgid "Practice conversation most?"
+msgstr "¿Practicar más la conversación?"
+
+#. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
+#: src/plan/use-operation-question.ts
+msgctxt "e2b5Nz"
+msgid "Practice reading, listening, writing and speaking evenly?"
+msgstr "¿Practicar por igual la lectura, la escucha, la expresión escrita y la expresión oral?"
+
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11359,6 +11420,16 @@ msgstr "Más explicaciones a partir de ahora."
 msgctxt "0Ar6uy"
 msgid "You now study up to {level}."
 msgstr "Ahora estudias hasta el nivel {level}."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "69u3lp"
+msgid "Your plan now practices conversation most."
+msgstr "Ahora tu plan se enfoca más en la conversación."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "64eyfz"
+msgid "Your plan now practices reading, listening, writing and speaking evenly."
+msgstr "Ahora tu plan practica por igual la lectura, la escucha, la expresión escrita y la expresión oral."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"
@@ -12790,6 +12861,12 @@ msgctxt "mTTGVX"
 msgid "Skip this review for today"
 msgstr "Saltar este repaso por hoy"
 
+#. A menu item that skips the short live call after a unit. It doesn't come back another day.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "AsEGDY"
+msgid "Skip this call"
+msgstr "Saltar esta llamada"
+
 #. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
 #: src/session/study-block-skip-menu.tsx
 msgctxt "QHZcVg"
@@ -13642,20 +13719,9 @@ msgid "Keep learning"
 msgstr "Seguir aprendiendo"
 
 #: src/today/today-block-row.tsx
-msgctxt "bUQLj8"
-msgid ", skipped"
-msgstr ", se saltó"
-
-#: src/today/today-block-row.tsx
 msgctxt "3ojf5v"
 msgid ", locked until more free lessons come back"
 msgstr ", bloqueado hasta que vuelvas a tener más lecciones gratis"
-
-#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
-#: src/today/today-block-row.tsx
-msgctxt "pE58D7"
-msgid "Extra"
-msgstr "Extra"
 
 #: src/today/today-change-notice.tsx
 msgctxt "ZoDO4s"
@@ -14010,6 +14076,12 @@ msgstr ", borrador guardado"
 msgctxt "0cmsKD"
 msgid "Your draft is saved"
 msgstr "Tu borrador está guardado"
+
+#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
+#: src/today/today-title-marks.tsx
+msgctxt "pE58D7"
+msgid "Extra"
+msgstr "Extra"
 
 #: src/today/today-up-next.tsx
 msgctxt "oAkgEE"

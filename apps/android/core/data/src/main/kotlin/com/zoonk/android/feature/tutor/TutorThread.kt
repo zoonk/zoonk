@@ -24,7 +24,7 @@ data class TutorTurn(
 ) {
     enum class Status { Pending, Running, Completed, Failed }
 
-    enum class About { Answer, Chapter, Item, Lesson, Mock, Plan, Step, Subject }
+    enum class About { Answer, Call, Chapter, Item, Lesson, Mock, Plan, Step, Subject }
 
     val isInProgress: Boolean get() = status == Status.Pending || status == Status.Running
 }

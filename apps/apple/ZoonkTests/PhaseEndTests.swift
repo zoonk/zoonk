@@ -218,13 +218,46 @@ final class PhaseEndTests: XCTestCase {
   }
 }
 
+final class PlanUnitCallDecodingTests: XCTestCase {
+  /// A conversation-focused plan's focus, its calls' access and a unit's call read from the plan,
+  /// and a plan without them still reads.
+  func testAUnitCallAndTheFocusReadFromThePlan() throws {
+    let chapter = """
+      { "chapterId": "unit", "deeper": false, "far": false, "lessonsDone": 4, "lessonsTotal": 4,
+        "nextDate": null, "skillId": null, "skills": [], "state": "done", "testedOut": false,
+        "title": "Ordering food", "writing": false,
+        "unitCall": { "minutes": 2, "state": "todo", "locked": false, "planItemId": null,
+          "characterName": "Ana", "scenarioTitle": "Booking a table",
+          "block": { "blockId": "block", "sessionId": "session" } } }
+      """
+    let phase = """
+      { "notPlannedReason":null,"challengeLeftOut": false, "chapters": [\(chapter)],
+        "checkpoint": null, "endDate": null, "index": 0, "kind": "learn", "leftOut": [],
+        "lessonsDone": 4, "lessonsTotal": 10, "mocks": { "count": 0, "nextDate": null },
+        "name": null, "startDate": null, "state": "current", "later": false, "precision": null }
+      """
+
+    let plain = try goalPlanFixture(phases: [phase])
+    let call = try XCTUnwrap(plain.phases.first?.chapters.first?.unitCall)
+    XCTAssertEqual(call.block, PlanUnitCall.Block(blockId: "block", sessionId: "session"))
+    XCTAssertEqual(call.state, .todo)
+    XCTAssertNil(plain.languageFocus)
+    XCTAssertNil(plain.access?.callsRequirePlus)
+
+    let focused = try goalPlanFixture(phases: [phase], languageFocus: "conversation")
+    XCTAssertEqual(focused.languageFocus, .conversation)
+    XCTAssertEqual(focused.access?.callsRequirePlus, true)
+  }
+}
+
 /// A plan with these phases and nothing else to say.
 func goalPlanFixture(
   phases: [String] = [], estimateEnd: String? = "2027-11-14", targetDate: String? = nil,
   targetDateEstimated: Bool = false, end planEnd: String? = nil, status: String = "onTrack",
   fitOffer: String? = nil, feasibility: String? = nil, studyDays: Int = 7,
   today: String = "2027-01-04", lessonsStudied: Int = 0, finishedOn: String? = nil,
-  suggested: String? = nil, precision: String? = nil, finishReason: String? = nil
+  suggested: String? = nil, precision: String? = nil, finishReason: String? = nil,
+  languageFocus: String? = nil
 ) throws -> GoalPlan {
   let end = estimateEnd.map { "\"\($0)\"" } ?? "null"
   let completion = finishedOn.map { "\"\($0)\"" } ?? "null"
@@ -232,7 +265,8 @@ func goalPlanFixture(
   let target = targetDate.map { "\"\($0)\"" } ?? "null"
   let json = """
     {
-      "access": { "mocksRequirePlus": false },
+      "access": { "mocksRequirePlus": false\(languageFocus == nil ? "" : #", "callsRequirePlus": true"#) },
+      "languageFocus": \(languageFocus.map { "\"\($0)\"" } ?? "null"),
       "areas": [], "bases": null, "course": null, "end": \(over),
       "estimate": {
         "endDate": \(end), "fullCourseEndDate": null,

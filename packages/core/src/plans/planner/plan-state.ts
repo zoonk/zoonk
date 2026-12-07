@@ -1,5 +1,6 @@
 import { CourseLevel } from "@zoonk/db/enums";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { logError } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { examChoicePickSchema } from "../../exams/choices/exam-choice-contract";
@@ -242,6 +243,11 @@ export const planStateSchema = z.object({
     /** A language goal's aim (its `targetScore`); absent from snapshots saved before it was kept. */
     aim: z.string().nullable().optional(),
     dailyMinutes: z.int(),
+    /**
+     * A language goal's focus; null for a goal that can't have one, absent from snapshots saved
+     * before it was kept.
+     */
+    languageFocus: z.enum(LANGUAGE_FOCUSES).nullable().optional(),
     targetDate: isoDateSchema.nullable(),
   }),
   graph: planGraphSchema,

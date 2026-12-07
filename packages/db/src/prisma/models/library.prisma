@@ -177,6 +177,7 @@ model Lesson {
   qualityDecisions       LessonQualityDecision[]
   anonymousPaces         AnonymousLessonPace[]
   sources                LessonSource[]
+  dataTables             LessonDataTable[]
 
   @@unique([language, identityKey], name: "languageIdentity")
   @@unique([homeChapterId, slug], name: "homeChapterSlug")

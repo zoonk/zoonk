@@ -4,14 +4,13 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import {
-  loadLanguageStepEvidence,
+  loadSpokenAnswerEvidence,
   writeLanguageStepEvidence,
 } from "../../language/levels/record-language-evidence";
 import {
   findPronunciationReviewWords,
   schedulePronunciationReviews,
 } from "../../language/pronunciation/schedule-pronunciation-reviews";
-import { SPOKEN_EVIDENCE_SCORE } from "../../library/language/_utils/grade-spoken-recording";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { HELD_TAKE_GONE, claimHeldTake } from "../../spoken-takes/_utils/held-takes";
 import { type MistakeLessonReplay } from "../mistake-replay";
@@ -90,10 +89,9 @@ export async function recordSpokenPracticeAnswer({
     step.kind === "spokenAnswer" ? step.content.language : lesson.targetLanguage;
 
   const [evidence, reviewWords] = await Promise.all([
-    loadLanguageStepEvidence({
-      isCorrect: answer.score >= SPOKEN_EVIDENCE_SCORE,
+    loadSpokenAnswerEvidence({
       lesson: { level: lesson.level, targetLanguage: lesson.targetLanguage },
-      step: { kind: "spokenAnswer", wordId: null },
+      score: answer.score,
       userId,
     }),
     targetLanguage

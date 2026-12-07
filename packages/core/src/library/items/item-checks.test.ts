@@ -36,6 +36,17 @@ const multipleChoice: MultipleChoice = {
 };
 
 describe(checkItem, () => {
+  it("refuses a source credit in the alt text of a question's picture", () => {
+    const item = {
+      ...multipleChoice,
+      image: { alt: "Fonte: IBGE", prompt: "A picture of the friends." },
+    };
+
+    expect(checkItem({ item, language: "en" })).toContainEqual(
+      expect.stringContaining("Fonte: IBGE"),
+    );
+  });
+
   it("shows the table, chart, timeline or picture a question points at", () => {
     const pointing = {
       ...multipleChoice,
@@ -58,7 +69,6 @@ describe(checkItem, () => {
         chart: "bar",
         kind: "chart",
         series: [{ name: "Ofícios", values: [40, 30] }],
-        source: null,
         title: "Ofícios por mês",
         unit: null,
         valueLabel: "Ofícios",

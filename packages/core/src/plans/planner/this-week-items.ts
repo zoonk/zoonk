@@ -1,3 +1,4 @@
+import { readUnitCallFact } from "../_utils/unit-call-fact";
 import { type BuildPlanInput } from "./build-plan";
 import { getEndOfWeek, toIsoDate } from "./plan-calendar";
 import { type ExistingPlanItem, getItemKey } from "./plan-items";
@@ -17,6 +18,7 @@ function listMovedWeeklyItemIds({
   return new Set(
     items.flatMap((item) =>
       (item.kind === "checkpoint" || item.kind === "mock") &&
+      !readUnitCallFact(item.facts) &&
       item.scheduledFor &&
       from.has(toIsoDate(item.scheduledFor))
         ? [item.id]
