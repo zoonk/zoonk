@@ -5608,7 +5608,7 @@ msgstr "Konuşma pratiklerin ve sorularına verdiğimiz cevaplar seçtiğin ülk
 
 #. Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin
 #: src/language-variety/script-choices.tsx
-#: src/onboarding/understood/use-understood-rows.ts
+#: src/onboarding/understood/use-script-row.ts
 #: src/plan/plan-reading-script.tsx
 msgctxt "w0J_gv"
 msgid "Alphabet"

@@ -5608,7 +5608,7 @@ msgstr "연습 대화와 질문에 대한 답변은 선택한 국가에 맞춰�
 
 #. Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin
 #: src/language-variety/script-choices.tsx
-#: src/onboarding/understood/use-understood-rows.ts
+#: src/onboarding/understood/use-script-row.ts
 #: src/plan/plan-reading-script.tsx
 msgctxt "w0J_gv"
 msgid "Alphabet"
