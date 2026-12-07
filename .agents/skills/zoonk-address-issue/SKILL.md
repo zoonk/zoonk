@@ -47,7 +47,7 @@ An issue describes a problem as someone saw it on the day they filed it. Questio
 
 If it doesn't reproduce, find out why: a change since it was filed may have fixed it, or the issue may lack what you need ([when information is missing](references/missing-information.md)).
 
-Then judge whether it's worth addressing, as [zoonk-pull-request](../zoonk-pull-request/SKILL.md#3-judge-every-comment) judges a review comment. A problem nothing reaches, or a rare one with a harmless result, gets a comment with what you checked and is closed as not planned. A related issue that turns out to need a fix of its own goes back to Todo, still linked. Set a missing or changed type, priority or label following [zoonk-github-issues](../zoonk-github-issues/SKILL.md).
+Then judge whether it's worth addressing, as a review finding is [weighed](../zoonk-code-review/SKILL.md#weigh-a-finding). A problem nothing reaches, or a rare one with a harmless result, gets a comment with what you checked and is closed as not planned. A related issue that turns out to need a fix of its own goes back to Todo, still linked. Set a missing or changed type, priority or label following [zoonk-github-issues](../zoonk-github-issues/SKILL.md).
 
 A valid issue doesn't always need a PR:
 

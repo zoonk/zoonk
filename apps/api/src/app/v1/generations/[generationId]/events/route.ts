@@ -3,7 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { generationPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { workflowEventsQuerySchema } from "@/lib/openapi/schemas/workflows";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
-import { hasRunEnded, readRunState } from "@/workflows/_shared/run-activity";
+import { hasRunEnded, readRunState, readUnlessExpired } from "@/workflows/_shared/run-activity";
 import { getRun } from "workflow/api";
 
 const SSE_HEADERS = {
@@ -18,19 +18,25 @@ const SSE_HEADERS = {
 async function writtenEvents(
   runId: string,
   { namespace, startIndex = 0 }: { namespace?: string; startIndex?: number },
-): Promise<ReadableStream<string>> {
+): Promise<ReadableStream<string> | string> {
   const readable = getRun(runId).getReadable<string>({ namespace, startIndex });
-  let left = (await readable.getTailIndex()) + 1 - startIndex;
+  const tailIndex = await readUnlessExpired(() => readable.getTailIndex());
+
+  if (tailIndex === null) {
+    return "";
+  }
+
+  let left = tailIndex + 1 - startIndex;
   const reader = readable.getReader();
 
   return new ReadableStream<string>({
     cancel: (reason) => reader.cancel(reason),
     async pull(controller) {
-      const next = left > 0 ? await reader.read() : null;
+      const next = left > 0 ? await readUnlessExpired(() => reader.read()) : null;
 
       if (!next || next.done) {
         controller.close();
-        await reader.cancel();
+        await readUnlessExpired(() => reader.cancel());
         return;
       }
 

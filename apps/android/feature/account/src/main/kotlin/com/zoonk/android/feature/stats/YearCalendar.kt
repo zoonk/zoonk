@@ -47,6 +47,7 @@ import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ChartTooltip
 import com.zoonk.android.ui.components.ChartTooltipArea
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMonthName
 import com.zoonk.android.ui.format.weekdayNames
@@ -374,7 +375,6 @@ internal val CELL_CORNER = 2.dp
 private val RING = 2.dp
 private val RING_INNER_LINE = 1.dp
 private val LABEL_GAP = 4.dp
-private const val DAYS_PER_WEEK = 7
 
 /** Monday, Wednesday and Friday in a week that starts on Sunday. */
 private val NAMED_ROWS = listOf(1, 3, 5)

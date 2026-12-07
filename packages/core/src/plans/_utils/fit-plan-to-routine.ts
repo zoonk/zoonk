@@ -23,7 +23,7 @@ function fitsRoutine({ goal, state }: { goal: Pick<Goal, "kind">; state: PlanSta
 }
 
 async function readRoutine({ context, memory }: { context: PlanContext; memory: string[] }) {
-  const { analytics, dailyMinutes, language, today, weekdayMinutes } = toPlanEditInput(context);
+  const { analytics, dailyMinutes, language, today, weekdayMinutes } = toPlanEditInput({ context });
 
   const { data, provenance } = await fitPlanToRoutineFacts({
     analytics,

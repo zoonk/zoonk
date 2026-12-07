@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.GenerationKind
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.livecall.CallSoFar
@@ -46,6 +47,15 @@ class ConversationViewModel(
     private val scope: CoroutineScope,
 ) : ViewModel() {
     val conversation = store.conversation(conversationId)
+
+    /**
+     * The mock this task's sitting still runs in, as a read made now finds it: null once the sitting has ended. Offline, the
+     * cached call answers, so a learner who can't reach the server goes back to the mock it last knew.
+     */
+    suspend fun confirmRunningMock(): UUID? {
+        conversation.refresh()
+        return (conversation.state.value as? LoadState.Loaded)?.value?.runningMockId
+    }
 
     /** When the learner started preparing this task's card, on this device; null before. */
     val prepStartedAt: Flow<Long?> = prep.startedAt(conversationId)

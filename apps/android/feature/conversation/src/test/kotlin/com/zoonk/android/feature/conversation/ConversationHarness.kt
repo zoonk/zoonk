@@ -3,11 +3,16 @@ package com.zoonk.android.feature.conversation
 import android.Manifest
 import android.app.Application
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiException
@@ -27,7 +32,12 @@ import com.zoonk.android.feature.livecall.FakeTransport
 import com.zoonk.android.feature.livecall.LiveCall
 import com.zoonk.android.feature.livecall.LiveServerEvent
 import com.zoonk.android.feature.livecall.OngoingCalls
+import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.characters.Buddy
+import com.zoonk.android.ui.characters.BuddyCrop
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -71,6 +81,9 @@ internal class ConversationHarness {
             }
         }
     private val speech by lazy { silentSpeech(context, session, scope) }
+
+    /** The buddy's button, which its own feature draws: here its look for a learner without a buddy face. */
+    var ask: @Composable (TutorScope.Call) -> Unit = { AskStandIn() }
     private val models = mutableMapOf<UUID, ConversationViewModel>()
     val ongoing = OngoingCalls(context, scope)
     private val prep = MemoryPrepTimes()
@@ -104,7 +117,7 @@ internal class ConversationHarness {
     fun Conversation(
         conversationId: UUID = id,
         startWith: Boolean? = null,
-    ) = ConversationContent(model(conversationId), speech, exits, startWith)
+    ) = ConversationContent(model(conversationId), speech, exits, ask, startWith)
 
     fun show(
         compose: ComposeContentTestRule,
@@ -118,6 +131,14 @@ internal class ConversationHarness {
         compose.waitForIdle()
         transport.onEvent(LiveServerEvent.Started)
         compose.waitForIdle()
+    }
+}
+
+/** The `:app` module's buddy button as a learner with Zu sees it: the call screens can't depend on the real one. */
+@Composable
+private fun AskStandIn() {
+    OutlinedIconButton(onClick = {}, modifier = Modifier.semantics { contentDescription = "Ask Zu about this call" }) {
+        Buddy(BuddyLook(), Modifier.size(24.dp), crop = BuddyCrop.Face)
     }
 }
 
@@ -199,7 +220,7 @@ internal fun conversation(id: UUID): LanguageConversation =
 private val CALL_RESULT =
     """
     {"brainPower":12,"passed":true,"spokenSeconds":2,"stars":2,"feedback":{"kind":"call","encouragement":"You did well.",
-    "wentWell":["Un café, por favor"],"improve":{"said":"Un café","better":"Un café, por favor","why":"Add please."},"pronunciation":[]}}
+    "wentWell":["Un café, por favor"],"improve":{"said":"Un café","better":"Un café, por favor","why":"Add please."},"missedGoals":[],"pronunciation":[]}}
     """.trimIndent()
 
 private fun completed(conversation: LanguageConversation): CompletedLanguageConversation {
@@ -219,7 +240,7 @@ private fun conversationJson(
     {"character":{"name":"Lucía","place":"Café in Madrid","role":"Waiter"},"exam":null,"examTask":null,"goalId":null,
     "hints":["Quería un café"],"id":"$id","kind":"${kind.value}","level":"A2","locked":$locked,"minutes":3,
     "objectives":[{"description":"Say what you'd like","label":"Ask for a coffee","met":$met},{"description":"Ask what it costs","label":"Ask the price","met":false}],
-    "openingLine":"¡Hola!","result":$result,"situation":"You're at a café.","status":"${if (result == null) "ready" else "completed"}",
+    "openingLine":"¡Hola!","result":$result,"runningMockId":null,"situation":"You're at a café.","status":"${if (result == null) "ready" else "completed"}",
     "targetLanguage":"es","title":"Order at the café","unit":null}
     """.trimIndent()
 
@@ -260,7 +281,7 @@ internal fun examConversation(
         {"character":{"name":"Marta","place":"Instituto Cervantes","role":"Examiner"},"exam":null,
         "examTask":${com.zoonk.android.feature.speaking.EXAM_TASK},
         "goalId":"$EXAM_GOAL","hints":[],"id":"$id","kind":"examSpeaking","level":"B2","locked":false,"minutes":7,"objectives":[],
-        "openingLine":"Buenos días.","result":$result,"situation":"An exam room.","status":"completed",
+        "openingLine":"Buenos días.","result":$result,"runningMockId":null,"situation":"An exam room.","status":"completed",
         "targetLanguage":"es","title":"Valorar propuestas","unit":null}
         """.trimIndent(),
     )

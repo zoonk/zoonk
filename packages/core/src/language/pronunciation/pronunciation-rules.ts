@@ -1,8 +1,8 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getStartOfLocalDay } from "../../learner/_utils/local-time";
 
-const PRONUNCIATION_LADDER_DAYS = [1, 3, 7] as const;
+const PRONUNCIATION_LADDER_DAYS = [1, 3, DAYS_PER_WEEK] as const;
 
 /** Saying a sentence tires more than a word, so a round asks for fewer. */
 export const MAX_PRONUNCIATION_ROUND_SENTENCES = 5;

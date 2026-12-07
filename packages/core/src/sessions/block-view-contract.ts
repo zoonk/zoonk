@@ -92,6 +92,13 @@ export const studyBlockSchema = z
       .meta({
         description: "A full review: every topic, in place of a mock the plan doesn't have",
       }),
+    goalConnection: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
+      }),
     hasWritingDraft: z
       .boolean()
       .optional()

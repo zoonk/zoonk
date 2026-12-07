@@ -124,6 +124,30 @@ class GoalContentScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun partlyPlannedModulePhone() = capture("focused-phone", screens = SCREENS.filter { it.first == "subject-module-partly-left-out" })
 
+    /** A narrow goal's chapter, whose lessons say what they settle in the learner's question. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun narrowGoalPhone() = capture("phone", screens = NARROW_GOAL)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun narrowGoalPhoneDarkMoreContrast() = capture("phone-dark-more-contrast", dark = true, moreContrast = true, screens = NARROW_GOAL)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1800dp-xxhdpi")
+    fun narrowGoalPhoneAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("phone-font200", screens = NARROW_GOAL)
+    }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun narrowGoalMedium() = capture("medium", screens = NARROW_GOAL)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun narrowGoalExpanded() = capture("expanded", screens = NARROW_GOAL)
+
     private fun capture(
         name: String,
         dark: Boolean = false,
@@ -297,7 +321,10 @@ class GoalContentScreenshots {
             )
 
         @Composable
-        fun Chapter(done: Boolean = false) {
+        fun Chapter(
+            done: Boolean = false,
+            base: GoalChapter = goalChapter(),
+        ) {
             val (menu, ask) = tools(TutorScope.Chapter(chapterId(3)))
             val context = LocalContext.current
             val pictures =
@@ -305,7 +332,7 @@ class GoalContentScreenshots {
             val map = chapterMindMap("ready").facts
             CompositionLocalProvider(LocalPrivatePictures provides pictures) {
                 val chapter =
-                    goalChapter().let {
+                    base.let {
                         if (done) {
                             it.copy(
                                 lessons = it.lessons.map { lesson -> lesson.copy(state = ChapterLesson.State.DONE) },
@@ -336,6 +363,9 @@ class GoalContentScreenshots {
                 )
             }
         }
+
+        val NARROW_GOAL: List<Pair<String, @Composable () -> Unit>> =
+            listOf("chapter-narrow-goal" to { Chapter(base = narrowGoalChapter()) })
 
         val SCREENS: List<Pair<String, @Composable () -> Unit>> =
             listOf(

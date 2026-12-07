@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import "server-only";
 import { type loadGoalDateKind } from "../../exams/_utils/goal-date-estimate";
 import { type loadNoticeDates } from "../../exams/_utils/notice-day";
@@ -9,7 +10,6 @@ import {
   getWeekdayMinutes,
   toIsoDate,
 } from "../planner/plan-calendar";
-import { DAYS_PER_WEEK } from "../planner/plan-state";
 import { getWeekShape } from "../planner/week-shape";
 import { getMockSchedule } from "./mock-schedule";
 import { type PlanReadContext } from "./plan-read-projection";

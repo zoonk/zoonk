@@ -11,16 +11,15 @@ import {
   AREA_STARTS,
   LANGUAGE_ACTIVITIES,
   type PlanEdit,
-  type PlanEditSkill,
   WRITTEN_CADENCES,
   normalizePlanEdit,
-  toSkillKey,
 } from "./normalize-plan-edit";
 import {
   DEEPENING_SCOPES,
   type DeepeningLesson,
   type OpenDeepeningProposal,
 } from "./plan-edit-deepening";
+import { type PlanEditSkill, toSkillKey } from "./plan-edit-focus";
 import systemPrompt from "./plan-edit-intent.prompt.md";
 import { formatMemory, formatToday, formatWeek } from "./plan-prompt-format";
 
@@ -136,10 +135,23 @@ function formatAreas(input: PlanEditInput): string {
         `\n- ${area}`,
         ...skills
           .filter((skill) => skill.area === area)
-          .map((skill) => `\n  ${skill.key} ${skill.name}`),
+          .map(
+            (skill) =>
+              `\n  ${skill.key} ${skill.subject ? `[${skill.subject}] ` : ""}${skill.name}`,
+          ),
       ].join(""),
     )
     .join("");
+}
+
+/**
+ * Only plans whose notice splits areas into subjects get the rule, since any wording about subjects
+ * made the production model take a single-subject class test's topics for its whole area.
+ */
+function formatSubjectsNote(input: PlanEditInput): string {
+  return input.skills?.some((skill) => skill.subject)
+    ? `\n    SUBJECTS: a [subject] before a skill is the part of its area that skill belongs to. A subject the learner names, even alone ("more history"), is a part with its skills, never the whole area.`
+    : "";
 }
 
 function buildUserPrompt(input: PlanEditInput): string {
@@ -154,7 +166,7 @@ function buildUserPrompt(input: PlanEditInput): string {
     DAILY_MINUTES: ${input.dailyMinutes}
     WEEK: ${formatWeek(input.weekdayMinutes)}
     TARGET_DATE: ${input.targetDate ?? "none"}
-    AREAS: ${areas}
+    AREAS: ${areas}${formatSubjectsNote(input)}
     WRITTEN_PARTS: ${input.writtenParts?.length ? input.writtenParts.join(", ") : "none"}
 
 ${formatUntrustedInput({

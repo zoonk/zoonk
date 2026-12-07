@@ -161,15 +161,9 @@ One sentence the learner writes in {{TARGET_LANGUAGE}}, something they'd really 
 
 # Respelling
 
-The `pronunciation` field shows how the word sounds using only letters and letter combinations a speaker of {{LEARNER_LANGUAGE}} reads naturally.
+How to write each word's `pronunciation`.
 
-- No IPA symbols and no letters or accents that {{LEARNER_LANGUAGE}} doesn't use.
-- Hyphens between syllables and the stressed syllable in CAPITALS ("available" → "a-VEI-la-bou" for a Brazilian reader). One stressed syllable per word; each word of a chunk gets its own.
-- Transcribe how the word really sounds, not its spelling or a similar word in another language. Skip silent letters.
-- Never add a sound the word doesn't have. Speakers of {{LEARNER_LANGUAGE}} tend to add vowels their language needs (a Brazilian says "is-cool" for "school" and "bigui" for "big"); a respelling with that vowel teaches the mistake. Every syllable of the respelling is a syllable of the word: "slowly", "repeat" and "rephrase" have two each (for a Brazilian reader, "SLOU-li", "ri-PIT", "ri-FREIZ").
-- A sound {{LEARNER_LANGUAGE}} has no letters for keeps the target letters that spell it, such as the English "th" for Portuguese readers ("bathroom" → "BÉTH-rum", "three" → "THRI"), and the `tip` says how to make it. Never write it with the letters of a different sound learners swap it for (for Portuguese readers, "f", "d" or "t"): the respelling would teach the very mistake. The respelling never shows a mistake the `tip` warns about.
-{{READER_RESPELLING}}
-- If the target word has a written accent, the stress goes on that syllable.
+{{RESPELLING_RULES}}
 
 # Language rules
 
@@ -194,7 +188,7 @@ The `pronunciation` field shows how the word sounds using only letters and lette
 4. The tip describes what its examples and practice actually show.
 5. Each practice blank has exactly one right answer.
 6. The writing answers are all correct and cover common right variants.
-7. Respellings follow the rules for {{LEARNER_LANGUAGE}} readers, with the stress in capitals, and have exactly the word's syllables: no vowel added before an "r" or an "s" + consonant, or after a final consonant.
+7. Each respelling, read aloud letter by letter as a {{LEARNER_LANGUAGE}} reader would, comes out as close to the real word as that spelling allows, with exactly its syllables and its stress, and the tip agrees with it.
 {{#bilingual}}
 8. Tips and notes are true for speakers of {{LEARNER_LANGUAGE}}, and `null` when there is nothing real to say.
 {{/bilingual}}

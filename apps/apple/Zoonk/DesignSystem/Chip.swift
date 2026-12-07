@@ -33,9 +33,8 @@ struct Chip: View {
 
       text
     }
-    // Before the chip's own muted style, which only fills in what this leaves unset.
-    .foregroundStyle(tone == .success ? Color.successText : Color.mutedForeground)
-    .chip(wraps: true, filled: filled)
+    .chip(
+      wraps: true, filled: filled, foreground: tone == .success ? .successText : .mutedForeground)
   }
 }
 
@@ -68,11 +67,14 @@ extension View {
   /// The chip's look, for a word at a row's end that isn't a count (a count is `.badge(_:)`). Never a
   /// colored badge. One that `wraps` takes more lines instead of overflowing. One on a row that's
   /// already muted fills with `surface3`, a step darker, as main's does, so its edge still shows.
-  func chip(wraps: Bool = false, filled: Bool = false, fill: Color = .muted) -> some View {
+  func chip(
+    wraps: Bool = false, filled: Bool = false, fill: Color = .muted,
+    foreground: Color = .mutedForeground
+  ) -> some View {
     let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
 
     return typeStyle(.chip)
-      .foregroundStyle(.mutedForeground)
+      .foregroundStyle(foreground)
       .padding(.horizontal, 8)
       .padding(.vertical, 3)
       .frame(minHeight: 22)

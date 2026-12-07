@@ -90,7 +90,7 @@ describe("language view models", () => {
 
     const levelsFor = async (targetLevel: string) => {
       await prisma.goal.update({
-        data: { details: { ...(goal.details as object), targetLevel } },
+        data: { details: { ...(goal.details as object), level: "none", targetLevel } },
         where: { id: goal.id },
       });
 

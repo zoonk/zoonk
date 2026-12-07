@@ -619,6 +619,11 @@
     <string name="plan_focus_only">Only %1$s</string>
     <string name="plan_focus_already_in">Nothing changed. All %1$s lessons are already in your plan.</string>
     <string name="plan_focus_cant_move">Nothing changed. To fit more of %1$s, study longer each day.</string>
+    <string name="plan_focus_cant_move_date">Nothing changed. To fit more of %1$s, move your end date.</string>
+    <string name="plan_focus_study_time">Study %1$s a day</string>
+    <string name="plan_focus_move_end_date">Move end date to %1$s</string>
+    <string name="plan_effect_fits_at">Fits at %1$s a day</string>
+    <string name="plan_effect_fits_by">Fits with an end date of %1$s</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Remove focus</string>
     <string name="plan_couldnt_check_changes">We couldn\'t check what changes.</string>

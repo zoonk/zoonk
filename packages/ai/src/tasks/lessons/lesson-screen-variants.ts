@@ -12,13 +12,37 @@ function isGuess(step: LessonQuestionStepContext | null | undefined): boolean {
   );
 }
 
-export function getLessonScreenVariants(context: {
+type ScreenVariantContext = {
+  call?: { kind: string; targetLanguage: string; targetRegion: string | null };
   scope: { kind: string };
   step?: LessonQuestionStepContext | null;
-}) {
+};
+
+/** A call's rules are a role-play's, a speaking mock's or an exam task's. */
+function getCallVariants(call: ScreenVariantContext["call"]) {
+  return {
+    examTask: call?.kind === "examSpeaking",
+    rolePlay: call?.kind === "practice" || call?.kind === "checkpoint",
+    speakingMock: call?.kind === "speakingMock",
+  };
+}
+
+export function getLessonScreenVariants(context: ScreenVariantContext) {
   const onStep = context.scope.kind === "step";
   const guessScreen = onStep && isGuess(context.step);
   const teachingScreen = onStep && !guessScreen && context.step?.answerable === false;
 
-  return { guessScreen, questionScreen: !guessScreen && !teachingScreen, teachingScreen };
+  return {
+    guessScreen,
+    questionScreen: !guessScreen && !teachingScreen,
+    teachingScreen,
+    ...getCallVariants(context.call),
+  };
+}
+
+/** The language a call practiced, so its rules name it beside the learner's. */
+export function getScreenPromptLanguages(context: ScreenVariantContext | undefined) {
+  return context?.call
+    ? { targetLanguage: context.call.targetLanguage, targetRegion: context.call.targetRegion }
+    : {};
 }

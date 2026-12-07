@@ -47,6 +47,7 @@ import { findTopicFrequencyTask } from "./find-topic-frequency/task";
 import { findWrittenTaskSubjectsTask } from "./find-written-task-subjects/task";
 import { generateItemsTask } from "./generate-items/task";
 import { generateMockItemsTask } from "./generate-mock-items/task";
+import { goalConnectionsTask } from "./goal-connections/task";
 import { goalOpeningTask } from "./goal-opening/task";
 import { goalSpecificityTask } from "./goal-specificity/task";
 import { goalTutorNewGoalTask } from "./goal-tutor-new-goal/task";
@@ -138,6 +139,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       goalSpecificityTask,
       goalOpeningTask,
       skillGraphTask,
+      goalConnectionsTask,
       skillLevelsTask,
       coverageCheckTask,
       memberCoverageTask,

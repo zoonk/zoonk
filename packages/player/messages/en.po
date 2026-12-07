@@ -3149,7 +3149,7 @@ msgid "Taking your time? {name} can explain it another way."
 msgstr "Taking your time? {name} can explain it another way."
 
 #: src/lesson/controls/ask-buddy-offer.tsx
-#: src/questions/ask-tutor.tsx
+#: src/questions/ask-tutor-button.tsx
 #: src/questions/lesson-question-panel.tsx
 #: src/questions/lesson-question-thread.tsx
 #: src/questions/tutor-dock.tsx
@@ -3703,6 +3703,21 @@ msgctxt "WE1JdL"
 msgid "This map isn't available anymore."
 msgstr "This map isn't available anymore."
 
+#: src/questions/ask-call-tutor-button.tsx
+msgctxt "CAiqzz"
+msgid "Ask {name} about this call"
+msgstr "Ask {name} about this call"
+
+#: src/questions/ask-call-tutor-button.tsx
+msgctxt "WGQBhH"
+msgid "Ask {name} about this speaking mock"
+msgstr "Ask {name} about this speaking mock"
+
+#: src/questions/ask-call-tutor-button.tsx
+msgctxt "l-k0h1"
+msgid "Ask {name} about this task"
+msgstr "Ask {name} about this task"
+
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
 msgid "Ask {name} about this chapter"
@@ -3722,6 +3737,90 @@ msgstr "Ask {name} about this module"
 msgctxt "dHV3p3"
 msgid "Ask {name} about this subject"
 msgstr "Ask {name} about this subject"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "_gj3u_"
+msgid "How could I approach this situation?"
+msgstr "How could I approach this situation?"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "q97C0S"
+msgid "Why did I get this estimate?"
+msgstr "Why did I get this estimate?"
+
+#. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "4I1pjJ"
+msgid "Why didn't I get every goal across?"
+msgstr "Why didn't I get every goal across?"
+
+#. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "ozep4E"
+msgid "How else could I say it?"
+msgstr "How else could I say it?"
+
+#: src/questions/call-tutor-drawer.tsx
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "nd7C7Y"
+msgid "What should I practice first?"
+msgstr "What should I practice first?"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "QBLVHq"
+msgid "What should I practice next?"
+msgstr "What should I practice next?"
+
+#. A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning.
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "8UgxAN"
+msgid "How do I say “{word}”?"
+msgstr "How do I say “{word}”?"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "ZLGd76"
+msgid "Ask questions about this call"
+msgstr "Ask questions about this call"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "Mos-5G"
+msgid "Questions about this call"
+msgstr "Questions about this call"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "XuQ262"
+msgid "About this call"
+msgstr "About this call"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "lvM925"
+msgid "Ask questions about this speaking mock"
+msgstr "Ask questions about this speaking mock"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "-dRyaY"
+msgid "Questions about this speaking mock"
+msgstr "Questions about this speaking mock"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "x4cOvx"
+msgid "About this speaking mock"
+msgstr "About this speaking mock"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "0AnU41"
+msgid "Ask questions about this task"
+msgstr "Ask questions about this task"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "gbwlzK"
+msgid "Questions about this task"
+msgstr "Questions about this task"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "K1pQ_6"
+msgid "About this task"
+msgstr "About this task"
 
 #: src/questions/item-tutor.tsx
 msgctxt "_DwRra"
@@ -4113,9 +4212,9 @@ msgid "What will I be able to do after this chapter?"
 msgstr "What will I be able to do after this chapter?"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "nd7C7Y"
-msgid "What should I practice first?"
-msgstr "What should I practice first?"
+msgctxt "R4-YWM"
+msgid "Why am I studying this?"
+msgstr "Why am I studying this?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"

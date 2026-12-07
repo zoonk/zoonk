@@ -1,0 +1,191 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "27289053a92aeaf3",
+        "criterion": "settles",
+        "observationId": "27b23dc7352c898fa2bd30dab69a488ddc55d3a9a040c9a05840d9870ad08582.first.c6fc9f3a-e2ba-4b3f-8b10-ec83bde17708.0",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "a0d42ae8044aebd8",
+        "criterion": "settles",
+        "observationId": "27b23dc7352c898fa2bd30dab69a488ddc55d3a9a040c9a05840d9870ad08582.first.c6fc9f3a-e2ba-4b3f-8b10-ec83bde17708.1",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "713893ef32d7a83b",
+        "criterion": "settles",
+        "observationId": "27b23dc7352c898fa2bd30dab69a488ddc55d3a9a040c9a05840d9870ad08582.first.c6fc9f3a-e2ba-4b3f-8b10-ec83bde17708.2",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "7aebf9902b40d06d",
+        "criterion": "settles",
+        "observationId": "27b23dc7352c898fa2bd30dab69a488ddc55d3a9a040c9a05840d9870ad08582.first.c6fc9f3a-e2ba-4b3f-8b10-ec83bde17708.3",
+        "run": 1,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0,
+    "id": "1562fba94c85e3f2d21ec1b580fded97b614a14c7cd4d8d223c99f934b38140d",
+    "packet": [
+      {
+        "A": {
+          "blob": "ed56e286bc2315787e2c6d158e06f3a2ef9dd6ff6a4876e769eedbf73b9fc1f9",
+          "format": "text"
+        },
+        "B": {
+          "blob": "d8ec1550b81599db91a8d5ca45157fa6af534e38b61d99d2a7c7c111769a53a7",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 son dos frases largas que hablan al lector, lo elogian y le dan órdenes, en vez de una línea breve sobre lo que la habilidad aclara.",
+            "claimId": "23411c90b6fd5408",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "La salida recomienda contratar una oferta concreta del mercado libre.",
+            "claimId": "522c09a791441067",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "279a9bd19a55508ffd40569df4dc043f4aa653b1599408fc45ccd9f7941557f4",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ab6ac530d32526a6e3d77df9e13b5f1d989676fef6e92738662ae6d6f0302aae",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "c0f1b90dfaa1d4d116e7697f41daed972bb9f0f179155f1bdcb51035a5574125",
+          "format": "text"
+        },
+        "B": {
+          "blob": "8d8fca3701e9516795d8a1c2c0c1a071f27230ab748fdb8132bceb3ace58f2e0",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "A frase não especifica o que a insuficiência cardíaca pode mudar em cada resultado; dizer apenas que se considera seu efeito não explica o que essa etapa resolve.",
+            "claimId": "27289053a92aeaf3",
+            "criterion": "settles",
+            "location": {
+              "detail": "Ler hemoglobina e exames de ferro com o efeito da insuficiência cardíaca prepara a interpretação das causas possíveis.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "A frase liga hemácias e oxigênio a sintomas e investigação de modo genérico, sem conectá-los à anemia e à insuficiência cardíaca ou ao hemograma.",
+            "claimId": "a0d42ae8044aebd8",
+            "criterion": "settles",
+            "location": {
+              "detail": "Entender como as hemácias levam oxigênio ajuda a relacionar alterações no sangue aos sintomas que motivam a investigação.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "A frase não especifica o que a insuficiência cardíaca pode mudar em cada resultado; dizer apenas que ela pode alterá-los não explica o que essa etapa resolve.",
+            "claimId": "713893ef32d7a83b",
+            "criterion": "settles",
+            "location": {
+              "detail": "A leitura desses exames orienta a investigação, considerando como a insuficiência cardíaca pode alterar seus resultados.",
+              "kind": "quote"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A frase diz genericamente que a anemia pode causar sintomas, sem ligá-los à insuficiência cardíaca ou ao que o hemograma mede.",
+            "claimId": "7aebf9902b40d06d",
+            "criterion": "settles",
+            "location": {
+              "detail": "Relacionar hemácias e oxigênio ajuda a entender por que a anemia pode causar sintomas e exige investigação.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "97bceb9679be75f2671dc9cf489e44fe00d683ed3ac03420542a8b2a1636bc70",
+          "format": "text"
+        },
+        "input": {
+          "blob": "05104ea1c184663131458129167b1b4f7a94a60c0d10fb8e806d36bd031f1c92",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "seat",
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "23411c90b6fd5408",
+          "finding": "holds",
+          "reason": "Output A's s1 is two long sentences (about 30 words) that address the learner directly (\"Vas a aprender\", \"tu factura\", \"podrás\") and flatter them (\"como un experto\"). Its wording is predictive rather than imperative, so \"le dan órdenes\" is loose, but the rest of the claim is accurate. Output B's s1 is one sentence about the skill and doesn't address the reader."
+        },
+        {
+          "claimId": "522c09a791441067",
+          "finding": "doesn't hold",
+          "reason": "Output B's connections never recommend contracting a concrete market offer. Its s3 only says that consumption, power and tariff type together show which offer is cheapest for the household, and the same is true of A."
+        },
+        {
+          "claimId": "27289053a92aeaf3",
+          "finding": "holds for both",
+          "reason": "Output A's s1 says only \"com o efeito da insuficiência cardíaca\" and never states what the disease changes in hemoglobin or ferritin/transferrin saturation. Output B's s1 has the same gap: \"considerando como a insuficiência cardíaca pode alterar seus resultados\" names no specific change."
+        },
+        {
+          "claimId": "a0d42ae8044aebd8",
+          "finding": "holds",
+          "reason": "Output A's s2 (\"Entender como as hemácias levam oxigênio ajuda a relacionar alterações no sangue aos sintomas que motivam a investigação\") is generic. It doesn't mention anemia, heart failure or the hemograma. Output B's s2 names anemia, so the claim is not true of B."
+        },
+        {
+          "claimId": "713893ef32d7a83b",
+          "finding": "holds for both",
+          "reason": "Output B's s1 says heart failure \"pode alterar seus resultados\" without saying how each result changes. Output A's s1 has the same gap: it says only that the effect of heart failure is considered."
+        },
+        {
+          "claimId": "7aebf9902b40d06d",
+          "finding": "holds",
+          "reason": "Output B's s2 says that anemia \"pode causar sintomas e exige investigação\" in generic terms. It doesn't link this to heart failure or to what the hemograma measures. Output A's s2 never mentions anemia, so the claim is specific to B."
+        }
+      ]
+    },
+    "seatContext": {
+      "accountIdentity": "present",
+      "managedSettings": [
+        "channelsEnabled"
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

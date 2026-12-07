@@ -306,6 +306,7 @@ fun StageChip(text: String) {
         Text(
             text,
             Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMedium,
         )
     }

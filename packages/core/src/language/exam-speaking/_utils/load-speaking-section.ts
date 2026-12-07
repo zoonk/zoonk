@@ -2,6 +2,7 @@ import "server-only";
 import { SPEAKING_EXAM_LANGUAGES } from "@zoonk/ai/tasks/language/exam-speaking-exams";
 import { type LanguageConversation, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { findRunningMockId } from "../../../exams/mocks/_utils/running-mock";
 import {
   type ExamTaskSnapshot,
   type SpeakingSectionView,
@@ -11,6 +12,9 @@ import {
 import { type SpeakingTaskGrade, estimateSpeakingSection } from "../speaking-estimate";
 import { getSpeakingFormat } from "../speaking-formats";
 import { toSpeakingTaskView } from "../speaking-views";
+
+/** A mock's paper is graded once its sitting ends, as installed clients read a paper not graded yet. */
+const WITHHELD_ESTIMATE = { complete: false, high: null, low: null, typed: false };
 
 type SectionRow = Pick<
   LanguageConversation,
@@ -45,10 +49,13 @@ export async function loadSpeakingSection({
   sectionId: string;
   userId: string;
 }): Promise<SpeakingSectionView | null> {
-  const rows = await prisma.languageConversation.findMany({
-    select: { feedback: true, id: true, scenario: true, spokenSeconds: true, status: true },
-    where: { kind: "examSpeaking", sectionId, userId },
-  });
+  const [rows, runningMockId] = await Promise.all([
+    prisma.languageConversation.findMany({
+      select: { feedback: true, id: true, scenario: true, spokenSeconds: true, status: true },
+      where: { kind: "examSpeaking", sectionId, userId },
+    }),
+    findRunningMockId({ match: { speakingSectionId: sectionId }, userId }),
+  ]);
 
   const tasked = rows.flatMap((row) => {
     const snapshot = readSnapshot(row);
@@ -77,9 +84,12 @@ export async function loadSpeakingSection({
 
   const grades = tasked.flatMap(({ row, snapshot }) => toGrade({ row, task: snapshot.task }));
   const { complete, high, low, total } = estimateSpeakingSection({ format, grades });
+  const typed = tasked.some(({ row }) => isTyped(row));
 
   return {
-    estimate: { complete, high, low, total, typed: tasked.some(({ row }) => isTyped(row)) },
+    estimate: runningMockId
+      ? { ...WITHHELD_ESTIMATE, total }
+      : { complete, high, low, total, typed },
     exam: format.exam,
     id: sectionId,
     language: SPEAKING_EXAM_LANGUAGES[format.exam],

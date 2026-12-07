@@ -322,7 +322,10 @@ fun listeningQuestion(
     durationMs: Long? = null,
 ): String {
     val audio =
-        audioUrl?.let { """{"durationMs":$durationMs,"id":"00000000-0000-4000-8000-0000000000c1","language":"it","url":"$it"}""" } ?: "null"
+        audioUrl?.let {
+            """{"checking":false,"durationMs":$durationMs,"id":"00000000-0000-4000-8000-0000000000c1","language":"it","url":"$it"}"""
+        }
+            ?: "null"
     return """
         {"kind":"question","question":{"audio":$audio,"audioPending":$audioPending,"id":"listening-1","level":"A2","options":["At the station","At home"],
          "passage":"Ci vediamo alla stazione alle otto.","question":"Where are they meeting?","skill":"listening"}}

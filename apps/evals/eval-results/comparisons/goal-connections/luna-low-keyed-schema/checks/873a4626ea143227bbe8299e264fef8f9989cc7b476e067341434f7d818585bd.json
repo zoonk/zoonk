@@ -1,0 +1,11 @@
+{
+  "caseId": "en-term-p-hacking",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 13,
+  "problems": [],
+  "run": 2,
+  "side": "challenger",
+  "total": 13
+}

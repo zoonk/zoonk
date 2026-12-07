@@ -8188,10 +8188,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "Die praktische Prüfung kann nicht Teil einer Probeprüfung sein."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "Das war eine kürzere Probeprüfung, deshalb war {name} nicht dabei."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "{name} gibt es nur in vollständigen Probeprüfungen."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8214,6 +8215,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "Etwa {score} auf der Prüfungsskala von {min} bis {max}."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "Diese Probeprüfung zeigt deine Punkte."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "Diese Probeprüfung zeigt deine Rohpunkte, bevor sie bei der echten Prüfung umgerechnet werden."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "Diese Probeprüfung zeigt, wie viele Fragen du richtig beantwortet hast."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "So wird das in der echten Prüfung bewertet: {rule}"
@@ -8222,11 +8238,6 @@ msgstr "So wird das in der echten Prüfung bewertet: {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "In der echten Prüfung wird dein Rang unter allen Teilnehmenden bestimmt."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "Diese Probeprüfung zeigt, wie viele Fragen du richtig beantwortet hast."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8595,6 +8606,12 @@ msgstr "Gesunken von {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "Gestiegen von {before}"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Rohpunkte"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -10418,6 +10435,16 @@ msgid "Added to your plan"
 msgstr "Deinem Plan hinzugefügt"
 
 #: src/plan-diff/use-change-rows.ts
+msgctxt "HNBTD7"
+msgid "Fits at {time} a day"
+msgstr "Passt bei {time} Lernzeit pro Tag"
+
+#: src/plan-diff/use-change-rows.ts
+msgctxt "WviXKR"
+msgid "Fits with an end date of {date}"
+msgstr "Passt mit Enddatum {date}"
+
+#: src/plan-diff/use-change-rows.ts
 msgctxt "Yv-EZa"
 msgid "Plan ends"
 msgstr "Plan endet"
@@ -10658,6 +10685,31 @@ msgctxt "pt_Ckx"
 msgid "Study exam strategy too?"
 msgstr "Prüfungsstrategie auch lernen?"
 
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "9zhrfm"
+msgid "Nothing changed. All {areas} lessons are already in your plan."
+msgstr "Nichts geändert. Alle Lektionen zu {areas} sind bereits in deinem Plan."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "xA81r5"
+msgid "Nothing changed. To fit more of {areas}, move your end date."
+msgstr "Nichts hat sich geändert. Damit mehr von {areas} in deinen Plan passt, verschieb dein Enddatum."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "G4PbI_"
+msgid "Nothing changed. To fit more of {areas}, study longer each day."
+msgstr "Nichts geändert. Damit mehr zu {areas} in deinen Plan passt, lerne täglich länger."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "h-q-oq"
+msgid "Study {time} a day"
+msgstr "Täglich {time} lernen"
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "J1n0If"
+msgid "Move end date to {date}"
+msgstr "Enddatum auf {date} verschieben"
+
 #. Link that opens the Focus test, for a learner who has not taken it.
 #: src/plan/plan-focus-test.tsx
 msgctxt "rSLsxO"
@@ -10681,16 +10733,6 @@ msgstr "Enthält {parts}"
 msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Nur {part}"
-
-#: src/plan/plan-focus.tsx
-msgctxt "9zhrfm"
-msgid "Nothing changed. All {areas} lessons are already in your plan."
-msgstr "Nichts geändert. Alle Lektionen zu {areas} sind bereits in deinem Plan."
-
-#: src/plan/plan-focus.tsx
-msgctxt "G4PbI_"
-msgid "Nothing changed. To fit more of {areas}, study longer each day."
-msgstr "Nichts geändert. Damit mehr zu {areas} in deinen Plan passt, lerne täglich länger."
 
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx

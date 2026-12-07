@@ -1,7 +1,7 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ExamDate, type ExamEdition } from "../../library/exams/blueprint-contract";
 import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
-import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
 import { groupSittings, markRegistration } from "./exam-sittings";
 
 export type EditionExamDay = ExamDate & { registrationClosed: boolean };

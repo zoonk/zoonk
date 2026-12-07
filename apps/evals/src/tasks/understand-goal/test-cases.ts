@@ -402,8 +402,40 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       goals: [{ kind: "language", targetLanguage: "ja", targetScore: /^B1$/u }],
       route: "goals",
     },
+    goal: "I want to learn Japanese to keep my mind sharp as I get older",
+    language: "en",
+  }),
+  testCase("en-language-manga-b2", {
+    expected: {
+      goals: [{ kind: "language", targetLanguage: "ja", targetScore: /^B2$/u }],
+      route: "goals",
+    },
     goal: "I want to learn Japanese so I can read manga without translations",
     language: "en",
+  }),
+  testCase("en-language-podcasts-b2", {
+    expected: {
+      goals: [{ kind: "language", targetLanguage: "de", targetScore: /^B2$/u }],
+      route: "goals",
+    },
+    goal: "I want to be able to follow German podcasts",
+    language: "en",
+  }),
+  testCase("en-language-podcasts-and-trip-b2", {
+    expected: {
+      goals: [{ kind: "language", targetLanguage: "de", targetScore: /^B2$/u }],
+      route: "goals",
+    },
+    goal: "I studied German before and want to understand podcasts, plus travel to Berlin",
+    language: "en",
+  }),
+  testCase("pt-language-series-b2", {
+    expected: {
+      goals: [{ kind: "language", targetLanguage: "en", targetScore: /^B2$/u }],
+      route: "goals",
+    },
+    goal: "quero entender séries em inglês sem legenda",
+    language: "pt",
   }),
   testCase("pt-exam-enem-medicina-ufmg", {
     expected: {
