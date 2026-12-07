@@ -56,6 +56,7 @@ describe("guest private course linking", () => {
         language: "en",
         primaryCourseId: guestCourse.id,
         prompt: "Learn our approval process",
+        subjectIsDiscipline: false,
         title: "Internal approvals",
         userId: guestId,
       },

@@ -44,6 +44,7 @@ export async function goalFixture({
       language: "en",
       planRevealedAt: new Date(),
       prompt: "I want to learn test subjects",
+      subjectIsDiscipline: false,
       title,
       ...attrs,
     },

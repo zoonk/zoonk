@@ -57,6 +57,7 @@ async function createAnsweredTest(targetLanguage = "fr") {
       kind: "language",
       language: "es",
       prompt: "French",
+      subjectIsDiscipline: false,
       targetLanguage,
       title: "French",
       userId: guest.guestId,

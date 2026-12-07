@@ -271,7 +271,7 @@ export async function writeGoal(scope: LearnerScope, goal: SeedGoal): Promise<st
   };
 
   await prisma.goal.upsert({
-    create: { id: goalId, ...goalData },
+    create: { id: goalId, ...goalData, subjectIsDiscipline: false },
     update: goalData,
     where: { id: goalId, userId },
   });

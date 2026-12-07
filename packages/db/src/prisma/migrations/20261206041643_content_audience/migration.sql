@@ -21,5 +21,7 @@ ADD COLUMN     "audience_wait_released_at" TIMESTAMP(3),
 ADD COLUMN     "audience_wait_until" TIMESTAMP(3),
 ADD COLUMN     "subject_is_discipline" BOOLEAN NOT NULL DEFAULT false;
 
+ALTER TABLE "goals" ALTER COLUMN "subject_is_discipline" DROP DEFAULT;
+
 -- AlterTable
 ALTER TABLE "skills" ADD COLUMN     "audience" "ContentAudience";

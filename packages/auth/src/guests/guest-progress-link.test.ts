@@ -53,6 +53,7 @@ async function seed({ table, userId, value }: { table: Table; userId: string; va
           kind: "learn",
           language: "en",
           prompt: "Learn chemistry",
+          subjectIsDiscipline: true,
           title: "Chemistry",
           userId,
         },
