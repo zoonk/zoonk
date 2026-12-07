@@ -1641,6 +1641,11 @@ msgid "Map of Asia"
 msgstr "Map of Asia"
 
 #: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "PPNVQb"
+msgid "Map of Brazil by region"
+msgstr "Map of Brazil by region"
+
+#: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "Msgbym"
 msgid "Map of Brazil by state"
 msgstr "Map of Brazil by state"

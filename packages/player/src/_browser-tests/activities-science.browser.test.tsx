@@ -11,6 +11,7 @@ import {
   press,
   valueInput,
 } from "../_test-utils/activity-player";
+import { moveWithKeyboard } from "../_test-utils/keyboard";
 
 const HEART_SPOTS = ["Right atrium", "Left atrium", "Right ventricle", "Left ventricle", "Aorta"];
 
@@ -37,10 +38,6 @@ async function fillSquare(values: readonly string[]) {
   }
 }
 
-function moveStatus() {
-  return page.getByRole("status").filter({ hasText: /is over position|dropped at position/u });
-}
-
 function stepText(button: Element): string {
   const words = button.cloneNode(true);
 
@@ -64,28 +61,8 @@ function stepOrder(): string[] {
 }
 
 async function moveStep({ from, step, to }: { from: number; step: string; to: number }) {
-  const key = to < from ? "ArrowUp" : "ArrowDown";
-  const direction = to < from ? -1 : 1;
+  await moveWithKeyboard({ from, item: step, to });
 
-  await focusOn(page.getByRole("button", { exact: true, name: step }));
-  await press("Space");
-
-  await expect.element(moveStatus()).toMatchTextContent(`${step} is over position ${from}.`);
-
-  for (const position of Array.from(
-    { length: Math.abs(to - from) },
-    (_, index) => from + direction * (index + 1),
-  )) {
-    // oxlint-disable-next-line no-await-in-loop -- Each arrow moves the step one place.
-    await press(key);
-
-    // oxlint-disable-next-line no-await-in-loop -- The next arrow moves from where this one left it.
-    await expect.element(moveStatus()).toMatchTextContent(`${step} is over position ${position}.`);
-  }
-
-  await press("Space");
-
-  await expect.element(moveStatus()).toMatchTextContent(`${step} dropped at position ${to}.`);
   await expect.poll(() => stepOrder()[to - 1]).toBe(step);
 }
 

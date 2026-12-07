@@ -913,9 +913,9 @@ msgstr "Kaydedilemedi. Tekrar dene."
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
-#: src/mind-maps/mind-map-viewer.tsx
 #: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
@@ -1407,6 +1407,26 @@ msgstr "Hafta sonu çalışma süresi"
 msgctxt "f4Zmb7"
 msgid "Different time on weekends"
 msgstr "Hafta sonları farklı çalışma süresi"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "Mxc7gH"
+msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
+msgstr "Yakınlaştırıp uzaklaştırmak için iki parmağını açıp kapat, kaydır veya + ve - tuşlarını kullan; hareket ettirmek için sürükle veya ok tuşlarını kullan."
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "_UnJ3S"
+msgid "Zoom out"
+msgstr "Uzaklaştır"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "5s6Fcu"
+msgid "Fit to screen"
+msgstr "Ekrana sığdır"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "xbi38c"
+msgid "Zoom in"
+msgstr "Yakınlaştır"
 
 #: src/_utils/count-of.ts
 #: src/journey/preparation/use-preparation-parts.ts
@@ -7516,26 +7536,6 @@ msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
 msgstr "{title} kaydedildi"
 
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "_UnJ3S"
-msgid "Zoom out"
-msgstr "Uzaklaştır"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "5s6Fcu"
-msgid "Fit to screen"
-msgstr "Ekrana sığdır"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "xbi38c"
-msgid "Zoom in"
-msgstr "Yakınlaştır"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "Mxc7gH"
-msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-msgstr "Yakınlaştırıp uzaklaştırmak için iki parmağını açıp kapat, kaydır veya + ve - tuşlarını kullan; hareket ettirmek için sürükle veya ok tuşlarını kullan."
-
 #. Button on the Mind maps page that starts studying its maps.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Ktc-vQ"
@@ -12324,6 +12324,11 @@ msgid "Question {position, number} of {count, number} on this case"
 msgstr "Bu vakayla ilgili {position, number}. soru, toplam {count, number} soru"
 
 #: src/questions/item-set-stimulus.tsx
+msgctxt "R6ohrT"
+msgid "Question {position, number} of {count, number} on this map"
+msgstr "Bu haritadaki soru: {position, number} / {count, number}"
+
+#: src/questions/item-set-stimulus.tsx
 msgctxt "GN0N5F"
 msgid "Question {position, number} of {count, number} on this chart"
 msgstr "Bu grafikle ilgili {position, number}. soru, toplam {count, number} soru"
@@ -12804,6 +12809,11 @@ msgstr "Örnek olay"
 msgctxt "nFVuBO"
 msgid "Chart"
 msgstr "Grafik"
+
+#: src/session/question-block/block-aside.tsx
+msgctxt "zuqMfZ"
+msgid "Map"
+msgstr "Harita"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
@@ -14403,6 +14413,11 @@ msgstr "{dateKind, select, month {{start} ayında başlar} other {{start} tarihi
 msgctxt "83fmM5"
 msgid "{dateKind, select, month {{count} · starts in {start}} other {{count} · starts {start}}}"
 msgstr "{dateKind, select, month {{count} · {start} ayında başlar} other {{count} · {start} tarihinde başlar}}"
+
+#: src/visuals/map-enlarged.tsx
+msgctxt "jCJVuW"
+msgid "Enlarge map"
+msgstr "Haritayı büyüt"
 
 #: src/visuals/plot-visual.tsx
 msgctxt "VlX3Tz"

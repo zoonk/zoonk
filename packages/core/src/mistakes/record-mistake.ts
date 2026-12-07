@@ -60,7 +60,7 @@ async function findMatchingMistake({
       ? matches.filter((mistake) => !readMistakeReplay(mistake.snapshot))
       : [];
 
-  const restored = await loadMistakeReplays({ mistakes: legacyNumeric, userId });
+  const restored = await loadMistakeReplays({ mistakes: legacyNumeric, tx: transaction, userId });
 
   return (
     matches.find((mistake) => {
@@ -162,7 +162,11 @@ export async function recordMistake(
 
   const replay =
     snapshot.replay ??
-    (await loadMistakeReplay({ mistake: { attemptId, itemId, snapshot, stepId }, userId }));
+    (await loadMistakeReplay({
+      mistake: { attemptId, itemId, snapshot, stepId },
+      tx: transaction,
+      userId,
+    }));
 
   const existing =
     target ??

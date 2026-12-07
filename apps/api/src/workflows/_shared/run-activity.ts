@@ -1,6 +1,7 @@
+import { StreamExpiredError } from "@workflow/errors";
 import { safeAsync } from "@zoonk/utils/error";
 import { getRun } from "workflow/api";
-import { WorkflowRunNotFoundError } from "workflow/errors";
+import { RunExpiredError, WorkflowRunNotFoundError } from "workflow/errors";
 import { getWorld } from "workflow/runtime";
 import { finishStalledGoalRebuild } from "../goals/cancel-stalled-rebuild";
 
@@ -34,6 +35,24 @@ type RunState =
 
 const MISSING = { activity: "ended", stalled: false, status: null } as const;
 const UNKNOWN = { activity: "unknown", stalled: false, status: null } as const;
+
+/**
+ * Null once the run's data passed storage retention, which Workflow reaches days after a run ends
+ * while still reporting its status. Any other failure throws.
+ */
+export async function readUnlessExpired<T>(read: () => Promise<T>): Promise<T | null> {
+  const { data, error } = await safeAsync(read);
+
+  if (RunExpiredError.is(error) || StreamExpiredError.is(error)) {
+    return null;
+  }
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}
 
 /** Completed, failed or cancelled: the run writes nothing more. */
 export function hasRunEnded(status: string): boolean {

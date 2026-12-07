@@ -4,6 +4,7 @@ import "server-only";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import {
   type LearnerBlueprint,
+  loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
 import { type ExamChoiceView } from "./exam-choice-contract";
@@ -27,6 +28,7 @@ async function loadStructure(
   examBlueprintId: string | null,
   language: string,
   knownBlueprint?: LearnerBlueprint<Pick<ExamBlueprint, "structure">> | null,
+  tx?: TransactionClient,
 ): Promise<ExamStructure | null> {
   if (!examBlueprintId) {
     return null;
@@ -34,7 +36,9 @@ async function loadStructure(
 
   const blueprint =
     knownBlueprint === undefined
-      ? await readLearnerExamBlueprint({ blueprintId: examBlueprintId, language })
+      ? await (tx
+          ? loadLearnerBlueprint({ examBlueprintId, language }, tx)
+          : readLearnerExamBlueprint({ blueprintId: examBlueprintId, language }))
       : knownBlueprint;
 
   return readLearnerExamStructure(blueprint);
@@ -75,11 +79,13 @@ export async function loadPartAreas({
   areas,
   examBlueprintId,
   language,
+  tx,
 }: {
   areas: readonly string[];
   examBlueprintId: string | null;
   language: string;
+  tx?: TransactionClient;
 }): Promise<Map<string, string>> {
-  const structure = await loadStructure(examBlueprintId, language);
+  const structure = await loadStructure(examBlueprintId, language, undefined, tx);
   return structure ? findPartAreas({ areas, structure }) : new Map();
 }

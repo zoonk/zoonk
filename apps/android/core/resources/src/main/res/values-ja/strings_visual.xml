@@ -5,6 +5,7 @@
   "visual_chart_series_value": "66053d228cba5d22035aef059d5311f3527926f4e4bf832529684ed4ec5eb1d7",
   "visual_chart_summary": "c13ff2de84f5776764012c23db6faf9415bf8c6ab6e5d676c01f299dd33a0cfc",
   "visual_example_data": "3fc2365d136701fe6baf91ac03c64735b3a4d8c34c1fb11a9356e7c36df0b63a",
+  "visual_map_enlarge": "c52c1c0d6c2d3b966c16374194c75f806eb34f34d4f7bfef804f3aa5c9b627f9",
   "visual_plot_horizontal_axis": "4facc25b1546babed561265b608ba2acf0b0d9d7cb9c1ed71f01d697fda1d105",
   "visual_plot_point": "e6eb3da3981928f2dee978ffb5db7d50e5fb40dfe07ecc492c848d61a9f5617d",
   "visual_plot_reference_lines": "17f648ee7fb86b62687051993040ef6ee3dea44d038fd6b149e0efc5dbdaaf62",
@@ -26,4 +27,6 @@
     <!-- One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s). -->
     <string name="visual_plot_point">%1$sが%2$s、%3$sが%4$s</string>
     <string name="visual_plot_reference_lines">基準線</string>
+    <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
+    <string name="visual_map_enlarge">マップを拡大表示</string>
 </resources>

@@ -1,28 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isMapLabelNamed, placeMapLabels } from "./map-labels";
-import { fitViewport, spreadPins } from "./map-viewport";
-
-const map = { height: 500, width: 1000 };
-
-describe(fitViewport, () => {
-  it("zooms in on clustered places, no further than the map's detail allows", () => {
-    const box = fitViewport({
-      map,
-      maxZoom: 4,
-      points: [
-        { x: 600, y: 200 },
-        { x: 610, y: 205 },
-      ],
-    });
-
-    expect(box.width).toBeGreaterThanOrEqual(250);
-    expect(box.width).toBeLessThan(1000);
-    expect(box.x).toBeLessThan(600);
-    expect(box.x + box.width).toBeGreaterThan(610);
-    expect(box.y).toBeLessThan(200);
-    expect(box.y + box.height).toBeGreaterThan(205);
-  });
-});
+import { spreadPins } from "./map-viewport";
 
 describe(spreadPins, () => {
   const frame = { height: 300, width: 300 };

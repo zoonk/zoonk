@@ -156,7 +156,7 @@ class SpokenDisputeTest {
         try {
             tap("I said it right")
             tap(appString(R.string.player_action_continue))
-            tap("Right")
+            tap(RIGHT_OPTION)
             tap(appString(R.string.player_action_check))
             rule.waitForIdle()
             assertTrue(state.results.getValue("quiz").isCorrect)
@@ -193,7 +193,7 @@ class SpokenDisputeTest {
         assertFalse(say in state.firstVerdicts)
         assertTrue(state.results.getValue(say).disputed)
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitUntil { state.results.containsKey(last) }
         assertEquals(3, state.hyperdriveStreak(last))

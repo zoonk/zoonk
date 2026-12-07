@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import "server-only";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { type GoalPlanSource } from "../../learner/_utils/goal-plan-source";
@@ -49,18 +49,16 @@ async function loadFinishedLessons({
   goal,
   lessonIds,
   now,
-  tx,
 }: {
   goal: Goal;
   lessonIds: string[];
   now: Date;
-  tx: TransactionClient;
 }) {
   if (lessonIds.length === 0) {
     return new Set<string>();
   }
 
-  const rows = await tx.$queryRaw<{ lessonId: string }[]>`
+  const rows = await prisma.$queryRaw<{ lessonId: string }[]>`
     SELECT DISTINCT content_ids->>'lessonId' AS "lessonId"
     FROM learning_events
     WHERE user_id = ${goal.userId}::uuid
@@ -73,20 +71,19 @@ async function loadFinishedLessons({
   return new Set(rows.map((row) => row.lessonId));
 }
 
+/** Reads through the shared client and its request caches, so load it before a transaction opens. */
 export async function loadMapReview({
   blueprint,
   goal,
   now,
   readSaves,
   source,
-  tx = prisma,
 }: {
   blueprint?: LearnerExamBlueprint | null;
   goal: Goal;
   now: Date;
   readSaves?: typeof readSavedMindMaps;
   source?: GoalPlanSource;
-  tx?: TransactionClient;
 }): Promise<StudyMapRef[]> {
   const [facts, numbering, cachedSaves] = await Promise.all([
     loadMindMapChapters({ goal }),
@@ -106,7 +103,7 @@ export async function loadMapReview({
   const [scopeLessonMaps, savedRows] = await Promise.all([
     loadScopeLessonMaps({ chapters, userId: goal.userId }),
     cachedSaves ??
-      tx.savedMindMap.findMany({
+      prisma.savedMindMap.findMany({
         select: { kind: true, targetId: true },
         where: {
           OR: [
@@ -146,7 +143,7 @@ export async function loadMapReview({
     return pickMapReview({ candidates, weights: new Map() });
   }
 
-  return loadSuggestedMaps({ blueprint, candidates, chapters, goal, now, source, tx });
+  return loadSuggestedMaps({ blueprint, candidates, chapters, goal, now, source });
 }
 
 function mapSaveKey({ chapterId, lessonId }: StudyMapRef) {
@@ -162,7 +159,6 @@ async function loadSuggestedMaps({
   goal,
   now,
   source,
-  tx,
 }: {
   blueprint?: LearnerExamBlueprint | null;
   candidates: readonly ReviewMapCandidate[];
@@ -170,10 +166,9 @@ async function loadSuggestedMaps({
   goal: Goal;
   now: Date;
   source?: GoalPlanSource;
-  tx: TransactionClient;
 }) {
   const lessonIds = [...new Set(chapters.flatMap((chapter) => chapter.lessonIds))];
-  const plan = await loadPlanEntries({ goalId: goal.id, source, tx, withLeftOut: false });
+  const plan = await loadPlanEntries({ goalId: goal.id, source, withLeftOut: false });
   const graph = parsePlanGraph(plan?.plan.graph);
   const picks = readExamPicks(plan?.plan.settings);
 
@@ -185,8 +180,8 @@ async function loadSuggestedMaps({
 
   const [exam, done, fallback] = await Promise.all([
     loadExamFacts({ blueprint, goal, graph, picks }),
-    loadFinishedLessons({ goal, lessonIds, now, tx }),
-    readItemSkillRows({ chapterIds: [], lessonIds: unresolvedLessons }, tx),
+    loadFinishedLessons({ goal, lessonIds, now }),
+    readItemSkillRows({ chapterIds: [], lessonIds: unresolvedLessons }, prisma),
   ]);
 
   for (const item of plan?.plan.items ?? []) {

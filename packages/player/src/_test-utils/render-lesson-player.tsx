@@ -19,35 +19,9 @@ import {
 } from "../lesson/lesson-player-types";
 import { type PlayerLinkComponent } from "../player-context";
 import { localAdapters } from "../preview/preview-lesson";
+import { PreviewLink } from "../preview/preview-link";
 import { render } from "./render";
 import { speechClips } from "./speech-clips";
-
-export function TestLink({
-  "aria-busy": busy,
-  "aria-keyshortcuts": keyShortcuts,
-  children,
-  className,
-  href,
-  onClick,
-  ref,
-}: Parameters<PlayerLinkComponent>[0]) {
-  return (
-    <a
-      aria-busy={busy}
-      aria-keyshortcuts={keyShortcuts}
-      className={className}
-      href={href}
-      // oxlint-disable-next-line zoonk/held-press-control -- This browser-test adapter replaces navigation while rendering the player directly.
-      onClick={(event) => {
-        onClick?.(event);
-        event.preventDefault();
-      }}
-      ref={ref}
-    >
-      {children}
-    </a>
-  );
-}
 
 export function runAnswer({
   answer = null,
@@ -171,7 +145,7 @@ export function lessonPlayerElement({
         <LessonPlayerProvider
           adapters={adapters ?? buildAdapters(lesson)}
           lesson={lesson}
-          linkComponent={TestLink}
+          linkComponent={PreviewLink}
           routes={{
             exit: EXIT_HREF,
             exitTo: null,
@@ -197,7 +171,7 @@ const EXIT_HREF = "/";
 function exitSpyLink(onExit: () => void): PlayerLinkComponent {
   return function ExitSpyLink(props) {
     return (
-      <TestLink
+      <PreviewLink
         {...props}
         onClick={(event) => {
           props.onClick?.(event);

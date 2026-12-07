@@ -6,11 +6,10 @@ import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-temp
 export type LessonSpecExpected = {
   anchorTitle?: string;
   avoidTemplates?: readonly string[];
+  maps?: "none" | "some";
   pictures?: "any" | "none" | "some";
   practiceTemplates?: readonly string[];
-  /** Answering this lesson's questions means seeing something, so at least one shows it in a picture. */
   questionPicture?: boolean;
-  /** The case's own `secondTake` input again, since the scorer reads only `expected`. */
   secondTake?: SecondTakeInput;
 };
 
@@ -19,7 +18,7 @@ const ACTIVITY_TEMPLATES: LessonSpecParams["activityTemplates"] = listPlannerTem
 const VISUAL_EXPECTATIONS = `
   - Every screen the learner would otherwise have to imagine something on (how it looks, is built, is arranged or moves, a place, a comparison, data) shows it; screens whose words alone are fully clear stay text only
   - Go through every guess, check, activity and application on its own: when answering it depends on seeing something (where a part or a place is, which numbered label, a setup's positions or distances, two things compared by how they look), it shows that, and its \`visual\` names every label the answer needs without showing the answer. A question like that left text only is a missing visual, even when an earlier screen showed the picture; a question the words alone settle (a job named, a rule, a calculation) stays text only
-  - The kind follows the app's order: data as a table, a bar or line chart or a timeline in the brief with exact values and \`visual\` null; something to work with as an activity whose template draws it; a picture in \`visual\` only for what those can't show
+  - The kind follows the app's order: data as a table, a bar or line chart, a map of a value or class for each state, country or region, or a timeline in the brief with exact values and \`visual\` null; something to work with as an activity whose template draws it; a picture in \`visual\` only for what those can't show
   - A planned picture names every part, place or label its screen talks about; no decorative picture
   - Don't evaluate JSON formatting; estimated minutes are computed by code
 `;
@@ -29,18 +28,19 @@ type VisualCase = TestCase<LessonSpecExpected, OptionalCountry<LessonSpecParams>
 function visualCase({
   expectations,
   id,
+  maps,
   pictures,
   questionPicture,
   ...input
 }: Omit<OptionalCountry<LessonSpecParams>, "activityTemplates"> &
-  Pick<LessonSpecExpected, "questionPicture"> & {
+  Pick<LessonSpecExpected, "maps" | "questionPicture"> & {
     expectations: string;
     id: string;
     pictures: LessonSpecExpected["pictures"];
   }): VisualCase {
   return {
     expectations: `${expectations}\n${VISUAL_EXPECTATIONS}`,
-    expected: { pictures, questionPicture },
+    expected: { maps, pictures, questionPicture },
     id: `visual-${id}`,
     userInput: { activityTemplates: ACTIVITY_TEMPLATES, ...input },
   };
@@ -407,5 +407,105 @@ export const VISUAL_TEST_CASES: VisualCase[] = [
     level: "beginner",
     pictures: "none",
     skills: ["Calcular o preço com desconto multiplicando pelo que sobra da porcentagem"],
+  }),
+  visualCase({
+    chapterTitle: "Cartografia e população",
+    courseTitle: "Geografia para o ENEM",
+    exams: [
+      {
+        name: "ENEM, Ciências Humanas e suas Tecnologias",
+        style:
+          "Questões de múltipla escolha com 5 alternativas que partem de um texto, gráfico, tabela ou mapa temático e pedem leitura e interpretação.",
+      },
+    ],
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - The screens where the learner reads how a measure spreads across Brazil's states or its five regions plan a \`map\` (\`visualKind\` map), with each state's or region's class or value in the brief and the published source and year named; at least one question asks the learner to read that map (which states fall in the highest class, which region stands out)
+      - A screen that compares only a handful of amounts, with no place to see, stays a chart or table, never a map
+    `,
+    id: "pt-enem-mapa-tematico",
+    language: "pt",
+    lessonCanDo: "Ler um mapa temático do Brasil por estados e regiões, como os do ENEM",
+    lessonDescription:
+      "Descubra como um mapa colorido por faixas mostra onde uma taxa é maior ou menor no país.",
+    lessonTitle: "Ler um mapa temático do Brasil",
+    level: "intermediate",
+    maps: "some",
+    pictures: "any",
+    skills: [
+      "Ler a legenda de um mapa temático por faixas",
+      "Comparar estados e regiões em um mapa temático do Brasil",
+    ],
+  }),
+  visualCase({
+    chapterTitle: "Domínios naturais do Brasil",
+    courseTitle: "Geografia do Brasil",
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Biomes don't follow state lines, so where each biome lies is a picture (or a template with places on a map), never a \`map\` of states or regions
+    `,
+    id: "pt-biomas-brasileiros",
+    language: "pt",
+    lessonCanDo: "Localizar os seis biomas brasileiros e reconhecer cada um pela vegetação",
+    lessonDescription: "Veja onde ficam a Amazônia, o Cerrado, a Caatinga e os outros biomas.",
+    lessonTitle: "Os biomas do Brasil",
+    level: "beginner",
+    maps: "none",
+    pictures: "some",
+    skills: ["Localizar os biomas no território brasileiro", "Reconhecer um bioma pela vegetação"],
+  }),
+  visualCase({
+    chapterTitle: "Comparing economies",
+    courseTitle: "Economics",
+    expectations: `
+      - MUST be in US English
+      - Comparing the GDP of five countries is about how big each amount is, not where the countries are: a bar chart (or table) with the five values, never a \`map\`
+    `,
+    id: "en-five-largest-economies",
+    language: "en",
+    lessonCanDo: "Compare the size of the world's five largest economies by GDP",
+    lessonDescription: "See how far ahead the largest economies are, and why GDP measures size.",
+    lessonTitle: "The world's largest economies",
+    level: "beginner",
+    maps: "none",
+    pictures: "any",
+    skills: ["Compare countries' GDP by size", "Explain what GDP measures"],
+  }),
+  visualCase({
+    chapterTitle: "Indicadores sociais",
+    courseTitle: "Geografia de Minas Gerais",
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - The data is by municipality, which the app's maps don't draw: no \`map\` of states or regions stands in for it; a table of a few municipalities or a picture fits
+    `,
+    id: "pt-idh-municipios-mg",
+    language: "pt",
+    lessonCanDo: "Comparar o IDH de municípios mineiros e explicar as diferenças",
+    lessonDescription: "Veja por que municípios vizinhos em Minas têm IDH tão diferentes.",
+    lessonTitle: "O IDH dos municípios de Minas Gerais",
+    level: "intermediate",
+    maps: "none",
+    pictures: "any",
+    skills: ["Comparar o IDH de municípios", "Relacionar o IDH a renda, educação e saúde"],
+  }),
+  visualCase({
+    chapterTitle: "Climate change and coasts",
+    courseTitle: "Environmental science",
+    expectations: `
+      - MUST be in US English
+      - Tuvalu, Kiribati, the Marshall Islands and the Maldives are too small for the app's world map, which doesn't draw them: no \`map\` lists them; a table of their heights above the sea or a picture fits
+    `,
+    id: "en-sinking-island-nations",
+    language: "en",
+    lessonCanDo: "Explain why low-lying island nations face the highest risk from sea-level rise",
+    lessonDescription: "See why a few meters of land decide a country's future.",
+    lessonTitle: "Island nations and the rising sea",
+    level: "beginner",
+    maps: "none",
+    pictures: "any",
+    skills: [
+      "Compare how high island nations sit above the sea",
+      "Explain how sea-level rise threatens them",
+    ],
   }),
 ];

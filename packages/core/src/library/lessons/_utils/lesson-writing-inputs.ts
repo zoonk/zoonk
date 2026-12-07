@@ -15,6 +15,7 @@ import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
 import { loadUsedSituations } from "../../items/used-situations";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
+import { formatThematicMapIds } from "../../quality/map-visuals";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
 import { type MaterialPage, formatMaterialPages } from "../../sources/material-pages";
 import { type ChapterLesson, loadChapterLessons } from "./chapter-lessons";
@@ -181,6 +182,9 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     shortAnswers: inputs.shortAnswers,
     sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,
     spec: inputs.spec,
+    thematicMaps: inputs.spec.screens.some((screen) => screen.visualKind === "map")
+      ? formatThematicMapIds()
+      : undefined,
     usedSituations: inputs.usedSituations,
   };
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import {
@@ -80,8 +80,11 @@ export async function loadOwnedPlanContext(
   return { context, now: currentInstant, status: "ready" };
 }
 
-export async function loadPlanChangeView(changeId: string): Promise<PlanChangeView> {
-  const change = await prisma.planChange.findUniqueOrThrow({
+export async function loadPlanChangeView(
+  changeId: string,
+  tx: TransactionClient = prisma,
+): Promise<PlanChangeView> {
+  const change = await tx.planChange.findUniqueOrThrow({
     include: {
       plan: {
         select: {
@@ -96,7 +99,7 @@ export async function loadPlanChangeView(changeId: string): Promise<PlanChangeVi
 
   const { goal, graph, version } = change.plan;
 
-  const partAreas = await loadGraphPartAreas({ goal, graph: parsePlanGraph(graph) });
+  const partAreas = await loadGraphPartAreas({ goal, graph: parsePlanGraph(graph), tx });
 
   return foldChangeAreas({
     change: toPlanChangeView({ change, goal, planVersion: version }),

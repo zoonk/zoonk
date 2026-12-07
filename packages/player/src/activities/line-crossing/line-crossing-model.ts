@@ -1,6 +1,7 @@
 import { crossing, shiftLine } from "@zoonk/core/library/activities/templates/line-crossing";
+import { clamp } from "@zoonk/utils/clamp";
 import { niceTicks } from "@zoonk/utils/plot-scale";
-import { type SnapRange, clamp, snapToStep } from "../_utils/snap-value";
+import { type SnapRange, snapToStep } from "../_utils/snap-value";
 
 export type Line = { intercept: number; slope: number };
 

@@ -84,7 +84,12 @@ function normalizeActivity({
 
 type ScreenVisual = Pick<LessonScreen, "activityTemplate" | "visual" | "visualKind">;
 
-const DRAWN_FROM_BRIEF: ReadonlySet<LessonVisualKind> = new Set(["chart", "table", "timeline"]);
+const DRAWN_FROM_BRIEF: ReadonlySet<LessonVisualKind> = new Set([
+  "chart",
+  "map",
+  "table",
+  "timeline",
+]);
 
 /**
  * A screen shows one visual. What the app draws from the brief's data needs nothing more; a

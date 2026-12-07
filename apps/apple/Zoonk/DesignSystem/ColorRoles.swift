@@ -46,5 +46,10 @@ extension ShapeStyle where Self == Color {
   static var vizSeries4: Color { Color(.vizSeries4) }
   static var vizSeries5: Color { Color(.vizSeries5) }
   static var vizSeries6: Color { Color(.vizSeries6) }
+  static var vizStep1: Color { Color(.vizStep1) }
+  static var vizStep2: Color { Color(.vizStep2) }
+  static var vizStep3: Color { Color(.vizStep3) }
+  static var vizStep4: Color { Color(.vizStep4) }
+  static var vizStep5: Color { Color(.vizStep5) }
   static var vizGrid: Color { Color(.vizGrid) }
 }

@@ -9,13 +9,14 @@ import { type WritingNeedsChoice } from "../exams/essays/writing-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../library/exams/words/ensure-exam-words";
 import { captureSessionSnapshot } from "./_utils/capture-snapshot";
+import { loadMapReview } from "./_utils/load-map-review";
 import { trackSessionStarted } from "./_utils/session-events";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,
 } from "./_utils/start-block-transaction";
 import { findOwnedStudyBlock } from "./_utils/study-session-access";
-import { readBlockPayload } from "./block-payload";
+import { isMapReview, readBlockPayload } from "./block-payload";
 import { type StudyBlockStartInput } from "./contract";
 
 type StartedStudyBlock = Pick<
@@ -79,10 +80,17 @@ export async function startStudyBlock({
   const snapshotAt = new Date();
   const timeZone = getAnswerTimeZone({ goal: session.goal, timeZone: input.timeZone });
 
-  /** Snapshot reads use the global client; finish them before owning any transition locks. */
+  /** These reads use the global client; finish them before owning any transition locks. */
   const snapshot = session.startedAt
     ? null
     : await captureSessionSnapshot({ goalId: session.goalId, now: snapshotAt, timeZone, userId });
+
+  const startsMapReview =
+    showsMapReview && block.status === "pending" && isMapReview(readBlockPayload(block));
+
+  const reviewMaps = startsMapReview
+    ? await (session.goal ? loadMapReview({ goal: session.goal, now: snapshotAt }) : [])
+    : null;
 
   const attempt = await safeAsync(() =>
     prisma.$transaction(async (tx) =>
@@ -90,8 +98,8 @@ export async function startStudyBlock({
         blockId,
         expectedLessonId,
         input,
+        reviewMaps,
         session,
-        showsMapReview,
         snapshot,
         timeZone,
         tx,

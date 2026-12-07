@@ -3,7 +3,6 @@ import { type Goal, type TransactionClient } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { countUsage } from "../../entitlements/_utils/usage-counts";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { getLearnerTier } from "../../lookahead/learner-lookahead";
 import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
 import { type loadDayPlan } from "../_utils/day-plan";
 import { type StudySessionRow } from "../_utils/study-session-access";
@@ -90,10 +89,12 @@ async function canCall({
   client,
   pick,
   session,
+  tier,
 }: {
   client: TransactionClient;
   pick: MissionPick;
   session: StudySessionRow;
+  tier: DayMissionFacts["tier"];
 }): Promise<boolean> {
   if (session.goal?.kind !== "language" || !session.goal.targetLanguage || !pick.anchor.chapterId) {
     return false;
@@ -103,17 +104,14 @@ async function canCall({
   const targetLanguage = session.goal.targetLanguage;
   const chapterId = pick.anchor.chapterId;
 
-  const [[chapter, counts], tier] = await Promise.all([
-    readDatabaseFacts(
-      client,
-      () =>
-        client.chapter.findFirst({
-          where: { ...libraryRowsVisibleTo(session.userId), id: chapterId, targetLanguage },
-        }),
-      () => countUsage({ client, kind: "conversation", now, userId: session.userId }),
-    ),
-    getLearnerTier(session.userId),
-  ]);
+  const [chapter, counts] = await readDatabaseFacts(
+    client,
+    () =>
+      client.chapter.findFirst({
+        where: { ...libraryRowsVisibleTo(session.userId), id: chapterId, targetLanguage },
+      }),
+    () => countUsage({ client, kind: "conversation", now, userId: session.userId }),
+  );
 
   return (
     Boolean(chapter) &&
@@ -139,7 +137,7 @@ async function isEligible({
   const candidate = facts.candidates.find((entry) => entry.kind === pick.kind);
 
   if (pick.kind === "call") {
-    return canCall({ client, pick, session });
+    return canCall({ client, pick, session, tier: facts.tier });
   }
 
   if (!candidate && pick.kind !== "finishChapter" && pick.kind !== "weakSpot") {

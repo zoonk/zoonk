@@ -101,11 +101,10 @@ class FakeMockApi(
 }
 
 /** A run that wrote a mock paper's shared texts and has written its questions for a minute and a half. */
-private val paperWritingRun =
+private fun paperWritingRun(now: Long) =
     object : GenerationSource {
         override fun events(id: String) =
             flow {
-                val now = System.currentTimeMillis()
                 emit(GenerationEvent(at = now - 130_000, status = "started", step = "writeMockTexts"))
                 emit(GenerationEvent(at = now - 90_000, status = "completed", step = "writeMockTexts"))
                 emit(GenerationEvent(at = now - 90_000, status = "started", step = "writeMockQuestions"))
@@ -115,10 +114,12 @@ private val paperWritingRun =
         override suspend fun status(id: String) = Generation.Status.RUNNING
     }
 
-/** Mocks whose preparing paper a run is writing now. */
-fun writingPaperApi(options: MockOptions?) =
-    FakeMockApi(
-        options,
-        MockWriting(generationId = "paper-run", namespace = "mock-paper:goal:paper", status = MockWriting.Status.WRITING),
-        paperWritingRun,
-    )
+/** Mocks whose preparing paper a run is writing at [now]. */
+fun writingPaperApi(
+    options: MockOptions?,
+    now: Long,
+) = FakeMockApi(
+    options,
+    MockWriting(generationId = "paper-run", namespace = "mock-paper:goal:paper", status = MockWriting.Status.WRITING),
+    paperWritingRun(now),
+)
