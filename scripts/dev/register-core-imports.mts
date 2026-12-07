@@ -29,7 +29,8 @@ registerHooks({
       if (
         resolved.url.endsWith(".json") &&
         /\.m?ts$/u.test(context.parentURL ?? "") &&
-        !context.importAttributes.type
+        // A CommonJS `require.resolve` passes no attributes.
+        !context.importAttributes?.type
       ) {
         return { ...resolved, importAttributes: { ...context.importAttributes, type: "json" } };
       }
