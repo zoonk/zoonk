@@ -45,7 +45,6 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.time.LocalDate
 
 /**
  * The setup's way into lesson 1, on a phone in light mode, written only on demand:
@@ -135,7 +134,7 @@ class LessonStartScreenshots {
                 setup = { setupView(listOf("plan")) }
                 revealDay = { revealTodayOf() }
             }
-        show(api, FakePlanApi().apply { shownPlan = learnPlan() })
+        show(api, FakePlanApi().apply { shownPlan = learnPlanOf() })
     }
 
     private fun show(
@@ -168,26 +167,6 @@ class LessonStartScreenshots {
             )
 
         fun aboutYou(steps: List<String>): Onboarding = setupView(steps).let { it.copy(profile = it.profile.copy(questions = QUESTIONS)) }
-
-        fun learnPlan() =
-            planOf(
-                targetDate = null,
-                endDate = LocalDate.now().plusDays(120),
-                phases =
-                    listOf(
-                        "Descriptive statistics" to "Summarize data with averages and spread",
-                        "Probability" to "Reason about chance and outcomes",
-                        "Inference" to "Draw conclusions from samples",
-                    ).mapIndexed { index, (name, milestone) ->
-                        val start = LocalDate.now().plusDays(index * 40L)
-                        val chapters = listOf("Averages", "Spread", "Charts").joinToString(",", "[", "]") { chapterOf("$name: $it") }
-                        """
-                        {"chapterCount":3,"chapters":$chapters,"hours":20,"index":$index,"kind":"learn","lessonsDone":0,"lessonsTotal":12,
-                         "mocks":{"count":0,"nextDate":null},"milestone":"$milestone","name":"$name","notPlannedReason":null,
-                         "state":"${if (index == 0) "current" else "upcoming"}","startDate":"$start","endDate":"${start.plusDays(39)}"}
-                        """.trimIndent()
-                    },
-            )
 
         @Composable
         fun Setup(
