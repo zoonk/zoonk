@@ -80,7 +80,6 @@ private struct SpeakingPaperView: View {
     PaneSplit(primaryShare: 0.55) {
       ZoonkList {
         exam(paper)
-        access(paper)
       }
     } secondary: {
       ZoonkList {
@@ -89,7 +88,6 @@ private struct SpeakingPaperView: View {
     } single: {
       ZoonkList {
         exam(paper)
-        access(paper)
         tasks(paper)
       }
     }
@@ -97,45 +95,70 @@ private struct SpeakingPaperView: View {
 
   private func exam(_ paper: Components.Schemas.SpeakingPaper) -> some View {
     Section {
-      PageHeader(paper.title)
+      PageHeader(
+        paper.title,
+        facts: [
+          String(
+            localized: "\(paper.tasks.count) tasks", table: "Voice", locale: .appLanguage,
+            comment: "How many tasks a speaking exam paper has, before how long it takes"),
+          String(
+            localized:
+              "\(speakingTaskMinutes(min: paper.minutes.min, max: paper.minutes.max)) in the exam",
+            table: "Voice",
+            comment: "How long a speaking exam paper takes in the real exam, after its task count"),
+        ])
     }
   }
 
+  /// Main's `NoticeCard` under the tasks' title, as the web's paper draws it.
   @ViewBuilder
-  private func access(_ paper: Components.Schemas.SpeakingPaper) -> some View {
+  private func callsPaused(_ paper: Components.Schemas.SpeakingPaper) -> some View {
     if paper.access == .callsPaused {
-      Section {
-        Label {
-          VStack(alignment: .leading, spacing: 2) {
-            Text("Calls are paused", tableName: "Voice")
-              .typeStyle(.body.weight(.semibold))
-            Text(
-              "It's the same for everyone right now. Try again later.", tableName: "Voice",
-              comment:
-                "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
-            )
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-          }
-        } icon: {
-          Image(systemName: "phone.down")
+      HStack(alignment: .firstTextBaseline, spacing: 12) {
+        Image(systemName: "phone.down")
+          .foregroundStyle(.mutedForeground)
+          .accessibilityHidden(true)
+
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Calls are paused", tableName: "Voice")
+            .typeStyle(.rowTitle)
+          Text(
+            "It's the same for everyone right now. Try again later.", tableName: "Voice",
+            comment:
+              "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
+          )
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
         }
       }
+      .accessibilityElement(children: .combine)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(16)
+      .panel()
+      .listRowBackground(Color.clear)
+      .listRowSeparator(.hidden)
     }
   }
 
   private func tasks(_ paper: Components.Schemas.SpeakingPaper) -> some View {
     Section {
+      callsPaused(paper)
+
       ForEach(Array(paper.tasks.enumerated()), id: \.element.key) { index, task in
+        let isOpen = router.speakingTask == task.key
+
         DisclosureGroup(
           isExpanded: Binding(
-            get: { router.speakingTask == task.key },
+            get: { isOpen },
             set: { router.speakingTask = $0 ? task.key : nil })
         ) {
           taskDetails(task, paper: paper)
+            .listRowSeparator(.hidden, edges: .top)
         } label: {
-          taskHeader(task, index: index)
+          taskHeader(task, index: index, paper: paper, isOpen: isOpen)
+            .listRowSeparator(isOpen ? .hidden : .automatic, edges: .bottom)
         }
+        .disclosureGroupStyle(.foldUnderLabel)
       }
     } header: {
       SectionTitle(Text("Tasks", tableName: "Voice"))
@@ -155,22 +178,21 @@ private struct SpeakingPaperView: View {
     }
   }
 
-  private func taskHeader(_ task: Components.Schemas.SpeakingPaperTask, index: Int) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+  private func taskHeader(
+    _ task: Components.Schemas.SpeakingPaperTask, index: Int,
+    paper: Components.Schemas.SpeakingPaper, isOpen: Bool
+  ) -> some View {
+    let asks = speakingTaskActivity(task.activity, officialName: task.name)
+
+    return ListRow(
+      asks,
+      description: isOpen && asks != task.name
+        ? Text(task.name).typesettingLanguage(.init(identifier: paper.language)) : nil,
+      descriptionFacts: facts(task)
+    ) {
       Text(index + 1, format: .number)
-        .monospacedDigit()
-        .foregroundStyle(.mutedForeground)
-
-      VStack(alignment: .leading, spacing: 2) {
-        Text(speakingTaskActivity(task.activity, officialName: task.name))
-          .typeStyle(.body.weight(.semibold))
-
-        FactSegments(facts(task))
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-      }
+        .typeStyle(.data)
     }
-    .padding(.vertical, 4)
   }
 
   private func taskDetails(
@@ -183,11 +205,6 @@ private struct SpeakingPaperView: View {
     let showsStart = paper.access != .callsPaused && !isWriting && !isGated
 
     return VStack(alignment: .leading, spacing: 8) {
-      Text(task.name)
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .typesettingLanguage(.init(identifier: paper.language))
-
       if !task.criteria.isEmpty {
         Text(
           speakingRatedOn(
