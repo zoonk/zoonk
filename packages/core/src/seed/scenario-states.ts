@@ -23,6 +23,7 @@ export const SCENARIO_STATES = [
   "call-result",
   "lessons-used-up",
   "maps-used-up",
+  "foreign-exam",
 ] as const;
 
 export type ScenarioState = (typeof SCENARIO_STATES)[number];

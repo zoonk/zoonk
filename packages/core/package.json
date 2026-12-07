@@ -725,6 +725,7 @@
     "./saved-lessons/save-lesson": "./src/saved-lessons/save-lesson.ts",
     "./security/api-deployment": "./src/security/api-deployment.ts",
     "./security/headers": "./src/security/headers.ts",
+    "./seed/ege-physics-exam": "./src/seed/ege-physics-exam.ts",
     "./seed/finish-seeded-lesson-writing": "./src/seed/finish-seeded-lesson-writing.ts",
     "./seed/persona-run-id": "./src/seed/persona-run-id.ts",
     "./seed/seed": "./src/seed/seed.ts",
