@@ -264,14 +264,14 @@ class LessonPlayerFlowTest {
     @Test
     fun previousKeepsAHalfBuiltSentenceForWhenTheLearnerReturns() {
         play(listOf(explanationStep("intro"), reading("read"), summaryStep("end")))
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
         rule
             .onAllNodesWithText("gato.")
             .onFirst()
             .performClick()
 
         rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
 
         rule.onNodeWithContentDescription(appString(R.string.player_language_position, 1, "gato.")).assertExists()
     }
@@ -720,7 +720,7 @@ class LessonPlayerFlowTest {
         rule.waitForIdle()
         val miss = api.checks.first().second
         tap(appString(R.string.player_action_continue))
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
         tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
@@ -813,7 +813,7 @@ class LessonPlayerFlowTest {
                 """["$BLANK_ID"]"""
         }
 
-        tap(appString(R.string.player_action_next))
+        tap(appString(R.string.player_action_continue))
         rule.onNodeWithText("One idea.").assertIsDisplayed()
     }
 

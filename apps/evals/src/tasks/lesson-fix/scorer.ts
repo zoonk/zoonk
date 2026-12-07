@@ -37,6 +37,7 @@ function lostPictures(before: WrittenLesson, after: WrittenLesson): number[] {
 function checkLesson(input: FixLessonDraftParams, lesson: WrittenLesson) {
   return checkWrittenLesson({
     allowActivityFallback: true,
+    data: input.data,
     language: input.language,
     lesson,
     level: input.level,

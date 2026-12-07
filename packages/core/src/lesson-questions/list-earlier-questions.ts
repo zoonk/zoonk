@@ -27,6 +27,7 @@ function earlierThreadWhere(userId: string) {
     goalId: null,
     itemId: null,
     kind: "lesson" as const,
+    languageConversationId: null,
     libraryLessonId: null,
     mockExamId: null,
     subjectGoalId: null,

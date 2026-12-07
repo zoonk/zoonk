@@ -29,7 +29,13 @@ async function step() {
 function scripted(): ScriptedChallenge {
   const plan = challengePlanFixture();
   const { written } = assembleChallengeCase({ plan, script: draftEmptyScript(plan) });
-  const { content } = checkWrittenChallenge({ language: "en", variant: "work", written });
+
+  const { content } = checkWrittenChallenge({
+    language: "en",
+    tables: [],
+    variant: "work",
+    written,
+  });
 
   if (!content) {
     throw new Error("The plan fixture's empty script should pass the content check");
@@ -48,6 +54,7 @@ function scripted(): ScriptedChallenge {
       usage: {},
     },
     scriptModel: "openai/gpt-6.1-sol",
+    sources: [],
     writerModels: ["openai/gpt-6.1-sol"],
     written,
   };

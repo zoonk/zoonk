@@ -1,5 +1,6 @@
 import { type LessonScreen } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { type DrawnScreen } from "../drawn-screens";
 import { getScreenTexts } from "./screen-texts";
 import { getVisualProblems, pointsAtFigure } from "./visual-references";
 
@@ -57,7 +58,7 @@ export function getScreenVisualProblems({
   allowImage: boolean;
   explores: boolean;
   language: string;
-  screen: WrittenScreen;
+  screen: DrawnScreen;
 }): string[] {
   if (screen.kind === "activity" || screen.kind === "mathCheck") {
     return [];

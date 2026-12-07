@@ -521,20 +521,21 @@ private struct PronunciationResultView: View {
       // The round's own result, then what it earned, one screen each.
       ResultStory(
         earned: StoryBeat.earned(from: day, id: "pronunciation"), openingSound: result != nil
-      ) { next in
+      ) { page in
         PaneSplit {
           ZoonkList {
             summary
           }
         } secondary: {
           Color.clear
-            .bottomBar { wayOn(next) }
+            .bottomBar { wayOn(page.next) }
         } single: {
           ZoonkList {
             summary
           }
-          .bottomBar { wayOn(next) }
+          .bottomBar { wayOn(page.next) }
         }
+        .taskProgressBar(page.dots)
       } wayOn: {
         PracticeMainButton(
           title: LocalizedStringResource(

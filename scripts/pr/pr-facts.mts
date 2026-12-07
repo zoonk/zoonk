@@ -22,6 +22,7 @@ const prSchema = z.object({
   body: z.string(),
   closingIssuesReferences: z.array(z.object({ number: z.number() })),
   createdAt: z.string(),
+  headRefName: z.string(),
   headRefOid: z.string(),
   isDraft: z.boolean(),
   mergeable: z.string(),
@@ -35,14 +36,17 @@ const prSchema = z.object({
 type Check = { name: string; outcome: "failed" | "passed" | "running"; workflow?: string };
 
 export type PrFacts = {
+  baseRef: string;
   body: string;
   checks: Check[];
   closesIssues: boolean;
   conflicts: boolean;
+  headRef: string;
   headSha: string;
   isDraft: boolean;
   number: number;
   open: boolean;
+  readyAt: string;
   requiredChecks: string[];
   reviewersNotStarted: string[];
   reviewersWorking: string[];
@@ -182,12 +186,12 @@ export function codexReviewOf(
   };
 }
 
-async function gh(args: string[]): Promise<string> {
+export async function gh(args: string[]): Promise<string> {
   const { stdout } = await execFileAsync("gh", args, { encoding: "utf8" });
   return stdout;
 }
 
-function repositoryOf(url: string): string {
+export function repositoryOf(url: string): string {
   return new URL(url).pathname.split("/").slice(1, 3).join("/");
 }
 
@@ -220,7 +224,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         "view",
         ...(pr ? [pr] : []),
         "--json",
-        "baseRefName,body,closingIssuesReferences,createdAt,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,title,url",
+        "baseRefName,body,closingIssuesReferences,createdAt,headRefName,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,title,url",
       ]),
     ),
   );
@@ -277,6 +281,8 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     .filter(Boolean)
     .map((line) => issueCommentSchema.parse(JSON.parse(line)));
 
+  const readyTimes = readyOutput.split("\n").filter(Boolean);
+
   const codexRequested = codexRequestedAt({
     comments,
     openedAt: view.createdAt,
@@ -284,7 +290,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
       .map((run) => run.createdAt)
       .toSorted()
       .at(0),
-    readyTimes: readyOutput.split("\n").filter(Boolean),
+    readyTimes,
   });
 
   const codex = codexReviewOf(comments, codexRequested);
@@ -307,14 +313,17 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
   const checks = latestChecks(view.statusCheckRollup).map((check) => checkOutcome(check));
 
   return {
+    baseRef: view.baseRefName,
     body: view.body,
     checks,
     closesIssues: view.closingIssuesReferences.length > 0,
     conflicts: view.mergeable === "CONFLICTING",
+    headRef: view.headRefName,
     headSha: view.headRefOid,
     isDraft: view.isDraft,
     number: view.number,
     open: view.state === "OPEN",
+    readyAt: readyTimes.toSorted().at(-1) ?? view.createdAt,
     requiredChecks,
     reviewersNotStarted: codex.started || reviewersWorking.length > 0 ? [] : ["Codex"],
     reviewersWorking,

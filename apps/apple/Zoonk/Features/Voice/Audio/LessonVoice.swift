@@ -52,13 +52,19 @@ private struct SpokenStepRecorder: View {
           if let practice = grade.practice { context.onPracticeGraded?(practice.value1) }
           context.onGraded(
             SpokenAnswerVerdict(
-              isCorrect: grade.isCorrect, score: grade.score, transcript: grade.transcript,
-              feedback: grade.explanation, heard: SpokenHeard(grade),
-              checked: grade.checked != false, attemptId: grade.attemptId,
-              dispute: voice.spokenTakeDispute(id: grade.disputeId, audio: recording.audio)))
+              grade, dispute: voice.spokenTakeDispute(id: grade.disputeId, audio: recording.audio)))
         },
         onCheckingChanged: context.onCheckingChanged)
     }
+  }
+}
+
+extension SpokenAnswerVerdict {
+  init(_ grade: Components.Schemas.SpokenAnswerGrade, dispute: SpokenTakeDispute? = nil) {
+    self.init(
+      isCorrect: grade.isCorrect, score: grade.score, transcript: grade.transcript,
+      feedback: grade.explanation, heard: SpokenHeard(grade), checked: grade.checked != false,
+      attemptId: grade.attemptId, dispute: dispute)
   }
 }
 

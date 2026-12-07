@@ -45,7 +45,8 @@ final class SpeechPlayer {
   @ObservationIgnored private let api: VoiceAPI
   @ObservationIgnored private let session: SessionStore
   @ObservationIgnored private let files: VoiceFileCache
-  @ObservationIgnored private var clips: [ClipKey: Task<URL, any Error>] = [:]
+  @ObservationIgnored private var clips: [ClipKey: Task<(url: URL, checking: Bool), any Error>] =
+    [:]
   @ObservationIgnored private var clipsSession: AuthenticatedSession?
   @ObservationIgnored private var player: AVAudioPlayer?
   @ObservationIgnored private var delegate: PlayerDelegate?
@@ -157,7 +158,8 @@ final class SpeechPlayer {
     }
   }
 
-  /// A failure isn't kept, so trying again asks again. Another session never reuses this one's clips.
+  /// A failure isn't kept, so trying again asks again, and neither is a clip still being checked, so
+  /// a replay gets the one that replaced it. Another session never reuses this one's clips.
   private func clipURL(_ key: ClipKey) async throws -> URL {
     guard let owner = session.authenticatedSession else {
       throw APIError.unauthorized
@@ -173,7 +175,7 @@ final class SpeechPlayer {
     }
 
     if let task = clips[key] {
-      return try await task.value
+      return try await task.value.url
     }
 
     let api = api
@@ -185,7 +187,13 @@ final class SpeechPlayer {
     clips[key] = task
 
     do {
-      return try await task.value
+      let clip = try await task.value
+
+      if clip.checking, clipsSession == owner, clips[key] == task {
+        clips[key] = nil
+      }
+
+      return clip.url
     } catch {
       if clipsSession == owner {
         clips[key] = nil

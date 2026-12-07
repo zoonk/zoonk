@@ -7,6 +7,12 @@ extension TypeStyle {
   /// Main's stage readout at large widths (`lg:[--readout-size:3.5rem]`).
   static let wideStageReadout = TypeStyle(
     size: 56, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
+  /// A number that is the stage's object, such as the Brain Power a call earned (`text-7xl`).
+  static let stageObjectReadout = TypeStyle(
+    size: 72, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
+  /// The same at large widths (`lg:text-8xl`).
+  static let wideStageObjectReadout = TypeStyle(
+    size: 96, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
 }
 
 /// Main's stage at `lg`: a regular width and height, where the stage's type and room grow.
@@ -26,6 +32,21 @@ extension View {
   func stageReadoutStyle() -> some View {
     modifier(StageIsWide { $0 ? .wideStageReadout : .momentReadout })
   }
+
+  /// A number that is the stage's object: 72 on a phone, 96 on a wide stage.
+  func stageObjectReadoutStyle() -> some View {
+    modifier(StageIsWide { $0 ? .wideStageObjectReadout : .stageObjectReadout })
+  }
+
+  /// Main's `StageLabel`: the line under a stage's title, a step larger on a wide screen.
+  func stageLabel() -> some View {
+    modifier(StageIsWide { $0 ? .wideStageLabel : .reading })
+  }
+}
+
+extension TypeStyle {
+  /// Main's stage label at large widths (`lg:text-xl`).
+  fileprivate static let wideStageLabel = TypeStyle(size: 20, relativeTo: .title3, weight: .regular)
 }
 
 /// Main's stage: one object, its title, then what it holds, centered on the page.
@@ -37,16 +58,25 @@ struct Stage<Object: View, Readouts: View>: View {
   let titleWords: String?
   /// A word over the title, such as "Rematch".
   let kicker: Text?
+  /// The line right under the title, such as what kind of call it was (main's `StageLabel` beside
+  /// its title).
+  let detail: Text?
+  /// Whether VoiceOver reads the object, as a call's stars, each with what earned it; most objects
+  /// are pictures the title already names.
+  let objectSpeaks: Bool
   let object: Object
   let readouts: Readouts
 
   init(
-    title: some PageTitleSource, kicker: Text? = nil, @ViewBuilder object: () -> Object,
+    title: some PageTitleSource, kicker: Text? = nil, detail: Text? = nil,
+    objectSpeaks: Bool = false, @ViewBuilder object: () -> Object,
     @ViewBuilder readouts: () -> Readouts
   ) {
     self.title = title.pageTitleText
     self.titleWords = title.pageTitleWords
     self.kicker = kicker
+    self.detail = detail
+    self.objectSpeaks = objectSpeaks
     self.object = object()
     self.readouts = readouts()
   }
@@ -55,18 +85,27 @@ struct Stage<Object: View, Readouts: View>: View {
     VStack(spacing: isWide ? 40 : 24) {
       object
         .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)
+        .accessibilityHidden(!objectSpeaks)
 
       VStack(spacing: 12) {
         if let kicker {
           Chip(kicker)
         }
 
-        title
-          .typeStyle(titleStyle)
-          .multilineTextAlignment(.center)
-          .wholeWords(titleWords, in: titleStyle, alignment: .center)
-          .accessibilityAddTraits(.isHeader)
+        VStack(spacing: 8) {
+          title
+            .typeStyle(titleStyle)
+            .multilineTextAlignment(.center)
+            .wholeWords(titleWords, in: titleStyle, alignment: .center)
+            .resultStepTitle()
+
+          if let detail {
+            detail
+              .stageLabel()
+              .foregroundStyle(.mutedForeground)
+              .multilineTextAlignment(.center)
+          }
+        }
       }
 
       readouts

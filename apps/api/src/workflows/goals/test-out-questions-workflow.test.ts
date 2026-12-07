@@ -77,17 +77,21 @@ describe(testOutQuestionsWorkflow, () => {
       }),
     ).resolves.toStrictEqual({ status: "written" });
 
-    expect(
-      vi
-        .mocked(generatePlacementItems)
-        .mock.calls.map(([params]) =>
-          params.skills.map((skill) => [skill.name, skill.quickCount, skill.tapCount]),
-        ),
-    ).toStrictEqual([
-      [["Rectangle area", 1, 0]],
-      [["Rectangle area", 0, 3]],
-      [["Triangle area", 0, 3]],
-    ]);
+    const batches = vi
+      .mocked(generatePlacementItems)
+      .mock.calls.map(([params]) =>
+        params.skills.map((skill) => [skill.name, skill.quickCount, skill.tapCount]),
+      );
+
+    expect(batches).toHaveLength(3);
+
+    expect(batches).toStrictEqual(
+      expect.arrayContaining([
+        [["Rectangle area", 1, 0]],
+        [["Rectangle area", 0, 3]],
+        [["Triangle area", 0, 3]],
+      ]),
+    );
 
     await expect(
       prisma.item.count({ where: { format: "multipleChoice", skillId: withoutItems.id } }),

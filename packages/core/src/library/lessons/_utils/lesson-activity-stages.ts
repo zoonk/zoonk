@@ -222,6 +222,7 @@ export async function checkStage(
   const checked = await checkWrittenActivities({
     indexes: state.indexes,
     language: inputs.language,
+    tables: inputs.data,
     written: state.written,
   });
 

@@ -5,6 +5,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 
 export type UnderstandingDraft = {
+  callsRequirePlus: boolean;
   goals: UnderstoodGoalView[];
   lockedGoals: UnderstoodGoalView[];
   minutesSaid: boolean;
@@ -26,6 +27,7 @@ export function toUnderstandingDraft({
   const allowed = activeGoalsLeft ?? goals.length;
 
   return {
+    callsRequirePlus: activeGoalsLeft !== null,
     goals: goals.slice(0, allowed),
     lockedGoals: goals.slice(allowed),
     minutesSaid,

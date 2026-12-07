@@ -39,6 +39,7 @@ import { joinStandIns } from "./stand-in-parts";
 import { listDroppedSkills, summarizePlan } from "./summarize-plan";
 import { getLastKeptDay, listStillSetAside, withTestOutsAhead } from "./this-week-items";
 import { listThisWeekWork } from "./this-week-work";
+import { type UnitCallPlan, planUnitCalls } from "./unit-call-plan";
 import { removeOverlappingWeeklyFights } from "./weekly-trickster-plan";
 import { markKeptLessons } from "./whole-boss";
 import { type PlanWriting } from "./writing-allocation";
@@ -61,7 +62,13 @@ export type BuildPlanInput = {
   carryOver?: CarryOver | null;
   deepeningKeep?: ReadonlySet<string>;
   fullMockMinutes?: number;
-  goal: { dailyMinutes: number; kind: GoalKind; targetDate: Date | null };
+  goal: {
+    dailyMinutes: number;
+    kind: GoalKind;
+    /** Set only for a conversation focus, so a balanced plan keeps the inputs key it had. */
+    languageFocus?: "conversation";
+    targetDate: Date | null;
+  };
   goalId?: string;
   graph: PlanGraph;
   heldSkillsLand?: boolean;
@@ -91,12 +98,14 @@ export type BuildPlanInput = {
   setAsideLeftWork?: boolean;
   readiness: ReadonlyMap<string, SkillReadiness>;
   settings: PlanSettings;
+  spokenSkillIds?: ReadonlySet<string>;
   /** The lesson already being written for the learner to open first, which stays first while the plan holds it. */
   startLessonId?: string | null;
   strongAreas?: ReadonlySet<string>;
   today: Date;
   todayShown?: boolean;
   topicLevels?: readonly TopicLevel[];
+  unitCalls?: UnitCallPlan;
   weeklyCheckpointMinutes?: number;
   weeklyConversationMinutes?: number;
   writing?: PlanWriting;
@@ -120,7 +129,11 @@ export function buildPlan(given: BuildPlanInput) {
     requested: given,
   });
 
-  return given.goal.targetDate ? planned : markLaterPhases({ built: planned, graph: input.graph });
+  const withCalls = planUnitCalls({ built: planned, input });
+
+  return given.goal.targetDate
+    ? withCalls
+    : markLaterPhases({ built: withCalls, graph: input.graph });
 }
 
 function buildWithBosses(input: BuildPlanInput): BuiltPlan {

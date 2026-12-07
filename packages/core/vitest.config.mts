@@ -30,6 +30,8 @@ const OWN_MOCKS = globSync("src/**/*.test.ts", {
 /** These files change live-call admission and the shared free day, which every learner's call reads. */
 const LIVE_CALL_POLICY_TEST = "src/language/conversations/live-calls.test.ts";
 const MISSION_COMPLETION_TEST = "src/mistakes/mission-completion-paths.test.ts";
+/** Audits every public clip in the database, so it can't share one with a file that voices words. */
+const CLIP_AUDIT_TEST = "src/staff/audit-clips.test.ts";
 /**
  * Table-wide locks and triggers on shared tables must run after parallel files and apart from one
  * another: they block or change every other file's writes to that table.
@@ -43,8 +45,12 @@ const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
   ),
 );
 
-const ORDERED_CALL_TESTS = [LIVE_CALL_POLICY_TEST, MISSION_COMPLETION_TEST];
-const ORDERED_TESTS = [...ORDERED_CALL_TESTS, ...TABLE_LOCK_TESTS];
+const ORDERED_TESTS = [
+  CLIP_AUDIT_TEST,
+  LIVE_CALL_POLICY_TEST,
+  MISSION_COMPLETION_TEST,
+  ...TABLE_LOCK_TESTS,
+];
 
 const ISOLATED_MOCK_TESTS = OWN_MOCKS.filter((file) => !ORDERED_TESTS.includes(file));
 const MISSION_TEST_GROUP = 1;
@@ -87,7 +93,7 @@ export default defineConfig({
         test: {
           ...DATABASE,
           fileParallelism: false,
-          include: [MISSION_COMPLETION_TEST, ...TABLE_LOCK_TESTS],
+          include: [CLIP_AUDIT_TEST, MISSION_COMPLETION_TEST, ...TABLE_LOCK_TESTS],
           name: "mission-completion",
           sequence: { groupOrder: MISSION_TEST_GROUP },
         },

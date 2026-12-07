@@ -14,6 +14,7 @@ import { getSkillArea } from "../planner/graph-areas";
 import { hasPlanDeadline, withinLessonScope } from "./plan-end";
 import { buildPhaseViews } from "./plan-phase-views";
 import { type PlanReadContext, getPlanReadItemKey } from "./plan-read-projection";
+import { readPlanUnitCalls } from "./plan-unit-call-view";
 import { getOutlinedUntil } from "./stand-in-lessons";
 import { findUpNextItem, listTodayItems } from "./up-next-item";
 
@@ -21,13 +22,12 @@ export async function readPlanToday({ context }: { context: PlanReadContext }) {
   const { goal, timeZone } = context;
   const session = await readTodayPlanSession(goal.userId, goal.id, timeZone);
 
-  if (session) {
-    return { blocks: session.blocks, session };
-  }
+  const [blocks, unitCalls] = await Promise.all([
+    session?.blocks ?? previewTodayBlocks(goal.userId, goal.id, timeZone),
+    readPlanUnitCalls({ goal, items: context.items, session }),
+  ]);
 
-  const blocks = await previewTodayBlocks(goal.userId, goal.id, timeZone);
-
-  return { blocks, session };
+  return { blocks, session, unitCalls };
 }
 
 type PathInput = Pick<
@@ -44,7 +44,8 @@ type PathInput = Pick<
   challengeDates?: ReadonlyMap<string, Date | null>;
   context: PlanReadContext;
   syllabus: Pick<SyllabusInput, "knownSkillIds" | "pastBasicsSkillIds" | "skippedBaseIds"> | null;
-  today: Awaited<ReturnType<typeof readPlanToday>>;
+  today: Omit<Awaited<ReturnType<typeof readPlanToday>>, "unitCalls"> &
+    Partial<Pick<Awaited<ReturnType<typeof readPlanToday>>, "unitCalls">>;
   challengeResults: ReadonlyMap<string, CheckpointResult>;
 };
 
@@ -143,6 +144,18 @@ export function buildPlanPath({
 
   return views.map((phase) => ({
     ...phase,
+    chapters: phase.chapters.map((chapter) => {
+      const unitCall = today.unitCalls?.get(`${phase.index}:${chapter.chapterId}`);
+
+      if (!unitCall) {
+        return chapter;
+      }
+
+      const { block, ...details } = unitCall;
+      const locked = unitCall.state === "todo" && input.phaseChallengesRequired === false;
+
+      return { ...chapter, unitCall: { ...details, locked, ...(!locked && block && { block }) } };
+    }),
     leftOut:
       phase.kind === "learn" && phase.state !== "leftOut"
         ? leftOut.flatMap((skill) => (skill.phase === phase.index ? [skill.name] : []))

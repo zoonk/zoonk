@@ -1,6 +1,7 @@
 import { type Goal } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamChoice } from "../../../exams/choices/exam-choices";
 import { hasCountryReading, isCountryGoal } from "../../../goals/_utils/goal-content-country";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
@@ -56,9 +57,11 @@ function getTargetField(details: Details): "targetNote" | "targetPosition" | "ta
 }
 
 export function getDetailChanges({
+  cardFocus,
   details,
   input,
 }: {
+  cardFocus?: LanguageFocus;
   details: Details;
   input: GoalAnswerInput;
 }): Details {
@@ -74,7 +77,7 @@ export function getDetailChanges({
         tasks: input.tasks,
       });
     case "reason":
-      return getReasonDetails(input);
+      return getReasonDetails({ cardFocus, input });
     case "target":
       return input.target ? { [getTargetField(details)]: input.target } : {};
     case "followUps":

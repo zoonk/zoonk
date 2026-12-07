@@ -19,6 +19,7 @@ enum FollowUpKind {
   checkDailyInsight          @map("check_daily_insight")
   checkFactSensitivity       @map("check_fact_sensitivity")
   voiceWord                  @map("voice_word")
+  checkSpeechClip            @map("check_speech_clip")
   writeSpeakingPaper         @map("write_speaking_paper")
   reviewAlphabetLesson       @map("review_alphabet_lesson")
   checkUploadVisibility      @map("check_upload_visibility")

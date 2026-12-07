@@ -4,6 +4,7 @@ import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { getAndroidApps } from "@zoonk/utils/android-apps";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { safeAsync } from "@zoonk/utils/error";
+import { parseJsonOrNull } from "@zoonk/utils/json";
 import { z } from "zod";
 import { GOOGLE_PLAY_PACKAGE_NAME } from "../google/service-account";
 import { hasPlayIntegrityProof } from "../play-integrity/play-integrity";
@@ -70,17 +71,9 @@ const clientDataSchema = z.object({
   type: z.string(),
 });
 
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-}
-
 function readClientData({ clientDataJSON, type }: { clientDataJSON: string; type: string }) {
   const clientData = clientDataSchema.safeParse(
-    parseJson(Buffer.from(clientDataJSON, "base64url").toString("utf8")),
+    parseJsonOrNull(Buffer.from(clientDataJSON, "base64url").toString("utf8")),
   );
 
   return clientData.success && clientData.data.type === type ? clientData.data : null;
@@ -95,7 +88,7 @@ function readCredentialResponse<T extends { response: { clientDataJSON: string }
   schema: z.ZodType<T>;
   type: "webauthn.create" | "webauthn.get";
 }) {
-  const parsed = schema.safeParse(parseJson(json));
+  const parsed = schema.safeParse(parseJsonOrNull(json));
 
   const clientData = parsed.success
     ? readClientData({ clientDataJSON: parsed.data.response.clientDataJSON, type })

@@ -1,0 +1,48 @@
+import { type GoalKind } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
+import { detectLanguageExam } from "../../exams/language-exam";
+
+/** A goal's focus; goals saved before it existed, and any value core didn't write, are balanced. */
+export function readLanguageFocus(details: Record<string, unknown>): LanguageFocus {
+  return details.languageFocus === "conversation" ? "conversation" : "balanced";
+}
+
+/** A certificate's exam decides what its plan practices, so its goal has no focus to pick. */
+function isCertificateReason(reason: unknown): boolean {
+  return (
+    reason === "certificate" || (typeof reason === "string" && detectLanguageExam(reason) !== null)
+  );
+}
+
+export function canHaveLanguageFocus({
+  details,
+  kind,
+}: {
+  details: Record<string, unknown>;
+  kind: GoalKind;
+}): boolean {
+  return kind === "language" && !isCertificateReason(details.reason);
+}
+
+export function readGoalLanguageFocus(goal: {
+  details: unknown;
+  kind: GoalKind;
+}): LanguageFocus | null {
+  const details = isJsonObject(goal.details) ? goal.details : {};
+  return canHaveLanguageFocus({ details, kind: goal.kind }) ? readLanguageFocus(details) : null;
+}
+
+export function getReasonLanguageFocus({
+  cardFocus,
+  reason,
+}: {
+  cardFocus: LanguageFocus;
+  reason: string;
+}): LanguageFocus {
+  if (isCertificateReason(reason)) {
+    return "balanced";
+  }
+
+  return cardFocus === "conversation" || reason === "talk" ? "conversation" : "balanced";
+}

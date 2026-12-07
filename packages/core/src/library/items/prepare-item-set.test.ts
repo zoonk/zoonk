@@ -1,5 +1,6 @@
 import { toSetItem } from "@zoonk/ai/tasks/items/write-item-set";
 import { describe, expect, it } from "vitest";
+import { censoLiteracyTable, regionLiteracyChart } from "../quality/_test-utils/data-tables";
 import { generatedProvenance, writtenItemSet } from "./_test-utils/generated-items";
 import { prepareWrittenItemSet } from "./prepare-item-set";
 
@@ -58,5 +59,35 @@ describe(prepareWrittenItemSet, () => {
         written: { ...written, questions: written.questions.slice(0, 1) },
       }),
     ).toBeNull();
+  });
+
+  it("draws a chart set from the table it names, and refuses one whose table isn't given", () => {
+    const table = censoLiteracyTable();
+    const set = writtenItemSet({ kind: "chart", text: "", visual: regionLiteracyChart() });
+    const evidence = ["Nordeste", "Sul", "Norte"];
+
+    const written = {
+      ...set,
+      questions: set.questions.map((question, index) => ({
+        ...question,
+        evidence: evidence[index] ?? "Norte",
+      })),
+    };
+
+    const shared = { ...SHARED, skillIds: ["reading", "inference"], written };
+    const prepared = prepareWrittenItemSet({ ...shared, tables: [table] });
+
+    expect(prepared).toMatchObject({
+      content: {
+        visual: {
+          series: [{ values: [91.84, 85.79, 96.55] }],
+          source: "IBGE, Censo Demográfico 2022",
+          sourceUrl: table.url,
+        },
+      },
+      source: { contentHash: table.sourceHash, sourceId: table.sourceId },
+    });
+
+    expect(prepareWrittenItemSet(shared)).toBeNull();
   });
 });

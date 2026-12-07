@@ -34,12 +34,14 @@ export type OwedSourceChange = {
  * what was written from the version in between, and a new change gets its notice new attempts.
  */
 export async function oweSourceChangeNotice({
+  contentHash,
   firstReadingHash,
   sourceId,
   text,
   topic,
   tx,
 }: {
+  contentHash: string;
   /** `hashFirstReading` of the bytes `text` was read from, for a source stored by that reader. */
   firstReadingHash: string | null;
   sourceId: string;
@@ -69,7 +71,11 @@ export async function oweSourceChangeNotice({
     where: { id: sourceId },
   });
 
-  const change = summarizeTextChange({ current: text, previous: stored.extractedText });
+  const artifactChanged = topic === "dataArtifact" && contentHash !== stored.contentHash;
+
+  const change =
+    summarizeTextChange({ current: text, previous: stored.extractedText }) ??
+    (artifactChanged ? "The published data table file changed." : null);
 
   const isRereading =
     stored.readVersion < SOURCE_READ_VERSION && firstReadingHash === stored.contentHash;
