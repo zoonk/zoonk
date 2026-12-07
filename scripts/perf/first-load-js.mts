@@ -1,4 +1,5 @@
 /* oxlint-disable no-console -- This CLI prints its result for CI. */
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -100,19 +101,21 @@ function changesTable(changes: PageChange[]) {
 
 type Commits = { base: string; head: string };
 
+const HEADING = "### First-load JavaScript per page";
+
+/** The build merges the pull request into `main` at `base`, so only that commit's own measurement holds just this pull request's changes. */
 function formatReport({ changes, commits }: { changes: PageChange[]; commits: Commits }): string {
-  const heading = "### First-load JavaScript per page";
-  const measured = `Gzipped JavaScript each Main page loads up front, from the E2E build of ${commits.head} compared with \`main\` at ${commits.base}.`;
+  const measured = `Gzipped JavaScript each Main page loads up front, from the E2E build of ${commits.head} merged into \`main\` at ${commits.base}, compared with \`main\` at ${commits.base} alone.`;
 
   if (changes.length === 0) {
-    return [COMMENT_MARKER, heading, `${measured} No page changes by ${NOTICEABLE} or more.`].join(
+    return [COMMENT_MARKER, HEADING, `${measured} No page changes by ${NOTICEABLE} or more.`].join(
       "\n\n",
     );
   }
 
   return [
     COMMENT_MARKER,
-    heading,
+    HEADING,
     `${measured} These pages change by ${NOTICEABLE} or more:`,
     changesTable(changes),
     "Keep growth only for what a page's first screen needs, and say why in the pull request; load the rest when it's used. To see what grew, run `pnpm --filter main analyze --output --snapshot before` on `main` and `--snapshot after` here, then follow the [bundle optimizer](https://github.com/zoonk/zoonk/blob/main/.agents/skills/next-bundle-optimizer/SKILL.md).",
@@ -134,6 +137,13 @@ async function compare({
   head: string;
   out: string;
 }) {
+  if (!existsSync(base)) {
+    const waiting = `The E2E build of ${commits.head} sits on \`main\` at ${commits.base}, whose measurement isn't saved yet, so nothing is compared. This comment updates on the next push after \`main\`'s CI saves it.`;
+    await writeFile(out, `${[COMMENT_MARKER, HEADING, waiting].join("\n\n")}\n`);
+    console.log("changed=false");
+    return;
+  }
+
   const changes = noticeableChanges({ base: await readReport(base), head: await readReport(head) });
 
   await writeFile(out, `${formatReport({ changes, commits })}\n`);

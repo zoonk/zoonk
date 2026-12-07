@@ -125,6 +125,30 @@ describe("first-load JavaScript report", () => {
 
       assert.equal(still.changed, "changed=false");
       assert.doesNotMatch(still.report, /\| `/u);
+      assert.match(still.report, /merged into `main` at abc1234, compared with `main` at abc1234/u);
+
+      await rm(base);
+
+      const { stdout } = await firstLoadJs([
+        "compare",
+        "--base",
+        base,
+        "--head",
+        head,
+        "--base-commit",
+        "abc1234",
+        "--head-commit",
+        "def5678",
+        "--out",
+        out,
+      ]);
+
+      const waiting = await readFile(out, "utf8");
+
+      assert.equal(stdout.trim(), "changed=false");
+      assert.match(waiting, /^<!-- first-load-js -->/u);
+      assert.match(waiting, /sits on `main` at abc1234, whose measurement isn't saved yet/u);
+      assert.doesNotMatch(waiting, /KB/u);
     } finally {
       await rm(directory, { force: true, recursive: true });
     }

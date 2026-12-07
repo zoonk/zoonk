@@ -152,20 +152,26 @@ jobs:
           path: ${{ runner.temp }}/first-load-js/main.json
           key: first-load-js-${{ inputs.ref || github.sha }}
 
-      # Only the base commit's own measurement: a newer one would count other merged changes here.
-      - name: Restore the base commit's measurement
-        id: main-first-load
+      # The build is GitHub's merge of the pull request into main's tip at push time, so only that
+      # tip's own measurement leaves out what other pull requests merged; the merge base would count
+      # them here. The checkout is shallow, so the parent comes from the commit object itself.
+      - name: Find the main commit this build sits on
+        id: main-commit
+        if: github.event_name == 'pull_request'
+        run: echo "sha=$(git cat-file -p HEAD | sed -n 's/^parent //p' | head -n 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore that commit's measurement
         if: github.event_name == 'pull_request'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.temp }}/first-load-js/main.json
-          key: first-load-js-${{ github.event.pull_request.base.sha }}
+          key: first-load-js-${{ steps.main-commit.outputs.sha }}
 
       - name: Compare the JavaScript each Main page loads first with main
         id: first-load
-        if: steps.main-first-load.outputs.cache-hit == 'true'
+        if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.main-commit.outputs.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           directory="$RUNNER_TEMP/first-load-js"
