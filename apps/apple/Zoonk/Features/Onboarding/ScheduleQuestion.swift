@@ -4,8 +4,8 @@ import SwiftUI
 /// the time the plan works out it needs, which follows the days until the learner picks their own
 /// time.
 struct ScheduleQuestion: View {
-  /// What the learner set here before leaving to change their date.
-  struct Draft {
+  /// What the learner set here before leaving to change their date, or sent and had refused.
+  struct Draft: Equatable {
     let days: [Int]
     let picked: Int?
     let weekendOn: Bool
@@ -13,9 +13,6 @@ struct ScheduleQuestion: View {
   }
 
   let view: GoalOnboarding
-  let isSaving: Bool
-  let failed: Bool
-  let refusal: OnboardingError?
   let onAnswer: ([String: Any]) -> Void
   let onChangeDate: (Draft) -> Void
 
@@ -63,7 +60,7 @@ struct ScheduleQuestion: View {
     let found: TimeToCover?
     /// That answer, else the last ready one while the days shown are asked about.
     let lastFound: TimeToCover?
-    let minutes: Int?
+    let minutes: Int
     let advice: TimeAdvice?
     let adviceKey: AdviceKey
     let asksAdvice: Bool
@@ -76,16 +73,10 @@ struct ScheduleQuestion: View {
   init(
     view: GoalOnboarding,
     draft: Draft?,
-    isSaving: Bool,
-    failed: Bool,
-    refusal: OnboardingError?,
     onAnswer: @escaping ([String: Any]) -> Void,
     onChangeDate: @escaping (Draft) -> Void
   ) {
     self.view = view
-    self.isSaving = isSaving
-    self.failed = failed
-    self.refusal = refusal
     self.onAnswer = onAnswer
     self.onChangeDate = onChangeDate
     _days = State(initialValue: draft?.days ?? ScheduleTime.startingDays(view.goal.studyDays))
@@ -184,17 +175,10 @@ struct ScheduleQuestion: View {
         .listRowBackground(Color.clear)
       }
     } buttons: {
-      StepButtons(
-        canContinue: ScheduleTime.canContinue(
-          hasDays: !days.isEmpty, minutes: shown.minutes, line: shown.line, picked: picked)
-      ) {
+      StepButtons(canContinue: !days.isEmpty) {
         submit(shown)
       }
-      .environment(
-        \.isSavingAnswer,
-        isSaving || ScheduleTime.waitsToSave(line: shown.line, picked: picked))
     }
-    .sendsAnswer(isSaving: isSaving, failed: failed, failure: refusalWords)
   }
 
   private func gate(_ shown: Shown) -> Gate {
@@ -239,13 +223,11 @@ struct ScheduleQuestion: View {
 
     let minutes = ScheduleTime.shownMinutes(
       fallback: view.recommendedMinutes, startsOnRecommended: view.startsOnRecommended,
-      first: found.first, found: lastFound, picked: picked, settled: !dated || findFailed)
+      first: found.first, found: lastFound, picked: picked)
 
     let adviceKey = AdviceKey(
-      week: ScheduleTime.studyWeek(
-        days: days, minutes: minutes ?? view.recommendedMinutes, weekend: weekend),
-      minutes: minutes ?? view.recommendedMinutes, date: view.goal.targetDate,
-      aim: view.languageAimView?.aim)
+      week: ScheduleTime.studyWeek(days: days, minutes: minutes, weekend: weekend),
+      minutes: minutes, date: view.goal.targetDate, aim: view.languageAimView?.aim)
 
     let advice = advised.answer(for: adviceKey)
 
@@ -264,7 +246,8 @@ struct ScheduleQuestion: View {
     return Shown(
       dated: dated, found: current, lastFound: lastFound, minutes: minutes, advice: advice,
       adviceKey: adviceKey,
-      asksAdvice: !days.isEmpty && ScheduleTime.asksAboutTime(dated: dated, minutes: minutes),
+      // Only an undated goal's line depends on the time picked: when it would finish.
+      asksAdvice: !days.isEmpty && !dated,
       line: line, shownLine: shownLine, updating: updating)
   }
 
@@ -276,28 +259,17 @@ struct ScheduleQuestion: View {
     return TimeAnswer.GoalDate(isoDate: targetDate, namedMonth: time.targetDateNamedMonth)
   }
 
-  /// The time shown is still the suggestion for the days before: it shows dimmed, and Continue
-  /// waits for the new one.
+  /// The time shown is the one the suggestion will replace: it shows dimmed, and Continue still
+  /// saves it.
   private func isStale(_ shown: Shown) -> Bool {
     !days.isEmpty
       && ScheduleTime.waitsForSuggestion(
         startsOnRecommended: view.startsOnRecommended, failed: found.status == .failed,
-        first: found.first, found: shown.found, picked: picked)
-  }
-
-  private var refusalWords: String? {
-    guard case .dayTooShort(let minutes, let goals) = refusal else {
-      return nil
-    }
-
-    return String(
-      localized: "Choose at least \(duration(minutes)) a day for your \(goals) goals.",
-      table: "Onboarding",
-      locale: .appLanguage, comment: "The day's time is shorter than the goals typed together need")
+        first: found.first, follows: datedGuess, found: shown.found, picked: picked)
   }
 
   private func timeRow(_ shown: Shown) -> some View {
-    let minutes = shown.minutes ?? view.recommendedMinutes
+    let minutes = shown.minutes
     let suggested = ScheduleTime.suggestedMinutes(shown.found)
 
     return DailyTimeRow(
@@ -313,8 +285,6 @@ struct ScheduleQuestion: View {
           startsOnRecommended: view.startsOnRecommended, first: found.first,
           found: shown.lastFound, minutes: $0)
       }
-      .disabled(shown.minutes == nil)
-      .redacted(reason: shown.minutes == nil ? .placeholder : [])
     }
   }
 
@@ -458,7 +428,7 @@ struct ScheduleQuestion: View {
       }
 
       if studiesOnWeekends, weekendOn {
-        let current = weekendPicked ?? shown.minutes ?? view.recommendedMinutes
+        let current = weekendPicked ?? shown.minutes
 
         Picker(selection: Binding(get: { current }, set: { weekendPicked = $0 })) {
           ForEach(ScheduleTime.dailyTimes(timeChoices.map(\.minutes), with: current), id: \.self) {
@@ -481,12 +451,9 @@ struct ScheduleQuestion: View {
   }
 
   private func submit(_ shown: Shown) {
-    guard let minutes = shown.minutes else {
-      return
-    }
-
     var input: [String: Any] = [
-      "dailyMinutes": minutes, "question": "schedule", "timeZone": TimeZone.current.identifier,
+      "dailyMinutes": shown.minutes, "question": "schedule",
+      "timeZone": TimeZone.current.identifier,
     ]
 
     if days.count < ScheduleTime.everyDay.count {
@@ -502,5 +469,18 @@ struct ScheduleQuestion: View {
 
   private func duration(_ minutes: Int) -> String {
     planDurationText(minutes: Double(minutes))
+  }
+}
+
+extension ScheduleQuestion.Draft {
+  /// A time answer sent and refused comes back with the minutes and days it sent.
+  init?(sent: OnboardingAnswer?) {
+    guard case .OnboardingAnswerInputSchedule(let schedule) = sent else {
+      return nil
+    }
+
+    self.init(
+      days: schedule.studyDays ?? ScheduleTime.everyDay, picked: schedule.dailyMinutes,
+      weekendOn: schedule.weekendMinutes != nil, weekendPicked: schedule.weekendMinutes)
   }
 }

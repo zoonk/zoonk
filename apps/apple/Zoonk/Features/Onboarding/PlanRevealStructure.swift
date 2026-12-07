@@ -1,20 +1,28 @@
 import SwiftUI
 
 /// Main's `RevealStructure`: everything the plan holds, in the groups the Plan shows it in: an
-/// exam's subjects with their topics, or the path's phases with their chapters. Each group opens in
-/// place, and nothing here leaves the screen: changing the plan is "Adjust plan".
+/// exam's subjects, or the path's phases. Each group opens to the names it holds, and nothing here
+/// leaves the screen or looks like it would: changing the plan is the readouts above.
 struct RevealStructure: View {
   let context: PlanContext
   let syllabus: Resource<GoalSyllabus>
+  /// What starts now, which heads the plan.
+  let firstStep: RevealFirstStep?
   /// What's open, kept above the panes so a rotation or a fold keeps it.
   @Binding var open: Set<String>
 
   var body: some View {
     switch syllabus.state {
     case .loaded(let syllabus) where syllabus.hasSubjectPages:
+      if let firstStep {
+        Section {
+          firstStep
+        }
+      }
+
       RevealSubjects(goal: context.goal, syllabus: syllabus, open: $open)
     case .loaded, .empty, .failed:
-      RevealPath(context: context, open: $open)
+      RevealPath(context: context, firstStep: firstStep, open: $open)
     case .idle, .loading:
       EmptyView()
     }
@@ -23,35 +31,24 @@ struct RevealStructure: View {
 
 private struct RevealPath: View {
   let context: PlanContext
+  let firstStep: RevealFirstStep?
   @Binding var open: Set<String>
 
   var body: some View {
     let phases = context.plan.phases
     let rail = PathRail(phases: phases)
 
-    if let only = phases.first {
+    if !phases.isEmpty {
       PageSection {
-        if phases.count == 1, only.chapters.contains(where: { !$0.isWritingAhead }) {
-          ForEach(only.chapters.filter { !$0.isWritingAhead }) { chapter in
-            PlanChapterRow(context: context, chapter: chapter, opens: false)
+        firstStep
 
-            if let call = chapter.unitCall {
-              PlanUnitCallRow(call: call, context: context, opens: false)
-            }
-          }
-
-          LeftOutTopicsRows(
-            names: only.leftOutTopics, isUnfolded: $open.contains("leftOut:\(only.index)"))
-        } else {
-          ForEach(Array(phases.enumerated()), id: \.element.id) { position, phase in
-            RevealPhaseRow(
-              context: context, phase: phase, rail: rail.state(phase),
-              edge: PathRail.edge(position: position, total: phases.count),
-              isExpanded: $open.contains("phase:\(phase.index)"),
-              showsLeftOut: $open.contains("leftOut:\(phase.index)"))
-          }
-          .railPath()
+        ForEach(Array(phases.enumerated()), id: \.element.id) { position, phase in
+          RevealPhaseRow(
+            context: context, phase: phase, rail: rail.state(phase),
+            edge: PathRail.edge(position: position, total: phases.count),
+            isExpanded: $open.contains("phase:\(phase.index)"))
         }
+        .railPath()
       } header: {
         // Main's is read aloud only: the readouts above already lead into the path.
         Color.clear
@@ -68,50 +65,36 @@ private struct RevealPath: View {
   }
 }
 
-/// Every chapter of the phase, then the topics the plan's date leaves out, with no challenge: the
-/// Plan says when each comes. Its node sits on the path's rail, with its month.
+/// Main's reveal `PhaseRow`: its node on the path's rail, how many chapters it holds, and a fold
+/// that names them.
 private struct RevealPhaseRow: View {
   let context: PlanContext
   let phase: PlanPhase
   let rail: RailState
   let edge: RailEdge?
   @Binding var isExpanded: Bool
-  @Binding var showsLeftOut: Bool
 
   var body: some View {
-    // Open, its chapters sit on the rail through its node, the line walked down to the next one.
+    let names = phase.chapters.filter { !$0.isWritingAhead }.map(\.shownTitle)
+    // Open, its names sit on the rail through its node, the line walked down to the next one.
     let label = PlanPhaseLabel(
-      context: context, phase: phase, description: line,
-      rail: (isExpanded && rail == .place ? .walked : rail, edge), monthly: true)
-    let inner = edge == .end ? nil : rail
+      context: context, phase: phase,
+      description: stackedLines(
+        names.isEmpty ? nil : chaptersLine(names.count),
+        phase.leftOutTopics.isEmpty ? nil : leftOutTopicsLine(phase.leftOutTopics.count)),
+      rail: (isExpanded && rail == .place ? .walked : rail, edge), showsEnd: false)
 
-    if !phase.hasPhaseTopics {
+    if names.isEmpty {
       label
     } else {
       DisclosureGroup(isExpanded: $isExpanded) {
-        ForEach(phase.chapters.filter { !$0.isWritingAhead }) { chapter in
-          PlanChapterRow(
-            context: context, chapter: chapter, opens: false, rail: inner?.chapter(chapter.state))
-
-          if let call = chapter.unitCall {
-            PlanUnitCallRow(call: call, context: context, opens: false)
-              .railNode(inner?.unitCall(chapter.state))
-          }
-        }
-
-        LeftOutTopicsRows(names: phase.leftOutTopics, isUnfolded: $showsLeftOut)
-          .railNode(inner?.under)
+        FoldedNames(names: names)
+          .railNode(edge == .end ? nil : rail.under, hasNode: false)
       } label: {
         label
       }
       .disclosureGroupStyle(.foldOnRail)
     }
-  }
-
-  /// How many topics the plan's date leaves out, under its name; open, the fold among its rows says
-  /// it.
-  private var line: Text? {
-    phase.leftOutTopics.isEmpty || isExpanded ? nil : leftOutTopicsLine(phase.leftOutTopics.count)
   }
 }
 
@@ -148,8 +131,8 @@ private struct RevealSubjects: View {
   }
 }
 
-/// Opens in place to its topics by heading, each opening to its chapters, or straight to its
-/// chapters when it has no topics.
+/// Opens in place to the names it holds: its topics, else its chapters, then the topics the plan's
+/// date leaves out.
 private struct RevealSubjectRow: View {
   let goal: LearnerGoal
   let subject: SyllabusSubject
@@ -159,50 +142,34 @@ private struct RevealSubjectRow: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
 
   var body: some View {
-    if subject.topics.isEmpty && subject.chapters.isEmpty && subject.leftOutTopics.isEmpty {
+    let names =
+      (subject.topics.isEmpty ? subject.chapters.map(\.title) : subject.topics.map(\.name))
+      + subject.leftOutTopics
+
+    if names.isEmpty {
       label
     } else {
       DisclosureGroup(isExpanded: $open.contains("subject:\(subject.key)")) {
-        if subject.topics.isEmpty {
-          ForEach(subject.chapters) { chapter in
-            Text(chapter.title)
-              .foregroundStyle(.mutedForeground)
-          }
-        } else {
-          ForEach(Array(headingRuns.enumerated()), id: \.offset) { _, run in
-            if let heading = run.heading {
-              SectionLabel(Text(heading))
-                .listRowSeparator(.hidden)
-            }
-
-            ForEach(run.topics) { topic in
-              SubjectTopicRow(
-                goal: goal, topic: topic,
-                isExpanded: $open.contains("topic:\(subject.key)/\(topic.id)"), opens: false
-              )
-              // A fold inside a fold's rows gets the system's style unless told again.
-              .disclosureGroupStyle(.fold)
-            }
-          }
-        }
-
-        LeftOutTopicsRows(
-          names: subject.leftOutTopics, isUnfolded: $open.contains("leftOut:\(subject.key)"))
+        FoldedNames(names: names)
       } label: {
         label
       }
     }
   }
 
+  /// Lessons still being written aren't the learner's business on a plan made a minute ago, so
+  /// only the learner's own choices say why a subject isn't planned.
+  private var notPlanned: Bool {
+    subject.notPlannedReason != nil && subject.notPlannedReason != "missing"
+  }
+
   private var label: some View {
     ListRow(
       Text(subject.shortName)
-        .foregroundStyle(subject.notPlannedReason == nil ? Color(.foreground) : .mutedForeground),
+        .foregroundStyle(notPlanned ? .mutedForeground : Color(.foreground)),
       description: stackedLines(
         line,
-        // Open, the fold among its rows says it.
-        subject.leftOutTopics.isEmpty || open.contains("subject:\(subject.key)")
-          ? nil : leftOutTopicsLine(subject.leftOutTopics.count))
+        subject.leftOutTopics.isEmpty ? nil : leftOutTopicsLine(subject.leftOutTopics.count))
     ) {
     } trailing: {
       if sizeClass == .regular, let questions = subject.questions, questions > 0 {
@@ -216,7 +183,7 @@ private struct RevealSubjectRow: View {
 
   /// Why it isn't in the plan, else how much it holds.
   private var line: Text? {
-    if subject.notPlannedReason != nil {
+    if notPlanned {
       return planOutsideReason(subject.notPlannedReason, module: goal.kind != .exam)
     }
 
@@ -226,22 +193,14 @@ private struct RevealSubjectRow: View {
         comment: "How many topics a subject has")
     }
 
-    return subject.chapters.isEmpty
-      ? nil
-      : Text(
-        "\(subject.chapters.count) chapters", tableName: "Plan",
-        comment: "How many chapters a subject has")
+    return subject.chapters.isEmpty ? nil : chaptersLine(subject.chapters.count)
   }
+}
 
-  private var headingRuns: [(heading: String?, topics: [SyllabusSubject.Topic])] {
-    subject.topics.reduce(into: []) { runs, topic in
-      if let last = runs.indices.last, runs[last].heading == topic.heading {
-        runs[last].topics.append(topic)
-      } else {
-        runs.append((topic.heading, [topic]))
-      }
-    }
-  }
+private func chaptersLine(_ count: Int) -> Text {
+  Text(
+    "\(count) chapters", tableName: "Plan",
+    comment: "How many chapters a subject has")
 }
 
 /// Two lines of a row's description, one over the other, either of them absent.
