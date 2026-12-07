@@ -4,12 +4,29 @@ import { generationPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { workflowEventsQuerySchema } from "@/lib/openapi/schemas/workflows";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
 import { hasRunEnded, readRunState } from "@/workflows/_shared/run-activity";
+import { StreamExpiredError } from "@workflow/errors";
+import { safeAsync } from "@zoonk/utils/error";
 import { getRun } from "workflow/api";
 
 const SSE_HEADERS = {
   "Cache-Control": "no-cache, no-transform",
   "Content-Type": "text/event-stream",
 };
+
+/** Workflow drops an ended run's events once it passes storage retention, but keeps its status. */
+async function readTailIndex(readable: { getTailIndex: () => Promise<number> }) {
+  const { data, error } = await safeAsync(() => readable.getTailIndex());
+
+  if (StreamExpiredError.is(error)) {
+    return null;
+  }
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}
 
 /**
  * What an ended run wrote, then the end. Workflow can leave a cancelled run's stream open
@@ -18,9 +35,15 @@ const SSE_HEADERS = {
 async function writtenEvents(
   runId: string,
   { namespace, startIndex = 0 }: { namespace?: string; startIndex?: number },
-): Promise<ReadableStream<string>> {
+): Promise<ReadableStream<string> | string> {
   const readable = getRun(runId).getReadable<string>({ namespace, startIndex });
-  let left = (await readable.getTailIndex()) + 1 - startIndex;
+  const tailIndex = await readTailIndex(readable);
+
+  if (tailIndex === null) {
+    return "";
+  }
+
+  let left = tailIndex + 1 - startIndex;
   const reader = readable.getReader();
 
   return new ReadableStream<string>({

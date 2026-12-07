@@ -1,3 +1,4 @@
+import { StreamExpiredError } from "@workflow/errors";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
@@ -31,6 +32,19 @@ function cancelledRun() {
   } as unknown as ReturnType<typeof getRun>);
 
   return getReadable;
+}
+
+const expiredTailIndex = () =>
+  Promise.reject(new StreamExpiredError("Stream expired", RUN_ID, `strm_${RUN_ID}_user`));
+
+/** Past storage retention, Workflow still reports the run's status but its stream is gone. */
+function expiredRun(status: string) {
+  vi.mocked(getRun).mockReturnValue({
+    exists: Promise.resolve(true),
+    getReadable: () =>
+      Object.assign(new ReadableStream<string>(), { getTailIndex: expiredTailIndex }),
+    status: Promise.resolve(status),
+  } as unknown as ReturnType<typeof getRun>);
 }
 
 /** What the stream sent, or null when it was still open a second later. */
@@ -74,6 +88,15 @@ describe("GET /v1/generations/{generationId}/events", () => {
 
     await expect(readEvents()).resolves.toBe(WRITTEN.join(""));
   });
+
+  it.each(["completed", "failed", "cancelled"])(
+    "ends at once for a %s run whose events expired, so a client reads its status",
+    async (status) => {
+      expiredRun(status);
+
+      await expect(readEvents()).resolves.toBe("");
+    },
+  );
 
   it("resumes the requested mock paper stream even after its run ended", async () => {
     const getReadable = cancelledRun();
