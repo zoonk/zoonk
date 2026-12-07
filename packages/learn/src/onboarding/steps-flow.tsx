@@ -204,11 +204,17 @@ function useStartOver({
   return { clearFailure: () => setFailed(false), failed, pending, startOver };
 }
 
-function StepFailure({ onRetry, state }: { onRetry: () => void; state: FlowState }) {
+/** Nothing when nothing failed, so the bar keeps no room for it. A gate's own bar holds Try again. */
+function getStepFailure({ onRetry, state }: { onRetry: () => void; state: FlowState }) {
   const { failed, failures, refused } = state.queue;
 
   if (failed) {
-    return <AnswersSaveError failures={failures} onRetry={onRetry} />;
+    return (
+      <AnswersSaveError
+        failures={failures}
+        onRetry={isWaitingForAnswers(state) ? undefined : onRetry}
+      />
+    );
   }
 
   if (refused?.step === state.current) {
@@ -295,7 +301,7 @@ export function StepsFlow({
           restart.failed ? (
             <StepSaveError dayTooShort={null} />
           ) : (
-            <StepFailure onRetry={queue.retry} state={state} />
+            getStepFailure({ onRetry: queue.retry, state })
           )
         }
       >
