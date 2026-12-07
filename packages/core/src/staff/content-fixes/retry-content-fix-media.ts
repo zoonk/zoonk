@@ -1,12 +1,10 @@
 import "server-only";
-import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { prisma, sql } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { logContentFix } from "./_utils/content-fix-view";
 import { type Refused, decideAs } from "./_utils/decision";
 import { getStaffSessionUser } from "./_utils/staff-session";
 import { readContentFixMedia } from "./media-schema";
-import { iconRunId } from "./prepare-content-fix-media";
 
 type Retried = {
   /** How many media this request asked for again; a repeat, or media still being made, finds none. */
@@ -49,22 +47,6 @@ async function retryFailed({
       },
       where: { id: fixId },
     });
-
-    // A failed icon is skipped by name everywhere, whichever run failed it, so this fix claims it.
-    await Promise.all(
-      failed.flatMap(({ need }) => {
-        const icon = need.kind === "ideaIcon" ? toIconNeed(need.need) : null;
-
-        return icon
-          ? [
-              tx.lessonIcon.updateMany({
-                data: { runId: iconRunId({ fixId, key: need.key }), status: "running" },
-                where: { name: icon.name, status: "failed" },
-              }),
-            ]
-          : [];
-      }),
-    );
 
     await oweFollowUps({
       db: tx,
