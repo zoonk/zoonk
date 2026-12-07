@@ -382,8 +382,6 @@ final class TodayStore {
       }
     }
 
-    // A switch's row says its new lessons are on their way until a read shows them, then leaves
-    // with them once they're in.
     if let answered, answered.switchedAudience, answered.rebuildSeen, view.rebuild == nil {
       return nil
     }
