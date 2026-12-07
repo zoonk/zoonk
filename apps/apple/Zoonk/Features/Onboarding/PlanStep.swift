@@ -4,6 +4,7 @@ import SwiftUI
 /// read its official documents, so the learner sees the plan they follow.
 struct PlanStep: View {
   let view: GoalOnboarding
+  let placement: RevealPlacement
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(PlanStore.self) private var plans
@@ -34,7 +35,7 @@ struct PlanStep: View {
       }
     } ready: {
       if let read {
-        PlanReveal(view: view, plan: read)
+        PlanReveal(view: view, plan: read, placement: placement)
       }
     }
     .taskThroughPush(id: wait) {
@@ -580,6 +581,7 @@ struct NoticeReadingView: View {
 private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan
+  let placement: RevealPlacement
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -607,7 +609,7 @@ private struct PlanReveal: View {
       }
     } content: { isBeside in
       ZoonkList {
-        heading(goal)
+        RevealHeading(goalName: goal.displayName, placement: placement)
 
         if !isBeside {
           planSections(goal: goal, titled: false)
@@ -627,15 +629,6 @@ private struct PlanReveal: View {
       AdjustPlanSheet(goal: goal, plan: plan, section: section, store: plans)
         .zoonkSheet()
     }
-  }
-
-  /// A finished moment says so in its title; the goal's name is the line under it, except on
-  /// Today, whose goal switcher already names it.
-  private func heading(_ goal: LearnerGoal) -> some View {
-    StepHeader(
-      title: Text(.planReady),
-      description: hostedStart == nil ? Text(verbatim: goal.displayName) : nil,
-      linesUpWithSteps: false, buddy: .cheer)
   }
 
   /// Main's `RevealPlan`: what the learner chose, to check before starting: the time a day and

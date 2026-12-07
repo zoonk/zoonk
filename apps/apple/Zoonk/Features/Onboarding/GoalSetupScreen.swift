@@ -670,7 +670,7 @@ private struct StepScreen: View {
       }
       .questionShown(step, of: view)
     case .plan:
-      PlanStep(view: view)
+      PlanStep(view: view, placement: .setup)
     case .schedule:
       ScheduleQuestion(
         view: view, draft: scheduleDraft, onAnswer: onAnswer, onChangeDate: onChangeDate

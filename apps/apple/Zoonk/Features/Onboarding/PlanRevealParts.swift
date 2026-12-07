@@ -1,5 +1,25 @@
 import SwiftUI
 
+enum RevealPlacement {
+  case setup
+  case today
+}
+
+struct RevealHeading: View {
+  let goalName: String
+  let placement: RevealPlacement
+
+  var goalLine: String? {
+    placement == .setup ? goalName : nil
+  }
+
+  var body: some View {
+    StepHeader(
+      title: Text(.planReady), description: goalLine.map { Text(verbatim: $0) },
+      linesUpWithSteps: false, buddy: .cheer)
+  }
+}
+
 /// Main's `RevealReadouts`: what the plan asks a day and when it ends, over its phases: the Plan's
 /// own top. It opens the plan's editor, where the time and the date change.
 struct RevealReadouts: View {
