@@ -137,7 +137,7 @@ internal fun rememberCountryRebuild(
 
     WhileShown(rebuild == GoalContentCountry.Rebuild.PREPARING) {
         while (true) {
-            delay(REBUILD_REFRESH)
+            delay(PLAN_REBUILD_REFRESH)
             app.learnerSummary.summary.refresh()
         }
     }
@@ -172,7 +172,7 @@ internal fun rememberCountryRebuild(
     }
 }
 
-private val REBUILD_REFRESH = 15.seconds
+val PLAN_REBUILD_REFRESH = 10.seconds
 
 /** Preparing and failed are cards above the roadmap; ready is one quiet line, as main's. */
 @Composable

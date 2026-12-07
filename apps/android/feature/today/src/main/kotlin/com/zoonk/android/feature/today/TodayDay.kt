@@ -49,6 +49,7 @@ import com.zoonk.android.feature.mock.MockScheduleNotice
 import com.zoonk.android.feature.mock.MockScheduleSheet
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.ExamOverActions
+import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
 import com.zoonk.android.feature.session.BlockSkipSurface
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.MissionOpens
@@ -169,8 +170,6 @@ private val DayStep.needsAdmission: Boolean
 
 internal enum class TodayMainAction { ExamOver, SeePlan, Prepare, Continue, KeepLearning, Summary, Practice }
 
-private val REBUILD_REFRESH = 15.seconds
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodayDay(
@@ -202,7 +201,7 @@ fun TodayDay(
     // New lessons the learner asked for are written in the background; Today reads itself again until they're in.
     LaunchedEffect(read.today.goal.id, read.today.rebuild == Today.Rebuild.PREPARING) {
         while (read.today.rebuild == Today.Rebuild.PREPARING) {
-            delay(REBUILD_REFRESH)
+            delay(PLAN_REBUILD_REFRESH)
             today.refresh()
         }
     }
