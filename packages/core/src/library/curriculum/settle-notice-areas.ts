@@ -4,29 +4,62 @@ import {
   placeInExam,
 } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { matchNoticeAreas } from "../../exams/_utils/match-areas";
-import { type PlannedSkillGraph } from "./goal-plan-graph";
 
-type Skill = PlannedSkillGraph["skills"][number];
+/** What settling reads of a skill; every other field is kept as it is. */
+export type SettledSkill = {
+  area: string | null;
+  key: string;
+  name: string;
+  outcome?: boolean;
+  prerequisites: readonly string[];
+  topics: readonly string[];
+};
 
 type Notice = {
-  isInside: (area: string) => boolean;
+  /** The notice's own name for an area inside it (a section's exact name), or null when outside. */
+  placeOf: (area: string) => string | null;
   isOption: (area: string) => boolean;
-  writtenPart: string | null;
+  /** The plan areas of the exam's written parts, in the notice's order. */
+  writtenParts: readonly string[];
+  /** The plan area of the one written part a skill's name or area names, if any. */
+  partFor: (skill: SettledSkill) => string | null;
+  /** The section whose notice topics the skill teaches. */
+  byTopics: (skill: SettledSkill) => string | null;
 };
 
 function readNotice(outline: ExamOutline): Notice {
   const match = (area: string) => matchNoticeAreas({ areas: [area], subjects: outline.subjects });
+  const toPart = (section: string) => placeInExam({ area: section, outline, topics: [] }).area;
   const sections = [...new Set((outline.writtenTasks ?? []).map((task) => task.section))];
-  const [section] = sections;
 
   return {
-    isInside: (area) =>
-      match(area).matches.has(area) || findWrittenTaskArea({ area, outline }) !== null,
-    isOption: (area) => Boolean(outline.subjects[match(area).named.get(area) ?? -1]?.choiceGroup),
-    writtenPart:
-      sections.length === 1 && section
-        ? placeInExam({ area: section, outline, topics: [] }).area
+    byTopics: (skill) =>
+      skill.topics.length > 0
+        ? placeInExam({ area: "", outline, topics: skill.topics }).area || null
         : null,
+    isOption: (area) => Boolean(outline.subjects[match(area).named.get(area) ?? -1]?.choiceGroup),
+    partFor: (skill) => {
+      const written = [skill.name, skill.area ?? ""]
+        .map((text) => findWrittenTaskArea({ area: text, outline }))
+        .find(Boolean);
+
+      return written ? toPart(written.area) : null;
+    },
+    placeOf: (area) => {
+      const { matches, named } = match(area);
+      const subject = outline.subjects[named.get(area) ?? -1];
+
+      if (subject) {
+        return subject.name;
+      }
+
+      if (findWrittenTaskArea({ area, outline })) {
+        return toPart(area);
+      }
+
+      return matches.has(area) ? area : null;
+    },
+    writtenParts: [...new Set(sections.map((section) => toPart(section)))],
   };
 }
 
@@ -41,8 +74,39 @@ function mostCommon(areas: readonly string[]): string | null {
   );
 }
 
-function isOutside({ notice, skill }: { notice: Notice; skill: Skill }): boolean {
-  return !skill.area || !notice.isInside(skill.area);
+function isOutside({ notice, skill }: { notice: Notice; skill: SettledSkill }): boolean {
+  return !skill.area || notice.placeOf(skill.area) === null;
+}
+
+/**
+ * Written practice belongs only to a written part: the one its task names, else the one its area's
+ * other practice went to, else the first. An exam with no written part keeps the old fallback.
+ */
+function findWrittenPlace({
+  notice,
+  placedMates,
+  skill,
+}: {
+  notice: Notice;
+  placedMates: readonly string[];
+  skill: SettledSkill;
+}): string | null {
+  const parts = notice.writtenParts;
+
+  if (parts.length === 0) {
+    return mostCommon(placedMates);
+  }
+
+  if (parts.length === 1) {
+    return parts[0] ?? null;
+  }
+
+  return (
+    notice.partFor(skill) ??
+    mostCommon(placedMates.filter((area) => parts.includes(area))) ??
+    parts[0] ??
+    null
+  );
 }
 
 function findPlace({
@@ -53,18 +117,18 @@ function findPlace({
 }: {
   mates: ReadonlyMap<string, string[]>;
   notice: Notice;
-  skill: Skill;
-  skills: readonly Skill[];
+  skill: SettledSkill;
+  skills: readonly SettledSkill[];
 }): string | null {
-  const inside = (list: readonly Skill[]) =>
-    list.flatMap((item) => (item.area && notice.isInside(item.area) ? [item.area] : []));
+  const inside = (list: readonly SettledSkill[]) =>
+    list.flatMap((item) => (item.area && notice.placeOf(item.area) ? [item.area] : []));
 
   const dependents = skills.filter((item) => item.prerequisites.includes(skill.key));
   const prerequisites = skills.filter((item) => skill.prerequisites.includes(item.key));
   const placedMates = skill.area ? (mates.get(skill.area) ?? []) : [];
 
   if (skill.outcome) {
-    return notice.writtenPart ?? mostCommon(placedMates);
+    return findWrittenPlace({ notice, placedMates, skill });
   }
 
   // An option's skills are only for learners who pick it, so nothing outside it may need them.
@@ -73,6 +137,7 @@ function findPlace({
 
   return (
     [
+      notice.byTopics(skill),
       mostCommon(inside(dependents).filter((area) => fits(area))),
       mostCommon(placedMates),
       mostCommon(inside(prerequisites)),
@@ -80,7 +145,7 @@ function findPlace({
   );
 }
 
-function settle({
+function settle<Skill extends SettledSkill>({
   mates,
   notice,
   skills,
@@ -90,8 +155,12 @@ function settle({
   skills: Skill[];
 }): Skill[] {
   const moved = skills.map((skill) => {
-    const place = isOutside({ notice, skill }) ? findPlace({ mates, notice, skill, skills }) : null;
-    return place ? { ...skill, area: place } : skill;
+    const place =
+      skill.area && !isOutside({ notice, skill })
+        ? notice.placeOf(skill.area)
+        : findPlace({ mates, notice, skill, skills });
+
+    return place && place !== skill.area ? { ...skill, area: place } : skill;
   });
 
   return moved.some((skill, index) => skill !== skills[index])
@@ -100,36 +169,38 @@ function settle({
 }
 
 /**
- * Coverage can skip skills whose area names a subject in another language, or a prerequisite, so
- * once a plan follows the notice each one goes where the skills that need it sit, where its area's
- * other skills were placed, or into the exam's one written part.
+ * Once a plan follows the notice, every skill goes to one of its sections by the notice's own name:
+ * an area that names a section in other words takes the section's name, and a skill coverage
+ * skipped goes where the notice topics it teaches are, where the skills that need it sit, where its
+ * area's other skills were placed, or where its prerequisites are. Written practice goes only to a
+ * written part. Returns the skills in order, the same objects for the ones that stay.
  */
-export function settleNoticeAreas({
+export function settleNoticeAreas<Skill extends SettledSkill>({
   before,
-  graph,
   outline,
+  skills,
 }: {
-  before: PlannedSkillGraph;
-  graph: PlannedSkillGraph;
+  /** The skills' areas before the notice placed them, to follow where their area's others went. */
+  before: readonly Pick<SettledSkill, "area" | "key">[];
   outline: ExamOutline;
-}): PlannedSkillGraph {
+  skills: readonly Skill[];
+}): Skill[] {
   const notice = readNotice(outline);
-  const inside = graph.skills.filter((skill) => !isOutside({ notice, skill }));
+  const inside = skills.filter((skill) => !isOutside({ notice, skill }));
 
   // A plan that keeps its own topics, such as one from the learner's material, isn't regrouped.
-  if (inside.length * 2 < graph.skills.length) {
-    return graph;
+  if (inside.length * 2 < skills.length) {
+    return [...skills];
   }
 
-  const areaBefore = new Map(before.skills.map((skill) => [skill.key, skill.area]));
+  const areaBefore = new Map(before.map((skill) => [skill.key, skill.area]));
 
   const mates = new Map(
     [...Map.groupBy(inside, (skill) => areaBefore.get(skill.key) ?? "")].map(
-      ([area, list]) => [area, list.map((skill) => skill.area ?? "")] as const,
+      ([area, list]) =>
+        [area, list.map((skill) => (skill.area && notice.placeOf(skill.area)) ?? "")] as const,
     ),
   );
 
-  const skills = settle({ mates, notice, skills: graph.skills });
-
-  return skills === graph.skills ? graph : { ...graph, skills };
+  return settle({ mates, notice, skills: [...skills] });
 }

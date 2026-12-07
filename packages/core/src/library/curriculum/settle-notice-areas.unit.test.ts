@@ -145,25 +145,115 @@ describe("settling a plan's areas into a notice in another language", () => {
     ).toMatchObject({ verb: "Português" });
   });
 
-  it("keeps written practice out of a subject when the exam has several written parts", () => {
+  describe("an exam with several written parts", () => {
     const twoParts: ExamOutline = {
       ...OUTLINE,
       writtenTasks: [
-        { description: "Расчетная задача", section: "Часть 2", subjects: [] },
-        { description: "Эссе", section: "Сочинение", subjects: [] },
+        { description: "Show a calculation", section: "Written calculations", subjects: [] },
+        { description: "Describe an experiment", section: "Written analysis", subjects: [] },
+      ],
+    };
+
+    it("puts written practice in the part whose task it practices, never in a subject", () => {
+      expect(
+        areasAfter({
+          outline: twoParts,
+          placements: [{ area: MECHANICS, key: "motion", topics: ["Кинематика"] }],
+          skills: [
+            skill({ area: "Physics practice", key: "motion" }),
+            skill({
+              area: "Physics practice",
+              key: "experiment",
+              name: "Describe an experiment",
+              outcome: true,
+            }),
+          ],
+        }),
+      ).toMatchObject({ experiment: "Written analysis", motion: MECHANICS });
+    });
+
+    it("follows the written part its area's other practice went to", () => {
+      expect(
+        areasAfter({
+          outline: twoParts,
+          placements: [
+            { area: MECHANICS, key: "motion", topics: ["Кинематика"] },
+            { area: "Written analysis", key: "report", topics: [] },
+          ],
+          skills: [
+            skill({ area: "Long answers", key: "motion" }),
+            skill({ area: "Long answers", key: "report", outcome: true }),
+            skill({ area: "Long answers", key: "essay", outcome: true, prerequisites: ["motion"] }),
+          ],
+        }),
+      ).toMatchObject({ essay: "Written analysis", motion: MECHANICS, report: "Written analysis" });
+    });
+
+    it("puts practice nothing ties to a part in the first part, never in a group of its own", () => {
+      expect(
+        areasAfter({
+          outline: twoParts,
+          placements: [{ area: MECHANICS, key: "motion", topics: ["Кинематика"] }],
+          skills: [
+            skill({ area: "Mechanics", key: "motion" }),
+            skill({
+              area: "Written answers",
+              key: "long",
+              outcome: true,
+              prerequisites: ["motion"],
+            }),
+          ],
+        }),
+      ).toMatchObject({ long: "Written calculations", motion: MECHANICS });
+    });
+  });
+
+  it("puts a skill nothing else ties to a section in the section of the notice topics it teaches", () => {
+    expect(
+      areasAfter({
+        placements: [
+          { area: MECHANICS, key: "motion", topics: ["Кинематика"] },
+          { area: THERMO, key: "gas", topics: ["МКТ"] },
+        ],
+        skills: [
+          skill({ area: "Mechanics", key: "motion" }),
+          skill({ area: "Thermodynamics", key: "gas" }),
+          skill({ area: "Experimental Methods", key: "pressure", topics: ["МКТ"] }),
+        ],
+      }),
+    ).toMatchObject({ pressure: THERMO });
+  });
+
+  it("names a section by the notice's words, so one section never splits in two", () => {
+    const english: ExamOutline = {
+      ...OUTLINE,
+      subjects: [
+        { group: null, name: "Mechanics", questions: null, topics: ["Kinematics"], weight: null },
+        {
+          group: null,
+          name: "Molecular physics. Thermodynamics",
+          questions: null,
+          topics: ["Gas laws"],
+          weight: null,
+        },
       ],
     };
 
     expect(
       areasAfter({
-        outline: twoParts,
-        placements: [{ area: MECHANICS, key: "motion", topics: ["Кинематика"] }],
+        outline: english,
+        placements: [{ area: "Molecular physics. Thermodynamics", key: "gas", topics: [] }],
         skills: [
           skill({ area: "Mechanics", key: "motion" }),
-          skill({ area: "Written answers", key: "long", outcome: true, prerequisites: ["motion"] }),
+          skill({ area: "Thermodynamics", key: "gas" }),
+          skill({ area: "Molecular Physics and Thermodynamics", key: "moles" }),
         ],
       }),
-    ).toMatchObject({ long: "Written answers", motion: MECHANICS });
+    ).toMatchObject({
+      gas: "Molecular physics. Thermodynamics",
+      moles: "Molecular physics. Thermodynamics",
+      motion: "Mechanics",
+    });
   });
 
   it("leaves a plan that keeps its own topics as it is", () => {

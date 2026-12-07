@@ -285,6 +285,22 @@ function coverRemainingTopics({
   });
 }
 
+function settleGraph({
+  before,
+  graph,
+  outline,
+}: {
+  before: PlannedSkillGraph;
+  graph: PlannedSkillGraph;
+  outline: ExamOutline;
+}): PlannedSkillGraph {
+  const skills = settleNoticeAreas({ before: before.skills, outline, skills: graph.skills });
+
+  return skills.some((skill, index) => skill !== graph.skills[index])
+    ? { ...graph, skills }
+    : graph;
+}
+
 export function applyGraphCoverage({
   coverage,
   graph,
@@ -305,7 +321,7 @@ export function applyGraphCoverage({
   const checked = addCoverageSkills({ graph: placed, missing, outline });
 
   const covered = outline
-    ? settleNoticeAreas({
+    ? settleGraph({
         before: graph,
         graph: coverRemainingTopics({ graph: checked, outline, sized: placed }),
         outline,
