@@ -339,7 +339,26 @@ function checkNarrowShape({
   ];
 }
 
-/** The learner's first lesson already teaches the first skill, so the graph starts with it as given. */
+function listBuiltOn(graph: SkillGraphOutput, key: string): Set<string> {
+  const byKey = new Map(graph.skills.map((skill) => [skill.key, skill]));
+  const seen = new Set<string>();
+
+  const walk = (from: string) =>
+    (byKey.get(from)?.prerequisites ?? [])
+      .filter((next) => !seen.has(next))
+      .forEach((next) => {
+        seen.add(next);
+        walk(next);
+      });
+
+  walk(key);
+  return seen;
+}
+
+/**
+ * The learner's first lesson already teaches the first skill, so the graph starts with it as given,
+ * after only what it builds on.
+ */
 function checkFirstSkill({
   graph,
   input,
@@ -353,18 +372,22 @@ function checkFirstSkill({
     return [];
   }
 
-  const [first] = graph.skills;
+  const index = graph.skills.findIndex((skill) => skill.key === given.key);
+  const first = graph.skills[index];
+  const builtOn = listBuiltOn(graph, given.key);
 
   const kept =
-    first?.key === given.key &&
-    first.name === given.name &&
+    first?.name === given.name &&
     first.level === given.level &&
-    first.prerequisites.length === 0;
+    first.phase === 1 &&
+    graph.skills.slice(0, index).every((skill) => builtOn.has(skill.key) && skill.phase === 1);
 
   return [
     {
       criterion: "orderAndPrerequisites",
-      problem: kept ? null : `The graph doesn't start with FIRST_SKILL as given.`,
+      problem: kept
+        ? null
+        : "The graph doesn't start with FIRST_SKILL as given, after only what it builds on.",
     },
   ];
 }
