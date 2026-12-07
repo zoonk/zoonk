@@ -239,7 +239,7 @@ async function listOwedPage(after: string | null) {
         coalesce(w.wording_failed_at > ${new Date(Date.now() - FAILURE_WINDOW_MS)},false) AS "recentFailure"
       FROM goals g JOIN exam_blueprints b ON b.id=g.exam_blueprint_id
       LEFT JOIN exam_blueprint_words w ON w.exam_blueprint_id=b.id AND w.language=lower(split_part(replace(g.language,'_','-'),'-',1))
-      WHERE (w.worded_at IS NULL OR w.wording_due OR NOT w.registered OR w.worded_at < b.updated_at
+      WHERE (w.worded_at IS NULL OR w.wording_due OR NOT w.registered
         OR EXISTS (SELECT 1 FROM source_change_notices n WHERE n.exam_blueprint_id=b.id AND n.message<>'' AND NOT (w.words ? n.message))
         OR EXISTS (SELECT 1 FROM target_cutoffs c WHERE c.exam_blueprint_id=b.id AND c.status='found'
           AND EXISTS (SELECT 1 FROM unnest(ARRAY[c.edition,c.quota,c.source_title]) caption WHERE caption<>'' AND NOT (w.words ? caption)))

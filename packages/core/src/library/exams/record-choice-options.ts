@@ -75,18 +75,14 @@ export async function recordChoiceOptions({
   await prisma.$transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
 
-    await requireExamWording(tx, examBlueprintId, {
-      deferred,
-      publishedAt: now,
-      structure: { pastOptions },
-    });
-
     await tx.$executeRaw`
     UPDATE exam_blueprints
     SET structure = jsonb_set(structure, '{pastOptions}', ${JSON.stringify(pastOptions)}::jsonb),
       updated_at = ${now}
     WHERE id = ${examBlueprintId}::uuid
   `;
+
+    await requireExamWording(tx, examBlueprintId, { deferred, published: true });
   });
 
   revalidateCacheTags([getExamBlueprintCacheTag(examBlueprintId)]);

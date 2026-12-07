@@ -212,11 +212,16 @@ describe(publishWithExamWords, () => {
     const { id: userId } = await userFixture();
     await goalFixture({ examBlueprintId: exam.id, kind: "exam", language: "en", userId });
 
+    const tick = new Date();
+
     await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: exam.id, language: "en", wordedAt: new Date(), words: EGE_WORDS },
+      data: { examBlueprintId: exam.id, language: "en", wordedAt: tick, words: EGE_WORDS },
     });
 
-    await prisma.examBlueprint.update({ data: { name: "Новый экзамен" }, where: { id: exam.id } });
+    await prisma.examBlueprint.update({
+      data: { name: "Новый экзамен", updatedAt: tick },
+      where: { id: exam.id },
+    });
 
     await expect(listOwedExamWords(null)).resolves.toContainEqual({
       examBlueprintId: exam.id,

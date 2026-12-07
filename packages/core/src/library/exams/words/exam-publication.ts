@@ -1,7 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { type ExamStructure } from "../blueprint-contract";
 import { type ExamText, type ExamWord } from "./exam-text";
 import { listExamWords, missingExamWords, toExamWords } from "./exam-words";
 import { toExamText } from "./learner-exam";
@@ -42,13 +41,7 @@ class PendingExamWordsError extends Error {
 export async function requireExamWording(
   tx: TransactionClient,
   examBlueprintId: string,
-  update: {
-    deferred?: readonly string[];
-    publishedAt?: Date;
-    incoming?: ExamText;
-    structure?: Partial<ExamStructure>;
-    captions?: readonly ExamWord[];
-  },
+  update: { deferred?: readonly string[]; published?: boolean; captions?: readonly ExamWord[] },
 ) {
   const registered = await tx.examBlueprintWords.findMany({
     select: { language: true, words: true },
@@ -59,7 +52,7 @@ export async function requireExamWording(
     return;
   }
 
-  const current = update.incoming ?? (await readPublishedExamText(tx, examBlueprintId));
+  const current = await readPublishedExamText(tx, examBlueprintId);
 
   const incoming: ExamText = {
     ...current,
@@ -68,7 +61,6 @@ export async function requireExamWording(
       ...(update.captions ?? []),
       ...(await dateSourceWords(tx, current)),
     ],
-    structure: { ...current.structure, ...update.structure },
   };
 
   const list = listExamWords(incoming);
@@ -83,15 +75,15 @@ export async function requireExamWording(
     throw new PendingExamWordsError({ examBlueprintId, incoming, languages: outstanding });
   }
 
-  if (update.publishedAt) {
+  if (update.published) {
     await tx.examBlueprintWords.updateMany({
-      data: { wordedAt: update.publishedAt },
+      data: { wordingDue: false },
       where: {
         examBlueprintId,
         language: { notIn: languages },
         registered: true,
-        wordedAt: { lt: update.publishedAt },
-        wordingDue: false,
+        wordedAt: { not: null },
+        wordingDue: true,
       },
     });
   }

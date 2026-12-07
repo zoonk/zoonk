@@ -218,25 +218,21 @@ async function updateBlueprint({
   const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, current.id);
 
-    const publishedAt = new Date();
-
-    await requireExamWording(tx, current.id, {
-      captions: input.notice ? [{ kind: "changeNotice", text: input.notice.message }] : [],
-      deferred: input.deferred,
-      incoming: { ...content, name: current.name, role: current.role },
-      publishedAt,
-    });
-
     const updated = await tx.examBlueprint.update({
       data: {
         ...toContentColumns(content),
         board,
         sourceId: input.sourceId,
-        updatedAt: publishedAt,
         ...(input.reread && { noticeRereadSource: content.edition.sourceHash ?? input.sourceId }),
         ...(changes.length > 0 ? toProvenanceData(input.provenance) : {}),
       },
       where: { id: current.id },
+    });
+
+    await requireExamWording(tx, current.id, {
+      captions: input.notice ? [{ kind: "changeNotice", text: input.notice.message }] : [],
+      deferred: input.deferred,
+      published: true,
     });
 
     if (

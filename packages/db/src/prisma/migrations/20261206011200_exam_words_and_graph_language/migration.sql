@@ -36,6 +36,19 @@ CREATE UNIQUE INDEX "exam_skill_graphs_exam_blueprint_id_language_key" ON "exam_
 -- AddForeignKey
 ALTER TABLE "exam_blueprint_words" ADD CONSTRAINT "exam_blueprint_words_exam_blueprint_id_fkey" FOREIGN KEY ("exam_blueprint_id") REFERENCES "exam_blueprints"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+-- A direct notice edit owes wording even when its timestamp matches the last translation.
+CREATE FUNCTION owe_changed_exam_wording() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE exam_blueprint_words SET wording_due = true
+  WHERE exam_blueprint_id = NEW.id AND registered AND NOT wording_due;
+  RETURN NULL;
+END;
+$$;
+CREATE TRIGGER changed_exam_wording AFTER UPDATE OF name, role, language, edition, structure, topic_frequency ON exam_blueprints
+FOR EACH ROW WHEN ((OLD.name, OLD.role, OLD.language, OLD.edition, OLD.structure, OLD.topic_frequency)
+  IS DISTINCT FROM (NEW.name, NEW.role, NEW.language, NEW.edition, NEW.structure, NEW.topic_frequency))
+EXECUTE FUNCTION owe_changed_exam_wording();
+
 ALTER TABLE exam_skill_graphs RENAME TO localized_exam_skill_graphs;
 DROP INDEX IF EXISTS exam_skill_graphs_exam_blueprint_id_key;
 ALTER TABLE localized_exam_skill_graphs RENAME CONSTRAINT exam_skill_graphs_pkey TO localized_exam_skill_graphs_pkey;

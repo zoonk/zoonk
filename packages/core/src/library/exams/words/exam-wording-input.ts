@@ -82,7 +82,7 @@ export async function loadMissing(
     missing: missingExamWords({ list, words }),
     owner: row?.wordingOwner,
     registered: row?.registered ?? false,
-    wordingDue: !row?.wordedAt || row.wordingDue || row.wordedAt < blueprint.updatedAt,
+    wordingDue: !row?.wordedAt || row.wordingDue,
     words,
   };
 }

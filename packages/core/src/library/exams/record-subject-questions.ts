@@ -87,18 +87,14 @@ export async function recordSubjectQuestions({
   await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, examBlueprintId);
 
-    await requireExamWording(tx, examBlueprintId, {
-      deferred,
-      publishedAt: now,
-      structure: { pastQuestions },
-    });
-
     await tx.$executeRaw`
       UPDATE exam_blueprints
       SET structure = jsonb_set(structure, '{pastQuestions}', ${JSON.stringify(pastQuestions)}::jsonb),
         updated_at = ${now}
       WHERE id = ${examBlueprintId}::uuid
     `;
+
+    await requireExamWording(tx, examBlueprintId, { deferred, published: true });
   });
 
   revalidateCacheTags([getExamBlueprintCacheTag(examBlueprintId)]);
