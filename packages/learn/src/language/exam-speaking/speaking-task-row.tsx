@@ -142,20 +142,19 @@ export function TaskRow({
   const activity = useTaskActivity();
   const lastTryText = useLastTryText();
   const [gated, setGated] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const asks = activity(task);
 
   return (
-    <Collapsible data-slot="speaking-task" defaultOpen={defaultOpen}>
+    <Collapsible data-slot="speaking-task" onOpenChange={setOpen} open={open}>
       <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS} id={getTaskRowId(task.key)}>
         <ListRowLeading>
           <ListRowIcon className="font-mono text-xs tabular-nums">{index + 1}</ListRowIcon>
         </ListRowLeading>
         <ListRowContent>
           <ListRowTitle>{asks}</ListRowTitle>
-          {asks !== task.name && (
-            <ListRowDescription className="hidden in-data-panel-open:block" lang={language}>
-              {task.name}
-            </ListRowDescription>
+          {open && asks !== task.name && (
+            <ListRowDescription lang={language}>{task.name}</ListRowDescription>
           )}
           <ListRowDescription>{facts(task)}</ListRowDescription>
           {task.lastTry && (
