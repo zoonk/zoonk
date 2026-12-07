@@ -44,7 +44,7 @@ export const SPEAKING_ACTIVITIES = [
   "weighProposals",
 ] as const;
 
-export type SpeakingActivity = (typeof SPEAKING_ACTIVITIES)[number];
+type SpeakingActivity = (typeof SPEAKING_ACTIVITIES)[number];
 
 export type SpeakingTaskFormat = {
   activity: SpeakingActivity;

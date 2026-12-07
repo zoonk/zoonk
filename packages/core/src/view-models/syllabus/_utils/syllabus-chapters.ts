@@ -52,7 +52,7 @@ function compareChapters(first: UnnumberedChapter, second: UnnumberedChapter): n
 }
 
 /** Order completed chapters first, then scheduled work; unwritten skills can be requested early only beyond outlinedUntil and when untaught. */
-export function buildChapters({
+function buildChapters({
   chapterTitles,
   items,
   lessonsOf,
