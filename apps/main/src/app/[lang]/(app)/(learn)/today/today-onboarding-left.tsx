@@ -16,7 +16,7 @@ import { Page } from "@zoonk/learn/_components/page";
 import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
-import { TodayReveal } from "./today-reveal";
+import { LazyTodayReveal } from "./lazy-today-reveal";
 
 type OnboardingLeft =
   | { kind: "questions"; questions: number }
@@ -61,7 +61,7 @@ async function loadTodayReveal({
   }
 
   return (
-    <TodayReveal
+    <LazyTodayReveal
       banner={banner}
       buddy={buddy}
       goal={goal}
