@@ -95,7 +95,11 @@ private fun List<OnboardingStep>.arriving(next: OnboardingStep): List<Onboarding
 internal fun SetupFlow.opening(step: OnboardingStep): SetupFlow = current?.let { copy(current = step, history = history + it) } ?: this
 
 /** The screen before this one, as the learner left it; null on the first. */
-internal fun SetupFlow.goingBack(): SetupFlow? = history.lastOrNull()?.let { copy(current = it, history = history.dropLast(1)) }
+internal fun SetupFlow.goingBack(): SetupFlow? =
+    history.lastOrNull()?.let {
+        // A waiting answer whose save failed stops holding the screens once the learner leaves it.
+        copy(current = it, history = history.dropLast(1), queue = queue.takeUnless { q -> q.failed } ?: queue.copy(waitingOn = null))
+    }
 
 /**
  * The learner answered [step]. It moves on at once unless the answer decides what follows ([waits]), whose screen

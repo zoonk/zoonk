@@ -150,6 +150,23 @@ final class SetupAnswersTests: XCTestCase {
     XCTAssertEqual(moved.goalID, "exam")
   }
 
+  func testLetsTheLearnerGoBackFromAFailedWaitingAnswerAndAnswerThere() throws {
+    let steps: [Step] = [.level, .examChoice, .schedule]
+    let choice = try input(["choices": NSNull(), "question": "examChoice"])
+    let onChoice = answered(start(steps), try level, steps: steps)
+    var (failed, _) = try sendingNext(answered(onChoice, choice, steps: steps, waits: true))
+    failed.fail()
+
+    failed.back()
+    let advanced = try input(["level": "advanced", "question": "level"])
+    let corrected = answered(failed, advanced, steps: steps)
+
+    XCTAssertEqual(failed.current, .level)
+    XCTAssertFalse(failed.isWaiting)
+    XCTAssertEqual(corrected.current, .schedule)
+    XCTAssertEqual(corrected.queue.answers.map(\.step), [.examChoice, .level])
+  }
+
   func testKeepsTheLearnerWhereTheyAreAndSendsNothingUntilTheyTryAgain() throws {
     let steps: [Step] = [.level, .studies, .watch]
     var (failed, _) = try sendingNext(answered(start(steps), try level, steps: steps))

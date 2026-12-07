@@ -157,6 +157,23 @@ describe("a save that doesn't land", () => {
     expect(saveNext(corrected, ["level", "schedule"]).current).toBe("level");
   });
 
+  it("lets the learner go Back from a failed waiting answer and answer there", () => {
+    const choice = { choices: null, question: "examChoice" } as const;
+    const onChoice = answer(start(["level", "examChoice", "schedule"]), level);
+    const waiting = answer(onChoice, choice, true);
+    const sent = findAnswerToSend(waiting.queue);
+    const failed = failAnswer(markSending({ id: sent?.id ?? 0, state: waiting }));
+
+    const back = goBack(failed);
+    const advanced = { level: "advanced", question: "level" } as const;
+    const corrected = answer(back, advanced);
+
+    expect(back.current).toBe("level");
+    expect(back.queue.waitingOn).toBeNull();
+    expect(corrected.current).toBe("schedule");
+    expect(corrected.queue.answers.map((queued) => queued.input)).toStrictEqual([choice, advanced]);
+  });
+
   it("keeps the learner where they are and sends nothing until they try again", () => {
     const onStudies = answer(start(["level", "studies", "watch"]), level);
     const sent = findAnswerToSend(onStudies.queue);

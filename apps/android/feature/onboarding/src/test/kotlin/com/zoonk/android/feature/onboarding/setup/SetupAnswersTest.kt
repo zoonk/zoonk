@@ -5,6 +5,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.OnboardingAnswerInput
 import com.zoonk.api.models.OnboardingStep
 import com.zoonk.api.models.OnboardingStep.BUDDY
+import com.zoonk.api.models.OnboardingStep.EXAM_CHOICE
 import com.zoonk.api.models.OnboardingStep.LEVEL
 import com.zoonk.api.models.OnboardingStep.LISTEN
 import com.zoonk.api.models.OnboardingStep.PLACEMENT
@@ -116,6 +117,21 @@ class SetupAnswersTest {
         assertTrue(corrected.waitingOnAnswer)
         assertEquals(listOf(TRAVEL), corrected.queue.answers.map { it.input })
         assertEquals(TRAVEL, corrected.queue.toSend?.input)
+    }
+
+    @Test
+    fun letsTheLearnerGoBackFromAFailedWaitingAnswerAndAnswerThere() {
+        val onChoice = start(LEVEL, EXAM_CHOICE, SCHEDULE).answer(LEVEL_BASIC)
+        val waiting = onChoice.answer(DECIDE_LATER, waits = true)
+        val failed = waiting.sending(waiting.queue.toSend!!.id).failed()
+
+        val back = failed.goingBack()!!
+        val corrected = back.answer(LEVEL_ADVANCED)
+
+        assertEquals(LEVEL, back.current)
+        assertNull(back.queue.waitingOn)
+        assertEquals(SCHEDULE, corrected.current)
+        assertEquals(listOf(EXAM_CHOICE, LEVEL), corrected.queue.answers.map { it.step })
     }
 
     @Test
@@ -292,6 +308,7 @@ class SetupAnswersTest {
         val SKIP = input("""{"question":"skipProfile","forever":false}""")
         val CERTIFICATE = input("""{"question":"reason","reason":"certificate"}""")
         val TRAVEL = input("""{"question":"reason","reason":"travel"}""")
+        val DECIDE_LATER = input("""{"question":"examChoice","choices":null}""")
         val BUDDY_NONE = input("""{"question":"buddy","buddy":null}""")
 
         fun input(json: String): OnboardingAnswerInput = ApiJson.decodeFromString(OnboardingAnswerInput.serializer(), json)

@@ -288,11 +288,15 @@ export function refuseAnswer({
   };
 }
 
+/** A waiting answer whose save failed stops holding the screens once the learner leaves it. */
 export function goBack(state: FlowState): FlowState {
+  const { queue } = state;
+
   return {
     ...state,
     current: state.history.at(-1) ?? state.current,
     history: state.history.slice(0, -1),
+    queue: queue.failed && queue.waitingOn !== null ? { ...queue, waitingOn: null } : queue,
   };
 }
 

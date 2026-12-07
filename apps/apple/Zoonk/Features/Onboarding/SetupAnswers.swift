@@ -235,6 +235,11 @@ struct SetupAnswers: Equatable, Sendable {
 
     current = history[index]
     history.removeSubrange(index...)
+
+    // A waiting answer whose save failed stops holding the screens once the learner leaves it.
+    if queue.failed {
+      queue.waitingOn = nil
+    }
   }
 
   func canGoBack(returns: (Step) -> Bool = { _ in true }) -> Bool {
