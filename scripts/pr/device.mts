@@ -250,7 +250,7 @@ export async function takeDevicePicture({
     );
   }
 
-  const [{ current: _current, ...checkout }, installed, scheme] = await Promise.all([
+  const [{ current: _current, stamp: _stamp, ...checkout }, installed, scheme] = await Promise.all([
     readCheckoutBuild({ app: platform, repository }),
     bridge.installed(deviceId),
     bridge.appearance(deviceId),

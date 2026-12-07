@@ -32,6 +32,59 @@ export function screenSources(app: string): string[] {
   return [`apps/${app}`, "packages", ".gitattributes", ":(top,exclude,attr:never-on-screen)"];
 }
 
+/** The `<meta>` a page a command writes names its build in: the `sourcesStamp` of the code that wrote it. */
+export const BUILD_META = "zoonk-build";
+
+/**
+ * A hash of the content of every file a picture of `app` can be drawn from, committed or not. A
+ * page a command writes carries it, so a picture binds to the code that wrote the page whether or
+ * not that code is committed yet, and stops binding once a source changes.
+ */
+export async function sourcesStamp({
+  app,
+  repository,
+}: {
+  app: string;
+  repository: string;
+}): Promise<string> {
+  const paths = screenSources(app);
+
+  const [indexed, changed] = await Promise.all([
+    git(repository, ["ls-files", "-s", "-z", "--", ...paths]),
+    git(repository, ["ls-files", "-m", "-d", "-o", "--exclude-standard", "-z", "--", ...paths]),
+  ]);
+
+  const blobs = new Map(
+    indexed
+      .split("\0")
+      .filter(Boolean)
+      .map((line) => {
+        const [meta = "", path = ""] = line.split("\t");
+        return [path, meta.split(" ")[1] ?? ""];
+      }),
+  );
+
+  const edited = [...new Set(changed.split("\0").filter(Boolean))];
+  const present = edited.filter((path) => existsSync(join(repository, path)));
+
+  for (const path of edited) {
+    blobs.delete(path);
+  }
+
+  const hashes = present.length > 0 ? await git(repository, ["hash-object", "--", ...present]) : "";
+
+  for (const [index, hash] of hashes.split("\n").filter(Boolean).entries()) {
+    blobs.set(present[index] ?? "", hash);
+  }
+
+  return sha256Text(
+    [...blobs]
+      .toSorted(([left], [right]) => left.localeCompare(right))
+      .map(([path, hash]) => `${hash} ${path}`)
+      .join("\n"),
+  );
+}
+
 export async function latestScreenChange({
   app,
   commit,
@@ -182,11 +235,12 @@ async function builtAfterSources({
   return times.every((time) => time <= builtAt);
 }
 
-export type CheckoutBuild = Omit<Build, "id"> & { current?: string };
+export type CheckoutBuild = Omit<Build, "id"> & { current?: string; stamp: string };
 
 /**
  * `current` is the build id `next build` wrote to the app's `.next`, when that build is newer
- * than every source file of the app and the shared packages.
+ * than every source file of the app and the shared packages. `stamp` is the one a page a command
+ * writes from this checkout carries.
  */
 export async function readCheckoutBuild({
   app,
@@ -198,19 +252,20 @@ export async function readCheckoutBuild({
   const paths = screenSources(app);
   const buildIdFile = join(repository, "apps", app, ".next", "BUILD_ID");
 
-  const [commit, changes] = await Promise.all([
+  const [commit, changes, stamp] = await Promise.all([
     git(repository, ["rev-parse", "HEAD"]),
     uncommittedChanges({ paths, repository }),
+    sourcesStamp({ app, repository }),
   ]);
 
   if (!existsSync(buildIdFile)) {
-    return { app, changes, commit };
+    return { app, changes, commit, stamp };
   }
 
   const [id, { mtimeMs }] = await Promise.all([readFile(buildIdFile, "utf8"), stat(buildIdFile)]);
   const fresh = await builtAfterSources({ builtAt: mtimeMs, paths, repository });
 
-  return { app, changes, commit, current: fresh ? id.trim() : undefined };
+  return { app, changes, commit, current: fresh ? id.trim() : undefined, stamp };
 }
 
 function buildField(row: string): unknown {
@@ -238,10 +293,24 @@ export function servedBuildId(html: string): string | undefined {
   return ids.size === 1 && typeof id === "string" ? id : undefined;
 }
 
-export function bindBuild({ checkout, html }: { checkout: CheckoutBuild; html: string }): Build {
-  const { current, ...build } = checkout;
+/** `written` is the build a page a command wrote names in its `BUILD_META`. */
+export function bindBuild({
+  checkout,
+  html,
+  written,
+}: {
+  checkout: CheckoutBuild;
+  html: string;
+  written?: string | null;
+}): Build {
+  const { current, stamp, ...build } = checkout;
   const served = servedBuildId(html);
-  return { ...build, id: current !== undefined && served === current ? current : "unknown" };
+
+  if (current !== undefined && served === current) {
+    return { ...build, id: current };
+  }
+
+  return { ...build, id: written === stamp ? stamp : "unknown" };
 }
 
 export async function resolveCommit({

@@ -26,7 +26,7 @@ import {
   readCapture,
   writeManifest,
 } from "./media.mts";
-import { type CheckoutBuild, bindBuild, sha256File } from "./provenance.mts";
+import { BUILD_META, type CheckoutBuild, bindBuild, sha256File } from "./provenance.mts";
 import { sameCodeSince } from "./redraw.mts";
 
 const DEFAULT_TEXT_PX = 16;
@@ -167,13 +167,17 @@ async function captureScreen({
   const lastDocument = watchDocuments(page);
 
   const describe = async () => {
-    const [html, lang] = await Promise.all([
+    const [html, lang, written] = await Promise.all([
       lastDocument(),
       page.evaluate(() => document.documentElement.lang),
+      page.evaluate(
+        (name) => document.querySelector(`meta[name="${name}"]`)?.getAttribute("content") ?? null,
+        BUILD_META,
+      ),
     ]);
 
     return {
-      build: bindBuild({ checkout, html }),
+      build: bindBuild({ checkout, html, written }),
       locale: lang || "unknown",
       platform: "web" as const,
       pointer: hasTouch ? ("coarse" as const) : ("fine" as const),
