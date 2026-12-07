@@ -99,6 +99,52 @@ test("a second tap on the button that moved on answers nothing on the next quest
   await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 });
 
+test("skipping the role opens the date question while the declined answer saves", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await goalFixture({
+    details: { answered: ["purpose", "level"], level: "basic", purpose: "careerChange" },
+    planRevealedAt: null,
+    userId: noProgressUser.id,
+  });
+
+  const release = Promise.withResolvers<null>();
+  const held = Promise.withResolvers<null>();
+
+  await page.route(answersOf(goal.id), async (route) => {
+    held.resolve(null);
+    await release.promise;
+    await route.continue();
+  });
+
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(page.getByRole("heading", { name: "Where are you headed?" })).toBeVisible();
+
+  try {
+    await page.getByRole("button", { exact: true, name: "Skip" }).click();
+    await held.promise;
+
+    await expect(
+      page.getByRole("heading", { name: "Is there a date you're aiming for?" }),
+    ).toBeVisible();
+  } finally {
+    release.resolve(null);
+  }
+
+  const readGoal = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+
+  await expect
+    .poll(readGoal)
+    .toMatchObject({ details: { answered: ["purpose", "level", "role"] } });
+
+  const saved = await readGoal();
+
+  expect(saved.details).not.toHaveProperty("role");
+  expect(saved.details).not.toHaveProperty("targetPosition");
+});
+
 test("an answer that doesn't reach the server says so where the learner is, and Try again sends it", async ({
   noProgressUser,
   userWithoutProgress: page,
