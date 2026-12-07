@@ -56,6 +56,7 @@ import java.util.TimeZone
 internal fun ColumnScope.ScheduleStep(
     goal: Goal,
     recommendedMinutes: Int,
+    startsOnRecommended: Boolean,
     timeChoices: List<OnboardingTimeChoicesInner>,
     planReadiness: OnboardingPlanReadiness,
     run: GenerationRun,
@@ -71,6 +72,7 @@ internal fun ColumnScope.ScheduleStep(
         ScheduleTime(
             goal,
             recommendedMinutes,
+            startsOnRecommended,
             timeChoices,
             planReadiness,
             run,
@@ -105,6 +107,7 @@ private fun ForDate(
 private fun ColumnScope.ScheduleTime(
     goal: Goal,
     recommendedMinutes: Int,
+    startsOnRecommended: Boolean,
     timeChoices: List<OnboardingTimeChoicesInner>,
     planReadiness: OnboardingPlanReadiness,
     run: GenerationRun,
@@ -138,8 +141,8 @@ private fun ColumnScope.ScheduleTime(
     val dated = lastFound?.let { it.targetDate != null } ?: (goal.targetDate != null || exam)
     val findFailed = covering.status == PollStatus.Failed
     val shownFound = found ?: lastFound
-    // The time shows at once: the plan's suggestion is an offer under it and never changes the pick.
-    val minutes = picked ?: recommendedMinutes
+    val first = covering.first?.takeIf { it.ready }
+    val minutes = shownMinutes(recommendedMinutes, first, found, picked, startsOnRecommended)
     val asked = studyWeek(days, minutes, weekend)
 
     val setupAim = LocalSetupAim.current.aim
@@ -226,7 +229,7 @@ private fun ColumnScope.ScheduleTime(
     val answers = listOf(covering.answer, covering.last, covering.first)
     val pick = { next: Int ->
         pickedSplit = daySplit(next, timeChoices, answers) ?: pickedSplit.takeIf { next == picked }
-        onChoiceChange(choice.copy(picked = next))
+        onChoiceChange(choice.copy(picked = pickedMinutes(first, found, next, startsOnRecommended)))
     }
 
     com.zoonk.android.data

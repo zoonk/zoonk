@@ -125,3 +125,29 @@ internal fun asksAboutTime(
     dated: Boolean,
     minutes: Int?,
 ): Boolean = minutes != null && !dated
+
+/**
+ * Main's `getShownMinutes`: the time follows the plan's suggestion while the learner hasn't picked one, unless the
+ * screen started on the recommended time. Until the plan's first answer, the recommended time shows, so there's always a
+ * time to save.
+ */
+internal fun shownMinutes(
+    fallback: Int,
+    first: PlanTimeToCover?,
+    found: PlanTimeToCover?,
+    picked: Int?,
+    startsOnRecommended: Boolean,
+): Int {
+    if (picked != null) return picked
+    if (startsOnRecommended) return fallback
+    val firstSuggested = suggestedMinutes(first) ?: return fallback
+    return suggestedMinutes(found) ?: firstSuggested
+}
+
+/** Picking the suggested time again follows the suggestion as the days change, where it's followed. */
+internal fun pickedMinutes(
+    first: PlanTimeToCover?,
+    found: PlanTimeToCover?,
+    minutes: Int,
+    startsOnRecommended: Boolean,
+): Int? = minutes.takeUnless { !startsOnRecommended && suggestedMinutes(first) != null && suggestedMinutes(found) == minutes }

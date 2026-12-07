@@ -530,6 +530,7 @@ private fun ColumnScope.QuestionStep(
             ScheduleStep(
                 view.goal,
                 view.recommendedMinutes.toInt(),
+                view.startsOnRecommended,
                 view.timeChoices,
                 view.planReadiness,
                 run,

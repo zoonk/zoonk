@@ -239,25 +239,22 @@ class GoalSetupFlowTest {
     }
 
     @Test
-    fun theTimeShowsAtOnceAndThePlansSuggestionIsAnOfferThatNeverChangesThePick() {
+    fun theTimeShowsAtOnceAndFollowsThePlansSuggestionOnceItAnswers() {
         api.setup = { setupView(listOf("schedule", "plan"), kind = "exam", targetDate = "2030-11-08") }
         api.cover = { coverOf(recommended = 45) }
         api.coverGate = CompletableDeferred()
         api.coverGateAfter = 0
         show()
 
-        val time = "${appString(R.string.onboarding_schedule_time_label)}, ${formatMinutes(30, appLocale())}"
-        rule.onNodeWithContentDescription(time).assertIsDisplayed()
+        val label = appString(R.string.onboarding_schedule_time_label)
+        rule.onNodeWithContentDescription("$label, ${formatMinutes(30, appLocale())}").assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled()
 
         api.coverGate?.complete(Unit)
         rule.mainClock.advanceTimeBy(1_000)
 
-        rule.onNodeWithContentDescription(time).assertIsDisplayed()
-        rule
-            .onNodeWithText(appString(R.string.plan_use_suggested_time, formatMinutes(45, appLocale())))
-            .performScrollTo()
-            .assertIsDisplayed()
+        rule.onNodeWithContentDescription("$label, ${formatMinutes(45, appLocale())}").assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled()
     }
 
     @Test
@@ -401,7 +398,7 @@ class GoalSetupFlowTest {
             adviceOf(0.6)
         }
         show()
-        pickTime(from = formatMinutes(30, appLocale()), to = formatMinutes(15, appLocale()))
+        pickTime(from = formatMinutes(45, appLocale()), to = formatMinutes(15, appLocale()))
         rule.waitForIdle()
 
         rule
