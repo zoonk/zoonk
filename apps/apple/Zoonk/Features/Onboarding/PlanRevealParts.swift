@@ -29,7 +29,6 @@ struct RevealReadouts: View {
   var body: some View {
     Button(action: adjust) {
       readouts
-        .disclosureChevron()
     }
     .tint(.primary)
     .accessibilityElement(children: .combine)
@@ -51,6 +50,8 @@ struct RevealReadouts: View {
           PlanEndReadout(context: context)
         }
       }
+      // Main's chevron sits beside the readouts; the meter under them runs the column's width.
+      .disclosureChevron()
 
       if !context.plan.meterPhases.isEmpty {
         PhasesMeter(phases: context.plan.meterPhases)
