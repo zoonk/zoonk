@@ -260,20 +260,14 @@ export function getOnboardingSteps({
 
 /**
  * Steps a client keeps on screen until the answer saves because it can change the goal, the next
- * question, or the subjects that question shows.
+ * question, or the subjects that question shows. Answered ones count too: Back reopens them.
  */
-export function getStepsThatDecideWhatFollows({
-  kind,
-  steps,
-}: {
-  kind: GoalKind;
-  steps: readonly OnboardingStep[];
-}): OnboardingStep[] {
-  return steps.filter(
-    (step) =>
-      (step === "reason" && kind === "language") ||
-      (kind === "exam" && (step === "contentCountry" || step === "examChoice")),
-  );
+export function getStepsThatDecideWhatFollows(kind: GoalKind): OnboardingStep[] {
+  if (kind === "language") {
+    return ["reason"];
+  }
+
+  return kind === "exam" ? ["contentCountry", "examChoice"] : [];
 }
 
 export function hasOnboardingQuestions(steps: readonly OnboardingStep[]): boolean {
