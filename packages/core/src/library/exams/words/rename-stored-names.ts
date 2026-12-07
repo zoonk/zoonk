@@ -319,6 +319,13 @@ function renameNamedValues(value: unknown, names: Names, keys: ReadonlySet<strin
   );
 }
 
+/** A listening set is found by the task its recording answers, so the task moves with the exam's words. */
+export function renameListeningTask(content: unknown, names: Names): unknown {
+  return renameRecord(content, (record) =>
+    renameKeys({ change: (task) => renameText(task, names), keys: ["task"], record }),
+  );
+}
+
 /** A mock names sections, subjects, parts, tasks and topics all through its snapshot, marking and result. */
 export function renameMockNames(value: unknown, names: Names): unknown {
   return renameNamedValues(value, names, MOCK_NAME_KEYS);

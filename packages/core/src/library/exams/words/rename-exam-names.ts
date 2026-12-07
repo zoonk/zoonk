@@ -15,6 +15,7 @@ import {
   type ExamRenames,
   examRenames,
   renameGraphNames,
+  renameListeningTask,
   renameMockNames,
   renameProposalNames,
   renameSettingNames,
@@ -196,6 +197,28 @@ async function renameWritingItems(
   }
 }
 
+async function renameListeningSets(
+  tx: TransactionClient,
+  { examBlueprintId, language, names }: RenameInput,
+): Promise<void> {
+  const sets = await tx.itemSet.findMany({
+    select: { content: true, id: true },
+    where: { OR: inLanguage(language), examBlueprintId, kind: "audio" },
+  });
+
+  for (const set of sets) {
+    const content = renameListeningTask(set.content, names.names);
+
+    if (!isDeepStrictEqual(content, set.content)) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
+      await tx.itemSet.update({
+        data: { content: storedJson.parse(content) },
+        where: { id: set.id },
+      });
+    }
+  }
+}
+
 async function renameHistories(
   tx: TransactionClient,
   { examBlueprintId, language, names }: RenameInput,
@@ -285,6 +308,7 @@ export async function renameExamNames(
   await Promise.all([
     changed.plans && renameSharedGraphs(tx, input),
     changed.writing && renameWritingItems(tx, input),
+    changed.writing && renameListeningSets(tx, input),
     changed.plans && renamePlans(tx, input),
     changed.results && renameResults(tx, input),
     changed.histories && renameHistories(tx, input),

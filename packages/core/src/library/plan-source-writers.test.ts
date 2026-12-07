@@ -297,7 +297,7 @@ const REGISTRY: Record<string, Registration[]> = {
     {
       verdict: "covered",
       why: "the exam word fix and release repair lock the exam and mark its plans",
-      writes: ["examSkillGraph.update", "item.update"],
+      writes: ["examSkillGraph.update", "item.update", "itemSet.update"],
     },
   ],
   "library/explanations/save-explanation.ts": [

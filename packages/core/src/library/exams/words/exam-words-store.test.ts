@@ -47,6 +47,18 @@ describe(addExamWords, () => {
       settings: { examSubjects: ["Алгебра"] },
     });
 
+    const recording = await prisma.itemSet.create({
+      data: {
+        content: { scriptLanguage: "ru", task: "Часть 1" },
+        examBlueprintId,
+        kind: "audio",
+        language: "en",
+        model: "test",
+        promptVersion: "test",
+        runId: "test",
+      },
+    });
+
     const proposal = await prisma.planChange.create({
       data: {
         kind: "edit",
@@ -117,6 +129,10 @@ describe(addExamWords, () => {
       settings: { examSubjects: ["Algebra"] },
       version: plan.version + 1,
     });
+
+    await expect(prisma.itemSet.findUnique({ where: { id: recording.id } })).resolves.toMatchObject(
+      { content: { scriptLanguage: "ru", task: "Part 1" } },
+    );
 
     await expect(
       prisma.planChange.findUnique({ where: { id: proposal.id } }),
