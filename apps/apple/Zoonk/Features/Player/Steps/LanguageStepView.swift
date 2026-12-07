@@ -334,7 +334,10 @@ private struct AlphabetView: View {
   private var content: LanguageExercise.Content { exercise.content }
 
   var body: some View {
-    Chip(Text("Alphabet", tableName: "Player"))
+    Chip(
+      Text(
+        "Alphabet", tableName: "Player",
+        comment: "[alphabet-step] A lesson step that teaches one letter of an alphabet."))
 
     HStack(alignment: .center, spacing: 16) {
       Text(content.symbol ?? "")

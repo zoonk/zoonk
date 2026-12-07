@@ -2,7 +2,6 @@ import {
   type WriteAlphabetLessonResult,
   failAlphabetLesson,
   publishAlphabetLesson,
-  voiceAlphabetClip,
   writeAlphabetLesson,
 } from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
 
@@ -12,15 +11,6 @@ export async function writeAlphabetLessonStep(
   "use step";
 
   return writeAlphabetLesson(input);
-}
-
-/** One clip per step, so a failed clip retries alone. */
-export async function voiceAlphabetClipStep(
-  input: Parameters<typeof voiceAlphabetClip>[0],
-): Promise<string> {
-  "use step";
-
-  return voiceAlphabetClip(input);
 }
 
 export async function publishAlphabetLessonStep(

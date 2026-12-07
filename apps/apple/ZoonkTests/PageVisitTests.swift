@@ -179,6 +179,12 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
   }
 
   func switchGoal(token: String, goalID: String) async throws {}
+  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
+    -> Bool
+  {
+    true
+  }
+
   func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
     true
   }

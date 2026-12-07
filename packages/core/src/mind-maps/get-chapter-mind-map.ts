@@ -1,5 +1,9 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readSavedMindMaps } from "../learner/facts/saved-mind-maps";
 import { resolveViewGoal } from "../view-models/_utils/resolve-view-goal";
@@ -50,5 +54,11 @@ export async function getChapterMindMap({
 
   const saved = toSavedKeys(savedRows).has(toSavedKey({ kind: "chapter", targetId: chapterId }));
 
-  return { mindMap: toChapterMindMapView({ facts, now, position, saved }), status: "ready" };
+  return {
+    mindMap: await inLearnerScript(toChapterMindMapView({ facts, now, position, saved }), {
+      language: getGoalContentLanguage(goal),
+      userId: goal.userId,
+    }),
+    status: "ready",
+  };
 }

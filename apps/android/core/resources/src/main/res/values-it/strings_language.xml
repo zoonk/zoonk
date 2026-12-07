@@ -28,6 +28,7 @@
   "language_pattern_typos": "b7078f215dd2a79e2ebb6d82f83776747611dcc13a9227d32cf9fd25883a6917",
   "language_pattern_typos_description": "36e2a7cd3973bd3c92a2955557aa01b6b83a96c38b9934d4f0ebd5adf3c252ba",
   "language_practice_estimates": "38bec0941066314b1ec84fb14ceb7f9e7234df3ee8fa33da2391a890bbee7d33",
+  "language_reading_script": "3dd85e6ca827ee8fc1f59dc7c894fd46dd82692fe5cf30c5e4c0bd0b37ee2250",
   "language_say_again": "db7e7c8a35ae801d28b4ef1059553327da8115ffdb775cd25fea60588813de45",
   "language_say_them": "505673acd692475f26f8b2f4c95d787c5757ef1d2c47887acab8db28d167e86b",
   "language_skill_listening": "3efed02a684008aad8db86f087e04e9150408d907239c2c13e31e4ad96db87a3",
@@ -130,4 +131,6 @@
     <string name="language_alphabet_skip_failed">Il salvataggio non è riuscito. Riprova.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Dille</string>
+    <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <string name="language_reading_script">Alfabeto</string>
 </resources>

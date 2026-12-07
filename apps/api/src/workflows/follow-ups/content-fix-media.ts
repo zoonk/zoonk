@@ -1,14 +1,16 @@
 import { type ContentFixMediaNeed } from "@zoonk/core/staff/content-fixes/media-schema";
+import { voiceClip } from "../audio/voice-clip";
 import {
   checkFixPictureStep,
   drawFixPictureStep,
   failFixMediaStep,
   listPendingFixMediaStep,
   planFixPictureStep,
+  prepareFixClipStep,
   produceFixIdeaIconStep,
   produceFixMarksStep,
-  recordFixClipStep,
   recordFixMediaStep,
+  saveFixClipStep,
   saveFixPictureStep,
 } from "./steps/content-fix-media-steps";
 
@@ -27,11 +29,29 @@ async function preparePicture(
   await saveFixPictureStep({ drawn, fixId, need, scene });
 }
 
+/** A clip no voice could read fails the fix's need, which staff see on the fix. */
+async function prepareClip(fixId: string, need: Extract<ContentFixMediaNeed, { kind: "clip" }>) {
+  const clip = await prepareFixClipStep({ fixId, need });
+
+  if (!clip) {
+    return;
+  }
+
+  const voiced = await voiceClip(clip);
+
+  if (voiced.status === "unvoiceable") {
+    await failFixMediaStep({ fixId, need });
+    return;
+  }
+
+  await saveFixClipStep({ candidate: voiced.candidate, fixId, need });
+}
+
 async function prepareItem({ fixId, need }: { fixId: string; need: ContentFixMediaNeed }) {
   try {
     switch (need.kind) {
       case "clip":
-        await recordFixClipStep({ fixId, need });
+        await prepareClip(fixId, need);
         return;
       case "picture":
         await preparePicture(fixId, need);

@@ -2,13 +2,16 @@ import "server-only";
 import { type Goal } from "@zoonk/db";
 import { parseCefrScore } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
-import { isTTSSupportedLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
+import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { findSpeechClip, toSpeechClip } from "../../../audio/_utils/speech-clips";
 import { type SpeechClip } from "../../../audio/speech-clip-contract";
 import { getSpeechClipKey } from "../../../audio/speech-clip-key";
 import { findOwnedGoal } from "../../../learner/_utils/owned-goal";
+import { readsNonLatinScript } from "../../../library/language/alphabet/alphabet-intro";
 import { findRowsFixedSince } from "../../../staff/content-fixes/fixed-since";
 import { readGoalDetails } from "../../_utils/language-goal";
+import { inReaderScript } from "../../reading-script/_utils/in-reader-script";
+import { getReaderScript, loadReadingScripts } from "../../reading-script/_utils/reader-script";
 import {
   LANGUAGE_LEVEL_TEST_OFFER,
   LEVEL_TEST_PREPARING_SECONDS,
@@ -33,7 +36,7 @@ import { getLevelTestStart } from "./level-test-start-score";
 /** About how long the bank's run takes to voice its clips, retries included, after the questions. */
 const AUDIO_PENDING_MS = 90_000;
 
-export type LevelTestGoal = { goal: Goal & { targetLanguage: string }; userId: string };
+type LevelTestGoal = { goal: Goal & { targetLanguage: string }; userId: string };
 
 export type LevelTestContext =
   | {
@@ -205,21 +208,38 @@ async function findQuestionAudio({
   return { audio: null, audioPending: Date.now() - writtenAt < AUDIO_PENDING_MS };
 }
 
-export async function toLevelTestView({
-  bank,
-  bankStartedAt = null,
-  bankWrittenAt,
-  goal,
-  lastCorrect = null,
-  progress,
-}: {
+type LevelTestViewInput = {
   bank: LevelTestBank | null;
   bankStartedAt?: Date | null;
   bankWrittenAt: Date | null;
   goal: LevelTestGoal["goal"];
   lastCorrect?: boolean | null;
   progress: LevelTestProgress;
-}): Promise<LanguageLevelTestView> {
+};
+
+/** Written in the script the learner reads the language in, which also decides the alphabet note. */
+export async function toLevelTestView(input: LevelTestViewInput): Promise<LanguageLevelTestView> {
+  const { goal } = input;
+  const scripts = await loadReadingScripts(goal.userId);
+  const language = goal.targetLanguage;
+
+  const view = await toStoredLevelTestView({
+    ...input,
+    showAlphabetNote: readsNonLatinScript({ language, scripts }),
+  });
+
+  return inReaderScript(view, { language, script: getReaderScript({ language, scripts }) });
+}
+
+async function toStoredLevelTestView({
+  bank,
+  bankStartedAt = null,
+  bankWrittenAt,
+  goal,
+  lastCorrect = null,
+  progress,
+  showAlphabetNote,
+}: LevelTestViewInput & { showAlphabetNote: boolean }): Promise<LanguageLevelTestView> {
   const result = progress.result ?? (progress.attemptId && readLevelTestSummary(goal).result);
 
   const attempt = {
@@ -236,7 +256,7 @@ export async function toLevelTestView({
       ...attempt,
       ...LANGUAGE_LEVEL_TEST_OFFER,
       expectedSeconds: LEVEL_TEST_PREPARING_SECONDS,
-      showAlphabetNote: usesNonLatinScript(goal.targetLanguage),
+      showAlphabetNote,
       startedAt: bankStartedAt?.toISOString() ?? null,
       status: "preparing",
     };
@@ -281,7 +301,7 @@ export async function toLevelTestView({
     lastCorrect,
     levels: listLevelTestLevels(scores),
     next,
-    showAlphabetNote: usesNonLatinScript(goal.targetLanguage),
+    showAlphabetNote,
     status: "ready",
     targetLanguage: goal.targetLanguage,
   };

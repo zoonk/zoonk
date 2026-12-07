@@ -14,7 +14,7 @@ import {
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { goalSchema } from "./goals";
-import { playableLibraryLessonResponseSchema } from "./library-lessons";
+import { playableLessonSchema } from "./library-lessons";
 import { noSittingSchema } from "./notice-dates";
 import { profileQuestionsResponseSchema } from "./profile-questions";
 
@@ -221,8 +221,6 @@ export const onboardingResponseSchema = z
   })
   .meta({ id: "Onboarding" }) satisfies z.ZodType<OnboardingView>;
 
-const [readyLessonSchema] = playableLibraryLessonResponseSchema.options;
-
 export const explanationResponseSchema = z
   .object({
     generationId: z
@@ -255,7 +253,7 @@ export const explanationResponseSchema = z
         description:
           "Whether the learner has a goal with a plan besides quick explanations: they go back to Today after this one. Without one, Today has nothing to plan (`GET /v1/today` answers `NO_ACTIVE_GOAL`), so the next step is asking another question",
       }),
-    lesson: readyLessonSchema.shape.lesson
+    lesson: playableLessonSchema
       .nullable()
       .meta({
         description:

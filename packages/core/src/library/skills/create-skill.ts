@@ -63,33 +63,43 @@ export async function createSkill(
   return { created, skill: row };
 }
 
-export async function setSkillsPrerequisites({
-  among,
-  prerequisitesBySkill,
-}: {
-  among: ReadonlySet<string>;
-  prerequisitesBySkill: ReadonlyMap<string, readonly string[]>;
-}): Promise<void> {
-  const updates = [...prerequisitesBySkill].map(([skillId, prerequisiteIds]) => {
+function toUpdates(bySkill: ReadonlyMap<string, readonly string[]>) {
+  return [...bySkill].map(([skillId, prerequisiteIds]) => {
     const kept = new Set(prerequisiteIds.filter((prerequisiteId) => prerequisiteId !== skillId));
     return { kept: [...kept], skillId };
   });
+}
 
-  if (updates.length === 0) {
+export async function setSkillsPrerequisites({
+  addedBySkill = new Map(),
+  among,
+  prerequisitesBySkill,
+}: {
+  /** Links a skill gains while it keeps every link it has. */
+  addedBySkill?: ReadonlyMap<string, readonly string[]>;
+  among: ReadonlySet<string>;
+  prerequisitesBySkill: ReadonlyMap<string, readonly string[]>;
+}): Promise<void> {
+  const updates = toUpdates(prerequisitesBySkill);
+  const added = toUpdates(addedBySkill);
+  const all = [...updates, ...added];
+
+  if (all.length === 0) {
     return;
   }
 
   await writePlanInputs(async (tx) => {
     await lockSkillPlanInputs({
-      referencedSkillIds: updates.flatMap((update) => update.kept),
-      skillIds: updates.map((update) => update.skillId),
+      referencedSkillIds: all.flatMap((update) => update.kept),
+      skillIds: all.map((update) => update.skillId),
       tx,
     });
 
     await writeSkillsPrerequisites(tx, { among, updates });
+    await writeSkillsPrerequisites(tx, { among: new Set(), updates: added });
   });
 
-  revalidateCacheTags(updates.map(({ skillId }) => getSkillCacheTag(skillId)));
+  revalidateCacheTags(all.map(({ skillId }) => getSkillCacheTag(skillId)));
 }
 
 export async function writeSkillsPrerequisites(

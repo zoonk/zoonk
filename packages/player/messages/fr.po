@@ -2815,8 +2815,9 @@ msgctxt "74gN_v"
 msgid "Katakana"
 msgstr "Katakana"
 
+#. [alphabet-step] A lesson step that teaches one letter of an alphabet.
 #: src/components/alphabet-step.tsx
-msgctxt "w0J_gv"
+msgctxt "alphabetStep"
 msgid "Alphabet"
 msgstr "Alphabet"
 
@@ -3423,6 +3424,12 @@ msgstr "Préparé avec l’IA. Ce contenu peut contenir des erreurs."
 msgctxt "DPBZhR"
 msgid "Sounds"
 msgstr "Sons"
+
+#. In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "3-xPzy"
+msgid "Latin letters"
+msgstr "Lettres latines"
 
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"

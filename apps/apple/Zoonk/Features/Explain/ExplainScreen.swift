@@ -108,6 +108,12 @@ private struct ExplanationOutline: View {
   @Environment(OnboardingStore.self) private var onboarding
   @State private var isRetrying = false
   @State private var retryFailed = false
+  /// The run that failed; a new run clears it.
+  @State private var stoppedRun: String?
+
+  private var failed: Bool {
+    retryFailed || (stoppedRun != nil && stoppedRun == explanation.generationId)
+  }
 
   var body: some View {
     ZoonkList {
@@ -150,7 +156,7 @@ private struct ExplanationOutline: View {
     }
     // Quiet during a retry, so one that goes through says it again.
     .announcesStatus(
-      explanation.lesson == nil && !isRetrying && !retryFailed ? stillWriting : nil
+      explanation.lesson == nil && !isRetrying && !failed ? stillWriting : nil
     )
     // Main's explanation wait: the writing, then its outline until the learner starts it.
     .measuresWait(
@@ -171,7 +177,9 @@ private struct ExplanationOutline: View {
   @ViewBuilder
   private var waiting: some View {
     if let generationID = explanation.generationId {
-      ExplanationWait(generationID: generationID, reload: reload)
+      ExplanationWait(generationID: generationID, reload: reload) {
+        stoppedRun = generationID
+      }
     }
 
     Section {
@@ -183,7 +191,7 @@ private struct ExplanationOutline: View {
       .disabled(isRetrying)
     } footer: {
       SectionFooter {
-        if retryFailed {
+        if failed {
           FailureLine(
             message: LocalizedStringResource(
               "Something went wrong on our side", table: "Explain",
@@ -375,9 +383,12 @@ private var quickExplanationLabel: Text {
     comment: "Chip over a quick explanation's title: its kind and length")
 }
 
+/// Follows the run writing the explanation; `onStopped` says it failed. Lost updates don't, since
+/// the run may still be working.
 private struct ExplanationWait: View {
   let generationID: String
   let reload: () async -> Void
+  let onStopped: () -> Void
 
   @Environment(OnboardingStore.self) private var onboarding
   @State private var wait = GenerationWait(kind: .explanation).started
@@ -389,6 +400,8 @@ private struct ExplanationWait: View {
     .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
     .task(id: generationID) {
+      var stopped = false
+
       do {
         for try await event in onboarding.events(generationID: generationID) {
           wait.apply(event)
@@ -399,11 +412,17 @@ private struct ExplanationWait: View {
             break
           }
         }
+      } catch is GenerationStopped {
+        stopped = true
       } catch {
         // The screen reads it again below either way.
       }
 
       await reload()
+
+      if stopped, !Task.isCancelled {
+        onStopped()
+      }
     }
   }
 }

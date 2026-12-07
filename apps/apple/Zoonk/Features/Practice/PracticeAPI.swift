@@ -650,16 +650,10 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  /// A run that ends without the ready step fails the wait.
-  func waitForQuestions(token: String, generationId: String?, readyStep: String) async throws {
+  func waitForQuestions(token: String, generationId: String?) async throws {
     guard let generationId else { return }
 
-    for try await event in clients.generationEvents(id: generationId, token: token)
-    where event.step == readyStep && event.status == "completed" {
-      return
-    }
-
-    throw APIError.unavailable
+    try await clients.waitUntilWritten(id: generationId, token: token)
   }
 
   func notebookPattern(token: String, goalId: String) async throws -> NoticedPattern? {

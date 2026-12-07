@@ -8,6 +8,7 @@ import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
+import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getLevelTestAudioToken, levelTestAudioWorkflow } from "./level-test-audio-workflow";
 import {
   type LanguagePair,
@@ -26,7 +27,7 @@ export type LevelTestBankInput = {
   wait?: CallWait;
 };
 
-export type LevelTestBankResult = { status: "ready" | "unfinished" | "written" };
+export type LevelTestBankResult = { status: "ready" | "written" };
 
 type WriteRun = LevelTestBankInput & { workflowRunId: string };
 
@@ -52,10 +53,6 @@ export async function levelTestBankWorkflow(
   await levelTestBankProgressStep({ status: "started", step: "writeLevelTestBank" });
 
   const status = await writeQuestionBank({ ...input, workflowRunId });
-
-  if (status.status === "unfinished") {
-    return status;
-  }
 
   await startOnce(
     levelTestAudioWorkflow,
@@ -103,35 +100,31 @@ async function claimAndWrite(run: WriteRun): Promise<WriteStatus> {
 }
 
 async function writeQuestionBank(run: WriteRun): Promise<LevelTestBankResult> {
-  try {
-    const status = await repeatUntil({
-      done: (current) => DONE.has(current),
-      run: () => claimAndWrite(run),
-      times: MAX_CLAIM_POLLS,
-      wait: () => sleep(CLAIM_POLL),
-    });
+  const failed = {
+    reason: "aiGenerationFailed",
+    status: "error",
+    step: WORKFLOW_ERROR_STEP,
+  } as const;
 
-    if (!DONE.has(status)) {
-      await levelTestBankProgressStep(
-        { reason: "aiGenerationFailed", status: "error", step: WORKFLOW_ERROR_STEP },
-        { last: true },
-      );
-
-      return { status: "unfinished" };
-    }
-
-    await levelTestBankProgressStep(
-      { status: "completed", step: LEVEL_TEST_BANK_READY_STEP },
-      { last: true },
-    );
-
-    return { status: status === "written" ? "written" : "ready" };
-  } catch (error) {
-    await levelTestBankProgressStep(
-      { reason: "aiGenerationFailed", status: "error", step: WORKFLOW_ERROR_STEP },
-      { last: true },
-    );
-
+  const status = await repeatUntil({
+    done: (current) => DONE.has(current),
+    run: () => claimAndWrite(run),
+    times: MAX_CLAIM_POLLS,
+    wait: () => sleep(CLAIM_POLL),
+  }).catch(async (error: unknown) => {
+    await levelTestBankProgressStep(failed, { last: true });
     throw error;
+  });
+
+  if (!DONE.has(status)) {
+    await levelTestBankProgressStep(failed, { last: true });
+    throw new StreamedRunFailureError("Another writer never finished the questions");
   }
+
+  await levelTestBankProgressStep(
+    { status: "completed", step: LEVEL_TEST_BANK_READY_STEP },
+    { last: true },
+  );
+
+  return { status: status === "written" ? "written" : "ready" };
 }

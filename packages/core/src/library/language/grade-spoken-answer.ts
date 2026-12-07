@@ -21,7 +21,7 @@ import {
 import { getSession } from "../../users/get-session";
 import { getLessonRecordingId, readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
 import { type SpokenStep, findSpokenStep } from "./_utils/find-spoken-step";
-import { gradeSpokenRecording } from "./_utils/grade-spoken-recording";
+import { gradeSpokenRecording, readSpokenGrade } from "./_utils/grade-spoken-recording";
 import { type SpokenAudio, isValidSpokenAudio } from "./_utils/hear-spoken-sentence";
 import {
   recordSpokenLessonAnswer,
@@ -163,8 +163,12 @@ export async function gradeSpokenAnswer({
   };
 
   if (!lessonRecordingKey) {
-    const result = await hear();
-    return result.status === "heard" ? countOrHold({ ...result, step, userId }) : result;
+    const heard = await hear();
+
+    return readSpokenGrade(
+      heard.status === "heard" ? await countOrHold({ ...heard, step, userId }) : heard,
+      { language: step.targetLanguage, userId },
+    );
   }
 
   const claim = {
@@ -201,7 +205,10 @@ export async function gradeSpokenAnswer({
 
   return status === "noSpeech" || status === "missedStart"
     ? { status }
-    : { grade: await readCurrentLessonGrade({ grade, userId }), status: "graded" };
+    : readSpokenGrade(
+        { grade: await readCurrentLessonGrade({ grade, userId }), status: "graded" },
+        { language: step.targetLanguage, userId },
+      );
 }
 
 const heardRecordingSchema = z.object({

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type LearningEvent } from "@zoonk/db";
+import { type LearningEvent, prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -89,6 +89,42 @@ describe(listCurrentUserCompletedLessons, () => {
     await expect(
       listCurrentUserCompletedLessons(completedLessonListInputSchema.parse({ goalId: goal.id })),
     ).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("shows a Serbian completed lesson and chapter in the learner's script", async () => {
+    const [user, chapter] = await Promise.all([
+      userFixture(),
+      libraryChapterFixture({ targetLanguage: "sr", title: "Поздрави" }),
+    ]);
+
+    const [goal, lesson] = await Promise.all([
+      goalFixture({ kind: "language", targetLanguage: "sr", userId: user.id }),
+      libraryLessonFixture({
+        homeChapterId: chapter.id,
+        targetLanguage: "sr",
+        title: "Present tense of бити",
+      }),
+    ]);
+
+    await Promise.all([
+      finishedRun({
+        endedAt: "2026-03-03T12:00:00Z",
+        goalId: goal.id,
+        lessonId: lesson.id,
+        userId: user.id,
+      }),
+      prisma.learnerLanguage.create({
+        data: { language: "sr", readingScript: "Latn", userId: user.id },
+      }),
+    ]);
+
+    mockSession(user.id);
+
+    const result = await listFor(goal.id);
+
+    expect(result.lessons).toMatchObject([
+      { chapterTitle: "Pozdravi", title: "Present tense of biti" },
+    ]);
   });
 
   it("lists a lesson once, under the learner-local day it was last finished", async () => {

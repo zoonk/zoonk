@@ -304,6 +304,10 @@ export async function resolveContentFix(
 
   const stored = contentFixChangesSchema.parse(accepted.map((change) => change.stored));
 
+  if (stored.length > 1 && stored.some((change) => change.op === "mergeInto")) {
+    return refuse("A vocabulary merge must be the only change in its fix.");
+  }
+
   const problem =
     overlapProblem(stored) ?? (await unitProblem(db, { changes: stored, unit: first.unit }));
 

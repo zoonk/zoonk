@@ -2,6 +2,10 @@ import "server-only";
 import { prisma, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getSavedLessonsCacheTag, getUserProgressCacheTag } from "../cache/tags";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
@@ -116,10 +120,13 @@ export async function listCurrentUserCompletedLessons(
 
   const available = new Set(startable.map((lesson) => lesson.id));
 
-  return {
-    filter,
-    hasMore: listed.length > end,
-    lessons: page.map((lesson) => ({ ...lesson, available: available.has(lesson.lessonId) })),
-    status: "ready",
-  };
+  return inLearnerScript(
+    {
+      filter,
+      hasMore: listed.length > end,
+      lessons: page.map((lesson) => ({ ...lesson, available: available.has(lesson.lessonId) })),
+      status: "ready" as const,
+    },
+    { language: getGoalContentLanguage(owned.goal), userId: owned.userId },
+  );
 }

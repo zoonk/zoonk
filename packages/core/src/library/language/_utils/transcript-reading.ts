@@ -1,42 +1,10 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { getBaseLanguage } from "@zoonk/utils/languages";
-
-const SERBIAN_LATIN = new Map([
-  ["а", "a"],
-  ["б", "b"],
-  ["в", "v"],
-  ["г", "g"],
-  ["д", "d"],
-  ["е", "e"],
-  ["ж", "ž"],
-  ["з", "z"],
-  ["и", "i"],
-  ["к", "k"],
-  ["л", "l"],
-  ["м", "m"],
-  ["н", "n"],
-  ["о", "o"],
-  ["п", "p"],
-  ["р", "r"],
-  ["с", "s"],
-  ["т", "t"],
-  ["у", "u"],
-  ["ф", "f"],
-  ["х", "h"],
-  ["ц", "c"],
-  ["ч", "č"],
-  ["ш", "š"],
-  ["ђ", "đ"],
-  ["ј", "j"],
-  ["љ", "lj"],
-  ["њ", "nj"],
-  ["ћ", "ć"],
-  ["џ", "dž"],
-]);
+import { toSerbianLatin } from "@zoonk/utils/reading-script";
 
 function inLessonScript(text: string, language: string): string {
   if (language === "sr") {
-    return text.replaceAll(/\p{Script=Cyrillic}/gu, (char) => SERBIAN_LATIN.get(char) ?? char);
+    return toSerbianLatin(text);
   }
 
   if (language === "ja") {

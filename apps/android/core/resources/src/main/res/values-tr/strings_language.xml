@@ -28,6 +28,7 @@
   "language_pattern_typos": "ddf1af6effed1a8009f78c0aa5f69c07ede3465b9edb3a35e3236b56089a4389",
   "language_pattern_typos_description": "11739653447a5ab9ec9ccab2a110afea3c111fdabbab228775bb1d4dca345920",
   "language_practice_estimates": "a64fce1a61ad92e77c76789340f9e4bf0a449031b80ba054b02ff5eb30481982",
+  "language_reading_script": "b10a12599ad46a1f32158cce1972adfdc499fd9b4ec99af1c5a1519535fb31cc",
   "language_say_again": "320993a77f6cec9696102b214cdfcc0d73e6818ed2cf9ba31d3e84585c2a270a",
   "language_say_them": "d88b5bc1445a3403ba7bb03ea894cc9b91c0fcf3bc17a6e91a913f2677af161d",
   "language_skill_listening": "7f28a85faddbf6527ab11923d92e34440e3d6f77148b88f08b6bdb78d20e768d",
@@ -128,4 +129,6 @@
     <string name="language_alphabet_skip_failed">Kaydedilemedi. Tekrar dene.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Sesli söyle</string>
+    <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <string name="language_reading_script">Alfabe</string>
 </resources>

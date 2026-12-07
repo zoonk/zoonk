@@ -109,6 +109,38 @@ function answerCheck(
   ];
 }
 
+function blank(id: string, words: { answer: string; sentence: string }) {
+  const step = fillBlankStep(id);
+
+  return {
+    ...step,
+    exercise: {
+      ...step.exercise,
+      content: {
+        answers: [words.answer],
+        distractors: [],
+        feedback: words.sentence,
+        question: "Fill in the blank",
+        template: "[BLANK]",
+      },
+    },
+  };
+}
+
+function patternTable(ending: string) {
+  return {
+    content: {
+      check: { explanation: "", kind: "interaction" },
+      fields: { choices: [ending], rows: [{ answer: ending, blank: "игр", label: "ја" }] },
+      prompt: "",
+      template: "patternTable",
+    },
+    id: "table",
+    kind: "activity",
+    position: 0,
+  } as unknown as PlayableLibraryStep;
+}
+
 /** The server's answer to "I said it right" on the spoken screen `say`. */
 function disputeAnswered(dispute: SpokenDispute): LessonPlayerAction {
   return { dispute, stepId: "say", takeId: dispute.takeId, type: "disputeChanged" };
@@ -2116,5 +2148,185 @@ describe(lessonPlayerReducer, () => {
     ]);
 
     expect(lessonPlayerReducer(done, { type: "completionFailed" }).completion?.failures).toBe(2);
+  });
+
+  it("rewrites the screens in another script in place: answers kept, the open one clean", () => {
+    const cyrillic = [
+      blank("love", { answer: "љубав", sentence: "Волим љубав." }),
+      blank("peace", { answer: "мир", sentence: "Волим мир." }),
+    ];
+
+    const latin = [
+      blank("love", { answer: "ljubav", sentence: "Volim ljubav." }),
+      blank("peace", { answer: "mir", sentence: "Volim mir." }),
+    ];
+
+    const answered = play(cyrillic, [
+      {
+        answer: { kind: "fillBlank", userAnswers: ["љубав"] },
+        stepId: "love",
+        type: "selectAnswer",
+      },
+      {
+        counts: true,
+        result: { ...stepResult(true), answerText: "љубав", feedback: "Волим љубав." },
+        stepId: "love",
+        type: "checkResolved",
+      },
+      { type: "continue" },
+      {
+        answer: { kind: "fillBlank", userAnswers: ["мир"] },
+        stepId: "peace",
+        type: "selectAnswer",
+      },
+    ]);
+
+    const rewritten = lessonPlayerReducer(answered, { steps: latin, type: "stepsRewritten" });
+
+    expect(getCurrentStep(rewritten)).toStrictEqual(latin[1]);
+
+    expect([
+      rewritten.answers,
+      rewritten.results.love?.answerText,
+      rewritten.results.love?.feedback,
+    ]).toStrictEqual([
+      { love: { kind: "fillBlank", userAnswers: ["ljubav"] } },
+      "ljubav",
+      "Volim ljubav.",
+    ]);
+
+    expect(lessonPlayerReducer(rewritten, { steps: latin, type: "stepsRewritten" })).toBe(
+      rewritten,
+    );
+  });
+
+  it("rewrites a checked screen's corrections and words to practice, never what was heard", () => {
+    const answered = play(
+      [blank("hello", { answer: "дан", sentence: "Добар дан." }), explanationStep("next")],
+      [
+        {
+          answer: { kind: "fillBlank", userAnswers: ["дан"] },
+          stepId: "hello",
+          type: "selectAnswer",
+        },
+        {
+          counts: true,
+          result: {
+            ...stepResult(true),
+            corrections: [{ right: "Добар дан", wrong: "добр дан" }],
+            feedback: "Say it to a friend.",
+            heard: {
+              transcript: "добр дан",
+              words: [
+                { heard: "добр", status: "different", text: "Добар" },
+                { heard: null, status: "correct", text: "дан" },
+              ],
+              wordsToPractice: [
+                {
+                  audioUrl: null,
+                  heard: "добр",
+                  respelling: "DOH-bar",
+                  status: "different",
+                  text: "Добар",
+                  tip: null,
+                },
+              ],
+            },
+          },
+          stepId: "hello",
+          type: "checkResolved",
+        },
+      ],
+    );
+
+    const latin = lessonPlayerReducer(answered, {
+      steps: [blank("hello", { answer: "dan", sentence: "Dobar dan." }), explanationStep("next")],
+      type: "stepsRewritten",
+    });
+
+    const result = latin.results.hello;
+
+    expect([
+      result?.corrections,
+      result?.feedback,
+      result?.heard?.transcript,
+      result?.heard?.words.map((word) => [word.text, word.heard]),
+      result?.heard?.wordsToPractice.map((word) => word.text),
+    ]).toStrictEqual([
+      [{ right: "Dobar dan", wrong: "добр дан" }],
+      "Say it to a friend.",
+      "добр дан",
+      [
+        ["Dobar", "добр"],
+        ["dan", null],
+      ],
+      ["Dobar"],
+    ]);
+
+    const back = lessonPlayerReducer(latin, {
+      steps: [blank("hello", { answer: "дан", sentence: "Добар дан." }), explanationStep("next")],
+      type: "stepsRewritten",
+    });
+
+    expect(back.results.hello?.feedback).toBe("Say it to a friend.");
+
+    expect(back.results.hello?.corrections).toStrictEqual([
+      { right: "Добар дан", wrong: "добр дан" },
+    ]);
+  });
+
+  it("rewrites each screen's answer from its own words, never a learner-language tile", () => {
+    const answered = play(
+      [blank("and", { answer: "a", sentence: "Ti a ja." }), explanationStep("next")],
+      [
+        { answer: { kind: "fillBlank", userAnswers: ["a"] }, stepId: "and", type: "selectAnswer" },
+        { counts: true, result: stepResult(true), stepId: "and", type: "checkResolved" },
+      ],
+    );
+
+    const withEnglish = {
+      ...answered,
+      answers: {
+        ...answered.answers,
+        listen: { arrangedWords: ["I", "have", "a", "dog"], kind: "listening" as const },
+        other: { kind: "fillBlank" as const, userAnswers: ["a"] },
+      },
+    };
+
+    const cyrillic = lessonPlayerReducer(withEnglish, {
+      steps: [blank("and", { answer: "а", sentence: "Ти а ја." }), explanationStep("next")],
+      type: "stepsRewritten",
+    });
+
+    expect(cyrillic.answers).toStrictEqual({
+      and: { kind: "fillBlank", userAnswers: ["а"] },
+      listen: { arrangedWords: ["I", "have", "a", "dog"], kind: "listening" },
+      other: { kind: "fillBlank", userAnswers: ["a"] },
+    });
+  });
+
+  it("rewrites a checked pattern table's picked ending in the new script", () => {
+    const answered = play(
+      [patternTable("ам"), explanationStep("next")],
+      [
+        {
+          answer: { answer: { kind: "assignment", pairs: { "0": "ам" } }, kind: "activity" },
+          stepId: "table",
+          type: "selectAnswer",
+        },
+        { counts: true, result: stepResult(true), stepId: "table", type: "checkResolved" },
+        { type: "continue" },
+      ],
+    );
+
+    const rewritten = lessonPlayerReducer(answered, {
+      steps: [patternTable("am"), explanationStep("next")],
+      type: "stepsRewritten",
+    });
+
+    expect(rewritten.answers.table).toStrictEqual({
+      answer: { kind: "assignment", pairs: { "0": "am" } },
+      kind: "activity",
+    });
   });
 });

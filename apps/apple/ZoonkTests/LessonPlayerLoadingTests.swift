@@ -8,6 +8,32 @@ import XCTest
 
 @MainActor
 final class LessonPlayerLoadingTests: XCTestCase {
+  func testAnAlphabetSavedButNotReadAgainKeepsTheOldLettersAndSaysSo() async throws {
+    var lesson = try markedLesson()
+    lesson.scripts = ReadingScripts(
+      language: "sr", current: nil,
+      choices: [
+        Components.Schemas.ScriptChoice(
+          code: try XCTUnwrap(ReadingScript(rawValue: "Cyrl")), name: "Cyrillic", sample: "Здраво"),
+        Components.Schemas.ScriptChoice(
+          code: try XCTUnwrap(ReadingScript(rawValue: "Latn")), name: "Latin", sample: "Zdravo"),
+      ])
+    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
+    let store = player(
+      cache: cache, content: content,
+      transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]),
+      opening: .block("block"), saveReadingScript: { _, _ in true })
+    await store.load()
+
+    store.readInOtherScript(true)
+    let deadline = Date.now.addingTimeInterval(5)
+    while !store.scriptSwitchFailed, Date.now < deadline { await Task.yield() }
+
+    XCTAssertTrue(store.scriptSwitchFailed)
+    XCTAssertEqual(store.lesson?.scripts?.current.rawValue, "Cyrl")
+  }
+
   func testVisibilityPausesAndResumesTheClockWithoutStartingAgain() async throws {
     let clockId = UUID().uuidString
     let transport = OpeningStartTransport(holds: false, clockIds: [clockId])
@@ -1242,7 +1268,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
               "id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Adding numbers",
               "description": "", "estimatedMinutes": 5, "language": "en", "canDo": null,
               "chapter": null, "level": "beginner", "skills": [], "summary": null,
-              "targetLanguage": null, "steps": [
+              "targetLanguage": null, "readingScript": null, "scriptChoices": [], "steps": [
                 {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51", "position": 0,
                  "skillId": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a59", "kind": "hook",
                  "content": {"variant": "poll", "text": "Which do you use most?"}},
@@ -1275,7 +1301,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
                "lesson": {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Ferritin",
                  "description": "", "estimatedMinutes": 4, "language": "en", "canDo": null,
                  "chapter": null, "level": "beginner", "skills": [], "summary": null,
-                 "targetLanguage": null, "steps": []}}
+                 "targetLanguage": null, "readingScript": null, "scriptChoices": [],
+                 "steps": []}}
               """#)))
 
       guard case .ready(let lesson) = try await api.getLesson(id: "lesson", token: "token") else {
@@ -1534,7 +1561,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
       today: { "today" }, read: { _ in nil }, write: { _, _ in }),
     canRecord: Bool = true,
     onOpened: @escaping @MainActor (StudyBlockOpening) -> Void = { _ in },
-    sessionStarted: @escaping @MainActor (String) -> Void = { _ in }
+    sessionStarted: @escaping @MainActor (String) -> Void = { _ in },
+    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
+    }
   ) -> LessonPlayerStore {
     let preferences: Resource<LearningPreferences> = cache.resource(audience: .signedIn) { _ in nil
     }
@@ -1544,8 +1573,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
       api: LessonPlayerAPI(
         clients: APIClientFactory(
           baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
-      cache: cache, preferences: preferences, lessonResource: content, choices: choices,
-      canRecord: canRecord, defaults: defaults, sessionStarted: sessionStarted)
+      cache: cache, preferences: preferences, saveReadingScript: saveReadingScript,
+      lessonResource: content, choices: choices, canRecord: canRecord, defaults: defaults,
+      sessionStarted: sessionStarted)
   }
 }
 

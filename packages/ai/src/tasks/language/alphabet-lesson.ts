@@ -82,7 +82,7 @@ async function runAlphabetLessonTask({
 }) {
   const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
   const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
-  const systemPrompt = fillPromptLanguages({ ...params, template });
+  const systemPrompt = fillPromptLanguages({ ...params, letters: "teach", template });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,

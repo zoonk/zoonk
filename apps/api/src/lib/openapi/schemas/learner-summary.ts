@@ -1,5 +1,6 @@
 import { countryCodeSchema, goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
 import { goalCreateInputSchema, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
+import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
@@ -12,6 +13,7 @@ const millisecondsSchema = z.int().meta({ description: "Milliseconds since the e
 const learnerSummaryGoalSchema = z
   .object({
     ...goalCountryFieldsSchema.shape,
+    ...readerScriptFields,
     courseChapterId: uuidSchema()
       .nullable()
       .meta({

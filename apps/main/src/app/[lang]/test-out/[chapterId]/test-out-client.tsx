@@ -7,7 +7,7 @@ import { TEST_OUT_RESULT_PARAM, TEST_OUT_RUN_PARAM } from "@/lib/test-out/test-o
 import { requestTestOutWriting } from "@/lib/test-out/test-out-writing";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
-import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
+import { type GenerationFailure, type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { TestOutPreparing } from "@zoonk/learn/questions/test-out-preparing";
 import {
   type TestOutRecord,
@@ -19,8 +19,8 @@ import { submitTestOutAction } from "./test-out-actions";
 
 type TestOutPage = { chapterId: string; chapterTitle: string; closeHref: string; goalId: string };
 
-function notStartedRun(retry: () => void): GenerationRun {
-  return { failure: "notStarted", retry, status: "failed", steps: {} };
+function failedRun(failure: GenerationFailure, retry: () => void): GenerationRun {
+  return { failure, retry, status: "failed", steps: {} };
 }
 
 /** Cache invalidation re-renders this address, which must find the saved result instead of redirecting away. */
@@ -64,14 +64,33 @@ export function TestOutClient({
   );
 }
 
-function WritingTestOut({ generationId, page }: { generationId: string; page: TestOutPage }) {
+/**
+ * Reads the page again once the run is ready, which then shows the test. A page still without
+ * questions after that read follows a run that ended without them, such as one that failed before
+ * runs said so: it shows the failure, and Try again starts writing again.
+ */
+function WritingTestOut({
+  generationId,
+  onStartAgain,
+  page,
+}: {
+  generationId: string;
+  onStartAgain: () => void;
+  page: TestOutPage;
+}) {
   const router = useRouter();
   const target = { chapterId: page.chapterId, goalId: page.goalId };
+  const [isReading, startReading] = useTransition();
+  const [hasRead, setHasRead] = useState(false);
 
   const run = useWorkflowRun({
     generationId,
     kind: "testOutQuestions",
-    onReady: () => router.refresh(),
+    onReady: () =>
+      startReading(() => {
+        router.refresh();
+        setHasRead(true);
+      }),
     restart: async () => {
       const writing = await requestTestOutWriting(target);
 
@@ -89,7 +108,7 @@ function WritingTestOut({ generationId, page }: { generationId: string; page: Te
       closeHref={page.closeHref}
       limit={null}
       onStart={() => run.retry?.()}
-      run={run}
+      run={hasRead && !isReading ? failedRun("generation", onStartAgain) : run}
       starting={false}
     />
   );
@@ -125,7 +144,14 @@ export function TestOutPreparingClient({
     });
 
   if (writing?.status === "writing") {
-    return <WritingTestOut generationId={writing.generationId} page={page} />;
+    return (
+      <WritingTestOut
+        generationId={writing.generationId}
+        key={writing.generationId}
+        onStartAgain={start}
+        page={page}
+      />
+    );
   }
 
   return (
@@ -134,7 +160,7 @@ export function TestOutPreparingClient({
       closeHref={page.closeHref}
       limit={writing?.status === "refused" ? writing.limit : null}
       onStart={start}
-      run={writing?.status === "failed" && !isPending ? notStartedRun(start) : null}
+      run={writing?.status === "failed" && !isPending ? failedRun("notStarted", start) : null}
       starting={isPending || writing?.status === "ready"}
     />
   );

@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// Holds only what adjusts the plan: how lessons feel is said to the buddy, who proposes the change.
-struct AdjustPlanSections: View {
+struct AdjustPlanSections<Language: View>: View {
   let editor: PlanEditor
   let goal: LearnerGoal
   let plan: GoalPlan
+  /// The goal's own settings, after the prerequisites as main's editor has them.
+  @ViewBuilder let language: Language
 
   var body: some View {
     ForEach(plan.examChoices) { choice in
@@ -27,6 +29,8 @@ struct AdjustPlanSections: View {
           Text("Prerequisites", tableName: "Plan", comment: "Section of the plan's prerequisites"))
       }
     }
+
+    language
 
     if goal.kind == .language {
       PlanActivitiesSection(editor: editor, plan: plan)

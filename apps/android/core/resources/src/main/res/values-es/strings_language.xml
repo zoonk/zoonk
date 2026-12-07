@@ -28,6 +28,7 @@
   "language_pattern_typos": "c1bc2f5d2e4169ddafc5c6ade327128d594aac4f5e76c2d410780ae73289ad67",
   "language_pattern_typos_description": "46d752f52eb1a2cd6ae1dbfcc1b7a4c1ab051958cc544716ed29d7c8e9d64c46",
   "language_practice_estimates": "0562020e3f08c8ae559ef5c7dc8b4535719482765d483b3cdf4fd36414090bf0",
+  "language_reading_script": "3e006f9f4fda030f28e07bd7c5b32460c8a581af804947ea54eb34a09af5fbc7",
   "language_say_again": "a52640dd6930caafcc97df2b224c4430ef28ab78988876cc5b16f0fee8ac21fe",
   "language_say_them": "7e3533aaeeb13c80281c574c4ec3568742bb6275037a9af26eda94acd5f6f237",
   "language_skill_listening": "6be19b49f5b378ffac943bad0dda14038f6cd17e9ae213f21ed47fd2467fed43",
@@ -130,4 +131,6 @@
     <string name="language_alphabet_skip_failed">No se guardó. Inténtalo de nuevo.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Decirlas</string>
+    <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <string name="language_reading_script">Alfabeto</string>
 </resources>

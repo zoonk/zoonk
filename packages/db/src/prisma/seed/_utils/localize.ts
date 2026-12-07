@@ -36,6 +36,10 @@ export function pt(text: string): Localized {
   return new Localized({ pt: text });
 }
 
+export function en(text: string): Localized {
+  return new Localized({ en: text });
+}
+
 type LocalizedJson =
   | string
   | number

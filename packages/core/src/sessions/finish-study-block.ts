@@ -1,6 +1,10 @@
 import "server-only";
 import { type StudySessionBlock, prisma } from "@zoonk/db";
 import { type CheckpointOutcome } from "../checkpoints/_utils/checkpoint-outcome";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { getPracticeTimeZone } from "../mistakes/mistake-availability";
@@ -188,7 +192,14 @@ async function finishQuestionBlock(
     userId: owned.userId,
   });
 
-  return { completion, status: "ready" };
+  return readCompletion(completion, owned);
+}
+
+function readCompletion(completion: StudyBlockCompletion, { session, userId }: OwnedBlock) {
+  return inLearnerScript(
+    { completion, status: "ready" as const },
+    { fresh: true, language: getGoalContentLanguage(session.goal), userId },
+  );
 }
 
 /** Requires the lesson already completed; records its existing reward and time without paying again, including on retries. */
@@ -260,7 +271,7 @@ export async function finishLessonBlock({
     userId: owned.userId,
   });
 
-  return { completion, status: "ready" };
+  return readCompletion(completion, owned);
 }
 
 type FinishStudyBlockInput = {

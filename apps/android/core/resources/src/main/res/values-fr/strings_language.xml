@@ -28,6 +28,7 @@
   "language_pattern_typos": "068d3bcc738ab189dbaee4596510d7f53a86a65d6c80e820de46bbc4884f5e6f",
   "language_pattern_typos_description": "212618524b8f4956af523f661cd58080eef018308a4563982600fd290922d910",
   "language_practice_estimates": "c574aba1bb3d66d640b7d98d40e5e2025c10bd00f9bd2149f61bbb23f809309b",
+  "language_reading_script": "d3516662987c370dc70237d71f9da27ee3661304084568a95bcadf467ffbb19a",
   "language_say_again": "51542f113d7b5d06f5939cf0f9ba4315e89e1e0bc127d340edb3a4019e11ff62",
   "language_say_them": "b70f27a24d5d1285ef463f5b15c552dd82e969c03cfab11cced7b0dbb6af9a7b",
   "language_skill_listening": "ef0c4cfd74971cb7d159f412d8ff5d2f4857bfa3e37e3b66e039c3fbec54c22b",
@@ -130,4 +131,6 @@
     <string name="language_alphabet_skip_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Les dire</string>
+    <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <string name="language_reading_script">Alphabet</string>
 </resources>

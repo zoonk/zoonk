@@ -14,11 +14,11 @@ import {
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { getLanguageName } from "@zoonk/utils/languages";
+import { type ReadingScript, type ScriptChoice } from "@zoonk/utils/reading-script";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { type SuggestedCountry } from "../../country/country-choice";
 import { useCutoffWords } from "../../exam/target-cutoff";
-import { useLanguageFocusWords } from "../../language-aim/language-focus-words";
 import { useAimWords } from "../../language-aim/use-aim-words";
 import { useReasonCopy } from "../../language-aim/use-reason-copy";
 import {
@@ -29,11 +29,14 @@ import {
 import { isSaidInTitle } from "./said-in-title";
 import { useDateRow } from "./understood-date-row";
 import { useContentCountryRow } from "./use-content-country-row";
+import { useFocusRow } from "./use-focus-row";
+import { useScriptRow } from "./use-script-row";
 
 export type EditableField =
   | { kind: "aim"; key: "targetScore" }
   | { kind: "contentCountry"; key: "contentCountry" }
   | { kind: "country"; key: "targetRegion" }
+  | { kind: "script"; key: "readingScript" }
   | { kind: "date"; key: "targetDate" }
   | { kind: "focus"; key: "languageFocus" }
   | {
@@ -53,6 +56,8 @@ export type UnderstoodRow = {
   focus?: { callsRequirePlus: boolean; value: LanguageFocus };
   /** For a `country` row, the language and the countries it can change to. */
   country?: { choices: readonly RegionChoice[]; language: string };
+  /** For a `script` row, the language and the scripts it can be read in. */
+  script?: { choices: readonly ScriptChoice[]; language: string };
   editable?: EditableField;
   editDefault?: string;
   editLabel?: string;
@@ -64,7 +69,8 @@ export type UnderstoodRow = {
   value: string;
 };
 
-type GoalFacts = Pick<GoalDraft, "kind" | "language" | "displayName"> & {
+export type GoalFacts = Pick<GoalDraft, "kind" | "language" | "displayName"> & {
+  readingScript?: ReadingScript | null;
   details?: Record<string, unknown> | null;
   targetLanguage?: string | null;
   targetRegion?: string | null;
@@ -78,22 +84,26 @@ function readText(details: GoalFacts["details"], key: string): string | null {
 /**
  * A country the learner asked for shows with the language, even when the title names it: the row
  * says where lessons differ and is where the country changes. `countryAsked` keeps that row after
- * the learner clears the country, so they can put it back.
+ * the learner clears the country, so they can put it back. `scriptChoices` adds the script the
+ * learner named, when they named one.
  */
 export function useLanguageRows() {
   const t = useExtracted();
   const locale = useAppLocale();
   const varietyName = useVarietyName();
   const varietyNote = useVarietyNote();
+  const scriptRow = useScriptRow();
 
   return ({
     countryAsked = false,
     draft,
     regionChoices,
+    scriptChoices = [],
   }: {
     countryAsked?: boolean;
     draft: GoalFacts;
     regionChoices: readonly RegionChoice[];
+    scriptChoices?: readonly ScriptChoice[];
   }): UnderstoodRow[] => {
     if (draft.kind !== "language" || !draft.targetLanguage) {
       return [];
@@ -125,6 +135,7 @@ export function useLanguageRows() {
           }) ?? undefined,
         value: region ? varietyName({ language: targetLanguage, region }) : language,
       },
+      scriptRow({ choices: scriptChoices, draft, language: targetLanguage }),
       {
         id: "nativeLanguage",
         label: t("You speak"),
@@ -183,25 +194,6 @@ function useTargetRow() {
         }
       : null;
   };
-}
-
-function useFocusRow() {
-  const words = useLanguageFocusWords();
-
-  return (
-    focus: { callsRequirePlus: boolean; value: LanguageFocus } | null,
-  ): UnderstoodRow | null =>
-    focus && {
-      editable: { key: "languageFocus", kind: "focus" },
-      focus,
-      id: "languageFocus",
-      label: words.title,
-      note:
-        focus.value === "conversation"
-          ? words.conversationLine({ callsRequirePlus: focus.callsRequirePlus })
-          : undefined,
-      value: words.name(focus.value),
-    };
 }
 
 export function useDetailRows() {
@@ -287,8 +279,9 @@ export function useUnderstoodRows(timeZone: string) {
     focus = null,
     languageAim,
     regionChoices,
+    scriptChoices,
     suggested,
-  }: Pick<UnderstoodGoalView, "contentCountry" | "suggested"> & {
+  }: Pick<UnderstoodGoalView, "contentCountry" | "scriptChoices" | "suggested"> & {
     countryAsked?: boolean;
     cutoff: TargetCutoff | null;
     draft: GoalDraft;
@@ -307,7 +300,7 @@ export function useUnderstoodRows(timeZone: string) {
         value: draft.displayName ?? "",
       },
       dateRow({ draft, examDates }),
-      ...languageRows({ countryAsked, draft, regionChoices }),
+      ...languageRows({ countryAsked, draft, regionChoices, scriptChoices }),
       contentCountryRow({ contentCountry, language: draft.language, suggested }),
       ...detailRows(draft, cutoff, languageAim),
       focusRow(focus),

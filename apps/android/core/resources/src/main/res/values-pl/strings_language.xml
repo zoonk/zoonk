@@ -28,6 +28,7 @@
   "language_pattern_typos": "23c26ae4b46a66acb53fa839e473d23bd6cc83a35a748efd849e93cdecab4c25",
   "language_pattern_typos_description": "3344a7f3f16703ed3a682448f6e0828710d2ebad3029cf6eb5cd270297b7153e",
   "language_practice_estimates": "5435822ac733b8d92ed7e49b6e5571121ad636a8e6ede346ee9e196e2c1ee0c3",
+  "language_reading_script": "54052448f32e47ba1201c060cae0ae84b4af4976763459e94cf7e5aa973d939a",
   "language_say_again": "66183783daf655bbf3a4ea62bd24eb7c2830e988f78bcf32e06259e115ab2835",
   "language_say_them": "37507d13b8085934269bfe6490fabd11e6fa5c91b173e08376d1f4edbe5a77e7",
   "language_skill_listening": "078b8e2fa84338defa11c3e88128759446994662aba55d4f84a540788ae8e29d",
@@ -132,4 +133,6 @@
     <string name="language_alphabet_skip_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Powiedz je</string>
+    <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <string name="language_reading_script">Alfabet</string>
 </resources>

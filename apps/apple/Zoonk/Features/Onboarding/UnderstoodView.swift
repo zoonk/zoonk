@@ -795,6 +795,17 @@ private struct RowEditor: View {
       }
 
       switch field.editor {
+      case .text where row.scripts != nil:
+        if let scripts = row.scripts {
+          ReadingScriptRows(
+            scripts: scripts, saving: isSaving ? ReadingScript(rawValue: text) : nil
+          ) {
+            script in
+            text = script.rawValue
+            save()
+          }
+          .disabled(isSaving)
+        }
       case .text:
         FittedTextInput(
           text: $text, limit: field == .displayName ? Self.goalNameLimit : onboardingAnswerLimit

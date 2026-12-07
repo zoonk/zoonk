@@ -87,6 +87,7 @@
   "player_keep_writing": "51762c4208b8b70d49f236bcc2dc1ea78789660d86a7460e8a73d20ba03aa143",
   "player_key_points": "9f79c1bcbb6b75a6ba2561a7515e2909bdb17555eb9dd13746cea7e46b8ef985",
   "player_know_this": "c287f42f20fae3c0a9166a6dcc32ba4e2dad393f4f616d01b7e99b3614e1008d",
+  "player_latin_letters": "36ecfdf83c1db26e86666d2f4a42d11f7b027806a190e7961ecf1c02ca256638",
   "player_leave_description": "b977abafdd8e5e23fab165596c1a2f9a12466ae114116cc6fa2f6623ddeffad3",
   "player_leave_title": "ebda1ff2989a0d013630671e86e4f8134f2a40599725218067c221125e7b0a8e",
   "player_lesson_complete": "b3841051b33296d31928204cce9254bdb8e022d81f591591b759378f7e07cd27",
@@ -429,4 +430,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_citation_from_material">Aus deinem Material: %1$s</string>
     <string name="player_citation_not_in_material">Nicht in deinem Material</string>
     <string name="player_not_found_description">Der Link ist vielleicht veraltet oder falsch eingegeben.</string>
+    <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
+    <string name="player_latin_letters">Lateinische Buchstaben</string>
 </resources>

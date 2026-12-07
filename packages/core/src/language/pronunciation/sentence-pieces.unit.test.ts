@@ -24,6 +24,15 @@ describe(toSentencePieces, () => {
     ]);
   });
 
+  it("finds a Cyrillic review word in a legacy Latin sentence", () => {
+    expect(
+      toSentencePieces({ language: "sr", sentence: "Ljubav je lepa.", word: "љубав" }),
+    ).toStrictEqual([
+      { focus: true, text: "Ljubav" },
+      { focus: false, text: " je lepa." },
+    ]);
+  });
+
   it("keeps an unspaced sentence whole, as grading treats it as one word", () => {
     expect(
       toSentencePieces({ language: "zh", sentence: "我喜欢猫。", word: "我喜欢猫" }),
