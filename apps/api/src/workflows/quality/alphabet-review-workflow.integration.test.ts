@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   type AlphabetLessonContent,
   fixAlphabetLesson,
@@ -16,12 +16,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { startOnce } from "../_shared/run-token";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { serveStoredFiles } from "../_test-utils/stored-files";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
 
-vi.mock("@zoonk/ai/tasks/audio/generate-language-audio", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/audio/voice-clip-with-model", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  generateLanguageAudio: vi.fn(),
+  voiceClipWithModel: vi.fn(),
 }));
 
 vi.mock("@zoonk/ai/tasks/language/alphabet-lesson", async (importOriginal) => ({
@@ -67,15 +68,15 @@ const CYRILLIC: AlphabetLessonContent = {
   title: "Primeiras letras russas",
 };
 
-function voiced(): Awaited<ReturnType<typeof generateLanguageAudio>> {
+function voiced(): Awaited<ReturnType<typeof voiceClipWithModel>> {
   return {
-    data: {
+    clip: {
       audio: new Uint8Array([1, 2, 3]),
       durationMs: 900,
       format: "mp3",
       provenance: taskResult(null, "google/gemini-3.8-flash-tts").provenance,
     },
-    error: null,
+    status: "voiced",
   };
 }
 
@@ -119,9 +120,10 @@ async function publishCyrillic() {
 
 describe(alphabetReviewWorkflow, () => {
   beforeEach(() => {
+    serveStoredFiles();
     vi.mocked(checkLessonQuality).mockReset();
     vi.mocked(fixAlphabetLesson).mockReset();
-    vi.mocked(generateLanguageAudio).mockReset().mockResolvedValue(voiced());
+    vi.mocked(voiceClipWithModel).mockReset().mockResolvedValue(voiced());
   });
 
   it("runs the review a published lesson owes from its learner's follow-ups", async () => {
@@ -150,7 +152,7 @@ describe(alphabetReviewWorkflow, () => {
     ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 
-  it("voices each new clip of a fix in its own step, retrying only the one that failed", async () => {
+  it("voices each new clip of a fix on its own, giving a failed clip to the next voice", async () => {
     const { lessonId } = await publishCyrillic();
 
     vi.mocked(checkLessonQuality)
@@ -174,8 +176,8 @@ describe(alphabetReviewWorkflow, () => {
 
     const failing = new Set(["хо"]);
 
-    vi.mocked(generateLanguageAudio).mockImplementation(async ({ text }) =>
-      failing.delete(text) ? { data: null, error: new Error("TTS failed") } : voiced(),
+    vi.mocked(voiceClipWithModel).mockImplementation(async ({ text }) =>
+      failing.delete(text) ? { reason: "TTS failed", status: "rejected" } : voiced(),
     );
 
     const run = await start(alphabetReviewWorkflow, [{ lessonId, version: 1 }]);
@@ -186,7 +188,7 @@ describe(alphabetReviewWorkflow, () => {
 
     expect(
       vi
-        .mocked(generateLanguageAudio)
+        .mocked(voiceClipWithModel)
         .mock.calls.map(([input]) => input.text)
         .toSorted(),
     ).toStrictEqual(["ко", "хо", "хо"]);

@@ -4,6 +4,10 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { getExamDocument } from "../../exams/exam-document";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readTodayLearnBlocks } from "../../learner/facts/today-learn-blocks";
 import { readSharedExams } from "../../plans/_utils/shared-exams";
@@ -59,7 +63,7 @@ export async function getSyllabusView(
   const timeZone = getAnswerTimeZone({ goal });
   const today = getDateInTimeZone({ date: new Date(), timeZone });
 
-  return {
+  const result: SyllabusViewResult = {
     status: "ready",
     syllabus: {
       examDocument: getExamDocument(goal),
@@ -75,4 +79,10 @@ export async function getSyllabusView(
       }),
     },
   };
+
+  return inLearnerScript(result, {
+    language: getGoalContentLanguage(goal),
+    learnerText: ["displayName"],
+    userId: goal.userId,
+  });
 }

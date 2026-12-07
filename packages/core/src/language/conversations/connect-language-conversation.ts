@@ -9,6 +9,7 @@ import { getAllowanceCacheTag } from "../../cache/tags";
 import { claimLiveCallUsageForViewer } from "../../entitlements/_utils/claim-usage-for-viewer";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type StartStudyBlockResult, startStudyBlock } from "../../sessions/start-study-block";
+import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { endPreviousLiveCall } from "./_utils/end-previous-live-call";
 import { getTalkEndsAt } from "./_utils/live-call-money";
@@ -146,7 +147,11 @@ export async function connectLanguageConversation({
       connectionId: connection.id,
       continuesCall: connection.continuesCall,
       deadlineAt: connection.deadlineAt.toISOString(),
-      script: buildCall(connection.continuesCall).script,
+      script: await inLearnerScript(buildCall(connection.continuesCall).script, {
+        fresh: true,
+        language: owned.row.targetLanguage,
+        userId: viewer.userId,
+      }),
       sessionUrl: `/v1/language-conversations/${conversationId}/connections/${connection.id}/sdp`,
       voice: getLiveConversationVoice(owned.row.targetLanguage),
     },

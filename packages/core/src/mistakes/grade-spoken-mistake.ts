@@ -5,7 +5,10 @@ import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-o
 import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
 import { toCheckResult } from "../lesson-player/_utils/check-results";
 import { type PlayableLibraryStep } from "../lesson-player/playable-lesson";
-import { gradeSpokenRecording } from "../library/language/_utils/grade-spoken-recording";
+import {
+  gradeSpokenRecording,
+  readSpokenGrade,
+} from "../library/language/_utils/grade-spoken-recording";
 import {
   type SpokenAudio,
   isValidSpokenAudio,
@@ -99,8 +102,8 @@ export async function gradeSpokenMistake({
     ? await replaySpokenPractice({ attempt: saved, input, mistakeId: mistake.id })
     : null;
 
-  if (recorded) {
-    return recorded;
+  if (recorded && saved) {
+    return readSpokenGrade(recorded, { language: saved.targetLanguage, userId });
   }
 
   const replay = await loadMistakeReplay({ mistake, userId });
@@ -118,7 +121,7 @@ export async function gradeSpokenMistake({
     return { status: "invalidAudio" };
   }
 
-  return gradeOpenRecording({
+  const result = await gradeOpenRecording({
     attemptId,
     audio,
     fields,
@@ -128,6 +131,8 @@ export async function gradeSpokenMistake({
     step: replay.lesson.step,
     userId,
   });
+
+  return readSpokenGrade(result, { language: replay.lesson.targetLanguage, userId });
 }
 
 type SpokenPractice = {

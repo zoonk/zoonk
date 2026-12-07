@@ -40,7 +40,7 @@ fun rememberScreenWork(
 ): ScreenWork {
     val id = workKey(stepId, round)
     val part =
-        remember(stepId) {
+        remember(holder, stepId) {
             movableContentOf {
                 key: String,
                 content: @Composable () -> Unit,

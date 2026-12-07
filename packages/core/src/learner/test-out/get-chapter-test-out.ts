@@ -1,5 +1,9 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../../library/exams/true-false-labels";
 import { ITEM_IMAGE_INCLUDE } from "../../library/items/item-image";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
@@ -154,10 +158,15 @@ export async function getChapterTestOut({
     return owned;
   }
 
-  return loadChapterTestOut({
+  const result = await loadChapterTestOut({
     chapterId,
     goal: owned.goal,
     savedPlan: readSavedPlan(owned.userId, goalId),
+    userId: owned.userId,
+  });
+
+  return inLearnerScript(result, {
+    language: getGoalContentLanguage(owned.goal),
     userId: owned.userId,
   });
 }

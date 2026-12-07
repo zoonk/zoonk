@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/_test-utils/challenge-plan";
 import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
 import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
@@ -485,10 +485,7 @@ describe(lessonContentWorkflow, () => {
 
     vi.mocked(generateLanguageLesson).mockResolvedValue(taskResult(languageLessonDraft()));
 
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: null,
-      error: new Error("No voice"),
-    });
+    vi.mocked(voiceClipWithModel).mockResolvedValue({ reason: "No voice", status: "rejected" });
 
     await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
       lessonId: lesson.id,

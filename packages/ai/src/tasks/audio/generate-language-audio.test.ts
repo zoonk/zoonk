@@ -2,15 +2,17 @@ import { format } from "node:util";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blockTestGatewayFetch } from "../../_utils/block-test-gateway-fetch";
 import { type captureAiGeneration } from "../../provenance/ai-generation-sink";
-import { type convertWavToMp3 } from "./convert-wav-to-mp3";
+import { type decodeSpeechWav, type encodeMp3 } from "./convert-wav-to-mp3";
 import { generateLanguageAudio } from "./generate-language-audio";
+import { planClipVoicing } from "./plan-clip-voicing";
 import { type generateSpeechWithProvider } from "./speech-provider";
 
 const {
   captureAiGenerationMock,
   checkClipEndingMock,
   checkWordPronunciationMock,
-  convertWavToMp3Mock,
+  decodeSpeechWavMock,
+  encodeMp3Mock,
   generateSpeechWithProviderMock,
   logErrorMock,
   writeWordIpaMock,
@@ -18,7 +20,8 @@ const {
   captureAiGenerationMock: vi.fn<typeof captureAiGeneration>(),
   checkClipEndingMock: vi.fn(),
   checkWordPronunciationMock: vi.fn(),
-  convertWavToMp3Mock: vi.fn<typeof convertWavToMp3>(),
+  decodeSpeechWavMock: vi.fn<typeof decodeSpeechWav>(),
+  encodeMp3Mock: vi.fn<typeof encodeMp3>(),
   generateSpeechWithProviderMock: vi.fn<typeof generateSpeechWithProvider>(),
   logErrorMock: vi.fn(),
   writeWordIpaMock: vi.fn(),
@@ -30,7 +33,10 @@ vi.mock("./generate-language-audio-alphabet-symbol.prompt.md", () => ({
   default: "This audio is for one card in an alphabet lesson.",
 }));
 
-vi.mock("./convert-wav-to-mp3", () => ({ convertWavToMp3: convertWavToMp3Mock }));
+vi.mock("./convert-wav-to-mp3", () => ({
+  decodeSpeechWav: decodeSpeechWavMock,
+  encodeMp3: encodeMp3Mock,
+}));
 
 vi.mock("./speech-provider", () => ({
   generateSpeechWithProvider: generateSpeechWithProviderMock,
@@ -79,6 +85,19 @@ const MAI_VOICE = "microsoft/mai-voice-2.1-flash";
 const wavAudio = new Uint8Array(44 + 2.5 * 48_000);
 const mp3Audio = new Uint8Array([4, 5, 6]);
 
+const decodedWav = {
+  channelCount: 1 as const,
+  channelData: [new Float32Array(1)],
+  sampleRate: 24_000,
+  samplesDecoded: 1,
+};
+
+function silentFrom(model: string) {
+  decodeSpeechWavMock.mockImplementationOnce(() => {
+    throw new Error(`${model} returned silent audio`);
+  });
+}
+
 function voiced() {
   return { audio: wavAudio, providerMetadata: {} };
 }
@@ -105,7 +124,8 @@ describe(generateLanguageAudio, () => {
   beforeEach(() => {
     vi.clearAllMocks();
     generateSpeechWithProviderMock.mockResolvedValue(voiced());
-    convertWavToMp3Mock.mockResolvedValue({ audio: mp3Audio, durationSeconds: 2.5 });
+    decodeSpeechWavMock.mockReturnValue(decodedWav);
+    encodeMp3Mock.mockResolvedValue({ audio: mp3Audio, durationSeconds: 2.5 });
     writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: null, ipa: "ˈpalavɾa" }));
     checkWordPronunciationMock.mockResolvedValue(heardAs("native"));
     checkClipEndingMock.mockResolvedValue(endingHeard("none"));
@@ -143,9 +163,7 @@ describe(generateLanguageAudio, () => {
   });
 
   it("keeps the first flagged clip that passed its other checks", async () => {
-    convertWavToMp3Mock
-      .mockRejectedValueOnce(new Error(`${FLASH} returned silent audio`))
-      .mockResolvedValue({ audio: mp3Audio, durationSeconds: 1 });
+    silentFrom(FLASH);
 
     checkClipEndingMock.mockResolvedValue(endingHeard("speech"));
 
@@ -156,9 +174,7 @@ describe(generateLanguageAudio, () => {
   });
 
   it("records every voicing it paid for once, keeping the kept one's provenance on the clip", async () => {
-    convertWavToMp3Mock
-      .mockRejectedValueOnce(new Error(`${FLASH} returned silent audio`))
-      .mockResolvedValue({ audio: mp3Audio, durationSeconds: 2.5 });
+    silentFrom(FLASH);
 
     checkClipEndingMock
       .mockResolvedValueOnce(endingHeard("speech"))
@@ -228,29 +244,6 @@ describe(generateLanguageAudio, () => {
 
     expect(result.data?.provenance.model).toBe(FLASH);
     expect(checkClipEndingMock).not.toHaveBeenCalled();
-  });
-
-  it("voices a clip again with the models it hasn't tried, checking each one's ending", async () => {
-    checkClipEndingMock
-      .mockResolvedValueOnce(endingHeard("speech"))
-      .mockResolvedValue(endingHeard("none"));
-
-    const result = await generateLanguageAudio({
-      language: "it",
-      skipModels: [FLASH],
-      text: "vivo in",
-    });
-
-    expect(result.data?.provenance.model).toBe(MAI_VOICE);
-    expect(requestedModels()).toStrictEqual([FLASH_LITE, MAI_VOICE]);
-  });
-
-  it("voices a clip again with the same model when no other speaks its words", async () => {
-    writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: "neɪm", ipa: "ˈnaːmə" }));
-
-    await generateLanguageAudio({ language: "de", skipModels: [FLASH], text: "Name" });
-
-    expect(requestedModels()).toStrictEqual([FLASH]);
   });
 
   it("keeps an open phrase's clip when the ending check can't run", async () => {
@@ -502,9 +495,7 @@ describe(generateLanguageAudio, () => {
   });
 
   it("falls back when a model's audio is silent", async () => {
-    convertWavToMp3Mock
-      .mockRejectedValueOnce(new Error(`${FLASH} returned silent audio`))
-      .mockResolvedValueOnce({ audio: mp3Audio, durationSeconds: 1 });
+    silentFrom(FLASH);
 
     const result = await generateLanguageAudio({ language: "fr", text: "Bonjour" });
 
@@ -513,9 +504,7 @@ describe(generateLanguageAudio, () => {
   });
 
   it("gives an explicitly requested model a second attempt", async () => {
-    convertWavToMp3Mock
-      .mockRejectedValueOnce(new Error(`${MAI_VOICE} returned silent audio`))
-      .mockResolvedValueOnce({ audio: mp3Audio, durationSeconds: 1 });
+    silentFrom(MAI_VOICE);
 
     const result = await generateLanguageAudio({ language: "en", model: MAI_VOICE, text: "fruit" });
 
@@ -533,7 +522,7 @@ describe(generateLanguageAudio, () => {
 
     expect(result.data).toBeNull();
     expect(result.error?.message).toContain("returned oversized audio");
-    expect(convertWavToMp3Mock).not.toHaveBeenCalled();
+    expect(decodeSpeechWavMock).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -614,7 +603,7 @@ describe(generateLanguageAudio, () => {
     await generateLanguageAudio({ language: "en", text: "1".repeat(60) });
     await generateLanguageAudio({ language: "hi", text: "१".repeat(60) });
 
-    expect(convertWavToMp3Mock.mock.calls.map(([input]) => input.maxSeconds)).toStrictEqual([
+    expect(decodeSpeechWavMock.mock.calls.map(([input]) => input.maxSeconds)).toStrictEqual([
       24, 24,
     ]);
   });
@@ -624,7 +613,7 @@ describe(generateLanguageAudio, () => {
 
     await generateLanguageAudio({ language: "it", text: passage });
 
-    expect(convertWavToMp3Mock).toHaveBeenCalledExactlyOnceWith({
+    expect(decodeSpeechWavMock).toHaveBeenCalledExactlyOnceWith({
       audio: wavAudio,
       maxSeconds: Math.ceil(passage.length / 8),
       model: FLASH,
@@ -632,10 +621,45 @@ describe(generateLanguageAudio, () => {
 
     await generateLanguageAudio({ language: "it", text: "Ciao" });
 
-    expect(convertWavToMp3Mock).toHaveBeenLastCalledWith({
+    expect(decodeSpeechWavMock).toHaveBeenLastCalledWith({
       audio: wavAudio,
       maxSeconds: 18,
       model: FLASH,
     });
+  });
+});
+
+describe(planClipVoicing, () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: "neɪm", ipa: "ˈnaːmə" }));
+  });
+
+  it("voices a clip again with the models that haven't voiced it", async () => {
+    const plan = await planClipVoicing({ language: "it", skipModels: [FLASH], text: "vivo in" });
+
+    expect(plan).toStrictEqual({
+      lookAlike: null,
+      models: [FLASH_LITE, MAI_VOICE],
+      owesEndingCheck: true,
+    });
+  });
+
+  it("voices a clip again with the same model when no other speaks its words", async () => {
+    const plan = await planClipVoicing({ language: "de", skipModels: [FLASH], text: "Name" });
+
+    expect(plan).toStrictEqual({
+      lookAlike: { englishIpa: "neɪm", ipa: "ˈnaːmə" },
+      models: [FLASH, FLASH, FLASH],
+      owesEndingCheck: true,
+    });
+  });
+
+  it("owes no ending check for a sentence, or when a learner waits on the clip", async () => {
+    const sentence = await planClipVoicing({ language: "it", text: "Vivo in Italia." });
+    const waited = await planClipVoicing({ checkEnding: false, language: "it", text: "vivo in" });
+
+    expect(sentence.owesEndingCheck).toBe(false);
+    expect(waited.owesEndingCheck).toBe(false);
   });
 });

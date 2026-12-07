@@ -1,27 +1,16 @@
 import { type ProfileQuestion } from "@zoonk/db/enums";
-import { type LanguageFocus } from "@zoonk/utils/language-focus";
-import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
   type ExamChoiceView,
   examChoicePickSchema,
 } from "../../exams/choices/exam-choice-contract";
-import { type TargetCutoff } from "../../exams/cutoffs/target-cutoff-contract";
-import {
-  type GoalContentCountry,
-  type SuggestedCountry,
-  countryCodeSchema,
-} from "../../goals/country-contract";
+import { type SuggestedCountry, countryCodeSchema } from "../../goals/country-contract";
 import { type DaySplit } from "../../goals/daily-budget";
-import { type GoalBreadth } from "../../goals/goal-breadth";
-import { type GoalDraft, type GoalView } from "../../goals/goal-contract";
+import { type GoalView } from "../../goals/goal-contract";
 import { MAX_GOAL_PROMPT_LENGTH, MAX_GOAL_SOURCES } from "../../goals/goal-input-limits";
 import { reasonAnswerSchema } from "../../language/aims/language-aim-schemas";
-import {
-  type LanguageAimView,
-  type OnboardingLanguageAim,
-} from "../../language/aims/language-aims";
+import { type OnboardingLanguageAim } from "../../language/aims/language-aims";
 import { type SourceReadStatus } from "../../library/sources/source-contract";
 import { type GoalWarmUp } from "../../library/warm-ups/warm-up-contract";
 import { type NoSitting } from "../../plans/plan-view-contract";
@@ -33,8 +22,15 @@ import { learnerLanguageSchema } from "./learner-language-schema";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 import { type OnboardingPlacement } from "./onboarding-placement-contract";
 import { scheduleAnswerSchema, timeZoneSchema } from "./schedule-answer-schema";
+import { type GoalUnderstandingView } from "./understood-goal-contract";
 
 export { onboardingPlacementSchema } from "./onboarding-placement-contract";
+export type {
+  GoalUnderstandingView,
+  OnboardingExamDate,
+  UnderstoodGoalView,
+  UnderstoodSchedule,
+} from "./understood-goal-contract";
 
 const MAX_KNOWN_SUBJECTS = 40;
 const MAX_EXAM_CHOICES = 5;
@@ -94,60 +90,6 @@ export const ONBOARDING_PURPOSES = [
 ] as const;
 
 export type OnboardingPurpose = (typeof ONBOARDING_PURPOSES)[number];
-
-export type OnboardingExamDate = {
-  date: string;
-  /** No notice for that year yet: the day the exam usually falls on, labeled as an estimate. */
-  estimated: boolean;
-  label: string;
-  registrationClosed: boolean;
-  /** The page it was read from, so the learner can check it; null for an estimate. */
-  source: { title: string | null; url: string } | null;
-};
-
-/** Confirmed drafts can create goals; targets remain learner choices rather than promises. */
-export type UnderstoodGoalView = {
-  /**
-   * Learn goals only: a whole subject, or one bounded thing whose plan starts on what it asks. The
-   * goal keeps the stored card's reading, never one a client sends.
-   */
-  breadth?: GoalBreadth;
-  contentCountry?: GoalContentCountry | null;
-  suggested?: SuggestedCountry[];
-  countryDependent?: boolean;
-  /**
-   * An exam the app asks whose it is: the countries its name could belong to, offered first. The
-   * goal keeps the stored card's list, never one a client sends.
-   */
-  examCountries?: string[];
-  /** Stored public cutoff only; null when prior research has not found it. */
-  cutoff: TargetCutoff | null;
-  draft: GoalDraft;
-  /** Empty until research has stored notice dates. */
-  examDates: OnboardingExamDate[];
-  languageAim: LanguageAimView | null;
-  /**
-   * Language goals not studied for a certificate only: whether the plan leans toward speaking with
-   * people. The goal keeps the stored card's value, never one a client sends.
-   */
-  languageFocus?: LanguageFocus;
-  /** The countries a language goal can pick, named in the learner's language; empty for other goals. */
-  regionChoices: RegionChoice[];
-};
-
-export type UnderstoodSchedule = {
-  dailyMinutes: number;
-  studyDays: number[] | null;
-  studyTime: string | null;
-  /** When the learner studies, in their words ("At night, after school"). */
-  studyTimeNote: string | null;
-};
-
-export type GoalUnderstandingView =
-  | { goals: UnderstoodGoalView[]; schedule: UnderstoodSchedule; status: "goals" }
-  | { question: string; status: "explain" }
-  | { instrument: string; status: "instrument" }
-  | { status: "unclear" | "unsafe" };
 
 export const ONBOARDING_DRAFT_STATUSES = ["understanding", "understood", "failed"] as const;
 

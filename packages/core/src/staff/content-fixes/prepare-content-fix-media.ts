@@ -3,7 +3,8 @@ import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { prisma, sql } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { generateLanguageAudio } from "../../audio/generate-language-audio";
+import { type ClipCandidate, type ClipDestination } from "../../audio/voice-clip";
+import { deleteStoredFile } from "../../files/delete-stored-file";
 import {
   claimLessonIcons,
   drawLessonIcon,
@@ -81,33 +82,66 @@ export async function recordFixMedia({
   });
 }
 
-export async function recordFixClip({
+type ClipNeed = Extract<ContentFixMediaNeed, { kind: "clip" }>;
+
+/** Where a fix's clip goes when its need names no organization. */
+const DEFAULT_ORG_FOLDER = "default";
+
+/** Internal workflow bridge: how to voice a clip the fix still needs, or null once it doesn't. */
+export async function prepareFixClip({
   fixId,
   need,
 }: {
   fixId: string;
-  need: Extract<ContentFixMediaNeed, { kind: "clip" }>;
-}): Promise<void> {
+  need: ClipNeed;
+}): Promise<{
+  destination: ClipDestination;
+  language: string;
+  text: string;
+  usage?: "alphabetSymbol";
+} | null> {
   const pending = await listPendingFixMedia(fixId);
 
   if (!pending.some(({ key }) => key === need.key)) {
-    return;
+    return null;
   }
 
   const alphabet = need.model === "AlphabetCard";
 
-  const { data, error } = await generateLanguageAudio({
+  return {
+    destination: {
+      kind: "library",
+      orgSlug: need.orgSlug ?? (alphabet ? AI_ORG_SLUG : DEFAULT_ORG_FOLDER),
+    },
     language: need.language,
-    orgSlug: need.orgSlug ?? (alphabet ? AI_ORG_SLUG : undefined),
     text: need.text,
-    ...(alphabet ? { usage: "alphabetSymbol" } : {}),
-  });
+    ...(alphabet ? { usage: "alphabetSymbol" as const } : {}),
+  };
+}
 
-  if (error) {
-    throw error;
-  }
+async function findSavedFixClipUrl({ fixId, key }: { fixId: string; key: string }) {
+  const fix = await prisma.contentFix.findUnique({ select: { media: true }, where: { id: fixId } });
+  const item = fix ? readContentFixMedia(fix.media).find(({ need }) => need.key === key) : null;
 
-  const { generatedAt, model, promptVersion, runId } = data.provenance;
+  return item?.result && item.result !== "failed" && item.result.kind === "clip"
+    ? item.result.url
+    : null;
+}
+
+/**
+ * Internal workflow bridge: saves a voiced clip on the fix. A clip the fix no longer takes is
+ * deleted; a replay of a save that already went through finds its own clip and keeps it.
+ */
+export async function saveFixClip({
+  candidate,
+  fixId,
+  need,
+}: {
+  candidate: ClipCandidate;
+  fixId: string;
+  need: ClipNeed;
+}): Promise<void> {
+  const { generatedAt, model, promptVersion, runId } = candidate.provenance;
 
   await recordFixMedia({
     fixId,
@@ -116,9 +150,13 @@ export async function recordFixClip({
       key: need.key,
       kind: "clip",
       provenance: { generatedAt, model, promptVersion, runId },
-      url: data.url,
+      url: candidate.url,
     },
   });
+
+  if ((await findSavedFixClipUrl({ fixId, key: need.key })) !== candidate.url) {
+    await deleteStoredFile({ url: candidate.url });
+  }
 }
 
 function iconRunId({ fixId, key }: { fixId: string; key: string }): string {

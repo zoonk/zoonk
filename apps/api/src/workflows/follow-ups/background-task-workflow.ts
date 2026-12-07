@@ -3,6 +3,8 @@ import { getWorkflowMetadata } from "workflow";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
 import { prepareGoalWarmUp } from "../goals/goal-warm-up";
+import { findSilentAudioStep } from "../language/steps/silent-audio-steps";
+import { voiceSilentAudio } from "../language/voice-silent-audio";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
   askToCancelSecondStorePlusStep,
@@ -16,7 +18,6 @@ import {
   saveDailyInsightStep,
   settleSessionDayStep,
   updateLessonsShowingStep,
-  voiceWordStep,
   writeDailyInsightStep,
 } from "./steps/background-task-steps";
 import {
@@ -87,6 +88,14 @@ async function suggestProfileTools(
   await finishProfileToolSuggestionsStep({ result, task });
 }
 
+async function voiceWord({ userId, wordId }: { userId: string; wordId: string }): Promise<void> {
+  const row = await findSilentAudioStep({ id: wordId, kind: "word" });
+
+  if (row) {
+    await voiceSilentAudio({ analytics: { distinctId: userId }, row });
+  }
+}
+
 async function runTask(task: BackgroundTask): Promise<void> {
   const { userId } = task;
 
@@ -108,7 +117,7 @@ async function runTask(task: BackgroundTask): Promise<void> {
     case "settleSessionDay":
       return settleSessionDayStep({ ...task.input, userId });
     case "voiceWord":
-      return voiceWordStep(task.input);
+      return voiceWord({ ...task.input, userId });
     case "updateLessonsShowing":
       return updateLessonsShowingStep(task.input);
     case "prepareContentFixMedia":

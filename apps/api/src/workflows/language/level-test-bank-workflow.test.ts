@@ -1,5 +1,5 @@
 import { put } from "@vercel/blob";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { checkLevelTestQuestions } from "@zoonk/ai/tasks/language/check-level-test-questions";
 import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
@@ -21,15 +21,15 @@ function mockWriter(passage: string) {
   );
 }
 
-function voicedAudio(): Awaited<ReturnType<typeof generateLanguageAudio>> {
+function voicedAudio(): Awaited<ReturnType<typeof voiceClipWithModel>> {
   return {
-    data: {
+    clip: {
       audio: new Uint8Array([1, 2, 3]),
       durationMs: 2400,
       format: "mp3",
       provenance: writtenLevel({ level: "A1", passage: "voice" }).provenance,
     },
-    error: null,
+    status: "voiced",
   };
 }
 
@@ -45,7 +45,7 @@ describe(levelTestBankWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateLevelTestBankPart).mockReset();
 
-    vi.mocked(generateLanguageAudio).mockResolvedValue(voicedAudio());
+    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedAudio());
 
     vi.mocked(put).mockImplementation(async (pathname) => ({
       contentDisposition: "inline",
@@ -122,7 +122,7 @@ describe(levelTestBankWorkflow, () => {
       ],
     ]);
 
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
   });
 
   it("waits for another writer's questions instead of writing them twice", async () => {

@@ -11,6 +11,7 @@ import { holdBackLessonDraft } from "../generation/hold-back-lesson";
 import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { listDigitTileScreens, listLanguageReviewScreens } from "./_utils/language-review-screens";
+import { listLessonScriptProblems } from "./_utils/lesson-script";
 import {
   type LanguageLessonDraft,
   cleanWrittenLanguageLesson,
@@ -58,6 +59,12 @@ function findDigitTiles({ inputs, lesson }: LanguageLessonDraft): LessonProblem[
   }));
 }
 
+function findScriptProblems({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
+  return listLessonScriptProblems({ content: lesson, targetLanguage: inputs.targetLanguage }).map(
+    (problem) => ({ problem, screen: null, source: "check" }),
+  );
+}
+
 /** Internal workflow bridge: the errors in a written lesson, before anyone sees it. */
 export async function reviewLanguageLessonDraft(
   context: ReviewContext & { lessonId?: string },
@@ -72,7 +79,11 @@ export async function reviewLanguageLessonDraft(
     writerModel: draft.provenance.model,
   });
 
-  const problems = [...findDigitTiles(draft), ...toReviewProblems(data.issues)];
+  const problems = [
+    ...findDigitTiles(draft),
+    ...findScriptProblems(draft),
+    ...toReviewProblems(data.issues),
+  ];
 
   if (context.lessonId) {
     await recordLessonQualityDecision({
@@ -112,8 +123,9 @@ function quotesReplacedSentence({
 
 /**
  * Internal workflow bridge: the lesson's writer fixes what `problems` name. It may leave the lesson
- * unchanged when it finds them wrong; its answer is final. A fix code can't use, or one whose recap
- * quotes a sentence it replaced, is `unfixed`.
+ * unchanged when it finds them wrong; its answer is final. A fix code can't use, one whose recap
+ * quotes a sentence it replaced, or one still writing outside its language's stored script, is
+ * `unfixed`.
  */
 export async function fixLanguageLessonDraft({
   problems,
@@ -135,7 +147,11 @@ export async function fixLanguageLessonDraft({
 
   const lesson = cleanWrittenLanguageLesson({ content: data, inputs: draft.inputs });
 
-  if (!lesson || quotesReplacedSentence({ after: lesson, before: draft.lesson })) {
+  if (
+    !lesson ||
+    quotesReplacedSentence({ after: lesson, before: draft.lesson }) ||
+    findScriptProblems({ ...draft, lesson }).length > 0
+  ) {
     return { status: "unfixed" };
   }
 

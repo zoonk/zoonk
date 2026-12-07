@@ -61,7 +61,7 @@ const OFFICIAL_FILES = [
   "learner/facts/other-exam-goals.ts",
   "learner/placement/_utils/placement-goal-exam.ts",
   "learner/placement/_utils/placement-plan-build.ts",
-  "learner/summary/get-learner-summary.ts",
+  "learner/summary/_utils/summary-goals.ts",
   "learner/writing-skills.ts",
   "library/curriculum/curriculum-goal.ts",
   "library/curriculum/reusable-curriculum.ts",

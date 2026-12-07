@@ -1,5 +1,6 @@
 import { getLanguageFlagCode } from "./language-flags";
 import { toCanonicalLanguage } from "./languages";
+import { type ReadingScript, isReadingScriptOf } from "./reading-script";
 
 /**
  * The countries where each language is a main language, as ISO 3166-1 alpha-2 codes. A learner's
@@ -80,18 +81,29 @@ export function getTaughtRegion(language: string): LanguageRegion | null {
  * Reads the tag as written, never through `minimize()`, which reads `es` as Spain's Spanish. A
  * language with countries keeps its bare code, so every learner of it shares lessons, and the
  * country moves to `targetRegion` when it's one of the language's; other tags keep their variety.
+ * A script the language is read in (`sr-Latn`) moves to `readingScript`, since one course serves
+ * both scripts.
  */
 export function splitTargetLanguage(tag: string): {
+  readingScript: ReadingScript | null;
   targetLanguage: string;
   targetRegion: LanguageRegion | null;
 } {
   const { language, region, script } = new Intl.Locale(tag);
 
-  if (!isRegionLanguage(language) || (script && script !== "Latn")) {
-    return { targetLanguage: toCanonicalLanguage(tag), targetRegion: null };
+  if (script && isReadingScriptOf(language, script)) {
+    return { readingScript: script, targetLanguage: language, targetRegion: null };
   }
 
-  return { targetLanguage: language, targetRegion: findLanguageRegion({ language, region }) };
+  if (!isRegionLanguage(language) || (script && script !== "Latn")) {
+    return { readingScript: null, targetLanguage: toCanonicalLanguage(tag), targetRegion: null };
+  }
+
+  return {
+    readingScript: null,
+    targetLanguage: language,
+    targetRegion: findLanguageRegion({ language, region }),
+  };
 }
 
 /** Sorted by name in the learner's language. */

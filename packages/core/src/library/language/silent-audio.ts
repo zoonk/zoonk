@@ -1,19 +1,35 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
-import { generateLanguageAudio } from "../../audio/generate-language-audio";
+import { type ClipCandidate } from "../../audio/voice-clip";
+import { deleteStoredFile } from "../../files/delete-stored-file";
 import { toAudioData } from "./_utils/audio-data";
 
 type SilentAudioKind = "sentence" | "word";
 
 export type SilentAudio = { id: string; kind: SilentAudioKind };
 
+/** What voicing a silent row needs, and the failures it had when read, so a retry counts once. */
+export type SilentRow = SilentAudio & {
+  audioFailures: number;
+  language: string;
+  orgSlug: string;
+  text: string;
+};
+
+/**
+ * A row every voice failed this many times stays silent: another run would pay for the same kind
+ * of unusable clips. A rejection is one sample of a model's output, so one failure isn't enough.
+ */
+const AUDIO_FAILURES = 3;
+
 const SILENT_AUDIO_PER_SWEEP = 500;
 
 /**
- * Words and sentences without a recording in a language a voice can speak. Learners meet a word as
- * a lesson word, a word-bank tile or an answer choice, and tiles find their row by text, so every
- * row counts, linked to a lesson or not.
+ * Words and sentences without a recording in a language a voice can speak, including those every
+ * voice failed, which staff still see. Learners meet a word as a lesson word, a word-bank tile or
+ * an answer choice, and tiles find their row by text, so every row counts, linked to a lesson or
+ * not.
  */
 export async function getSilentAudioWhere() {
   const [words, sentences] = await Promise.all([
@@ -28,26 +44,61 @@ export async function getSilentAudioWhere() {
   return { audioUrl: null, targetLanguage: { in: languages } };
 }
 
+const select = {
+  audioFailures: true,
+  id: true,
+  organization: { select: { slug: true } },
+  targetLanguage: true,
+} as const;
+
+type SelectedRow = {
+  audioFailures: number;
+  id: string;
+  organization: { slug: string };
+  targetLanguage: string;
+};
+
+function toWordRow(row: SelectedRow & { word: string }): SilentRow {
+  return {
+    audioFailures: row.audioFailures,
+    id: row.id,
+    kind: "word",
+    language: row.targetLanguage,
+    orgSlug: row.organization.slug,
+    text: row.word,
+  };
+}
+
+function toSentenceRow(row: SelectedRow & { sentence: string }): SilentRow {
+  return {
+    audioFailures: row.audioFailures,
+    id: row.id,
+    kind: "sentence",
+    language: row.targetLanguage,
+    orgSlug: row.organization.slug,
+    text: row.sentence,
+  };
+}
+
+const voiceable = { audioFailures: { lt: AUDIO_FAILURES }, audioUrl: null };
+
 /**
- * Internal bridge for the daily sweep: the rows untouched longest first. A failed voice touches its
- * row, so a row that keeps failing goes to the back and never holds newer ones out of the batch.
+ * Internal bridge for the daily sweep: the rows untouched longest first, leaving out those every
+ * voice already failed, so they never hold voiceable rows out of the batch.
  */
 export async function listSilentAudio(): Promise<SilentAudio[]> {
-  const where = await getSilentAudioWhere();
+  const where = { ...(await getSilentAudioWhere()), ...voiceable };
+
+  const query = {
+    orderBy: { updatedAt: "asc" },
+    select: { id: true },
+    take: SILENT_AUDIO_PER_SWEEP,
+    where,
+  } as const;
 
   const [words, sentences] = await Promise.all([
-    prisma.word.findMany({
-      orderBy: { updatedAt: "asc" },
-      select: { id: true },
-      take: SILENT_AUDIO_PER_SWEEP,
-      where,
-    }),
-    prisma.sentence.findMany({
-      orderBy: { updatedAt: "asc" },
-      select: { id: true },
-      take: SILENT_AUDIO_PER_SWEEP,
-      where,
-    }),
+    prisma.word.findMany(query),
+    prisma.sentence.findMany(query),
   ]);
 
   return [
@@ -56,72 +107,99 @@ export async function listSilentAudio(): Promise<SilentAudio[]> {
   ];
 }
 
-type SilentRow = { orgSlug: string; targetLanguage: string; text: string };
-
-async function findSilentRow({ id, kind }: SilentAudio): Promise<SilentRow | null> {
-  const select = { organization: { select: { slug: true } }, targetLanguage: true } as const;
-
-  if (kind === "word") {
-    const word = await prisma.word.findFirst({
-      select: { ...select, word: true },
-      where: { audioUrl: null, id },
-    });
-
-    return word
-      ? { orgSlug: word.organization.slug, targetLanguage: word.targetLanguage, text: word.word }
-      : null;
+/** Internal bridge for a lesson's write: its words and sentences still to voice. */
+export async function listLessonSilentAudio({
+  sentenceIds,
+  targetLanguage,
+  wordIds,
+}: {
+  sentenceIds: readonly string[];
+  targetLanguage: string;
+  wordIds: readonly string[];
+}): Promise<SilentRow[]> {
+  if (!isTTSSupportedLanguage(targetLanguage)) {
+    return [];
   }
 
-  const sentence = await prisma.sentence.findFirst({
-    select: { ...select, sentence: true },
-    where: { audioUrl: null, id },
-  });
+  const [words, sentences] = await Promise.all([
+    prisma.word.findMany({
+      select: { ...select, word: true },
+      where: { ...voiceable, id: { in: [...wordIds] } },
+    }),
+    prisma.sentence.findMany({
+      select: { ...select, sentence: true },
+      where: { ...voiceable, id: { in: [...sentenceIds] } },
+    }),
+  ]);
 
-  return sentence
-    ? {
-        orgSlug: sentence.organization.slug,
-        targetLanguage: sentence.targetLanguage,
-        text: sentence.sentence,
-      }
-    : null;
+  return [...words.map((row) => toWordRow(row)), ...sentences.map((row) => toSentenceRow(row))];
+}
+
+/** Internal workflow bridge: null when the row has a clip, every voice failed it, or none speaks it. */
+export async function findSilentAudio({ id, kind }: SilentAudio): Promise<SilentRow | null> {
+  const where = { ...voiceable, id };
+
+  const row =
+    kind === "word"
+      ? await prisma.word
+          .findFirst({ select: { ...select, word: true }, where })
+          .then((word) => (word ? toWordRow(word) : null))
+      : await prisma.sentence
+          .findFirst({ select: { ...select, sentence: true }, where })
+          .then((sentence) => (sentence ? toSentenceRow(sentence) : null));
+
+  return row && isTTSSupportedLanguage(row.language) ? row : null;
+}
+
+function findSavedUrl({ id, kind }: SilentAudio): Promise<string | null | undefined> {
+  return kind === "word"
+    ? prisma.word
+        .findUnique({ select: { audioUrl: true }, where: { id } })
+        .then((row) => row?.audioUrl)
+    : prisma.sentence
+        .findUnique({ select: { audioUrl: true }, where: { id } })
+        .then((row) => row?.audioUrl);
 }
 
 /**
- * Internal, for workflow steps. A failed voice throws, so the step retries. The clip is saved only
- * while the row still has no audio and the same text.
+ * Internal workflow bridge: saves the clip while the row is still silent with the same text. A clip
+ * that lost to another, or to a text change, is deleted; a replay of a save that already went
+ * through finds its own clip and keeps it.
  */
-export async function voiceSilentAudio(target: SilentAudio): Promise<void> {
-  const row = await findSilentRow(target);
+export async function saveSilentAudio({
+  candidate,
+  row,
+}: {
+  candidate: ClipCandidate;
+  row: SilentRow;
+}): Promise<void> {
+  const data = toAudioData(candidate);
 
-  if (!row || !isTTSSupportedLanguage(row.targetLanguage)) {
-    return;
+  const { count } =
+    row.kind === "word"
+      ? await prisma.word.updateMany({
+          data,
+          where: { audioUrl: null, id: row.id, word: row.text },
+        })
+      : await prisma.sentence.updateMany({
+          data,
+          where: { audioUrl: null, id: row.id, sentence: row.text },
+        });
+
+  if (count === 0 && (await findSavedUrl(row)) !== candidate.url) {
+    await deleteStoredFile({ url: candidate.url });
   }
+}
 
-  const { data, error } = await generateLanguageAudio({
-    language: row.targetLanguage,
-    orgSlug: row.orgSlug,
-    text: row.text,
-  });
+/**
+ * Internal workflow bridge: every voice's clip was unusable. Counted from the failures the row had
+ * when read, so a retry of this write counts the run once.
+ */
+export async function recordUnvoiceableAudio(row: SilentRow): Promise<void> {
+  const where = { audioFailures: row.audioFailures, audioUrl: null, id: row.id };
+  const data = { audioFailures: row.audioFailures + 1 };
 
-  if (error) {
-    await (target.kind === "word"
-      ? prisma.word.updateMany({ data: { updatedAt: new Date() }, where: { id: target.id } })
-      : prisma.sentence.updateMany({ data: { updatedAt: new Date() }, where: { id: target.id } }));
-
-    throw error;
-  }
-
-  if (target.kind === "word") {
-    await prisma.word.updateMany({
-      data: toAudioData(data),
-      where: { audioUrl: null, id: target.id, word: row.text },
-    });
-
-    return;
-  }
-
-  await prisma.sentence.updateMany({
-    data: toAudioData(data),
-    where: { audioUrl: null, id: target.id, sentence: row.text },
-  });
+  await (row.kind === "word"
+    ? prisma.word.updateMany({ data, where: { ...where, word: row.text } })
+    : prisma.sentence.updateMany({ data, where: { ...where, sentence: row.text } }));
 }

@@ -57,6 +57,40 @@ final class UnderstoodRowsTests: XCTestCase {
     XCTAssertEqual(date.note, "10 days left", "Kiritimati is already on October 29")
   }
 
+  func testAnAlphabetTheLearnerNamedGetsItsOwnRow() throws {
+    let english = Locale(identifier: "en_US")
+
+    let goal = try understoodGoal(
+      draft: [
+        "kind": "language", "language": "en", "prompt": "Serbian in Latin letters",
+        "title": "Learn Serbian", "displayName": "Talk with my family", "targetLanguage": "sr",
+        "readingScript": "Latn",
+      ],
+      scriptChoices: [
+        ["code": "Cyrl", "name": "Cyrillic", "sample": "Здраво"],
+        ["code": "Latn", "name": "Latin", "sample": "Zdravo"],
+      ])
+
+    let rows = UnderstoodRows.rows(for: goal, today: today, locale: english)
+    let script = try XCTUnwrap(rows.first { $0.id == "readingScript" })
+
+    XCTAssertEqual(rows.first { $0.id == "targetLanguage" }?.value, "Serbian")
+    XCTAssertEqual(script.value, "Latin")
+    XCTAssertEqual(script.field, .readingScript)
+    XCTAssertEqual(script.scripts?.language, "sr")
+    XCTAssertEqual(script.scripts?.current.rawValue, "Latn")
+
+    let unnamed = try understoodGoal(draft: [
+      "kind": "language", "language": "en", "prompt": "learn Serbian", "title": "Learn Serbian",
+      "displayName": "Talk with my family", "targetLanguage": "sr",
+    ])
+
+    XCTAssertNil(
+      UnderstoodRows.rows(for: unnamed, today: today, locale: english).first {
+        $0.id == "readingScript"
+      })
+  }
+
   private func examDay(_ date: String) -> [String: Any] {
     [
       "date": date, "estimated": false, "label": "", "registrationClosed": false,
@@ -67,11 +101,13 @@ final class UnderstoodRowsTests: XCTestCase {
   private func understoodGoal(
     draft: [String: Any],
     examDates: [[String: Any]] = [],
-    contentCountry: [String: Any]? = nil
+    contentCountry: [String: Any]? = nil,
+    scriptChoices: [[String: Any]] = []
   ) throws -> Components.Schemas.UnderstoodGoal {
     try decode([
       "contentCountry": contentCountry ?? NSNull(), "cutoff": NSNull(), "draft": draft,
-      "examDates": examDates, "regionChoices": [], "suggested": [],
+      "examDates": examDates, "regionChoices": [], "scriptChoices": scriptChoices,
+      "suggested": [],
     ])
   }
 

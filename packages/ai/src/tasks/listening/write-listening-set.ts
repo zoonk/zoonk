@@ -6,7 +6,11 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { formatCast } from "../_utils/cast";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
-import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
+import {
+  appendStoredScriptRule,
+  fillPromptLanguages,
+  getPromptLanguageName,
+} from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { findListeningSetProblems, repairListeningSet } from "./listening-set-checks";
 import {
@@ -135,10 +139,10 @@ function buildSystemPrompt({
     },
   });
 
-  return fillPromptLanguages({ learnerLanguage: params.language, template }).replaceAll(
-    "{{TARGET_LANGUAGE}}",
-    getScriptLanguageName(params.scriptLanguage),
-  );
+  return fillPromptLanguages({
+    learnerLanguage: params.language,
+    template: appendStoredScriptRule({ targetLanguage: params.scriptLanguage, template }),
+  }).replaceAll("{{TARGET_LANGUAGE}}", getScriptLanguageName(params.scriptLanguage));
 }
 
 /**

@@ -1,6 +1,6 @@
 import { setTimeout } from "node:timers/promises";
 import { put } from "@vercel/blob";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   generateCourseOutline,
   streamCourseOutline,
@@ -77,6 +77,7 @@ import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
 import { solveAsKeyed, solveLikeTheKeys } from "../_test-utils/solved-items";
 import { getStartMock } from "../_test-utils/start-mock";
+import { serveStoredFiles } from "../_test-utils/stored-files";
 import { getWorkflowWriteMock } from "../_test-utils/workflow-mock";
 import { courseDetailsWorkflow } from "../courses/course-details-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
@@ -2032,14 +2033,16 @@ describe(goalContentWorkflow, () => {
       targetLanguage: "ru",
     });
 
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: {
+    serveStoredFiles();
+
+    vi.mocked(voiceClipWithModel).mockResolvedValue({
+      clip: {
         audio: new Uint8Array([1, 2, 3]),
         durationMs: 900,
         format: "mp3",
         provenance: taskResult(null, "google/gemini-3.8-flash-tts").provenance,
       },
-      error: null,
+      status: "voiced",
     });
 
     vi.mocked(put).mockImplementation(async (pathname) => ({
@@ -2091,7 +2094,7 @@ describe(goalContentWorkflow, () => {
       expect.objectContaining({ serviceTier: "priority" }),
     );
 
-    expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text)).toStrictEqual([
+    expect(vi.mocked(voiceClipWithModel).mock.calls.map(([input]) => input.text)).toStrictEqual([
       "ва",
       "ха",
     ]);

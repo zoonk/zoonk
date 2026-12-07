@@ -2,6 +2,7 @@ import "server-only";
 import { getCourseExamDays } from "../catalog/course-exam-days";
 import { getCoursePlanExample } from "../catalog/course-plan-example";
 import { getCourseQuickTestMinutes } from "../goals/course-quick-test";
+import { inSessionReadingScript } from "../language/reading-script/_utils/learner-script";
 import { listCourseLevels } from "../library/courses/course-levels";
 import { getLibraryCourse } from "../library/courses/get-library-course";
 import { getCourseById } from "./get-course-by-id";
@@ -31,13 +32,16 @@ export async function getCourseDetail({ courseId }: { courseId: string }) {
     course.familyId ? listPublishedCourseEditions({ courseId }) : [],
   ]);
 
-  return {
-    ...course,
-    contentCountry,
-    editions,
-    exam,
-    examplePlan,
-    levels,
-    quickTestMinutes: getCourseQuickTestMinutes(course),
-  };
+  return inSessionReadingScript(
+    {
+      ...course,
+      contentCountry,
+      editions,
+      exam,
+      examplePlan,
+      levels,
+      quickTestMinutes: getCourseQuickTestMinutes(course),
+    },
+    course.targetLanguage,
+  );
 }

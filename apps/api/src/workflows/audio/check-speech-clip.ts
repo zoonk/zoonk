@@ -1,88 +1,80 @@
-import { type SpeechClipCandidate } from "@zoonk/core/audio/check-speech-clip";
-import {
-  discardUnshownFileStep,
-  findOwedMediaCheckStep,
-  recordFailedMediaCheckStep,
-} from "../_shared/media-check-steps";
+import { type AddedSpeechClip } from "@zoonk/core/audio/check-speech-clip";
+import { getWorkflowMetadata } from "workflow";
+import { type ContentAnalytics } from "../_shared/content-analytics";
+import { findOwedMediaCheckStep, recordFailedMediaCheckStep } from "../_shared/media-check-steps";
 import { claimRunToken } from "../_shared/run-token";
 import {
-  type SpeechClipAnalytics,
   checkSpeechClipEndingStep,
   keepSpeechClipStep,
   replaceSpeechClipStep,
-  voiceSpeechClipAgainStep,
 } from "./steps/speech-clip-check-steps";
+import { discardClipCandidatesStep } from "./steps/voice-clip-steps";
+import { voiceClip } from "./voice-clip";
 
 /** Each of the other two speech models gets one try, so a clip is voiced at most three times. */
 const NEW_VOICINGS = 2;
 
 export type SpeechClipCheckStatus = "kept" | "missing" | "passed" | "replaced" | "skipped";
 
-/** A new voicing is shown only once it passes its own check, and deleted otherwise. */
-async function showIfClean({
-  analytics,
-  assetId,
-  candidate,
-}: {
-  analytics?: SpeechClipAnalytics;
-  assetId: string;
-  candidate: SpeechClipCandidate;
-}): Promise<boolean> {
-  try {
-    const ending = await checkSpeechClipEndingStep({ analytics, assetId, candidate });
-
-    if (ending !== "clean") {
-      return false;
-    }
-
-    await replaceSpeechClipStep({ assetId, candidate });
-    return true;
-  } finally {
-    await discardUnshownFileStep({ url: candidate.url });
-  }
-}
-
-/** A clip that says more than its text is voiced again by a model that hasn't voiced it yet. */
+/**
+ * A clip that says more than its text is voiced again by the models that haven't voiced it. A new
+ * voicing is shown only once its own check heard it say only its text; otherwise the clip stays.
+ * A clip deleted or replaced meanwhile keeps what it has, and the voicing is deleted.
+ */
 async function voiceAgain({
   analytics,
   assetId,
+  clip,
 }: {
-  analytics?: SpeechClipAnalytics;
+  analytics?: ContentAnalytics;
   assetId: string;
+  clip: AddedSpeechClip;
 }): Promise<SpeechClipCheckStatus> {
-  const skipModels: string[] = [];
+  const voiced = await voiceClip({
+    ...(analytics ? { analytics } : {}),
+    destination: { kind: "speechClip", ownerId: clip.ownerId },
+    language: clip.language,
+    maxVoicings: NEW_VOICINGS,
+    skipModels: [clip.model],
+    strictEnding: true,
+    text: clip.text,
+  });
 
-  for (let tries = 0; tries < NEW_VOICINGS; tries += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- Each voicing is tried only after the last one failed its check.
-    const candidate = await voiceSpeechClipAgainStep({ analytics, assetId, skipModels });
+  if (voiced.status === "voiced" && voiced.ending === "clean") {
+    const replaced = await replaceSpeechClipStep({
+      assetId,
+      candidate: voiced.candidate,
+      replacing: clip.url,
+    });
 
-    if (!candidate) {
-      return "missing";
-    }
-
-    // oxlint-disable-next-line no-await-in-loop -- Same: one voicing at a time.
-    if (await showIfClean({ analytics, assetId, candidate })) {
-      return "replaced";
-    }
-
-    skipModels.push(candidate.provenance.model);
+    return replaced ? "replaced" : "missing";
   }
 
-  await keepSpeechClipStep(assetId);
+  if (voiced.status === "voiced") {
+    await discardClipCandidatesStep([voiced.candidate.url]);
+  }
+
+  await keepSpeechClipStep({ assetId, url: clip.url });
   return "kept";
 }
 
 async function checkOwedClip(input: {
-  analytics?: SpeechClipAnalytics;
+  analytics?: ContentAnalytics;
   assetId: string;
 }): Promise<SpeechClipCheckStatus> {
-  const ending = await checkSpeechClipEndingStep(input);
+  const ending = await checkSpeechClipEndingStep({
+    analytics: {
+      ...(input.analytics?.distinctId ? { distinctId: input.analytics.distinctId } : {}),
+      traceId: getWorkflowMetadata().workflowRunId,
+    },
+    assetId: input.assetId,
+  });
 
-  if (ending === "added") {
-    return voiceAgain(input);
+  if (ending.status === "added") {
+    return voiceAgain({ ...input, clip: ending.clip });
   }
 
-  return ending === "clean" ? "passed" : "missing";
+  return ending.status === "clean" ? "passed" : "missing";
 }
 
 /**
@@ -91,7 +83,7 @@ async function checkOwedClip(input: {
  * owing one.
  */
 export async function checkSpeechClip(input: {
-  analytics?: SpeechClipAnalytics;
+  analytics?: ContentAnalytics;
   assetId: string;
 }): Promise<SpeechClipCheckStatus> {
   using claim = await claimRunToken(`speech-clip-check:${input.assetId}`);
