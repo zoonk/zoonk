@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type IssueComment, codexRequestedAt, codexReviewOf } from "./pr-facts.mts";
+import { type IssueComment, codexRequestedAt, codexReviewOf, latestChecks } from "./pr-facts.mts";
 
 const READY = "2026-12-05T13:30:00Z";
 
@@ -121,4 +121,34 @@ test("comments without a readable marker mean Codex hasn't started", () => {
       requestedAt,
     ),
   ).toStrictEqual({ started: false, working: false });
+});
+
+test("a check that ran again on the same commit counts only by its latest run", () => {
+  const run = (conclusion: string, startedAt: string, status = "COMPLETED") => ({
+    conclusion,
+    name: "pr-title",
+    startedAt,
+    status,
+    workflowName: "PR Title",
+  });
+
+  const vitest = {
+    ...run("SUCCESS", "2026-12-07T11:00:00Z"),
+    name: "vitest",
+    workflowName: "Vitest",
+  };
+  const status = { context: "cubic · AI code reviewer", state: "SUCCESS" };
+
+  expect(
+    latestChecks([
+      run("SUCCESS", "2026-12-07T11:50:40Z"),
+      status,
+      run("FAILURE", "2026-12-07T11:50:32Z"),
+      vitest,
+    ]),
+  ).toStrictEqual([status, run("SUCCESS", "2026-12-07T11:50:40Z"), vitest]);
+
+  expect(
+    latestChecks([run("CANCELLED", "2026-12-07T11:50:32Z"), run("", "", "IN_PROGRESS")]),
+  ).toStrictEqual([run("", "", "IN_PROGRESS")]);
 });
