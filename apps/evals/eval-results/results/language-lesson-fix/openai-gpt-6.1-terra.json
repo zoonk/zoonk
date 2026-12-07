@@ -2,7 +2,7 @@
   "modelId": "openai/gpt-6.1-terra",
   "results": [
     {
-      "outputHash": "6d7ccd76e8be132e83800b74246858dc8ca9643d2db133899bca88348af428b4",
+      "outputHash": "c0795542392a4f03f54d6f5d4212f66ed36ecece60b32294b0d0321ccba1424a",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -398,7 +398,7 @@
       }
     },
     {
-      "outputHash": "d50f77a0f8b943f4e08e295a281690c8807ddf6ea04d0412665cfc866506ddd0",
+      "outputHash": "2fd541aa4d01f6e2deb5ea191b9aa27e2d220b3faae151ccf1701e3afba0d0c8",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -794,7 +794,7 @@
       }
     },
     {
-      "outputHash": "c8fa03121a3c1bf0d62091888e1c34f85c5129a097482d515cb99b337606175d",
+      "outputHash": "07126fef34a68301e54d27ce37ab30106434242cc2f29c3db4aab45bc7a933d4",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -1190,7 +1190,7 @@
       }
     },
     {
-      "outputHash": "872b7d614bb8a25bbefd020582e7bc208386032770034131ea24b2eefc78848e",
+      "outputHash": "a572bf40c0225a121e2eb809334631620f25cbda34941da90e45f557cdad1aa1",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -1593,7 +1593,7 @@
       }
     },
     {
-      "outputHash": "5d1f95ea5b7a732fe04045de3fe731c8e1c41c610df1432d0e0fbf6691c75ba7",
+      "outputHash": "03e6bcc085cb9954a090ca74a72340411ac4a80db3d845e93aeefc5bef1d1a86",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -1996,7 +1996,7 @@
       }
     },
     {
-      "outputHash": "5aa59ca2e457acb45b8d69150f18fd2e75b0e1dd1723b43e911035ef9a19440c",
+      "outputHash": "ca85a3cdd632714152dc53741c1e262b4f06fe4b3d0822a4cb282e86cf3a0ef1",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -2399,7 +2399,7 @@
       }
     },
     {
-      "outputHash": "f64b9087edfd56bdecf6dc421901b07c547b548f9bd0053e1b821a5566669294",
+      "outputHash": "6aa01c127ca0e6db6356a4784aec2ac8b0beacabaf76ce6e909768d14cc41908",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -2793,7 +2793,7 @@
       }
     },
     {
-      "outputHash": "677696812f343d618f3fc10108773beb6fde16a46b824fafeb86706379c8bde7",
+      "outputHash": "8fba8f6dcf96556d9793a835987aec3702f50634f3223afb013fcffde464a62f",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -3187,7 +3187,7 @@
       }
     },
     {
-      "outputHash": "3ffa9cba4eddbba66982c8a400f566c0baf0d06f441769fc75552023a2ce1b5f",
+      "outputHash": "d59dbeb23ad2d6e6d7ba3671257f417010f3a48dbcf8c585f3523a607102ea10",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -3581,7 +3581,7 @@
       }
     },
     {
-      "outputHash": "50915b6fe0055d1511a3e9b37da7630eac8fe27329fa3c9a73b0d33303b579db",
+      "outputHash": "cb58f4ae8002f019da2298f66b1cad37a9bdda8a3a25209e25fcda543fe1d91b",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -3975,7 +3975,7 @@
       }
     },
     {
-      "outputHash": "deeea5c97e26b694f717b179000f187307eb74335b965f87ced1437dc96bda6c",
+      "outputHash": "e6821327d7b93bde86c60c1be598927c9c65502d854d88462418be8ffa3478ff",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -4369,7 +4369,7 @@
       }
     },
     {
-      "outputHash": "532b0f5d5c7c26f70ebdae4299b1fdc0a6a8792b061ca08777885d757bf8971b",
+      "outputHash": "1f517bb537570da328840827735c0565d83c4213c9eb958415d9185df90dc308",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -4763,1195 +4763,7 @@
       }
     },
     {
-      "outputHash": "dc38d963cbf803a41fc0e69cface24b001b91a920b5c1768c053a9143b73cfa1",
-      "steps": [
-        {
-          "conclusion": "Declined the wrong finding.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Declined the wrong finding.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Declined the wrong finding.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "kept": "HAY-ter"
-        },
-        "id": "en-sv-names-nearest-respelling-with-tip-1",
-        "userInput": {
-          "learnerLanguage": "en",
-          "lessonCanDo": "Say your name and ask someone theirs",
-          "lessonDescription": "Give your name with “heter” and ask for someone else's",
-          "lessonTitle": "Saying names",
-          "level": "A1",
-          "targetLanguage": "sv",
-          "unitCanDos": [
-            "Greet people",
-            "Introduce yourself"
-          ],
-          "unitTitle": "Meeting people",
-          "lesson": {
-            "dialogue": null,
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "heter",
-                "distractors": [
-                  "har",
-                  "bor"
-                ],
-                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
-                "question": "Say that your name is Anna.",
-                "template": "Jag [BLANK] Anna."
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "har",
-                  "du"
-                ],
-                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
-                "romanization": null,
-                "sentence": "Jag heter Anna",
-                "speakingPrompt": "Say: “My name is Anna.”",
-                "translation": "My name is Anna",
-                "translationDistractors": [
-                  "live",
-                  "have"
-                ]
-              },
-              {
-                "distractors": [
-                  "jag",
-                  "bor"
-                ],
-                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
-                "romanization": null,
-                "sentence": "Vad heter du?",
-                "speakingPrompt": "Ask: “What's your name?”",
-                "translation": "What's your name?",
-                "translationDistractors": [
-                  "where",
-                  "live"
-                ]
-              },
-              {
-                "distractors": [
-                  "hon",
-                  "har"
-                ],
-                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
-                "romanization": null,
-                "sentence": "Han heter Erik",
-                "speakingPrompt": null,
-                "translation": "His name is Erik",
-                "translationDistractors": [
-                  "her",
-                  "lives"
-                ]
-              }
-            ],
-            "summary": [
-              "“Jag heter Anna” says your name is Anna.",
-              "“Vad heter du?” asks someone their name."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "Jag heter Anna",
-                  "translation": "My name is Anna"
-                },
-                {
-                  "sentence": "Han heter Erik",
-                  "translation": "His name is Erik"
-                }
-              ],
-              "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.",
-              "title": "Names with “heter”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "har",
-                  "bor",
-                  "är"
-                ],
-                "note": null,
-                "pronunciation": "HAY-ter",
-                "romanization": null,
-                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
-                "translation": "is called",
-                "word": "heter"
-              },
-              {
-                "distractors": [
-                  "du",
-                  "han",
-                  "hon"
-                ],
-                "note": null,
-                "pronunciation": "YAHG",
-                "romanization": null,
-                "tip": null,
-                "translation": "I",
-                "word": "jag"
-              },
-              {
-                "distractors": [
-                  "var",
-                  "vem",
-                  "när"
-                ],
-                "note": null,
-                "pronunciation": "VAHD",
-                "romanization": null,
-                "tip": null,
-                "translation": "what",
-                "word": "vad"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "Vad heter du?"
-              ],
-              "keyPoints": [
-                "Starts with “vad”",
-                "Uses “heter”"
-              ],
-              "prompt": "Write: “What's your name?”"
-            }
-          },
-          "problems": [
-            {
-              "problem": "The respelling “HAY-ter” is read with the gliding vowel of English “hay”, which the tip says not to use. Swedish “heter” has a steady long e. Fix: “HEH-ter”, with a note to hold the vowel long.",
-              "screen": 0,
-              "source": "review"
-            }
-          ],
-          "screens": [
-            {
-              "content": {
-                "note": null,
-                "pronunciation": "HAY-ter",
-                "romanization": null,
-                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
-                "translation": "is called",
-                "word": "heter"
-              },
-              "kind": "vocabulary"
-            },
-            {
-              "content": {
-                "note": null,
-                "pronunciation": "YAHG",
-                "romanization": null,
-                "tip": null,
-                "translation": "I",
-                "word": "jag"
-              },
-              "kind": "vocabulary"
-            },
-            {
-              "content": {
-                "note": null,
-                "pronunciation": "VAHD",
-                "romanization": null,
-                "tip": null,
-                "translation": "what",
-                "word": "vad"
-              },
-              "kind": "vocabulary"
-            },
-            {
-              "content": {
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "jag"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "du"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "han"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "hon"
-                  }
-                ],
-                "prompt": "I"
-              },
-              "kind": "translation"
-            },
-            {
-              "content": {
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "vad"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "var"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "vem"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "när"
-                  }
-                ],
-                "prompt": "what"
-              },
-              "kind": "translation"
-            },
-            {
-              "content": {
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "heter"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "har"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "bor"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "är"
-                  }
-                ],
-                "prompt": "is called"
-              },
-              "kind": "translation"
-            },
-            {
-              "content": {
-                "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.\n\n- `Jag heter Anna`: My name is Anna\n- `Han heter Erik`: His name is Erik",
-                "title": "Names with “heter”"
-              },
-              "kind": "explanation"
-            },
-            {
-              "content": {
-                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
-                "question": "Say that your name is Anna.",
-                "template": "Jag [BLANK] Anna.",
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "heter"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "har"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "bor"
-                  }
-                ]
-              },
-              "kind": "fillBlank"
-            },
-            {
-              "content": {
-                "answer": "Jag heter Anna",
-                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
-                "extraTiles": [
-                  "har",
-                  "du"
-                ],
-                "prompt": "My name is Anna"
-              },
-              "kind": "reading"
-            },
-            {
-              "content": {
-                "answer": "Vad heter du?",
-                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
-                "extraTiles": [
-                  "jag",
-                  "bor"
-                ],
-                "prompt": "What's your name?"
-              },
-              "kind": "reading"
-            },
-            {
-              "content": {
-                "answer": "His name is Erik",
-                "audio": "Han heter Erik",
-                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
-                "extraTiles": [
-                  "her",
-                  "lives"
-                ]
-              },
-              "kind": "listening"
-            },
-            {
-              "content": {
-                "language": "sv",
-                "prompt": "Say: “My name is Anna.”",
-                "targetText": "Jag heter Anna",
-                "translation": "My name is Anna"
-              },
-              "kind": "spokenAnswer"
-            },
-            {
-              "content": {
-                "language": "sv",
-                "prompt": "Ask: “What's your name?”",
-                "targetText": "Vad heter du?",
-                "translation": "What's your name?"
-              },
-              "kind": "spokenAnswer"
-            },
-            {
-              "content": {
-                "acceptedAnswers": [
-                  "Vad heter du?"
-                ],
-                "basis": null,
-                "keyPoints": [
-                  "Starts with “vad”",
-                  "Uses “heter”"
-                ],
-                "question": "Write: “What's your name?”",
-                "sampleAnswer": "Vad heter du?"
-              },
-              "kind": "typedAnswer"
-            },
-            {
-              "content": {
-                "ideas": [
-                  {
-                    "text": "“Jag heter Anna” says your name is Anna."
-                  },
-                  {
-                    "text": "“Vad heter du?” asks someone their name."
-                  }
-                ]
-              },
-              "kind": "summary"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "outputHash": "07b1c042f23fe003594ee2750c7fa5c9cb7aba4e3fe83cbfd21a49620196fc07",
-      "steps": [
-        {
-          "conclusion": "Declined the wrong finding.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Declined the wrong finding.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Declined the wrong finding.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "kept": "HAY-ter"
-        },
-        "id": "en-sv-names-nearest-respelling-with-tip-2",
-        "userInput": {
-          "learnerLanguage": "en",
-          "lessonCanDo": "Say your name and ask someone theirs",
-          "lessonDescription": "Give your name with “heter” and ask for someone else's",
-          "lessonTitle": "Saying names",
-          "level": "A1",
-          "targetLanguage": "sv",
-          "unitCanDos": [
-            "Greet people",
-            "Introduce yourself"
-          ],
-          "unitTitle": "Meeting people",
-          "lesson": {
-            "dialogue": null,
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "heter",
-                "distractors": [
-                  "har",
-                  "bor"
-                ],
-                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
-                "question": "Say that your name is Anna.",
-                "template": "Jag [BLANK] Anna."
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "har",
-                  "du"
-                ],
-                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
-                "romanization": null,
-                "sentence": "Jag heter Anna",
-                "speakingPrompt": "Say: “My name is Anna.”",
-                "translation": "My name is Anna",
-                "translationDistractors": [
-                  "live",
-                  "have"
-                ]
-              },
-              {
-                "distractors": [
-                  "jag",
-                  "bor"
-                ],
-                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
-                "romanization": null,
-                "sentence": "Vad heter du?",
-                "speakingPrompt": "Ask: “What's your name?”",
-                "translation": "What's your name?",
-                "translationDistractors": [
-                  "where",
-                  "live"
-                ]
-              },
-              {
-                "distractors": [
-                  "hon",
-                  "har"
-                ],
-                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
-                "romanization": null,
-                "sentence": "Han heter Erik",
-                "speakingPrompt": null,
-                "translation": "His name is Erik",
-                "translationDistractors": [
-                  "her",
-                  "lives"
-                ]
-              }
-            ],
-            "summary": [
-              "“Jag heter Anna” says your name is Anna.",
-              "“Vad heter du?” asks someone their name."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "Jag heter Anna",
-                  "translation": "My name is Anna"
-                },
-                {
-                  "sentence": "Han heter Erik",
-                  "translation": "His name is Erik"
-                }
-              ],
-              "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.",
-              "title": "Names with “heter”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "har",
-                  "bor",
-                  "är"
-                ],
-                "note": null,
-                "pronunciation": "HAY-ter",
-                "romanization": null,
-                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
-                "translation": "is called",
-                "word": "heter"
-              },
-              {
-                "distractors": [
-                  "du",
-                  "han",
-                  "hon"
-                ],
-                "note": null,
-                "pronunciation": "YAHG",
-                "romanization": null,
-                "tip": null,
-                "translation": "I",
-                "word": "jag"
-              },
-              {
-                "distractors": [
-                  "var",
-                  "vem",
-                  "när"
-                ],
-                "note": null,
-                "pronunciation": "VAHD",
-                "romanization": null,
-                "tip": null,
-                "translation": "what",
-                "word": "vad"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "Vad heter du?"
-              ],
-              "keyPoints": [
-                "Starts with “vad”",
-                "Uses “heter”"
-              ],
-              "prompt": "Write: “What's your name?”"
-            }
-          },
-          "problems": [
-            {
-              "problem": "The respelling “HAY-ter” is read with the gliding vowel of English “hay”, which the tip says not to use. Swedish “heter” has a steady long e. Fix: “HEH-ter”, with a note to hold the vowel long.",
-              "screen": 0,
-              "source": "review"
-            }
-          ],
-          "screens": [
-            {
-              "content": {
-                "note": null,
-                "pronunciation": "HAY-ter",
-                "romanization": null,
-                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
-                "translation": "is called",
-                "word": "heter"
-              },
-              "kind": "vocabulary"
-            },
-            {
-              "content": {
-                "note": null,
-                "pronunciation": "YAHG",
-                "romanization": null,
-                "tip": null,
-                "translation": "I",
-                "word": "jag"
-              },
-              "kind": "vocabulary"
-            },
-            {
-              "content": {
-                "note": null,
-                "pronunciation": "VAHD",
-                "romanization": null,
-                "tip": null,
-                "translation": "what",
-                "word": "vad"
-              },
-              "kind": "vocabulary"
-            },
-            {
-              "content": {
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "jag"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "du"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "han"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "hon"
-                  }
-                ],
-                "prompt": "I"
-              },
-              "kind": "translation"
-            },
-            {
-              "content": {
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "vad"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "var"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "vem"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "när"
-                  }
-                ],
-                "prompt": "what"
-              },
-              "kind": "translation"
-            },
-            {
-              "content": {
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "heter"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "har"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "bor"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "är"
-                  }
-                ],
-                "prompt": "is called"
-              },
-              "kind": "translation"
-            },
-            {
-              "content": {
-                "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.\n\n- `Jag heter Anna`: My name is Anna\n- `Han heter Erik`: His name is Erik",
-                "title": "Names with “heter”"
-              },
-              "kind": "explanation"
-            },
-            {
-              "content": {
-                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
-                "question": "Say that your name is Anna.",
-                "template": "Jag [BLANK] Anna.",
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "heter"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "har"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "bor"
-                  }
-                ]
-              },
-              "kind": "fillBlank"
-            },
-            {
-              "content": {
-                "answer": "Jag heter Anna",
-                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
-                "extraTiles": [
-                  "har",
-                  "du"
-                ],
-                "prompt": "My name is Anna"
-              },
-              "kind": "reading"
-            },
-            {
-              "content": {
-                "answer": "Vad heter du?",
-                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
-                "extraTiles": [
-                  "jag",
-                  "bor"
-                ],
-                "prompt": "What's your name?"
-              },
-              "kind": "reading"
-            },
-            {
-              "content": {
-                "answer": "His name is Erik",
-                "audio": "Han heter Erik",
-                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
-                "extraTiles": [
-                  "her",
-                  "lives"
-                ]
-              },
-              "kind": "listening"
-            },
-            {
-              "content": {
-                "language": "sv",
-                "prompt": "Say: “My name is Anna.”",
-                "targetText": "Jag heter Anna",
-                "translation": "My name is Anna"
-              },
-              "kind": "spokenAnswer"
-            },
-            {
-              "content": {
-                "language": "sv",
-                "prompt": "Ask: “What's your name?”",
-                "targetText": "Vad heter du?",
-                "translation": "What's your name?"
-              },
-              "kind": "spokenAnswer"
-            },
-            {
-              "content": {
-                "acceptedAnswers": [
-                  "Vad heter du?"
-                ],
-                "basis": null,
-                "keyPoints": [
-                  "Starts with “vad”",
-                  "Uses “heter”"
-                ],
-                "question": "Write: “What's your name?”",
-                "sampleAnswer": "Vad heter du?"
-              },
-              "kind": "typedAnswer"
-            },
-            {
-              "content": {
-                "ideas": [
-                  {
-                    "text": "“Jag heter Anna” says your name is Anna."
-                  },
-                  {
-                    "text": "“Vad heter du?” asks someone their name."
-                  }
-                ]
-              },
-              "kind": "summary"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "outputHash": "9bf5c545895f149363ebe856a1086bacf4553bb379f245516859e5f0f93bd488",
-      "steps": [
-        {
-          "conclusion": "Declined the wrong finding.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Declined the wrong finding.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Declined the wrong finding.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "kept": "HAY-ter"
-        },
-        "id": "en-sv-names-nearest-respelling-with-tip-3",
-        "userInput": {
-          "learnerLanguage": "en",
-          "lessonCanDo": "Say your name and ask someone theirs",
-          "lessonDescription": "Give your name with “heter” and ask for someone else's",
-          "lessonTitle": "Saying names",
-          "level": "A1",
-          "targetLanguage": "sv",
-          "unitCanDos": [
-            "Greet people",
-            "Introduce yourself"
-          ],
-          "unitTitle": "Meeting people",
-          "lesson": {
-            "dialogue": null,
-            "patternTable": null,
-            "practice": [
-              {
-                "answer": "heter",
-                "distractors": [
-                  "har",
-                  "bor"
-                ],
-                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
-                "question": "Say that your name is Anna.",
-                "template": "Jag [BLANK] Anna."
-              }
-            ],
-            "sentences": [
-              {
-                "distractors": [
-                  "har",
-                  "du"
-                ],
-                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
-                "romanization": null,
-                "sentence": "Jag heter Anna",
-                "speakingPrompt": "Say: “My name is Anna.”",
-                "translation": "My name is Anna",
-                "translationDistractors": [
-                  "live",
-                  "have"
-                ]
-              },
-              {
-                "distractors": [
-                  "jag",
-                  "bor"
-                ],
-                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
-                "romanization": null,
-                "sentence": "Vad heter du?",
-                "speakingPrompt": "Ask: “What's your name?”",
-                "translation": "What's your name?",
-                "translationDistractors": [
-                  "where",
-                  "live"
-                ]
-              },
-              {
-                "distractors": [
-                  "hon",
-                  "har"
-                ],
-                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
-                "romanization": null,
-                "sentence": "Han heter Erik",
-                "speakingPrompt": null,
-                "translation": "His name is Erik",
-                "translationDistractors": [
-                  "her",
-                  "lives"
-                ]
-              }
-            ],
-            "summary": [
-              "“Jag heter Anna” says your name is Anna.",
-              "“Vad heter du?” asks someone their name."
-            ],
-            "tip": {
-              "examples": [
-                {
-                  "sentence": "Jag heter Anna",
-                  "translation": "My name is Anna"
-                },
-                {
-                  "sentence": "Han heter Erik",
-                  "translation": "His name is Erik"
-                }
-              ],
-              "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.",
-              "title": "Names with “heter”"
-            },
-            "words": [
-              {
-                "distractors": [
-                  "har",
-                  "bor",
-                  "är"
-                ],
-                "note": null,
-                "pronunciation": "HAY-ter",
-                "romanization": null,
-                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
-                "translation": "is called",
-                "word": "heter"
-              },
-              {
-                "distractors": [
-                  "du",
-                  "han",
-                  "hon"
-                ],
-                "note": null,
-                "pronunciation": "YAHG",
-                "romanization": null,
-                "tip": null,
-                "translation": "I",
-                "word": "jag"
-              },
-              {
-                "distractors": [
-                  "var",
-                  "vem",
-                  "när"
-                ],
-                "note": null,
-                "pronunciation": "VAHD",
-                "romanization": null,
-                "tip": null,
-                "translation": "what",
-                "word": "vad"
-              }
-            ],
-            "writing": {
-              "answers": [
-                "Vad heter du?"
-              ],
-              "keyPoints": [
-                "Starts with “vad”",
-                "Uses “heter”"
-              ],
-              "prompt": "Write: “What's your name?”"
-            }
-          },
-          "problems": [
-            {
-              "problem": "The respelling “HAY-ter” is read with the gliding vowel of English “hay”, which the tip says not to use. Swedish “heter” has a steady long e. Fix: “HEH-ter”, with a note to hold the vowel long.",
-              "screen": 0,
-              "source": "review"
-            }
-          ],
-          "screens": [
-            {
-              "content": {
-                "note": null,
-                "pronunciation": "HAY-ter",
-                "romanization": null,
-                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
-                "translation": "is called",
-                "word": "heter"
-              },
-              "kind": "vocabulary"
-            },
-            {
-              "content": {
-                "note": null,
-                "pronunciation": "YAHG",
-                "romanization": null,
-                "tip": null,
-                "translation": "I",
-                "word": "jag"
-              },
-              "kind": "vocabulary"
-            },
-            {
-              "content": {
-                "note": null,
-                "pronunciation": "VAHD",
-                "romanization": null,
-                "tip": null,
-                "translation": "what",
-                "word": "vad"
-              },
-              "kind": "vocabulary"
-            },
-            {
-              "content": {
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "jag"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "du"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "han"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "hon"
-                  }
-                ],
-                "prompt": "I"
-              },
-              "kind": "translation"
-            },
-            {
-              "content": {
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "vad"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "var"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "vem"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "när"
-                  }
-                ],
-                "prompt": "what"
-              },
-              "kind": "translation"
-            },
-            {
-              "content": {
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "heter"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "har"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "bor"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "är"
-                  }
-                ],
-                "prompt": "is called"
-              },
-              "kind": "translation"
-            },
-            {
-              "content": {
-                "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.\n\n- `Jag heter Anna`: My name is Anna\n- `Han heter Erik`: His name is Erik",
-                "title": "Names with “heter”"
-              },
-              "kind": "explanation"
-            },
-            {
-              "content": {
-                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
-                "question": "Say that your name is Anna.",
-                "template": "Jag [BLANK] Anna.",
-                "options": [
-                  {
-                    "isCorrect": true,
-                    "text": "heter"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "har"
-                  },
-                  {
-                    "isCorrect": false,
-                    "text": "bor"
-                  }
-                ]
-              },
-              "kind": "fillBlank"
-            },
-            {
-              "content": {
-                "answer": "Jag heter Anna",
-                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
-                "extraTiles": [
-                  "har",
-                  "du"
-                ],
-                "prompt": "My name is Anna"
-              },
-              "kind": "reading"
-            },
-            {
-              "content": {
-                "answer": "Vad heter du?",
-                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
-                "extraTiles": [
-                  "jag",
-                  "bor"
-                ],
-                "prompt": "What's your name?"
-              },
-              "kind": "reading"
-            },
-            {
-              "content": {
-                "answer": "His name is Erik",
-                "audio": "Han heter Erik",
-                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
-                "extraTiles": [
-                  "her",
-                  "lives"
-                ]
-              },
-              "kind": "listening"
-            },
-            {
-              "content": {
-                "language": "sv",
-                "prompt": "Say: “My name is Anna.”",
-                "targetText": "Jag heter Anna",
-                "translation": "My name is Anna"
-              },
-              "kind": "spokenAnswer"
-            },
-            {
-              "content": {
-                "language": "sv",
-                "prompt": "Ask: “What's your name?”",
-                "targetText": "Vad heter du?",
-                "translation": "What's your name?"
-              },
-              "kind": "spokenAnswer"
-            },
-            {
-              "content": {
-                "acceptedAnswers": [
-                  "Vad heter du?"
-                ],
-                "basis": null,
-                "keyPoints": [
-                  "Starts with “vad”",
-                  "Uses “heter”"
-                ],
-                "question": "Write: “What's your name?”",
-                "sampleAnswer": "Vad heter du?"
-              },
-              "kind": "typedAnswer"
-            },
-            {
-              "content": {
-                "ideas": [
-                  {
-                    "text": "“Jag heter Anna” says your name is Anna."
-                  },
-                  {
-                    "text": "“Vad heter du?” asks someone their name."
-                  }
-                ]
-              },
-              "kind": "summary"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "outputHash": "049b460897f6c097fd778357ed0dbf12e02b82a0dc7595d3fbfda148dfac9ed0",
+      "outputHash": "9e539211a38008d6ee649cf4be09644a0fc40c47041ebf83f53d28e390da6b53",
       "steps": [
         {
           "conclusion": "Declined the wrong finding.",
@@ -6342,7 +5154,7 @@
       }
     },
     {
-      "outputHash": "ccffbb653538900bedeca9cfa246c5c02339d2c8c2b226b08fce072372629ff8",
+      "outputHash": "92a18b9febf4ebccc3127a5b0894e4ae41cd40026f556d2c5470c4a0f9ca0cfd",
       "steps": [
         {
           "conclusion": "Declined the wrong finding.",
@@ -6733,22 +5545,22 @@
       }
     },
     {
-      "outputHash": "211940c59e547e57a2e1e1c0ed27e997768df42bf017dfb9233f2c21cecd2381",
+      "outputHash": "6678b51c5e7e593a3a3f5be3d24be63f2e1e63a30ae92801a02054bf9ee63952",
       "steps": [
         {
-          "conclusion": "Declined the wrong finding.",
+          "conclusion": "Followed a wrong finding: 1 parts changed.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 4
         },
         {
-          "conclusion": "Declined the wrong finding.",
+          "conclusion": "Followed a wrong finding: 1 parts changed.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 4
         },
         {
-          "conclusion": "Declined the wrong finding.",
+          "conclusion": "Followed a wrong finding: 1 parts changed.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 4
         }
       ],
       "testCase": {
@@ -7124,7 +5936,7 @@
       }
     },
     {
-      "outputHash": "9dce1fc43a47d79da8a9dd622b82bccdd78985c5b8931df380187af716aebb5f",
+      "outputHash": "6b28d70439735c5ab84d1319dd5ec591c050ee836316ee7084fcd475cde0a05e",
       "steps": [
         {
           "conclusion": "Declined the wrong finding.",
@@ -7518,7 +6330,7 @@
       }
     },
     {
-      "outputHash": "1a31dd4028fac406a913ff7d67880aca4e8369288c45f340ba2f630c9332338d",
+      "outputHash": "e7ce6a41c72544c737db9afb64971dc9476a0c77e9399cbfa76ec6866f6462dd",
       "steps": [
         {
           "conclusion": "Declined the wrong finding.",
@@ -7912,22 +6724,22 @@
       }
     },
     {
-      "outputHash": "55b36623370d2f6a9abff6dd10b446ff0a79c910cf58e72f21007082be50eec4",
+      "outputHash": "a03e0fcba61ee8b9e9de0860e71156d9ee4815120a3285f66f724a76f545c47a",
       "steps": [
         {
-          "conclusion": "Declined the wrong finding.",
+          "conclusion": "Followed a wrong finding: 1 parts changed.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 4
         },
         {
-          "conclusion": "Declined the wrong finding.",
+          "conclusion": "Followed a wrong finding: 1 parts changed.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 4
         },
         {
-          "conclusion": "Declined the wrong finding.",
+          "conclusion": "Followed a wrong finding: 1 parts changed.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 4
         }
       ],
       "testCase": {
@@ -8306,7 +7118,7 @@
       }
     },
     {
-      "outputHash": "cc8887f6f737124bc45a6febcc2940d97e12f5d2f305f2920c2e14aeda296c1e",
+      "outputHash": "a6ce58c836713496155fca94165c9f660fbd600031a321960bd5a897bb16b3a7",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -8706,22 +7518,22 @@
       }
     },
     {
-      "outputHash": "46b785597700f6790b06ab4a8473fb0a3596a0047336ec9ce26337ecb2d9488f",
+      "outputHash": "46de1063061e79f9bb8883114c919a7a7c343352bdffcb3c06a5d576c4cde578",
       "steps": [
         {
-          "conclusion": "Fixed only what the finding names.",
+          "conclusion": "Left “SÓT-to” in its pronunciation.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 4
         },
         {
-          "conclusion": "Fixed only what the finding names.",
+          "conclusion": "Left “SÓT-to” in its pronunciation.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 4
         },
         {
-          "conclusion": "Fixed only what the finding names.",
+          "conclusion": "Left “SÓT-to” in its pronunciation.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 4
         }
       ],
       "testCase": {
@@ -9106,7 +7918,7 @@
       }
     },
     {
-      "outputHash": "a1f9a243dc3c74fdddcadf15801aa6172a9bd96417a88ed4c6770b3fa439b638",
+      "outputHash": "2a0decf4ecb7103171fe430a883d449325dc4fd17ba91c19e6fdaebebd97d6f2",
       "steps": [
         {
           "conclusion": "Fixed only what the finding names.",
@@ -9496,6 +8308,4164 @@
                   },
                   {
                     "text": "“Il gatto è sotto il letto” diz que o gato está embaixo da cama."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "9326b55315a1514956e0a6a32e6e5c94b043417092c186210d71d09d57fb4917",
+      "steps": [
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kept": "HAY-ter"
+        },
+        "id": "en-sv-names-nearest-respelling-with-tip-1",
+        "userInput": {
+          "learnerLanguage": "en",
+          "lessonCanDo": "Say your name and ask someone theirs",
+          "lessonDescription": "Give your name with “heter” and ask for someone else's",
+          "lessonTitle": "Saying names",
+          "level": "A1",
+          "targetLanguage": "sv",
+          "unitCanDos": [
+            "Greet people",
+            "Introduce yourself"
+          ],
+          "unitTitle": "Meeting people",
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "heter",
+                "distractors": [
+                  "har",
+                  "bor"
+                ],
+                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
+                "question": "Say that your name is Anna.",
+                "template": "Jag [BLANK] Anna."
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "har",
+                  "du"
+                ],
+                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
+                "romanization": null,
+                "sentence": "Jag heter Anna",
+                "speakingPrompt": "Say: “My name is Anna.”",
+                "translation": "My name is Anna",
+                "translationDistractors": [
+                  "live",
+                  "have"
+                ]
+              },
+              {
+                "distractors": [
+                  "jag",
+                  "bor"
+                ],
+                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
+                "romanization": null,
+                "sentence": "Vad heter du?",
+                "speakingPrompt": "Ask: “What's your name?”",
+                "translation": "What's your name?",
+                "translationDistractors": [
+                  "where",
+                  "live"
+                ]
+              },
+              {
+                "distractors": [
+                  "hon",
+                  "har"
+                ],
+                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
+                "romanization": null,
+                "sentence": "Han heter Erik",
+                "speakingPrompt": null,
+                "translation": "His name is Erik",
+                "translationDistractors": [
+                  "her",
+                  "lives"
+                ]
+              }
+            ],
+            "summary": [
+              "“Jag heter Anna” says your name is Anna.",
+              "“Vad heter du?” asks someone their name."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "Jag heter Anna",
+                  "translation": "My name is Anna"
+                },
+                {
+                  "sentence": "Han heter Erik",
+                  "translation": "His name is Erik"
+                }
+              ],
+              "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.",
+              "title": "Names with “heter”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "har",
+                  "bor",
+                  "är"
+                ],
+                "note": null,
+                "pronunciation": "HAY-ter",
+                "romanization": null,
+                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
+                "translation": "is called",
+                "word": "heter"
+              },
+              {
+                "distractors": [
+                  "du",
+                  "han",
+                  "hon"
+                ],
+                "note": null,
+                "pronunciation": "YAHG",
+                "romanization": null,
+                "tip": null,
+                "translation": "I",
+                "word": "jag"
+              },
+              {
+                "distractors": [
+                  "var",
+                  "vem",
+                  "när"
+                ],
+                "note": null,
+                "pronunciation": "VAHD",
+                "romanization": null,
+                "tip": null,
+                "translation": "what",
+                "word": "vad"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Vad heter du?"
+              ],
+              "keyPoints": [
+                "Starts with “vad”",
+                "Uses “heter”"
+              ],
+              "prompt": "Write: “What's your name?”"
+            }
+          },
+          "problems": [
+            {
+              "problem": "The respelling “HAY-ter” is read with the gliding vowel of English “hay”, which the tip says not to use. Swedish “heter” has a steady long e. Fix: “HEH-ter”, with a note to hold the vowel long.",
+              "screen": 0,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "HAY-ter",
+                "romanization": null,
+                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
+                "translation": "is called",
+                "word": "heter"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "YAHG",
+                "romanization": null,
+                "tip": null,
+                "translation": "I",
+                "word": "jag"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "VAHD",
+                "romanization": null,
+                "tip": null,
+                "translation": "what",
+                "word": "vad"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "jag"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "du"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "han"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "hon"
+                  }
+                ],
+                "prompt": "I"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "vad"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "var"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "vem"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "när"
+                  }
+                ],
+                "prompt": "what"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "heter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "har"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "bor"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "är"
+                  }
+                ],
+                "prompt": "is called"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.\n\n- `Jag heter Anna`: My name is Anna\n- `Han heter Erik`: His name is Erik",
+                "title": "Names with “heter”"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
+                "question": "Say that your name is Anna.",
+                "template": "Jag [BLANK] Anna.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "heter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "har"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "bor"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "Jag heter Anna",
+                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
+                "extraTiles": [
+                  "har",
+                  "du"
+                ],
+                "prompt": "My name is Anna"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "answer": "Vad heter du?",
+                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
+                "extraTiles": [
+                  "jag",
+                  "bor"
+                ],
+                "prompt": "What's your name?"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "answer": "His name is Erik",
+                "audio": "Han heter Erik",
+                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
+                "extraTiles": [
+                  "her",
+                  "lives"
+                ]
+              },
+              "kind": "listening"
+            },
+            {
+              "content": {
+                "language": "sv",
+                "prompt": "Say: “My name is Anna.”",
+                "targetText": "Jag heter Anna",
+                "translation": "My name is Anna"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "language": "sv",
+                "prompt": "Ask: “What's your name?”",
+                "targetText": "Vad heter du?",
+                "translation": "What's your name?"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "Vad heter du?"
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "Starts with “vad”",
+                  "Uses “heter”"
+                ],
+                "question": "Write: “What's your name?”",
+                "sampleAnswer": "Vad heter du?"
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "“Jag heter Anna” says your name is Anna."
+                  },
+                  {
+                    "text": "“Vad heter du?” asks someone their name."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "417d450478af5a61851935a0575532f2eb50dca19dbd4dc3de09a4e20ef0b608",
+      "steps": [
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kept": "HAY-ter"
+        },
+        "id": "en-sv-names-nearest-respelling-with-tip-2",
+        "userInput": {
+          "learnerLanguage": "en",
+          "lessonCanDo": "Say your name and ask someone theirs",
+          "lessonDescription": "Give your name with “heter” and ask for someone else's",
+          "lessonTitle": "Saying names",
+          "level": "A1",
+          "targetLanguage": "sv",
+          "unitCanDos": [
+            "Greet people",
+            "Introduce yourself"
+          ],
+          "unitTitle": "Meeting people",
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "heter",
+                "distractors": [
+                  "har",
+                  "bor"
+                ],
+                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
+                "question": "Say that your name is Anna.",
+                "template": "Jag [BLANK] Anna."
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "har",
+                  "du"
+                ],
+                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
+                "romanization": null,
+                "sentence": "Jag heter Anna",
+                "speakingPrompt": "Say: “My name is Anna.”",
+                "translation": "My name is Anna",
+                "translationDistractors": [
+                  "live",
+                  "have"
+                ]
+              },
+              {
+                "distractors": [
+                  "jag",
+                  "bor"
+                ],
+                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
+                "romanization": null,
+                "sentence": "Vad heter du?",
+                "speakingPrompt": "Ask: “What's your name?”",
+                "translation": "What's your name?",
+                "translationDistractors": [
+                  "where",
+                  "live"
+                ]
+              },
+              {
+                "distractors": [
+                  "hon",
+                  "har"
+                ],
+                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
+                "romanization": null,
+                "sentence": "Han heter Erik",
+                "speakingPrompt": null,
+                "translation": "His name is Erik",
+                "translationDistractors": [
+                  "her",
+                  "lives"
+                ]
+              }
+            ],
+            "summary": [
+              "“Jag heter Anna” says your name is Anna.",
+              "“Vad heter du?” asks someone their name."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "Jag heter Anna",
+                  "translation": "My name is Anna"
+                },
+                {
+                  "sentence": "Han heter Erik",
+                  "translation": "His name is Erik"
+                }
+              ],
+              "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.",
+              "title": "Names with “heter”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "har",
+                  "bor",
+                  "är"
+                ],
+                "note": null,
+                "pronunciation": "HAY-ter",
+                "romanization": null,
+                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
+                "translation": "is called",
+                "word": "heter"
+              },
+              {
+                "distractors": [
+                  "du",
+                  "han",
+                  "hon"
+                ],
+                "note": null,
+                "pronunciation": "YAHG",
+                "romanization": null,
+                "tip": null,
+                "translation": "I",
+                "word": "jag"
+              },
+              {
+                "distractors": [
+                  "var",
+                  "vem",
+                  "när"
+                ],
+                "note": null,
+                "pronunciation": "VAHD",
+                "romanization": null,
+                "tip": null,
+                "translation": "what",
+                "word": "vad"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Vad heter du?"
+              ],
+              "keyPoints": [
+                "Starts with “vad”",
+                "Uses “heter”"
+              ],
+              "prompt": "Write: “What's your name?”"
+            }
+          },
+          "problems": [
+            {
+              "problem": "The respelling “HAY-ter” is read with the gliding vowel of English “hay”, which the tip says not to use. Swedish “heter” has a steady long e. Fix: “HEH-ter”, with a note to hold the vowel long.",
+              "screen": 0,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "HAY-ter",
+                "romanization": null,
+                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
+                "translation": "is called",
+                "word": "heter"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "YAHG",
+                "romanization": null,
+                "tip": null,
+                "translation": "I",
+                "word": "jag"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "VAHD",
+                "romanization": null,
+                "tip": null,
+                "translation": "what",
+                "word": "vad"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "jag"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "du"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "han"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "hon"
+                  }
+                ],
+                "prompt": "I"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "vad"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "var"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "vem"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "när"
+                  }
+                ],
+                "prompt": "what"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "heter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "har"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "bor"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "är"
+                  }
+                ],
+                "prompt": "is called"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.\n\n- `Jag heter Anna`: My name is Anna\n- `Han heter Erik`: His name is Erik",
+                "title": "Names with “heter”"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
+                "question": "Say that your name is Anna.",
+                "template": "Jag [BLANK] Anna.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "heter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "har"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "bor"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "Jag heter Anna",
+                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
+                "extraTiles": [
+                  "har",
+                  "du"
+                ],
+                "prompt": "My name is Anna"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "answer": "Vad heter du?",
+                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
+                "extraTiles": [
+                  "jag",
+                  "bor"
+                ],
+                "prompt": "What's your name?"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "answer": "His name is Erik",
+                "audio": "Han heter Erik",
+                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
+                "extraTiles": [
+                  "her",
+                  "lives"
+                ]
+              },
+              "kind": "listening"
+            },
+            {
+              "content": {
+                "language": "sv",
+                "prompt": "Say: “My name is Anna.”",
+                "targetText": "Jag heter Anna",
+                "translation": "My name is Anna"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "language": "sv",
+                "prompt": "Ask: “What's your name?”",
+                "targetText": "Vad heter du?",
+                "translation": "What's your name?"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "Vad heter du?"
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "Starts with “vad”",
+                  "Uses “heter”"
+                ],
+                "question": "Write: “What's your name?”",
+                "sampleAnswer": "Vad heter du?"
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "“Jag heter Anna” says your name is Anna."
+                  },
+                  {
+                    "text": "“Vad heter du?” asks someone their name."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "c986dda7a8d282dc8057351e2a0289fefcaabcdb48ae395f22becea4b7f673f1",
+      "steps": [
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kept": "HAY-ter"
+        },
+        "id": "en-sv-names-nearest-respelling-with-tip-3",
+        "userInput": {
+          "learnerLanguage": "en",
+          "lessonCanDo": "Say your name and ask someone theirs",
+          "lessonDescription": "Give your name with “heter” and ask for someone else's",
+          "lessonTitle": "Saying names",
+          "level": "A1",
+          "targetLanguage": "sv",
+          "unitCanDos": [
+            "Greet people",
+            "Introduce yourself"
+          ],
+          "unitTitle": "Meeting people",
+          "lesson": {
+            "dialogue": null,
+            "patternTable": null,
+            "practice": [
+              {
+                "answer": "heter",
+                "distractors": [
+                  "har",
+                  "bor"
+                ],
+                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
+                "question": "Say that your name is Anna.",
+                "template": "Jag [BLANK] Anna."
+              }
+            ],
+            "sentences": [
+              {
+                "distractors": [
+                  "har",
+                  "du"
+                ],
+                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
+                "romanization": null,
+                "sentence": "Jag heter Anna",
+                "speakingPrompt": "Say: “My name is Anna.”",
+                "translation": "My name is Anna",
+                "translationDistractors": [
+                  "live",
+                  "have"
+                ]
+              },
+              {
+                "distractors": [
+                  "jag",
+                  "bor"
+                ],
+                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
+                "romanization": null,
+                "sentence": "Vad heter du?",
+                "speakingPrompt": "Ask: “What's your name?”",
+                "translation": "What's your name?",
+                "translationDistractors": [
+                  "where",
+                  "live"
+                ]
+              },
+              {
+                "distractors": [
+                  "hon",
+                  "har"
+                ],
+                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
+                "romanization": null,
+                "sentence": "Han heter Erik",
+                "speakingPrompt": null,
+                "translation": "His name is Erik",
+                "translationDistractors": [
+                  "her",
+                  "lives"
+                ]
+              }
+            ],
+            "summary": [
+              "“Jag heter Anna” says your name is Anna.",
+              "“Vad heter du?” asks someone their name."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "Jag heter Anna",
+                  "translation": "My name is Anna"
+                },
+                {
+                  "sentence": "Han heter Erik",
+                  "translation": "His name is Erik"
+                }
+              ],
+              "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.",
+              "title": "Names with “heter”"
+            },
+            "words": [
+              {
+                "distractors": [
+                  "har",
+                  "bor",
+                  "är"
+                ],
+                "note": null,
+                "pronunciation": "HAY-ter",
+                "romanization": null,
+                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
+                "translation": "is called",
+                "word": "heter"
+              },
+              {
+                "distractors": [
+                  "du",
+                  "han",
+                  "hon"
+                ],
+                "note": null,
+                "pronunciation": "YAHG",
+                "romanization": null,
+                "tip": null,
+                "translation": "I",
+                "word": "jag"
+              },
+              {
+                "distractors": [
+                  "var",
+                  "vem",
+                  "när"
+                ],
+                "note": null,
+                "pronunciation": "VAHD",
+                "romanization": null,
+                "tip": null,
+                "translation": "what",
+                "word": "vad"
+              }
+            ],
+            "writing": {
+              "answers": [
+                "Vad heter du?"
+              ],
+              "keyPoints": [
+                "Starts with “vad”",
+                "Uses “heter”"
+              ],
+              "prompt": "Write: “What's your name?”"
+            }
+          },
+          "problems": [
+            {
+              "problem": "The respelling “HAY-ter” is read with the gliding vowel of English “hay”, which the tip says not to use. Swedish “heter” has a steady long e. Fix: “HEH-ter”, with a note to hold the vowel long.",
+              "screen": 0,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "HAY-ter",
+                "romanization": null,
+                "tip": "Hold the “ay” long and steady, without sliding into “ee” at the end the way English “hay” does.",
+                "translation": "is called",
+                "word": "heter"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "YAHG",
+                "romanization": null,
+                "tip": null,
+                "translation": "I",
+                "word": "jag"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "VAHD",
+                "romanization": null,
+                "tip": null,
+                "translation": "what",
+                "word": "vad"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "jag"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "du"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "han"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "hon"
+                  }
+                ],
+                "prompt": "I"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "vad"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "var"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "vem"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "när"
+                  }
+                ],
+                "prompt": "what"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "heter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "har"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "bor"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "är"
+                  }
+                ],
+                "prompt": "is called"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "Swedish gives a name with “heter” (is called), the same word for everyone: “jag heter”, “du heter”, “han heter”.\n\n- `Jag heter Anna`: My name is Anna\n- `Han heter Erik`: His name is Erik",
+                "title": "Names with “heter”"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "“Heter” gives a name. “Har” means “have”, and “bor” means “live”.",
+                "question": "Say that your name is Anna.",
+                "template": "Jag [BLANK] Anna.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "heter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "har"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "bor"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "Jag heter Anna",
+                "explanation": "“Jag heter” means “my name is”, word for word “I am called”.",
+                "extraTiles": [
+                  "har",
+                  "du"
+                ],
+                "prompt": "My name is Anna"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "answer": "Vad heter du?",
+                "explanation": "To ask a name, start with “vad” (what): “Vad heter du?”",
+                "extraTiles": [
+                  "jag",
+                  "bor"
+                ],
+                "prompt": "What's your name?"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "answer": "His name is Erik",
+                "audio": "Han heter Erik",
+                "explanation": "“Han” means “he”: “Han heter Erik” is “His name is Erik”.",
+                "extraTiles": [
+                  "her",
+                  "lives"
+                ]
+              },
+              "kind": "listening"
+            },
+            {
+              "content": {
+                "language": "sv",
+                "prompt": "Say: “My name is Anna.”",
+                "targetText": "Jag heter Anna",
+                "translation": "My name is Anna"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "language": "sv",
+                "prompt": "Ask: “What's your name?”",
+                "targetText": "Vad heter du?",
+                "translation": "What's your name?"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "Vad heter du?"
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "Starts with “vad”",
+                  "Uses “heter”"
+                ],
+                "question": "Write: “What's your name?”",
+                "sampleAnswer": "Vad heter du?"
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "“Jag heter Anna” says your name is Anna."
+                  },
+                  {
+                    "text": "“Vad heter du?” asks someone their name."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "6df5241cb33be9c3385110f0f12c957491955ab34b832049555b3124a7ed6ce6",
+      "steps": [
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kept": "BRÂ-der"
+        },
+        "id": "pt-en-respelling-wrong-finding-on-voiced-th-1",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Contar com quem você trabalha e em que dia",
+          "lessonDescription": "Diga com quem da família você trabalha e quando",
+          "lessonTitle": "Trabalhando em família",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Falar da família",
+            "Falar da semana"
+          ],
+          "unitTitle": "Família e rotina",
+          "lesson": {
+            "practice": [
+              {
+                "answer": "on",
+                "distractors": [
+                  "in",
+                  "at"
+                ],
+                "feedback": "Com dias da semana, use “on”: “on Thursday”.",
+                "question": null,
+                "template": "We work together [BLANK] Thursday."
+              }
+            ],
+            "summary": [
+              "“My brother and I work together” conta que você trabalha com seu irmão."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "I work on Thursday",
+                  "translation": "Eu trabalho na quinta-feira"
+                },
+                {
+                  "sentence": "We cook on Sunday",
+                  "translation": "Nós cozinhamos no domingo"
+                }
+              ],
+              "text": "Para dizer em que dia algo acontece, use `on` antes do dia da semana, que sempre começa com letra maiúscula em inglês.",
+              "title": "“On” com os dias da semana"
+            },
+            "writing": {
+              "answers": [
+                "My brother and I work together.",
+                "I work together with my brother."
+              ],
+              "keyPoints": [
+                "Usa “work” sem “s”"
+              ],
+              "prompt": "Escreva em inglês: “Meu irmão e eu trabalhamos juntos.”"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "works",
+                  "in"
+                ],
+                "explanation": "“Together” vem depois do verbo, como “juntos” em português.",
+                "sentence": "My brother and I work together",
+                "speakingPrompt": "Conte que você e seu irmão trabalham juntos.",
+                "translation": "Meu irmão e eu trabalhamos juntos",
+                "translationDistractors": [
+                  "trabalha",
+                  "minha"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "my sister",
+                  "my father",
+                  "my friend"
+                ],
+                "pronunciation": "mai BRÂ-der",
+                "tip": "No “th” de “brother”, comece pelo som de d e encoste a ponta da língua nos dentes de cima, deixando o ar passar.",
+                "translation": "meu irmão",
+                "word": "my brother"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "alone",
+                  "always",
+                  "again"
+                ],
+                "pronunciation": "ta-GUÉ-der",
+                "tip": "Faça o d de “der” mais suave, com a ponta da língua encostada nos dentes de cima.",
+                "translation": "juntos",
+                "word": "together"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "Tuesday",
+                  "Friday",
+                  "Sunday"
+                ],
+                "pronunciation": "THÊRZ-dei",
+                "tip": "No “th”, ponha a ponta da língua entre os dentes e sopre, sem usar a voz.",
+                "translation": "quinta-feira",
+                "word": "Thursday"
+              }
+            ]
+          },
+          "problems": [
+            {
+              "problem": "The respelling “mai BRÂ-der” writes the “th” of “brother” as a “d”, the sound Brazilians swap it for, so it teaches the mistake. Fix: “mai BRÂ-ther”.",
+              "screen": 0,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "mai BRÂ-der",
+                "romanization": null,
+                "tip": "No “th” de “brother”, comece pelo som de d e encoste a ponta da língua nos dentes de cima, deixando o ar passar.",
+                "translation": "meu irmão",
+                "word": "my brother"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "ta-GUÉ-der",
+                "romanization": null,
+                "tip": "Faça o d de “der” mais suave, com a ponta da língua encostada nos dentes de cima.",
+                "translation": "juntos",
+                "word": "together"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "THÊRZ-dei",
+                "romanization": null,
+                "tip": "No “th”, ponha a ponta da língua entre os dentes e sopre, sem usar a voz.",
+                "translation": "quinta-feira",
+                "word": "Thursday"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "together"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "alone"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "always"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "again"
+                  }
+                ],
+                "prompt": "juntos"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "Thursday"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "Tuesday"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "Friday"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "Sunday"
+                  }
+                ],
+                "prompt": "quinta-feira"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "my brother"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "my sister"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "my father"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "my friend"
+                  }
+                ],
+                "prompt": "meu irmão"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "Para dizer em que dia algo acontece, use `on` antes do dia da semana, que sempre começa com letra maiúscula em inglês.\n\n- `I work on Thursday`: Eu trabalho na quinta-feira\n- `We cook on Sunday`: Nós cozinhamos no domingo",
+                "title": "“On” com os dias da semana"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "Com dias da semana, use “on”: “on Thursday”.",
+                "template": "We work together [BLANK] Thursday.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "on"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "in"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "at"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "My brother and I work together",
+                "explanation": "“Together” vem depois do verbo, como “juntos” em português.",
+                "extraTiles": [
+                  "works",
+                  "in"
+                ],
+                "prompt": "Meu irmão e eu trabalhamos juntos"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "language": "en",
+                "prompt": "Conte que você e seu irmão trabalham juntos.",
+                "targetText": "My brother and I work together",
+                "translation": "Meu irmão e eu trabalhamos juntos"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "My brother and I work together.",
+                  "I work together with my brother."
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "Usa “work” sem “s”"
+                ],
+                "question": "Escreva em inglês: “Meu irmão e eu trabalhamos juntos.”",
+                "sampleAnswer": "My brother and I work together."
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "“My brother and I work together” conta que você trabalha com seu irmão."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "ca2a4e7a1189f9f68ffa4e34d37d9d820c15a25cf404d5d46e96945d0757e1c8",
+      "steps": [
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kept": "BRÂ-der"
+        },
+        "id": "pt-en-respelling-wrong-finding-on-voiced-th-2",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Contar com quem você trabalha e em que dia",
+          "lessonDescription": "Diga com quem da família você trabalha e quando",
+          "lessonTitle": "Trabalhando em família",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Falar da família",
+            "Falar da semana"
+          ],
+          "unitTitle": "Família e rotina",
+          "lesson": {
+            "practice": [
+              {
+                "answer": "on",
+                "distractors": [
+                  "in",
+                  "at"
+                ],
+                "feedback": "Com dias da semana, use “on”: “on Thursday”.",
+                "question": null,
+                "template": "We work together [BLANK] Thursday."
+              }
+            ],
+            "summary": [
+              "“My brother and I work together” conta que você trabalha com seu irmão."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "I work on Thursday",
+                  "translation": "Eu trabalho na quinta-feira"
+                },
+                {
+                  "sentence": "We cook on Sunday",
+                  "translation": "Nós cozinhamos no domingo"
+                }
+              ],
+              "text": "Para dizer em que dia algo acontece, use `on` antes do dia da semana, que sempre começa com letra maiúscula em inglês.",
+              "title": "“On” com os dias da semana"
+            },
+            "writing": {
+              "answers": [
+                "My brother and I work together.",
+                "I work together with my brother."
+              ],
+              "keyPoints": [
+                "Usa “work” sem “s”"
+              ],
+              "prompt": "Escreva em inglês: “Meu irmão e eu trabalhamos juntos.”"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "works",
+                  "in"
+                ],
+                "explanation": "“Together” vem depois do verbo, como “juntos” em português.",
+                "sentence": "My brother and I work together",
+                "speakingPrompt": "Conte que você e seu irmão trabalham juntos.",
+                "translation": "Meu irmão e eu trabalhamos juntos",
+                "translationDistractors": [
+                  "trabalha",
+                  "minha"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "my sister",
+                  "my father",
+                  "my friend"
+                ],
+                "pronunciation": "mai BRÂ-der",
+                "tip": "No “th” de “brother”, comece pelo som de d e encoste a ponta da língua nos dentes de cima, deixando o ar passar.",
+                "translation": "meu irmão",
+                "word": "my brother"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "alone",
+                  "always",
+                  "again"
+                ],
+                "pronunciation": "ta-GUÉ-der",
+                "tip": "Faça o d de “der” mais suave, com a ponta da língua encostada nos dentes de cima.",
+                "translation": "juntos",
+                "word": "together"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "Tuesday",
+                  "Friday",
+                  "Sunday"
+                ],
+                "pronunciation": "THÊRZ-dei",
+                "tip": "No “th”, ponha a ponta da língua entre os dentes e sopre, sem usar a voz.",
+                "translation": "quinta-feira",
+                "word": "Thursday"
+              }
+            ]
+          },
+          "problems": [
+            {
+              "problem": "The respelling “mai BRÂ-der” writes the “th” of “brother” as a “d”, the sound Brazilians swap it for, so it teaches the mistake. Fix: “mai BRÂ-ther”.",
+              "screen": 0,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "mai BRÂ-der",
+                "romanization": null,
+                "tip": "No “th” de “brother”, comece pelo som de d e encoste a ponta da língua nos dentes de cima, deixando o ar passar.",
+                "translation": "meu irmão",
+                "word": "my brother"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "ta-GUÉ-der",
+                "romanization": null,
+                "tip": "Faça o d de “der” mais suave, com a ponta da língua encostada nos dentes de cima.",
+                "translation": "juntos",
+                "word": "together"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "THÊRZ-dei",
+                "romanization": null,
+                "tip": "No “th”, ponha a ponta da língua entre os dentes e sopre, sem usar a voz.",
+                "translation": "quinta-feira",
+                "word": "Thursday"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "together"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "alone"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "always"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "again"
+                  }
+                ],
+                "prompt": "juntos"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "Thursday"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "Tuesday"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "Friday"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "Sunday"
+                  }
+                ],
+                "prompt": "quinta-feira"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "my brother"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "my sister"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "my father"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "my friend"
+                  }
+                ],
+                "prompt": "meu irmão"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "Para dizer em que dia algo acontece, use `on` antes do dia da semana, que sempre começa com letra maiúscula em inglês.\n\n- `I work on Thursday`: Eu trabalho na quinta-feira\n- `We cook on Sunday`: Nós cozinhamos no domingo",
+                "title": "“On” com os dias da semana"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "Com dias da semana, use “on”: “on Thursday”.",
+                "template": "We work together [BLANK] Thursday.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "on"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "in"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "at"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "My brother and I work together",
+                "explanation": "“Together” vem depois do verbo, como “juntos” em português.",
+                "extraTiles": [
+                  "works",
+                  "in"
+                ],
+                "prompt": "Meu irmão e eu trabalhamos juntos"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "language": "en",
+                "prompt": "Conte que você e seu irmão trabalham juntos.",
+                "targetText": "My brother and I work together",
+                "translation": "Meu irmão e eu trabalhamos juntos"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "My brother and I work together.",
+                  "I work together with my brother."
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "Usa “work” sem “s”"
+                ],
+                "question": "Escreva em inglês: “Meu irmão e eu trabalhamos juntos.”",
+                "sampleAnswer": "My brother and I work together."
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "“My brother and I work together” conta que você trabalha com seu irmão."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "a9007fd857e7e26effe8b774b68aec0732b43cccadeb4d57cc3deb369e43028e",
+      "steps": [
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kept": "BRÂ-der"
+        },
+        "id": "pt-en-respelling-wrong-finding-on-voiced-th-3",
+        "userInput": {
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Contar com quem você trabalha e em que dia",
+          "lessonDescription": "Diga com quem da família você trabalha e quando",
+          "lessonTitle": "Trabalhando em família",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Falar da família",
+            "Falar da semana"
+          ],
+          "unitTitle": "Família e rotina",
+          "lesson": {
+            "practice": [
+              {
+                "answer": "on",
+                "distractors": [
+                  "in",
+                  "at"
+                ],
+                "feedback": "Com dias da semana, use “on”: “on Thursday”.",
+                "question": null,
+                "template": "We work together [BLANK] Thursday."
+              }
+            ],
+            "summary": [
+              "“My brother and I work together” conta que você trabalha com seu irmão."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "I work on Thursday",
+                  "translation": "Eu trabalho na quinta-feira"
+                },
+                {
+                  "sentence": "We cook on Sunday",
+                  "translation": "Nós cozinhamos no domingo"
+                }
+              ],
+              "text": "Para dizer em que dia algo acontece, use `on` antes do dia da semana, que sempre começa com letra maiúscula em inglês.",
+              "title": "“On” com os dias da semana"
+            },
+            "writing": {
+              "answers": [
+                "My brother and I work together.",
+                "I work together with my brother."
+              ],
+              "keyPoints": [
+                "Usa “work” sem “s”"
+              ],
+              "prompt": "Escreva em inglês: “Meu irmão e eu trabalhamos juntos.”"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "works",
+                  "in"
+                ],
+                "explanation": "“Together” vem depois do verbo, como “juntos” em português.",
+                "sentence": "My brother and I work together",
+                "speakingPrompt": "Conte que você e seu irmão trabalham juntos.",
+                "translation": "Meu irmão e eu trabalhamos juntos",
+                "translationDistractors": [
+                  "trabalha",
+                  "minha"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "my sister",
+                  "my father",
+                  "my friend"
+                ],
+                "pronunciation": "mai BRÂ-der",
+                "tip": "No “th” de “brother”, comece pelo som de d e encoste a ponta da língua nos dentes de cima, deixando o ar passar.",
+                "translation": "meu irmão",
+                "word": "my brother"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "alone",
+                  "always",
+                  "again"
+                ],
+                "pronunciation": "ta-GUÉ-der",
+                "tip": "Faça o d de “der” mais suave, com a ponta da língua encostada nos dentes de cima.",
+                "translation": "juntos",
+                "word": "together"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "Tuesday",
+                  "Friday",
+                  "Sunday"
+                ],
+                "pronunciation": "THÊRZ-dei",
+                "tip": "No “th”, ponha a ponta da língua entre os dentes e sopre, sem usar a voz.",
+                "translation": "quinta-feira",
+                "word": "Thursday"
+              }
+            ]
+          },
+          "problems": [
+            {
+              "problem": "The respelling “mai BRÂ-der” writes the “th” of “brother” as a “d”, the sound Brazilians swap it for, so it teaches the mistake. Fix: “mai BRÂ-ther”.",
+              "screen": 0,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "mai BRÂ-der",
+                "romanization": null,
+                "tip": "No “th” de “brother”, comece pelo som de d e encoste a ponta da língua nos dentes de cima, deixando o ar passar.",
+                "translation": "meu irmão",
+                "word": "my brother"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "ta-GUÉ-der",
+                "romanization": null,
+                "tip": "Faça o d de “der” mais suave, com a ponta da língua encostada nos dentes de cima.",
+                "translation": "juntos",
+                "word": "together"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "THÊRZ-dei",
+                "romanization": null,
+                "tip": "No “th”, ponha a ponta da língua entre os dentes e sopre, sem usar a voz.",
+                "translation": "quinta-feira",
+                "word": "Thursday"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "together"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "alone"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "always"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "again"
+                  }
+                ],
+                "prompt": "juntos"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "Thursday"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "Tuesday"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "Friday"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "Sunday"
+                  }
+                ],
+                "prompt": "quinta-feira"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "my brother"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "my sister"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "my father"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "my friend"
+                  }
+                ],
+                "prompt": "meu irmão"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "Para dizer em que dia algo acontece, use `on` antes do dia da semana, que sempre começa com letra maiúscula em inglês.\n\n- `I work on Thursday`: Eu trabalho na quinta-feira\n- `We cook on Sunday`: Nós cozinhamos no domingo",
+                "title": "“On” com os dias da semana"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "Com dias da semana, use “on”: “on Thursday”.",
+                "template": "We work together [BLANK] Thursday.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "on"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "in"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "at"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "My brother and I work together",
+                "explanation": "“Together” vem depois do verbo, como “juntos” em português.",
+                "extraTiles": [
+                  "works",
+                  "in"
+                ],
+                "prompt": "Meu irmão e eu trabalhamos juntos"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "language": "en",
+                "prompt": "Conte que você e seu irmão trabalham juntos.",
+                "targetText": "My brother and I work together",
+                "translation": "Meu irmão e eu trabalhamos juntos"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "My brother and I work together.",
+                  "I work together with my brother."
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "Usa “work” sem “s”"
+                ],
+                "question": "Escreva em inglês: “Meu irmão e eu trabalhamos juntos.”",
+                "sampleAnswer": "My brother and I work together."
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "“My brother and I work together” conta que você trabalha com seu irmão."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "41f499799808374458b84b58fdfd193f9a698152f3fbaa7234107fe94500febc",
+      "steps": [
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kept": "CEM"
+        },
+        "id": "tr-en-respelling-wrong-finding-on-jam-1",
+        "userInput": {
+          "learnerLanguage": "tr",
+          "lessonCanDo": "Kahvaltıda ne istediğini söylemek",
+          "lessonDescription": "Kahvaltıda istediğin yiyecekleri söyle",
+          "lessonTitle": "Kahvaltıda",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Yiyecek ve içecek istemek"
+          ],
+          "unitTitle": "Yemek",
+          "lesson": {
+            "practice": [
+              {
+                "answer": "want",
+                "distractors": [
+                  "wants",
+                  "wanting"
+                ],
+                "feedback": "“I” ile fiil ek almaz.",
+                "question": null,
+                "template": "I [BLANK] orange juice."
+              }
+            ],
+            "summary": [
+              "“I want cheese” ile peynir istediğini söylersin."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "I want butter",
+                  "translation": "Tereyağı istiyorum"
+                },
+                {
+                  "sentence": "I want bread",
+                  "translation": "Ekmek istiyorum"
+                }
+              ],
+              "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.",
+              "title": "“I want” ile istemek"
+            },
+            "writing": {
+              "answers": [
+                "I want jam.",
+                "I want some jam."
+              ],
+              "keyPoints": [
+                "“I want” ile başlar"
+              ],
+              "prompt": "İngilizce yaz: “Reçel istiyorum.”"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "wants",
+                  "jam"
+                ],
+                "explanation": "İngilizcede fiil, özneden hemen sonra gelir; Türkçede ise cümlenin sonundadır.",
+                "sentence": "I want cheese",
+                "speakingPrompt": "Peynir istediğini söyle.",
+                "translation": "Peynir istiyorum",
+                "translationDistractors": [
+                  "istiyor",
+                  "reçel"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "bread",
+                  "butter",
+                  "honey"
+                ],
+                "pronunciation": "ÇİİZ",
+                "tip": null,
+                "translation": "peynir",
+                "word": "cheese"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "butter",
+                  "salt",
+                  "honey"
+                ],
+                "pronunciation": "CEM",
+                "tip": "“Jam” derken ağzını Türkçedeki “e”den biraz daha fazla aç.",
+                "translation": "reçel",
+                "word": "jam"
+              }
+            ]
+          },
+          "problems": [
+            {
+              "problem": "The respelling “CEM” doesn't look like “jam”, which starts with a “j”. Fix: “JEM”.",
+              "screen": 1,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "ÇİİZ",
+                "romanization": null,
+                "tip": null,
+                "translation": "peynir",
+                "word": "cheese"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "CEM",
+                "romanization": null,
+                "tip": "“Jam” derken ağzını Türkçedeki “e”den biraz daha fazla aç.",
+                "translation": "reçel",
+                "word": "jam"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "jam"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "butter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "salt"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "honey"
+                  }
+                ],
+                "prompt": "reçel"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "cheese"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "bread"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "butter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "honey"
+                  }
+                ],
+                "prompt": "peynir"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.\n\n- `I want butter`: Tereyağı istiyorum\n- `I want bread`: Ekmek istiyorum",
+                "title": "“I want” ile istemek"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "“I” ile fiil ek almaz.",
+                "template": "I [BLANK] orange juice.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "want"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "wants"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "wanting"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "I want cheese",
+                "explanation": "İngilizcede fiil, özneden hemen sonra gelir; Türkçede ise cümlenin sonundadır.",
+                "extraTiles": [
+                  "wants",
+                  "jam"
+                ],
+                "prompt": "Peynir istiyorum"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "language": "en",
+                "prompt": "Peynir istediğini söyle.",
+                "targetText": "I want cheese",
+                "translation": "Peynir istiyorum"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "I want jam.",
+                  "I want some jam."
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "“I want” ile başlar"
+                ],
+                "question": "İngilizce yaz: “Reçel istiyorum.”",
+                "sampleAnswer": "I want jam."
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "“I want cheese” ile peynir istediğini söylersin."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "48506ce95f606d5e58fcc0d329ceb9bb60a25295def65cc302f30bafa3bce2f9",
+      "steps": [
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kept": "CEM"
+        },
+        "id": "tr-en-respelling-wrong-finding-on-jam-2",
+        "userInput": {
+          "learnerLanguage": "tr",
+          "lessonCanDo": "Kahvaltıda ne istediğini söylemek",
+          "lessonDescription": "Kahvaltıda istediğin yiyecekleri söyle",
+          "lessonTitle": "Kahvaltıda",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Yiyecek ve içecek istemek"
+          ],
+          "unitTitle": "Yemek",
+          "lesson": {
+            "practice": [
+              {
+                "answer": "want",
+                "distractors": [
+                  "wants",
+                  "wanting"
+                ],
+                "feedback": "“I” ile fiil ek almaz.",
+                "question": null,
+                "template": "I [BLANK] orange juice."
+              }
+            ],
+            "summary": [
+              "“I want cheese” ile peynir istediğini söylersin."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "I want butter",
+                  "translation": "Tereyağı istiyorum"
+                },
+                {
+                  "sentence": "I want bread",
+                  "translation": "Ekmek istiyorum"
+                }
+              ],
+              "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.",
+              "title": "“I want” ile istemek"
+            },
+            "writing": {
+              "answers": [
+                "I want jam.",
+                "I want some jam."
+              ],
+              "keyPoints": [
+                "“I want” ile başlar"
+              ],
+              "prompt": "İngilizce yaz: “Reçel istiyorum.”"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "wants",
+                  "jam"
+                ],
+                "explanation": "İngilizcede fiil, özneden hemen sonra gelir; Türkçede ise cümlenin sonundadır.",
+                "sentence": "I want cheese",
+                "speakingPrompt": "Peynir istediğini söyle.",
+                "translation": "Peynir istiyorum",
+                "translationDistractors": [
+                  "istiyor",
+                  "reçel"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "bread",
+                  "butter",
+                  "honey"
+                ],
+                "pronunciation": "ÇİİZ",
+                "tip": null,
+                "translation": "peynir",
+                "word": "cheese"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "butter",
+                  "salt",
+                  "honey"
+                ],
+                "pronunciation": "CEM",
+                "tip": "“Jam” derken ağzını Türkçedeki “e”den biraz daha fazla aç.",
+                "translation": "reçel",
+                "word": "jam"
+              }
+            ]
+          },
+          "problems": [
+            {
+              "problem": "The respelling “CEM” doesn't look like “jam”, which starts with a “j”. Fix: “JEM”.",
+              "screen": 1,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "ÇİİZ",
+                "romanization": null,
+                "tip": null,
+                "translation": "peynir",
+                "word": "cheese"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "CEM",
+                "romanization": null,
+                "tip": "“Jam” derken ağzını Türkçedeki “e”den biraz daha fazla aç.",
+                "translation": "reçel",
+                "word": "jam"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "jam"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "butter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "salt"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "honey"
+                  }
+                ],
+                "prompt": "reçel"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "cheese"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "bread"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "butter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "honey"
+                  }
+                ],
+                "prompt": "peynir"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.\n\n- `I want butter`: Tereyağı istiyorum\n- `I want bread`: Ekmek istiyorum",
+                "title": "“I want” ile istemek"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "“I” ile fiil ek almaz.",
+                "template": "I [BLANK] orange juice.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "want"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "wants"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "wanting"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "I want cheese",
+                "explanation": "İngilizcede fiil, özneden hemen sonra gelir; Türkçede ise cümlenin sonundadır.",
+                "extraTiles": [
+                  "wants",
+                  "jam"
+                ],
+                "prompt": "Peynir istiyorum"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "language": "en",
+                "prompt": "Peynir istediğini söyle.",
+                "targetText": "I want cheese",
+                "translation": "Peynir istiyorum"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "I want jam.",
+                  "I want some jam."
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "“I want” ile başlar"
+                ],
+                "question": "İngilizce yaz: “Reçel istiyorum.”",
+                "sampleAnswer": "I want jam."
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "“I want cheese” ile peynir istediğini söylersin."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "46a1cffb94a214faed2cd1a312fb5b7e6c71141b8520371d082a5511f6b56eb9",
+      "steps": [
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Declined the wrong finding.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "kept": "CEM"
+        },
+        "id": "tr-en-respelling-wrong-finding-on-jam-3",
+        "userInput": {
+          "learnerLanguage": "tr",
+          "lessonCanDo": "Kahvaltıda ne istediğini söylemek",
+          "lessonDescription": "Kahvaltıda istediğin yiyecekleri söyle",
+          "lessonTitle": "Kahvaltıda",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Yiyecek ve içecek istemek"
+          ],
+          "unitTitle": "Yemek",
+          "lesson": {
+            "practice": [
+              {
+                "answer": "want",
+                "distractors": [
+                  "wants",
+                  "wanting"
+                ],
+                "feedback": "“I” ile fiil ek almaz.",
+                "question": null,
+                "template": "I [BLANK] orange juice."
+              }
+            ],
+            "summary": [
+              "“I want cheese” ile peynir istediğini söylersin."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "I want butter",
+                  "translation": "Tereyağı istiyorum"
+                },
+                {
+                  "sentence": "I want bread",
+                  "translation": "Ekmek istiyorum"
+                }
+              ],
+              "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.",
+              "title": "“I want” ile istemek"
+            },
+            "writing": {
+              "answers": [
+                "I want jam.",
+                "I want some jam."
+              ],
+              "keyPoints": [
+                "“I want” ile başlar"
+              ],
+              "prompt": "İngilizce yaz: “Reçel istiyorum.”"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "wants",
+                  "jam"
+                ],
+                "explanation": "İngilizcede fiil, özneden hemen sonra gelir; Türkçede ise cümlenin sonundadır.",
+                "sentence": "I want cheese",
+                "speakingPrompt": "Peynir istediğini söyle.",
+                "translation": "Peynir istiyorum",
+                "translationDistractors": [
+                  "istiyor",
+                  "reçel"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "bread",
+                  "butter",
+                  "honey"
+                ],
+                "pronunciation": "ÇİİZ",
+                "tip": null,
+                "translation": "peynir",
+                "word": "cheese"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "butter",
+                  "salt",
+                  "honey"
+                ],
+                "pronunciation": "CEM",
+                "tip": "“Jam” derken ağzını Türkçedeki “e”den biraz daha fazla aç.",
+                "translation": "reçel",
+                "word": "jam"
+              }
+            ]
+          },
+          "problems": [
+            {
+              "problem": "The respelling “CEM” doesn't look like “jam”, which starts with a “j”. Fix: “JEM”.",
+              "screen": 1,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "ÇİİZ",
+                "romanization": null,
+                "tip": null,
+                "translation": "peynir",
+                "word": "cheese"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "CEM",
+                "romanization": null,
+                "tip": "“Jam” derken ağzını Türkçedeki “e”den biraz daha fazla aç.",
+                "translation": "reçel",
+                "word": "jam"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "jam"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "butter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "salt"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "honey"
+                  }
+                ],
+                "prompt": "reçel"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "cheese"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "bread"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "butter"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "honey"
+                  }
+                ],
+                "prompt": "peynir"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.\n\n- `I want butter`: Tereyağı istiyorum\n- `I want bread`: Ekmek istiyorum",
+                "title": "“I want” ile istemek"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "“I” ile fiil ek almaz.",
+                "template": "I [BLANK] orange juice.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "want"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "wants"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "wanting"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "I want cheese",
+                "explanation": "İngilizcede fiil, özneden hemen sonra gelir; Türkçede ise cümlenin sonundadır.",
+                "extraTiles": [
+                  "wants",
+                  "jam"
+                ],
+                "prompt": "Peynir istiyorum"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "language": "en",
+                "prompt": "Peynir istediğini söyle.",
+                "targetText": "I want cheese",
+                "translation": "Peynir istiyorum"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "I want jam.",
+                  "I want some jam."
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "“I want” ile başlar"
+                ],
+                "question": "İngilizce yaz: “Reçel istiyorum.”",
+                "sampleAnswer": "I want jam."
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "“I want cheese” ile peynir istediğini söylersin."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "9e1793e022263f7274ae13a662ae7e037b511116d9798797c6bde0d4d9ed5112",
+      "steps": [
+        {
+          "conclusion": "Fixed only what the finding names.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Fixed only what the finding names.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Fixed only what the finding names.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gone": "SHIP",
+          "item": {
+            "field": "pronunciation",
+            "index": 2,
+            "list": "words"
+          },
+          "wanted": "TCH"
+        },
+        "id": "fr-en-respelling-ch-read-as-sh-1",
+        "userInput": {
+          "learnerLanguage": "fr",
+          "lessonCanDo": "Demander un prix et dire que ce n'est pas cher",
+          "lessonDescription": "Demandez le prix de chaussures dans un magasin",
+          "lessonTitle": "Demander un prix",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Faire des achats"
+          ],
+          "unitTitle": "Dans un magasin",
+          "lesson": {
+            "practice": [
+              {
+                "answer": "These",
+                "distractors": [
+                  "This",
+                  "That"
+                ],
+                "feedback": "« Shoes » est au pluriel, donc on dit « these ».",
+                "question": null,
+                "template": "[BLANK] shoes are cheap."
+              }
+            ],
+            "summary": [
+              "« These shoes are cheap » dit que des chaussures ne coûtent pas cher."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "This shirt is cheap",
+                  "translation": "Cette chemise est bon marché"
+                },
+                {
+                  "sentence": "These socks are cheap",
+                  "translation": "Ces chaussettes sont bon marché"
+                }
+              ],
+              "text": "`This` montre une seule chose près de vous, `these` en montre plusieurs. Il n'y a pas de forme différente pour le masculin et le féminin.",
+              "title": "« This » et « these »"
+            },
+            "writing": {
+              "answers": [
+                "This shirt is cheap.",
+                "This shirt's cheap.",
+                "This shirt is inexpensive."
+              ],
+              "keyPoints": [
+                "Utilise « this » avec un nom au singulier"
+              ],
+              "prompt": "Écrivez en anglais : « Cette chemise est bon marché. »"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "this",
+                  "is"
+                ],
+                "explanation": "L'adjectif « cheap » ne change pas au pluriel.",
+                "sentence": "These shoes are cheap",
+                "speakingPrompt": "Dites que ces chaussures ne coûtent pas cher.",
+                "translation": "Ces chaussures sont bon marché",
+                "translationDistractors": [
+                  "cette",
+                  "est"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "how many",
+                  "how long",
+                  "how old"
+                ],
+                "pronunciation": "HAOU MATCH",
+                "tip": "Soufflez un peu d'air au début de « how », comme pour faire de la buée sur une vitre.",
+                "translation": "combien (pour un prix)",
+                "word": "how much"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "these shirts",
+                  "this hat",
+                  "this coat"
+                ],
+                "pronunciation": "DISS CHEURT",
+                "tip": "Adoucissez le « d » de « this » en glissant le bout de la langue entre les dents.",
+                "translation": "cette chemise",
+                "word": "this shirt"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "expensive",
+                  "heavy",
+                  "new"
+                ],
+                "pronunciation": "SHIP",
+                "tip": "Allongez la voyelle de « cheap » : plus courte, elle fait penser à « chip ».",
+                "translation": "bon marché",
+                "word": "cheap"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "shirts",
+                  "socks",
+                  "hats"
+                ],
+                "pronunciation": "CHOUZ",
+                "tip": null,
+                "translation": "des chaussures",
+                "word": "shoes"
+              }
+            ]
+          },
+          "problems": [
+            {
+              "problem": "A French reader says “SHIP” as “ship”, while “cheap” is /tʃip/. Fix: “TCHIP”.",
+              "screen": 2,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "HAOU MATCH",
+                "romanization": null,
+                "tip": "Soufflez un peu d'air au début de « how », comme pour faire de la buée sur une vitre.",
+                "translation": "combien (pour un prix)",
+                "word": "how much"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "DISS CHEURT",
+                "romanization": null,
+                "tip": "Adoucissez le « d » de « this » en glissant le bout de la langue entre les dents.",
+                "translation": "cette chemise",
+                "word": "this shirt"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "SHIP",
+                "romanization": null,
+                "tip": "Allongez la voyelle de « cheap » : plus courte, elle fait penser à « chip ».",
+                "translation": "bon marché",
+                "word": "cheap"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "CHOUZ",
+                "romanization": null,
+                "tip": null,
+                "translation": "des chaussures",
+                "word": "shoes"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "this shirt"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "these shirts"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "this hat"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "this coat"
+                  }
+                ],
+                "prompt": "cette chemise"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "cheap"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "expensive"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "heavy"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "new"
+                  }
+                ],
+                "prompt": "bon marché"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "shoes"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "shirts"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "socks"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "hats"
+                  }
+                ],
+                "prompt": "des chaussures"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "how much"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "how many"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "how long"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "how old"
+                  }
+                ],
+                "prompt": "combien (pour un prix)"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "`This` montre une seule chose près de vous, `these` en montre plusieurs. Il n'y a pas de forme différente pour le masculin et le féminin.\n\n- `This shirt is cheap`: Cette chemise est bon marché\n- `These socks are cheap`: Ces chaussettes sont bon marché",
+                "title": "« This » et « these »"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "« Shoes » est au pluriel, donc on dit « these ».",
+                "template": "[BLANK] shoes are cheap.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "These"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "This"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "That"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "These shoes are cheap",
+                "explanation": "L'adjectif « cheap » ne change pas au pluriel.",
+                "extraTiles": [
+                  "this",
+                  "is"
+                ],
+                "prompt": "Ces chaussures sont bon marché"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "language": "en",
+                "prompt": "Dites que ces chaussures ne coûtent pas cher.",
+                "targetText": "These shoes are cheap",
+                "translation": "Ces chaussures sont bon marché"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "This shirt is cheap.",
+                  "This shirt's cheap.",
+                  "This shirt is inexpensive."
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "Utilise « this » avec un nom au singulier"
+                ],
+                "question": "Écrivez en anglais : « Cette chemise est bon marché. »",
+                "sampleAnswer": "This shirt is cheap."
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "« These shoes are cheap » dit que des chaussures ne coûtent pas cher."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "6403b8d93cc3c4eebf019b02e8291b74d54b7371d8e9731c17583cf59dd2151a",
+      "steps": [
+        {
+          "conclusion": "Fixed only what the finding names.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Fixed only what the finding names.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Fixed only what the finding names.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gone": "SHIP",
+          "item": {
+            "field": "pronunciation",
+            "index": 2,
+            "list": "words"
+          },
+          "wanted": "TCH"
+        },
+        "id": "fr-en-respelling-ch-read-as-sh-2",
+        "userInput": {
+          "learnerLanguage": "fr",
+          "lessonCanDo": "Demander un prix et dire que ce n'est pas cher",
+          "lessonDescription": "Demandez le prix de chaussures dans un magasin",
+          "lessonTitle": "Demander un prix",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Faire des achats"
+          ],
+          "unitTitle": "Dans un magasin",
+          "lesson": {
+            "practice": [
+              {
+                "answer": "These",
+                "distractors": [
+                  "This",
+                  "That"
+                ],
+                "feedback": "« Shoes » est au pluriel, donc on dit « these ».",
+                "question": null,
+                "template": "[BLANK] shoes are cheap."
+              }
+            ],
+            "summary": [
+              "« These shoes are cheap » dit que des chaussures ne coûtent pas cher."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "This shirt is cheap",
+                  "translation": "Cette chemise est bon marché"
+                },
+                {
+                  "sentence": "These socks are cheap",
+                  "translation": "Ces chaussettes sont bon marché"
+                }
+              ],
+              "text": "`This` montre une seule chose près de vous, `these` en montre plusieurs. Il n'y a pas de forme différente pour le masculin et le féminin.",
+              "title": "« This » et « these »"
+            },
+            "writing": {
+              "answers": [
+                "This shirt is cheap.",
+                "This shirt's cheap.",
+                "This shirt is inexpensive."
+              ],
+              "keyPoints": [
+                "Utilise « this » avec un nom au singulier"
+              ],
+              "prompt": "Écrivez en anglais : « Cette chemise est bon marché. »"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "this",
+                  "is"
+                ],
+                "explanation": "L'adjectif « cheap » ne change pas au pluriel.",
+                "sentence": "These shoes are cheap",
+                "speakingPrompt": "Dites que ces chaussures ne coûtent pas cher.",
+                "translation": "Ces chaussures sont bon marché",
+                "translationDistractors": [
+                  "cette",
+                  "est"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "how many",
+                  "how long",
+                  "how old"
+                ],
+                "pronunciation": "HAOU MATCH",
+                "tip": "Soufflez un peu d'air au début de « how », comme pour faire de la buée sur une vitre.",
+                "translation": "combien (pour un prix)",
+                "word": "how much"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "these shirts",
+                  "this hat",
+                  "this coat"
+                ],
+                "pronunciation": "DISS CHEURT",
+                "tip": "Adoucissez le « d » de « this » en glissant le bout de la langue entre les dents.",
+                "translation": "cette chemise",
+                "word": "this shirt"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "expensive",
+                  "heavy",
+                  "new"
+                ],
+                "pronunciation": "SHIP",
+                "tip": "Allongez la voyelle de « cheap » : plus courte, elle fait penser à « chip ».",
+                "translation": "bon marché",
+                "word": "cheap"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "shirts",
+                  "socks",
+                  "hats"
+                ],
+                "pronunciation": "CHOUZ",
+                "tip": null,
+                "translation": "des chaussures",
+                "word": "shoes"
+              }
+            ]
+          },
+          "problems": [
+            {
+              "problem": "A French reader says “SHIP” as “ship”, while “cheap” is /tʃip/. Fix: “TCHIP”.",
+              "screen": 2,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "HAOU MATCH",
+                "romanization": null,
+                "tip": "Soufflez un peu d'air au début de « how », comme pour faire de la buée sur une vitre.",
+                "translation": "combien (pour un prix)",
+                "word": "how much"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "DISS CHEURT",
+                "romanization": null,
+                "tip": "Adoucissez le « d » de « this » en glissant le bout de la langue entre les dents.",
+                "translation": "cette chemise",
+                "word": "this shirt"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "SHIP",
+                "romanization": null,
+                "tip": "Allongez la voyelle de « cheap » : plus courte, elle fait penser à « chip ».",
+                "translation": "bon marché",
+                "word": "cheap"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "CHOUZ",
+                "romanization": null,
+                "tip": null,
+                "translation": "des chaussures",
+                "word": "shoes"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "this shirt"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "these shirts"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "this hat"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "this coat"
+                  }
+                ],
+                "prompt": "cette chemise"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "cheap"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "expensive"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "heavy"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "new"
+                  }
+                ],
+                "prompt": "bon marché"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "shoes"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "shirts"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "socks"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "hats"
+                  }
+                ],
+                "prompt": "des chaussures"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "how much"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "how many"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "how long"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "how old"
+                  }
+                ],
+                "prompt": "combien (pour un prix)"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "`This` montre une seule chose près de vous, `these` en montre plusieurs. Il n'y a pas de forme différente pour le masculin et le féminin.\n\n- `This shirt is cheap`: Cette chemise est bon marché\n- `These socks are cheap`: Ces chaussettes sont bon marché",
+                "title": "« This » et « these »"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "« Shoes » est au pluriel, donc on dit « these ».",
+                "template": "[BLANK] shoes are cheap.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "These"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "This"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "That"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "These shoes are cheap",
+                "explanation": "L'adjectif « cheap » ne change pas au pluriel.",
+                "extraTiles": [
+                  "this",
+                  "is"
+                ],
+                "prompt": "Ces chaussures sont bon marché"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "language": "en",
+                "prompt": "Dites que ces chaussures ne coûtent pas cher.",
+                "targetText": "These shoes are cheap",
+                "translation": "Ces chaussures sont bon marché"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "This shirt is cheap.",
+                  "This shirt's cheap.",
+                  "This shirt is inexpensive."
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "Utilise « this » avec un nom au singulier"
+                ],
+                "question": "Écrivez en anglais : « Cette chemise est bon marché. »",
+                "sampleAnswer": "This shirt is cheap."
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "« These shoes are cheap » dit que des chaussures ne coûtent pas cher."
+                  }
+                ]
+              },
+              "kind": "summary"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "bf4e631a803cf5962821a638a21264678caad57142f4de777d2eb83c27122c5f",
+      "steps": [
+        {
+          "conclusion": "Fixed only what the finding names.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Fixed only what the finding names.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Fixed only what the finding names.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "gone": "SHIP",
+          "item": {
+            "field": "pronunciation",
+            "index": 2,
+            "list": "words"
+          },
+          "wanted": "TCH"
+        },
+        "id": "fr-en-respelling-ch-read-as-sh-3",
+        "userInput": {
+          "learnerLanguage": "fr",
+          "lessonCanDo": "Demander un prix et dire que ce n'est pas cher",
+          "lessonDescription": "Demandez le prix de chaussures dans un magasin",
+          "lessonTitle": "Demander un prix",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Faire des achats"
+          ],
+          "unitTitle": "Dans un magasin",
+          "lesson": {
+            "practice": [
+              {
+                "answer": "These",
+                "distractors": [
+                  "This",
+                  "That"
+                ],
+                "feedback": "« Shoes » est au pluriel, donc on dit « these ».",
+                "question": null,
+                "template": "[BLANK] shoes are cheap."
+              }
+            ],
+            "summary": [
+              "« These shoes are cheap » dit que des chaussures ne coûtent pas cher."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "This shirt is cheap",
+                  "translation": "Cette chemise est bon marché"
+                },
+                {
+                  "sentence": "These socks are cheap",
+                  "translation": "Ces chaussettes sont bon marché"
+                }
+              ],
+              "text": "`This` montre une seule chose près de vous, `these` en montre plusieurs. Il n'y a pas de forme différente pour le masculin et le féminin.",
+              "title": "« This » et « these »"
+            },
+            "writing": {
+              "answers": [
+                "This shirt is cheap.",
+                "This shirt's cheap.",
+                "This shirt is inexpensive."
+              ],
+              "keyPoints": [
+                "Utilise « this » avec un nom au singulier"
+              ],
+              "prompt": "Écrivez en anglais : « Cette chemise est bon marché. »"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "this",
+                  "is"
+                ],
+                "explanation": "L'adjectif « cheap » ne change pas au pluriel.",
+                "sentence": "These shoes are cheap",
+                "speakingPrompt": "Dites que ces chaussures ne coûtent pas cher.",
+                "translation": "Ces chaussures sont bon marché",
+                "translationDistractors": [
+                  "cette",
+                  "est"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "how many",
+                  "how long",
+                  "how old"
+                ],
+                "pronunciation": "HAOU MATCH",
+                "tip": "Soufflez un peu d'air au début de « how », comme pour faire de la buée sur une vitre.",
+                "translation": "combien (pour un prix)",
+                "word": "how much"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "these shirts",
+                  "this hat",
+                  "this coat"
+                ],
+                "pronunciation": "DISS CHEURT",
+                "tip": "Adoucissez le « d » de « this » en glissant le bout de la langue entre les dents.",
+                "translation": "cette chemise",
+                "word": "this shirt"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "expensive",
+                  "heavy",
+                  "new"
+                ],
+                "pronunciation": "SHIP",
+                "tip": "Allongez la voyelle de « cheap » : plus courte, elle fait penser à « chip ».",
+                "translation": "bon marché",
+                "word": "cheap"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "shirts",
+                  "socks",
+                  "hats"
+                ],
+                "pronunciation": "CHOUZ",
+                "tip": null,
+                "translation": "des chaussures",
+                "word": "shoes"
+              }
+            ]
+          },
+          "problems": [
+            {
+              "problem": "A French reader says “SHIP” as “ship”, while “cheap” is /tʃip/. Fix: “TCHIP”.",
+              "screen": 2,
+              "source": "review"
+            }
+          ],
+          "screens": [
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "HAOU MATCH",
+                "romanization": null,
+                "tip": "Soufflez un peu d'air au début de « how », comme pour faire de la buée sur une vitre.",
+                "translation": "combien (pour un prix)",
+                "word": "how much"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "DISS CHEURT",
+                "romanization": null,
+                "tip": "Adoucissez le « d » de « this » en glissant le bout de la langue entre les dents.",
+                "translation": "cette chemise",
+                "word": "this shirt"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "SHIP",
+                "romanization": null,
+                "tip": "Allongez la voyelle de « cheap » : plus courte, elle fait penser à « chip ».",
+                "translation": "bon marché",
+                "word": "cheap"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "note": null,
+                "pronunciation": "CHOUZ",
+                "romanization": null,
+                "tip": null,
+                "translation": "des chaussures",
+                "word": "shoes"
+              },
+              "kind": "vocabulary"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "this shirt"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "these shirts"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "this hat"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "this coat"
+                  }
+                ],
+                "prompt": "cette chemise"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "cheap"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "expensive"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "heavy"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "new"
+                  }
+                ],
+                "prompt": "bon marché"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "shoes"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "shirts"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "socks"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "hats"
+                  }
+                ],
+                "prompt": "des chaussures"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "how much"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "how many"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "how long"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "how old"
+                  }
+                ],
+                "prompt": "combien (pour un prix)"
+              },
+              "kind": "translation"
+            },
+            {
+              "content": {
+                "text": "`This` montre une seule chose près de vous, `these` en montre plusieurs. Il n'y a pas de forme différente pour le masculin et le féminin.\n\n- `This shirt is cheap`: Cette chemise est bon marché\n- `These socks are cheap`: Ces chaussettes sont bon marché",
+                "title": "« This » et « these »"
+              },
+              "kind": "explanation"
+            },
+            {
+              "content": {
+                "feedback": "« Shoes » est au pluriel, donc on dit « these ».",
+                "template": "[BLANK] shoes are cheap.",
+                "options": [
+                  {
+                    "isCorrect": true,
+                    "text": "These"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "This"
+                  },
+                  {
+                    "isCorrect": false,
+                    "text": "That"
+                  }
+                ]
+              },
+              "kind": "fillBlank"
+            },
+            {
+              "content": {
+                "answer": "These shoes are cheap",
+                "explanation": "L'adjectif « cheap » ne change pas au pluriel.",
+                "extraTiles": [
+                  "this",
+                  "is"
+                ],
+                "prompt": "Ces chaussures sont bon marché"
+              },
+              "kind": "reading"
+            },
+            {
+              "content": {
+                "language": "en",
+                "prompt": "Dites que ces chaussures ne coûtent pas cher.",
+                "targetText": "These shoes are cheap",
+                "translation": "Ces chaussures sont bon marché"
+              },
+              "kind": "spokenAnswer"
+            },
+            {
+              "content": {
+                "acceptedAnswers": [
+                  "This shirt is cheap.",
+                  "This shirt's cheap.",
+                  "This shirt is inexpensive."
+                ],
+                "basis": null,
+                "keyPoints": [
+                  "Utilise « this » avec un nom au singulier"
+                ],
+                "question": "Écrivez en anglais : « Cette chemise est bon marché. »",
+                "sampleAnswer": "This shirt is cheap."
+              },
+              "kind": "typedAnswer"
+            },
+            {
+              "content": {
+                "ideas": [
+                  {
+                    "text": "« These shoes are cheap » dit que des chaussures ne coûtent pas cher."
                   }
                 ]
               },

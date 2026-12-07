@@ -20,6 +20,7 @@ import {
   formatConversationTranscript,
 } from "./_utils/conversation-transcript";
 import { type MissedGoalNote, checkMissedGoalNotes } from "./_utils/missed-goal-notes";
+import { fillRespellingRules } from "./_utils/respelling-rules";
 import taskPrompt from "./conversation-feedback.prompt.md";
 
 export type { ConversationTurn } from "./_utils/conversation-transcript";
@@ -154,10 +155,15 @@ export async function writeConversationFeedback(params: WriteConversationFeedbac
 
   const missed = listMissedGoals(params);
 
+  const taskTemplate = fillRespellingRules({
+    learnerLanguage: params.learnerLanguage,
+    template: basePrompt,
+  });
+
   const systemPrompt = fillPromptLanguages({
     ...params,
     template: selectPromptVariants({
-      template: `${basePrompt}\n${getAddressFormPrompt(params.addressForm)}`,
+      template: `${taskTemplate}\n${getAddressFormPrompt(params.addressForm)}`,
       variants: { bilingual: !isSameLanguage(params), missedGoals: missed.length > 0 },
     }),
   });
@@ -176,7 +182,7 @@ export async function writeConversationFeedback(params: WriteConversationFeedbac
         providerOptions,
         reasoning,
       }),
-    systemPrompt: `${basePrompt}\n${addressFormTemplate}`,
+    systemPrompt: `${taskTemplate}\n${addressFormTemplate}`,
     task: "conversation-feedback",
   });
 
