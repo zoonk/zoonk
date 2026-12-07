@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { type PrFacts } from "./pr-facts.mts";
-import { opensWithOutcome, prProgress } from "./status.mts";
+import { namesReleaseTrigger, opensWithOutcome, prProgress } from "./status.mts";
 
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
@@ -132,4 +132,38 @@ test("an Outcome section counts only as the body's first heading, with something
   expect(opensWithOutcome("## Outcome\n\n<!-- to do -->\n\n## What changes")).toBe(false);
   expect(opensWithOutcome("## What changes\n\nA check.\n\n## Outcome\n\nLater.")).toBe(false);
   expect(opensWithOutcome("Example:\n\n```md\n## Outcome\n\nText\n```")).toBe(false);
+});
+
+test("a body with a step to run after deploy and no trigger isn't done", () => {
+  const body =
+    "## Release\n\n- **Right after deploy, run `pnpm zoonk staff word-exams`.** It translates exams for existing learners.";
+
+  expect(namesReleaseTrigger(body)).toBe(false);
+  expect(prProgress(facts({ body })).problems).toHaveLength(1);
+});
+
+test("work after a release passes once the body names its scheduled task or a standing trigger", () => {
+  expect(
+    namesReleaseTrigger(
+      "## After release\n\nOnce released, scheduled-task:ea994af7-c122 starts a thread that runs `word-exams`.",
+    ),
+  ).toBe(true);
+
+  expect(
+    namesReleaseTrigger(
+      "## After release\n\nThe standing trigger drops the view after this release (the schema mark).",
+    ),
+  ).toBe(true);
+});
+
+test("release words inside code, or a release build, don't count as work that waits", () => {
+  expect(
+    namesReleaseTrigger(
+      "## Verification\n\nAndroid lint and release build pass.\n\n```prisma\n/// Required once released.\n```\n\nThe field keeps `/// Required once released.`",
+    ),
+  ).toBe(true);
+});
+
+test("something that happens after every release isn't work this PR owes", () => {
+  expect(namesReleaseTrigger("| Cold start of ~4.5 s after every release | Medium |")).toBe(true);
 });

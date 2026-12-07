@@ -45,6 +45,36 @@ export function opensWithOutcome(body: string): boolean {
   return section.some((node) => node.type !== "html" && text(node).trim() !== "");
 }
 
+const WAITS_FOR_RELEASE =
+  /\b(?:after|once)\s+(?:(?:this|the|its)\s+)?(?:release|deploy)(?:s|ed)?\b|\bonce\s+(?:it(?:'|’)s\s+|this\s+is\s+)?(?:released|deployed|in production)\b/iu;
+
+const NAMES_TRIGGER = /scheduled-task:[\w-]+|standing trigger|no trigger:/iu;
+
+function prose(node: Nodes): string {
+  if (node.type === "code" || node.type === "inlineCode" || node.type === "html") {
+    return "";
+  }
+
+  if ("value" in node) {
+    return node.value;
+  }
+
+  return "children" in node ? node.children.map((child) => prose(child)).join(" ") : "";
+}
+
+/**
+ * Whether a PR body that describes work waiting for a release also names what starts it: the
+ * one-shot scheduled task, a standing trigger, or "No trigger:" with why (zoonk-pull-request,
+ * "Work that waits for a release"). Code is ignored, so a quoted schema mark doesn't count.
+ */
+export function namesReleaseTrigger(body: string): boolean {
+  const words = prose(
+    fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] }),
+  );
+
+  return !WAITS_FOR_RELEASE.test(words) || NAMES_TRIGGER.test(words);
+}
+
 export function prProgress(facts: PrFacts): PrProgress {
   const reported = new Set(facts.checks.map((check) => check.name));
   const runningChecks = facts.checks.filter((check) => check.outcome === "running");
@@ -82,6 +112,11 @@ export function prProgress(facts: PrFacts): PrProgress {
           'it closes an issue, but its body doesn\'t open with an "## Outcome" section: the issue\'s case, what that learner gets once it\'s fixed and what this branch produced on that case (zoonk-address-issue, "Check it on the case")',
         ]
       : []),
+    ...(namesReleaseTrigger(facts.body)
+      ? []
+      : [
+          'its body describes work that waits for a release but names no trigger for it: create the one-shot Production Release webhook task now and put its `scheduled-task:` id in an "## After release" section, or name the standing trigger that runs it (zoonk-pull-request, references/after-release.md). Never a task that polls on a timer, and never a step left for the owner to remember',
+        ]),
     ...(facts.unresolvedThreads > 0
       ? [`${facts.unresolvedThreads} review thread(s) are unresolved`]
       : []),
