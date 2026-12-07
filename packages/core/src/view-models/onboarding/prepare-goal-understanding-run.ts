@@ -8,22 +8,13 @@ import { claimAssistInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { findGuestGoalLimit } from "../../entitlements/find-guest-goal-limit";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import {
-  completeDraft,
-  findOwnedDraft,
-  loadDraftView,
-  parseStoredUnderstanding,
-} from "./_utils/onboarding-draft";
+import { completeDraft, findOwnedDraft, loadDraftView } from "./_utils/onboarding-draft";
 import { findCompletableUnderstanding } from "./_utils/understanding-cache";
 import { type OnboardingDraftView } from "./onboarding-contract";
 
 type Admission =
   | Exclude<UsageDecision, { status: "allowed" }>
   | { claimed: boolean; draft: OnboardingDraft; written: boolean };
-
-function hasUsableReading(draft: OnboardingDraft): boolean {
-  return draft.status === "understood" && parseStoredUnderstanding(draft.understanding) !== null;
-}
 
 export type GoalUnderstandingRunResult =
   | RefusedUsage
@@ -48,7 +39,7 @@ export async function prepareGoalUnderstandingRun({
     return { status: "notFound" };
   }
 
-  if (hasUsableReading(draft)) {
+  if (draft.status === "understood") {
     return { draft: await loadDraftView(draft), status: "understood" };
   }
 
@@ -77,11 +68,14 @@ export async function prepareGoalUnderstandingRun({
   const admitted = await writeLearnerChange<Admission>({ userId: viewer.userId }, async (tx) => {
     const current = await tx.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
 
-    if (hasUsableReading(current) || (current.status === "understanding" && !current.runId)) {
+    // A draft whose run never started was paid for by its start; a run that already ran is paid again.
+    const needsRun =
+      current.status === "failed" || (current.status === "understanding" && current.runId !== null);
+
+    if (!needsRun) {
       return unchanged({ claimed: false, draft: current, written: false });
     }
 
-    // A draft whose run never started was paid for by its start; a run that already ran is paid again.
     const usage =
       current.runId === null ? null : await claimAssistInWrite({ transaction: tx, viewer });
 
