@@ -406,8 +406,8 @@ fun rememberTodayReveal(
     )
 
 /**
- * Today for a goal whose plan is ready but not seen yet: the reveal itself in Today's [frame], so one press ends it and
- * opens lesson 1. Until the plan is read, or while an exam's documents are still read, [fallback] shows. [reveal] is
+ * Today for a goal whose plan is ready but not seen yet: the reveal itself in Today's [frame], laid out as the setup's
+ * at every width, so one press ends it and opens lesson 1. Until the plan is read, or while an exam's documents are still read, [fallback] shows. [reveal] is
  * Today's own ([rememberTodayReveal]).
  */
 @Composable
@@ -417,11 +417,7 @@ fun TodayPlanReveal(
     reveal: RevealViewModel,
     goal: Goal,
     buddy: BuddyLook,
-    frame: @Composable (
-        note: (@Composable () -> Unit)?,
-        bar: @Composable ColumnScope.() -> Unit,
-        content: @Composable ColumnScope.() -> Unit,
-    ) -> Unit,
+    frame: RevealFrame,
     fallback: @Composable () -> Unit,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
@@ -447,11 +443,7 @@ fun TodayPlanReveal(
     navigator: AppNavigator,
     goal: Goal,
     buddy: BuddyLook,
-    frame: @Composable (
-        note: (@Composable () -> Unit)?,
-        bar: @Composable ColumnScope.() -> Unit,
-        content: @Composable ColumnScope.() -> Unit,
-    ) -> Unit,
+    frame: RevealFrame,
     fallback: @Composable () -> Unit,
 ) {
     val state by plans.plan[goal.id].collectShown()
@@ -462,6 +454,21 @@ fun TodayPlanReveal(
     }
     val shown = rememberRevealShown(plan, goal, plans, store, reveal, isGuest, navigator)
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
-        frame(shown.failure?.let { { RevealFailureLine(it) } }, { RevealBar(shown) }) { RevealContent(shown, choicesInline = true) }
+        frame(
+            shown.failure?.let { { RevealFailureLine(it) } },
+            { RevealBar(shown) },
+            { RevealPlanPane { RevealChoices(shown) } },
+        ) { beside -> RevealContent(shown, choicesInline = !beside) }
     }
 }
+
+/**
+ * A page that frames the reveal as the setup does: its [note] and [bar] at the bottom, and [aside] (what was chosen) in
+ * a supporting pane where the window has room, its content told whether the pane is [beside] it.
+ */
+typealias RevealFrame = @Composable (
+    note: (@Composable () -> Unit)?,
+    bar: @Composable ColumnScope.() -> Unit,
+    aside: @Composable () -> Unit,
+    content: @Composable ColumnScope.(beside: Boolean) -> Unit,
+) -> Unit

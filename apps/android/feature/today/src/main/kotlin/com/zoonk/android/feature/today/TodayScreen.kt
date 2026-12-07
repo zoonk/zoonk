@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,6 +50,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.questionsLeftCount
+import com.zoonk.android.feature.onboarding.setup.RevealFrame
 import com.zoonk.android.feature.onboarding.setup.RevealViewModel
 import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
 import com.zoonk.android.feature.onboarding.setup.rememberTodayReveal
@@ -603,17 +605,16 @@ private fun Preparing(
     }
 }
 
-/** The plan's reveal itself, in Today's frame: one press ends it and opens lesson 1. */
-internal fun todayRevealFrame(
-    padding: PaddingValues,
-): @Composable (
-    note: (@Composable () -> Unit)?,
-    bar: @Composable ColumnScope.() -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) -> Unit =
-    { note, bar, content ->
-        TodayPage(padding, note = note, bottomBar = bar) {
-            Column(verticalArrangement = Arrangement.spacedBy(24.dp), content = content)
+/**
+ * The plan's reveal itself, in Today's frame: one press ends it and opens lesson 1. What was chosen goes in a pane
+ * beside it where the window has room, as on the setup's reveal.
+ */
+internal fun todayRevealFrame(padding: PaddingValues): RevealFrame =
+    { note, bar, aside, content ->
+        PageWithSupportingPane(supportingPane = aside, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) { beside ->
+            TodayPage(PaddingValues(), note = note, bottomBar = bar) {
+                Column(verticalArrangement = Arrangement.spacedBy(24.dp)) { content(beside) }
+            }
         }
     }
 

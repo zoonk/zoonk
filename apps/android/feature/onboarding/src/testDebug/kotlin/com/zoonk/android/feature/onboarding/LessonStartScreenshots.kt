@@ -128,6 +128,13 @@ class LessonStartScreenshots {
         capture("setup-reveal-whole")
     }
 
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun revealTablet() {
+        showReveal()
+        capture("setup-reveal-tablet")
+    }
+
     private fun showReveal() {
         val api =
             FakeOnboardingApi().apply {
