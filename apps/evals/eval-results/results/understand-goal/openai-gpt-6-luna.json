@@ -11669,135 +11669,6 @@
       },
       "steps": [
         {
-          "conclusion": "speaks undefined",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "speaks undefined",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "speaks undefined",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "month": "2027-03",
-              "nativeLanguage": "pt",
-              "ownLevel": "basic",
-              "targetLanguage": "en"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-persona-marcos-1",
-        "userInput": {
-          "goal": "i need to speak english, moving to toronto in 6 months with my wife. i think i'm A2",
-          "language": "pt",
-          "today": "2026-09-28"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "speaks undefined",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "speaks undefined",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "speaks undefined",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "month": "2027-03",
-              "nativeLanguage": "pt",
-              "ownLevel": "basic",
-              "targetLanguage": "en"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-persona-marcos-2",
-        "userInput": {
-          "goal": "i need to speak english, moving to toronto in 6 months with my wife. i think i'm A2",
-          "language": "pt",
-          "today": "2026-09-28"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "speaks undefined",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "speaks undefined",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "speaks undefined",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "month": "2027-03",
-              "nativeLanguage": "pt",
-              "ownLevel": "basic",
-              "targetLanguage": "en"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-persona-marcos-3",
-        "userInput": {
-          "goal": "i need to speak english, moving to toronto in 6 months with my wife. i think i'm A2",
-          "language": "pt",
-          "today": "2026-09-28"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
           "conclusion": "None",
           "kind": "majorErrors",
           "score": 10
@@ -19852,6 +19723,138 @@
           "goal": "スペイン語を話せるようになりたい",
           "language": "ja",
           "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "467eadc426cea1988c8ede61e3d8d8974947043bff30c445ba9bc9ad3bcb075e",
+      "steps": [
+        {
+          "conclusion": "speaks undefined",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "speaks undefined",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "speaks undefined",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "month": "2027-03",
+              "nativeLanguage": "pt",
+              "ownLevel": "basic",
+              "targetLanguage": "en"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-persona-marcos-1",
+        "userInput": {
+          "goal": "preciso falar inglês, vou me mudar pra Toronto em seis meses com a minha esposa. acho que tô no A2",
+          "language": "pt",
+          "today": "2026-09-28"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "9cfb22cdd259ae2f6ded6afacc8289bc1ac4658ee27bd17c83e9dcd825afcb54",
+      "steps": [
+        {
+          "conclusion": "speaks undefined",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "speaks undefined",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "speaks undefined",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "month": "2027-03",
+              "nativeLanguage": "pt",
+              "ownLevel": "basic",
+              "targetLanguage": "en"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-persona-marcos-2",
+        "userInput": {
+          "goal": "preciso falar inglês, vou me mudar pra Toronto em seis meses com a minha esposa. acho que tô no A2",
+          "language": "pt",
+          "today": "2026-09-28"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "5a4b63fb957870b1bc86718b215e6dad31ba29bdc377938e3972e9c758bfbae3",
+      "steps": [
+        {
+          "conclusion": "speaks undefined",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "speaks undefined",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "speaks undefined",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "month": "2027-03",
+              "nativeLanguage": "pt",
+              "ownLevel": "basic",
+              "targetLanguage": "en"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-persona-marcos-3",
+        "userInput": {
+          "goal": "preciso falar inglês, vou me mudar pra Toronto em seis meses com a minha esposa. acho que tô no A2",
+          "language": "pt",
+          "today": "2026-09-28"
         }
       }
     }

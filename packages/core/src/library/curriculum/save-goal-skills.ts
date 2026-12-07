@@ -116,6 +116,25 @@ export async function saveGoalSkills({
   return Object.fromEntries(saved.flatMap((ids) => Object.entries(ids)));
 }
 
+/** The links a reused skill doesn't have yet, so a graph that adds none writes nothing. */
+async function listNewLinks(
+  listed: ReadonlyMap<string, readonly string[]>,
+): Promise<Map<string, string[]>> {
+  const existing = await prisma.skillPrerequisite.findMany({
+    select: { prerequisiteId: true, skillId: true },
+    where: { skillId: { in: [...listed.keys()] } },
+  });
+
+  const has = new Set(existing.map((edge) => `${edge.skillId}:${edge.prerequisiteId}`));
+
+  return new Map(
+    [...listed].flatMap(([skillId, prerequisiteIds]) => {
+      const fresh = prerequisiteIds.filter((id) => id !== skillId && !has.has(`${skillId}:${id}`));
+      return fresh.length > 0 ? [[skillId, fresh] as const] : [];
+    }),
+  );
+}
+
 export async function linkGoalSkillPrerequisites({
   idsByKey,
   skills,
@@ -125,17 +144,23 @@ export async function linkGoalSkillPrerequisites({
 }): Promise<void> {
   const among = new Set(Object.values(idsByKey).filter(Boolean));
 
-  const listed = skills.reduce((bySkill, skill) => {
-    const skillId = idsByKey[skill.key];
+  const list = (reused: boolean) =>
+    skills.reduce((bySkill, skill) => {
+      const skillId = idsByKey[skill.key];
 
-    // A reused skill keeps its own prerequisite links: one exam's graph never rewrites another's.
-    if (!skillId || skillId === skill.libraryId) {
-      return bySkill;
-    }
+      if (!skillId || (skillId === skill.libraryId) !== reused) {
+        return bySkill;
+      }
 
-    const prerequisiteIds = skill.prerequisites.flatMap((key) => idsByKey[key] ?? []);
-    return bySkill.set(skillId, [...(bySkill.get(skillId) ?? []), ...prerequisiteIds]);
-  }, new Map<string, string[]>());
+      const prerequisiteIds = skill.prerequisites.flatMap((key) => idsByKey[key] ?? []);
+      return bySkill.set(skillId, [...(bySkill.get(skillId) ?? []), ...prerequisiteIds]);
+    }, new Map<string, string[]>());
 
-  await setSkillsPrerequisites({ among, prerequisitesBySkill: listed });
+  // A reused skill keeps every link it has, since one graph never rewrites another's; it only
+  // gains the ones this graph adds, such as what a goal's opening skill builds on.
+  await setSkillsPrerequisites({
+    addedBySkill: await listNewLinks(list(true)),
+    among,
+    prerequisitesBySkill: list(false),
+  });
 }
