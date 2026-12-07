@@ -183,6 +183,23 @@ describe("a save that doesn't land", () => {
     expect(fixed.queue.refused).toBeNull();
   });
 
+  it("shows a refused time question again while an answer after it waits", () => {
+    const schedule = { dailyMinutes: 5, question: "schedule" } as const;
+    const onTarget = answer(start(["schedule", "targetDate"]), schedule);
+    const behind = answer(onTarget, { question: "targetDate", targetDate: null });
+    const sent = findAnswerToSend(behind.queue);
+
+    const refused = refuseAnswer({
+      dayTooShort: { goals: 2, minutes: 10 },
+      id: sent?.id ?? 0,
+      state: markSending({ id: sent?.id ?? 0, state: behind }),
+    });
+
+    expect(refused.current).toBe("schedule");
+    expect(refused.queue.answers).toHaveLength(1);
+    expect(isWaitingForAnswers(refused)).toBe(false);
+  });
+
   it("asks a refused question again after Back, and sends nothing after it until it's answered", () => {
     const overview = { purpose: "overview", question: "purpose" } as const;
 

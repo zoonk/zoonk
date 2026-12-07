@@ -91,9 +91,9 @@ export function openStep({ state, step }: { state: FlowState; step: OnboardingSt
   return { ...state, current: step, history: [...state.history, state.current] };
 }
 
-/** A gate waits while any answer before it is on its way. */
+/** A gate waits while any answer before it is on its way; a refusal holds them, so it shows itself. */
 export function isWaitingForAnswers(state: Pick<FlowState, "current" | "queue">): boolean {
-  return isGate(state.current) && state.queue.answers.length > 0;
+  return isGate(state.current) && state.queue.answers.length > 0 && !state.queue.refused;
 }
 
 /** The answer for the screen shown is the one taken; an unsent answer to the same step is replaced. */
