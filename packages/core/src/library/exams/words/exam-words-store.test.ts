@@ -228,6 +228,7 @@ describe(addExamWords, () => {
 
     const goal = await goalFixture({
       details: {
+        courseWeights: { subjects: [{ name: "Алгебра", weight: 2 }] },
         focusTest: {
           focus: ["Алгебра"],
           summary: { suggested: [{ areas: ["Алгебра"], name: "Алгебра" }] },
@@ -274,6 +275,7 @@ describe(addExamWords, () => {
 
     await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
       details: {
+        courseWeights: { subjects: [{ name: "Algebra", weight: 2 }] },
         focusTest: {
           focus: ["Algebra"],
           summary: { suggested: [{ areas: ["Algebra"], name: "Algebra" }] },

@@ -18,7 +18,6 @@ import {
   examRenames,
   renameGraphNames,
   renameSettingNames,
-  renameWeightedSubjects,
   renameWritingNames,
 } from "./rename-stored-names";
 import { renameWritingAttempts } from "./rename-writing-attempts";
@@ -231,31 +230,14 @@ async function renameHistories(
       WHERE exam_blueprint_id=${examBlueprintId}::uuid AND lower(split_part(replace(language,'_','-'),'-',1))=${language})
     ORDER BY id FOR NO KEY UPDATE`;
 
-  const goals = await tx.$queryRaw<{ id: string; details: unknown }[]>`
-    SELECT id, details FROM goals
-    WHERE exam_blueprint_id=${examBlueprintId}::uuid AND lower(split_part(replace(language,'_','-'),'-',1))=${language}
-    ORDER BY id FOR UPDATE`;
-
   const mocks = await tx.$queryRaw<{ id: string; conditions: unknown; result: unknown }[]>`
     SELECT m.id, m.conditions, m.result FROM mock_exams m JOIN goals g ON g.id=m.goal_id
     WHERE m.exam_blueprint_id=${examBlueprintId}::uuid
       AND lower(split_part(replace(g.language,'_','-'),'-',1))=${language}
     ORDER BY m.id FOR UPDATE OF m`;
 
-  await Promise.all([
-    ...goals.flatMap((goal) => {
-      const details = renameWeightedSubjects(goal.details, names.names);
-
-      return isDeepStrictEqual(details, goal.details)
-        ? []
-        : [
-            tx.goal.update({
-              data: { details: storedJson.parse(details) },
-              where: { id: goal.id },
-            }),
-          ];
-    }),
-    ...mocks.flatMap((mock) => {
+  await Promise.all(
+    mocks.flatMap((mock) => {
       const result = renameMockNames(mock.result, names.names);
       const conditions = renameMockNames(mock.conditions, names.names);
       const resultChanged = !isDeepStrictEqual(result, mock.result);
@@ -273,7 +255,7 @@ async function renameHistories(
           ]
         : [];
     }),
-  ]);
+  );
 }
 
 export async function renameExamNames(

@@ -299,25 +299,3 @@ export function renameWritingNames(content: unknown, names: Names): unknown {
     });
   });
 }
-
-export function renameWeightedSubjects(details: unknown, names: Names): unknown {
-  return renameRecord(details, (row) =>
-    renameKeys({
-      change: (weights) =>
-        renameRecord(weights, (record) => renameAreaRows(record, "subjects", names)),
-      keys: ["courseWeights"],
-      record: row,
-    }),
-  );
-}
-
-function renameAreaRows(record: Json, key: string, names: Names) {
-  return renameKeys({
-    change: (rows) =>
-      renameEach(rows, (area) =>
-        renameKeys({ change: (name) => renameText(name, names), keys: ["name"], record: area }),
-      ),
-    keys: [key],
-    record,
-  });
-}
