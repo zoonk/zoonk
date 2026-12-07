@@ -28,6 +28,10 @@ function getSubjectLanguage(subject: TutorSubject): string | null {
     return subject.targetLanguage;
   }
 
+  if (subject.kind === "call") {
+    return subject.call.targetLanguage;
+  }
+
   return subject.kind === "plan" || subject.kind === "subject"
     ? getGoalContentLanguage(subject.goal)
     : null;
