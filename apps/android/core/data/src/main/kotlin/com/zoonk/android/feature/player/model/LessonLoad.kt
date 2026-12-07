@@ -25,7 +25,9 @@ import com.zoonk.api.models.PlayableLibraryStepExplanationContentExplore
 import com.zoonk.api.models.PlayableLibraryStepExplanationExploreExpected
 import com.zoonk.api.models.PlayableLibraryStepHookContent
 import com.zoonk.api.models.PlayableLibraryStepLanguageExercise
+import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.ScreenPicture
+import com.zoonk.api.models.ScriptChoice
 import com.zoonk.api.models.StepMarks
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.JsonArray
@@ -79,6 +81,10 @@ data class PlayableLesson(
     val tutorSuggestions: List<LessonTutorSuggestion>,
     val resume: List<LibraryLessonRunAnswer> = emptyList(),
     val saved: Boolean? = null,
+    /** The script the learner reads [targetLanguage] in, which the screens are written in; null for a language written one way. */
+    val readingScript: ReadingScript? = null,
+    /** The scripts the learner can switch to from the lesson's menu; empty for a language written one way. */
+    val scriptChoices: List<ScriptChoice> = emptyList(),
     /**
      * Set when the signed-up learner's goal asks one narrow question and this lesson settles part of it: its tutor then
      * also offers to say why they're studying it. The lesson's screens never show it.
@@ -108,6 +114,8 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     tutorSuggestions = value.tutorSuggestions,
                     resume = value.resume.orEmpty(),
                     saved = value.saved,
+                    readingScript = lesson.readingScript,
+                    scriptChoices = lesson.scriptChoices,
                     goalConnection = value.goalConnection,
                 ),
             )

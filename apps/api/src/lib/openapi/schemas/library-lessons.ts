@@ -1,8 +1,10 @@
+import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
 import { type TeachingStepKind } from "@zoonk/core/lesson-player/playable-lesson";
 import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contract";
 import { activityExpectedSchema } from "@zoonk/core/library/activities/activity-expected-answer";
 import { toleranceSchema } from "@zoonk/core/library/activities/activity-schemas";
+import { baseMapViewSchema } from "@zoonk/core/library/activities/base-maps/base-map-view";
 import { codeLanguageDescriptorSchema } from "@zoonk/core/library/activities/programs/code-language-contract";
 import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
 import { stepMarksSchema } from "@zoonk/core/library/marks/step-marks-contract";
@@ -10,7 +12,6 @@ import { stepContentSchemas } from "@zoonk/core/library/steps/contract/step-cont
 import { EXERCISE_KINDS } from "@zoonk/core/player/contracts/exercise-content";
 import { type LessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
 import { CourseLevel } from "@zoonk/db";
-import { baseMapViewSchema } from "@zoonk/player/activities/_assets/base-maps/base-map-view";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { serializedStepSchema } from "./language-exercise";
@@ -132,7 +133,7 @@ const baseMapSchema = baseMapViewSchema
   .nullable()
   .meta({
     description:
-      "The base map a `mapExplorer` activity's places sit on, drawn in its own units (`width` by `height`): region and street paths are SVG path data, and each place is already projected to its spot. Null on any other activity, or when the map can't be shown",
+      "The map identifier and projected places for a mapExplorer activity; geometry is available from /base-maps/{baseMapId}. Null for other activities",
     id: "ActivityBaseMap",
   });
 
@@ -213,6 +214,23 @@ const lessonOutlineShape = {
   title: z.string(),
 };
 
+/** A lesson's screens, as the lesson player and an explanation play them. */
+export const playableLessonSchema = z.object({
+  ...lessonOutlineShape,
+  canDo: z.string().nullable().meta({ description: "What the learner will be able to do" }),
+  chapter: lessonChapterSchema,
+  level: z.enum(CourseLevel),
+  skills: z.array(lessonSkillSchema),
+  steps: z.array(playableStepSchema),
+  summary: lessonMapSchema
+    .nullable()
+    .meta({
+      description:
+        "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen, for a challenge, and before its map is written",
+    }),
+  targetLanguage: z.string().nullable(),
+});
+
 export const playableLibraryLessonResponseSchema = z
   .discriminatedUnion("status", [
     z.object({
@@ -223,21 +241,7 @@ export const playableLibraryLessonResponseSchema = z
           description:
             "What this lesson settles in the question the signed-up learner's active goal asks, when that goal asks one narrow question; null otherwise",
         }),
-      lesson: z.object({
-        ...lessonOutlineShape,
-        canDo: z.string().nullable().meta({ description: "What the learner will be able to do" }),
-        chapter: lessonChapterSchema,
-        level: z.enum(CourseLevel),
-        skills: z.array(lessonSkillSchema),
-        steps: z.array(playableStepSchema),
-        summary: lessonMapSchema
-          .nullable()
-          .meta({
-            description:
-              "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen, for a challenge, and before its map is written",
-          }),
-        targetLanguage: z.string().nullable(),
-      }),
+      lesson: playableLessonSchema.extend(readerScriptFields),
       resume: libraryLessonRunSchema.shape.answers
         .optional()
         .describe("Saved answers from unfinished sittings, oldest first."),

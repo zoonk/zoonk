@@ -76,14 +76,15 @@ fun ItemSupport(
                 PrivatePicture(image.url, image.alt, image.width, image.height, PictureFrame.Hero)
             }
         }
-        visual?.let { LessonVisual(it) }
+        visual?.let { LessonVisual(it, compact = true) }
     }
 }
 
 /**
- * The passage, case or chart a set's questions share (main's `ItemSetStimulus` for text). A long
+ * The passage, case, chart or map a set's questions share (main's `ItemSetStimulus` for text). A long
  * passage the learner already read folds on a narrow window when [continued]; beside the
- * questions ([inAside]) it stays whole and drops its rule.
+ * questions ([inAside]) it stays whole and drops its rule. A chart or a map is framed by its own
+ * card, so it never has the rule.
  */
 @Composable
 fun ItemSetText(
@@ -97,7 +98,7 @@ fun ItemSetText(
     val foldedHeight = MaterialTheme.typography.bodyMedium.lineHeightDp() * FOLDED_LINES
 
     Row(modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (!inAside) VerticalDivider(Modifier.fillMaxHeight(), thickness = 2.dp)
+        if (!inAside && set.kind != ItemSet.Kind.Chart) VerticalDivider(Modifier.fillMaxHeight(), thickness = 2.dp)
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SetPlace(set)
@@ -126,7 +127,7 @@ fun ItemSetText(
                 }
             }
 
-            set.visual?.let { LessonVisual(it) }
+            set.visual?.let { LessonVisual(it, compact = true) }
             set.source?.let {
                 Text(
                     text = it,
@@ -145,7 +146,7 @@ private fun Modifier.fadeOut(): Modifier =
         drawRect(Brush.verticalGradient(FADE_FROM to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
     }
 
-/** "Question 2 of 3 on this text". */
+/** "Question 2 of 3 on this text"; a map set is a chart set whose picture is a map. */
 @Composable
 fun SetPlace(
     set: ItemSet,
@@ -154,10 +155,25 @@ fun SetPlace(
     val position = set.position + 1
     val text =
         when (set.kind) {
-            ItemSet.Kind.Audio -> stringResource(R.string.questions_set_place_audio, position, set.count)
-            ItemSet.Kind.Case -> stringResource(R.string.questions_set_place_case, position, set.count)
-            ItemSet.Kind.Chart -> stringResource(R.string.questions_set_place_chart, position, set.count)
-            ItemSet.Kind.Text -> stringResource(R.string.questions_set_place_text, position, set.count)
+            ItemSet.Kind.Audio -> {
+                stringResource(R.string.questions_set_place_audio, position, set.count)
+            }
+
+            ItemSet.Kind.Case -> {
+                stringResource(R.string.questions_set_place_case, position, set.count)
+            }
+
+            ItemSet.Kind.Chart -> {
+                stringResource(
+                    if (set.visual is LessonVisual.Map) R.string.questions_set_place_map else R.string.questions_set_place_chart,
+                    position,
+                    set.count,
+                )
+            }
+
+            ItemSet.Kind.Text -> {
+                stringResource(R.string.questions_set_place_text, position, set.count)
+            }
         }
 
     Text(text = text, modifier = modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)

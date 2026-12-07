@@ -1,5 +1,5 @@
 import { put } from "@vercel/blob";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { checkLevelTestQuestions } from "@zoonk/ai/tasks/language/check-level-test-questions";
 import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
@@ -7,6 +7,7 @@ import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
+import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { getStartMock } from "../_test-utils/start-mock";
 import { levelTestAudioWorkflow } from "./level-test-audio-workflow";
@@ -20,15 +21,15 @@ function mockWriter(passage: string) {
   );
 }
 
-function voicedAudio(): Awaited<ReturnType<typeof generateLanguageAudio>> {
+function voicedAudio(): Awaited<ReturnType<typeof voiceClipWithModel>> {
   return {
-    data: {
+    clip: {
       audio: new Uint8Array([1, 2, 3]),
       durationMs: 2400,
       format: "mp3",
       provenance: writtenLevel({ level: "A1", passage: "voice" }).provenance,
     },
-    error: null,
+    status: "voiced",
   };
 }
 
@@ -44,7 +45,7 @@ describe(levelTestBankWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateLevelTestBankPart).mockReset();
 
-    vi.mocked(generateLanguageAudio).mockResolvedValue(voicedAudio());
+    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedAudio());
 
     vi.mocked(put).mockImplementation(async (pathname) => ({
       contentDisposition: "inline",
@@ -121,7 +122,7 @@ describe(levelTestBankWorkflow, () => {
       ],
     ]);
 
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
   });
 
   it("waits for another writer's questions instead of writing them twice", async () => {
@@ -159,6 +160,26 @@ describe(levelTestBankWorkflow, () => {
 
     expect(generateLevelTestBankPart).not.toHaveBeenCalled();
     expect(streamedSteps().at(-1)).toBe("levelTestBankReady:completed");
+  });
+
+  it("fails, on its stream and as a run, when another writer never finishes the questions", async () => {
+    const pair = freshPair();
+
+    await prisma.languageLevelTest.create({
+      data: {
+        ...pair,
+        content: {},
+        generatedAt: new Date(),
+        model: "",
+        promptVersion: "",
+        runId: "other",
+      },
+    });
+
+    await expect(levelTestBankWorkflow({ pair })).rejects.toThrow(StreamedRunFailureError);
+
+    expect(generateLevelTestBankPart).not.toHaveBeenCalled();
+    expect(streamedSteps()).toStrictEqual(["writeLevelTestBank:started", "workflowError:error"]);
   });
 
   it("reports a writer that failed, giving the pair's claim up so the level test can start it again", async () => {

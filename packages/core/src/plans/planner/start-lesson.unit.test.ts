@@ -8,7 +8,7 @@ const TODAY = fromIsoDate("2026-10-08");
 /** One area's skills of one weight, in this order: at 15 minutes a day the month can't hold them all. */
 const SKILL_LESSONS = [25, 15, 25, 15];
 
-/** At 15 minutes a day this plan opens with S1, at 120 with S0. */
+/** Before the graph gains S0 this plan opens with S1; after, with S0. */
 const WRITTEN = "S1-0";
 
 function shortExam({
@@ -17,6 +17,7 @@ function shortExam({
   phases = [0, 0, 0, 0],
   prerequisites = new Map(),
   startLessonId = null,
+  withoutFirst = false,
 }: {
   dailyMinutes: number;
   focusAreas?: string[];
@@ -24,6 +25,8 @@ function shortExam({
   phases?: number[];
   prerequisites?: ReadonlyMap<string, readonly string[]>;
   startLessonId?: string | null;
+  /** The graph as it was before S0 joined it. */
+  withoutFirst?: boolean;
 }): BuildPlanInput {
   const skills = [
     ...SKILL_LESSONS.map((lessons, index) => ({
@@ -31,7 +34,7 @@ function shortExam({
       lessons,
       phase: phases[index] ?? 0,
       skillId: `S${index}`,
-    })),
+    })).filter((skill) => !withoutFirst || skill.skillId !== "S0"),
     ...focusAreas.map((area) => ({ area, lessons: 15, phase: 0, skillId: `${area}-skill` })),
   ].map((skill) => ({ ...skill, name: skill.skillId, weight: 5 }));
 
@@ -73,8 +76,8 @@ function listLessons(input: BuildPlanInput): string[] {
 }
 
 describe("the lesson written to open the plan", () => {
-  it("stays first once a longer day reorders the plan, which covers the same lessons", () => {
-    expect(listLessons(shortExam({ dailyMinutes: 15 }))[0]).toBe(WRITTEN);
+  it("stays first once the graph gains a skill ahead of it, and the plan covers the same lessons", () => {
+    expect(listLessons(shortExam({ dailyMinutes: 120, withoutFirst: true }))[0]).toBe(WRITTEN);
 
     const reordered = listLessons(shortExam({ dailyMinutes: 120 }));
     const kept = listLessons(shortExam({ dailyMinutes: 120, startLessonId: WRITTEN }));
@@ -108,6 +111,21 @@ describe("the lesson written to open the plan", () => {
     );
 
     expect(lessons[0]).toBe("S0-0");
+  });
+
+  it("comes after a skill it builds on in a plan with no exam", () => {
+    const exam = shortExam({
+      dailyMinutes: 120,
+      prerequisites: new Map([["S2", ["S1"]]]),
+      startLessonId: "S2-0",
+    });
+
+    const lessons = listLessons({
+      ...exam,
+      goal: { ...exam.goal, kind: "learn", targetDate: null },
+    });
+
+    expect(lessons.indexOf("S1-0")).toBeLessThan(lessons.indexOf("S2-0"));
   });
 
   it("comes after the area the learner chose to focus on", () => {

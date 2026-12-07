@@ -1,4 +1,5 @@
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   checkLikeTheKeys,
   writtenLevel,
@@ -18,7 +19,7 @@ import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../_test-utils/mock-session";
 import { tapInLevelTest } from "../../_test-utils/shown-choice";
-import * as speechClips from "../../audio/_utils/speech-clips";
+import { voiceClipLikeWorkflow, voicedClip } from "../../audio/_test-utils/clip-voice";
 import { requestSpeechClip } from "../../audio/request-speech-clip";
 import { getSpeechClipKey } from "../../audio/speech-clip-key";
 import { answerLanguageLevelTest } from "./answer-language-level-test";
@@ -37,7 +38,7 @@ import {
   listLevelTestPassagesToVoice,
   listOwedLevelTestAudio,
   settleLevelTestAudio,
-  voiceLevelTestPassage,
+  storeLevelTestPassage,
 } from "./prepare-level-test-audio";
 import {
   claimLevelTestBank,
@@ -60,24 +61,32 @@ function writeLevelTestBankLevel(
 
 type Pair = { language: string; targetLanguage: string };
 
-function voicedAudio(): Awaited<ReturnType<typeof generateLanguageAudio>> {
-  return {
-    data: {
-      audio: new Uint8Array([1, 2, 3]),
-      durationMs: 2400,
-      format: "mp3",
-      provenance: {
-        ...writtenLevel({ level: "A1", passage: "voice" }).provenance,
-        model: "test-voice",
-      },
-    },
-    error: null,
-  };
+function voicedAudio() {
+  return voicedClip({
+    ...writtenLevel({ level: "A1", passage: "voice" }).provenance,
+    model: "test-voice",
+  });
 }
 
 function mockAudio() {
   storeBlobUploads();
-  vi.mocked(generateLanguageAudio).mockResolvedValue(voicedAudio());
+  vi.mocked(voiceClipWithModel).mockResolvedValue(voicedAudio());
+
+  vi.mocked(generateLanguageAudio).mockResolvedValue({ data: voicedAudio().clip, error: null });
+}
+
+/** The first level's passage finds no voice in one run: both models that speak Japanese fail. */
+function failFirstLevelOnce() {
+  let failures = 2;
+
+  vi.mocked(voiceClipWithModel).mockImplementation(async ({ text }) => {
+    if (text.endsWith(` ${TEST_LEVELS[0]}`) && failures > 0) {
+      failures -= 1;
+      return { reason: "Voice unavailable", status: "unavailable" };
+    }
+
+    return voicedAudio();
+  });
 }
 
 function modernWrittenPart(input: Parameters<typeof writtenPart>[0]) {
@@ -163,10 +172,20 @@ async function learnerOfFreshPair() {
   return { goalId: setup.goal.id, pair, userId: setup.user.id };
 }
 
+async function voicePassage({ language, text }: { language: string; text: string }) {
+  const candidate = await voiceClipLikeWorkflow({
+    destination: { kind: "speechClip", ownerId: null },
+    language,
+    text,
+  });
+
+  await storeLevelTestPassage({ candidate, language, text });
+}
+
 function voiceBank(pair: Pair) {
   return listLevelTestPassagesToVoice(pair).then((passages) =>
     Promise.allSettled(
-      passages.map((text) => voiceLevelTestPassage({ language: pair.targetLanguage, text })),
+      passages.map((text) => voicePassage({ language: pair.targetLanguage, text })),
     ),
   );
 }
@@ -431,11 +450,7 @@ describe("placement listening audio", () => {
     await writeLevelTestBank({ pair });
     await voiceBank(pair);
 
-    expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length);
-
-    expect(generateLanguageAudio).toHaveBeenCalledWith(
-      expect.objectContaining({ checkEnding: true }),
-    );
+    expect(voiceClipWithModel).toHaveBeenCalledTimes(TEST_LEVELS.length);
 
     await Promise.all(
       TEST_LEVELS.map((level) =>
@@ -458,7 +473,7 @@ describe("placement listening audio", () => {
       requestSpeechClip({ language: pair.targetLanguage, text: `${passage} A2` }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length);
+    expect(generateLanguageAudio).not.toHaveBeenCalled();
 
     await expect(listLevelTestPassagesToVoice(pair)).resolves.toStrictEqual([]);
 
@@ -471,14 +486,14 @@ describe("placement listening audio", () => {
 
   it("lets the learner start and answer while audio is still being generated", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
-    const audio = Promise.withResolvers<Awaited<ReturnType<typeof generateLanguageAudio>>>();
+    const audio = Promise.withResolvers<Awaited<ReturnType<typeof voiceClipWithModel>>>();
     const voiced = voicedAudio();
-    vi.mocked(generateLanguageAudio).mockClear().mockReturnValueOnce(audio.promise);
+    vi.mocked(voiceClipWithModel).mockClear().mockReturnValueOnce(audio.promise);
     mockWriter(crypto.randomUUID());
     await writeLevelTestBank({ pair });
     const writing = voiceBank(pair);
 
-    await expect.poll(() => vi.mocked(generateLanguageAudio).mock.calls.length).toBeGreaterThan(0);
+    await expect.poll(() => vi.mocked(voiceClipWithModel).mock.calls.length).toBeGreaterThan(0);
 
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
       test: { status: "ready" },
@@ -532,48 +547,17 @@ describe("placement listening audio", () => {
     });
   });
 
-  it("lets an early listening tap join a long passage being prepared without another model call or AI help", async () => {
-    const { pair, userId } = await learnerOfFreshPair();
-    const passage = `Un messaggio lungo ${crypto.randomUUID()} `.repeat(20);
-    const audio = Promise.withResolvers<Awaited<ReturnType<typeof generateLanguageAudio>>>();
-    mockWriter(passage);
-    vi.mocked(generateLanguageAudio).mockReturnValueOnce(audio.promise);
-    await writeLevelTestBank({ pair });
-    const preparing = voiceBank(pair);
-
-    await expect
-      .poll(() => vi.mocked(generateLanguageAudio).mock.calls.length)
-      .toBe(TEST_LEVELS.length);
-
-    const pendingRead = vi.spyOn(speechClips, "getPendingSpeechClip");
-    const playing = requestSpeechClip({ language: pair.targetLanguage, text: `${passage} A1` });
-
-    await expect.poll(() => pendingRead.mock.calls.length).toBe(1);
-
-    audio.resolve(voicedAudio());
-    await preparing;
-
-    await expect(playing).resolves.toMatchObject({ status: "ready" });
-    expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length);
-    await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(0);
-
-    pendingRead.mockRestore();
-  });
-
   it("keeps the test usable if a clip fails and retries only the missing audio", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
     mockWriter(crypto.randomUUID());
 
-    vi.mocked(generateLanguageAudio).mockResolvedValueOnce({
-      data: null,
-      error: new Error("Voice unavailable"),
-    });
+    failFirstLevelOnce();
 
     await writeLevelTestBank({ pair });
     const voiced = await voiceBank(pair);
 
     expect(voiced.filter((clip) => clip.status === "rejected")).toStrictEqual([
-      { reason: new Error("Could not voice a placement passage"), status: "rejected" },
+      { reason: new Error("Voice unavailable"), status: "rejected" },
     ]);
 
     await expect(getLanguageLevelTest(goalId)).resolves.toMatchObject({
@@ -590,17 +574,14 @@ describe("placement listening audio", () => {
 
     expect(retriedRow.content).toStrictEqual(questions);
     expect(generateLevelTestBankPart).toHaveBeenCalledTimes(BANK_CALLS);
-    expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length + 1);
+    expect(voiceClipWithModel).toHaveBeenCalledTimes(TEST_LEVELS.length + 2);
   });
 
   it("owes a bank's audio until every passage has a clip, and stops after three failed runs", async () => {
     const pair = freshPair();
     mockWriter(crypto.randomUUID());
 
-    vi.mocked(generateLanguageAudio).mockResolvedValueOnce({
-      data: null,
-      error: new Error("Voice unavailable"),
-    });
+    failFirstLevelOnce();
 
     await writeLevelTestBank({ pair });
     const firstRun = await findOwedOrThrow(pair);
@@ -675,7 +656,7 @@ describe("placement listening audio", () => {
       test: { status: "ready" },
     });
 
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
 
     await voiceBank(pair);
 
@@ -693,7 +674,8 @@ describe("placement listening audio", () => {
       }),
     ).resolves.toMatchObject({ status: "ready" });
 
-    expect(generateLanguageAudio).toHaveBeenCalledTimes(TEST_LEVELS.length);
+    expect(voiceClipWithModel).toHaveBeenCalledTimes(TEST_LEVELS.length);
+    expect(generateLanguageAudio).not.toHaveBeenCalled();
   });
 
   it("keeps languages without a voice available as text", async () => {

@@ -34,6 +34,7 @@ function facts(kinds: MissionKind[], overrides: Partial<DayMissionFacts> = {}): 
     localDate: TODAY,
     plannedMinutes: 20,
     recentPicks: [],
+    tier: "free",
     ...overrides,
     dailyMinutes: overrides.dailyMinutes ?? overrides.plannedMinutes ?? 30,
   };

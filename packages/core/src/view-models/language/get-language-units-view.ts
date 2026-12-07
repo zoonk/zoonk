@@ -1,5 +1,7 @@
 import "server-only";
+import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { loadDoneUnitIds } from "../../language/units/can-do-events";
+import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { loadAlphabetIntro } from "../../library/language/alphabet/alphabet-intro";
 import { loadLanguageGoalContext } from "./_utils/language-goal-context";
 import { type LanguageUnitsView } from "./language-view-contract";
@@ -24,10 +26,10 @@ export async function getLanguageUnitsView(
 
   const [doneIds, alphabet] = await Promise.all([
     loadDoneUnitIds({ units, userId }),
-    loadAlphabetIntro({ goal, userId }),
+    readReadingScripts(userId).then((scripts) => loadAlphabetIntro({ goal, scripts, userId })),
   ]);
 
-  return {
+  const result: LanguageUnitsViewResult = {
     status: "ready",
     units: {
       alphabet,
@@ -42,4 +44,6 @@ export async function getLanguageUnitsView(
       })),
     },
   };
+
+  return inLearnerScript(result, { language: goal.targetLanguage, userId });
 }

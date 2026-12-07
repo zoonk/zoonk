@@ -1,9 +1,7 @@
+import { type ContentAnalytics } from "../_shared/content-analytics";
 import { checkSpeechClip } from "./check-speech-clip";
 
-export type SpeechClipChecksInput = {
-  analytics?: Parameters<typeof checkSpeechClip>[0]["analytics"];
-  assetIds: string[];
-};
+export type SpeechClipChecksInput = { analytics?: ContentAnalytics; assetIds: string[] };
 
 type SpeechClipChecksResult = { kept: number; passed: number; replaced: number };
 

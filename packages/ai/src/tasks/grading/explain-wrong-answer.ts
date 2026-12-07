@@ -7,10 +7,10 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { formatLocalContext } from "../_utils/language-context";
-import { getPromptLanguageName } from "../_utils/prompt-language";
+import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import taskPrompt from "./explain-wrong-answer.prompt.md";
 
-const systemPrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
+const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
 
 /**
  * Made once per mistake and shared, so quality wins: Terra scored 9.69 at 2.1s p50 against Sol's
@@ -72,6 +72,12 @@ ${formatList(misconceptions)}
 
 ${formatUntrustedInput({ LEARNER_ANSWER: answer })}
   `;
+
+  const systemPrompt = fillPromptLanguages({
+    learnerLanguage: language,
+    targetLanguage: targetLanguage ?? undefined,
+    template: basePrompt,
+  });
 
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
 

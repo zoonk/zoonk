@@ -1,6 +1,8 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
+import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { withLiveAwards } from "../sessions/_utils/completion-story";
 import { completionStorySchema } from "../sessions/completion-story-contract";
@@ -63,8 +65,16 @@ export async function getLibraryLessonStory({
       }),
     });
 
+  const lesson = await prisma.lesson.findUnique({
+    select: { targetLanguage: true },
+    where: { id: lessonId },
+  });
+
   return {
     status: "ready" as const,
-    story: await withLiveAwards({ completedAt: run.endedAt, story, userId }),
+    story: await inLearnerScript(
+      await withLiveAwards({ completedAt: run.endedAt, story, userId }),
+      { language: lesson?.targetLanguage ?? null, userId },
+    ),
   };
 }

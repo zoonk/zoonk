@@ -198,6 +198,12 @@ describe("lesson by keyboard", () => {
 
       await tabTo(page.getByRole("button", { name: "Screen options" }));
       await press("Enter");
+      await press("Escape");
+
+      await expect.element(page.getByRole("link", { name: /^Continue/u })).toHaveFocus();
+
+      await tabTo(page.getByRole("button", { name: "Screen options" }));
+      await press("Enter");
 
       const summaryItem = page.getByRole("menuitem", { name: "Lesson map" });
       await press("End");
@@ -214,6 +220,7 @@ describe("lesson by keyboard", () => {
 
       await expect.element(summary).not.toBeInTheDocument();
       await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+      await expect.element(page.getByRole("link", { name: /^Continue/u })).toHaveFocus();
     });
   });
 

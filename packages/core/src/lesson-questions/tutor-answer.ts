@@ -24,12 +24,14 @@ import { listGoalTutorPages } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { keepAllowedMarkdownLinks } from "@zoonk/utils/markdown-links";
+import { inReadingScript } from "@zoonk/utils/reading-script";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { type MemoryChange } from "../memory/memory-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
 import { toAppToolResult } from "./_utils/tutor-app-tool-result";
 import { isGoalTutorAnswer } from "./_utils/tutor-model";
 import { toPlanChangeModelResult } from "./_utils/tutor-plan-change-result";
+import { type TutorReader } from "./_utils/tutor-reader";
 import {
   type claimLessonQuestionAnswer,
   completeLessonQuestionAnswer,
@@ -62,6 +64,8 @@ export type TutorAnswerRun = {
   keepLinks: (markdown: string) => string;
   offers: TutorToolOffer[];
   proposals: { change: PlanChangeView; replaced: string[] }[];
+  /** Streamed text is written in this reader's script (`createReadingScriptReplacer`). */
+  reader: TutorReader | null;
   target: TutorAnswerTarget;
 };
 
@@ -161,6 +165,7 @@ function startGoalTutorAnswer(
     keepLinks: (markdown) => checkLinks(markdown).markdown,
     offers,
     proposals,
+    reader: claim.reader,
     target: toTarget(claim),
   };
 }
@@ -211,6 +216,7 @@ export function startTutorAnswer(claim: ClaimedAnswer): TutorAnswerRun {
     keepLinks: keepWebLinks,
     offers: [],
     proposals: [],
+    reader: claim.reader,
     target: toTarget(claim),
   };
 }
@@ -274,9 +280,11 @@ export async function finishTutorAnswer({
       throw new Error(`Lesson question answer was not persisted: ${result.status}`);
     }
 
+    const saved = replaceEmDashes(finished.completion.answer);
+
     return {
       confirmation: finished.confirmation,
-      saved: replaceEmDashes(finished.completion.answer),
+      saved: run.reader ? inReadingScript({ ...run.reader, text: saved }) : saved,
     };
   } catch (error) {
     logError("[Lesson Question Answer Error]", {

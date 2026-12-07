@@ -2801,6 +2801,87 @@
         }
       }
     },
+    "/base-maps/{baseMapId}": {
+      "get": {
+        "operationId": "getBaseMap",
+        "security": [],
+        "summary": "Get a base-map drawing",
+        "tags": [
+          "Library"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "baseMapId",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The base-map drawing",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseMapGeometry"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The cached drawing matches the current representation",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/code-languages": {
       "get": {
         "operationId": "listCodeLanguages",
@@ -10073,6 +10154,100 @@
           },
           "422": {
             "description": "The buddy's glasses haven't been earned. Error code: GLASSES_NOT_EARNED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/reading-scripts/{language}": {
+      "put": {
+        "description": "The script the learner reads a language in, one of its `scriptChoices`. Every text of the language they receive afterwards, in lessons, goals, Today, reviews and calls, is written in it, and answers are accepted in either script. Reading Latin, a learner isn't offered the Cyrillic alphabet lesson, and the day's alphabet lesson leaves Today without counting as skipped; reading Cyrillic offers it again unless it was finished or skipped. Sending the saved script again changes nothing.",
+        "operationId": "setCurrentUserReadingScript",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Set the script the current user reads a language in",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "maxLength": 10,
+              "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$",
+              "description": "The language, as a language goal's `targetLanguage` writes it: `sr`"
+            },
+            "required": true,
+            "description": "The language, as a language goal's `targetLanguage` writes it: `sr`"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingScriptInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The script as saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerReadingScript"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The language is written one way, or the script isn't one of its `scriptChoices`. Nothing was saved. Error code: READING_SCRIPT_NOT_OFFERED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -29972,6 +30147,26 @@
         ],
         "additionalProperties": false
       },
+      "ReadingScriptInput": {
+        "type": "object",
+        "properties": {
+          "readingScript": {
+            "$ref": "#/components/schemas/ReadingScript"
+          }
+        },
+        "required": [
+          "readingScript"
+        ],
+        "additionalProperties": false
+      },
+      "ReadingScript": {
+        "type": "string",
+        "enum": [
+          "Cyrl",
+          "Latn"
+        ],
+        "description": "A script, as ISO 15924 codes write it: `Cyrl` for Cyrillic, `Latn` for Latin"
+      },
       "LessonClockInput": {
         "type": "object",
         "properties": {
@@ -31205,6 +31400,14 @@
             "maxLength": 2000,
             "description": "What the learner typed"
           },
+          "readingScript": {
+            "description": "The script a language goal's learner reads the language in, one of the language's `scriptChoices`. A tag naming one (`sr-Latn`) is stored as the language (`sr`) with that `readingScript`. Creating the goal saves it as the learner's script for the language (`PUT /me/reading-scripts/{language}`); left out, the learner's script stays as it was. A script the language isn't read in, or one that contradicts the tag, is refused as invalid",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
           "targetDate": {
             "description": "A new goal's deadline: from tomorrow through calendar day 3,650 after the learner's today, inclusive. A date outside either bound is refused with 422 TARGET_DATE_OUT_OF_RANGE before any goal is created, except on a goal from an onboarding card (`details.onboardingId`): a card's date can stop being ahead after the card was read, so that goal starts without it and its setup asks for one.",
             "type": "string",
@@ -31212,7 +31415,7 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
           "targetLanguage": {
-            "description": "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`",
+            "description": "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`, and one with a script the language is read in (`sr-Latn`) as the language (`sr`) with that `readingScript`",
             "type": "string",
             "maxLength": 10,
             "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$"
@@ -32193,6 +32396,9 @@
           },
           {
             "$ref": "#/components/schemas/OnboardingDraftEditTargetRegion"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingDraftEditReadingScript"
           },
           {
             "$ref": "#/components/schemas/OnboardingDraftEditLanguageFocus"
@@ -33765,6 +33971,13 @@
                   "additionalProperties": {}
                 }
               },
+              "readingScripts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              },
               "words": {
                 "type": "array",
                 "items": {
@@ -33779,10 +33992,11 @@
               "levels",
               "mistakePatterns",
               "pronunciationReviews",
+              "readingScripts",
               "words"
             ],
             "additionalProperties": false,
-            "description": "Language levels, words, pronunciation reviews, calls, mistake patterns and disputed spoken takes"
+            "description": "Language levels, words, pronunciation reviews, calls, mistake patterns, disputed spoken takes and the scripts chosen for languages read in two"
           },
           "learnerModel": {
             "type": "object",
@@ -38306,6 +38520,9 @@
             "nullable": true,
             "anyOf": [
               {
+                "$ref": "#/components/schemas/ItemSetVisualMap"
+              },
+              {
                 "$ref": "#/components/schemas/ItemSetVisualChart"
               },
               {
@@ -38362,6 +38579,9 @@
       "LessonVisual": {
         "anyOf": [
           {
+            "$ref": "#/components/schemas/LessonVisualMap"
+          },
+          {
             "$ref": "#/components/schemas/LessonVisualChart"
           },
           {
@@ -38374,7 +38594,7 @@
             "$ref": "#/components/schemas/LessonVisualUnknown"
           }
         ],
-        "description": "A category chart, numeric plot, or timeline of dated events, drawn from its data"
+        "description": "A thematic map, category chart, numeric plot, or timeline of dated events, drawn from its data"
       },
       "TrueFalseLabels": {
         "type": "string",
@@ -39098,6 +39318,208 @@
         ],
         "additionalProperties": false
       },
+      "BaseMapGeometry": {
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "number"
+          },
+          "insets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "height": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "height",
+                "width",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "angle": {
+                  "type": "number"
+                },
+                "key": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "region",
+                    "street"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "angle",
+                "key",
+                "kind",
+                "text",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "legend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": [
+                    "context",
+                    "focus",
+                    "groupA",
+                    "groupB",
+                    "groupC"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "tone"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "maxZoom": {
+            "type": "number"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "box": {
+                  "type": "object",
+                  "properties": {
+                    "height": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "height",
+                    "width",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": [
+                    "context",
+                    "focus",
+                    "groupA",
+                    "groupB",
+                    "groupC"
+                  ]
+                }
+              },
+              "required": [
+                "box",
+                "id",
+                "name",
+                "path",
+                "tone"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sphere": {
+            "nullable": true,
+            "type": "string"
+          },
+          "streets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "width": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "height",
+          "insets",
+          "labels",
+          "legend",
+          "maxZoom",
+          "regions",
+          "sphere",
+          "streets",
+          "width"
+        ],
+        "additionalProperties": false,
+        "description": "Base-map drawing in SVG units, without geographic projection or activity places"
+      },
       "CodeLanguageCatalog": {
         "type": "object",
         "properties": {
@@ -39738,6 +40160,22 @@
               "additionalProperties": false
             }
           },
+          "readingScript": {
+            "nullable": true,
+            "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
+          "scriptChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChoice"
+            },
+            "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -39905,6 +40343,8 @@
           "examplesCountry",
           "languageCountry",
           "suggested",
+          "readingScript",
+          "scriptChoices",
           "createdAt",
           "dailyMinutes",
           "details",
@@ -39927,6 +40367,28 @@
           "targetRegion",
           "timezone",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "ScriptChoice": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReadingScript"
+          },
+          "name": {
+            "type": "string",
+            "description": "The script's name in the learner's language"
+          },
+          "sample": {
+            "type": "string",
+            "description": "A greeting in the language, written in this script: Здраво, Zdravo"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "sample"
         ],
         "additionalProperties": false
       },
@@ -47232,6 +47694,23 @@
         ],
         "additionalProperties": false
       },
+      "LearnerReadingScript": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The language, as goals write `targetLanguage`"
+          },
+          "readingScript": {
+            "$ref": "#/components/schemas/ReadingScript"
+          }
+        },
+        "required": [
+          "language",
+          "readingScript"
+        ],
+        "additionalProperties": false
+      },
       "LearnerSummaryResponse": {
         "type": "object",
         "properties": {
@@ -47758,6 +48237,22 @@
               "additionalProperties": false
             }
           },
+          "readingScript": {
+            "nullable": true,
+            "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
+          "scriptChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChoice"
+            },
+            "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
+          },
           "courseChapterId": {
             "nullable": true,
             "description": "The chapter of `courseId`'s course that holds the goal's next lesson, so that course's page marks where the learner is; null when `courseId` is null, the goal has no lesson left, or its next lesson isn't written into a chapter yet",
@@ -47883,6 +48378,8 @@
           "examplesCountry",
           "languageCountry",
           "suggested",
+          "readingScript",
+          "scriptChoices",
           "courseChapterId",
           "courseId",
           "courseLevel",
@@ -48135,167 +48632,11 @@
       },
       "ActivityBaseMap": {
         "nullable": true,
-        "description": "The base map a `mapExplorer` activity's places sit on, drawn in its own units (`width` by `height`): region and street paths are SVG path data, and each place is already projected to its spot. Null on any other activity, or when the map can't be shown",
+        "description": "The map identifier and projected places for a mapExplorer activity; geometry is available from /base-maps/{baseMapId}. Null for other activities",
         "type": "object",
         "properties": {
-          "height": {
-            "type": "number"
-          },
-          "insets": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "height": {
-                  "type": "number"
-                },
-                "width": {
-                  "type": "number"
-                },
-                "x": {
-                  "type": "number"
-                },
-                "y": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "height",
-                "width",
-                "x",
-                "y"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "labels": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "angle": {
-                  "type": "number"
-                },
-                "key": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "region",
-                    "street"
-                  ]
-                },
-                "text": {
-                  "type": "string"
-                },
-                "x": {
-                  "type": "number"
-                },
-                "y": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "angle",
-                "key",
-                "kind",
-                "text",
-                "x",
-                "y"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "legend": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string"
-                },
-                "tone": {
-                  "type": "string",
-                  "enum": [
-                    "context",
-                    "focus",
-                    "groupA",
-                    "groupB",
-                    "groupC"
-                  ]
-                }
-              },
-              "required": [
-                "key",
-                "tone"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "maxZoom": {
-            "type": "number"
-          },
-          "regions": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                },
-                "tone": {
-                  "type": "string",
-                  "enum": [
-                    "context",
-                    "focus",
-                    "groupA",
-                    "groupB",
-                    "groupC"
-                  ]
-                }
-              },
-              "required": [
-                "id",
-                "name",
-                "path",
-                "tone"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "sphere": {
-            "nullable": true,
+          "baseMapId": {
             "type": "string"
-          },
-          "streets": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "name",
-                "path"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "width": {
-            "type": "number"
           },
           "places": {
             "type": "array",
@@ -48318,20 +48659,11 @@
                 "y"
               ],
               "additionalProperties": false
-            },
-            "description": "Each place the map covers, at its spot in the drawing's units"
+            }
           }
         },
         "required": [
-          "height",
-          "insets",
-          "labels",
-          "legend",
-          "maxZoom",
-          "regions",
-          "sphere",
-          "streets",
-          "width",
+          "baseMapId",
           "places"
         ],
         "additionalProperties": false
@@ -61525,6 +61857,9 @@
             "nullable": true,
             "anyOf": [
               {
+                "$ref": "#/components/schemas/MistakeSnapshotVisualMap"
+              },
+              {
                 "$ref": "#/components/schemas/MistakeSnapshotVisualChart"
               },
               {
@@ -64681,6 +65016,14 @@
               "$ref": "#/components/schemas/RegionChoice"
             }
           },
+          "scriptChoices": {
+            "default": [],
+            "description": "The scripts a language goal can be read in, named in the learner's language, for `draft.readingScript`; edit it with field readingScript. Empty for languages written one way",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChoice"
+            }
+          },
           "suggested": {
             "default": [],
             "maxItems": 8,
@@ -64717,6 +65060,7 @@
           "examDates",
           "languageAim",
           "regionChoices",
+          "scriptChoices",
           "suggested"
         ],
         "additionalProperties": false
@@ -71938,6 +72282,14 @@
             "maxLength": 2000,
             "description": "What the learner typed"
           },
+          "readingScript": {
+            "description": "The script a language goal's learner reads the language in, one of the language's `scriptChoices`. A tag naming one (`sr-Latn`) is stored as the language (`sr`) with that `readingScript`. Creating the goal saves it as the learner's script for the language (`PUT /me/reading-scripts/{language}`); left out, the learner's script stays as it was. A script the language isn't read in, or one that contradicts the tag, is refused as invalid",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
           "targetDate": {
             "description": "A new goal's deadline: from tomorrow through calendar day 3,650 after the learner's today, inclusive. A date outside either bound is refused with 422 TARGET_DATE_OUT_OF_RANGE before any goal is created, except on a goal from an onboarding card (`details.onboardingId`): a card's date can stop being ahead after the card was read, so that goal starts without it and its setup asks for one.",
             "type": "string",
@@ -71945,7 +72297,7 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
           "targetLanguage": {
-            "description": "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`",
+            "description": "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`, and one with a script the language is read in (`sr-Latn`) as the language (`sr`) with that `readingScript`",
             "type": "string",
             "maxLength": 10,
             "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$"
@@ -75416,6 +75768,38 @@
         ],
         "additionalProperties": false
       },
+      "OnboardingDraftEditReadingScript": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "readingScript"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "goal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Which goal of the card, in order: 0 is the main goal"
+          },
+          "value": {
+            "description": "The script a language goal's learner reads it in, one of `getScriptChoices` for its language. Refused for a language written one way",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "goal",
+          "value"
+        ],
+        "additionalProperties": false
+      },
       "OnboardingDraftEditLanguageFocus": {
         "type": "object",
         "properties": {
@@ -77435,6 +77819,126 @@
         ],
         "additionalProperties": false
       },
+      "ItemSetVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false
+      },
       "ItemSetVisualChart": {
         "type": "object",
         "properties": {
@@ -77734,6 +78238,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -77751,6 +78256,126 @@
           "kind"
         ],
         "type": "object"
+      },
+      "LessonVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false
       },
       "LessonVisualChart": {
         "type": "object",
@@ -78051,6 +78676,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -80572,6 +81198,22 @@
               "targetLanguage": {
                 "nullable": true,
                 "type": "string"
+              },
+              "readingScript": {
+                "nullable": true,
+                "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ReadingScript"
+                  }
+                ]
+              },
+              "scriptChoices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ScriptChoice"
+                },
+                "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
               }
             },
             "required": [
@@ -80586,7 +81228,9 @@
               "skills",
               "steps",
               "summary",
-              "targetLanguage"
+              "targetLanguage",
+              "readingScript",
+              "scriptChoices"
             ],
             "additionalProperties": false
           },
@@ -87310,6 +87954,9 @@
                     "visual": {
                       "anyOf": [
                         {
+                          "$ref": "#/components/schemas/PlayableLibraryStepChallengeContentNodesItemVisualMap"
+                        },
+                        {
                           "$ref": "#/components/schemas/PlayableLibraryStepChallengeContentNodesItemVisualChart"
                         },
                         {
@@ -87601,6 +88248,126 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepChallengeContentNodesItemVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false
+      },
       "PlayableLibraryStepChallengeContentNodesItemVisualChart": {
         "type": "object",
         "properties": {
@@ -87850,6 +88617,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "plot",
               "__unknown_api_union_tag__"
@@ -88016,6 +88784,9 @@
               "visual": {
                 "anyOf": [
                   {
+                    "$ref": "#/components/schemas/PlayableLibraryStepCheckContentVisualMap"
+                  },
+                  {
                     "$ref": "#/components/schemas/PlayableLibraryStepCheckContentVisualChart"
                   },
                   {
@@ -88152,6 +88923,126 @@
           "kind",
           "marks",
           "picture"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepCheckContentVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
         ],
         "additionalProperties": false
       },
@@ -88454,6 +89345,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -88633,6 +89525,9 @@
               },
               "visual": {
                 "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentVisualMap"
+                  },
                   {
                     "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentVisualChart"
                   },
@@ -92285,6 +93180,126 @@
         ],
         "type": "object"
       },
+      "PlayableLibraryStepExplanationContentVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false
+      },
       "PlayableLibraryStepExplanationContentVisualChart": {
         "type": "object",
         "properties": {
@@ -92584,6 +93599,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -92856,6 +93872,9 @@
           "visual": {
             "anyOf": [
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepHookContentGuessVisualMap"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepHookContentGuessVisualChart"
               },
               {
@@ -92875,6 +93894,126 @@
           "question",
           "reveal",
           "variant"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepHookContentGuessVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
         ],
         "additionalProperties": false
       },
@@ -93177,6 +94316,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -93242,6 +94382,9 @@
           "visual": {
             "anyOf": [
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepHookContentTextVisualMap"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepHookContentTextVisualChart"
               },
               {
@@ -93259,6 +94402,126 @@
         "required": [
           "text",
           "variant"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepHookContentTextVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
         ],
         "additionalProperties": false
       },
@@ -93561,6 +94824,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -94032,6 +95296,9 @@
               "visual": {
                 "anyOf": [
                   {
+                    "$ref": "#/components/schemas/PlayableLibraryStepTypedAnswerContentVisualMap"
+                  },
+                  {
                     "$ref": "#/components/schemas/PlayableLibraryStepTypedAnswerContentVisualChart"
                   },
                   {
@@ -94169,6 +95436,126 @@
           "kind",
           "marks",
           "picture"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepTypedAnswerContentVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
         ],
         "additionalProperties": false
       },
@@ -94471,6 +95858,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -94584,6 +95972,9 @@
               },
               "visual": {
                 "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepWorkedExampleContentVisualMap"
+                  },
                   {
                     "$ref": "#/components/schemas/PlayableLibraryStepWorkedExampleContentVisualChart"
                   },
@@ -94721,6 +96112,126 @@
           "kind",
           "marks",
           "picture"
+        ],
+        "additionalProperties": false
+      },
+      "PlayableLibraryStepWorkedExampleContentVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
         ],
         "additionalProperties": false
       },
@@ -95023,6 +96534,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",
@@ -101279,6 +102791,126 @@
         ],
         "type": "object"
       },
+      "MistakeSnapshotVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false
+      },
       "MistakeSnapshotVisualChart": {
         "type": "object",
         "properties": {
@@ -101578,6 +103210,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "map",
               "chart",
               "timeline",
               "plot",

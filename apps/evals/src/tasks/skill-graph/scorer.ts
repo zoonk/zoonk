@@ -339,11 +339,32 @@ function checkNarrowShape({
   ];
 }
 
-/** The learner's first lesson already teaches the first skill, so the graph starts with it as given. */
+function listBuiltOn(graph: SkillGraphOutput, key: string): Set<string> {
+  const byKey = new Map(graph.skills.map((skill) => [skill.key, skill]));
+  const seen = new Set<string>();
+
+  const walk = (from: string) =>
+    (byKey.get(from)?.prerequisites ?? [])
+      .filter((next) => !seen.has(next))
+      .forEach((next) => {
+        seen.add(next);
+        walk(next);
+      });
+
+  walk(key);
+  return seen;
+}
+
+/**
+ * The learner's first lesson already teaches the first skill, so the graph starts with it as given,
+ * after only what it builds on.
+ */
 function checkFirstSkill({
+  expected,
   graph,
   input,
 }: {
+  expected?: SkillGraphExpected;
   graph: SkillGraphOutput;
   input: SkillGraphCase;
 }): ExpectedCheck[] {
@@ -353,19 +374,45 @@ function checkFirstSkill({
     return [];
   }
 
-  const [first] = graph.skills;
+  const index = graph.skills.findIndex((skill) => skill.key === given.key);
+  const first = graph.skills[index];
+  const builtOn = listBuiltOn(graph, given.key);
 
   const kept =
-    first?.key === given.key &&
-    first.name === given.name &&
+    first?.name === given.name &&
     first.level === given.level &&
-    first.prerequisites.length === 0;
+    first.phase === 1 &&
+    graph.skills.slice(0, index).every((skill) => builtOn.has(skill.key) && skill.phase === 1);
+
+  const needs = expected?.firstSkillBuildsOn;
+
+  const listsBase =
+    !needs ||
+    graph.skills.some(
+      (skill) =>
+        first?.prerequisites.includes(skill.key) &&
+        needs.every((terms) =>
+          terms.some((term) => skill.name.toLowerCase().includes(term.toLowerCase())),
+        ),
+    );
 
   return [
     {
       criterion: "orderAndPrerequisites",
-      problem: kept ? null : `The graph doesn't start with FIRST_SKILL as given.`,
+      problem: kept
+        ? null
+        : "The graph doesn't start with FIRST_SKILL as given, after only what it builds on.",
     },
+    ...(needs
+      ? [
+          {
+            criterion: "orderAndPrerequisites",
+            problem: listsBase
+              ? null
+              : "FIRST_SKILL doesn't list the basics its later lessons use as a prerequisite.",
+          },
+        ]
+      : []),
   ];
 }
 
@@ -410,7 +457,7 @@ function checkExpected({
           ...checkNarrowShape({ expected, graph }),
         ]
       : []),
-    ...checkFirstSkill({ graph, input }),
+    ...checkFirstSkill({ expected, graph, input }),
     ...checkLanguageBands({ graph, input }),
     ...(outline && section ? checkWrittenOptions({ graph, outline, section }) : []),
     ...(outline ? checkDomainShares({ graph, outline }) : []),

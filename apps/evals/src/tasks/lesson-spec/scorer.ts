@@ -55,6 +55,28 @@ function getPictureProblem({
   return null;
 }
 
+function getMapProblem({
+  expected,
+  lessons,
+}: {
+  expected: LessonSpecExpected | undefined;
+  lessons: LessonSpec[];
+}): string | null {
+  const maps = lessons
+    .flatMap((lesson) => lesson.screens)
+    .filter((screen) => screen.visualKind === "map");
+
+  if (expected?.maps === "some" && maps.length === 0) {
+    return "No screen plans a map, though the lesson reads a value or class for each state or region.";
+  }
+
+  if (expected?.maps === "none" && maps.length > 0) {
+    return `Plans ${maps.length} map(s) for data the app's maps don't show by state, country or region.`;
+  }
+
+  return null;
+}
+
 function getTemplateProblem({
   expected,
   lessons,
@@ -124,6 +146,7 @@ function checkExpected({
     expected?.pictures === "some" || expected?.pictures === "none"
       ? getPictureProblem({ expected, lessons })
       : undefined,
+    expected?.maps ? getMapProblem({ expected, lessons }) : undefined,
     (expected?.avoidTemplates?.length ?? 0) > 0
       ? getTemplateProblem({ expected, lessons })
       : undefined,

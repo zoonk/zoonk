@@ -23,7 +23,16 @@ const touchTests = ["src/**/*.touch.browser.test.tsx"];
 const CI_BROWSER_CONNECT_TIMEOUT_MS = 90_000;
 const STALLED_RUN_TIMEOUT_MS = 120_000;
 
-const launchOptions = process.env.CI ? { channel: "chrome" } : {};
+/**
+ * Chrome's raster pool can finish a tile in its background job and never wake the job that shows the
+ * frame, so the page's next resize or scroll waits forever (`CategorizedWorkerPoolJob::Run` in
+ * https://source.chromium.org/chromium/chromium/src/+/main:cc/raster/categorized_worker_pool.cc).
+ * Without best-effort tasks, no tile runs in that job.
+ */
+const launchOptions = {
+  args: ["--disable-best-effort-tasks"],
+  ...(process.env.CI && { channel: "chrome" }),
+};
 
 const nextImageShim = fileURLToPath(
   new URL("src/_test-utils/shims/next-image.tsx", import.meta.url),
@@ -157,8 +166,20 @@ export default defineConfig({
       "@streamdown/mermaid",
       "@zoonk/learn > katex",
       "@zoonk/ui > @base-ui/react/alert-dialog",
+      "@zoonk/ui > @base-ui/react/autocomplete",
+      "@zoonk/ui > @base-ui/react/checkbox",
+      "@zoonk/ui > @base-ui/react/radio",
+      "@zoonk/ui > @base-ui/react/radio-group",
+      "@zoonk/ui > @base-ui/react/scroll-area",
+      "@zoonk/ui > @base-ui/react/slider",
+      "@zoonk/ui > @base-ui/react/switch",
       "@zoonk/ui > @base-ui/react/tabs",
+      "@zoonk/ui > @base-ui/react/toggle",
+      "axe-core",
+      "react-dom/client",
+      "react-dom/server",
       "rehype-katex",
+      "smplr",
       "streamdown",
     ],
   },

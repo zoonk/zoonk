@@ -8,6 +8,7 @@ import {
   getTargetLevel,
   loadLanguageSkillLevels,
 } from "../../language/levels/language-skill-levels";
+import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { loadDoneUnitIds } from "../../language/units/can-do-events";
 import { type LanguageUnit, findCurrentUnit } from "../../language/units/language-units";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
@@ -65,7 +66,7 @@ export async function getLanguageProgressView(
     goal,
   });
 
-  return {
+  const result: LanguageProgressViewResult = {
     progress: {
       canDo: getCanDo({ doneIds, units }),
       goal: {
@@ -84,4 +85,10 @@ export async function getLanguageProgressView(
     },
     status: "ready",
   };
+
+  return inLearnerScript(result, {
+    language: goal.targetLanguage,
+    learnerText: ["displayName"],
+    userId,
+  });
 }

@@ -389,4 +389,33 @@ describe("questions about a call", () => {
       0,
     );
   });
+
+  it("gives a Latin reader of a Serbian call the buddy's answer in Latin", async () => {
+    const user = await userFixture();
+    const call = await finishedCall({ userId: user.id });
+
+    await prisma.$transaction([
+      prisma.languageConversation.update({
+        data: { targetLanguage: "sr" },
+        where: { id: call.id },
+      }),
+      prisma.learnerLanguage.create({
+        data: { language: "sr", readingScript: "Latn", userId: user.id },
+      }),
+    ]);
+
+    mockSession(user.id);
+
+    const { questionId } = await askedSnapshot(call.id);
+
+    await prisma.lessonQuestion.update({
+      data: { answer: "Рекао си „Да ли је слободан?“.", status: "completed" },
+      where: { id: questionId },
+    });
+
+    await expect(getLessonQuestion({ questionId })).resolves.toMatchObject({
+      question: { answer: "Rekao si „Da li je slobodan?“." },
+      status: "ready",
+    });
+  });
 });

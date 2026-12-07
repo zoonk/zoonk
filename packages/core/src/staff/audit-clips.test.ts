@@ -5,7 +5,7 @@ import { prisma } from "@zoonk/db";
 import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import {
   auditClaimedClip,
@@ -119,6 +119,14 @@ function revoiceFix(
 }
 
 describe("clip audit jobs", () => {
+  // An audit also takes the clips earlier files voiced without a date.
+  beforeAll(() =>
+    prisma.word.updateMany({
+      data: { audioGeneratedAt: new Date() },
+      where: { audioGeneratedAt: null },
+    }),
+  );
+
   beforeEach(async () => {
     const user = await userFixture({ role: "admin" });
 
@@ -232,16 +240,20 @@ describe("clip audit jobs", () => {
       prisma.staffJob.count({ where: { endedAt: null, kind: "clipAudit" } }),
     ).resolves.toBe(0);
 
-    await prisma.clipAudit.create({
-      data: {
-        added: "none",
-        audioUrl: word.audioUrl!,
-        claimExpiresAt: old,
-        clipId: word.id,
-        reading: "right",
-        unit: "word",
-      },
-    });
+    const [fresh] = await Promise.all([
+      wordFixture(),
+      prisma.staffJob.update({ data: { reserved: 0 }, where: { id: spent.id } }),
+      prisma.clipAudit.create({
+        data: {
+          added: "none",
+          audioUrl: word.audioUrl!,
+          claimExpiresAt: old,
+          clipId: word.id,
+          reading: "right",
+          unit: "word",
+        },
+      }),
+    ]);
 
     const result = await startClipAudit(input);
 
@@ -249,11 +261,22 @@ describe("clip audit jobs", () => {
       throw new Error(JSON.stringify(result));
     }
 
-    ownedJobs.push(result.job.id);
+    const { id: jobId } = result.job;
+    ownedJobs.push(jobId);
 
-    await expect(
-      prisma.staffJob.findUnique({ where: { id: result.job.id } }),
-    ).resolves.toMatchObject({ reserved: 0 });
+    const clips = await prisma.staffJobItem.findMany({
+      select: { targetId: true },
+      where: { jobId },
+    });
+
+    expect(clips.map(({ targetId }) => targetId)).toStrictEqual(
+      expect.arrayContaining([word.id, fresh.id]),
+    );
+
+    // The snapshot is the whole shared library, so it also holds other files' clips, none audited.
+    await expect(prisma.staffJob.findUnique({ where: { id: jobId } })).resolves.toMatchObject({
+      reserved: 2 * (clips.length - 1),
+    });
 
     expect(listen).not.toHaveBeenCalled();
     expect(hearReading).not.toHaveBeenCalled();

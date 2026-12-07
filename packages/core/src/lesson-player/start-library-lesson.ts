@@ -2,6 +2,11 @@ import "server-only";
 import { type LearningEvent, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type UsageDecision } from "../entitlements/contract";
+import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
+import {
+  getReaderScript,
+  loadReadingScripts,
+} from "../language/reading-script/_utils/reader-script";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
 import { type StudyBlockOpening } from "../sessions/open-block-contract";
@@ -48,10 +53,11 @@ async function loadRunProgress({
   const since = await loadProgressSince({ lessonId, until: run.startedAt, userId });
   const version = await findOpenedVersion({ lessonId, since, userId });
 
-  const [attempts, lesson, takes] = await Promise.all([
+  const [attempts, lesson, takes, scripts] = await Promise.all([
     loadProgressAnswers({ lessonId, since, userId, version }),
     findPlayableLessonRow({ lessonId, userId, version }),
     loadLessonTakes({ lessonId, onlyDisputed: true, since, userId, version }),
+    loadReadingScripts(userId),
   ]);
 
   if (!lesson) {
@@ -67,8 +73,23 @@ async function loadRunProgress({
 
   const studySessionId = getRunStudySessionId(run);
 
+  const language = lesson.targetLanguage;
+  const readingScript = getReaderScript({ language, scripts });
+
   const [answers, hyperdrive] = await Promise.all([
-    restoreRunAnswers({ attempts, lesson: { ...lesson, steps }, takes, userId }),
+    restoreRunAnswers({
+      attempts,
+      lesson: {
+        ...lesson,
+        readingScript,
+        steps: inReaderScript(steps, { language, script: readingScript }),
+      },
+      takes: takes.map((take) => ({
+        ...take,
+        targetText: inReaderScript(take.targetText, { language, script: readingScript }),
+      })),
+      userId,
+    }),
     getRunHyperdrive({ run, steps: lesson.steps, studySessionId, userId }),
   ]);
 

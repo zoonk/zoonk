@@ -30,6 +30,7 @@ import { examGraph, languageGraph } from "./structure-graphs";
 import { chapterLessons, courseChapters } from "./structure-placements";
 import { chapterSkills, lessonSkills, skillPrerequisites } from "./structure-skills";
 import { chapterSet, courseSet, lessonSet } from "./text-rows";
+import { sentenceMerge, wordMerge } from "./vocabulary-merge";
 import {
   sentenceRestoreClip,
   sentenceRevoice,
@@ -76,10 +77,12 @@ export const FIX_HANDLERS = [
   itemRestore,
   levelTestSet,
   wordSet,
+  wordMerge,
   wordRevoice,
   pronunciationSet,
   lessonWordSet,
   sentenceSet,
+  sentenceMerge,
   sentenceRevoice,
   lessonSentenceSet,
   stepSetOptions,

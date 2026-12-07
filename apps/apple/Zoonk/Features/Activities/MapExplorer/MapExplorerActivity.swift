@@ -3,9 +3,9 @@ import SwiftUI
 extension ActivityRenderer {
   static let mapExplorer = ActivityRenderer(template: "mapExplorer") {
     context, fields in
-    if let map = context.baseMap {
+    MapExplorerDrawing(baseMap: context.baseMap) { map, places in
       MapExplorerCanvas(
-        fields: fields, map: map,
+        fields: fields, map: map, places: places,
         question: {
           switch context.check {
           case .choice(let question, _, _, _): return question
@@ -23,6 +23,21 @@ extension ActivityRenderer {
             }
           return ([checkReferences] + fields.places.map(\.label)).joined(separator: " ")
         }())
+    }
+  }
+}
+
+/// The step's map once its drawing is in (the lesson's load waits for it), or a line saying it
+/// can't be shown.
+private struct MapExplorerDrawing<Content: View>: View {
+  let baseMap: ActivityBaseMap?
+  @ViewBuilder let content: (BaseMapGeometry, [ActivityBaseMap.Place]) -> Content
+
+  @Environment(BaseMapStore.self) private var maps: BaseMapStore?
+
+  var body: some View {
+    if let baseMap, let map = maps?.map(baseMap.baseMapId).value {
+      content(map, baseMap.places)
     } else {
       Text(
         "This map can't be shown. Continue to the next screen.", tableName: "Activities"
@@ -46,7 +61,8 @@ struct MapExplorerFields: Decodable, Hashable, Sendable {
 
 private struct MapExplorerCanvas: View {
   let fields: MapExplorerFields
-  let map: ActivityBaseMap
+  let map: BaseMapGeometry
+  let places: [ActivityBaseMap.Place]
   let question: String
   let references: String
 
@@ -122,27 +138,25 @@ private struct MapExplorerCanvas: View {
 
   private var points: [CGPoint] {
     fields.places.compactMap { place in
-      map.places.first { $0.id == place.id }.map { CGPoint(x: $0.x, y: $0.y) }
+      places.first { $0.id == place.id }.map { CGPoint(x: $0.x, y: $0.y) }
     }
   }
 
   private func crop(width: Double) -> CGRect {
-    MapViewport.fit(
-      map: CGSize(width: map.width, height: map.height), maxAspect: Self.maxHeight / width,
-      maxZoom: map.maxZoom, points: points,
-      minAspect: map.streets.isEmpty ? nil : MapViewport.maxAspect)
+    BaseMapFit.fit(
+      map: map.size, maxAspect: Self.maxHeight / width, maxZoom: map.maxZoom, points: points,
+      minAspect: map.streets.isEmpty ? nil : BaseMapFit.maxAspect)
   }
 
   @ViewBuilder
   private func drawing(width: Double) -> some View {
-    let crop = crop(width: width)
-    let scale = width / crop.width
-    let height = crop.height * scale
+    let frame = BaseMapFrame(crop: crop(width: width), width: width)
+    let height = frame.size.height
     let pins = fields.places.enumerated().compactMap { index, place in
-      map.places.first { $0.id == place.id }.map { spot in
+      places.first { $0.id == place.id }.map { spot in
         (
           index: index, place: place,
-          spot: CGPoint(x: (spot.x - crop.minX) * scale, y: (spot.y - crop.minY) * scale)
+          spot: frame.point(CGPoint(x: spot.x, y: spot.y))
         )
       }
     }
@@ -150,7 +164,7 @@ private struct MapExplorerCanvas: View {
       pins.map(\.spot), distance: Self.pinSpacing, in: CGSize(width: width, height: height))
 
     let naming = MapNaming(
-      map: map, crop: crop, scale: scale, question: question, references: references,
+      map: map, frame: frame, question: question, references: references,
       pins: zip(pins.map(\.spot), shown).map { (spot: $0, shown: $1) })
 
     ZStack(alignment: .topLeading) {
@@ -167,7 +181,7 @@ private struct MapExplorerCanvas: View {
         .accessibilityHidden(true)
     }
     .frame(width: width, height: height)
-    .background(map.sphere == nil ? ActivityBaseMap.Tone.water : .clear)
+    .background(map.sphere == nil ? BaseMapGeometry.Tone.water : .clear)
     .clipShape(.rect(cornerRadius: Radius.option))
   }
 
@@ -196,15 +210,15 @@ private struct MapExplorerCanvas: View {
     } label: {
       Text(number, format: .number)
         .typeStyle(mapPinNumberStyle)
-        .foregroundStyle(isSelected ? Color(.systemBackground) : ActivityBaseMap.Tone.pin)
+        .foregroundStyle(isSelected ? Color(.systemBackground) : BaseMapGeometry.Tone.pin)
         .frame(width: 32, height: 32)
         .background(
           isSelected
-            ? ActivityBaseMap.Tone.pin
-            : isVisited ? ActivityBaseMap.Tone.groupA.fill : Color(.systemBackground),
+            ? BaseMapGeometry.Tone.pin
+            : isVisited ? BaseMapGeometry.Tone.groupA.fill : Color(.systemBackground),
           in: .circle
         )
-        .overlay { Circle().strokeBorder(ActivityBaseMap.Tone.pin, lineWidth: 2) }
+        .overlay { Circle().strokeBorder(BaseMapGeometry.Tone.pin, lineWidth: 2) }
         .shadow(radius: 2, y: 1)
         .frame(width: 44, height: 44)
         .contentShape(.circle)
@@ -220,30 +234,24 @@ private struct MapExplorerCanvas: View {
   }
 }
 
-/// Mirrors main's `BaseMapView`.
+/// The map with its sea, streets, inset frames and the pins' true spots.
 private struct MapShapes: View {
   let naming: MapNaming
 
   var body: some View {
     Canvas { context, size in
       let map = naming.map
-      let transform = naming.transform
       let stray = naming.strayRegions(naming.layout(in: context, size: size).spots)
+      let painter = BaseMapPainter(map: map, transform: naming.transform)
 
       func path(_ data: String) -> Path {
-        svg(data).applying(transform)
+        painter.path(data)
       }
 
-      if let sphere = map.sphere {
-        context.fill(path(sphere), with: .color(ActivityBaseMap.Tone.water))
-      }
-
-      for region in map.regions where !stray.contains(region.id) {
-        let shape = path(region.path)
-        context.fill(shape, with: .color(region.tone.fill))
-        context.stroke(
-          shape, with: .color(Color.vizGrid),
-          style: StrokeStyle(lineWidth: 0.75, lineJoin: .round))
+      painter.paint(
+        in: context, sphere: BaseMapGeometry.Tone.water, border: .vizGrid, borderWidth: 0.75
+      ) { region in
+        stray.contains(region.id) ? nil : region.tone.fill
       }
 
       for street in map.streets {
@@ -254,10 +262,7 @@ private struct MapShapes: View {
 
       for inset in map.insets {
         context.stroke(
-          Path(
-            CGRect(x: inset.x, y: inset.y, width: inset.width, height: inset.height).applying(
-              transform)),
-          with: .color(Color.vizGrid), lineWidth: 1)
+          Path(inset.rect).applying(naming.transform), with: .color(Color.vizGrid), lineWidth: 1)
       }
 
       for pin in naming.pins {
@@ -265,12 +270,12 @@ private struct MapShapes: View {
           var line = Path()
           line.move(to: pin.spot)
           line.addLine(to: pin.shown)
-          context.stroke(line, with: .color(ActivityBaseMap.Tone.pin), lineWidth: 1.5)
+          context.stroke(line, with: .color(BaseMapGeometry.Tone.pin), lineWidth: 1.5)
         }
 
         context.fill(
           Path(ellipseIn: CGRect(x: pin.spot.x - 3.5, y: pin.spot.y - 3.5, width: 7, height: 7)),
-          with: .color(ActivityBaseMap.Tone.pin))
+          with: .color(BaseMapGeometry.Tone.pin))
       }
     }
   }
@@ -279,28 +284,25 @@ private struct MapShapes: View {
 /// Where the map's names go, measured as the labels draw them. The shapes read it too, to leave
 /// out the stray regions.
 private struct MapNaming {
-  let map: ActivityBaseMap
-  let crop: CGRect
-  let scale: Double
+  let map: BaseMapGeometry
+  let frame: BaseMapFrame
   let question: String
   let references: String
   let pins: [(spot: CGPoint, shown: CGPoint)]
 
-  var transform: CGAffineTransform {
-    CGAffineTransform(scaleX: scale, y: scale).translatedBy(x: -crop.minX, y: -crop.minY)
-  }
+  var transform: CGAffineTransform { frame.transform }
 
   func layout(in context: GraphicsContext, size: CGSize) -> (
     texts: [Text], spots: [MapViewport.Placement?]
   ) {
     let transform = self.transform
-    func path(_ data: String) -> Path { svg(data).applying(transform) }
+    let painter = BaseMapPainter(map: map, transform: transform)
     let texts = map.labels.map { label in
       MapWords.label(key: label.key, text: label.text).font(
         (label.kind == .street ? TypeStyle.small.weight(.medium) : .meta.weight(.semibold)).font(
           in: context.environment))
     }
-    let streetPaths = map.streets.map { streetPositions(path($0.path)) }
+    let streetPaths = map.streets.map { streetPositions(painter.path($0.path)) }
     let labels = map.labels.enumerated().map { index, label in
       let positions = map.streets.firstIndex { $0.name == label.text }.map { streetPaths[$0] }
       return MapViewport.Label(
@@ -374,7 +376,7 @@ private struct MapLabels: View {
   }
 }
 
-extension ActivityBaseMap.Tone {
+extension BaseMapGeometry.Tone {
   /// Main's `viz-accent`, the pins' color.
   static var pin: Color { .vizAccent }
   /// Main's `viz-secondary-soft`, the sea around a map.

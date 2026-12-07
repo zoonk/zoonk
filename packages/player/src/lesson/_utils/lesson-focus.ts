@@ -1,3 +1,4 @@
+import { getTaskMainAction } from "@zoonk/learn/_components/task-header";
 import { type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 
@@ -37,7 +38,7 @@ export function getReadyLessonPrimary(): HTMLButtonElement | null {
 }
 
 export function getLessonFocusTarget(): HTMLElement | null {
-  return getReadyLessonPrimary() ?? document.querySelector(`#${LESSON_CONTENT_ID}`);
+  return getTaskMainAction() ?? document.querySelector(`#${LESSON_CONTENT_ID}`);
 }
 
 export function focusLessonAfterTurn(): void {

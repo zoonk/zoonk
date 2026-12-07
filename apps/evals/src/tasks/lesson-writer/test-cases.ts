@@ -1,6 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
+import { formatThematicMapIds } from "@zoonk/core/library/quality/map-visuals";
 import { GLYCOLYSIS_SLIDES } from "../cite-material/material-fixtures";
 import { CENSO_2022_LITERACY_BY_REGION } from "../confirmed-data-tables";
 import {
@@ -17,6 +18,7 @@ import { DISTRIBUTIVE_LESSON } from "./distributive-lesson-spec";
 import { EXAM_PREP_LESSON } from "./exam-prep-lesson-spec";
 import { EXPLORE_LESSON_SPECS } from "./explore-lesson-specs";
 import { LESSON_SPECS } from "./lesson-specs";
+import { MAP_LESSON_SPECS } from "./map-lesson-specs";
 import { MATERIAL_LESSON_SPEC } from "./material-lesson-spec";
 import { MOBILITY_LESSON } from "./mobility-lesson-spec";
 import { NOVICE_LESSON_SPECS } from "./novice-lesson-specs";
@@ -90,7 +92,79 @@ const BROAD_CASES: TestCase<never, LessonWriterInput>[] = Object.entries(BROAD_L
   }),
 );
 
+const MAP_EXPECTATIONS = `
+  - Every screen planned with a map shows a \`visual\` of kind \`map\` (code checks its ids, names, classes and values against the drawing); the map's classes, places and values match the brief, and the text, options and reasons agree with the map
+  - The words name a place by its name and a class by its legend label, never by its color, shade or position on the map, and no question asks for a number the map doesn't show
+`;
+
+function mapLesson({
+  chapterTitle,
+  courseTitle,
+  key,
+}: {
+  chapterTitle: string;
+  courseTitle: string;
+  key: keyof typeof MAP_LESSON_SPECS;
+}): LessonWriterInput {
+  return toInput({
+    chapterTitle,
+    courseTitle,
+    language: "pt",
+    level: "beginner",
+    spec: MAP_LESSON_SPECS[key],
+    thematicMaps: formatThematicMapIds(),
+  });
+}
+
+const MAP_CASES: TestCase<never, LessonWriterInput>[] = [
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, for beginners
+      - The map is \`brazil-regions\` with three ranges and the five regions' rates as values; each region sits in the range its value falls in, a value on a limit in the lower range: Norte (6,0%) in "De 3,1% a 6%" and Sul (6,8%) in "Acima de 6%", even though the brief's report put Sul in the middle range
+      - The title or text says the data is Casa Viva's own (a fictional chain), and \`source\` is null
+      ${MAP_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-mapa-faixas-devolucoes",
+    userInput: mapLesson({
+      chapterTitle: "Relatórios de vendas",
+      courseTitle: "Análise de dados para o varejo",
+      key: "pt-devolucoes-por-regiao",
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, for beginners
+      - The map is \`brazil-states\` with three ranges in order (Médio, Alto, Muito alto) and every one of the 27 units in the band the brief gives, with no values and no \`upTo\`, since the source shows bands only; \`source\` names the Atlas do Desenvolvimento Humano and IDHM 2010
+      - No question asks for a state's IDH number: they ask which band a state is in, or which region gathers a band
+      ${MAP_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-mapa-idh-sem-numeros",
+    userInput: mapLesson({
+      chapterTitle: "Indicadores sociais",
+      courseTitle: "Geografia do Brasil",
+      key: "pt-idh-dos-estados",
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, for beginners
+      - The map is \`usa-states\` with four categories (the Census regions, in the source's order) and every state in its region, named in Portuguese where Portuguese has a name (Nova York, Califórnia, Havaí); \`source\` names the U.S. Census Bureau
+      ${MAP_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-mapa-regioes-censo-eua",
+    userInput: mapLesson({
+      chapterTitle: "Os Estados Unidos",
+      courseTitle: "Geografia da América do Norte",
+      key: "pt-regioes-do-censo-eua",
+    }),
+  },
+];
+
 export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
+  ...MAP_CASES,
   {
     expectations: `
       - MUST be in European Portuguese, as Portugal writes it (tu, "estás a", autocarro, telemóvel, "recibo de vencimento"), since the course is set in Portugal: never Brazilian forms such as você as the reader's address, "está recebendo", ônibus or celular

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_HOUR, toUTCMidnight } from "@zoonk/utils/date";
 import { revalidateTag } from "next/cache";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
@@ -572,15 +573,17 @@ describe("held lesson takes", () => {
       await lockLearner(tx, { userId: learner.id });
       await tx.spokenTake.deleteMany({ where: { id: take.id } });
 
-      retry = holdSpokenTake({
-        ...take,
-        context: z.record(z.string(), z.json()).parse(take.context),
-        recording: { audioSha256: take.audioSha256, mediaType: take.mediaType },
-        saidAt: take.createdAt,
-        words: z.array(z.record(z.string(), z.json())).parse(take.words),
-      });
+      retry = asAnotherRequest(() =>
+        holdSpokenTake({
+          ...take,
+          context: z.record(z.string(), z.json()).parse(take.context),
+          recording: { audioSha256: take.audioSha256, mediaType: take.mediaType },
+          saidAt: take.createdAt,
+          words: z.array(z.record(z.string(), z.json())).parse(take.words),
+        }),
+      );
 
-      await vi.waitFor(() => expect(waitingOnALock()).resolves.toBe(true));
+      await vi.waitFor(() => expect(asAnotherRequest(waitingOnALock)).resolves.toBe(true));
 
       const answeredAt = new Date();
 

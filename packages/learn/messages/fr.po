@@ -918,9 +918,9 @@ msgstr "L’enregistrement a échoué. Réessaie."
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
-#: src/mind-maps/mind-map-viewer.tsx
 #: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
@@ -1412,6 +1412,26 @@ msgstr "Durée d’étude le week-end"
 msgctxt "f4Zmb7"
 msgid "Different time on weekends"
 msgstr "Durée différente le week-end"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "Mxc7gH"
+msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
+msgstr "Pince l’écran, fais défiler ou utilise + et - pour zoomer ; fais glisser ou utilise les flèches pour te déplacer."
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "_UnJ3S"
+msgid "Zoom out"
+msgstr "Dézoomer"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "5s6Fcu"
+msgid "Fit to screen"
+msgstr "Adapter à l’écran"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "xbi38c"
+msgid "Zoom in"
+msgstr "Zoomer"
 
 #: src/_utils/count-of.ts
 #: src/journey/preparation/use-preparation-parts.ts
@@ -5610,6 +5630,14 @@ msgctxt "Sp07LQ"
 msgid "Your practice calls and our answers to your questions match the country you choose. Lessons and their audio use {taughtVariety}."
 msgstr "Tes appels pour t’entraîner et nos réponses à tes questions correspondent au pays que tu choisis. Les leçons et leur audio utilisent {taughtVariety}."
 
+#. Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin
+#: src/language-variety/script-choices.tsx
+#: src/onboarding/understood/use-script-row.ts
+#: src/plan/plan-reading-script.tsx
+msgctxt "w0J_gv"
+msgid "Alphabet"
+msgstr "Alphabet"
+
 #. {variety} and {taughtVariety} are a language with a country, written as they read inside a sentence, such as “Spanish (Argentina)” and “Spanish (Mexico)”.
 #: src/language-variety/use-variety-words.ts
 msgctxt "ydYyFm"
@@ -7338,26 +7366,6 @@ msgstr "Enregistrer {title}"
 msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
 msgstr "Enregistrée : {title}"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "_UnJ3S"
-msgid "Zoom out"
-msgstr "Dézoomer"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "5s6Fcu"
-msgid "Fit to screen"
-msgstr "Adapter à l’écran"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "xbi38c"
-msgid "Zoom in"
-msgstr "Zoomer"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "Mxc7gH"
-msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-msgstr "Pince l’écran, fais défiler ou utilise + et - pour zoomer ; fais glisser ou utilise les flèches pour te déplacer."
 
 #. Button on the Mind maps page that starts studying its maps.
 #: src/mind-maps/mind-maps-screen.tsx
@@ -12148,6 +12156,11 @@ msgid "Question {position, number} of {count, number} on this case"
 msgstr "Question {position, number} sur {count, number} pour ce cas"
 
 #: src/questions/item-set-stimulus.tsx
+msgctxt "R6ohrT"
+msgid "Question {position, number} of {count, number} on this map"
+msgstr "Question {position, number} sur {count, number} de cette carte"
+
+#: src/questions/item-set-stimulus.tsx
 msgctxt "GN0N5F"
 msgid "Question {position, number} of {count, number} on this chart"
 msgstr "Question {position, number} sur {count, number} pour ce graphique"
@@ -12628,6 +12641,11 @@ msgstr "Cas"
 msgctxt "nFVuBO"
 msgid "Chart"
 msgstr "Graphique"
+
+#: src/session/question-block/block-aside.tsx
+msgctxt "zuqMfZ"
+msgid "Map"
+msgstr "Carte"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
@@ -14232,6 +14250,11 @@ msgstr "{dateKind, select, month {Commence en {start}} other {Commence le {start
 msgctxt "83fmM5"
 msgid "{dateKind, select, month {{count} · starts in {start}} other {{count} · starts {start}}}"
 msgstr "{dateKind, select, month {{count} · commence en {start}} other {{count} · commence le {start}}}"
+
+#: src/visuals/map-enlarged.tsx
+msgctxt "jCJVuW"
+msgid "Enlarge map"
+msgstr "Agrandir la carte"
 
 #: src/visuals/plot-visual.tsx
 msgctxt "VlX3Tz"

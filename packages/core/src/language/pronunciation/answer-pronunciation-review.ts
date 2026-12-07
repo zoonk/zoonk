@@ -21,6 +21,7 @@ import {
   toGradedRecording,
 } from "../../spoken-takes/_utils/held-takes";
 import { getSession } from "../../users/get-session";
+import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { findFinishedPronunciationRound } from "./_utils/finished-round";
 import { heardTakeSchema, recordOrHoldTake } from "./_utils/record-or-hold-take";
 import { type PronunciationAnswer } from "./_utils/record-pronunciation-answer";
@@ -295,5 +296,10 @@ export async function answerPronunciationReview({
     return { retryAfterSeconds: 1, status: "slowDown" };
   }
 
-  return toReviewResult(result.result);
+  return inLearnerScript(toReviewResult(result.result), {
+    fresh: true,
+    language: review.language,
+    learnerText: ["heard"],
+    userId,
+  });
 }

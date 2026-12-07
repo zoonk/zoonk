@@ -1,7 +1,6 @@
 import { type TransactionClient } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
-import { romanizationProblem } from "../../../library/language/_utils/romanization";
 import { type Resolution, changedFields, refuse } from "../_utils/resolved-change";
 import { readFixClip, vocabularyClipNeed } from "../_utils/vocabulary-voice";
 import { findLessonsWithWordTiles } from "../_utils/word-tile-lessons";
@@ -29,6 +28,7 @@ import {
   romanizationSchema,
   toClipData,
 } from "./vocabulary-row";
+import { checkVocabularyText } from "./vocabulary-text";
 
 /** Text saved by a writer never has outer spaces, and a composed and decomposed accent read alike. */
 function toStoredText(value: string): string {
@@ -179,25 +179,26 @@ async function resolveSet<Model extends VocabularyModel>(
   const sent = parsed.data[TEXT_FIELD[model]];
   const text = sent === undefined ? undefined : toStoredText(sent);
 
+  const checked = checkVocabularyText({
+    language: row.targetLanguage,
+    row,
+    sentRomanization: parsed.data.romanization,
+    text,
+  });
+
+  if ("problem" in checked) {
+    return refuse(checked.problem);
+  }
+
   const fields = changedFields({ [TEXT_FIELD[model]]: row.text, romanization: row.romanization }, [
     ...(text === undefined ? [] : [[TEXT_FIELD[model], text] as const]),
-    ...(parsed.data.romanization === undefined
+    ...(checked.romanization === undefined
       ? []
-      : [["romanization", parsed.data.romanization] as const]),
+      : [["romanization", checked.romanization] as const]),
   ]);
 
   if (fields.length === 0) {
     return refuse(`${model} ${id} already has these values.`);
-  }
-
-  const romanization = romanizationProblem({
-    current: row.romanization,
-    sent: parsed.data.romanization,
-    text: text ?? row.text,
-  });
-
-  if (romanization) {
-    return refuse(romanization);
   }
 
   const changesText = text !== undefined && text !== row.text;
@@ -291,8 +292,13 @@ async function applySet(
   }
 
   const voiced =
-    typeof text === "string" && stored.clip
-      ? clipData({ after: stored.clip.after, context, model: stored.model, row, text })
+    typeof text === "string"
+      ? {
+          audioFailures: 0,
+          ...(stored.clip
+            ? clipData({ after: stored.clip.after, context, model: stored.model, row, text })
+            : {}),
+        }
       : {};
 
   if (typeof text === "string") {

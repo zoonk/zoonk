@@ -1,18 +1,16 @@
 import { type QueueUnit } from "./plan-units";
+import { listBuiltOnSkills } from "./skill-order";
 
 type OutcomeRoom = { kept: QueueUnit[]; leftOut: QueueUnit[] };
 
-function keepFirstOthers({
-  count,
-  others,
+function keepUnits({
+  leftOut,
   units,
 }: {
-  count: number;
-  others: readonly QueueUnit[];
+  leftOut: ReadonlySet<QueueUnit>;
   units: readonly QueueUnit[];
 }): OutcomeRoom {
-  const leftOutLessons = new Set(others.slice(count));
-  const lessons = units.filter((unit) => !leftOutLessons.has(unit));
+  const lessons = units.filter((unit) => !leftOut.has(unit));
 
   const phases = new Set(
     lessons.filter((unit) => unit.kind === "lesson").map((unit) => unit.phase),
@@ -52,11 +50,66 @@ function isKeptOutcome(unit: QueueUnit): boolean {
   return unit.outcome === true && !unit.depth;
 }
 
+function getSkill(unit: QueueUnit): string {
+  return unit.skillId ?? unit.key;
+}
+
+function listOutcomeSkills(units: readonly QueueUnit[]): string[] {
+  return [...new Set(units.filter((unit) => isKeptOutcome(unit)).map((unit) => getSkill(unit)))];
+}
+
+function keepFirstOutcomes({
+  count,
+  dropsOutcome,
+  prerequisites,
+  units,
+}: {
+  count: number;
+  dropsOutcome: (units: readonly QueueUnit[]) => boolean;
+  prerequisites: ReadonlyMap<string, readonly string[]>;
+  units: readonly QueueUnit[];
+}): OutcomeRoom | null {
+  const first = listOutcomeSkills(units).slice(0, count);
+  const bases = listBuiltOnSkills({ prerequisites, skillIds: first });
+  const keeps = (unit: QueueUnit) => first.includes(getSkill(unit)) || bases.has(getSkill(unit));
+  const outcomes = units.filter((unit) => isKeptOutcome(unit) && !keeps(unit));
+  const givenWay = new Set(outcomes.map((unit) => getSkill(unit)));
+
+  // A lesson built on an outcome that gave way would be taught without it, so it gives way too.
+  const needsGivenWay = (unit: QueueUnit) =>
+    [...listBuiltOnSkills({ prerequisites, skillIds: [getSkill(unit)] })].some((id) =>
+      givenWay.has(id),
+    );
+
+  const lessons = units.filter((unit) => unit.kind === "lesson" && !isKeptOutcome(unit));
+  const stranded = lessons.filter((unit) => needsGivenWay(unit));
+
+  const others = lessons.filter((unit) => !stranded.includes(unit) && (unit.depth || !keeps(unit)));
+
+  const leaveOut = (fitted: number) =>
+    keepUnits({ leftOut: new Set([...outcomes, ...stranded, ...others.slice(fitted)]), units });
+
+  const fitted = findLargestCount({
+    high: others.length,
+    low: 0,
+    works: (tried) => !dropsOutcome(leaveOut(tried).kept),
+  });
+
+  return fitted === null ? null : leaveOut(fitted);
+}
+
+/**
+ * Outcomes stay whole when a plan runs short, each with the bases it builds on: what gives way is
+ * the other lessons, from the end of the queue. When the outcomes and their bases can't all fit, the
+ * last outcomes give way first, so no outcome is ever kept without what it needs.
+ */
 export function makeRoomForOutcomes({
   dropsOutcome,
+  prerequisites = new Map(),
   units,
 }: {
   dropsOutcome: (units: readonly QueueUnit[]) => boolean;
+  prerequisites?: ReadonlyMap<string, readonly string[]>;
   units: readonly QueueUnit[];
 }): OutcomeRoom {
   const unchanged = { kept: [...units], leftOut: [] };
@@ -65,15 +118,16 @@ export function makeRoomForOutcomes({
     return unchanged;
   }
 
-  const others = units.filter((unit) => unit.kind === "lesson" && !isKeptOutcome(unit));
+  const tryKeeping = (count: number) =>
+    keepFirstOutcomes({ count, dropsOutcome, prerequisites, units });
 
   const count = findLargestCount({
-    high: others.length - 1,
-    low: 0,
-    works: (kept) => !dropsOutcome(keepFirstOthers({ count: kept, others, units }).kept),
+    high: listOutcomeSkills(units).length,
+    low: 1,
+    works: (tried) => tryKeeping(tried) !== null,
   });
 
-  return count === null ? unchanged : keepFirstOthers({ count, others, units });
+  return (count === null ? null : tryKeeping(count)) ?? unchanged;
 }
 
 export function closeWhatFits({

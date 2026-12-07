@@ -4,6 +4,7 @@ import { guest } from "./personas/guest";
 import { lucasBuddy } from "./personas/lucas-buddy";
 import { buildMarcos } from "./personas/marcos-language";
 import { mayaHugeGoal } from "./personas/maya-huge-goal";
+import { ninaSerbian } from "./personas/nina-serbian";
 import { pedroStocks } from "./personas/pedro-stocks";
 import { samExplain } from "./personas/sam-explain";
 import { type SeedLearner } from "./types";
@@ -14,6 +15,7 @@ export const SEED_PERSONA_NAMES = [
   "explain",
   "hugeGoal",
   "language",
+  "serbian",
   "stocks",
 ] as const;
 
@@ -27,6 +29,7 @@ const PERSONAS: Record<SeedPersonaName, (context: PersonaContext) => SeedLearner
   explain: () => samExplain,
   hugeGoal: () => mayaHugeGoal,
   language: ({ now }) => buildMarcos({ now }),
+  serbian: () => ninaSerbian,
   stocks: () => pedroStocks,
 };
 

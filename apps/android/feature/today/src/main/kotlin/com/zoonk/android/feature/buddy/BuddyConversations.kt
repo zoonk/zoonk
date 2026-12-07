@@ -38,6 +38,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowPlus
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
@@ -47,7 +48,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatTimeOfDay
 import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.time.Instant
 
 /** Main's `BuddyConversationList`: the goal's conversations, which one is open, and the next page's state. */
@@ -200,12 +200,12 @@ private fun ConversationRow(
 /** Today's rows say when, earlier ones which day, as main's rows do. */
 @Composable
 private fun lastAsked(moment: Instant): String {
-    val zone = ZoneId.systemDefault()
+    val clock = LocalClock.current
     val at =
         java.time.Instant
             .ofEpochMilli(moment.toEpochMilliseconds())
-            .atZone(zone)
-    val today = LocalDate.now(zone)
+            .atZone(clock.zone)
+    val today = LocalDate.now(clock)
     val locale = currentLocale()
 
     if (at.toLocalDate() == today) {

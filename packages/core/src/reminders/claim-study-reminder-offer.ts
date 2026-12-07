@@ -35,7 +35,7 @@ export async function claimStudyReminderOffer(
       create: {
         locale: input.locale,
         offeredAt,
-        time: await findDefaultReminderTime(userId),
+        time: await findDefaultReminderTime(userId, tx),
         userId,
       },
       update: { locale: input.locale, offeredAt },

@@ -2,6 +2,7 @@ import "server-only";
 import { type LearningEvent, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
+import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { loadLessonPlanSkillIds } from "../learner/_utils/lesson-plan-skills";
 import { refreshFinishedUnitCalls } from "../sessions/_utils/refresh-finished-unit-call";
@@ -168,7 +169,10 @@ export async function completeLibraryLesson({
       findOwedPlanReveal({ lessonId, userId }),
     ]);
 
-    return { ...settled, ...(placementOffer && { placementOffer }), planReveal };
+    return inLearnerScript(
+      { ...settled, ...(placementOffer && { placementOffer }), planReveal },
+      { fresh: true, language: lesson.targetLanguage, userId },
+    );
   };
 
   if (run.endedAt) {

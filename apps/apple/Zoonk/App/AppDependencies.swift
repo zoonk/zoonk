@@ -2,6 +2,7 @@ import SwiftUI
 
 @MainActor
 struct AppDependencies {
+  let baseMapStore: BaseMapStore
   let buddyStore: BuddyStore
   let cache: AppCache
   let certificatesStore: CertificatesStore
@@ -61,6 +62,9 @@ struct AppDependencies {
   ) {
     let cache = AppCache(session: session)
     self.cache = cache
+    let baseMapStore = BaseMapStore(cache: cache, api: BaseMapAPI(clients: clients))
+    self.baseMapStore = baseMapStore
+    clients.baseMaps.connect { await baseMapStore.load($0) }
     buddyStore = BuddyStore(api: buddyAPI ?? BuddyAPI(clients: clients), cache: cache)
     certificatesStore = CertificatesStore(
       api: certificatesAPI ?? CertificatesAPI(clients: clients), cache: cache)
@@ -75,9 +79,10 @@ struct AppDependencies {
       cache: cache)
     examStore = ExamStore(api: ExamAPI(clients: clients), cache: cache)
     explainStore = ExplainStore(clients: clients, cache: cache)
-    learnerSummaryStore = LearnerSummaryStore(
+    let learnerSummaryStore = LearnerSummaryStore(
       api: learnerSummaryAPI ?? LearnerSummaryAPI(clients: clients),
       cache: cache)
+    self.learnerSummaryStore = learnerSummaryStore
     let settingsStore = SettingsStore(api: SettingsAPI(clients: clients), cache: cache)
     self.settingsStore = settingsStore
     let studyAPI = StudyAPI(clients: clients)
@@ -92,6 +97,7 @@ struct AppDependencies {
       api: LessonPlayerAPI(clients: clients), cache: cache,
       preferences: settingsStore.preferences,
       saveSounds: { await settingsStore.updatePreferences(.soundsEnabled($0)) },
+      saveReadingScript: { await learnerSummaryStore.setReadingScript($0, language: $1) },
       blockFinished: { studySessionStore.apply($1, sessionID: $0) },
       sessionStarted: { todayStore.lessonStarted(in: $0) },
       runStarting: { savedLessonsStore.runStarting(lessonId: $0) })
@@ -123,6 +129,7 @@ extension View {
 
     return
       self
+      .environment(dependencies.baseMapStore)
       .environment(dependencies.buddyStore)
       .environment(dependencies.certificatesStore)
       .environment(dependencies.completedLessonsStore)

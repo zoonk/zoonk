@@ -4,6 +4,7 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { appendExtraBlocks } from "./_utils/append-extra-blocks";
 import { isCurrentSession } from "./_utils/current-session";
 import { planExtraBlocks, withSessionAppendLock } from "./_utils/extra-blocks";
+import { loadExtraReviewMaps } from "./_utils/extra-review-maps";
 import { readBlockLessonStates } from "./_utils/lesson-screens";
 import { type StudyBlockView } from "./_utils/session-view";
 import { findOwnedStudySession } from "./_utils/study-session-access";
@@ -41,6 +42,10 @@ export async function addExtraStudyBlock({
 
   const skillIds = owned.session.goalId ? await loadGoalSkillIds(owned.session.goalId) : [];
 
+  const reviewMaps = showsMapReview
+    ? await loadExtraReviewMaps({ session: owned.session, timeZone })
+    : [];
+
   const added = await withSessionAppendLock<ExtraStudyBlockResult>({
     run: async ({ session, transaction }) => {
       const extraTime = getExtraTime({
@@ -55,9 +60,8 @@ export async function addExtraStudyBlock({
       const planned = await planExtraBlocks({
         minutes: extraTime.minutes,
         readSkillIds: async () => skillIds,
+        reviewMaps,
         session,
-        showsMapReview,
-        timeZone,
         tx: transaction,
         userId,
       });

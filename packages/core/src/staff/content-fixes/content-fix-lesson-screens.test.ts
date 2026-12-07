@@ -1,4 +1,4 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { prisma } from "@zoonk/db";
@@ -15,9 +15,11 @@ import {
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
+import { mockClipVoice } from "../../audio/_test-utils/clip-voice";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
@@ -40,12 +42,11 @@ import {
   signInProposer,
   skilledLanguageLesson,
 } from "./_test-utils/content-fix-steps";
-import { mockVoice } from "./_test-utils/mock-fix-voice";
+import { recordFixClip } from "./_test-utils/mock-fix-voice";
 import * as vocabulary from "./handlers/lesson-screens/vocabulary";
 import {
   listPendingFixMedia,
   produceFixIdeaIcon,
-  recordFixClip,
   recordFixMedia,
 } from "./prepare-content-fix-media";
 import { proposeContentFix } from "./propose-content-fix";
@@ -155,10 +156,12 @@ describe("publishing one reviewed lesson screen version", () => {
     const read = vocabulary.resolveVocabulary;
 
     vi.spyOn(vocabulary, "resolveVocabulary").mockImplementation(async (...args) => {
-      await prisma.word.update({
-        data: { audioUrl: "https://blob.test/rent.mp3" },
-        where: { id: word.id },
-      });
+      await asAnotherRequest(() =>
+        prisma.word.update({
+          data: { audioUrl: "https://blob.test/rent.mp3" },
+          where: { id: word.id },
+        }),
+      );
 
       return read(...args);
     });
@@ -268,7 +271,7 @@ describe("publishing one reviewed lesson screen version", () => {
     const calls = await prisma.aiCall.count({ where: { runId: { in: [fix.id, inverse.fix.id] } } });
 
     expect(calls).toBe(0);
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
     expect(generateLessonImage).not.toHaveBeenCalled();
     expect(generateLessonIconImage).not.toHaveBeenCalled();
 
@@ -598,9 +601,9 @@ describe("publishing one reviewed lesson screen version", () => {
     const { key } = await signInApprover();
 
     await expect(optionsFor(fix.id)).resolves.toMatchObject({ status: "changed" });
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
 
-    mockVoice();
+    mockClipVoice();
     const needs = await listPendingFixMedia(fix.id);
     const clips = needs.filter((need) => need.kind === "clip");
     const [first, second] = clips;
@@ -615,7 +618,7 @@ describe("publishing one reviewed lesson screen version", () => {
 
     await recordFixClip({ fixId: fix.id, need: second });
 
-    expect(generateLanguageAudio).toHaveBeenCalledTimes(2);
+    expect(voiceClipWithModel).toHaveBeenCalledTimes(2);
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -682,9 +685,9 @@ describe("publishing one reviewed lesson screen version", () => {
       }),
     ).resolves.toBe(2);
 
-    expect(
-      vi.mocked(generateLanguageAudio).mock.calls.map(([request]) => request.text),
-    ).toStrictEqual(["má", "mà"]);
+    expect(vi.mocked(voiceClipWithModel).mock.calls.map(([request]) => request.text)).toStrictEqual(
+      ["má", "mà"],
+    );
   });
 
   it("moves marks by idea identity and regenerates the closing summary from the final ideas", async () => {

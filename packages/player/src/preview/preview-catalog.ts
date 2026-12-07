@@ -14,6 +14,7 @@ import { chartEntries } from "./preview-charts";
 import { type PreviewEntry, type PreviewState, entry } from "./preview-entry";
 import { heardListeningStep, heardSpokenSentenceStep } from "./preview-heard";
 import { buildLesson } from "./preview-lesson";
+import { mapEntries } from "./preview-maps";
 import {
   type ActivityContent,
   activityStep,
@@ -121,6 +122,7 @@ const screenEntries: PreviewEntry[] = [
       ),
   }),
   ...chartEntries,
+  ...mapEntries,
   entry({
     group: "Lesson screens",
     id: "worked-example",

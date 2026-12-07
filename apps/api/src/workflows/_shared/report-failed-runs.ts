@@ -2,6 +2,7 @@ import { captureException, flush } from "@sentry/nextjs";
 import { logError } from "@zoonk/utils/logger";
 import { type RunFailedHookParams, registerLifecycleHooks } from "workflow/api";
 import { parseWorkflowName } from "workflow/observability";
+import { isStreamedRunFailureError } from "./streamed-run-failure";
 
 const SENTRY_FLUSH_TIMEOUT_MS = 2000;
 
@@ -38,6 +39,10 @@ export async function reportWorkflowFailure({
 
 /** Next's `onRequestError` never sees a failed run: runs fail in the runtime's own invocations. */
 async function reportFailedRun({ error, run, workflowName }: RunFailedHookParams): Promise<void> {
+  if (isStreamedRunFailureError(error.cause)) {
+    return;
+  }
+
   const name = parseWorkflowName(workflowName)?.shortName ?? workflowName;
 
   await reportWorkflowFailure({

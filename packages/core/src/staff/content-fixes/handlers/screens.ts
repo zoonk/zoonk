@@ -104,7 +104,14 @@ function resolveContent<Model extends ScreenModel>({
   tables: DataTables;
 }): Resolution<ContentStored<Model>> {
   const after = toJson(normalizeStepContentValue(sent));
-  const invalid = screenContentProblem({ before, content: after, kind: step.kind, tables });
+
+  const invalid = screenContentProblem({
+    before,
+    content: after,
+    kind: step.kind,
+    language: step.lesson.targetLanguage,
+    tables,
+  });
 
   if (invalid) {
     return refuse(invalid);
@@ -207,7 +214,7 @@ async function resolveStepContent(
   }
 
   const before = toJson(step.content);
-  const tables = await loadLessonDataTables(step.lessonId);
+  const tables = await loadLessonDataTables(step.lessonId, db);
 
   const resolved = resolveContent({
     after: set.content ?? null,
@@ -260,7 +267,7 @@ async function resolveVariantContent(
     id,
     model: "StepVariant",
     step: variant.step,
-    tables: await loadLessonDataTables(variant.step.lessonId),
+    tables: await loadLessonDataTables(variant.step.lessonId, db),
   });
 
   return withWrittenFromScreen(db, { resolved, stepId: variant.stepId });

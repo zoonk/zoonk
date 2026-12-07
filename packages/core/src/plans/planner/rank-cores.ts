@@ -216,15 +216,18 @@ function compareCandidates(a: Candidate, b: Candidate): number {
 function rankCores({
   budget,
   covered,
+  pool,
   skills,
   worth,
 }: {
   budget: number;
   covered: ReadonlySet<string>;
+  /** Every short area's cores, so a topic brings what it builds on from another subject too. */
+  pool: readonly CoreSkill[];
   skills: readonly CoreSkill[];
   worth: Worth;
 }): { kept: Set<string>; order: string[] } {
-  const byId = new Map(skills.map((skill) => [skill.skillId, skill]));
+  const byId = new Map(pool.map((skill) => [skill.skillId, skill]));
   const brought = new Set(covered);
   const ranked = new Set<string>();
   const kept = new Set<string>();
@@ -329,7 +332,7 @@ export function rankShortAreas({
     const skills = byArea.get(area) ?? [];
     const total = skills.reduce((sum, skill) => sum + skill.minutes, 0);
 
-    return rankCores({ budget: total - minutes, covered, skills, worth });
+    return rankCores({ budget: total - minutes, covered, pool: coreSkills, skills, worth });
   });
 }
 

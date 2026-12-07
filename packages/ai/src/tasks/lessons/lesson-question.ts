@@ -70,12 +70,18 @@ function getSystemPrompt({
     variants: getLessonScreenVariants(contextSnapshot),
   });
 
-  const learnerLanguage =
-    "language" in contextSnapshot ? contextSnapshot.language : contextSnapshot.course.language;
+  const languages =
+    "language" in contextSnapshot
+      ? { learnerLanguage: contextSnapshot.language }
+      : {
+          learnerLanguage: contextSnapshot.course.language,
+          targetLanguage: contextSnapshot.course.targetLanguage ?? undefined,
+        };
 
   return fillPromptLanguages({
-    learnerLanguage,
+    ...languages,
     ...getScreenPromptLanguages(contextSnapshot),
+    letters: "onRequest",
     template: [
       systemPrompt,
       scopePrompt,

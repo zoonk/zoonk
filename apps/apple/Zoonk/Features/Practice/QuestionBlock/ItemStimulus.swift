@@ -49,9 +49,15 @@ private struct SetPlace: View {
           "Question \(position) of \(set.count) on this case", tableName: "Practice",
           comment: "Where a question sits among the questions about the same case.")
       case .chart:
-        Text(
-          "Question \(position) of \(set.count) on this chart", tableName: "Practice",
-          comment: "Where a question sits among the questions about the same chart.")
+        if case .map = set.visual {
+          Text(
+            "Question \(position) of \(set.count) on this map", tableName: "Practice",
+            comment: "Where a question sits among the questions about the same map.")
+        } else {
+          Text(
+            "Question \(position) of \(set.count) on this chart", tableName: "Practice",
+            comment: "Where a question sits among the questions about the same chart.")
+        }
       case .text:
         Text(
           "Question \(position) of \(set.count) on this text", tableName: "Practice",
@@ -109,16 +115,19 @@ private struct SetTextView: View {
       }
 
       if let visual = set.visual {
-        LessonVisualView(visual: visual)
+        LessonVisualView(visual: visual, isQuestion: true)
       }
 
       if let source = set.source {
         Text(source).typeStyle(.meta).foregroundStyle(.mutedForeground)
       }
     }
-    .padding(.leading, 14)
+    // A chart or a map is framed by its own card.
+    .padding(.leading, set.visual == nil ? 14 : 0)
     .overlay(alignment: .leading) {
-      Rectangle().fill(Color.border).frame(width: 2)
+      if set.visual == nil {
+        Rectangle().fill(Color.border).frame(width: 2)
+      }
     }
     .accessibilityElement(children: .contain)
   }
@@ -153,7 +162,7 @@ struct ItemSupportView: View {
     }
 
     if let visual {
-      LessonVisualView(visual: visual)
+      LessonVisualView(visual: visual, isQuestion: true)
     }
   }
 }

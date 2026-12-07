@@ -13,13 +13,20 @@ import { writeEnemDataTables } from "./library/enem/enem-data-tables";
 import { getEnemEdition, getPlannedEnemEdition } from "./library/enem/enem-edition";
 import { englishCourse } from "./library/english/english-course";
 import { physicsCourse } from "./library/physics/physics-course";
+import { serbianCourse } from "./library/serbian/serbian-course";
 import { stockMarketCourse } from "./library/stock-market/stock-market-course";
 import { writeLibraryCourse } from "./library/write-course";
 
 export { type PastCheckpoint, type SeededPast } from "./learners/write-past-sessions";
 export { type SeededToday } from "./learners/write-session";
 
-const LIBRARY_COURSES = [physicsCourse, enemCourse, stockMarketCourse, englishCourse] as const;
+const LIBRARY_COURSES = [
+  physicsCourse,
+  enemCourse,
+  stockMarketCourse,
+  englishCourse,
+  serbianCourse,
+] as const;
 
 export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
   const now = new Date();

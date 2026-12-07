@@ -1641,6 +1641,11 @@ msgid "Map of Asia"
 msgstr "Asya haritası"
 
 #: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "PPNVQb"
+msgid "Map of Brazil by region"
+msgstr "Brezilya’nın bölgelere göre haritası"
+
+#: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "Msgbym"
 msgid "Map of Brazil by state"
 msgstr "Brezilya eyalet haritası"
@@ -3406,6 +3411,12 @@ msgstr "Yapay zekâyla hazırlandı. Hatalar içerebilir."
 msgctxt "DPBZhR"
 msgid "Sounds"
 msgstr "Sesler"
+
+#. In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "3-xPzy"
+msgid "Latin letters"
+msgstr "Latin harfleri"
 
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "GscVFm"

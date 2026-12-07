@@ -6,11 +6,13 @@ import {
 } from "@zoonk/ai/tasks/language/live-conversation-instructions";
 import { type Chapter, type LanguageConversation } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
+import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { type CheckpointKind } from "../../../sessions/brain-power";
 import { type ExamTaskSnapshot, type ExamTaskView } from "../../exam-speaking/speaking-contract";
 import { getSpeakingFormat, getSpeakingTask } from "../../exam-speaking/speaking-formats";
 import { getLevelStanding, getSpeakingEstimate } from "../../exam-speaking/speaking-standing";
 import { toExamTaskView } from "../../exam-speaking/speaking-views";
+import { inReaderScript } from "../../reading-script/_utils/in-reader-script";
 import {
   type ConversationFeedback,
   type ConversationFeedbackView,
@@ -175,15 +177,21 @@ type LiveCall = { instructions: string; script: LiveCallScript };
 /** Null when the conversation can't be called; otherwise builds its call, new or continued. */
 export function getLiveCallBuilder({
   learnerNote,
+  readingScript = null,
   row,
 }: {
   learnerNote?: string;
+  readingScript?: ReadingScript | null;
   row: Pick<
     LanguageConversation,
     "kind" | "language" | "level" | "scenario" | "status" | "targetLanguage" | "targetRegion"
   >;
 }): ((continuesCall: boolean) => LiveCall) | null {
-  const data = readSavedScenario(row);
+  const data = inReaderScript(readSavedScenario(row), {
+    language: row.targetLanguage,
+    script: readingScript,
+  });
+
   const role = data ? toLiveRole(data) : null;
 
   if (!data || !role || !isCefrLevel(row.level) || row.status !== "ready") {
@@ -195,6 +203,7 @@ export function getLiveCallBuilder({
     learnerLanguage: row.language,
     learnerNote,
     level: row.level,
+    readingScript,
     scenario: data,
     targetLanguage: row.targetLanguage,
     targetRegion: row.targetRegion,
