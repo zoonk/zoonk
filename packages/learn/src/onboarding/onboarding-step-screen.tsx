@@ -1,5 +1,6 @@
 "use client";
 
+import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   type OnboardingAnswerInput,
@@ -178,6 +179,7 @@ function StepScreen({
   onViewChange: (view: OnboardingView) => void;
   pending: boolean;
   plan: {
+    audience?: GoalAudience | null;
     buddy?: LearnBuddy | null;
     initialPlan: RevealedPlan | null;
     planActions: RevealPlanActions;
@@ -277,7 +279,9 @@ function StepScreen({
           view={view}
         />
       );
-    case "plan":
+    case "plan": {
+      const audience = plan.audience === undefined ? view.goal.audience : plan.audience;
+
       return (
         <PlanReveal
           {...wait}
@@ -285,8 +289,8 @@ function StepScreen({
           buddy={plan.buddy}
           goal={{
             audience:
-              view.goal.audience && plan.planActions.audience
-                ? { ...view.goal.audience, ...plan.planActions.audience }
+              audience && plan.planActions.audience
+                ? { ...audience, ...plan.planActions.audience }
                 : null,
             displayName: view.goal.displayName,
             kind: view.goal.kind,
@@ -302,6 +306,7 @@ function StepScreen({
           toToday={toToday}
         />
       );
+    }
     default:
       return null;
   }

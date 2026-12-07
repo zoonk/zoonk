@@ -79,16 +79,18 @@ export function PlanReveal({
   const readingNotice = plan?.notice === "reading";
   const wait = getRevealWait(plan);
 
-  // The page read the plan before placement's answers changed it, so the reveal reads it once more.
-  const readAgain = useEffectEvent(() => {
-    if (initialPlan?.plan.ready) {
+  // The first plan read can predate placement's answers.
+  const readAgain = useEffectEvent((hasAudience: boolean) => {
+    if (plan?.ready && (initialPlan?.plan.ready || hasAudience)) {
       void safeAsync(refresh);
     }
   });
 
+  const builtAudience = goal.audience?.built;
+
   useEffect(() => {
-    readAgain();
-  }, []);
+    readAgain(builtAudience !== undefined);
+  }, [builtAudience]);
 
   const poll = usePoll({
     active: (!plan?.ready && !isRunStopped(run)) || readingNotice,

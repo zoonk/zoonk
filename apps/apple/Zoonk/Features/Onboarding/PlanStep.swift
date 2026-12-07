@@ -586,7 +586,8 @@ private struct PlanReveal: View {
   @State private var dateChangeFailed = false
 
   var body: some View {
-    let goal = learnerGoal
+    let summaryGoal = learner.summary.value?.goals.first { $0.id == view.goal.id }
+    let goal = view.revealGoal(plan: plan, summaryGoal: summaryGoal)
     let day = onboarding.revealToday(goalID: goal.id)
     let syllabus = plans.syllabus(goalId: goal.id)
     let context = PlanContext(goal: goal, plan: plan, adjust: { adjusting = $0 }, show: { _ in })
@@ -610,6 +611,9 @@ private struct PlanReveal: View {
       .bottomBar(note: barNote) { actions(day: day.value?.today) }
     }
     .loads(day, syllabus, refreshable: false)
+    .task(id: summaryGoal?.planRebuild) {
+      await learner.followRebuild(goalID: goal.id)
+    }
     .onDisappear {
       starting.leave()
     }
@@ -778,20 +782,20 @@ private struct PlanReveal: View {
     case save
     case open
   }
+}
 
-  /// The goal as the plan's sections read it; the summary has it only once it refreshes.
-  private var learnerGoal: LearnerGoal {
-    var goal = LearnerGoal(
+extension GoalOnboarding {
+  func revealGoal(plan: GoalPlan, summaryGoal: LearnerGoal?) -> LearnerGoal {
+    let audience = summaryGoal.map(\.audience) ?? GoalAudience(goal.audience)
+
+    return LearnerGoal(
       dailyMinutes: plan.schedule.dailyMinutes,
-      id: view.goal.id,
-      kind: LearnerGoal.Kind(rawValue: view.goal.kind.rawValue) ?? .learn,
-      language: view.goal.language,
+      id: goal.id,
+      kind: LearnerGoal.Kind(rawValue: goal.kind.rawValue) ?? .learn,
+      language: goal.language,
       status: .active,
       targetDate: plan.schedule.targetDate,
-      displayName: view.goal.displayName, title: view.goal.title)
-    // Its line and Adjust plan's choice read whom the lessons are written for.
-    goal.audience = GoalAudience(view.goal.audience)
-    return goal
+      displayName: goal.displayName, title: goal.title,
+      audience: audience)
   }
-
 }

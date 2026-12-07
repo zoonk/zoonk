@@ -1,5 +1,6 @@
 "use client";
 
+import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   type OnboardingAnswerInput,
@@ -74,6 +75,7 @@ type StepsFlowProps = {
   onboarding: OnboardingView;
   planActions: RevealPlanActions;
   routes: OnboardingRoutes;
+  summaryAudience?: GoalAudience | null;
 };
 
 function FirstLessonRead({
@@ -159,6 +161,7 @@ export function StepsFlow({
   onboarding,
   planActions,
   routes,
+  summaryAudience,
 }: StepsFlowProps) {
   const [isPending, startTransition] = useTransition();
   const [failed, setFailed] = useState<Failed | null>(null);
@@ -306,7 +309,7 @@ export function StepsFlow({
             pending={
               isPending && sending !== null && (sending.open || sending.step === state.current)
             }
-            plan={{ buddy, initialPlan: pagePlan, planActions }}
+            plan={{ audience: summaryAudience, buddy, initialPlan: pagePlan, planActions }}
             profile={profile}
             routes={routes}
             run={generation}

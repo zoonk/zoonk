@@ -22,6 +22,37 @@ function inMinutes(minutes: number): Date {
 }
 
 test.describe("Placement and the plan", () => {
+  test("shows a saved audience switch in the open editor and lets the learner switch back", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = await createMappedGoal(noProgressUser.id);
+
+    await prisma.goal.update({
+      data: { audience: "practitioner", subjectIsDiscipline: true },
+      where: { id: goal.id },
+    });
+
+    await page.goto(`/start/${goal.id}`);
+    await page.getByRole("button", { name: "Adjust plan" }).click();
+    const editor = page.getByRole("dialog", { name: "Adjust plan" });
+    const everyone = editor.getByRole("radio", { name: /^For everyone/u });
+    const professionals = editor.getByRole("radio", { name: /^For professionals/u });
+    const confirm = page.getByRole("button", { name: "Change my plan" });
+
+    await everyone.click();
+    await confirm.click();
+
+    await expect(everyone).toBeChecked();
+    await expect(editor.getByText("Getting your new plan ready")).toBeVisible();
+
+    await professionals.click();
+    await confirm.click();
+
+    await expect(professionals).toBeChecked();
+    await expect(editor.getByText("Getting your new plan ready")).toBeHidden();
+  });
+
   test("placement survives a refresh, welcomes 'I don't know yet' and ends on where the learner starts, then the plan", async ({
     noProgressUser,
     userWithoutProgress: page,
