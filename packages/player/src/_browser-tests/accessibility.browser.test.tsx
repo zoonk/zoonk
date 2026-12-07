@@ -72,6 +72,14 @@ const FEEDBACK_ADAPTERS: ContentFeedbackAdapters = {
 const RIGHT_TYPED = "It shows where the electron is likely to be";
 const RIGHT_OPTION = "Where the electron is most likely to be found";
 
+const LESSON_MAP = {
+  ideas: playableStepContent.summary.ideas.map((idea, index) => ({
+    label: `Idea ${index + 1}`,
+    text: idea.text,
+  })),
+  shape: "nested" as const,
+};
+
 function verdict(text: string) {
   return page.getByRole("status").filter({ hasText: text });
 }
@@ -108,15 +116,7 @@ function openHostedLesson() {
 
   const lesson = buildLesson(
     [teachingStep("hook"), teachingStep("explanation"), teachingStep("check"), typedAnswer],
-    {
-      summary: {
-        ideas: playableStepContent.summary.ideas.map((idea, index) => ({
-          label: `Idea ${index + 1}`,
-          text: idea.text,
-        })),
-        shape: "nested",
-      },
-    },
+    { summary: LESSON_MAP },
   );
 
   const graded = buildAdapters(lesson);
@@ -192,6 +192,18 @@ describe("lesson player accessibility", () => {
       await enterTo(page.getByRole("heading", { name: 'What does the electron "cloud" show?' }));
       await pick("2", RIGHT_OPTION);
       await enterTo(verdict("Correct!"));
+      await enterTo(page.getByRole("heading", { name: "Lesson map" }));
+      await enterTo(page.getByRole("heading", { level: 1, name: "Lesson complete" }));
+    });
+  });
+
+  it("a lesson's map and completion", async () => {
+    await atViewport(TABLET_PORTRAIT, async () => {
+      renderLessonPlayer({
+        lesson: buildLesson([teachingStep("explanation")], { summary: LESSON_MAP }),
+      });
+
+      await tabTo(page.getByRole("button", { name: /^Continue/u }));
       await enterTo(page.getByRole("heading", { name: "Lesson map" }));
       await expectAccessibleScreen("the lesson map");
       await enterTo(page.getByRole("heading", { level: 1, name: "Lesson complete" }));
