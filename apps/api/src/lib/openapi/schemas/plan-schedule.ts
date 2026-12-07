@@ -1,5 +1,5 @@
+import { noSittingSchema, noticeDaySchema } from "@zoonk/core/exams/notice-date-schemas";
 import { z } from "zod";
-import { noSittingSchema, noticeDaySchema } from "./notice-dates";
 import { planMockScheduleSchema } from "./plan-mock-schedule";
 import { planWeekShapeSchema } from "./plan-week-shape";
 

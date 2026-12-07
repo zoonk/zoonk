@@ -9,6 +9,7 @@ import {
   mockShapeSchema,
   netCalibrationSchema,
 } from "@zoonk/core/exams/mocks/mock-contract";
+import { noSittingSchema, noticeDaySchema } from "@zoonk/core/exams/notice-date-schemas";
 import { examResultScaleSchema } from "@zoonk/core/exams/results/exam-result-contract";
 import { writtenProjectionSchema } from "@zoonk/core/exams/scoring/written-points-contract";
 import {
@@ -25,7 +26,6 @@ import { examMapSchema } from "./exam-map";
 import { examMockSummarySchema } from "./exam-mock-summary";
 import { examMockProgressSchema } from "./exam-progress";
 import { examScoringSchema } from "./exam-scoring";
-import { noSittingSchema, noticeDaySchema } from "./notice-dates";
 import { estimatedScoreSchema } from "./preparation";
 import { logicalDateSchema } from "./study-sessions";
 

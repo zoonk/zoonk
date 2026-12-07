@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { logicalDateSchema } from "./study-sessions";
+
+const logicalDateSchema = z.iso.date().meta({ description: "Learner-local calendar date" });
 
 export const noticeDaySchema = z
   .object({
