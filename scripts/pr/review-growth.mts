@@ -23,7 +23,7 @@ export function generatedPatterns(gitattributes: string): string[] {
     .map(([pattern]) => pattern ?? "");
 }
 
-export function isGenerated(path: string, patterns: string[]): boolean {
+function isGenerated(path: string, patterns: string[]): boolean {
   return patterns.some((pattern) =>
     pattern.includes("/") ? matchesGlob(path, pattern) : matchesGlob(basename(path), pattern),
   );
