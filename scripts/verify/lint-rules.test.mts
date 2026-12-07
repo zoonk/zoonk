@@ -26,17 +26,31 @@ const FIXTURES: Fixture[] = [
     bad: [
       'import { readBlueprintContent as read } from "./save-exam-blueprint";',
       'import { examStructureSchema } from "./blueprint-contract";',
+      'import { examEditionSchema } from "./blueprint-edition-contract";',
       "await db.examBlueprint.findUnique({where: {id}});",
+      "await db.examBlueprint.findUnique({select: {name: true, role: true}, where: {id}});",
+      "await prisma.goal.findUnique({include: {examBlueprint: true}, where: {id}});",
+      "await prisma.goal.findMany({select: {examBlueprint: {select: {structure: true}}}});",
+      "await prisma.plan.findFirst({select: {goal: {select: {examBlueprint: true}}}});",
+      "await prisma.goal.findUnique({include: {examBlueprint: {include: {words: true}}}});",
+      [
+        'import { toLearnerBlueprint } from "./words/learner-exam";',
+        "await db.examBlueprint.findUnique({where: {id}});",
+      ].join("\n"),
     ],
     good: [
       'import { type ExamStructure } from "./blueprint-contract";',
       'import { loadLearnerBlueprint } from "./words/learner-exam";',
       "await db.examBlueprint.findUnique({select: {id: true}, where: {id}});",
+      "await prisma.goal.findUnique({select: {examBlueprint: {select: {id: true, language: true}}}});",
+      "await prisma.goal.findUnique({select: {examBlueprintId: true}, where: {id}});",
     ],
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 11],
     rule: "no-official-exam-text",
     skipped: {
-      "library/exams/raw-reader.ts": 'import { examStructureSchema } from "./blueprint-contract";',
-      "workflows/research/load.ts": 'import { readBlueprintContent } from "./save-exam-blueprint";',
+      "staff/fix.tsx": "await db.examBlueprint.findUnique({where: {id}});",
+      "workflows/research/load.tsx":
+        'import { readBlueprintContent } from "./save-exam-blueprint";',
     },
   },
   {
