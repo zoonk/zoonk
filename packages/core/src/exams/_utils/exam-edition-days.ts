@@ -157,6 +157,22 @@ export function getExpectedDays({
     : estimateNextEdition({ days, editionYear: basisYear, from });
 }
 
+/** The days a basis projects for the year and month a learner named, as their plan took them. */
+export function projectBasis({
+  basis,
+  examMonth,
+  examYear,
+  from,
+}: {
+  basis: readonly ExamDate[];
+  examMonth: number | null;
+  examYear: number;
+  from: string;
+}): ExamDate[] {
+  const { days } = getExpectedDays({ basis, examYear, from });
+  return examMonth === null ? days : moveIntoMonth({ days, month: examMonth });
+}
+
 export function getExamEditionDays({
   edition,
   examMonth = null,

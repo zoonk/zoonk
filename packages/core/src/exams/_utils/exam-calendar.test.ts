@@ -281,6 +281,17 @@ describe(getExamCalendar, () => {
     });
   });
 
+  it("keeps a day moved into the month the learner named estimated once the official days are out", () => {
+    const official = withBasis(examBlueprint({ days: ["2027-07-15"], year: 2027 }), ["2026-06-11"]);
+    const goal = goalOn("2027-07-08", { examDay: "official", examMonth: 7, examYear: 2027 });
+
+    expect(getExamCalendar({ blueprint: official, goal })).toMatchObject({
+      days: [{ date: "2027-07-08" }],
+      estimated: true,
+      stageDays: [{ date: "2027-07-15" }],
+    });
+  });
+
   it("takes a booked day as the exam's, even where an older timetable projects the same day", () => {
     const blueprint = examBlueprint({ days: ["2026-11-08"], year: 2026 });
     const goal = goalOn("2027-11-14", { examDay: "booked", examYear: 2027 });

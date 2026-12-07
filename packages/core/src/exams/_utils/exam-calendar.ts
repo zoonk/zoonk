@@ -9,8 +9,8 @@ import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDay } from "../view/exam-view-contract";
 import {
   getExamEditionDays,
-  getExpectedDays,
   getNamedMonthStart,
+  projectBasis,
   readExamMonth,
   readExamYear,
 } from "./exam-edition-days";
@@ -48,11 +48,20 @@ function listBases(edition: ExamEdition | null): ExamDate[][] {
  * A date the plan took from a basis stays an estimate until the learner takes the official one,
  * also after a later basis moved the estimate; a day of the learner's own, however near, stays theirs.
  */
-function isExpectedDate({ edition, goalDate }: { edition: ExamEdition | null; goalDate: string }) {
-  const year = Number(goalDate.slice(0, YEAR_LENGTH));
+function isExpectedDate({
+  details,
+  edition,
+  goalDate,
+}: {
+  details: unknown;
+  edition: ExamEdition | null;
+  goalDate: string;
+}) {
+  const examMonth = readExamYear(details) === null ? null : readExamMonth(details);
+  const examYear = Number(goalDate.slice(0, YEAR_LENGTH));
 
   return listBases(edition).some((basis) =>
-    getExpectedDays({ basis, examYear: year, from: goalDate }).days.some(
+    projectBasis({ basis, examMonth, examYear, from: goalDate }).some(
       (day) => day.date === goalDate,
     ),
   );
@@ -148,7 +157,7 @@ function getGoalDayCalendar({
   }
 
   const isNamedMonth = goalDate === getNamedMonthStart({ details, from: startedOn });
-  const isExpected = !isNamedMonth && !booked && isExpectedDate({ edition, goalDate });
+  const isExpected = !isNamedMonth && !booked && isExpectedDate({ details, edition, goalDate });
 
   return {
     days: [{ date: goalDate, label: null, startTime: null }],
