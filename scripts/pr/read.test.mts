@@ -250,9 +250,11 @@ describe("recording a read", () => {
     );
   });
 
-  it("names the working form when several ids follow one --gone", () => {
-    assert.equal(readFolder(["tmp/pr-media"]), "tmp/pr-media");
-    assert.throws(() => readFolder(["7d6f2248", "tmp/pr-media"]), /--gone <id> --gone <id>/u);
+  it("names the working form when several ids follow one --gone or --still", () => {
+    const folder = mkdtempSync(join(tmpdir(), "pr-media-folder-"));
+    assert.equal(readFolder([folder]), folder);
+    assert.throws(() => readFolder(["7d6f2248", folder]), /--gone <id> --gone <id>/u);
+    assert.throws(() => readFolder(["7d6f2248"]), /not 7d6f2248\. Give each id its own flag/u);
   });
 
   it("keeps a picture's read and findings when it is registered again", async () => {
