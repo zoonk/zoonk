@@ -56,7 +56,15 @@ describe(addExamWords, () => {
         conditions: {},
         examBlueprintId,
         goalId: goal.id,
-        result: { areas: [{ name: "Алгебра", score: 3 }] },
+        result: {
+          areas: [{ name: "Алгебра", part: "Часть 1", score: 3 }],
+          movedTopics: ["Логарифмы"],
+          points: {
+            parts: [{ name: "Часть 1" }],
+            unjudged: [{ name: "Часть 1" }],
+            written: [{ name: "Часть 1", tasks: [{ key: "essay", name: "Алгебра" }] }],
+          },
+        },
         sectionStartedAt: new Date(),
         userId,
       },
@@ -65,7 +73,11 @@ describe(addExamWords, () => {
     const running = await prisma.mockExam.create({
       data: {
         conditions: {
-          sections: [{ itemIds: [], name: "Часть 1", questions: 12 }],
+          marking: {
+            items: { "item-1": { part: "Часть 1", points: 1, wrongPenalty: 0 } },
+            parts: [{ name: "Часть 1", objective: true }],
+          },
+          sections: [{ itemIds: [], kind: "objective", name: "Часть 1", questions: 12 }],
           shape: { area: "Алгебра", day: null, kind: "area" },
           unpicked: ["Геометрия"],
           writtenParts: [{ name: "Часть 1", tasks: [{ key: "essay", name: "Алгебра" }] }],
@@ -100,12 +112,24 @@ describe(addExamWords, () => {
     });
 
     await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
-      result: { areas: [{ name: "Algebra", score: 3 }] },
+      result: {
+        areas: [{ name: "Algebra", part: "Part 1", score: 3 }],
+        movedTopics: ["Logarithms"],
+        points: {
+          parts: [{ name: "Part 1" }],
+          unjudged: [{ name: "Part 1" }],
+          written: [{ name: "Part 1", tasks: [{ key: "essay", name: "Algebra" }] }],
+        },
+      },
     });
 
     await expect(prisma.mockExam.findUnique({ where: { id: running.id } })).resolves.toMatchObject({
       conditions: {
-        sections: [{ name: "Part 1" }],
+        marking: {
+          items: { "item-1": { part: "Part 1", points: 1 } },
+          parts: [{ name: "Part 1", objective: true }],
+        },
+        sections: [{ kind: "objective", name: "Part 1" }],
         shape: { area: "Algebra" },
         unpicked: ["Geometry"],
         writtenParts: [{ name: "Part 1", tasks: [{ key: "essay", name: "Algebra" }] }],

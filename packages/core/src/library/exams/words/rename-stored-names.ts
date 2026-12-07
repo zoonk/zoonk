@@ -290,43 +290,37 @@ function renameAreaRows(record: Json, key: string, names: Names) {
   });
 }
 
-export function renameMockAreas(result: unknown, names: Names): unknown {
-  return renameRecord(result, (record) => renameAreaRows(record, "areas", names));
-}
+const MOCK_NAME_KEYS = new Set(["area", "movedTopics", "name", "part", "subject", "unpicked"]);
 
-function renameName(record: Json, names: Names): Json {
-  return renameKeys({ change: (name) => renameText(name, names), keys: ["name"], record });
-}
+/**
+ * A mock names the exam's sections, subjects, parts, tasks and topics all through its start snapshot,
+ * marking and result, so each name is renamed wherever it sits rather than field by field.
+ */
+export function renameMockNames(value: unknown, names: Names): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item: unknown) => renameMockNames(item, names));
+  }
 
-/** The names a mock fixed when it started: its sections, its subject, the subjects left out and its written parts. */
-export function renameMockConditions(conditions: unknown, names: Names): unknown {
-  return renameRecord(conditions, (record) => {
-    const sections = renameAreaRows(record, "sections", names);
+  if (!isJsonObject(value)) {
+    return value;
+  }
 
-    const shaped = renameKeys({
-      change: (shape) =>
-        renameRecord(shape, (picked) =>
-          renameKeys({ change: (area) => renameText(area, names), keys: ["area"], record: picked }),
-        ),
-      keys: ["shape"],
-      record: renameKeys({
-        change: (subjects) => renameList(subjects, names),
-        keys: ["unpicked"],
-        record: sections,
-      }),
-    });
+  return Object.fromEntries(
+    Object.entries(value).map(([key, child]) => {
+      if (!MOCK_NAME_KEYS.has(key)) {
+        return [key, renameMockNames(child, names)];
+      }
 
-    return renameKeys({
-      change: (parts) =>
-        renameEach(parts, (part) =>
-          renameKeys({
-            change: (tasks) => renameEach(tasks, (task) => renameName(task, names)),
-            keys: ["tasks"],
-            record: renameName(part, names),
-          }),
-        ),
-      keys: ["writtenParts"],
-      record: shaped,
-    });
-  });
+      if (typeof child === "string") {
+        return [key, renameText(child, names)];
+      }
+
+      return [
+        key,
+        Array.isArray(child) && child.every((item) => typeof item === "string")
+          ? renameList(child, names)
+          : renameMockNames(child, names),
+      ];
+    }),
+  );
 }

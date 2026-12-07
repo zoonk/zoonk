@@ -15,8 +15,7 @@ import {
   type ExamRenames,
   examRenames,
   renameGraphNames,
-  renameMockAreas,
-  renameMockConditions,
+  renameMockNames,
   renameSettingNames,
   renameWeightedSubjects,
   renameWritingNames,
@@ -211,8 +210,8 @@ async function renameHistories(
           ];
     }),
     ...mocks.flatMap((mock) => {
-      const result = renameMockAreas(mock.result, names.names);
-      const conditions = renameMockConditions(mock.conditions, names.names);
+      const result = renameMockNames(mock.result, names.names);
+      const conditions = renameMockNames(mock.conditions, names.names);
       const resultChanged = !isDeepStrictEqual(result, mock.result);
       const conditionsChanged = !isDeepStrictEqual(conditions, mock.conditions);
 
