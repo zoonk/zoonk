@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "8091313dc4a1a51d38080fef40b859d43ea5f747c01ac9c32369e6d910c84279",
   "activities_math_area_parts": "f39716882a11ebbb9b724b91597316188451e43ab0ac0be427ec5d8cb2ed3774",
   "activities_math_area_split_height": "07be7016696759deff4ffd1063db47c8300e4999395fc057ff6e123ed155b26e",
   "activities_math_area_split_width": "fbb69c5b2809cff9026509107b681bfea8916787cd13e7e749b232a5ba1c4e00",
@@ -135,6 +136,8 @@
     <string name="activities_math_area_total">Toplamları %1$s.</string>
     <string name="activities_math_area_split_width">Enine böl</string>
     <string name="activities_math_area_split_height">Boyuna böl</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Bölmek için sürükle</string>
     <string name="activities_math_balance_description">Bir terazi. Sol kefe: %1$s. Sağ kefe: %2$s.</string>
     <string name="activities_math_balance_level">Kefeler dengede.</string>
     <string name="activities_math_balance_left_heavier">Sol kefe daha ağır.</string>

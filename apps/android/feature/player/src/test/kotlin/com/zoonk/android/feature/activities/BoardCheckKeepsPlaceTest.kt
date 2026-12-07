@@ -7,12 +7,17 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import com.zoonk.android.R
 import com.zoonk.android.feature.activities.music.DeviceDelayStore
 import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.checkResult
+import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.activityRenderers
+import com.zoonk.android.ui.components.ReservedRoomKey
+import com.zoonk.android.ui.components.WrappedLineKey
 import com.zoonk.android.ui.testing.setWindowQualifiers
+import com.zoonk.api.ApiJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -39,9 +44,53 @@ private val movesOnPurpose: Map<String, (JsonObject) -> Set<String>> =
         "timeline" to { fields -> texts(fields["events"], "label") },
     )
 
+/**
+ * A wrong square of a grid shows the right value and its trait where the learner's were, with theirs struck under it in a line
+ * every square holds from the start, so the learner's words and their trait trade places with others in the same squares. By
+ * template, from the fields and the miss: the values the learner put in and the traits they show.
+ */
+private val wordsAMissTrades: Map<String, (JsonObject, JsonObject) -> Set<String>> =
+    mapOf(
+        "combinationGrid" to { fields, missed ->
+            val cells = (missed["cells"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+            val traits = (fields["traits"] as? JsonObject)?.values.orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+            (cells + traits).toSet()
+        },
+    )
+
 /** On a phone, a wrong ending stays in its cell, struck through, with the right form under it. */
 private val movesOnPurposeOnAPhone: Map<String, (JsonObject) -> Set<String>> =
     mapOf("patternTable" to { fields -> texts(fields["rows"], "answer") + texts(fields["rows"], "form") })
+
+/**
+ * At large text a labeled diagram's wrong spot may not hold the struck name and the right one on one line, so that row grows to
+ * hold both, as on Apple at the accessibility sizes. Only a wrong row whose right name starts under the struck one may grow,
+ * and only by the line that takes and the gap above it, as the row measures them ([WrappedLineKey]): what's under it moves
+ * down by as much, and the page grows by as much. Every right row, and everything above the first row that
+ * grew, holds still. By template: the label of the list of rows, and the numbers of the rows the miss got wrong.
+ */
+private val rowsThatWrapAtLargeText: Map<String, Pair<Int, (JsonObject, JsonObject) -> Set<Int>>> =
+    mapOf(
+        "labeledDiagram" to (
+            R.string.activities_sorting_spots_to_label to { fields, missed ->
+                val pairs = missed["pairs"] as? JsonObject
+                texts(fields["parts"], "label")
+                    .mapIndexedNotNull { index, label ->
+                        (index + 1).takeIf { (pairs?.get("$it") as? JsonPrimitive)?.content != label }
+                    }.toSet()
+            }
+        ),
+    )
+
+/**
+ * Misses beyond each fixture's own, by case name: the fixture and the learner's answer. The code runner's unedited starter
+ * prints its authored mistake's output, so its hint shows; the source comparison's marks need all three entries of its key.
+ */
+private val moreMisses: Map<String, Pair<String, String>> =
+    mapOf(
+        "codeRunner.unedited" to ("codeRunner" to """{"kind":"output","output":"4950"}"""),
+        "sourceComparison.everyKeyEntry" to ("sourceComparison" to """{"kind":"selection","ids":["p2","p1b"]}"""),
+    )
 
 private fun texts(
     list: JsonElement?,
@@ -56,11 +105,14 @@ private class Size(
     val name: String,
     val qualifiers: String,
     val isPhone: Boolean,
+    val fontScale: Float = 1f,
 )
 
 private val sizes =
     listOf(
         Size("on a phone", "w411dp-h891dp-xxhdpi", isPhone = true),
+        Size("on a phone at 200% text", "w411dp-h891dp-xxhdpi", isPhone = true, fontScale = 2f),
+        Size("on a narrow phone at 150% text", "w320dp-h690dp-xhdpi", isPhone = true, fontScale = 1.5f),
         Size("on a wide screen", "w1280dp-h800dp-land-xhdpi", isPhone = false),
     )
 
@@ -70,10 +122,18 @@ private class Place(
     val top: Float,
 )
 
-/** What a page shows: its pieces, and where the last thing on it ends, by the page's id (a wide screen can show two). */
+/** A row of a list that may grow, by where it starts and ends on its page, and what a correction wrapped under its answer adds. */
+private class Row(
+    val top: Float,
+    val bottom: Float,
+    val wrapped: Float,
+)
+
+/** What a page shows: its pieces, where the last thing on it ends, by the page's id (a wide screen can show two), and the rows that may grow. */
 private class Pages(
     val places: List<Place>,
     val ends: Map<Int, Float>,
+    val rows: List<Row>,
 )
 
 /**
@@ -82,16 +142,34 @@ private class Pages(
  * board draws the right state on what is already there; the words a check adds go to the bar or to Explain.
  *
  * Named exceptions, as on main: the process order's steps and the timeline's events move into place on purpose, and a pattern
- * table's last column on a phone puts the right form under a wrong one. The argument builder, the guitar chord, the molecule
- * builder and the SQL playground keep their right state in Explain, so they hold still like the rest. Match pairs are judged pair
- * by pair, so their check is the last pair's, and they hold still too.
+ * table's last column on a phone puts the right form under a wrong one, and a grid's wrong square shows the right value in the
+ * learner's place with theirs struck under it. As on Apple, at large text a labeled diagram's wrong
+ * spot that can't hold the struck name and the right one on its line grows to hold both, and only by that. The argument builder, the guitar chord, the molecule builder and the
+ * SQL playground keep their right state in Explain, so they hold still like the rest. Match pairs are judged pair by pair, so
+ * their check is the last pair's, and they hold still too.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BoardCheckKeepsPlaceTest(
-    private val fixture: String,
+    private val case: String,
     private val sizeName: String,
 ) {
+    private val fixture = moreMisses[case]?.first ?: case
+
+    private val template = fixture.substringBefore('.')
+
+    private val missed: ActivityAnswer =
+        moreMisses[case]?.let { ApiJson.decodeFromString(ActivityAnswer.serializer(), it.second) }
+            ?: checkNotNull(ActivityFixtures.missed(fixture))
+
+    /** The list whose wrong rows may grow at this size, and those rows' numbers. */
+    private val growingRows: Pair<String, Set<Int>>? by lazy {
+        rowsThatWrapAtLargeText[template]?.takeIf { size.fontScale > 1f }?.let { (label, wrong) ->
+            val answer = ApiJson.encodeToJsonElement(ActivityAnswer.serializer(), missed) as JsonObject
+            rule.activity.getString(label) to wrong(ActivityFixtures.fields(fixture), answer)
+        }
+    }
+
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
@@ -103,7 +181,10 @@ class BoardCheckKeepsPlaceTest(
     private val size get() = sizes.first { it.name == sizeName }
 
     @Before
-    fun atSize() = setWindowQualifiers(size.qualifiers)
+    fun atSize() {
+        setWindowQualifiers(size.qualifiers)
+        RuntimeEnvironment.setFontScale(size.fontScale)
+    }
 
     /** The rhythm tapper's sound set-up stored as skipped, as it is for a learner who skipped it, so its board shows. */
     @Before
@@ -118,8 +199,7 @@ class BoardCheckKeepsPlaceTest(
 
     @Test
     fun aMissedCheckKeepsWhatWasOnTheScreenInPlace() {
-        assumeTrue("$fixture has no board", fixture.substringBefore('.') in activityRenderers)
-        val missed = checkNotNull(ActivityFixtures.missed(fixture))
+        assumeTrue("$fixture has no board", template in activityRenderers)
         harness.play(listOf(ActivityFixtures.step(fixture, id = fixture)), heldAnswer = LessonAnswer.Activity(missed)) {
             grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(fixture)) }
         }
@@ -134,12 +214,26 @@ class BoardCheckKeepsPlaceTest(
         val after = settledPages()
 
         val onPurpose = onPurpose()
+        val (rowsGrown, growth) = rowGrowth(before.rows, after.rows)
+
+        // What a wrong row grows by pushes down what's under it, and nothing else. What it holds is drawn again to hold both names.
+        fun pushedDown(top: Float) =
+            before.rows.indices
+                .filter { before.rows[it].bottom <= top + 1f }
+                .sumOf { growth[it].toDouble() }
+                .toFloat()
+
+        fun inAGrownRow(top: Float) =
+            before.rows.indices.any {
+                growth[it] > 0f && top >= before.rows[it].top - 1f &&
+                    top < before.rows[it].bottom
+            }
         val moved =
             before.places.mapNotNull { place ->
                 val now =
                     after.places.firstOrNull { it.id == place.id } ?: nearest(after.places, before.places, place) ?: return@mapNotNull null
-                val shift = now.top - place.top
-                if (abs(shift) < 1f || place.text in onPurpose) {
+                val shift = now.top - place.top - pushedDown(place.top)
+                if (abs(shift) < 1f || place.text in onPurpose || inAGrownRow(place.top)) {
                     null
                 } else {
                     "“${place.text.take(48)}” moved ${shift.roundToInt()}dp from ${place.top.roundToInt()}"
@@ -149,21 +243,59 @@ class BoardCheckKeepsPlaceTest(
         val grown =
             before.ends.mapNotNull { (page, end) ->
                 val now = after.ends[page] ?: return@mapNotNull null
+                val change = now - end - growth.sum()
                 when {
-                    now - end >= 1f -> "the page grew ${(now - end).roundToInt()}dp"
-                    end - now >= 1f -> "the page shrank ${(end - now).roundToInt()}dp"
+                    change >= 1f -> "the page grew ${change.roundToInt()}dp"
+                    -change >= 1f -> "the page shrank ${(-change).roundToInt()}dp"
                     else -> null
                 }
             }
-        assertEquals("$fixture, a miss, $sizeName", emptyList<String>(), moved + grown)
+        assertEquals("$case, a miss, $sizeName", emptyList<String>(), rowsGrown + moved + grown)
+    }
+
+    /**
+     * How much each row of [growingRows]' list grew, and what grew that may not: a right row, or a row that shrank. Without such a
+     * list every row is held to its size, as the rest of the board is.
+     */
+    private fun rowGrowth(
+        before: List<Row>,
+        after: List<Row>,
+    ): Pair<List<String>, List<Float>> {
+        val wrong = growingRows?.second.orEmpty()
+        val problems = mutableListOf<String>()
+        if (growingRows != null && before.size != after.size) problems += "the list had ${before.size} rows and has ${after.size}"
+        val growth =
+            before.mapIndexed { index, row ->
+                val change = after.getOrNull(index)?.let { (it.bottom - it.top) - (row.bottom - row.top) } ?: 0f
+                when {
+                    abs(change) < 1f -> {
+                        0f
+                    }
+
+                    change > 0f && index + 1 in wrong && after[index].wrapped > 0f && change <= after[index].wrapped + 1f -> {
+                        change
+                    }
+
+                    else -> {
+                        0f.also {
+                            val wrapped = after.getOrNull(index)?.wrapped ?: 0f
+                            problems += "row ${index + 1} ${if (change > 0f) "grew" else "shrank"} ${abs(
+                                change,
+                            ).roundToInt()}dp, with ${wrapped.roundToInt()}dp of wrapped correction"
+                        }
+                    }
+                }
+            }
+        return problems to growth
     }
 
     private fun onPurpose(): Set<String> {
-        val template = fixture.substringBefore('.')
         val fields = ActivityFixtures.fields(fixture)
         val always = movesOnPurpose[template]?.invoke(fields).orEmpty()
         val phone = movesOnPurposeOnAPhone[template]?.takeIf { size.isPhone }?.invoke(fields).orEmpty()
-        return always + phone
+        val answer = ApiJson.encodeToJsonElement(ActivityAnswer.serializer(), missed) as JsonObject
+        val traded = wordsAMissTrades[template]?.invoke(fields, answer).orEmpty()
+        return always + phone + traded
     }
 
     /** A piece Compose drew again is the same piece: the nearest new one with the same words. */
@@ -200,6 +332,8 @@ class BoardCheckKeepsPlaceTest(
         val root = rule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
         val places = mutableListOf<Place>()
         val ends = mutableMapOf<Int, Float>()
+        val rows = mutableListOf<Row>()
+        val rowList = growingRows?.first
 
         fun visit(node: SemanticsNode) {
             val page = node.page()
@@ -208,6 +342,16 @@ class BoardCheckKeepsPlaceTest(
                 val scrolled = page.config[SemanticsProperties.VerticalScrollAxisRange].value()
                 val bottom = (node.positionInRoot.y - page.positionInRoot.y + scrolled + node.size.height) / density
                 ends[page.id] = maxOf(ends[page.id] ?: 0f, bottom)
+            }
+            // Room held for words a state may show isn't drawn: it counts for the page's size, never as words on the screen.
+            if (node.config.contains(ReservedRoomKey)) return
+            if (page != null && rowList != null && node.words() == rowList) {
+                val scrolled = page.config[SemanticsProperties.VerticalScrollAxisRange].value()
+                rows +=
+                    node.children.map {
+                        val top = (it.positionInRoot.y - page.positionInRoot.y + scrolled) / density
+                        Row(top, top + it.size.height / density, it.config.getOrNull(WrappedLineKey)?.invoke() ?: 0f)
+                    }
             }
             // Unclipped, so a piece the page scrolled partly out of view still says where it sits. A box that names the
             // words drawn inside it (a chip) is placed by those words.
@@ -219,7 +363,7 @@ class BoardCheckKeepsPlaceTest(
             node.children.forEach(::visit)
         }
         visit(root)
-        return Pages(places, ends)
+        return Pages(places, ends, rows)
     }
 
     private fun SemanticsNode.words(): String? =
@@ -247,8 +391,7 @@ class BoardCheckKeepsPlaceTest(
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}, {1}")
         fun cases(): List<Array<String>> =
-            ActivityFixtures.names
-                .filter { ActivityFixtures.missed(it) != null }
+            (ActivityFixtures.names.filter { ActivityFixtures.missed(it) != null } + moreMisses.keys)
                 .sorted()
                 .flatMap { name -> sizes.map { arrayOf(name, it.name) } }
     }

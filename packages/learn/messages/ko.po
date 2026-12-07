@@ -3548,6 +3548,7 @@ msgstr "{count, plural, other {#회}}"
 
 #: src/exam/exam-map-section.tsx
 #: src/syllabus/subject-screen.tsx
+#: src/syllabus/subject-write-bar.tsx
 msgctxt "tLzh0I"
 msgid "{share} of the exam"
 msgstr "시험의 {share}"
@@ -13550,11 +13551,6 @@ msgstr "{total, plural, other {주제 {done, number}/#개 학습 완료}}"
 msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {문제 #개}}"
-
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "dCMmZj"
-msgid "{share} of the score"
-msgstr "점수의 {share}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Ycseyb"

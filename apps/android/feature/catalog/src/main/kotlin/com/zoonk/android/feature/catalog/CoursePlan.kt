@@ -28,7 +28,9 @@ import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.roundToTotal
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CoursePlanEstimate
 import com.zoonk.api.models.CoursePlanEstimateAreas
@@ -129,21 +131,22 @@ private fun UndatedHeadline(
     }
 }
 
-/** Minutes stay exact until they're written, so the totals are the day's own time, never a sum of rounded rows. */
+/** The total is the day's own time, and each row its share of it, so the rows add up to the total over them. */
 @Composable
 private fun FirstDay(
     estimate: CoursePlanEstimateCalendar,
     chapterTitles: Map<String, String>,
 ) {
     val locale = currentLocale()
+    val rowMinutes = roundToTotal(estimate.firstDay.map { it.dayMinutes })
     val steps =
         estimate.firstDay.mapIndexed { index, lesson ->
             DayStep(
                 id = lesson.lessonId.toString(),
                 title = lesson.title,
                 detail = lesson.chapterId?.let { chapterTitles[it.toString()] },
-                minutes = lesson.dayMinutes,
-                state = if (index == 0) DayStepState.Current else DayStepState.Ahead,
+                minutes = rowMinutes[index].toDouble(),
+                state = DayStepState.Ahead,
             )
         }
     val folded = steps.drop(TODAY_ROWS)
@@ -164,7 +167,7 @@ private fun FirstDay(
                 pluralStringResource(R.plurals.catalog_plan_more_lessons, folded.size, folded.size) + FACT_SEPARATOR +
                     formatTotalDuration(folded.sumOf { it.minutes }, locale),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
             )
         }
     }
@@ -178,12 +181,12 @@ internal fun FactsRow(
     modifier: Modifier = Modifier,
 ) {
     FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.Bottom) {
-        Text(title, modifier = Modifier.padding(end = 12.dp), style = MaterialTheme.typography.titleSmall)
+        Text(title, modifier = Modifier.padding(end = 12.dp), style = MaterialTheme.zoonkType.sectionTitle)
         if (facts != null) {
             Text(
                 facts,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
             )
         }
     }

@@ -63,7 +63,6 @@
   "catalog_plan_weeks": "5fa6b88401093ba74aafdef4dca6f3863fd7227a8e032fc36237eb6a2fd06dc9",
   "catalog_plan_whole_course": "fb8f7f0ea28d491bb2a22c30248569b8d418bfb2f52b3cb1940ea7b96401766c",
   "catalog_quick_question": "c48ef591d968fe2ee43ce4f198e48e6085b6e63da2dc016f1c8f18b90228f070",
-  "catalog_short_lessons": "74b64adc7303633e3686f3d44889ac3b4b5fdef65439dbec9cd3a03bcd446e7e",
   "catalog_show_fewer_chapters": "81ba706eeb778fd818a8bde019746bec27cc837a0dde1a4cec039385d9cd9326",
   "catalog_show_more_chapters": "86f305e17de85046b64e038195c66ed6257535e43fad2a9b7e6e31e0f38ea2f1",
   "catalog_start_free": "935b7343516d350a1e88b8acac0d71d7b163e39976db8ed42c6c6c5df9070644",
@@ -170,9 +169,6 @@
     <string name="catalog_outline">코스 목차</string>
     <plurals name="catalog_chapters">
         <item quantity="other">챕터 %1$d개</item>
-    </plurals>
-    <plurals name="catalog_short_lessons">
-        <item quantity="other">짧은 레슨 %1$d개</item>
     </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
     <string name="catalog_level_unwritten">이 레벨에 도달할 때쯤 챕터가 준비돼요.</string>

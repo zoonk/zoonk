@@ -22,6 +22,8 @@ const CONSTANT = new RegExp(
   "gu",
 );
 
+const SKIPPED_FOLDERS = new Set(["node_modules", "build", ".gradle", ".kotlin"]);
+
 const ESCAPE = /\\(?<character>.)/gu;
 
 /** Each literal a lookup finds, given in place or through a constant, with where it is. */
@@ -86,7 +88,7 @@ async function testSources(): Promise<{ file: string; source: string }[]> {
   const files = await Array.fromAsync(
     glob("**/src/test*/**/*.kt", {
       cwd: ROOT,
-      exclude: (file) => path.basename(file) === "node_modules",
+      exclude: (file) => SKIPPED_FOLDERS.has(path.basename(file)),
     }),
   );
 

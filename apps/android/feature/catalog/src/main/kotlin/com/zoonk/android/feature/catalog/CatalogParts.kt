@@ -61,10 +61,14 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.KindMark
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PickKeyOptions
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.format.currentLocale
@@ -485,7 +489,7 @@ internal data class DayStep(
     val state: DayStepState,
 )
 
-/** Main's `DayList`: a day's lessons, the current one on its tint, done ones marked. */
+/** Main's `DayList`: a day's lessons as the shared list's rows, the current one on its tint, done ones marked. */
 @Composable
 internal fun DayList(
     steps: List<DayStep>,
@@ -493,49 +497,20 @@ internal fun DayList(
 ) {
     val locale = currentLocale()
 
-    OutlinedCard(modifier.fillMaxWidth()) {
-        steps.forEach { step ->
-            val current = step.state == DayStepState.Current
+    Column(modifier.fillMaxWidth()) {
+        steps.forEachIndexed { index, step ->
+            val done = step.state == DayStepState.Done
+            val current = { at: Int -> steps[at].state == DayStepState.Current }
 
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .background(if (current) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface)
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (step.state == DayStepState.Done) {
-                    DoneMark()
-                } else {
-                    KindMark(LearnKind.Lesson)
-                }
-
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        step.title,
-                        color =
-                            if (step.state ==
-                                DayStepState.Done
-                            ) {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    if (step.state != DayStepState.Done && step.detail != null) {
-                        Text(step.detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-
-                Text(
-                    formatTotalDuration(step.minutes, locale),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                )
-            }
+            if (index > 0) ListDivider(Modifier.bleed(LIST_ITEM_INSET), besideHighlight = current(index) || current(index - 1))
+            ListRow(
+                headline = { Text(step.title, color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified) },
+                modifier = Modifier.bleed(LIST_ITEM_INSET),
+                highlighted = step.state == DayStepState.Current,
+                leading = { if (done) DoneMark() else KindMark(LearnKind.Lesson) },
+                supporting = step.detail?.takeUnless { done }?.let { detail -> { Text(detail) } },
+                meta = if (done) null else ({ Text(formatTotalDuration(step.minutes, locale)) }),
+            )
         }
     }
 }
@@ -553,7 +528,7 @@ internal fun SectionTitle(
             Text(
                 facts,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                style = MaterialTheme.zoonkType.data.withTabularFigures(),
             )
         }
     }

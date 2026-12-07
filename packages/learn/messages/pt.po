@@ -3548,6 +3548,7 @@ msgstr "{count, plural, one {# vez} other {# vezes}}"
 
 #: src/exam/exam-map-section.tsx
 #: src/syllabus/subject-screen.tsx
+#: src/syllabus/subject-write-bar.tsx
 msgctxt "tLzh0I"
 msgid "{share} of the exam"
 msgstr "{share} da prova"
@@ -13550,11 +13551,6 @@ msgstr "{total, plural, one {{done, number} de # tópico estudado} other {{done,
 msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# questão} other {# questões}}"
-
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "dCMmZj"
-msgid "{share} of the score"
-msgstr "{share} da pontuação"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Ycseyb"

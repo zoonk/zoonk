@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "bbec7cbdc54602b1cbe572110045da72828c11cad6f20bc96d13b970274cffaf",
   "activities_math_area_parts": "2ca5ea0a8c95ea1f54ebef23cb6184ede3e88c6af2b4a03e87992f6966b8aab7",
   "activities_math_area_split_height": "d2c41a34f9cf2e87a7dd5ba53243dc309b1e79e2937600317f59044322480b5b",
   "activities_math_area_split_width": "7aba431bbdc63ff0c6920c7e722c3e0eb483d136d943c1ba278a1530e3ba58cc",
@@ -137,6 +138,8 @@
     <string name="activities_math_area_total">Razem dają %1$s.</string>
     <string name="activities_math_area_split_width">Podziel w poziomie</string>
     <string name="activities_math_area_split_height">Podziel w pionie</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Przeciągnij, aby podzielić</string>
     <string name="activities_math_balance_description">Waga. Lewa szalka: %1$s. Prawa szalka: %2$s.</string>
     <string name="activities_math_balance_level">Szalki są na tym samym poziomie.</string>
     <string name="activities_math_balance_left_heavier">Lewa szalka jest cięższa.</string>

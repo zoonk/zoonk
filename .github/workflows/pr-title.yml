@@ -1,0 +1,35 @@
+name: PR Title
+
+# A squash merge makes the title the commit's header on `main`, so it must be `type(scope): message`.
+# Every push gets a result too, so the head commit always shows whether the title passes.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: |
+            package.json
+            scripts/pr/title.mts
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: Check the title is type(scope) message
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/pr/title.mts

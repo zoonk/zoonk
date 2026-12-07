@@ -94,6 +94,25 @@ private struct FieldBorder: ViewModifier {
   }
 }
 
+/// The verdict a checked field shows at its end, beside the words that say it. Before the check
+/// (`isRight` nil) the field holds the mark's room, unseen, so a unit after the answer stays put
+/// when the mark arrives.
+struct FieldMark: View {
+  let isRight: Bool?
+
+  var body: some View {
+    ZStack {
+      Image(systemName: "checkmark")
+        .foregroundStyle(Color.successText)
+        .opacity(isRight == true ? 1 : 0)
+      Image(systemName: "xmark")
+        .foregroundStyle(Color.destructiveText)
+        .opacity(isRight == false ? 1 : 0)
+    }
+    .accessibilityHidden(true)
+  }
+}
+
 /// Main's field under its `Label`: the label and an optional line about it over the field, in a
 /// list row or on its own. The field keeps its own label for VoiceOver, so the visible one is
 /// hidden from it. In a `ZoonkList`, a field taking focus scrolls clear of the keyboard and the

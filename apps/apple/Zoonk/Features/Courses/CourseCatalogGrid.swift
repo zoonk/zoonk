@@ -114,7 +114,10 @@ struct CourseCatalogGrid: View {
       Button {
         router.push(destination)
       } label: {
+        // A line of cards is one list cell, so each card is a group of its own.
         cell
+          .layoutRow(.listGroup)
+          .layoutBlock(.rows(.listGroup))
       }
       .buttonStyle(.plain)
     } else {
@@ -168,6 +171,7 @@ private struct CourseCell: View {
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            .layoutPart(.note, text: Text(lead))
         }
 
         let facts = courseCardFacts(course)
@@ -190,6 +194,7 @@ private struct CourseCell: View {
       .typeStyle(.body.weight(.semibold))
       .foregroundStyle(.primary)
       .fixedSize(horizontal: false, vertical: true)
+      .layoutPart(.label, text: Text(course.title))
       // VoiceOver names the course before its flag and subject, which a column draws over it.
       .accessibilitySortPriority(1)
   }

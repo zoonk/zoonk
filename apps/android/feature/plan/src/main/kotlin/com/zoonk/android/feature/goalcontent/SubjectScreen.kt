@@ -325,7 +325,7 @@ private fun writtenFacts(written: WrittenPracticeSubjectsInner): List<String> {
     return listOfNotNull(
         questions?.let { pluralStringResource(R.plurals.goalcontent_written_questions, it, it) },
         written.minutes?.let { formatMinutes(it.toInt(), locale) },
-        written.share?.let { stringResource(R.string.goalcontent_written_share, formatPercent(it, locale)) },
+        written.share?.let { stringResource(R.string.goalcontent_share_of_exam, formatPercent(it, locale)) },
     )
 }
 

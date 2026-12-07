@@ -63,7 +63,6 @@
   "catalog_plan_weeks": "1943b756c8e46a34499ad235dba1cff7074c6b217fbdda96adac7e5ad99e8712",
   "catalog_plan_whole_course": "e4768b6f2c72ab46436c07f17770ce1d78670968053a50b0fcb60298295e56e4",
   "catalog_quick_question": "427ba02fa377847f9c77a84e53a98d33e3325cb5b067e3f7fdb342df82a28db1",
-  "catalog_short_lessons": "9218a77594b2693f0a9642d744ee9c2609de63d4899ffcdf2a671ad35e883bce",
   "catalog_show_fewer_chapters": "0c34f90f95efce10a98f88da3264520a0aea3e299959f8e63903ffdddccc213c",
   "catalog_show_more_chapters": "a71b440d578f1091ff916dbff2f5bdda4ca1d52281d3802c4a3cef64237d41db",
   "catalog_start_free": "b54f3e7a77bbd4d7988735031bb7bf33dbdeb8e230c25ee539c2d055393904d9",
@@ -178,10 +177,6 @@
     <plurals name="catalog_chapters">
         <item quantity="one">%1$d Kapitel</item>
         <item quantity="other">%1$d Kapitel</item>
-    </plurals>
-    <plurals name="catalog_short_lessons">
-        <item quantity="one">%1$d kurze Lektion</item>
-        <item quantity="other">%1$d kurze Lektionen</item>
     </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
     <string name="catalog_level_unwritten">Die Kapitel sind bereit, wenn du dieses Level erreichst.</string>
