@@ -437,13 +437,15 @@ private fun TaskRow(
                 else -> stringResource(R.string.speaking_last_below, level)
             }
         }
+    val asks = taskActivity(task.activity, task.name)
     ListRow(
-        headline = { Text(taskActivity(task.activity, task.name)) },
+        headline = { Text(asks) },
         modifier = Modifier.bringIntoViewRequester(requester).bleed(LIST_ITEM_INSET),
         onClick = { open = !open },
         expanded = open,
         lead = { Text(formatNumber(index + 1.0, locale), style = MaterialTheme.zoonkType.data) },
         supporting = {
+            if (open && asks != task.name) Text(inLanguage(task.name, paper.language))
             Text(facts)
             lastTry?.let { Text(it) }
         },
@@ -453,11 +455,6 @@ private fun TaskRow(
             Modifier.padding(start = listRowWordsStart() - LIST_ITEM_INSET, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                inLanguage(task.name, paper.language),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
             Text(
                 stringResource(R.string.speaking_rated_on, spokenList(task.criteria.map { criterionGloss(it.key, it.name) }, locale)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

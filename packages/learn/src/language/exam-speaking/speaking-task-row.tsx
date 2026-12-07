@@ -142,6 +142,7 @@ export function TaskRow({
   const activity = useTaskActivity();
   const lastTryText = useLastTryText();
   const [gated, setGated] = useState(false);
+  const asks = activity(task);
 
   return (
     <Collapsible data-slot="speaking-task" defaultOpen={defaultOpen}>
@@ -150,7 +151,12 @@ export function TaskRow({
           <ListRowIcon className="font-mono text-xs tabular-nums">{index + 1}</ListRowIcon>
         </ListRowLeading>
         <ListRowContent>
-          <ListRowTitle>{activity(task)}</ListRowTitle>
+          <ListRowTitle>{asks}</ListRowTitle>
+          {asks !== task.name && (
+            <ListRowDescription className="hidden in-data-panel-open:block" lang={language}>
+              {task.name}
+            </ListRowDescription>
+          )}
           <ListRowDescription>{facts(task)}</ListRowDescription>
           {task.lastTry && (
             <ListRowDescription>{lastTryText(task.lastTry, level)}</ListRowDescription>
@@ -160,9 +166,6 @@ export function TaskRow({
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="flex flex-col items-start gap-3 ps-7 pt-1 pb-4">
-          <p className="text-muted-foreground max-w-column text-sm" lang={language}>
-            {task.name}
-          </p>
           <p className="text-muted-foreground max-w-column text-sm">
             {t("Rated on {criteria}.", {
               criteria: format.list(
