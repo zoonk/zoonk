@@ -68,9 +68,10 @@ struct SetupAnswers: Equatable, Sendable {
     steps.filter { !Self.isCovered($0, by: queue.answers) }
   }
 
-  /// A gate waits while any answer before it is on its way.
+  /// A gate waits while any answer before it is on its way, except while a refusal holds them:
+  /// the refused question shows, since nothing goes out until it's answered again.
   var waitsForAnswers: Bool {
-    Self.isGate(current) && !queue.answers.isEmpty
+    Self.isGate(current) && !queue.answers.isEmpty && queue.refused == nil
   }
 
   /// Back and Start over wait for an answer that decides what follows.

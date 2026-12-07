@@ -629,10 +629,12 @@ private struct PlanReveal: View {
     }
   }
 
-  /// A finished moment says so in its title; the goal's name is the line under it.
+  /// A finished moment says so in its title; the goal's name is the line under it, except on
+  /// Today, whose goal switcher already names it.
   private func heading(_ goal: LearnerGoal) -> some View {
     StepHeader(
-      title: Text(.planReady), description: Text(verbatim: goal.displayName),
+      title: Text(.planReady),
+      description: hostedStart == nil ? Text(verbatim: goal.displayName) : nil,
       linesUpWithSteps: false, buddy: .cheer)
   }
 

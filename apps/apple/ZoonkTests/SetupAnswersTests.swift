@@ -206,6 +206,21 @@ final class SetupAnswersTests: XCTestCase {
     XCTAssertNil(fixed.queue.refused)
   }
 
+  func testShowsARefusedTimeQuestionAgainWhileAnAnswerAfterItWaits() throws {
+    let schedule = try input(["dailyMinutes": 5, "question": "schedule"])
+    var behind = answered(
+      start([.schedule, .targetDate]), schedule, steps: [.schedule, .targetDate])
+    behind.answer(
+      try input(["question": "targetDate", "targetDate": NSNull()]), for: .targetDate,
+      steps: [.schedule, .targetDate])
+    var (refused, id) = try sendingNext(behind)
+    refused.refuse(id, because: .dayTooShort(minutes: 10, goals: 2))
+
+    XCTAssertEqual(refused.current, .schedule)
+    XCTAssertEqual(refused.queue.answers.count, 1)
+    XCTAssertFalse(refused.waitsForAnswers)
+  }
+
   func testAsksARefusedQuestionAgainAfterBackAndSendsNothingAfterItUntilItsAnswered() throws {
     let steps: [Step] = [.purpose, .level, .buddy, .schedule]
     let overview = try input(["purpose": "overview", "question": "purpose"])
