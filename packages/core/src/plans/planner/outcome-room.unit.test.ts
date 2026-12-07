@@ -31,4 +31,24 @@ describe(makeRoomForOutcomes, () => {
     expect(room.kept).toStrictEqual([core, essay, thesis]);
     expect(room.leftOut).toStrictEqual([depth]);
   });
+
+  it("keeps the bases an outcome builds on, and gives way from the last outcome when they don't fit", () => {
+    const intro = unit({ key: "skill:intro" });
+    const sql = unit({ key: "skill:sql" });
+    const python = unit({ key: "skill:python" });
+    const sqlProject = unit({ key: "skill:sql-project", outcome: true });
+    const fullProject = unit({ key: "skill:full-project", outcome: true });
+
+    const room = makeRoomForOutcomes({
+      dropsOutcome: (list) => list.length > 3,
+      prerequisites: new Map([
+        ["skill:sql-project", ["skill:sql"]],
+        ["skill:full-project", ["skill:python", "skill:sql-project"]],
+      ]),
+      units: [intro, sql, sqlProject, python, fullProject],
+    });
+
+    expect(room.kept).toStrictEqual([intro, sql, sqlProject]);
+    expect(room.leftOut).toStrictEqual([python, fullProject]);
+  });
 });

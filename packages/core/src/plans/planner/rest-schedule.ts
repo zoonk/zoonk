@@ -12,14 +12,9 @@ import { keepPhaseEnds } from "./kept-phase-ends";
 import { scheduleCoresFirst } from "./least-worth-cores";
 import { type PlanGraph, type PlanSettings } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
+import { scheduleKeepingEnds } from "./schedule-keeping-ends";
 import { scheduleUndated } from "./schedule-undated";
-import {
-  type PlanDay,
-  type ScheduledUnit,
-  getCumulativeCapacity,
-  makeOutcomeRoom,
-  scheduleUnits,
-} from "./schedule-units";
+import { type PlanDay, type ScheduledUnit, scheduleUnits } from "./schedule-units";
 import { splitStandIns } from "./stand-in-parts";
 import { arrangeStudyCycle } from "./study-cycle";
 import { type CadencedArea, orderOwnPrerequisites } from "./study-cycle-lanes";
@@ -55,38 +50,6 @@ type RestInput = {
   topics: ReadonlyMap<string, readonly ScoredTopic[]>;
   units: readonly QueueUnit[];
 };
-
-function dropsOutcome(schedule: { dropped: readonly QueueUnit[] }): boolean {
-  return schedule.dropped.some((unit) => unit.outcome && !unit.depth);
-}
-
-function scheduleKeepingEnds({
-  days,
-  ends,
-  units,
-}: {
-  days: readonly PlanDay[];
-  ends: ReadonlyMap<number, Date>;
-  units: readonly QueueUnit[];
-}) {
-  const kept = scheduleUnits({ days, units: keepPhaseEnds({ days, ends, units }) });
-
-  if (ends.size === 0 || !dropsOutcome(kept)) {
-    return kept;
-  }
-
-  const room = makeOutcomeRoom({ cumulative: getCumulativeCapacity(days), units });
-  const roomy = scheduleUnits({ days, units: keepPhaseEnds({ days, ends, units: room.kept }) });
-
-  if (dropsOutcome(roomy)) {
-    return kept;
-  }
-
-  return {
-    ...roomy,
-    dropped: [...room.leftOut.map((unit) => ({ ...unit, fittedMinutes: 0 })), ...roomy.dropped],
-  };
-}
 
 function toQueueUnit({
   beside: _beside,
@@ -130,25 +93,31 @@ function arrangeExamUnits({
     });
   }
 
-  const schedule = input.goal.targetDate ? scheduleUnits : scheduleUndated;
+  if (!queue.rates) {
+    return scheduleKeepingEnds({
+      days: input.days,
+      ends: input.phaseEnds,
+      prerequisites: queue.prerequisites,
+      units,
+    });
+  }
 
-  return queue.rates
-    ? schedule({
-        days: input.days,
-        units: arrangeStudyCycle({
-          areaPhases: getCyclePhases({ focusAreas: input.settings.focusAreas, gapAreas, graph }),
-          cadenced: cadenced ?? undefined,
-          days: input.days,
-          firstAreas: gapAreas,
-          knownAreas: input.opening.knownAreas,
-          mockPriority,
-          noticeAreas: input.opening.noticeAreas,
-          prerequisites: queue.prerequisites,
-          rates: queue.rates,
-          units,
-        }),
-      })
-    : scheduleKeepingEnds({ days: input.days, ends: input.phaseEnds, units });
+  const arranged = arrangeStudyCycle({
+    areaPhases: getCyclePhases({ focusAreas: input.settings.focusAreas, gapAreas, graph }),
+    cadenced: cadenced ?? undefined,
+    days: input.days,
+    firstAreas: gapAreas,
+    knownAreas: input.opening.knownAreas,
+    mockPriority,
+    noticeAreas: input.opening.noticeAreas,
+    prerequisites: queue.prerequisites,
+    rates: queue.rates,
+    units,
+  });
+
+  return input.goal.targetDate
+    ? scheduleUnits({ days: input.days, prerequisites: queue.prerequisites, units: arranged })
+    : scheduleUndated({ days: input.days, units: arranged });
 }
 
 function listAnnouncedTopics({

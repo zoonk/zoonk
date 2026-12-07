@@ -1,3 +1,4 @@
+import { PLAN_EPSILON } from "./plan-precision";
 import { type PlanGraphSkill } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
 import { type Worth, isCutCore, rankDomainLessons, rankShortAreas } from "./rank-cores";
@@ -53,6 +54,63 @@ function putLeastWorthCoresLast({
   return [...cores.filter((unit) => !isRanked(unit)), ...ordered, ...units.slice(coreEnd)];
 }
 
+type ScheduleOf = {
+  dropped: readonly QueueUnit[];
+  units: readonly (QueueUnit & { studyMinutes?: number })[];
+};
+
+function sumStudied(schedule: ScheduleOf): number {
+  return schedule.units.reduce((total, unit) => total + (unit.studyMinutes ?? unit.minutes), 0);
+}
+
+// A stand-in's parts share its key, so a part is its key and whether it's depth.
+function getPart(unit: QueueUnit): string {
+  return `${unit.key}|${Boolean(unit.depth)}`;
+}
+
+function jumpsPhases({ cut, units }: { cut: ScheduleOf; units: readonly QueueUnit[] }): boolean {
+  const phaseOf = new Map(units.map((unit) => [getPart(unit), unit.phase]));
+
+  const phases = cut.units
+    .filter((unit) => unit.kind === "lesson" && !unit.depth)
+    .map((unit) => phaseOf.get(getPart(unit)) ?? 0);
+
+  return phases.some((phase, index) => index > 0 && phase < (phases[index - 1] ?? 0));
+}
+
+/**
+ * Worth decides what a short plan keeps. When the cut's own layout puts a lesson before an earlier
+ * phase's, what it keeps is laid out again in teaching order, so no lesson comes before the basics
+ * it builds on, unless that order can't hold all of it or leaves part of it unstudied.
+ */
+function layOutInTeachingOrder<TSchedule extends ScheduleOf>({
+  arranged,
+  schedulePending,
+  units,
+}: {
+  arranged: readonly QueueUnit[];
+  schedulePending: (units: readonly QueueUnit[]) => TSchedule;
+  units: readonly QueueUnit[];
+}): TSchedule {
+  const cut = schedulePending(arranged);
+
+  if (!jumpsPhases({ cut, units })) {
+    return cut;
+  }
+
+  const left = Map.groupBy(cut.units, getPart);
+  const kept = units.filter((unit) => left.get(getPart(unit))?.pop());
+
+  if (kept.length !== cut.units.length) {
+    return cut;
+  }
+
+  const again = schedulePending(kept);
+  const holds = again.dropped.length === 0 && sumStudied(again) >= sumStudied(cut) - PLAN_EPSILON;
+
+  return holds ? { ...again, dropped: cut.dropped } : cut;
+}
+
 function listYieldingCarried({
   carried,
   missing,
@@ -82,7 +140,7 @@ function listYieldingCarried({
   return carried.filter((unit) => missing.has(unit.area) && yields(unit)).map((unit) => unit.key);
 }
 
-export function scheduleCoresFirst<TSchedule extends { dropped: readonly QueueUnit[] }>({
+export function scheduleCoresFirst<TSchedule extends ScheduleOf>({
   carried = [],
   domains,
   schedulePending,
@@ -115,8 +173,9 @@ export function scheduleCoresFirst<TSchedule extends { dropped: readonly QueueUn
       ? rankDomainLessons({ areas: shortAreas, domains, units: reordered ?? units })
       : reordered;
 
-  return {
-    ...(balanced ? schedulePending(balanced) : first),
-    yielded: listYieldingCarried({ carried, missing, units, worth }),
-  };
+  const cut = balanced
+    ? layOutInTeachingOrder({ arranged: balanced, schedulePending, units })
+    : first;
+
+  return { ...cut, yielded: listYieldingCarried({ carried, missing, units, worth }) };
 }
