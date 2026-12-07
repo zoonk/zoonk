@@ -1,5 +1,6 @@
 import { type ProfileQuestion } from "@zoonk/db/enums";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
+import { getContentLocale } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -55,6 +56,7 @@ export const goalUnderstandingInputSchema = z
       .string()
       .min(MIN_LANGUAGE_LENGTH)
       .max(MAX_LANGUAGE_LENGTH)
+      .refine((language) => getContentLocale(language) !== null, "Choose a supported app language")
       .meta({ description: "The learner's language, for titles and notes" }),
     materialIntent: z
       .enum(MATERIAL_INTENTS)
