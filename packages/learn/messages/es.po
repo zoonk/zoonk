@@ -1421,6 +1421,7 @@ msgstr "{done, number} de {total, number}"
 
 #: src/_utils/iso-date.ts
 #: src/exam/exam-labels.tsx
+#: src/exam/mock-columns.tsx
 #: src/journey/plan-top.tsx
 #: src/plan/plan-date.tsx
 msgctxt "7KwTGn"
