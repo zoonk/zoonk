@@ -240,6 +240,8 @@ export type OnboardingView = {
   profile: ProfileQuestionsView;
   /** "passed" and "today" bring the `targetDate` screen back even when answered; "noSitting" until the learner answers it. */
   dateProblem: OnboardingDateProblem | null;
+  /** Steps ahead whose answer decides which goal or questions follow: the learner stays on them until it's saved. */
+  decidesWhatFollows: OnboardingStep[];
   /** Studies only selected options; empty when the exam offers no choices. `subject` is the saved pick or the option the learner's stated position or answers name, which is taken without asking. */
   examChoices: ExamChoiceView[];
   /** The next sitting's days, the first the plan's default date; null unless the exam has a public calendar, and for a booked exam. */

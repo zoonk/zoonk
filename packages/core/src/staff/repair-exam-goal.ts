@@ -104,7 +104,7 @@ async function saveMissingAnswer({
   }
 
   if (saved.goalIds.includes(goal.id)) {
-    await settleGoalAnswer({ goal, goalIds: saved.goalIds, input });
+    await settleGoalAnswer({ goal, input });
   }
 
   const after = await readAnswers(goal.id);

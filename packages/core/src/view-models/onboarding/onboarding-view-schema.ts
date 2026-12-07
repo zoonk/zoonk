@@ -60,6 +60,12 @@ export const onboardingViewSchema = z
       suggested: suggestedCountriesSchema,
     }),
     dateProblem: dateProblemSchema,
+    decidesWhatFollows: z
+      .array(onboardingStepSchema)
+      .meta({
+        description:
+          "Steps in `steps` whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry`). Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
+      }),
     examChoices: z
       .array(examChoiceViewSchema)
       .meta({

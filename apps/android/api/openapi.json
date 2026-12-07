@@ -64655,6 +64655,13 @@
             ],
             "type": "object"
           },
+          "decidesWhatFollows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingStep"
+            },
+            "description": "Steps in `steps` whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry`). Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves"
+          },
           "examChoices": {
             "type": "array",
             "items": {
@@ -65019,6 +65026,7 @@
           "bookedExam",
           "contentCountry",
           "dateProblem",
+          "decidesWhatFollows",
           "examChoices",
           "examDays",
           "examSubjects",
@@ -65041,6 +65049,35 @@
           "warmUp"
         ],
         "additionalProperties": false
+      },
+      "OnboardingStep": {
+        "type": "string",
+        "enum": [
+          "contentCountry",
+          "purpose",
+          "role",
+          "reason",
+          "target",
+          "targetDate",
+          "followUps",
+          "examChoice",
+          "level",
+          "schedule",
+          "addressForm",
+          "work",
+          "studies",
+          "watch",
+          "listen",
+          "play",
+          "read",
+          "activities",
+          "tools",
+          "conditions",
+          "learningSupport",
+          "buddy",
+          "placement",
+          "plan"
+        ]
       },
       "LanguageReason": {
         "type": "object",
@@ -65116,35 +65153,6 @@
           "test"
         ],
         "additionalProperties": false
-      },
-      "OnboardingStep": {
-        "type": "string",
-        "enum": [
-          "contentCountry",
-          "purpose",
-          "role",
-          "reason",
-          "target",
-          "targetDate",
-          "followUps",
-          "examChoice",
-          "level",
-          "schedule",
-          "addressForm",
-          "work",
-          "studies",
-          "watch",
-          "listen",
-          "play",
-          "read",
-          "activities",
-          "tools",
-          "conditions",
-          "learningSupport",
-          "buddy",
-          "placement",
-          "plan"
-        ]
       },
       "PlanRevealToday": {
         "type": "object",
