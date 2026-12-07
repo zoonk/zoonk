@@ -1,5 +1,6 @@
-import "server-only";
 import { type Goal, type OnboardingDraft, type TransactionClient } from "@zoonk/db";
+import "server-only";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
@@ -11,12 +12,12 @@ import { findCountryExamId } from "../../library/exams/exam-country";
 import { linkGoalSources } from "../../library/sources/link-goal-sources";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
-import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
 import { type CourseStart } from "../course-start-details";
 import { type GoalBreadth, resolveNewGoalBreadth } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
+import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
 import { getCourseGoalIds } from "./find-course-goal";
-import { resolveNewGoalCountry } from "./goal-content-country";
+import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
 import { saveMetadataInTransaction } from "./goal-metadata";
 
@@ -40,25 +41,6 @@ function getWeekdayMinutes({
 function toScopeSettings(value: unknown): { examSubjects?: string[] } {
   const subjects = Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
   return subjects.length > 0 ? { examSubjects: subjects } : {};
-}
-
-function getCountryDetails(
-  country: Awaited<ReturnType<typeof resolveNewGoalCountry>>,
-  details: Record<string, unknown>,
-) {
-  const answered = Array.isArray(details.answered)
-    ? details.answered.filter((value): value is string => typeof value === "string")
-    : [];
-
-  return country.countryDependent === null
-    ? {}
-    : {
-        contentCountrySource: country.source,
-        countryDependent: country.countryDependent,
-        ...(country.source !== "default" && {
-          answered: [...new Set([...answered, "contentCountry"])],
-        }),
-      };
 }
 
 export type CourseGoalOrigin = {
@@ -148,6 +130,7 @@ export async function insertGoalWithPlan(
         ...withoutCoreDetails(details),
         ...getCountryDetails(country, details),
         ...(breadth && { breadth }),
+        ...(await resolveNewGoalLanguageFocus({ draft, tx, userId })),
         ...(courseStart && { courseStart: courseStart.details }),
       },
       displayName: draft.displayName ?? defaultDisplayName(draft),

@@ -1,8 +1,8 @@
-import { type ChallengePlan } from "./challenge-plan";
+import { type BoundChallengePlan } from "./challenge-plan";
 import { type WrittenChallengeCase } from "./challenge-schema";
 import { type ChallengeScript } from "./challenge-script";
 
-type PlanDecision = ChallengePlan["decisions"][number];
+type PlanDecision = BoundChallengePlan["decisions"][number];
 type ScriptDecision = ChallengeScript["decisions"][number];
 
 function assembleChoice({
@@ -30,7 +30,7 @@ export function assembleChallengeCase({
   plan,
   script,
 }: {
-  plan: ChallengePlan;
+  plan: BoundChallengePlan;
   script: ChallengeScript;
 }): { missing: string[]; written: WrittenChallengeCase } {
   const missing: string[] = [];
@@ -97,7 +97,7 @@ export function assembleChallengeCase({
   };
 }
 
-export function draftEmptyScript(plan: ChallengePlan): ChallengeScript {
+export function draftEmptyScript(plan: BoundChallengePlan): ChallengeScript {
   const placeholder = "-";
 
   return {

@@ -28,6 +28,7 @@ import {
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
+import { studyAnswerConflictResponse } from "../schemas/study-answer-responses";
 import { studySessionSummaryResponseSchema } from "../schemas/study-session-results";
 import {
   startedStudyBlockResponseSchema,
@@ -38,6 +39,7 @@ import {
 import { weeklyChallengeResponseSchema } from "../schemas/weekly-challenge";
 import { AUTHENTICATED_SECURITY } from "../security";
 import { studyBlockCompletionOperations } from "./study-block-completions";
+import { studySayItAnswerOperations } from "./study-say-it-answers";
 
 const TAGS = ["Study sessions"];
 
@@ -170,10 +172,7 @@ export const studySessionPaths = {
           "Feedback, Hyperdrive and a pause suggestion",
         ),
         ...readErrors,
-        "409": {
-          ...conflictResponse,
-          description: `Already answered or block not started. Error codes: ${studySessionErrorCodes.alreadyAnswered}, ${studySessionErrorCodes.blockNotActive}.`,
-        },
+        "409": studyAnswerConflictResponse,
         "422": {
           ...unprocessableEntityResponse,
           description: `The question isn't in the block. Error code: ${studySessionErrorCodes.invalidItem}.`,
@@ -185,6 +184,7 @@ export const studySessionPaths = {
     },
   },
   "/study-sessions/{sessionId}/blocks/{blockId}/completions": studyBlockCompletionOperations(TAGS),
+  "/study-sessions/{sessionId}/blocks/{blockId}/say-it-answers": studySayItAnswerOperations(TAGS),
   "/study-sessions/{sessionId}/blocks/{blockId}/starts": {
     post: {
       description:

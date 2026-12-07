@@ -1,7 +1,6 @@
 import { toSlug } from "@zoonk/utils/string";
 import { followsNotice, matchNoticeAreas } from "../../../exams/_utils/match-areas";
 import { namesMatch } from "../../../exams/_utils/name-match";
-import { subjectNamesSection } from "../../../exams/_utils/written-tasks";
 import { orderByQuestions } from "../../../library/exams/subject-questions";
 import { type TopicFrequencySource } from "../../../library/exams/topic-frequency";
 import { type SyllabusSubject, type SyllabusView } from "../syllabus-contract";
@@ -25,17 +24,20 @@ export type SubjectDraft = Pick<
   topicFrequency?: NoticeSubject["topicFrequency"];
   topicHeadings?: NoticeSubject["topicHeadings"];
   topics: readonly string[];
+  writtenSections?: readonly string[];
 };
 
 export function listAreas(skills: readonly SyllabusSkill[]): string[] {
   return [...new Set(skills.map((skill) => skill.area).filter((area) => area.length > 0))];
 }
 
-export function findWrittenPart(draft: SubjectDraft, practice: SyllabusInput["writtenPractice"]) {
+export function findWrittenPart(
+  draft: Pick<SubjectDraft, "areas" | "writtenSections">,
+  practice: { subjects?: readonly { points: { name: string } }[] } | null | undefined,
+) {
   const parts = practice?.subjects?.map(({ points }) => points.name) ?? [];
 
-  const named =
-    draft.source === "notice" ? parts.find((part) => subjectNamesSection(draft, part)) : undefined;
+  const named = parts.find((part) => draft.writtenSections?.includes(part));
 
   return named ?? parts.find((part) => draft.areas.includes(part));
 }
@@ -133,6 +135,7 @@ export function draftSubjects({
         topicFrequency: subject.topicFrequency,
         topicHeadings: subject.topicHeadings,
         topics: subject.topics,
+        writtenSections: subject.writtenSections,
       })),
     ),
   );

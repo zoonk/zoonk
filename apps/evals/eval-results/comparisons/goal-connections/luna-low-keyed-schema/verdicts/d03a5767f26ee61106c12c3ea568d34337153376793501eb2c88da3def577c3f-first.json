@@ -1,0 +1,264 @@
+{
+  "attempt": "first",
+  "costUsd": 0.00418504,
+  "failures": [],
+  "packetId": "d03a5767f26ee61106c12c3ea568d34337153376793501eb2c88da3def577c3f",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "gateway",
+    "family": "openai",
+    "model": "openai/gpt-6-luna"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "As duas versões são idênticas, inclusive nas conexões que descrevem os resultados de aprendizagem de modo genérico.",
+            "criterion": "settles"
+          },
+          {
+            "preference": "tie",
+            "reason": "As duas versões são idênticas e não apresentam uma diferença de precisão entre si.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "As linhas são iguais nas duas versões; algumas são um pouco extensas para uma tela de celular.",
+            "criterion": "phoneLine"
+          },
+          {
+            "preference": "tie",
+            "reason": "As duas versões usam o mesmo vocabulário clínico, que pode ser difícil para quem não conhece o assunto.",
+            "criterion": "plainLanguage"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não sabe quais partes da investigação inicial esta aula integra.",
+            "location": {
+              "detail": "s9: “A integração dos achados iniciais define quais causas e exames considerar primeiro na investigação.”",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão diz apenas “combinação dos achados”, sem nomear história, exame físico, hemograma, ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não sabe quais partes da investigação inicial esta aula integra.",
+            "location": {
+              "detail": "s9: “A integração dos achados iniciais define quais causas e exames considerar primeiro na investigação.”",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não vê quais informações fundamentam a priorização das causas.",
+            "location": {
+              "detail": "s19: “A combinação dos achados ajuda a priorizar deficiência de ferro, doença renal e outras hipóteses para investigação.”",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não vê quais informações fundamentam a priorização das causas.",
+            "location": {
+              "detail": "s19: “A combinação dos achados ajuda a priorizar deficiência de ferro, doença renal e outras hipóteses para investigação.”",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não entende quais partes anteriores fundamentam o plano para um caso complexo.",
+            "location": {
+              "detail": "s26: “A integração da gravidade, congestão e resultados conflitantes orienta exames e encaminhamentos para investigar casos complexos.”",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não entende quais partes anteriores fundamentam o plano para um caso complexo.",
+            "location": {
+              "detail": "s26: “A integração da gravidade, congestão e resultados conflitantes orienta exames e encaminhamentos para investigar casos complexos.”",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "Os textos são idênticos: ambos têm conexões úteis para várias habilidades, mas deixam vagos os componentes reunidos pelas três habilidades de resultado."
+        },
+        "pairId": "6a531d57-cc73-4c8f-8657-3dafc3735705"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "B",
+            "reason": "B explica o papel da radiografia como uma pista que orienta a investigação; A afirma que ela encerra a investigação.",
+            "criterion": "settles"
+          },
+          {
+            "preference": "B",
+            "reason": "Uma radiografia normal não descarta toda causa grave nem torna desnecessária a investigação; B não faz essa afirmação falsa.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "As duas versões apresentam uma frase curta para essa habilidade, com extensão próxima do limite pedido.",
+            "criterion": "phoneLine"
+          },
+          {
+            "preference": "B",
+            "reason": "B usa uma explicação simples e compreensível; A é fácil de ler, mas seu conteúdo incorreto pode levar a uma conclusão perigosa.",
+            "criterion": "plainLanguage"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "Afirma que uma radiografia normal descarta qualquer causa grave da tosse e encerra a investigação, o que não é verdade.",
+            "criterion": "accuracy",
+            "learnerCost": "A pessoa pode deixar de investigar causas importantes que não são descartadas por uma radiografia normal.",
+            "location": {
+              "detail": "Uma radiografia de tórax normal descarta qualquer causa grave da tosse e encerra a investigação.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B descreve a radiografia como uma pista para orientar a investigação. A ensina falsamente que um exame normal descarta toda causa grave e encerra o caso."
+        },
+        "pairId": "a36b4fa1-7715-45d2-a794-c32cd68da3e5"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "B",
+            "reason": "B conecta melhor várias habilidades a etapas seguintes da investigação; A é concisa, mas algumas conexões são menos específicas. Ambos, porém, deixam de nomear os componentes exigidos nas três habilidades de resultado.",
+            "criterion": "settles"
+          },
+          {
+            "preference": "tie",
+            "reason": "Nenhuma versão contém um erro factual claro ou afirma que um único teste decide a investigação.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "A",
+            "reason": "A tende a usar linhas mais curtas; muitas frases de B ficam longas para uma tela de celular.",
+            "criterion": "phoneLine"
+          },
+          {
+            "preference": "A",
+            "reason": "A é geralmente mais direta e menos abstrata. B oferece mais contexto, mas usa frases mais longas e termos como “priorização” e “resultados conflitantes”.",
+            "criterion": "plainLanguage"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não sabe quais partes da investigação inicial esta aula integra.",
+            "location": {
+              "detail": "s9: “A integração dos achados iniciais define quais causas e exames considerar primeiro na investigação.”",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não vê quais informações fundamentam a priorização das causas.",
+            "location": {
+              "detail": "s19: “A combinação dos achados ajuda a priorizar deficiência de ferro, doença renal e outras hipóteses para investigação.”",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não entende quais partes anteriores fundamentam o plano para um caso complexo.",
+            "location": {
+              "detail": "s26: “A integração da gravidade, congestão e resultados conflitantes orienta exames e encaminhamentos para investigar casos complexos.”",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não sabe quais partes da avaliação inicial são reunidas para propor os próximos passos.",
+            "location": {
+              "detail": "s9: “Esta investigação inicial reúne história, exame e exames laboratoriais para propor os próximos passos do caso.”",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não vê quais partes anteriores fundamentam a priorização das causas.",
+            "location": {
+              "detail": "s19: “A priorização de causas e exames organiza a investigação após considerar ferro, função renal e padrões de anemia.”",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não nomeia história, exame físico, hemograma, marcadores de ferro e função renal, que a expectativa exige que essa habilidade reúna.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não entende quais partes anteriores fundamentam o plano para um caso complexo.",
+            "location": {
+              "detail": "s26: “Integra gravidade, congestão, resultados conflitantes e causas possíveis para priorizar exames e encaminhamentos no caso complexo.”",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "A conexão não diz o que ferritina e saturação de transferrina medem, especialmente reservas e disponibilidade de ferro.",
+            "criterion": "settles",
+            "learnerCost": "A pessoa não recebe a base necessária para entender como as habilidades seguintes interpretam os marcadores.",
+            "location": {
+              "detail": "Ferritina e saturação de transferrina fornecem a base para reconhecer deficiência de ferro e interpretar seus critérios na insuficiência cardíaca.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "B descreve melhor a função de várias habilidades e explicita a base da hemoglobina e os passos seguintes. Ainda falha nas conexões das três habilidades de resultado e não explica o que os marcadores de ferro medem."
+        },
+        "pairId": "eabcc7ad-dc4f-4c7c-9881-f4a69d7e7745"
+      }
+    ]
+  }
+}

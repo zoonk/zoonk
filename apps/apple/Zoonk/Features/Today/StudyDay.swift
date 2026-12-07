@@ -341,12 +341,21 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
       let fullLength: Bool
     }
 
+    /// A unit's short call, after its last lesson; its block stays a weekly call.
+    struct UnitCall: Codable, Hashable, Sendable {
+      let chapterId: String
+      let minutes: Int
+      let characterName: String?
+      let scenarioTitle: String?
+    }
+
     let call: Bool
     let kind: String
     let mock: Bool
     let mockIdentity: MockIdentity?
     let phase: Int?
     let rematch: Bool
+    var unitCall: UnitCall?
 
     var isWeekly: Bool { kind == "weekly" }
   }
@@ -364,6 +373,9 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
   let estimatedMinutes: Int
   let extra: Bool
   let fullReview: Bool
+  /// A narrow goal's lesson: what it settles in the learner's question, which the lesson itself,
+  /// written for everyone who needs its skill, doesn't say.
+  let goalConnection: String?
   let kind: Kind
   var lesson: Lesson?
   let lessonId: String?
@@ -442,8 +454,8 @@ struct StudyBlock: OmittableAPIContent, Hashable, Sendable {
       return .mock
     }
 
-    if checkpoint != nil {
-      return .challenge
+    if let checkpoint {
+      return checkpoint.call ? .conversation : .challenge
     }
 
     if mistakesOnly || screen == .mistakesPractice || screen == .pattern {

@@ -2,6 +2,7 @@ import { StudyBlockKind, StudyBlockStatus } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writingAvailabilitySchema, writingTaskSchema } from "../exams/essays/writing-contract";
+import { unitCallBlockSchema } from "./block-payload";
 import { WEEKLY_ACTIVITIES } from "./brain-power";
 import { checkpointRefSchema, dayBlockRefSchema, dayBlockScreenSchema } from "./day-block";
 import { studyMapRefSchema } from "./map-review-contract";
@@ -22,6 +23,7 @@ const checkpointDetails = {
     .meta({ description: "A live call in the language the learner studies, with no questions" }),
   passMark: z.int().min(0),
   timeLimitMinutes: z.int().min(0).nullable(),
+  unitCall: unitCallBlockSchema.optional(),
   weeklyActivity: z.enum(WEEKLY_ACTIVITIES).optional(),
 };
 
@@ -89,6 +91,13 @@ export const studyBlockSchema = z
       .boolean()
       .meta({
         description: "A full review: every topic, in place of a mock the plan doesn't have",
+      }),
+    goalConnection: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
       }),
     hasWritingDraft: z
       .boolean()

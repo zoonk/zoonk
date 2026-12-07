@@ -2,10 +2,10 @@
 <!-- eloqnt-fingerprints-v1
 {
   "pattern_correct_version": "882196684f11a79dbf7ae7d74ba12316dddd6d5431a5d088bd6b4e0167ab3d32",
-  "pattern_done": "6ab263120984ddde5be10ec29b2821c23e7bccfeac99ebedbaa7e8e9a183a373",
+  "pattern_done": "00b0c27c626eb9134e909259eda8688c31baa637aa50415d5a10556ddb771e24",
   "pattern_got_it": "1d34ab8ccb4e11803bade01737e59c8c2c324ba397c2e87e86c33257f837d8ad",
   "pattern_just_typos": "7ab9a795cd5e20fc63bea8994fc6248087b5c368b99064b14e060eb5a4b69e7c",
-  "pattern_practice": "fa54f7caafbf6971ed77c28029241289cc4df76e5499959af69baaaabb3b22e9",
+  "pattern_practice": "14387138e205ab2bb2f88ce48c294bddfcaa54e10907a1ee9d345511e01e46cd",
   "pattern_rule": "8402de96e275072a3e6a28040af298ff2505cb96204d0acd559f72ae9b2ba4b9",
   "pattern_see_how_it_went": "4e33567e273cc488de351b691a1b3918851d52262f41d966591e226c01b8a4cb",
   "pattern_see_rule": "f49a834b03675bae4a09960afaac364bb2c3aae32d03d276be1971253fe9f51a",
@@ -17,7 +17,6 @@
 }
 -->
 <resources>
-    <!-- A rule the learner keeps getting wrong, found in their recent answers. -->
     <string name="pattern_title">Powtarzający się błąd</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
@@ -28,18 +27,14 @@
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s×</string>
-    <string name="pattern_practice">Ćwicz</string>
+    <string name="pattern_practice">Ćwiczenia</string>
     <string name="pattern_rule">Zasada</string>
-    <!-- Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Twoja wypowiedź</string>
-    <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">Poprawna wersja</string>
     <string name="pattern_see_rule">Zobacz zasadę</string>
-    <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Zobacz wynik</string>
     <string name="pattern_got_it">Masz tę zasadę opanowaną.</string>
-    <!-- The button that closes the practice result or the typos note and leaves the screen. -->
-    <string name="pattern_done">Zamknij</string>
+    <string name="pattern_done">Gotowe</string>
     <string name="pattern_just_typos">To tylko literówki</string>
     <string name="pattern_typos_detail">Ostatnie błędy to literówki. Zasady już znasz, więc nie ma tu nic do ćwiczenia.</string>
 </resources>

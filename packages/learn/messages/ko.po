@@ -84,6 +84,7 @@ msgstr "건너뜀"
 #: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
 #: src/placement-test/placement-test-flow.tsx
@@ -255,6 +256,17 @@ msgstr "시간 늘리기"
 msgctxt "_BQlil"
 msgid "Daily study time"
 msgstr "하루 학습 시간"
+
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "실제 데이터가 아닌 예시 수치예요"
+
+#: src/_components/data-note.tsx
+#: src/onboarding/understood/understood-source-link.tsx
+msgctxt "_gUYR-"
+msgid "Source: {source}"
+msgstr "출처: {source}"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
@@ -1254,6 +1266,12 @@ msgstr "예상이 맞았어요!"
 msgctxt "--l7ni"
 msgid "Not quite"
 msgstr "정답이 아니에요"
+
+#. Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.
+#: src/_components/verdict-bar.tsx
+msgctxt "jL04fm"
+msgid "Not counted"
+msgstr "점수에 반영되지 않음"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "pWC3pf"
@@ -2288,9 +2306,11 @@ msgctxt "oTjSo7"
 msgid "What to get across"
 msgstr "전달할 내용"
 
+#. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #. A week's live voice call in the language being learned, a lesson with no pass mark.
 #. The name of a study step: the week's live voice call in the language being learned.
 #: src/challenge/challenge-call-intro.tsx
+#: src/language-aim/language-focus-words.ts
 #: src/language/conversation/conversation-labels.ts
 #: src/language/conversation/conversation-live.tsx
 #: src/session/use-block-copy.ts
@@ -3345,12 +3365,6 @@ msgctxt "4Ythsw"
 msgid "Search countries"
 msgstr "나라 검색"
 
-#. {variety} is a language with its country, such as “Portuguese (Brazil)”. It always follows the colon, so it never needs an article or a case.
-#: src/country/use-country-lines.ts
-msgctxt "J3aEI6"
-msgid "Lesson language: {variety}"
-msgstr "레슨 언어: {variety}"
-
 #: src/course/use-level-name.ts
 msgctxt "9uOFF3"
 msgid "Overview"
@@ -3519,6 +3533,7 @@ msgstr "{count, plural, other {#회}}"
 
 #: src/exam/exam-map-section.tsx
 #: src/syllabus/subject-screen.tsx
+#: src/syllabus/subject-write-bar.tsx
 msgctxt "tLzh0I"
 msgid "{share} of the exam"
 msgstr "시험의 {share}"
@@ -5062,6 +5077,7 @@ msgid ", up next"
 msgstr ", 다음 단계"
 
 #: src/journey/path-phase-row.tsx
+#: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
 #: src/session/session-queue.tsx
@@ -5437,11 +5453,49 @@ msgctxt "vzHrGX"
 msgid "Here's what to study next."
 msgstr "다음에 공부할 내용이에요."
 
+#: src/journey/unit-call-row.tsx
+#: src/today/today-block-row.tsx
+msgctxt "bUQLj8"
+msgid ", skipped"
+msgstr ", 건너뜀"
+
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
 msgctxt "OIMmZ8"
 msgid "How far do you want to go?"
 msgstr "어느 수준까지 배우고 싶나요?"
+
+#. A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "r0q_a1"
+msgid "Balanced"
+msgstr "균형"
+
+#. Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.
+#: src/language-aim/language-focus-words.ts
+msgctxt "mUFo4P"
+msgid "More speaking: practice you say out loud. A short call after each unit needs a subscription."
+msgstr "소리 내어 말하는 연습을 더 많이 해요. 각 단원 후 짧은 대화는 구독해야 이용할 수 있어요."
+
+#. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
+#: src/language-aim/language-focus-words.ts
+msgctxt "P-v23D"
+msgid "More speaking: a short call after each unit and practice you say out loud"
+msgstr "말하기 연습을 더 많이 해요. 각 단원 후 짧은 대화와 소리 내어 말하는 연습을 해요"
+
+#. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "8hQwmQ"
+msgid "What to practice most"
+msgstr "무엇을 가장 많이 연습할까요"
+
+#: src/language-aim/language-focus.tsx
+#: src/onboarding/understood/understood-aim-picker.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/understood-row.tsx
+msgctxt "C9D4Tz"
+msgid "Edit {field}"
+msgstr "{field} 수정하기"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "DV8li2"
@@ -5733,7 +5787,9 @@ msgctxt "l3VAtp"
 msgid "The call didn't start. Try again in a moment."
 msgstr "대화를 시작하지 못했어요. 잠시 후에 다시 시도해 보세요."
 
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "7YNWfY"
 msgid "Call {name}"
 msgstr "{name}와(과) 대화하기"
@@ -5943,7 +5999,9 @@ msgctxt "WPHuGO"
 msgid "Unit challenge"
 msgstr "단원 챌린지"
 
+#. A short live voice call after a unit whose character and situation aren't written yet.
 #: src/language/conversation/conversation-labels.ts
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "waQKY7"
 msgid "Practice call"
 msgstr "대화 연습"
@@ -6541,7 +6599,7 @@ msgid "The rule"
 msgstr "규칙"
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-verdict.tsx
 #: src/session/question-block/question-feedback.tsx
 #: src/wait/wait-quiz.tsx
 msgctxt "HvLGEN"
@@ -6554,7 +6612,7 @@ msgid "You've got this rule."
 msgstr "이 규칙을 잘 익혔어요."
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "연습 완료"
@@ -6711,16 +6769,6 @@ msgid "Words that were hard to say come back here."
 msgstr "말하기 어려웠던 단어가 여기에 다시 나와요."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "kA_8QW"
-msgid "We heard “{heard}”"
-msgstr "이렇게 들렸어요: “{heard}”"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "XYrbkk"
-msgid "Nothing said this time"
-msgstr "이번에는 말한 단어가 없어요"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "문장 전체를 듣지 못했어요. 다시 시도해 보세요."
@@ -6737,19 +6785,25 @@ msgid "Say the sentence after “Speak now”"
 msgstr "‘지금 말해 보세요’ 다음에 문장을 말해 주세요"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "uyl5ga"
-msgid "Continue studying"
-msgstr "학습 계속하기"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "{total, number}문장 중 {current, number}번째"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "다시 소리 내어 말하기"
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "tEkD6s"
-msgid "Sentence {current, number} of {total, number}"
-msgstr "{total, number}문장 중 {current, number}번째"
+#: src/language/pronunciation/pronunciation-round-end.tsx
+msgctxt "uyl5ga"
+msgid "Continue studying"
+msgstr "학습 계속하기"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+msgctxt "kA_8QW"
+msgid "We heard “{heard}”"
+msgstr "이렇게 들렸어요: “{heard}”"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -6757,8 +6811,8 @@ msgid "Listen"
 msgstr "듣기"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "bOkF-3"
-msgid "Listen slowly"
+msgctxt "BvZ66J"
+msgid "Slowly"
 msgstr "천천히 듣기"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
@@ -8131,10 +8185,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "실기 시험은 모의고사에 포함할 수 없어요."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "이번 모의고사는 분량이 짧아서 {name}을(를) 포함하지 않았어요."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "전체 모의고사에만 {name} 파트가 있어요."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8157,6 +8212,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "실제 시험 점수로는 약 {score}에 해당해요(범위: {min}~{max})."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "이 모의고사는 점수를 보여 줘요."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "이 모의고사는 실제 시험에서 환산하기 전 원점수를 보여 줘요."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "이번 모의고사에서는 맞힌 문제 수를 보여 줘요."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "실제 시험의 채점 방식: {rule}"
@@ -8165,11 +8235,6 @@ msgstr "실제 시험의 채점 방식: {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "실제 시험에서는 다른 응시자와 비교해 순위가 정해져요."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "이번 모의고사에서는 맞힌 문제 수를 보여 줘요."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8538,6 +8603,12 @@ msgstr "{before}에서 하락"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before}에서 상승"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "원점수"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -10000,13 +10071,6 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "잘 아는 과목"
 
-#: src/onboarding/understood/understood-aim-picker.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/understood-row.tsx
-msgctxt "C9D4Tz"
-msgid "Edit {field}"
-msgstr "{field} 수정하기"
-
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
 msgid "{year}, to be confirmed"
@@ -10117,12 +10181,6 @@ msgstr "이렇게 이해했어요"
 msgctxt "GFj9pN"
 msgid "These goals share your daily time."
 msgstr "이 목표들은 하루 학습 시간을 함께 사용해요."
-
-#: src/onboarding/understood/understood-source-link.tsx
-#: src/visuals/chart-frame.tsx
-msgctxt "_gUYR-"
-msgid "Source: {source}"
-msgstr "출처: {source}"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"
@@ -11045,6 +11103,12 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "시험일을 {date}쯤으로 바꿀까요?"
 
+#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
+#: src/plan/use-change-sentence.ts
+msgctxt "8CYih_"
+msgid "You skipped most of your calls lately."
+msgstr "최근에 대화를 대부분 건너뛰었어요."
+
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11219,6 +11283,18 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "{level}까지 공부할까요?"
 
+#. Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.
+#: src/plan/use-operation-question.ts
+msgctxt "qzofsr"
+msgid "Practice conversation most?"
+msgstr "대화를 가장 많이 연습할까요?"
+
+#. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
+#: src/plan/use-operation-question.ts
+msgctxt "e2b5Nz"
+msgid "Practice reading, listening, writing and speaking evenly?"
+msgstr "읽기, 듣기, 쓰기, 말하기를 골고루 연습할까요?"
+
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11386,6 +11462,16 @@ msgstr "앞으로 설명 비중이 커져요."
 msgctxt "0Ar6uy"
 msgid "You now study up to {level}."
 msgstr "이제 {level}까지 공부해요."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "69u3lp"
+msgid "Your plan now practices conversation most."
+msgstr "이제 계획에서 대화를 가장 많이 연습해요."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "64eyfz"
+msgid "Your plan now practices reading, listening, writing and speaking evenly."
+msgstr "이제 계획에서 읽기, 듣기, 쓰기, 말하기를 골고루 연습해요."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"
@@ -12817,6 +12903,12 @@ msgctxt "mTTGVX"
 msgid "Skip this review for today"
 msgstr "오늘 복습 건너뛰기"
 
+#. A menu item that skips the short live call after a unit. It doesn't come back another day.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "AsEGDY"
+msgid "Skip this call"
+msgstr "이 대화 건너뛰기"
+
 #. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
 #: src/session/study-block-skip-menu.tsx
 msgctxt "QHZcVg"
@@ -13215,6 +13307,48 @@ msgctxt "VCI_Bp"
 msgid "Here's what it says:"
 msgstr "이런 내용이에요:"
 
+#. Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.
+#: src/speech/spoken-dispute.tsx
+msgctxt "CiCYxA"
+msgid "I said it right"
+msgstr "맞게 말했어요"
+
+#. After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4ETOMK"
+msgid "We couldn't take this answer back. Wait a moment and try “{action}” again."
+msgstr "이 답변을 정정하지 못했어요. 잠시 기다렸다가 “{action}”을(를) 다시 눌러 보세요."
+
+#. After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake.
+#: src/speech/spoken-dispute.tsx
+msgctxt "c4Top6"
+msgid "This answer already counted as a mistake."
+msgstr "이 답변은 이미 오답으로 처리됐어요."
+
+#. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Io44LE"
+msgid "Our team can listen to this recording and fix how we check speech."
+msgstr "저희 팀에서 이 녹음을 듣고 음성 답변 확인 방식을 개선할 수 있어요."
+
+#. Button that sends the learner's recording to our team again, after the first send failed.
+#: src/speech/spoken-dispute.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "다시 보내기"
+
+#. Button that sends the recording of the learner's spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4nDomF"
+msgid "Send recording"
+msgstr "녹음 보내기"
+
+#. After the learner sent the recording of their spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Dj9BIG"
+msgid "Recording sent"
+msgstr "녹음을 보냈어요"
+
 #. Marks a topic that comes up often in the exam.
 #: src/syllabus/frequency-chip.tsx
 msgctxt "tSwkMF"
@@ -13433,11 +13567,6 @@ msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {문제 #개}}"
 
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "dCMmZj"
-msgid "{share} of the score"
-msgstr "점수의 {share}"
-
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Ycseyb"
 msgid "{count, plural, one {last answer} other {last # answers}}"
@@ -13632,20 +13761,9 @@ msgid "Keep learning"
 msgstr "계속 배우기"
 
 #: src/today/today-block-row.tsx
-msgctxt "bUQLj8"
-msgid ", skipped"
-msgstr ", 건너뜀"
-
-#: src/today/today-block-row.tsx
 msgctxt "3ojf5v"
 msgid ", locked until more free lessons come back"
 msgstr ", 무료 레슨이 더 충전될 때까지 잠김"
-
-#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
-#: src/today/today-block-row.tsx
-msgctxt "pE58D7"
-msgid "Extra"
-msgstr "추가"
 
 #: src/today/today-change-notice.tsx
 msgctxt "ZoDO4s"
@@ -14001,6 +14119,12 @@ msgctxt "0cmsKD"
 msgid "Your draft is saved"
 msgstr "초안이 저장됐어요"
 
+#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
+#: src/today/today-title-marks.tsx
+msgctxt "pE58D7"
+msgid "Extra"
+msgstr "추가"
+
 #: src/today/today-up-next.tsx
 msgctxt "oAkgEE"
 msgid "Up next in your plan"
@@ -14306,6 +14430,57 @@ msgctxt "qigA3g"
 msgid "Keep this one"
 msgstr "이 버전 유지"
 
+#: src/writing/writing-criteria.tsx
+msgctxt "G_D1yr"
+msgid "The exam notice doesn't say how many points each criterion is worth."
+msgstr "시험 공고에 각 기준의 배점이 나와 있지 않아요."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "pU5Oul"
+msgid "Graded by level. A points estimate isn't available for this answer yet."
+msgstr "등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "JrF1rx"
+msgid "Criteria and points from the exam notice."
+msgstr "시험 공고에 나온 채점 기준과 배점이에요."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "dMVJUV"
+msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
+msgstr "시험 공고에 나온 채점 기준과 배점이에요. 답안 기준은 연습용으로 저희가 만들었어요."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "LLXwbj"
+msgid "{score} of {max}"
+msgstr "{score} / {max}"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "xZdNA0"
+msgid "Criteria"
+msgstr "채점 기준"
+
+#. Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.
+#: src/writing/writing-criteria.tsx
+msgctxt "xJqhPm"
+msgid "not counted"
+msgstr "점수에 반영되지 않음"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "H9233U"
+msgid "Score by criterion"
+msgstr "평가 기준별 점수"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "vtwv7b"
+msgid "See comments"
+msgstr "평가 의견 보기"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "wCgTu5"
+msgid "Comments"
+msgstr "평가 의견"
+
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
 msgid "0 of {lines} lines"
@@ -14572,51 +14747,6 @@ msgctxt "8Fj-Q0"
 msgid "Still to work on: {criteria}"
 msgstr "아직 고칠 점: {criteria}"
 
-#: src/writing/writing-result.tsx
-msgctxt "G_D1yr"
-msgid "The exam notice doesn't say how many points each criterion is worth."
-msgstr "시험 공고에 각 기준의 배점이 나와 있지 않아요."
-
-#: src/writing/writing-result.tsx
-msgctxt "pU5Oul"
-msgid "Graded by level. A points estimate isn't available for this answer yet."
-msgstr "등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요."
-
-#: src/writing/writing-result.tsx
-msgctxt "JrF1rx"
-msgid "Criteria and points from the exam notice."
-msgstr "시험 공고에 나온 채점 기준과 배점이에요."
-
-#: src/writing/writing-result.tsx
-msgctxt "dMVJUV"
-msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
-msgstr "시험 공고에 나온 채점 기준과 배점이에요. 답안 기준은 연습용으로 저희가 만들었어요."
-
-#: src/writing/writing-result.tsx
-msgctxt "LLXwbj"
-msgid "{score} of {max}"
-msgstr "{score} / {max}"
-
-#: src/writing/writing-result.tsx
-msgctxt "xZdNA0"
-msgid "Criteria"
-msgstr "채점 기준"
-
-#: src/writing/writing-result.tsx
-msgctxt "H9233U"
-msgid "Score by criterion"
-msgstr "평가 기준별 점수"
-
-#: src/writing/writing-result.tsx
-msgctxt "vtwv7b"
-msgid "See comments"
-msgstr "평가 의견 보기"
-
-#: src/writing/writing-result.tsx
-msgctxt "wCgTu5"
-msgid "Comments"
-msgstr "평가 의견"
-
 #: src/writing/writing-screen.tsx
 msgctxt "scAuEr"
 msgid "Rewrite"
@@ -14734,35 +14864,15 @@ msgid "Rewrite what needs work"
 msgstr "수정할 부분 다시 쓰기"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "7Q6f_R"
-msgid "Start with the points the question asks for."
-msgstr "문제에서 요구한 항목부터 써 보세요."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "QMI2b6"
 msgid "Write an answer"
 msgstr "답안 작성"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "ympxc-"
-msgid "Reread the question and write about what it asks."
-msgstr "문제를 다시 읽고, 요구하는 내용에 대해 써 보세요."
-
-#: src/writing/writing-zero-step.ts
-msgctxt "uYf4Eh"
-msgid "Check what kind of text the question asks for, and write that."
-msgstr "문제에서 요구하는 글의 형식을 확인하고, 그 형식에 맞춰 써 보세요."
 
 #. The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked.
 #: src/writing/writing-zero-step.ts
 msgctxt "bzU48P"
 msgid "Write it in the form asked"
 msgstr "요구한 형식으로 작성하기"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "aIyijN"
-msgid "Develop each point the question asks for until you reach it."
-msgstr "문제에서 요구한 각 항목을 충분히 풀어 써 보세요."
 
 #. The next step of a written answer zeroed for being shorter than the exam's minimum number of lines.
 #: src/writing/writing-zero-step.ts
@@ -14771,19 +14881,9 @@ msgid "Reach the minimum length"
 msgstr "최소 분량 채우기"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "taNC0x"
-msgid "Take the support text as a starting point, not as your answer."
-msgstr "참고 자료는 답안 대신 쓰지 말고, 글을 시작할 때 참고해 보세요."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "iQwWzc"
 msgid "Use your own words"
 msgstr "내 말로 쓰기"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "1L_DMq"
-msgid "Remove names, signatures and marks that aren't part of the answer."
-msgstr "답안에 필요하지 않은 이름, 서명, 표시를 지우세요."
 
 #: src/writing/writing-zero-step.ts
 msgctxt "DsBKHH"

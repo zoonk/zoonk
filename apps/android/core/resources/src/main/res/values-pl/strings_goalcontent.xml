@@ -87,7 +87,6 @@
   "goalcontent_written_presentation": "e1437dd6563cc9a9cd416298dc198397815ea4332bfc52df6d420ddd7b4e4c08",
   "goalcontent_written_progress": "9a741280145abd9d5728c2076b25a62b2652522fa1bd1f07fac5a7820da888f5",
   "goalcontent_written_questions": "1130e2b797f9b7e4052136e802f4ba6069115083ce9b4056e2842b7f110ceb03",
-  "goalcontent_written_share": "3b0d00c4b8d9075e9bd701100d85c5ad800053b98465e8128a32f29aabfa0906",
   "goalcontent_written_versions": "347a29da98f1290f3664eed503bfc4582beef9deb90bd20378151b61c0b7289d"
 }
 -->
@@ -286,7 +285,6 @@
         <item quantity="many">%d pytań</item>
         <item quantity="other">Łącznie: %d pytań</item>
     </plurals>
-    <string name="goalcontent_written_share">%1$s wyniku</string>
     <string name="goalcontent_written_minimum_share">Minimum do zaliczenia: %1$s punktów</string>
     <string name="goalcontent_written_progress">Twoje postępy</string>
     <string name="goalcontent_written_last_answer">ostatnia odpowiedź</string>

@@ -1,0 +1,13 @@
+{
+  "caseId": "pt-anemia-ic-abre-na-pergunta",
+  "challenger": {
+    "costUsd": 0.0017434999999999998,
+    "durationMs": 13475.350957999999,
+    "hash": "58101d82bf1905982eb9f912546dd79bb21c79a5937fdab4bbe118b87fb2343e",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "29a8cef6df4c1cd1f347acaf8fdc6a8d2ca35c0cfc9ac5c6a8d3d2efb4e9e46a"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 2
+}

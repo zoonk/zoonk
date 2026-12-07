@@ -8,6 +8,7 @@ import {
 } from "@zoonk/db";
 import { logError } from "@zoonk/utils/logger";
 import { toListeningSetView } from "../listening/listening-set-view";
+import { toLearnerVisual } from "../quality/learner-visual";
 import {
   getItemAudienceFilter,
   getPickFilter,
@@ -133,7 +134,7 @@ function toStimulus({
     return { listening, source: null, text: null, title: parsed.content.title, visual: null };
   }
 
-  const visual = parsed.kind === "chart" ? parsed.content.visual : null;
+  const visual = parsed.kind === "chart" ? toLearnerVisual(parsed.content.visual) : null;
   const { source, text, title } = parsed.content;
 
   return { listening: null, source, text, title, visual };

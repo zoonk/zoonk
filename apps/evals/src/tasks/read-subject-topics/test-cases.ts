@@ -1,0 +1,212 @@
+import { type TestCase } from "@/lib/types";
+import { type SubjectTopicsEvalInput } from "./generate";
+import { type SubjectTopicsExpected } from "./task";
+
+type TopicsCase = TestCase<SubjectTopicsExpected, SubjectTopicsEvalInput>;
+
+const TJPB_NOTICE = {
+  title:
+    "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
+  url: "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf",
+};
+
+const GENERAL = "Módulo de Conhecimentos Gerais";
+const SPECIFIC = "Módulo de Conhecimentos Específicos";
+
+/** As the blueprint reading listed them (5 Dec 2026): 787 topics in all, too many for one answer. */
+const TJPB_SUBJECTS = [
+  { choiceGroup: null, group: GENERAL, name: "Língua Portuguesa" },
+  { choiceGroup: null, group: GENERAL, name: "Ética e Gestão no Serviço Público" },
+  { choiceGroup: null, group: GENERAL, name: "Noções de Informática e Proteção de Dados" },
+  { choiceGroup: null, group: GENERAL, name: "Raciocínio Lógico e Matemático" },
+  ...[
+    "Judiciária",
+    "Contabilidade",
+    "TI – Gestão de Governança de TI",
+    "TI – Segurança da Informação",
+    "TI – Ciência e Análise de Dados",
+    "TI – Inteligência Artificial",
+    "TI – Desenvolvimento de Sistemas",
+    "TI – Infraestrutura de TI",
+    "TI – Banco de Dados",
+  ].map((name) => ({ choiceGroup: "Especialidade", group: SPECIFIC, name })),
+  { choiceGroup: null, group: "Prova Discursiva", name: "Prova Discursiva" },
+];
+
+function tjpbInput(name: string): SubjectTopicsEvalInput {
+  return {
+    documents: [TJPB_NOTICE],
+    exam: "Concurso do Tribunal de Justiça da Paraíba (TJPB)",
+    subject: TJPB_SUBJECTS.findIndex((subject) => subject.name === name),
+    subjects: TJPB_SUBJECTS,
+  };
+}
+
+const ENEM_AREAS = [
+  "Linguagens, Códigos e suas Tecnologias",
+  "Matemática e suas Tecnologias",
+  "Ciências da Natureza e suas Tecnologias",
+  "Ciências Humanas e suas Tecnologias",
+].map((name) => ({ choiceGroup: null, group: null, name }));
+
+function enemMatrixInput(name: string): SubjectTopicsEvalInput {
+  return {
+    documents: [
+      {
+        title: "Matriz de Referência Enem",
+        url: "https://download.inep.gov.br/download/enem/matriz_referencia.pdf",
+      },
+    ],
+    exam: "ENEM",
+    subject: ENEM_AREAS.findIndex((area) => area.name === name),
+    subjects: ENEM_AREAS,
+  };
+}
+
+function materialInput({
+  exam,
+  subject,
+  text,
+  title,
+}: {
+  exam: string;
+  subject: string;
+  text: string;
+  title: string;
+}): SubjectTopicsEvalInput {
+  return {
+    documents: [{ text, title }],
+    exam,
+    subject: 0,
+    subjects: [{ choiceGroup: null, group: null, name: subject }],
+  };
+}
+
+export const TEST_CASES: TopicsCase[] = [
+  {
+    expected: {
+      absent: ["estruturas logicas", "conjuntos numericos"],
+      minTopics: 15,
+      present: ["dominio da ortografia oficial", "emprego de elementos de referenciacao"],
+    },
+    id: "pt-tjpb-lingua-portuguesa",
+    language: "pt",
+    origin: "production",
+    userInput: tjpbInput("Língua Portuguesa"),
+  },
+  {
+    expected: {
+      // The last one is an item run together with its first sub-item, which is a topic of its own.
+      absent: [
+        "juros simples",
+        "governanca e estrutura das sociedades",
+        "garantias fundamentais: 3.1",
+      ],
+      headings: ["direito constitucional", "direito penal"],
+      minTopics: 260,
+      present: [
+        "principios fundamentais",
+        "codigo de processo civil",
+        "teoria geral dos direitos humanos",
+      ],
+    },
+    id: "pt-tjpb-judiciaria-specialty",
+    language: "pt",
+    origin: "production",
+    userInput: tjpbInput("Judiciária"),
+  },
+  {
+    expected: {
+      absent: [
+        "metodologias de elaboracao, revisao, acompanhamento e desdobramento",
+        "taxa de congestionamento",
+      ],
+      minTopics: 30,
+      present: ["padroes de projeto gof", "aplicacoes moveis", "arquitetura de computadores"],
+    },
+    id: "pt-tjpb-ti-desenvolvimento-specialty",
+    language: "pt",
+    origin: "production",
+    userInput: tjpbInput("TI – Desenvolvimento de Sistemas"),
+  },
+  {
+    expected: {
+      // A content's description lists items under its name, which is the topic itself.
+      absent: ["desigualdades", "fatoracao"],
+      minTopics: 5,
+      present: ["conhecimentos numericos", "conhecimentos geometricos", "conhecimentos algebricos"],
+    },
+    id: "pt-enem-matriz-matematica",
+    language: "pt",
+    origin: "production",
+    userInput: enemMatrixInput("Matemática e suas Tecnologias"),
+  },
+  {
+    expected: {
+      absent: [],
+      minTopics: 4,
+      present: ["diversidade cultural, conflitos e vida em sociedade"],
+    },
+    id: "pt-enem-matriz-humanas",
+    language: "pt",
+    origin: "production",
+    userInput: enemMatrixInput("Ciências Humanas e suas Tecnologias"),
+  },
+  {
+    expected: {
+      absent: ["hemacia", "antibiotico"],
+      minTopics: 5,
+      present: ["teoria celular", "membrana plasmatica", "organelas", "virus"],
+    },
+    id: "pt-class-notes-biologia-celular",
+    language: "pt",
+    userInput: materialInput({
+      exam: "Prova de biologia (1º ano), a célula",
+      subject: "A célula",
+      text: 'BIOLOGIA - 1º ANO B - Prof.ª Juliana\nResumo pra prova de sexta (9/10): A CÉLULA\n\n1) Teoria celular\n- Todo ser vivo é formado por células (exceto vírus!)\n- A célula é a menor unidade da vida\n- Toda célula vem de outra célula (Virchow)\n- Hooke viu as "celas" na cortiça (1665)\n\n2) Procarionte x eucarionte\n- Procarionte: sem núcleo (DNA solto no citoplasma = nucleoide), sem organelas membranosas. Ex: bactérias\n- Eucarionte: núcleo com carioteca + organelas. Ex: animais, plantas, fungos, protozoários\n- As duas têm: membrana plasmática, citoplasma, ribossomos, DNA\n\n3) Membrana plasmática\n- Bicamada de fosfolipídios + proteínas (mosaico fluido)\n- Permeabilidade seletiva\n- Transporte passivo (sem gasto de ATP): difusão simples, difusão facilitada, osmose\n- Osmose: água vai do meio hipotônico (menos concentrado) para o hipertônico (mais concentrado)\n- Hemácia em água pura incha e estoura (hemólise); em solução muito salgada murcha\n- Transporte ativo: gasta ATP, contra o gradiente. Ex: bomba de sódio e potássio\n- Endocitose (fagocitose e pinocitose) e exocitose\n\n4) Organelas (CAI MUITO!!)\n- Mitocôndria: respiração celular, produz ATP\n- Cloroplasto: fotossíntese (só em plantas e algas)\n- Ribossomos: síntese de proteínas\n- RE rugoso: tem ribossomos, faz proteínas / RE liso: lipídios, desintoxicação\n- Complexo golgiense: modifica, empacota e secreta\n- Lisossomo: digestão intracelular\n- Vacúolo: grande na célula vegetal\n- Parede celular: célula vegetal (celulose)\n\n5) Núcleo\n- Carioteca (envoltório nuclear com poros)\n- Cromatina = DNA + proteínas\n- Nucléolo: produz ribossomos\n\n6) Vírus\n- Acelulares, só se reproduzem dentro de células (parasitas intracelulares obrigatórios)\n- Capsídeo de proteína + material genético (DNA ou RNA)\n- Antibiótico NÃO funciona contra vírus\n\nA prof disse: vai ter questão de completar a tabela das organelas e uma dissertativa sobre osmose!',
+      title: "Resumo pra prova de biologia",
+    }),
+  },
+  {
+    expected: {
+      absent: ["fluid mosaic", "sodium-potassium"],
+      minTopics: 4,
+      present: ["cell size", "membrane structure", "membrane transport", "compartmentalization"],
+    },
+    id: "en-class-notes-ap-biology-unit-2",
+    language: "en",
+    userInput: materialInput({
+      exam: "AP Biology unit 2 test",
+      subject: "Unit 2",
+      text: "AP Biology - Mr. Daniels - Unit 2 review (test on Thursday)\n\n1. Cell size and surface area-to-volume ratio\n- Smaller cells exchange materials faster: higher SA:V\n- Calculate SA:V for a cube (side 1 cm vs 3 cm)\n\n2. Membrane structure\n- Phospholipid bilayer, fluid mosaic model\n- Cholesterol keeps the membrane fluid at low temperatures\n\n3. Membrane transport\n- Passive: simple diffusion, facilitated diffusion, osmosis\n- Tonicity: hypotonic, isotonic, hypertonic solutions\n- Active transport uses ATP (sodium-potassium pump)\n\n4. Compartmentalization\n- Endomembrane system: ER, Golgi, lysosomes\n- Endosymbiotic theory (mitochondria and chloroplasts)\n\nTest format: 20 multiple choice questions (four choices each) plus one free-response essay where you design an experiment on osmosis in potato cores. Calculators allowed.",
+      title: "Unit 2 review",
+    }),
+  },
+  {
+    expected: {
+      absent: ["battery", "electricity - circuits"],
+      minTopics: 4,
+      present: ["current", "ohm's law", "power", "series circuit"],
+    },
+    id: "en-photo-notes-under-one-title",
+    language: "en",
+    userInput: materialInput({
+      exam: "Physics test on circuits",
+      subject: "Electricity",
+      text: String.raw`# Electricity - circuits
+
+Current: $I = Q / t$ (unit: ampere)
+
+Ohm's law: $V = I \cdot R$
+
+Ex.: $R = 6\,\Omega$, $I = 2$ A → $V = 12$ V
+
+Power: $P = V \cdot I$
+
+Series circuit: same current through every resistor, $R_{total} = R_1 + R_2$
+
+Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
+      title: "Photo of physics notes",
+    }),
+  },
+];

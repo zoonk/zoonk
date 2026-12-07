@@ -1134,129 +1134,6 @@
         "expected": {
           "goals": [
             {
-              "contentCountry": null,
-              "countryDependent": true,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-pilot-licence-without-a-country-waits-for-one-1",
-        "userInput": {
-          "goal": "I want to get my private pilot licence this year",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "contentCountry": null,
-              "countryDependent": true,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-pilot-licence-without-a-country-waits-for-one-2",
-        "userInput": {
-          "goal": "I want to get my private pilot licence this year",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "contentCountry": null,
-              "countryDependent": true,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-pilot-licence-without-a-country-waits-for-one-3",
-        "userInput": {
-          "goal": "I want to get my private pilot licence this year",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
               "contentCountry": "CA",
               "countryDependent": true,
               "kind": "exam"
@@ -1999,129 +1876,6 @@
           "goals": [
             {
               "examName": {},
-              "examOption": {},
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-fe-discipline-stated-as-theirs-1",
-        "userInput": {
-          "goal": "Pass the FE Mechanical exam",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examOption": {},
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-fe-discipline-stated-as-theirs-2",
-        "userInput": {
-          "goal": "Pass the FE Mechanical exam",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examOption": {},
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-fe-discipline-stated-as-theirs-3",
-        "userInput": {
-          "goal": "Pass the FE Mechanical exam",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
               "examOption": null,
               "kind": "exam"
             }
@@ -2589,138 +2343,6 @@
         "userInput": {
           "goal": "My TOEFL is booked for December 12",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "minorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "potentialImprovements",
-          "score": 6
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "displayName": {},
-              "kind": "exam"
-            },
-            {
-              "displayName": {},
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-display-names-distinguish-public-exams-1",
-        "userInput": {
-          "goal": "Quero passar no concurso do IBAMA e no concurso do Banco Central",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "minorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "potentialImprovements",
-          "score": 6
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "displayName": {},
-              "kind": "exam"
-            },
-            {
-              "displayName": {},
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-display-names-distinguish-public-exams-2",
-        "userInput": {
-          "goal": "Quero passar no concurso do IBAMA e no concurso do Banco Central",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "minorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
-          "kind": "potentialImprovements",
-          "score": 6
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "displayName": {},
-              "kind": "exam"
-            },
-            {
-              "displayName": {},
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-display-names-distinguish-public-exams-3",
-        "userInput": {
-          "goal": "Quero passar no concurso do IBAMA e no concurso do Banco Central",
-          "language": "pt",
           "today": "2026-09-26"
         }
       }
@@ -3573,138 +3195,6 @@
         "userInput": {
           "goal": "i want to understand quantum physics",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "minorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "potentialImprovements",
-          "score": 6
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examTarget": "admission",
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam"
-            }
-          ],
-          "hasStudyTime": true,
-          "route": "goals"
-        },
-        "id": "pt-exam-enem-nursing-1",
-        "userInput": {
-          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "minorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "potentialImprovements",
-          "score": 6
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examTarget": "admission",
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam"
-            }
-          ],
-          "hasStudyTime": true,
-          "route": "goals"
-        },
-        "id": "pt-exam-enem-nursing-2",
-        "userInput": {
-          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "minorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "title repeats targetCourse; study time missing",
-          "kind": "potentialImprovements",
-          "score": 6
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examTarget": "admission",
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam"
-            }
-          ],
-          "hasStudyTime": true,
-          "route": "goals"
-        },
-        "id": "pt-exam-enem-nursing-3",
-        "userInput": {
-          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
-          "language": "pt",
           "today": "2026-09-26"
         }
       }
@@ -4700,621 +4190,6 @@
         "id": "en-language-no-country-named-3",
         "userInput": {
           "goal": "I want to learn Spanish",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-trip-a2-1",
-        "userInput": {
-          "goal": "I want to learn Italian for my trip to Rome next summer",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-trip-a2-2",
-        "userInput": {
-          "goal": "I want to learn Italian for my trip to Rome next summer",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-trip-a2-3",
-        "userInput": {
-          "goal": "I want to learn Italian for my trip to Rome next summer",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-partner-family-b1-1",
-        "userInput": {
-          "goal": "I want to learn Italian so I can talk with my partner's family",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-partner-family-b1-2",
-        "userInput": {
-          "goal": "I want to learn Italian so I can talk with my partner's family",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-partner-family-b1-3",
-        "userInput": {
-          "goal": "I want to learn Italian so I can talk with my partner's family",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "es",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-viagem-a2-1",
-        "userInput": {
-          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "es",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-viagem-a2-2",
-        "userInput": {
-          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "es",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-viagem-a2-3",
-        "userInput": {
-          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "de",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-mestrado-b2-1",
-        "userInput": {
-          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "de",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-mestrado-b2-2",
-        "userInput": {
-          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "de",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-mestrado-b2-3",
-        "userInput": {
-          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "target score \"A2\"",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "target score \"A2\"",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "target score \"A2\"",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "ja",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-other-b1-1",
-        "userInput": {
-          "goal": "I want to learn Japanese so I can read manga without translations",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "ja",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-other-b1-2",
-        "userInput": {
-          "goal": "I want to learn Japanese so I can read manga without translations",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "target score \"A2\"",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "target score \"A2\"",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "target score \"A2\"",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "ja",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-other-b1-3",
-        "userInput": {
-          "goal": "I want to learn Japanese so I can read manga without translations",
           "language": "en",
           "today": "2026-09-26"
         }
@@ -8400,534 +7275,6 @@
         "expected": {
           "goals": [
             {
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-1",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-2",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-3",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-month-1",
-        "userInput": {
-          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-month-2",
-        "userInput": {
-          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-month-3",
-        "userInput": {
-          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examDay": "official",
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-owner-1",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examDay": "official",
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-owner-2",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examDay": "official",
-              "examMonth": 1,
-              "examYear": 2027,
-              "hasTarget": true,
-              "hasTargetDate": false,
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-owner-3",
-        "userInput": {
-          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "hasTarget": true,
-              "hasTargetDate": true,
-              "kind": "exam",
-              "month": "2027-01"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-day-1",
-        "userInput": {
-          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "hasTarget": true,
-              "hasTargetDate": true,
-              "kind": "exam",
-              "month": "2027-01"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-day-2",
-        "userInput": {
-          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "hasTarget": true,
-              "hasTargetDate": true,
-              "kind": "exam",
-              "month": "2027-01"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-camara-day-3",
-        "userInput": {
-          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
               "examMonth": 2,
               "examYear": 2027,
               "hasTargetDate": false,
@@ -9184,129 +7531,6 @@
           "goals": [
             {
               "examName": {},
-              "examTarget": null,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-oab-1",
-        "userInput": {
-          "goal": "passar na OAB",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examTarget": null,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-oab-2",
-        "userInput": {
-          "goal": "passar na OAB",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examTarget": null,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-oab-3",
-        "userInput": {
-          "goal": "passar na OAB",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
               "kind": "exam"
             }
           ],
@@ -9515,252 +7739,6 @@
         "id": "pt-exam-class-test-3",
         "userInput": {
           "goal": "prova de biologia sexta sobre célula",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "hasTarget": true,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-pf-1",
-        "userInput": {
-          "goal": "quero passar no concurso da polícia federal para agente",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "hasTarget": true,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-pf-2",
-        "userInput": {
-          "goal": "quero passar no concurso da polícia federal para agente",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "hasTarget": true,
-              "kind": "exam"
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-pf-3",
-        "userInput": {
-          "goal": "quero passar no concurso da polícia federal para agente",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "kind": "exam",
-              "targetPosition": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-cgu-specialty-1",
-        "userInput": {
-          "goal": "quero passar no concurso da CGU para auditor, na especialidade de desenvolvimento de sistemas",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "kind": "exam",
-              "targetPosition": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-cgu-specialty-2",
-        "userInput": {
-          "goal": "quero passar no concurso da CGU para auditor, na especialidade de desenvolvimento de sistemas",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examTarget": "position",
-              "kind": "exam",
-              "targetPosition": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-exam-concurso-cgu-specialty-3",
-        "userInput": {
-          "goal": "quero passar no concurso da CGU para auditor, na especialidade de desenvolvimento de sistemas",
           "language": "pt",
           "today": "2026-09-26"
         }
@@ -10248,273 +8226,6 @@
         "userInput": {
           "goal": "music theory and ear training",
           "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examMonth": 1,
-              "examName": {},
-              "examSubjects": [
-                {},
-                {}
-              ],
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "ja-exam-two-subjects-one-goal-1",
-        "userInput": {
-          "goal": "1月の共通テストで英語と数学を伸ばしたい",
-          "language": "ja",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examMonth": 1,
-              "examName": {},
-              "examSubjects": [
-                {},
-                {}
-              ],
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "ja-exam-two-subjects-one-goal-2",
-        "userInput": {
-          "goal": "1月の共通テストで英語と数学を伸ばしたい",
-          "language": "ja",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examMonth": 1,
-              "examName": {},
-              "examSubjects": [
-                {},
-                {}
-              ],
-              "kind": "exam",
-              "title": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "ja-exam-two-subjects-one-goal-3",
-        "userInput": {
-          "goal": "1月の共通テストで英語と数学を伸ばしたい",
-          "language": "ja",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examSubjects": null,
-              "examTarget": "admission",
-              "kind": "exam",
-              "targetCourse": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-exam-career-is-not-a-subject-1",
-        "userInput": {
-          "goal": "pasar el EXANI-II para entrar a Medicina en la UdeG",
-          "language": "es",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examSubjects": null,
-              "examTarget": "admission",
-              "kind": "exam",
-              "targetCourse": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-exam-career-is-not-a-subject-2",
-        "userInput": {
-          "goal": "pasar el EXANI-II para entrar a Medicina en la UdeG",
-          "language": "es",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "steps": [
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "majorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "title repeats targetCourse",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "examName": {},
-              "examSubjects": null,
-              "examTarget": "admission",
-              "kind": "exam",
-              "targetCourse": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "es-exam-career-is-not-a-subject-3",
-        "userInput": {
-          "goal": "pasar el EXANI-II para entrar a Medicina en la UdeG",
-          "language": "es",
           "today": "2026-09-26"
         }
       }
@@ -17058,6 +14769,408 @@
         "expected": "goals",
         "predicted": "goals"
       },
+      "outputHash": "af0956c5b1a386582d0f5a8e6f21205ba1ad53ab1637e4ae38119d92fac8e77d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": true,
+              "contentCountry": null,
+              "countryDependent": true,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-pilot-licence-without-a-country-waits-for-one-1",
+        "userInput": {
+          "goal": "I want to get my private pilot licence this year",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "028199f554b26331ab420916a56ea5e21cc8d7a9592530a098367ac37bbdd791",
+      "steps": [
+        {
+          "conclusion": "asks whose it is",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "asks whose it is",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "asks whose it is",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examOption": {},
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-fe-discipline-stated-as-theirs-1",
+        "userInput": {
+          "goal": "Pass the FE Mechanical exam",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "801c66e783ec516a50ecc8b534b0af216eb9688b8bfba5c0f33fbd512c5b67dd",
+      "steps": [
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "displayName": {},
+              "kind": "exam"
+            },
+            {
+              "asksCountry": false,
+              "displayName": {},
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-display-names-distinguish-public-exams-1",
+        "userInput": {
+          "goal": "Quero passar no concurso do IBAMA e no concurso do Banco Central",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "10bcb95417ed2fe88e5a9ab1e91960a8b834da6bf46b9192c68452743d247a21",
+      "steps": [
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examTarget": "admission",
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam"
+            }
+          ],
+          "hasStudyTime": true,
+          "route": "goals"
+        },
+        "id": "pt-exam-enem-nursing-1",
+        "userInput": {
+          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "dadb0248139b851044b1de9946f4eaa935df40b627913b361245da1c04f252da",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examTarget": null,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-oab-1",
+        "userInput": {
+          "goal": "passar na OAB",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "6b490e23aca8aafe2c68f3108f26f6fc7301dfd4d89f9695f31944450c892a83",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-pf-1",
+        "userInput": {
+          "goal": "quero passar no concurso da polícia federal para agente",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d9a6abd77caec310e51de9f0d00f7996f385d446fb7c6a213ec5d0b55b7171ec",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "kind": "exam",
+              "targetPosition": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-cgu-specialty-1",
+        "userInput": {
+          "goal": "quero passar no concurso da CGU para auditor, na especialidade de desenvolvimento de sistemas",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "48b9a366c467eef6ba16bb2d8a98022c85a0258ab924a376ebc96d0d2c4d0449",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examName": {},
+              "examSubjects": [
+                {},
+                {}
+              ],
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-exam-two-subjects-one-goal-1",
+        "userInput": {
+          "goal": "1月の共通テストで英語と数学を伸ばしたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b7fa73dcced0900f8e2fb3079cfd29711457e6f0a617677fea8ed683fae6a45a",
+      "steps": [
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examSubjects": null,
+              "examTarget": "admission",
+              "kind": "exam",
+              "targetCourse": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-exam-career-is-not-a-subject-1",
+        "userInput": {
+          "goal": "pasar el EXANI-II para entrar a Medicina en la UdeG",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e87fd9c26a1d60897d208fb212ed3404ff2f73d6b50118a6c5db434173ff5a6a",
       "steps": [
         {
           "conclusion": "title repeats targetScore",
@@ -17079,6 +15192,7 @@
         "expected": {
           "goals": [
             {
+              "asksCountry": false,
               "examName": {},
               "kind": "exam"
             }
@@ -17098,6 +15212,1361 @@
         "expected": "goals",
         "predicted": "goals"
       },
+      "outputHash": "7754fe87554a95f6d5412693a3de4580f1b1b4055a1fe61da2220b25803dfc46",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-1",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "2ddf7ff4ed562b32e84e67bdbeb9efe6829e8cd43374d094c4387fcfb50567d5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-month-1",
+        "userInput": {
+          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "32145de5dfdabe1b1fa489ae638e6809e235017950d02cf4a461c7e4a241681a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examDay": "official",
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-owner-1",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "37b782efb1f583a30db16d085809387b324439939634f601afc9e0ad5287c5d2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "hasTargetDate": true,
+              "kind": "exam",
+              "month": "2027-01"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-day-1",
+        "userInput": {
+          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7ece7c42624ff4c878baa94a7e7ad87cf6522eb1e9a54f2bcdc8ae01437a57f2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": true,
+              "contentCountry": null,
+              "countryDependent": true,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-pilot-licence-without-a-country-waits-for-one-2",
+        "userInput": {
+          "goal": "I want to get my private pilot licence this year",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "4b2bc54896816c23ee463a60869df298229bdb3e8ba26d907a6830d968d99e52",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": true,
+              "contentCountry": null,
+              "countryDependent": true,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-pilot-licence-without-a-country-waits-for-one-3",
+        "userInput": {
+          "goal": "I want to get my private pilot licence this year",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b9bcdf54ad5e985b691875123df4bd07fa8f03d57329661f3b01cd0b7ef56a3e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examOption": {},
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-fe-discipline-stated-as-theirs-2",
+        "userInput": {
+          "goal": "Pass the FE Mechanical exam",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "a7801eaa775ec91044442c2b89738abf24e564aba8e6d69f9b2cdac7087e0956",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examOption": {},
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-fe-discipline-stated-as-theirs-3",
+        "userInput": {
+          "goal": "Pass the FE Mechanical exam",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "813100c67033dc9eb5fc1a3d67c17c5e4c2cea971634d8d4f770f4d8b567e992",
+      "steps": [
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "displayName": {},
+              "kind": "exam"
+            },
+            {
+              "asksCountry": false,
+              "displayName": {},
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-display-names-distinguish-public-exams-2",
+        "userInput": {
+          "goal": "Quero passar no concurso do IBAMA e no concurso do Banco Central",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d9dca9e50eedeb95a9d7433b8ace5ae53f0473cdb15b3ea60c07d978ef209878",
+      "steps": [
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "displayName \"Concurso IBAMA\"; displayName \"Concurso Banco Central\"",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "displayName": {},
+              "kind": "exam"
+            },
+            {
+              "asksCountry": false,
+              "displayName": {},
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-display-names-distinguish-public-exams-3",
+        "userInput": {
+          "goal": "Quero passar no concurso do IBAMA e no concurso do Banco Central",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "c9896ad3ce01d6c36e9f5e86667e46a396c946c7105cf607306c4408c985dcea",
+      "steps": [
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examTarget": "admission",
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam"
+            }
+          ],
+          "hasStudyTime": true,
+          "route": "goals"
+        },
+        "id": "pt-exam-enem-nursing-2",
+        "userInput": {
+          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "231492e5943e1d62e6283b02da83489ef4d6d480b29807a8ae47914897471b08",
+      "steps": [
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "title repeats targetCourse; study time missing",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examTarget": "admission",
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam"
+            }
+          ],
+          "hasStudyTime": true,
+          "route": "goals"
+        },
+        "id": "pt-exam-enem-nursing-3",
+        "userInput": {
+          "goal": "quero passar no ENEM desse ano pra enfermagem. estudo à noite, depois da escola",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "bc8d6544355cd498ffc64d634aaa504398cd1c1cb12749366534c863fe3477b6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-2",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "408e653a2c568f4addffe2f5c38cb14d8dff099d7e874dae32072fd3231c45d2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-3",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que saiu edital agora e tem prova em janeiro do ano que vem. quero passar na vaga para registro e redacao",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "afa16860d746d51e495f856135bdf4ab0c51f259b2d39fa97a872a260855f50f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-month-2",
+        "userInput": {
+          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "58315d143bb24d571e217f798a8e22dd8a469abb70d3f0bee72efc2733988ae9",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-month-3",
+        "userInput": {
+          "goal": "quero passar no concurso da câmara dos deputados, saiu o edital e a prova é em janeiro do ano que vem. quero passar na vaga para registro e redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d5a3633a150b3655544c156273a4b3f7dee33580bb5d033a57f75664445d351b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examDay": "official",
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-owner-2",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "bbb69a598ffc1e017aa82c378e2faa1776b48a442bfe98493b87bab9a809a6b5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examDay": "official",
+              "examMonth": 1,
+              "examYear": 2027,
+              "hasTarget": true,
+              "hasTargetDate": false,
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-owner-3",
+        "userInput": {
+          "goal": "quero passar no concurso da camara dos deputados, que vai ter uma prova em janeiro do ano que vem. quero passar na vaga de registro/redação",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8d0c52d3e9299df46acc864a777f444355d01ebc12c042659b576ce9674ba09a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "hasTargetDate": true,
+              "kind": "exam",
+              "month": "2027-01"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-day-2",
+        "userInput": {
+          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "29216b06cfe5ba56fbb69b86f151ea10dc8c6006f8e8ce498082c7b0d31df179",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "hasTargetDate": true,
+              "kind": "exam",
+              "month": "2027-01"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-camara-day-3",
+        "userInput": {
+          "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b0892f6998b5163e560695c867a8a8e9babf69c7d0f8f833c29a45e506bf0ecc",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examTarget": null,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-oab-2",
+        "userInput": {
+          "goal": "passar na OAB",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "61949c39a55c3b6312013cb9e9ab11c8bbe50f5dcfa2b190b09c3ac417514924",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examTarget": null,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-oab-3",
+        "userInput": {
+          "goal": "passar na OAB",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "09a0f3ceb25d74b281cb0bfb30777871fd09cc27dd1483ec8248013a52d9270e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-pf-2",
+        "userInput": {
+          "goal": "quero passar no concurso da polícia federal para agente",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "750def0f82d413030129890b79ee0159e3f6c92973a6fed547fb308f478ae745",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "hasTarget": true,
+              "kind": "exam"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-pf-3",
+        "userInput": {
+          "goal": "quero passar no concurso da polícia federal para agente",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "fa13d9c9a144872d4fcc66b2fa1275701114178482d5be4344eead643c1aae51",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "kind": "exam",
+              "targetPosition": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-cgu-specialty-2",
+        "userInput": {
+          "goal": "quero passar no concurso da CGU para auditor, na especialidade de desenvolvimento de sistemas",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "a0ba255192478465041b4bcac1a227f97c550b3c898312d0ebd7318ef1982158",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examTarget": "position",
+              "kind": "exam",
+              "targetPosition": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-exam-concurso-cgu-specialty-3",
+        "userInput": {
+          "goal": "quero passar no concurso da CGU para auditor, na especialidade de desenvolvimento de sistemas",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "bb37d6e0ed653089433a01d2f68678ff80b4cef93b31c79ef711b85a9de6f5ea",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examName": {},
+              "examSubjects": [
+                {},
+                {}
+              ],
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-exam-two-subjects-one-goal-2",
+        "userInput": {
+          "goal": "1月の共通テストで英語と数学を伸ばしたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "91148e4db9df505eac939302ab34faed11a19bcfc0d4c4194fe588f5b48be81c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examMonth": 1,
+              "examName": {},
+              "examSubjects": [
+                {},
+                {}
+              ],
+              "kind": "exam",
+              "title": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "ja-exam-two-subjects-one-goal-3",
+        "userInput": {
+          "goal": "1月の共通テストで英語と数学を伸ばしたい",
+          "language": "ja",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "9758f201ec851ee45961a01cddae40235afbc02a0e63479f652b94a7a4d44a1c",
+      "steps": [
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examSubjects": null,
+              "examTarget": "admission",
+              "kind": "exam",
+              "targetCourse": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-exam-career-is-not-a-subject-2",
+        "userInput": {
+          "goal": "pasar el EXANI-II para entrar a Medicina en la UdeG",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "5674c2606d56d934a3f65b695270d72adc13fbb6e3ffcf963af0bd74023cea35",
+      "steps": [
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "title repeats targetCourse",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "asksCountry": false,
+              "examName": {},
+              "examSubjects": null,
+              "examTarget": "admission",
+              "kind": "exam",
+              "targetCourse": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-exam-career-is-not-a-subject-3",
+        "userInput": {
+          "goal": "pasar el EXANI-II para entrar a Medicina en la UdeG",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "fe2d6a099d8e62cd0ff069ec487a2116c3a9b26f4d47ac6eb43b8a7c7027ac44",
       "steps": [
         {
           "conclusion": "title repeats targetScore",
@@ -17119,6 +16588,7 @@
         "expected": {
           "goals": [
             {
+              "asksCountry": false,
               "examName": {},
               "kind": "exam"
             }
@@ -17129,6 +16599,1896 @@
         "userInput": {
           "goal": "수능 국어 수학 1등급 받고 싶어요",
           "language": "ko",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "5e1523144c696369a515723d478a27fbfd49257f8388f1b2498599f12f90fe7c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-1",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "3eb42975d63012a12e1ede14135ceca559b6be33891d66974c0671f731a5e04b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-2",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "ebd41d72029d1bbb4cd187a8d5e5a5c76057c908bcd885cdf5725b339825ac1a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-3",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "fbeb1728478eb8e2227b4345963307e59a04d288993395d7d78d2a5fabef4c10",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-4",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "091e91bcb5dbb0224904f9177a141be09b42cabd26eda142abe252f593e4f877",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-5",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "534222b9a4f8a0960008aaae23cc3a980cd032a41e813dd461507adc27b94da0",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-1",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "6a03144a74980dcd78a457dd9d0c89df00fa5fc025bcda788d3c83742d526fbf",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-2",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7338510fdac0b282b91bef64878944e5a91bee129795da6366e91b9ee8a784b6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-3",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "818c71b5e8a3a970dff61fdcd632dda5e47ac4baac0951dfb4ff3c51ff7ecca1",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-4",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "ad55f03b93a93994d80862cb59b4f31a03be288ec9fd47f891c77216b8934f2a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-5",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "9009ccb151a8d79d5e09472b4963f6ba0f09e880c524c689784ed40ca9d930ac",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-1",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "30c60fd08bbdb94bb081f0271db539278b90fdd96a726ccb061b48be04c1a0ca",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-2",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7dc512530505cfa029ace81d4720eb171aaed0d61ffe9a2e865b458978bb522b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-3",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "3c539f627e99b4ba33d6b4c35f60b6ef5222b6de6516760d9d1079bf14c0849f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-4",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "856a69d66980ee13fe653cd497d6284fbef2151226517799b700ed7dad4e62f0",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-5",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d38cd4401e732913f32021b0f92666274ca6c0db36ab521956a96d4929841710",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-1",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8bfd89086e404c2ca663c3604a3f3fa16c28eba19165319570a410b426a5f45e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-2",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "91b0015dcfb52cf9a507f8288a5f910c83b4dcc961f57c1470aff29b9faeebc1",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-3",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "ca1f52e6b2dc3727812b8b99991658cd91cf894350f4ad5ef89e26c1e4513de5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-4",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e8bcbdce9cd6b8b20a3a954ed6bc2480d57bffefe18f4b55f4820aa95de7304f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-5",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "a980b7bd1bc47845b134e7467f8fed3a37765c612aa9df6a82556204d99089ac",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-1",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "c42dbd30ddc80ef56d78005ff889b99913973ba26a79df23c0513a2586c07f06",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-2",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "28f5761a08031d00cf236d50a8ac1915e1f56972b16c49b550cdd0fcc013f4c4",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-3",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "6d3484ced9671b4f4c8f548709994a7621c7f19bba590efd764e7bb4e2446209",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-4",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b12abfbe76d186a5a7339d3bb2d0cc084022b00b8b7712d885c07de21142a655",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-5",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "f3ce35dc5255f7d8c9fd68b0ee6b88498d335b3693bcdf303a064dc4359a36cd",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-1",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "fb55161978426638625b54ea38c1e226e27f15d81f4e790b91dabeac59b81831",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-2",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "64c9c18e6509e74f88a88c61efd5becd8cbd23cf4a02dbb1f9a63839255e86fb",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-3",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "0a58b20544ac8ad3732a7b7acd53a622965eb579c5b95f138706df850f5d5d25",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-4",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "5cd83161716105075733e71d60abdd9bf401fb9e8e81cec918e332e52e29ba5e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-5",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "0459e134d16b2bedffedc314caaebc47b0bf29ad41aaf3d4d7fbc4414cb74dc7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-1",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "37c6ca8161ff2864976864500dd68de5e261501eb3e8c844dfd04190e2da8e3b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-2",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8604a9d38d69c91bb5005324cc894c1c1ae1960c10f54d0af85f4d65429f68ff",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-3",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "488433e59468c9c7eabba0ac3ef1e96da6b5e8fee610ddf9f6bfcf8bb53d1f4c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-4",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "598cc555f3cc72d783c7161b2f3cc6f44899ed79d6eaf31bbb51abe3708d7f08",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-5",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "95a1d7844a839edee535567fdce19f3ce058b1769257212ecaa929a19bccf290",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-1",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "da6bc9469359855c4e4299cb7ba2c1d0add3e94da5ac80941e62d73c6b689e7e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-2",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "235b98dd6d26d0e3bedb6af74d63b72972ccf14626ae371dd652c706cad705b0",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-3",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "f931905f4ca5459d9b905e5b2cafa5e10744bd2fe022e00376fc1888fdb3f101",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-4",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "3c7b128413fb25f4599c672324ab3089793ac2e4baead2061927ebd5cdf32723",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-5",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d9086489889b347cd22ac72648795cad68c42ced5a7b01f911eb118aaf443ba3",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-1",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "4c2c9b37fc09bcda83d3a93596e312f08b5195bcfef22f2459f2dd1569fc95dc",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-2",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "4abefda1ca2f5d31ee0dc6a0dc4758ef4af927a9ae3c2e49fc5484db6d3fef2e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-3",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "cd2baada14f6c2c5a0924781b7757a6fe2b93f7614d496b3b587413dada4e973",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-4",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b60ddbb5d49b757fbe78d116f836242c653c351c6ffcc7c2e3cddfbb2144cf73",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-5",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
+          "language": "pt",
           "today": "2026-09-26"
         }
       }

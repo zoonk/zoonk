@@ -1,7 +1,10 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { MINUTES_PER_REVIEW } from "../learner/review-load";
-import { PRACTICE_MINUTES_PER_QUESTION } from "../sessions/block-minutes";
+import {
+  PRACTICE_MINUTES_PER_QUESTION,
+  WRITTEN_OR_SPOKEN_MINUTES,
+} from "../sessions/block-minutes";
 import { openVisibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeReplay, loadMistakeReplays } from "./mistake-replay";
 
@@ -26,7 +29,7 @@ export function getReplayMinutes(replay: MistakeReplay): number {
   const format = replay.kind === "item" ? replay.item.format : replay.lesson.step.kind;
 
   if (format === "typed" || format === "spokenAnswer" || format === "typedAnswer") {
-    return 2;
+    return WRITTEN_OR_SPOKEN_MINUTES;
   }
 
   return format === "numeric" ? PRACTICE_MINUTES_PER_QUESTION : MINUTES_PER_REVIEW;

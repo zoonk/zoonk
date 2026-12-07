@@ -83,6 +83,7 @@ import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingDraftEdit
 import com.zoonk.api.models.OnboardingDraftEditContentCountry
 import com.zoonk.api.models.OnboardingDraftEditDetails
+import com.zoonk.api.models.OnboardingDraftEditLanguageFocus
 import com.zoonk.api.models.OnboardingDraftEditName
 import com.zoonk.api.models.OnboardingDraftEditStudyTime
 import com.zoonk.api.models.OnboardingDraftEditTargetDate
@@ -125,6 +126,8 @@ internal fun ColumnScope.UnderstoodScreen(
             rows.scheduleRow(understanding.schedule, minutesSaid(understanding.goals.firstOrNull())),
         )
     val startable = understanding.startableGoals(activeGoalsLeft)
+    // Only a subscription has no cap on goals, and only a subscription calls.
+    val callsRequirePlus = activeGoalsLeft != null
     val locked = understanding.goals.drop(startable.size)
     val full = activeGoalsLeft == 0L
     // A full card's way on for a guest is a free account, which has room; for an account it's a pause or Plus.
@@ -153,7 +156,19 @@ internal fun ColumnScope.UnderstoodScreen(
 
     startable.forEachIndexed { index, understood ->
         Column {
-            (rows.rows(understood, index in clearedCountry) + if (index == 0) firstGoalRows else emptyList()).forEachIndexed { place, row ->
+            (
+                rows.rows(understood, index in clearedCountry, callsRequirePlus) +
+                    if (index ==
+                        0
+                    ) {
+                        firstGoalRows
+                    } else {
+                        emptyList()
+                    }
+            ).forEachIndexed {
+                place,
+                row,
+                ->
                 if (place > 0) HorizontalDivider()
                 val key = "$index:${row.editable?.key ?: row.id}"
                 val reviseTo: (String) -> Unit = { value ->
@@ -177,6 +192,7 @@ internal fun ColumnScope.UnderstoodScreen(
                     languageAim = understood.languageAim.takeIf { row.id == "targetScore" },
                     variety = understood.variety().takeIf { row.editable == EditableField.TargetRegion },
                     country = understood.takeIf { row.editable == EditableField.ContentCountry },
+                    callsRequirePlus = callsRequirePlus,
                     editValue = editValue(understood, row),
                     editing = edits.editing == key,
                     saving = edits.saving != null,
@@ -192,7 +208,7 @@ internal fun ColumnScope.UnderstoodScreen(
 
     if (locked.isNotEmpty()) {
         val remedy = (if (hasAccount) onSubscribe else onCreateAccount).takeIf { plusLimit == null && shownError?.needsAccount != true }
-        LockedGoals(locked, rows, timeZone, waiting = startable.isNotEmpty(), hasAccount, remedy)
+        LockedGoals(locked, rows, timeZone, waiting = startable.isNotEmpty(), hasAccount, remedy, callsRequirePlus)
     }
 
     val submitEdit = saveEdit
@@ -236,10 +252,11 @@ private fun LockedGoals(
     waiting: Boolean,
     hasAccount: Boolean,
     onRemedy: (() -> Unit)?,
+    callsRequirePlus: Boolean,
 ) {
     goals.forEach { goal ->
         Column {
-            rows.rows(goal).forEachIndexed { place, row ->
+            rows.rows(goal, callsRequirePlus = callsRequirePlus).forEachIndexed { place, row ->
                 if (place > 0) HorizontalDivider()
                 FactRow(
                     row = row.copy(editable = null, suggestedDate = null, choiceDates = emptyList()),
@@ -335,6 +352,7 @@ private fun FactRow(
     languageAim: com.zoonk.api.models.LanguageAim? = null,
     variety: Variety? = null,
     country: UnderstoodGoal? = null,
+    callsRequirePlus: Boolean = false,
     timeZone: String,
     editValue: String,
     editing: Boolean,
@@ -353,7 +371,8 @@ private fun FactRow(
 
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.Top) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (!editing) {
+            // Only the row's own text field takes the place of its value; a sheet or dialog opens over it.
+            if (!(editing && editor == EditorKind.Text)) {
                 Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.Bottom) {
@@ -411,7 +430,16 @@ private fun FactRow(
         if (row.editable != null && !(editing && editor == EditorKind.Text)) {
             IconButton(onClick = { onEdit(true) }, modifier = Modifier.iconButtonEdge(ButtonEdge.End)) {
                 Icon(
-                    painterResource(R.drawable.ic_edit),
+                    // A row whose edit is a list of choices opens them, as main's own pickers do.
+                    painterResource(
+                        if (languageAim != null ||
+                            editor == EditorKind.Focus
+                        ) {
+                            R.drawable.ic_expand_more
+                        } else {
+                            R.drawable.ic_edit
+                        },
+                    ),
                     contentDescription = stringResource(R.string.onboarding_edit_fact, row.label),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -425,6 +453,16 @@ private fun FactRow(
             initial = runCatching { LocalDate.parse(editValue) }.getOrNull(),
             onDismiss = { onEdit(false) },
             onPick = { save(it.toString()) },
+        )
+    }
+    if (editing && editor == EditorKind.Focus) {
+        com.zoonk.android.feature.plan.LanguageFocusSheet(
+            value = editValue,
+            callsRequirePlus = callsRequirePlus,
+            onDismiss = { onEdit(false) },
+            onPick = save,
+            pending = saving,
+            failed = failed,
         )
     }
     if (editing && languageAim != null) {
@@ -551,6 +589,10 @@ private fun editValue(
             goal.draft.displayName.orEmpty()
         }
 
+        EditableField.LanguageFocus -> {
+            goal.languageFocus?.value.orEmpty()
+        }
+
         EditableField.TargetDate -> {
             goal.draft.targetDate?.toString() ?: row.editDefault.orEmpty()
         }
@@ -577,6 +619,17 @@ private fun draftEdit(
         EditableField.ContentCountry -> {
             OnboardingDraftEdit.OnboardingDraftEditContentCountryValue(
                 OnboardingDraftEditContentCountry(OnboardingDraftEditContentCountry.Field.CONTENT_COUNTRY, goal.toLong(), value),
+            )
+        }
+
+        EditableField.LanguageFocus -> {
+            OnboardingDraftEdit.OnboardingDraftEditLanguageFocusValue(
+                OnboardingDraftEditLanguageFocus(
+                    OnboardingDraftEditLanguageFocus.Field.LANGUAGE_FOCUS,
+                    goal.toLong(),
+                    OnboardingDraftEditLanguageFocus.Value.entries.firstOrNull { it.value == value }
+                        ?: OnboardingDraftEditLanguageFocus.Value.BALANCED,
+                ),
             )
         }
 

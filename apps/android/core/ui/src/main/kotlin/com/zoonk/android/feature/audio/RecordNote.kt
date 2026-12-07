@@ -109,7 +109,7 @@ fun checkNote(
 }
 
 @Composable
-private fun NoteLine(
+internal fun NoteLine(
     text: String,
     wrong: Boolean = false,
 ) {

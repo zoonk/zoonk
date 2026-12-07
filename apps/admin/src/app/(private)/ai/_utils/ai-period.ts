@@ -1,8 +1,9 @@
 import { readQueryParam } from "@/lib/query-param";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 
 const QUARTER_DAYS = 90;
 
-export const aiPeriodDays = [7, 30, QUARTER_DAYS] as const;
+export const aiPeriodDays = [DAYS_PER_WEEK, 30, QUARTER_DAYS] as const;
 
 type AiPeriodDays = (typeof aiPeriodDays)[number];
 

@@ -16,9 +16,6 @@ import {
 import { readClipAudit, startClipAudit } from "./clip-audit-jobs";
 import { readClipAuditProposal } from "./clip-audit-proposals";
 
-vi.mock("@zoonk/ai/tasks/audio/check-clip-ending", () => ({ checkClipEnding: vi.fn() }));
-vi.mock("@zoonk/ai/tasks/audio/check-clip-reading", () => ({ checkClipReading: vi.fn() }));
-
 const listen = vi.mocked(checkClipEnding, { partial: true });
 const hearReading = vi.mocked(checkClipReading, { partial: true });
 const cutoff = "2000-01-02";

@@ -7,8 +7,9 @@ import {
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Trickster } from "@zoonk/ui/components/trickster";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MicIcon, RotateCcwIcon, TimerIcon } from "lucide-react";
+import { RotateCcwIcon, TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { KindIcon } from "../_components/kind-tile";
 import { ListRowChevronSpace } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { useFormatIsoDate } from "../_utils/iso-date";
@@ -141,7 +142,7 @@ function PhaseCheckpointMark() {
   const { goal } = usePlanScreen();
 
   return goal.kind === "language" ? (
-    <MicIcon aria-hidden="true" className="size-4" />
+    <KindIcon kind="conversation" />
   ) : (
     <Trickster className="size-4" view="face" />
   );

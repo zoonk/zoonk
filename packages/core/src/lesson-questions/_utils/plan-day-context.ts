@@ -85,6 +85,7 @@ function toSessionItem({
   return {
     canDo: block.canDo,
     ...(catchingUp && { catchUp: true as const }),
+    ...(shown.goalConnection && { goalConnection: shown.goalConnection }),
     kind: block.kind,
     link: toBlockLink({ block: shown, current: day.view.current, scope }),
     minutes: block.estimatedMinutes,

@@ -6,21 +6,17 @@ struct CountryChoice: Decodable, Equatable, Hashable, Identifiable, Sendable {
   let name: String
   /// Where the learner says they live.
   var isHome = false
-  /// The lessons' own variety when it isn't the one this country speaks, such as Portuguese (Brazil)
-  /// for Portugal; core decides it.
-  var lessonVariety: LessonVariety?
 
   var id: String { code }
 
   private enum CodingKeys: String, CodingKey {
-    case code, name, tag, lessonVariety
+    case code, name, tag
   }
 
-  init(code: String, name: String, isHome: Bool = false, lessonVariety: LessonVariety? = nil) {
+  init(code: String, name: String, isHome: Bool = false) {
     self.code = code
     self.name = name
     self.isHome = isHome
-    self.lessonVariety = lessonVariety
   }
 
   init(from decoder: Decoder) throws {
@@ -28,17 +24,6 @@ struct CountryChoice: Decodable, Equatable, Hashable, Identifiable, Sendable {
     code = try container.decode(String.self, forKey: .code)
     name = try container.decode(String.self, forKey: .name)
     isHome = try container.decodeIfPresent(String.self, forKey: .tag) == "home"
-    lessonVariety = try container.decodeIfPresent(LessonVariety.self, forKey: .lessonVariety)
-  }
-}
-
-struct LessonVariety: Codable, Equatable, Hashable, Sendable {
-  let language: String
-  let region: String
-
-  /// Named in its own language, as core names the countries beside it: the goal's.
-  var name: String {
-    Locale(identifier: language).varietyName(language: language, region: region)
   }
 }
 
@@ -49,7 +34,6 @@ struct ContentCountry: Codable, Equatable, Sendable {
   let kind: Kind
   let editable: Bool
   let source: Source
-  let lessonVariety: LessonVariety?
   var rebuild: Rebuild
 
   enum Kind: String, Codable, Sendable {
@@ -106,15 +90,6 @@ func contentCountryLine(_ name: String) -> String {
     localized: "Content country: \(name)", table: "Plan",
     comment:
       "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
-  )
-}
-
-/// "Lesson language: Portuguese (Brazil)", under a country whose own variety the lessons don't use.
-func lessonLanguageLine(_ variety: LessonVariety) -> String {
-  String(
-    localized: "Lesson language: \(variety.name)", table: "Plan",
-    comment:
-      "Under a country whose lessons are written in another variety of the language; the argument is a language with its country, such as Portuguese (Brazil)"
   )
 }
 

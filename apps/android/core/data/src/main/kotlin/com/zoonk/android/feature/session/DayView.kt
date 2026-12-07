@@ -9,6 +9,7 @@ import com.zoonk.api.models.StudyBlockCapsulesInner
 import com.zoonk.api.models.StudyBlockLesson
 import com.zoonk.api.models.StudyBlockMapsInner
 import com.zoonk.api.models.StudyCheckpoint
+import com.zoonk.api.models.StudyCheckpointMockUnitCall
 import com.zoonk.api.models.StudyDay
 import com.zoonk.api.models.StudyExtraTime
 import com.zoonk.api.models.StudyMission
@@ -109,6 +110,8 @@ data class DayStep(
     val screen: StudyBlock.Screen,
     val title: String?,
     val canDo: String?,
+    /** On a lesson of a goal that asks one narrow question: what it settles in that question, said in place of [canDo]. */
+    val goalConnection: String? = null,
     val subject: String?,
     val subjectExtra: StudyBlock.SubjectExtra? = null,
     val topics: List<String>,
@@ -218,13 +221,17 @@ fun MissionOpens.page(goalId: String): AppRoute? =
         MissionOpens.MockChooser -> AppRoute.MockChooser
     }
 
-/** A checkpoint's facts whichever of its two shapes the API sent (with or without a mock's identity). */
+/**
+ * A checkpoint's facts whichever of its two shapes the API sent (with or without a mock's identity). A [unitCall] is
+ * the short call after a unit, a weekly call to an app that doesn't know it.
+ */
 data class CheckpointFacts(
     val kind: Kind,
     val mock: Boolean,
     val phase: Long?,
     val rematch: Boolean,
     val call: Boolean,
+    val unitCall: StudyCheckpointMockUnitCall? = null,
 ) {
     enum class Kind { Boss, FinalBoss, Weekly }
 }
@@ -233,11 +240,11 @@ val DayStep.checkpointFacts: CheckpointFacts?
     get() =
         when (val checkpoint = checkpoint) {
             is StudyCheckpoint.StudyCheckpointMockValue -> {
-                with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch, call) }
+                with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch, call, unitCall) }
             }
 
             is StudyCheckpoint.StudyCheckpointLessonValue -> {
-                with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch, call) }
+                with(checkpoint.value) { CheckpointFacts(checkpointKind(kind.value), mock, phase, rematch, call, unitCall) }
             }
 
             null -> {
@@ -347,6 +354,7 @@ fun StudyBlock.toDayStep(): DayStep =
         screen = screen,
         title = title,
         canDo = canDo,
+        goalConnection = goalConnection,
         subject = subject,
         subjectExtra = subjectExtra,
         topics = topics,
@@ -394,6 +402,7 @@ private fun UnstartedStudyDayBlocksInner.toDayStep(): DayStep =
         screen = StudyBlock.Screen.entries.first { it.value == screen.value },
         title = title,
         canDo = canDo,
+        goalConnection = goalConnection,
         subject = subject,
         subjectExtra = subjectExtra?.let { extra -> StudyBlock.SubjectExtra.entries.first { it.value == extra.value } },
         topics = topics,

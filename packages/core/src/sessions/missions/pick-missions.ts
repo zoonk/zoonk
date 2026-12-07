@@ -18,8 +18,6 @@ const ROTATION: readonly MissionKind[] = [
   "weakSpot",
 ];
 
-const WEEK_DAYS = 7;
-
 function getFirstStepKind(kind: MissionKind): FirstStepKind | null {
   return kind === "finishChapter"
     ? "somethingNew"
@@ -47,8 +45,8 @@ function withFirstStep({
 }
 
 function rotationAge({ facts, kind }: { facts: DayMissionFacts; kind: MissionKind }): number {
-  const index = facts.recentPicks.slice(0, WEEK_DAYS).findIndex((picks) => picks.includes(kind));
-  return index === -1 ? WEEK_DAYS : index;
+  const index = facts.recentPicks.findIndex((picks) => picks.includes(kind));
+  return index === -1 ? facts.recentPicks.length : index;
 }
 
 function rankUseCandidates(facts: DayMissionFacts): MissionPick[] {

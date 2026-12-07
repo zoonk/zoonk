@@ -13,6 +13,7 @@
   "estimatedMinutes": 0,
   "extra": false,
   "fullReview": false,
+  "goalConnection": null,
   "kind": "review",
   "lessonId": null,
   "lesson": null,

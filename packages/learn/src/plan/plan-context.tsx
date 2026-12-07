@@ -12,7 +12,6 @@ import { createContext, use, useEffect, useMemo, useRef, useState } from "react"
 import { type FocusTarget, useKeepFocus } from "../_utils/use-keep-focus";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type CountryName, type SuggestedCountry } from "../country/country-choice";
-import { type LessonVariety } from "../country/use-country-lines";
 import { type BasesAdviceStore, useBasesAdviceStore } from "./bases-advice-store";
 import { LayoutSharedProvider } from "./layout-shared";
 import { getPlanAdviceRevision, getPlanToday } from "./plan-advice-revision";
@@ -80,7 +79,6 @@ export type PlanContentCountry = {
   kind: "content" | "exam";
   /** The goal's language, which names its countries. */
   language: string;
-  lessonVariety: LessonVariety | null;
   name: string;
   /** Resolves to whether it saved; a saved country rebuilds the plan in the background. */
   onChange: (code: string) => Promise<boolean>;

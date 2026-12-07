@@ -3628,7 +3628,7 @@
         "expected": "addTopics",
         "predicted": "addTopics"
       },
-      "outputHash": "8afed70b22ea7cdc6ad7aaeba6454eb28341d2686bf3c19ef5b3e27cd0b5f24c",
+      "outputHash": "094b9cff51c5f63bb9b0e770b92fc8666cc52cc410b11846d3a94a75237503f0",
       "steps": [
         {
           "conclusion": "None",
@@ -3688,7 +3688,7 @@
         "expected": "addTopics",
         "predicted": "addTopics"
       },
-      "outputHash": "ac40c79237b11a7dec14416c5997fcf025822456b3caee696408e84268cc9473",
+      "outputHash": "06228d8783cebf1025172586196fd89a020fc1b087dd052f73c30ecb5f25f45b",
       "steps": [
         {
           "conclusion": "None",
@@ -3748,7 +3748,7 @@
         "expected": "addTopics",
         "predicted": "addTopics"
       },
-      "outputHash": "74651b670bf229e0877cc0572a41853aa9cdb556deed5d6e31785f6ac0f7e694",
+      "outputHash": "735ec17129b530aa6596ea574fb567fb29ee807d291af3fa74b9ddafb75f4d1d",
       "steps": [
         {
           "conclusion": "None",
@@ -4883,7 +4883,7 @@
         "expected": "addTopics",
         "predicted": "addTopics"
       },
-      "outputHash": "c5e21d8c13a522452f7f99f720e8a973fb365e98572527393e3b3d8299344a1d",
+      "outputHash": "821facce293f454fa0a11e82b0b64befced2551bfb4624fd008248d5f6385e67",
       "steps": [
         {
           "conclusion": "None",
@@ -4941,7 +4941,7 @@
         "expected": "addTopics",
         "predicted": "addTopics"
       },
-      "outputHash": "ca683ceacc954c23eeed175b028f09e530ce757f5a3d2b483f46dc04aea63bbd",
+      "outputHash": "18b4528becc79a05bb3d113810f17c199bd6a75e53ca3f228735e74dbcea725c",
       "steps": [
         {
           "conclusion": "None",
@@ -4999,7 +4999,7 @@
         "expected": "addTopics",
         "predicted": "addTopics"
       },
-      "outputHash": "af85987b099bbb6bec576d1f344002e07bd0779eaca935360e4d843a39103318",
+      "outputHash": "39588d3175ed8f609c6255535ad52a52c16418981f28534b535f08ba5bb9e882",
       "steps": [
         {
           "conclusion": "None",
@@ -13863,7 +13863,7 @@
         "expected": "skipActivities",
         "predicted": "skipActivities"
       },
-      "outputHash": "01f118939b737e4b84fefb213db336aaadee62794e646b705c763044bb123903",
+      "outputHash": "eaa73e854c1608199c7139fc1942b04270b6ce5f29c91845eefc8ca0491353e0",
       "steps": [
         {
           "conclusion": "None",
@@ -13902,6 +13902,7 @@
           "dailyMinutes": 25,
           "goalKind": "language",
           "language": "pt",
+          "languageFocus": "balanced",
           "request": "não preciso de escrita",
           "targetDate": "2027-03-01",
           "today": "2026-09-28",
@@ -13922,7 +13923,7 @@
         "expected": "skipActivities",
         "predicted": "skipActivities"
       },
-      "outputHash": "ac2cf1e4faa1be8a1b4d7c22d12b0c3f6ad1c116cd82d2c2a34507803b4d5a77",
+      "outputHash": "6c724b236077e9c87338a8d5ea99447cfa43490f9612ad6474cc98c881fb7584",
       "steps": [
         {
           "conclusion": "None",
@@ -13961,6 +13962,7 @@
           "dailyMinutes": 25,
           "goalKind": "language",
           "language": "pt",
+          "languageFocus": "balanced",
           "request": "não preciso de escrita",
           "targetDate": "2027-03-01",
           "today": "2026-09-28",
@@ -13981,7 +13983,7 @@
         "expected": "skipActivities",
         "predicted": "skipActivities"
       },
-      "outputHash": "6a9e0c17928ce9306e976c3390e467a6c232831300204d6aae2a41f18cc553fd",
+      "outputHash": "d35bfa7f43ecb631ec67de20b1a26f0edc078bcfee2d0f15d76fddf8f5203e09",
       "steps": [
         {
           "conclusion": "None",
@@ -14020,6 +14022,7 @@
           "dailyMinutes": 25,
           "goalKind": "language",
           "language": "pt",
+          "languageFocus": "balanced",
           "request": "não preciso de escrita",
           "targetDate": "2027-03-01",
           "today": "2026-09-28",
@@ -14158,7 +14161,7 @@
         "expected": "restoreActivities",
         "predicted": "restoreActivities"
       },
-      "outputHash": "b98bf89954d9ef9e2ab13230267f44a4128faa7c29a4ad464e53aacec7858aa8",
+      "outputHash": "5618615ff56b8ce1bcf1d8fba93092508ee555694be7c1d837f34583ed65c817",
       "steps": [
         {
           "conclusion": "None",
@@ -14198,6 +14201,7 @@
           "dailyMinutes": 25,
           "goalKind": "language",
           "language": "en",
+          "languageFocus": "balanced",
           "request": "bring back the listening and speaking practice",
           "targetDate": "2027-03-01",
           "today": "2026-09-28",
@@ -14218,7 +14222,7 @@
         "expected": "restoreActivities",
         "predicted": "restoreActivities"
       },
-      "outputHash": "0d97d6eb50add01efbc705f87269dac0024e104bb751b03d51579eee08b7be77",
+      "outputHash": "598368da5c9ed60d4ef225b3a591b988c11b568c2df6c9bd7e31d9af81f0a5fd",
       "steps": [
         {
           "conclusion": "None",
@@ -14258,6 +14262,7 @@
           "dailyMinutes": 25,
           "goalKind": "language",
           "language": "en",
+          "languageFocus": "balanced",
           "request": "bring back the listening and speaking practice",
           "targetDate": "2027-03-01",
           "today": "2026-09-28",
@@ -14278,7 +14283,7 @@
         "expected": "restoreActivities",
         "predicted": "restoreActivities"
       },
-      "outputHash": "8dacc587151781bced40c152c0286f3fea63f6e8ec69dac26cb926ef65acb047",
+      "outputHash": "c6df39d1761bd6f32877b9ea57c7e6ed045968aff141a406e8a488381f5633b6",
       "steps": [
         {
           "conclusion": "None",
@@ -14318,6 +14323,7 @@
           "dailyMinutes": 25,
           "goalKind": "language",
           "language": "en",
+          "languageFocus": "balanced",
           "request": "bring back the listening and speaking practice",
           "targetDate": "2027-03-01",
           "today": "2026-09-28",
@@ -26329,6 +26335,1590 @@
             30,
             30,
             30
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "cc15d7c245c610c637b8095c16e8184500296e95bc3fa29ed8bc0c4f429eaf8e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "en-language-practice-talking-more-2",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "I want to practice talking more",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "cb7b32d01b1be71107741f7efd266f93f51dd2af555d2efbd5210f95d6c9b039",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "en-language-practice-talking-more-3",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "I want to practice talking more",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "4ad420baa1d6791a4930004ae1758423e95a636cd19474b6370f3f0ddacffa80",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "en-language-hold-conversations-2",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "I mostly want to be able to hold conversations with people",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "624e25f8abd77f46c6f536686f8414da3e8c68fa15143cf121cfad2bd534a433",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "en-language-hold-conversations-3",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "I mostly want to be able to hold conversations with people",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "5fcbd01dd8be46d916355b1b97527acfbfba9923c81cd5d6100578481b9243e6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "pt-language-quero-conversar-mais-2",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "pt",
+          "languageFocus": "balanced",
+          "request": "quero treinar mais a conversação",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "9bb9c03b695f32c71fff192951acf14185b4cf3afff12ff77f9c1dfca8114637",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "pt-language-quero-conversar-mais-3",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "pt",
+          "languageFocus": "balanced",
+          "request": "quero treinar mais a conversação",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "d748a65860660f431d529bfcc0db91dc32aacf4dc98500bebc651828b8b536e7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "es-language-hablar-con-gente-2",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "es",
+          "languageFocus": "balanced",
+          "request": "quiero que el plan se centre en hablar con la gente",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "f2b7685cb3a3b5f62f46d354f2ff74c8a02274c4d70224c7b342c11b9dd9d9ba",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "es-language-hablar-con-gente-3",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "es",
+          "languageFocus": "balanced",
+          "request": "quiero que el plan se centre en hablar con la gente",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "ff5bf3b90f796fbfb41fa74575c959ec9a15609552662ed9b3401b98e814c834",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "balanced",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "en-language-back-to-every-skill-2",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "conversation",
+          "request": "less focus on speaking, give me a bit of everything again",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "faad63620a11d4d6d42f70eb9351d75ff477bf8d9b05735834c360d2ee76e3f2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "balanced",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "en-language-back-to-every-skill-3",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "conversation",
+          "request": "less focus on speaking, give me a bit of everything again",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "skipActivities",
+        "predicted": "skipActivities"
+      },
+      "outputHash": "1163425126bd0d6fa7176501bf5090c2e0b4920344729c5c4d0724ad0eadd11c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "activities": [
+                "speaking"
+              ],
+              "kind": "skipActivities"
+            }
+          ]
+        },
+        "id": "en-language-cant-speak-now-2",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "I can't speak out loud at work, skip the speaking exercises for now",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "skipActivities",
+        "predicted": "skipActivities"
+      },
+      "outputHash": "ffd3efcc2e69e1c03d2d41bdb69d9ff3ee75c44c6d6d2a846b37cbe438697b5d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "activities": [
+                "speaking"
+              ],
+              "kind": "skipActivities"
+            }
+          ]
+        },
+        "id": "en-language-cant-speak-now-3",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "I can't speak out loud at work, skip the speaking exercises for now",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "skipActivities",
+        "predicted": "skipActivities"
+      },
+      "outputHash": "f7ee0aaf42460917cd5971b39b064755d4445095762771fb9dfd8ac8270645c5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "activities": [
+                "speaking"
+              ],
+              "kind": "skipActivities"
+            }
+          ]
+        },
+        "id": "en-language-cant-speak-now-conversation-focus-2",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "conversation",
+          "request": "skip speaking",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "skipActivities",
+        "predicted": "skipActivities"
+      },
+      "outputHash": "7d324d5751e6b6167e9f72a6beb85d1d8c5082217455400005dec801716b5001",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "activities": [
+                "speaking"
+              ],
+              "kind": "skipActivities"
+            }
+          ]
+        },
+        "id": "en-language-cant-speak-now-conversation-focus-3",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "conversation",
+          "request": "skip speaking",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "restoreActivities",
+        "predicted": "restoreActivities"
+      },
+      "outputHash": "1c1579dcb3fc5aa6da763209ebfa6a0714fa89ab584b6bdb462274b8774a737f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "activities": [
+                "speaking"
+              ],
+              "kind": "restoreActivities"
+            }
+          ]
+        },
+        "id": "pt-language-volta-a-fala-2",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "pt",
+          "languageFocus": "balanced",
+          "request": "pode voltar os exercícios de fala",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "restoreActivities",
+        "predicted": "restoreActivities"
+      },
+      "outputHash": "20a627f8a0a7133b2baee9af83ab8e4025c70f8ab63ded36b9b7c1788d6e2653",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "activities": [
+                "speaking"
+              ],
+              "kind": "restoreActivities"
+            }
+          ]
+        },
+        "id": "pt-language-volta-a-fala-3",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "pt",
+          "languageFocus": "balanced",
+          "request": "pode voltar os exercícios de fala",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setPracticeBias",
+        "predicted": "setPracticeBias"
+      },
+      "outputHash": "4b993fafe7535d44a304574f73f665a27ee37b14a94585440914a46170e86f5f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "bias": "morePractice",
+              "kind": "setPracticeBias"
+            }
+          ]
+        },
+        "id": "en-language-more-exercises-2",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "more exercises, less explanation",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setPracticeBias",
+        "predicted": "setPracticeBias"
+      },
+      "outputHash": "51fc67c14f5b52ec437212b2db43089b511b5512bba1ddd8c287d6cc5a132cc2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "bias": "morePractice",
+              "kind": "setPracticeBias"
+            }
+          ]
+        },
+        "id": "en-language-more-exercises-3",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "more exercises, less explanation",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "3214938f578ced208aa9acadf9fd948e0d8a4db7f97a8adfa7c66e0984ea9a04",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "en-language-practice-talking-more-1",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "I want to practice talking more",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "749d1c439c3f3ad7acf9965c2236eb42383deefe99b0fa4ec0483b34da21ed32",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "en-language-hold-conversations-1",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "I mostly want to be able to hold conversations with people",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "956d3794342aad8d3a308bb5b49f56e4a227321c2071e0099451e12c556e3068",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "pt-language-quero-conversar-mais-1",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "pt",
+          "languageFocus": "balanced",
+          "request": "quero treinar mais a conversação",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "dcab9e51618e88b82e033f50768f8541b8b12f57b0ecc28727ddbb63df64f153",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "conversation",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "es-language-hablar-con-gente-1",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "es",
+          "languageFocus": "balanced",
+          "request": "quiero que el plan se centre en hablar con la gente",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setLanguageFocus",
+        "predicted": "setLanguageFocus"
+      },
+      "outputHash": "2c4aaa8ce907d4fe27a5fdac61a911b162a8c933fdd2df5fa29b1e43852af28f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "focus": "balanced",
+              "kind": "setLanguageFocus"
+            }
+          ]
+        },
+        "id": "en-language-back-to-every-skill-1",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "conversation",
+          "request": "less focus on speaking, give me a bit of everything again",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "skipActivities",
+        "predicted": "skipActivities"
+      },
+      "outputHash": "02dde51b350663f9564d707a701135e2169b3a90ce420ecf351cd1db684fbd28",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "activities": [
+                "speaking"
+              ],
+              "kind": "skipActivities"
+            }
+          ]
+        },
+        "id": "en-language-cant-speak-now-1",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "I can't speak out loud at work, skip the speaking exercises for now",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "skipActivities",
+        "predicted": "skipActivities"
+      },
+      "outputHash": "e8c058a555cfb18e376f605c89c924614f53909cbf34b952469db776322cc729",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "activities": [
+                "speaking"
+              ],
+              "kind": "skipActivities"
+            }
+          ]
+        },
+        "id": "en-language-cant-speak-now-conversation-focus-1",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "conversation",
+          "request": "skip speaking",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "restoreActivities",
+        "predicted": "restoreActivities"
+      },
+      "outputHash": "62840a043cd6163f0984feccefa60cc9ba728ef15e545d18f1a9fee57837a915",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "activities": [
+                "speaking"
+              ],
+              "kind": "restoreActivities"
+            }
+          ]
+        },
+        "id": "pt-language-volta-a-fala-1",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "pt",
+          "languageFocus": "balanced",
+          "request": "pode voltar os exercícios de fala",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "setPracticeBias",
+        "predicted": "setPracticeBias"
+      },
+      "outputHash": "213c9742a4869fdd8b4fc1fb1c174c8bc130e3fa9372d846938d631333e62d7a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "changes": [
+            {
+              "bias": "morePractice",
+              "kind": "setPracticeBias"
+            }
+          ]
+        },
+        "id": "en-language-more-exercises-1",
+        "userInput": {
+          "areas": [
+            "Arriving",
+            "Renting an apartment",
+            "Bank and phone"
+          ],
+          "dailyMinutes": 25,
+          "goalKind": "language",
+          "language": "en",
+          "languageFocus": "balanced",
+          "request": "more exercises, less explanation",
+          "targetDate": "2027-03-01",
+          "today": "2026-09-28",
+          "weekdayMinutes": [
+            25,
+            25,
+            25,
+            25,
+            25,
+            25,
+            25
           ]
         }
       }

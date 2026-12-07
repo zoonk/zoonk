@@ -1,0 +1,84 @@
+{
+  "connections": [
+    {
+      "connection": "Balancing glucose, kidney, heart, and safety priorities gives the initial care plan its direction.",
+      "key": "s1",
+      "skill": "Identify shared diabetes and kidney care priorities"
+    },
+    {
+      "connection": "Filtration estimates help classify kidney function and guide medicine choices and later monitoring.",
+      "key": "s2",
+      "skill": "Interpret estimated kidney filtration"
+    },
+    {
+      "connection": "Urine albumin adds a distinct sign of kidney damage, helping classify disease beyond filtration estimates.",
+      "key": "s3",
+      "skill": "Interpret urine albumin measurements"
+    },
+    {
+      "connection": "Combining persistent filtration and albumin changes helps gauge progression risk for later treatment choices.",
+      "key": "s4",
+      "skill": "Classify kidney disease and progression risk"
+    },
+    {
+      "connection": "A1c estimates average glucose, but its limits in kidney disease shape targets and monitoring choices.",
+      "key": "s5",
+      "skill": "Interpret A1c in kidney disease"
+    },
+    {
+      "connection": "A suitable glucose target balances benefit and low-glucose risk before medicines and monitoring are chosen.",
+      "key": "s6",
+      "skill": "Individualize glucose targets in kidney disease"
+    },
+    {
+      "connection": "Kidney function helps determine whether metformin fits the initial diabetes plan and how it should be used.",
+      "key": "s7",
+      "skill": "Use metformin safely in kidney disease"
+    },
+    {
+      "connection": "Kidney function and safety factors help identify when an SGLT2 inhibitor may add kidney protection.",
+      "key": "s8",
+      "skill": "Select SGLT2 inhibitors for kidney protection"
+    },
+    {
+      "connection": "Recognizing and responding to low glucose helps monitoring and insulin choices address immediate safety risks.",
+      "key": "s9",
+      "skill": "Recognize and respond to hypoglycemia"
+    },
+    {
+      "connection": "Treatment, low-glucose risk, and A1c reliability guide which monitoring can best inform the care plan.",
+      "key": "s10",
+      "skill": "Choose glucose monitoring in kidney disease"
+    },
+    {
+      "connection": "This initial plan brings together kidney assessment, glucose targets, medicines, and monitoring as a base for coordinated care.",
+      "key": "s11",
+      "skill": "Form an initial diabetes and kidney plan"
+    },
+    {
+      "connection": "Kidney function, glucose needs, and heart and kidney risks help place GLP-1 medicines in the broader plan.",
+      "key": "s12",
+      "skill": "Select GLP-1 receptor agonists in kidney disease"
+    },
+    {
+      "connection": "Changing kidney function and low-glucose risk shape how insulin and its monitoring fit safe diabetes care.",
+      "key": "s13",
+      "skill": "Adjust insulin for kidney disease"
+    },
+    {
+      "connection": "Blood pressure and albuminuria guide kidney-protective medicine choices that later monitoring must follow.",
+      "key": "s14",
+      "skill": "Manage blood pressure and albuminuria"
+    },
+    {
+      "connection": "Changes in kidney function and potassium help assess safety after medicines are started or adjusted.",
+      "key": "s15",
+      "skill": "Monitor kidney function and potassium"
+    },
+    {
+      "connection": "This final plan combines glucose care, kidney and heart protection, lifestyle, and safety monitoring into coordinated diabetes care.",
+      "key": "s16",
+      "skill": "Integrate kidney and cardiovascular protection"
+    }
+  ]
+}

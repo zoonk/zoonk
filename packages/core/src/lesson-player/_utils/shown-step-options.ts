@@ -1,3 +1,4 @@
+import { withLearnerVisual } from "../../library/quality/learner-visual";
 import { hideAnswerOrder } from "../../player/contracts/word-bank-order";
 import { showInOrder } from "../../sessions/_utils/shown-order";
 import {
@@ -72,7 +73,7 @@ function showScreen({ seed, step }: { seed: string; step: PlayableLibraryStep })
 
   if (step.kind === "challenge") {
     const nodes = step.content.nodes.map((node) => ({
-      ...node,
+      ...withLearnerVisual(node),
       choices: showInOrder({ items: node.choices, seed: `${seed}:${node.id}` }),
     }));
 
@@ -99,6 +100,12 @@ function showScreen({ seed, step }: { seed: string; step: PlayableLibraryStep })
   return step;
 }
 
+function showScreenVisual<T extends PlayableLibraryStep>(step: T): T {
+  return "content" in step && "visual" in step.content
+    ? { ...step, content: withLearnerVisual(step.content) }
+    : step;
+}
+
 /** One sitting of a lesson runs until the learner's next finish, so a replay after finishing gets new orders. */
 export function getLessonSitting({
   finishedAt,
@@ -123,5 +130,5 @@ export function showStepOptions({
   seed: string;
   step: PlayableLibraryStep;
 }): PlayableLibraryStep {
-  return showScreen({ seed: `${seed}:${step.id}`, step });
+  return showScreen({ seed: `${seed}:${step.id}`, step: showScreenVisual(step) });
 }

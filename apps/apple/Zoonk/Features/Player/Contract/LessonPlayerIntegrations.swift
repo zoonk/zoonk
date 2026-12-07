@@ -105,6 +105,10 @@ struct SpokenAnswerVerdict: Hashable, Sendable {
   let heard: SpokenHeard
   /// False when the sentence was fixed after the learner started: the take counts neither way.
   var checked = true
+  /// The server's id for the take.
+  var attemptId: String? = nil
+  /// A wrong take not counted yet, which "I said it right" can take back.
+  var dispute: SpokenTakeDispute? = nil
 }
 
 /// What was heard, word by word against the expected sentence, and at most two words to practice.
@@ -150,8 +154,7 @@ struct SpokenAnswerContext {
   let stepId: String
   let content: SpokenAnswerContent
   let isLocked: Bool
-  /// Spoken grading needs the lesson's run: a recording made while it starts waits for it, and
-  /// isn't graded when it doesn't start.
+  /// Spoken grading waits for the lesson's run to start and for earlier disputes to settle.
   let waitForRun: @MainActor () async -> Bool
   /// The run's session, once it started.
   let studySessionId: @MainActor () -> String?
@@ -180,6 +183,8 @@ struct LessonTutorScope: Hashable, Sendable {
   var stepIds: [String] = []
   /// The ones the panel offers, which the starting offer needn't be among.
   let suggestions: [Components.Schemas.LessonTutorSuggestion]
+  /// The panel also offers "Why am I studying this?" (see `PlayableLesson.tutorAsksWhy`).
+  var asksWhy = false
   /// The suggestion to start with (`simpler` when the learner seems stuck), if any.
   var startingOffer: LessonTutorOffer?
 }

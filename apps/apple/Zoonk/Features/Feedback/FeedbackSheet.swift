@@ -116,12 +116,10 @@ private struct FeedbackForm: View {
           ? Text("Help", tableName: "Feedback", comment: "Title of the Help form in Settings")
           : isReport
             ? Text(
-              "Report a problem", tableName: "Feedback",
-              comment: "Navigation title for the form reporting a problem with a page")
+              "Report a problem", tableName: "Feedback")
             : Text(
               "Send feedback",
-              tableName: "Feedback",
-              comment: "Navigation title for the feedback form.")
+              tableName: "Feedback")
       )
       .toolbarTitleDisplayMode(.inline)
       .toolbar {
@@ -206,8 +204,7 @@ private struct FeedbackForm: View {
         FormField(
           title: Text(
             "Message",
-            tableName: "Feedback",
-            comment: "Message field label in the feedback form."),
+            tableName: "Feedback"),
           isFocused: focusedField == .message
         ) {
           MultilineTextField(
@@ -215,12 +212,10 @@ private struct FeedbackForm: View {
             prompt: store.topic?.prompt
               ?? Text(
                 "How can we help you?",
-                tableName: "Feedback",
-                comment: "Placeholder in the feedback message field."),
+                tableName: "Feedback"),
             label: Text(
               "Message",
-              tableName: "Feedback",
-              comment: "Message field label in the feedback form.")
+              tableName: "Feedback")
           )
           .focused($focusedField, equals: .message)
           .lineLimit(5...10)
@@ -231,8 +226,7 @@ private struct FeedbackForm: View {
             Label {
               Text(
                 "This screen is attached",
-                tableName: "Feedback",
-                comment: "Says the message is sent with the page it was written on")
+                tableName: "Feedback")
             } icon: {
               Image(systemName: "paperclip")
             }
@@ -289,8 +283,7 @@ private struct FeedbackForm: View {
   private var emailLabel: Text {
     store.isSaveReport
       ? Text(
-        "Your email, if you'd like a reply", tableName: "Feedback",
-        comment: "Optional reply email for a report about answers that repeatedly failed to save")
+        "Your email, if you'd like a reply", tableName: "Feedback")
       : Text(
         "Email address", tableName: "Feedback",
         comment: "Email field label in the feedback form.")
@@ -310,8 +303,7 @@ private struct FeedbackForm: View {
 
   private var thanks: String {
     String(
-      localized: "Thanks! We got your message.", table: "Feedback",
-      comment: "Confirmation after feedback is sent.")
+      localized: "Thanks! We got your message.", table: "Feedback")
   }
 
   private func submit() {
@@ -327,8 +319,7 @@ private struct FeedbackForm: View {
     case .network, .unavailable:
       LocalizedStringResource(
         "We couldn't send your message. Try again, or email us at hello@zoonk.com.",
-        table: "Feedback",
-        comment: "Feedback could not be sent; the learner can retry or email support")
+        table: "Feedback")
     case .validation:
       LocalizedStringResource(
         "Check your email and message, then try again.",
@@ -345,8 +336,7 @@ struct SaveFailureReportButton: View {
     Button(action: action) {
       Label {
         Text(
-          "Report a problem", tableName: "Feedback",
-          comment: "Opens the feedback form to report a problem")
+          "Report a problem", tableName: "Feedback")
       } icon: {
         Image(systemName: "flag")
       }

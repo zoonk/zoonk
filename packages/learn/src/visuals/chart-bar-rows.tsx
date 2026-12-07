@@ -1,7 +1,7 @@
 import { type ChartVisual } from "@zoonk/core/library/steps/contract/step-contract";
-import { useFormatNumber } from "../_utils/use-format-number";
 import { BAR_THICKNESS, LABEL_LINE_HEIGHT, type RowLayout, VALUE_GAP } from "./_utils/chart-layout";
 import { getSeriesMark } from "./_utils/series-marks";
+import { useFormatVisualValue } from "./_utils/use-format-visual-value";
 import { SeriesBar } from "./series-marks";
 
 function ValueTicks({ layout }: { layout: RowLayout }) {
@@ -44,7 +44,7 @@ function RowBar({
   unit: string | null;
   value: number;
 }) {
-  const format = useFormatNumber();
+  const format = useFormatVisualValue();
   const origin = layout.x.toPixel(layout.origin);
   const end = layout.x.toPixel(value);
   const negative = value < layout.origin;

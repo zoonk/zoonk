@@ -1,0 +1,19 @@
+{
+  "connections": [
+    {
+      "connection": "A clean history report proves the car was never in an accident, so the price needs no discount.",
+      "key": "s1",
+      "skill": "Read a vehicle history report"
+    },
+    {
+      "connection": "Similar listings set the price range the asking price is judged against.",
+      "key": "s2",
+      "skill": "Compare prices of similar listings"
+    },
+    {
+      "connection": "History, condition and comparable prices together decide whether the asking price is fair.",
+      "key": "s3",
+      "skill": "Weigh condition against asking price"
+    }
+  ]
+}

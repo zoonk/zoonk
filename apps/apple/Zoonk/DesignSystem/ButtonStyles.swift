@@ -78,6 +78,13 @@ struct ZoonkButtonStyle: ButtonStyle {
     }
   }
 
+  /// Main's 16px icon, grown with the button's words: the room a labeled button keeps for its icon.
+  static func iconBox(_ typeStyle: TypeStyle = .button, at dynamicTypeSize: DynamicTypeSize)
+    -> CGFloat
+  {
+    16 * typeStyle.pointSize(dynamicTypeSize) / typeStyle.size
+  }
+
   /// Main's `gap-1`, `gap-1.5` and `gap-2`, between a button's icon and its words.
   static func iconGap(_ controlSize: ControlSize) -> CGFloat {
     switch controlSize {
@@ -180,7 +187,7 @@ private struct ZoonkButton: View {
   private var typeStyle: TypeStyle { isSmall ? .smallButton : .button }
 
   private var iconBox: CGFloat {
-    16 * typeStyle.pointSize(dynamicTypeSize) / typeStyle.size
+    ZoonkButtonStyle.iconBox(typeStyle, at: dynamicTypeSize)
   }
 
   private let verticalPadding: CGFloat = 6
@@ -247,7 +254,8 @@ private struct TrailingIconLabel: View {
 
 /// Grows a button's hit area to 44pt in each direction it's shorter than that, as main's `hit-area` does, and
 /// no further, so buttons side by side don't share the space between them.
-private struct MinimumHitArea: Shape {
+/// At least 44 points to press, centered on what's drawn, however small that is.
+struct MinimumHitArea: Shape {
   func path(in rect: CGRect) -> Path {
     Path(rect.insetBy(dx: -max(0, (44 - rect.width) / 2), dy: -max(0, (44 - rect.height) / 2)))
   }

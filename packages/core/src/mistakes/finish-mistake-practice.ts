@@ -1,9 +1,9 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, type SpokenTakeWhereInput, prisma } from "@zoonk/db";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
-import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { findGoalFor } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { celebrateProgress } from "../milestones/celebrate-progress";
 import { assembleStory, withLiveAwards } from "../sessions/_utils/completion-story";
@@ -13,7 +13,7 @@ import {
   studyCompletionQueueSchema,
 } from "../sessions/completion-queue-contract";
 import { type CompletionStory } from "../sessions/completion-story-contract";
-import { finishStudyBlock } from "../sessions/finish-study-block";
+import { finishStudyBlockFor } from "../sessions/finish-study-block";
 import { loadMissionMomentFacts } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { type ProgressCelebration } from "../sessions/progress-celebration";
@@ -22,7 +22,12 @@ import { findPracticeMock, mockMistakeWhere } from "./_utils/mock-practice";
 import { findPracticeBlock, markUncheckedBlockMistakes } from "./_utils/practice-block";
 import { readPracticeMistakeId } from "./_utils/practice-claim";
 import { hasPracticeRemaining } from "./_utils/practice-entries";
-import { loadPracticeAnswers, loadRecordedBlockPractice } from "./_utils/practice-runs";
+import {
+  loadPracticeAnswers,
+  loadRecordedBlockPractice,
+  practiceRunCutoff,
+} from "./_utils/practice-runs";
+import { resolveHeldAnswers } from "./_utils/resolve-held-answers";
 import { getPracticeStoryOpening, settleLockedPracticeRun } from "./_utils/settle-practice-run";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakePracticeFinishInput } from "./contract";
@@ -46,12 +51,18 @@ export type FinishMistakePracticeResult =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function resolveGoal(goalId: string | undefined): Promise<Goal | "notFound" | null> {
+async function resolveGoal({
+  goalId,
+  userId,
+}: {
+  goalId: string | undefined;
+  userId: string;
+}): Promise<Goal | "notFound" | null> {
   if (!goalId) {
     return null;
   }
 
-  const owned = await findOwnedGoal(goalId);
+  const owned = await findGoalFor({ goalId, userId });
   return owned.status === "ready" ? owned.goal : "notFound";
 }
 
@@ -105,13 +116,43 @@ async function answersMatchScope({
   return true;
 }
 
-async function loadCompletionScope(input: MistakePracticeFinishInput, userId: string) {
+/** A run whose every answer counted as nothing, disputed or dropped, still finishes empty. */
+function getPracticeId({
+  answers,
+  block,
+  uncountedIds,
+}: {
+  answers: readonly { id: string }[] | null;
+  block: Awaited<ReturnType<typeof findPracticeBlock>>;
+  uncountedIds: readonly string[];
+}): string | undefined {
+  return block?.block.id ?? answers?.[0]?.id ?? uncountedIds[0];
+}
+
+type PracticeSettlement = {
+  heldScope?: "named" | "none";
+  input: MistakePracticeFinishInput;
+  sweep?: { answeredAt: Date; held: SpokenTakeWhereInput };
+  userId: string;
+};
+
+async function loadCompletionScope({ heldScope, input, sweep, userId }: PracticeSettlement) {
+  const since = practiceRunCutoff(sweep?.answeredAt ?? new Date());
+
+  const held = await resolveHeldAnswers({
+    held: sweep?.held ?? { createdAt: { gte: since } },
+    heldScope,
+    input,
+    sweep: Boolean(sweep),
+    userId,
+  });
+
   const { blockId, mockId } = input;
 
   const [block, mock, answers] = await Promise.all([
     blockId ? findPracticeBlock({ blockId, userId }) : null,
     mockId ? findPracticeMock({ mockId, userId }) : null,
-    loadPracticeAnswers({ answerIds: input.answerIds, userId }),
+    loadPracticeAnswers({ answerIds: held.answerIds, since, userId }),
   ]);
 
   if (
@@ -122,13 +163,13 @@ async function loadCompletionScope(input: MistakePracticeFinishInput, userId: st
   }
 
   const scope = block ? block.session : mock;
-  const goal = scope ? scope.goal : await resolveGoal(input.goalId);
+  const goal = scope ? scope.goal : await resolveGoal({ goalId: input.goalId, userId });
 
   if (goal === "notFound") {
     return { status: "notFound" as const };
   }
 
-  const practiceId = block?.block.id ?? answers?.[0]?.id;
+  const practiceId = getPracticeId({ answers, block, uncountedIds: held.uncountedIds });
 
   if (!answers || !practiceId) {
     return { status: "invalid" as const };
@@ -197,27 +238,26 @@ async function finishPracticeBlock({
     userId,
   });
 
-  const finished = await finishStudyBlock({
+  const finished = await finishStudyBlockFor({
     blockId: block.block.id,
     input: { timeZone },
     sessionId: block.session.id,
+    userId,
   });
 
   return finished.status === "ready" ? finished.completion : null;
 }
 
-/** Send every answer so far after each answer and once more with ended=true on stop; retries count only fresh answers. */
-export async function finishMistakePractice(
-  input: MistakePracticeFinishInput,
-): Promise<FinishMistakePracticeResult> {
-  const session = await getSession();
-
-  if (!session) {
-    return { status: "unauthorized" };
-  }
-
-  const userId = session.user.id;
-  const scope = await loadCompletionScope(input, userId);
+/**
+ * Internal: `userId` must come from a session, or a held take's own row when the daily sweep settles
+ * a notebook run the learner left after that take. The sweep validates answers relative to the
+ * held answer and counts only takes old enough to sweep.
+ */
+export async function settleMistakePractice(
+  settlement: PracticeSettlement,
+): Promise<Exclude<FinishMistakePracticeResult, { status: "unauthorized" }>> {
+  const { input, userId } = settlement;
+  const scope = await loadCompletionScope(settlement);
 
   if (scope.status !== "ready") {
     return scope;
@@ -289,4 +329,15 @@ export async function finishMistakePractice(
     result: { ...result, ...celebration, hasMorePractice, missionMoment, queue, story },
     status: "ready",
   };
+}
+
+/** Send every answer so far after each answer and once more with ended=true on stop; retries count only fresh answers. */
+export async function finishMistakePractice(
+  input: MistakePracticeFinishInput,
+): Promise<FinishMistakePracticeResult> {
+  const session = await getSession();
+
+  return session
+    ? settleMistakePractice({ input, userId: session.user.id })
+    : { status: "unauthorized" };
 }

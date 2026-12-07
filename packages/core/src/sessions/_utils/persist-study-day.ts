@@ -6,6 +6,7 @@ import { getItemKey } from "../../plans/planner/plan-items";
 import { oweMockCatchUp } from "../../plans/replan-after-mock";
 import { type PlannedStudyDay, getPlanAllocationBlocks } from "./plan-study-day";
 import { prepareSelectedPlanSave, saveSelectedPlan } from "./save-selected-plan";
+import { keepSayItsWithinDay } from "./say-it-day-limit";
 import { type SelectedDayPlan } from "./selected-day-plan";
 import { isSelectedPlanCurrent } from "./selected-plan-current";
 import { type SessionDayContext } from "./session-placement";
@@ -93,8 +94,15 @@ export async function persistStudyDay({
         where: { userGoalDate: key },
       });
 
+      const blocks = await keepSayItsWithinDay({
+        blocks: planned.blocks,
+        localDate: day.localDate,
+        tx,
+        userId: day.userId,
+      });
+
       await tx.studySessionBlock.createMany({
-        data: planned.blocks.map((block, position) => {
+        data: blocks.map((block, position) => {
           const id = block.payload.planItemKey
             ? ids.get(block.payload.planItemKey)
             : block.payload.planItemId;

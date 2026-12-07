@@ -47,7 +47,6 @@ import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.GoalExamCountry
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearningProfileSuggestedInner
-import com.zoonk.api.models.LearningProfileSuggestedInnerLessonVariety
 import com.zoonk.api.models.TutorToolOffer
 import com.zoonk.api.models.TutorToolOfferCountry
 import kotlinx.coroutines.CoroutineScope
@@ -99,12 +98,11 @@ class PlanCountryScreenshots {
     @Config(qualifiers = "w1280dp-h900dp-land-night-xhdpi")
     fun expandedDark() = capture("expanded-dark", dark = true, interactive = false)
 
-    private val brasil = LearningProfileSuggestedInner("BR", "Brazil", null, null)
+    private val brasil = LearningProfileSuggestedInner("BR", "Brazil", null)
     private val portugal =
         LearningProfileSuggestedInner(
             "PT",
             "Portugal",
-            LearningProfileSuggestedInnerLessonVariety("pt", "BR"),
             LearningProfileSuggestedInner.Tag.HOME,
         )
 
@@ -114,7 +112,6 @@ class PlanCountryScreenshots {
             "Portugal",
             editable = true,
             kind = GoalContentCountry.Kind.CONTENT,
-            lessonVariety = LearningProfileSuggestedInnerLessonVariety("pt", "BR"),
             rebuild = rebuild,
             source = GoalContentCountry.Source.PICKED,
         )
@@ -139,7 +136,6 @@ class PlanCountryScreenshots {
                         "Argentina",
                         editable = false,
                         kind = GoalContentCountry.Kind.EXAM,
-                        lessonVariety = null,
                         rebuild = GoalContentCountry.Rebuild.NONE,
                         source = GoalContentCountry.Source.SAID,
                     ),
@@ -241,7 +237,6 @@ class PlanCountryScreenshots {
                     UUID.randomUUID(),
                     kind,
                     "pt",
-                    LearningProfileSuggestedInnerLessonVariety("pt", "BR").takeIf { kind == TutorToolOfferCountry.Kind.CONTENT_COUNTRY },
                 ),
             )
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

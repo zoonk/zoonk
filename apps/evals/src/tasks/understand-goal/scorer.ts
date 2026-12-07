@@ -1,12 +1,19 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
 const FULL = 10;
 const MIN_SCORE = 1;
 const MISS_PENALTY = 2;
 
 type ExpectedGoal = {
+  /**
+   * Whether the reading leaves the app to ask whose it is: it varies by country and no country
+   * came with it. False when either reading that places it is right (one country's own exam, or
+   * one the words placed).
+   */
+  asksCountry?: boolean;
   /** How much a learn goal asks for: a whole subject, or one bounded thing inside one. */
   breadth?: "bounded" | "field";
   /** Null when the words name no country the content is for. */
@@ -15,6 +22,8 @@ type ExpectedGoal = {
   contentCountryNot?: string;
   countryDependent?: boolean;
   displayName?: RegExp;
+  /** Countries the reading must offer first when it asks whose exam it is. */
+  examCountries?: string[];
   examDay?: "booked" | "official" | null;
   examMonth?: number;
   /** True when the learner says they haven't booked the test's day yet. */
@@ -27,6 +36,7 @@ type ExpectedGoal = {
   examTarget?: "admission" | "position" | "score" | null;
   examYear?: number;
   hasTargetDate?: boolean;
+  languageFocus?: LanguageFocus;
   month?: string;
   nativeLanguage?: string;
   ownLevel?: string;
@@ -158,7 +168,19 @@ function getCountryChecks({
   expected: ExpectedGoal;
   goal: Record<string, unknown>;
 }): [boolean, string][] {
+  const asksCountry = goal.countryDependent === true && !goal.contentCountry;
+
   return [
+    [
+      expected.asksCountry === undefined || asksCountry === expected.asksCountry,
+      asksCountry ? "asks whose it is" : "never asks whose it is",
+    ],
+    [
+      (expected.examCountries ?? []).every(
+        (code) => Array.isArray(goal.examCountries) && goal.examCountries.includes(code),
+      ),
+      `exam countries ${show(goal.examCountries)}`,
+    ],
     [
       expected.contentCountry === undefined ||
         (goal.contentCountry ?? null) === expected.contentCountry,
@@ -239,6 +261,10 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
     ],
     [!expected.purpose || goal.purpose === expected.purpose, `purpose ${show(goal.purpose)}`],
     [!expected.breadth || goal.breadth === expected.breadth, `breadth ${show(goal.breadth)}`],
+    [
+      !expected.languageFocus || goal.languageFocus === expected.languageFocus,
+      `languageFocus ${show(goal.languageFocus)}`,
+    ],
     [matchesText({ pattern: expected.role, value: goal.role }), `role ${show(goal.role)}`],
     [!expected.hasTarget || hasTarget, "target missing"],
     [

@@ -1,10 +1,10 @@
 import { LANGUAGE_AIMS } from "@zoonk/core/language/aims/language-aims";
 import { MINUTES_PER_DAY, MIN_DAILY_MINUTES } from "@zoonk/core/plans/daily-minutes";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 
 /** Weekdays as plans count them: Sunday is 0, Saturday 6. */
 const LAST_WEEKDAY = 6;
-const DAYS_PER_WEEK = 7;
 
 const previewMinutesSchema = z.int().min(MIN_DAILY_MINUTES).max(MINUTES_PER_DAY);
 

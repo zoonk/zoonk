@@ -2,6 +2,7 @@ import { readChallengeResults } from "../../learner/facts/challenge-results";
 import "server-only";
 import { readTodayPlanSession } from "../../learner/facts/today-plan-session";
 import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
+import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { previewTodayBlocks } from "../../sessions/_utils/read-study-day";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
@@ -60,6 +61,18 @@ function previewChallengeDay(challenge: OwnedChallenge) {
     : [];
 }
 
+function getHeldChallengeBlock({
+  planItemId,
+  previewBlocks,
+  todayBlock,
+}: {
+  planItemId: string;
+  previewBlocks: Awaited<ReturnType<typeof previewTodayBlocks>>;
+  todayBlock: ChallengeBlock | null;
+}) {
+  return todayBlock ?? previewBlocks.find((row) => row.payload.planItemId === planItemId);
+}
+
 export async function loadChallengeDay(challenge: OwnedChallenge) {
   const { goal, item, timeZone, today, userId } = challenge;
   const savedDayRead = readTodayPlanSession(userId, goal.id, timeZone);
@@ -94,13 +107,12 @@ export async function loadChallengeDay(challenge: OwnedChallenge) {
 
   const todayBlock = getSavedChallengeBlock({ planItemId: item.id, session: savedDay });
 
-  const heldBlock = todayBlock ?? previewBlocks.find((row) => row.payload.planItemId === item.id);
-
-  const available = getWeeklyActivity(item) !== "trickster" || Boolean(heldBlock);
+  const heldBlock = getHeldChallengeBlock({ planItemId: item.id, previewBlocks, todayBlock });
 
   const offered =
-    available &&
     !savedDay &&
+    !readUnitCallFact(item.facts) &&
+    (getWeeklyActivity(item) !== "trickster" || Boolean(heldBlock)) &&
     isOfferedBeforeOpen({
       challenge,
       heldToday: item.kind === "boss" ? timing?.when === "nextSession" : due,

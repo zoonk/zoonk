@@ -2,6 +2,8 @@ import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type PublishedLessonScreen } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
+import { type DataTables } from "../../quality/_utils/table-cells";
+import { drawScreen } from "../../quality/drawn-screens";
 import { checkLessonPrograms } from "../../quality/lesson-program-checks";
 import { type ConvertedScreen, toStepContent } from "../../steps/written-screens";
 import { type toWritingContext } from "./lesson-writing-inputs";
@@ -10,35 +12,62 @@ type Analytics = Parameters<typeof writeLessonActivities>[0]["analytics"];
 
 export const ACTIVITY_SERVICE_TIER = chooseServiceTier({ wait: "soon" });
 
-type Written = { index: number; converted: ConvertedScreen };
+type Written = { converted: ConvertedScreen; dataProblems: string[]; index: number };
+
+type WrittenScreens = Awaited<ReturnType<typeof writeLessonActivities>>["data"];
+
+function convertActivity({
+  language,
+  screen,
+  tables,
+}: {
+  language: string;
+  screen: WrittenScreens[number]["screen"] | undefined;
+  tables: DataTables;
+}): Omit<Written, "index"> {
+  if (!screen) {
+    return {
+      converted: { ok: false, problems: ["The writer didn't write this screen."] },
+      dataProblems: [],
+    };
+  }
+
+  const drawn = drawScreen({ screen, tables });
+
+  return {
+    converted: toStepContent(drawn.screen, { allowImage: true, language }),
+    dataProblems: drawn.problems,
+  };
+}
 
 /** Each written activity through core's validator, then its programs run as a learner's would be. */
 export async function checkWrittenActivities({
   indexes,
   language,
+  tables,
   written,
 }: {
   indexes: readonly number[];
   language: string;
-  written: Awaited<ReturnType<typeof writeLessonActivities>>["data"];
+  tables: DataTables;
+  written: WrittenScreens;
 }) {
-  const screens: Written[] = indexes.map((index) => {
-    const screen = written.find((entry) => entry.index === index)?.screen;
-
-    return {
-      converted: screen
-        ? toStepContent(screen, { allowImage: true, language })
-        : { ok: false, problems: ["The writer didn't write this screen."] },
-      index,
-    };
-  });
+  const screens: Written[] = indexes.map((index) => ({
+    ...convertActivity({
+      language,
+      screen: written.find((entry) => entry.index === index)?.screen,
+      tables,
+    }),
+    index,
+  }));
 
   const programs = await checkLessonPrograms(screens.map(({ converted }) => converted));
 
-  return screens.map(({ converted, index }, position) => ({
+  return screens.map(({ converted, dataProblems, index }, position) => ({
     converted,
     index,
     problems: [
+      ...dataProblems,
       ...(converted.ok ? [] : converted.problems),
       ...programs.filter((problem) => problem.screen === position).map(({ problem }) => problem),
     ],

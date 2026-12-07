@@ -1,5 +1,6 @@
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { pickMockSetTargets } from "@zoonk/core/exams/mocks/prepare-mock-questions";
 import {
@@ -10,6 +11,7 @@ import { prepareWrittenItemSet } from "@zoonk/core/library/items/prepare-item-se
 import { type ItemSetTarget, pickItemSetTargets } from "@zoonk/core/lookahead/item-set-targets";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";
+import { readItemSetData } from "../read-item-set-data";
 import { screenMockSet } from "./mock-set-overlap";
 
 /** Questions on one stimulus: enough to need reading it well, few enough for one sitting. */
@@ -32,6 +34,7 @@ async function writeItemSetStep({
   analytics,
   first,
   goalId,
+  tables,
   target,
   count,
   wait,
@@ -41,6 +44,7 @@ async function writeItemSetStep({
   wait: CallWait;
   first: ItemSetTarget["skills"][number];
   goalId?: string;
+  tables: ConfirmedDataTable[];
   target: ItemSetTarget;
 }): Promise<ItemSetToStore<WrittenSetItem> | null> {
   "use step";
@@ -50,6 +54,7 @@ async function writeItemSetStep({
   const { data, provenance } = await writeItemSet({
     analytics,
     country: first.country,
+    data: tables,
     examFormat: first.exam,
     format,
     language: first.language,
@@ -74,6 +79,7 @@ async function writeItemSetStep({
     optionLanguage: first.targetLanguage,
     provenance,
     skillIds: skills.map((skill) => skill.id),
+    tables,
     written: data,
   });
 }
@@ -93,12 +99,14 @@ export async function prepareItemSet({
 
   const context = toContentAnalytics({ analytics, scope: first, workflowRunId });
   const count = goalId ? target.skills.length : QUESTIONS_PER_SET[target.format];
+  const tables = await readItemSetData({ analytics, target, wait, workflowRunId });
 
   const written = await writeItemSetStep({
     analytics: context,
     count,
     first,
     goalId,
+    tables,
     target,
     wait,
   });

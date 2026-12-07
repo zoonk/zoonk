@@ -169,6 +169,6 @@ export function prepareOptions(
     };
   }
 
-  const problem = screenContentProblem({ content: after, kind });
+  const problem = screenContentProblem({ before, content: after, kind, tables: [] });
   return problem ? { problem } : { after: toJson(after), mintedIds, removedIds };
 }

@@ -1,0 +1,69 @@
+{
+  "connections": [
+    {
+      "connection": "Recognizing analysis choices driven by a favorable result gives the basic pattern that the later checks look for.",
+      "key": "s1",
+      "skill": "Recognize p-hacking"
+    },
+    {
+      "connection": "A p-value’s meaning helps separate evidence under a null model from claims that a hypothesis is true.",
+      "key": "s2",
+      "skill": "Interpret p-values and significance thresholds"
+    },
+    {
+      "connection": "Seeing how many tests can yield a selected finding helps spot one route from flexible analysis to p-hacking.",
+      "key": "s3",
+      "skill": "Identify selective testing"
+    },
+    {
+      "connection": "Checking outcomes and subgroups extends the search for selected findings beyond the tests considered earlier.",
+      "key": "s4",
+      "skill": "Spot selective outcomes and subgroups"
+    },
+    {
+      "connection": "Result-driven exclusions and model choices show how flexibility can shape a finding even without trying many tests.",
+      "key": "s5",
+      "skill": "Spot result-driven analysis choices"
+    },
+    {
+      "connection": "Repeatedly checking results adds a timing-based route to false positives, which later checks can address.",
+      "key": "s6",
+      "skill": "Identify problematic optional stopping"
+    },
+    {
+      "connection": "Comparing reported analyses with the full range of results helps reveal whether favorable findings were selectively presented.",
+      "key": "s7",
+      "skill": "Spot selective reporting of analyses"
+    },
+    {
+      "connection": "Understanding how many analytical choices raise false-positive risk explains why a striking result may arise by chance.",
+      "key": "s8",
+      "skill": "Explain inflated false-positive risk"
+    },
+    {
+      "connection": "Separating exploration from confirmation helps judge whether a result-driven finding was presented with appropriate limits.",
+      "key": "s9",
+      "skill": "Distinguish exploration from confirmation"
+    },
+    {
+      "connection": "Recording plans in advance gives a way to assess whether analysis flexibility was limited before results appeared.",
+      "key": "s10",
+      "skill": "Use preregistration to limit flexibility"
+    },
+    {
+      "connection": "Assessing adjustments helps judge whether multiple testing was accounted for, while keeping hidden searches in view.",
+      "key": "s11",
+      "skill": "Assess multiple-comparison adjustments"
+    },
+    {
+      "connection": "Full reporting and independent replication provide evidence for judging whether a finding survives scrutiny beyond the original analysis.",
+      "key": "s12",
+      "skill": "Assess transparency and independent replication"
+    },
+    {
+      "connection": "Bringing together signs of selective choices, false-positive risk, and transparency helps assess possible p-hacking without claiming intent.",
+      "key": "s13",
+      "skill": "Evaluate a study for p-hacking"
+    }
+  ]
+}

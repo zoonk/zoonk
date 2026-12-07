@@ -21,7 +21,7 @@ struct LessonIdeaStrip: View {
           Text(
             "Idea \(index + 1) of \(summary.ideas.count)", tableName: "Player",
             comment:
-              "Above a lesson screen: which of the lesson map's ideas (its main points) it teaches. Use one word for \"idea\" in all of these: \"Idea %lld of %lld\", \"Idea %lld\" and \"Tap an idea to see what it covers\"."
+              "Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'."
           ))
 
         if let label = idea.label {
@@ -247,7 +247,7 @@ private struct LessonOpeningIdea: View {
     Text(
       "Idea \(index + 1) of \(count)", tableName: "Player",
       comment:
-        "Above a lesson screen: which of the lesson map's ideas (its main points) it teaches. Use one word for \"idea\" in all of these: \"Idea %lld of %lld\", \"Idea %lld\" and \"Tap an idea to see what it covers\"."
+        "Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'."
     )
   }
 

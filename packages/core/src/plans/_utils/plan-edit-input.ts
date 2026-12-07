@@ -1,10 +1,10 @@
 import "server-only";
 import { type PlanEditInput } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { prisma } from "@zoonk/db";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { examStructureSchema } from "../../library/exams/blueprint-contract";
 import { getSkillArea, getWrittenTestAreas } from "../planner/graph-areas";
 import { getWeekdayMinutes, toIsoDate } from "../planner/plan-calendar";
-import { DAYS_PER_WEEK } from "../planner/plan-state";
 import { keptWritingArea } from "../planner/plan-writing-scope";
 import { listSkillHeadings } from "../planner/skill-headings";
 import { type OpenDeepening, type PlanEditLesson } from "./deepen-request";
@@ -79,6 +79,7 @@ export function toPlanEditInput({
     dailyMinutes: state.goal.dailyMinutes,
     goalKind: goal.kind,
     language: goal.language,
+    ...(state.goal.languageFocus && { languageFocus: state.goal.languageFocus }),
     skills: state.graph.skills.map((skill) => {
       const subject = headings.get(skill.skillId);
 

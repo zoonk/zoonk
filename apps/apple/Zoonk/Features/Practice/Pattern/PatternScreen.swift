@@ -67,13 +67,11 @@ struct PatternScreen: View {
       PracticeTaskLayout {
         VStack(alignment: .leading, spacing: 8) {
           Text(
-            "Mistake pattern", tableName: "Practice",
-            comment: "Eyebrow over a noticed mistake pattern."
+            "Mistake pattern", tableName: "Practice"
           )
           .typeStyle(.note.weight(.medium)).foregroundStyle(.mutedForeground)
           Text(
-            "Just typos", tableName: "Practice",
-            comment: "Title when recent mistakes were only typos."
+            "Just typos", tableName: "Practice"
           )
           .typeStyle(.heroTitle)
           Text(
@@ -87,7 +85,7 @@ struct PatternScreen: View {
       }
       .navigationTitle(
         Text(
-          "Mistake pattern", tableName: "Practice", comment: "Title of a mistake pattern screen.")
+          "Mistake pattern", tableName: "Practice")
       )
       // Read once, it steps aside: a typos note never needs to come back.
       .task { await dismissTypos() }
@@ -99,39 +97,39 @@ struct PatternScreen: View {
         } actions: {
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Practice", table: "Practice", comment: "Starts a mistake pattern's drill.")
+              "Practice", table: "Practice")
           ) {
             step = .question(0)
           }
         }
         .navigationTitle(
           Text(
-            "Mistake pattern", tableName: "Practice", comment: "Title of a mistake pattern screen.")
+            "Mistake pattern", tableName: "Practice")
         )
       case .question(let index):
         drillQuestion(pattern, index: index)
       case .result(let result):
         ResultStory(earned: StoryBeat.earned(from: DayResult(result), id: "pattern:\(pattern.id)"))
         {
-          next in
+          page in
           PracticeTaskLayout(isResult: true) {
             PracticeResultTitle(
               title: LocalizedStringResource(
-                "Practice done", table: "Practice", comment: "End of a practice run."),
+                "Practice done", table: "Practice"),
               detail: result.correct == result.total
                 ? LocalizedStringResource(
-                  "You've got this rule.", table: "Practice",
-                  comment: "End of a pattern drill, all right.")
+                  "You've got this rule.", table: "Practice")
                 : nil)
             PracticeResultNumbers(
               correct: result.correct, total: result.total, brainPower: result.brainPower)
           } actions: {
-            if let next {
+            if let next = page.next {
               ResultContinueButton(action: next)
             } else {
               doneButton
             }
           }
+          .taskProgressBar(page.dots)
         } wayOn: {
           doneButton
         }
@@ -168,10 +166,9 @@ struct PatternScreen: View {
     let goOn = PracticeMainButton(
       title: isLast
         ? LocalizedStringResource(
-          "See result", table: "Practice",
-          comment: "Ends a pattern drill to see its result.")
+          "See result", table: "Practice")
         : LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade."),
+          "Continue", table: "Practice"),
       isBusy: isSaving
     ) {
       if isLast {
@@ -204,7 +201,7 @@ struct PatternScreen: View {
       } else {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Check", table: "Practice", comment: "Sends the answer to be graded."),
+            "Check", table: "Practice"),
           isDisabled: draft == nil
         ) {
           guard case .choice(let picked) = draft else { return }
@@ -217,7 +214,7 @@ struct PatternScreen: View {
     .announcesStatus(checkedQuestion?.announcement)
     .answerSounds(answer: draft, verdict: checkedQuestion?.verdict.sound)
     .navigationTitle(
-      Text("Mistake pattern", tableName: "Practice", comment: "Title of a mistake pattern screen.")
+      Text("Mistake pattern", tableName: "Practice")
     )
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
@@ -225,8 +222,7 @@ struct PatternScreen: View {
           showsRule = true
         } label: {
           Text(
-            "See the rule", tableName: "Practice",
-            comment: "Opens a pattern's rule during its drill.")
+            "See the rule", tableName: "Practice")
         }
       }
     }
@@ -236,7 +232,7 @@ struct PatternScreen: View {
           PatternRuleView(pattern: pattern).scenePadding()
         }
         .navigationTitle(
-          Text("The rule", tableName: "Practice", comment: "Title of a pattern's rule.")
+          Text("The rule", tableName: "Practice")
         )
         .navigationBarTitleDisplayMode(.inline)
         .sheetClose { showsRule = false }
@@ -261,8 +257,8 @@ struct PatternScreen: View {
     PracticeMainButton(
       title: inDay
         ? LocalizedStringResource(
-          "Continue", table: "Practice", comment: "Moves on after a grade.")
-        : LocalizedStringResource("Done", table: "Practice", comment: "Leaves a finished screen.")
+          "Continue", table: "Practice")
+        : LocalizedStringResource("Done", table: "Practice")
     ) {
       dismiss()
     }
@@ -422,10 +418,9 @@ private struct PatternCaseLine: View {
     .accessibilityLabel(
       isRight
         ? Text(
-          "Correct version", tableName: "Practice",
-          comment: "Label of the corrected sentence in a pattern.")
+          "Correct version", tableName: "Practice")
         : Text(
-          "You said", tableName: "Practice", comment: "Label of the learner's slip in a pattern.")
+          "You said", tableName: "Practice")
     )
     .accessibilityValue(Text(parts.before + parts.changed + parts.after))
   }

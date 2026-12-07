@@ -209,7 +209,7 @@ struct StepHeader: View {
       .listRowBackground(Color.clear)
     }
     // Main's step reads on from its heading, a row's room below it, not a section's.
-    .listSectionSpacing(0)
+    .sectionSpacing(0)
   }
 }
 
@@ -370,14 +370,6 @@ private struct CountryQuestion: View {
         }
       }
       .locksWhileSaving()
-
-      if let notice {
-        Text(notice)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-          .listRowSeparator(.hidden)
-          .announcesStatus(notice)
-      }
     } buttons: {
       StepButtons(canContinue: picked != nil, skipIcon: .skip) {
         if let picked {
@@ -411,10 +403,6 @@ private struct CountryQuestion: View {
     }
 
     return [picked] + listed
-  }
-
-  private var notice: String? {
-    picked?.lessonVariety.map(lessonLanguageLine)
   }
 }
 

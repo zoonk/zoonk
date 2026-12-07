@@ -1,6 +1,6 @@
+import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
 import { decodeHtmlEntities } from "../_utils/html-entities";
-import { type FocusPart, joinPartsByArea, toPartName } from "./focus-part-names";
-import { listNamedSubjects, matchAreas } from "./plan-edit-areas";
+import { matchAreas } from "./plan-edit-areas";
 import {
   type DateOperation,
   type TimeOperation,
@@ -15,6 +15,12 @@ import {
   type OpenDeepeningProposal,
   toDeepenOperation,
 } from "./plan-edit-deepening";
+import {
+  type FocusOperation,
+  type PlanEditSkill,
+  type RawFocusPart,
+  toFocusOperation,
+} from "./plan-edit-focus";
 import { type PlanEditTopic, toTopicsOperation } from "./plan-edit-topics";
 import { keepReducedOutOfFocus } from "./reduced-focus";
 
@@ -32,10 +38,11 @@ type ActivityKind = "restoreActivities" | "skipActivities";
 type PlanEditOperation =
   | { activities: (typeof LANGUAGE_ACTIVITIES)[number][]; kind: ActivityKind }
   | { areas: string[]; kind: AreaKind }
-  | { areas: string[]; kind: "focusAreas"; parts?: FocusPart[] }
+  | FocusOperation
   | { areas: string[]; kind: "setAreaStart"; start: (typeof AREA_STARTS)[number] }
   | { bias: (typeof DIFFICULTY_BIASES)[number]; kind: "setDifficultyBias" }
   | { bias: (typeof PRACTICE_BIASES)[number]; kind: "setPracticeBias" }
+  | { focus: LanguageFocus; kind: "setLanguageFocus" }
   | DateOperation
   | TimeOperation
   | { cadence: (typeof WRITTEN_CADENCES)[number]; kind: "setWrittenCadence" }
@@ -54,15 +61,14 @@ export type PlanEdit = {
 /** A few short phrases are all a reply needs to answer them. */
 const MAX_LEFT_OUT = 3;
 
-type RawPart = { area: string; name: string; skills: string[] };
-
 type RawChange = {
   activities: (typeof LANGUAGE_ACTIVITIES)[number][] | null;
   areas: string[] | null;
   cadence: (typeof WRITTEN_CADENCES)[number] | null;
-  parts: RawPart[] | null;
+  parts: RawFocusPart[] | null;
   bias: string | null;
   date: string | null;
+  focus?: string | null;
   kind: string;
   lessons?: number | null;
   minutes: number | null;
@@ -72,9 +78,6 @@ type RawChange = {
   weekdays: number[] | null;
 };
 
-/** `subject`: the notice heading its topics fall under in its area, when the notice has headings. */
-export type PlanEditSkill = { area: string; name: string; skillId: string; subject?: string };
-
 type Context = {
   dailyMinutesLimits: { min: number; max: number };
   examStrategyOffered?: boolean;
@@ -82,6 +85,7 @@ type Context = {
   openProposal?: OpenDeepeningProposal;
   areas: readonly string[];
   goalKind: string;
+  languageFocus?: LanguageFocus;
   request?: string;
   /** What the model says it changed, which a narrowed focus has to agree with. */
   summary?: string;
@@ -91,10 +95,6 @@ type Context = {
   today: string;
   writtenParts?: readonly string[];
 };
-
-export function toSkillKey(index: number): string {
-  return `K${index + 1}`;
-}
 
 function toAreas({ context, values }: { context: Context; values: readonly string[] | null }) {
   return matchAreas({ areas: context.areas, values });
@@ -115,90 +115,6 @@ function toAreaOperation({
 }): PlanEditOperation | null {
   const areas = toAreas({ context, values: change.areas });
   return areas.length > 0 ? { areas, kind } : null;
-}
-
-/** A part left with no skills is dropped, so its area is focused whole. */
-function toFocusParts({
-  areas,
-  context,
-  parts,
-}: {
-  areas: readonly string[];
-  context: Context;
-  parts: readonly RawPart[];
-}): FocusPart[] {
-  const skills = context.skills ?? [];
-  const byKey = new Map(skills.map((skill, index) => [toSkillKey(index), skill]));
-
-  const named = parts.flatMap((part) => {
-    const [area] = toAreas({ context, values: [part.area] });
-    const name = toPartName(part.name);
-
-    const skillIds = [
-      ...new Set(
-        part.skills.flatMap((key) => {
-          const skill = byKey.get(key.trim());
-          return skill && skill.area === area ? [skill.skillId] : [];
-        }),
-      ),
-    ];
-
-    return area && areas.includes(area) && name && skillIds.length > 0
-      ? [{ area, name, skillIds }]
-      : [];
-  });
-
-  return joinPartsByArea({ language: context.language, parts: named });
-}
-
-/** The model can take "mais história" for all of Ciências Humanas: the subjects named narrow it. */
-function toNamedSubjectParts({
-  areas,
-  context,
-  parts,
-}: {
-  areas: readonly string[];
-  context: Context;
-  parts: readonly FocusPart[];
-}): FocusPart[] {
-  return areas.flatMap((area) => {
-    const own = (context.skills ?? []).filter((skill) => skill.area === area && skill.subject);
-
-    const named = listNamedSubjects({
-      area,
-      areas: context.areas,
-      request: context.request ?? "",
-      subjects: [...new Set(own.flatMap((skill) => (skill.subject ? [skill.subject] : [])))],
-      summary: context.summary ?? "",
-    });
-
-    return parts.some((part) => part.area === area)
-      ? []
-      : named.map((subject) => ({
-          area,
-          name: subject,
-          skillIds: own.filter((skill) => skill.subject === subject).map((skill) => skill.skillId),
-        }));
-  });
-}
-
-/** A focus always says its parts, none for whole areas, so it replaces an earlier focus's parts. */
-function toFocusOperation({
-  change,
-  context,
-}: {
-  change: RawChange;
-  context: Context;
-}): PlanEditOperation | null {
-  const areas = toAreas({ context, values: change.areas });
-  const parts = toFocusParts({ areas, context, parts: change.parts ?? [] });
-
-  const named = joinPartsByArea({
-    language: context.language,
-    parts: toNamedSubjectParts({ areas, context, parts }),
-  });
-
-  return areas.length > 0 ? { areas, kind: "focusAreas", parts: [...parts, ...named] } : null;
 }
 
 function toAreaStartOperation({
@@ -264,6 +180,32 @@ function toBiasOperation(change: RawChange): PlanEditOperation | null {
   return null;
 }
 
+function toFocusChange({
+  change,
+  context,
+}: {
+  change: RawChange;
+  context: Context;
+}): PlanEditOperation | null {
+  const { focus = null } = change;
+
+  if (
+    !context.languageFocus ||
+    !includes(LANGUAGE_FOCUSES, focus) ||
+    focus === context.languageFocus
+  ) {
+    return null;
+  }
+
+  return { focus, kind: "setLanguageFocus" };
+}
+
+function toSettingOperation({ change, context }: { change: RawChange; context: Context }) {
+  return change.kind === "setLanguageFocus"
+    ? toFocusChange({ change, context })
+    : toBiasOperation(change);
+}
+
 /** Before the goal's date, since topics after it are never studied. Null spreads them instead. */
 function toTopicsStart({ context, date }: { context: Context; date: string | null }) {
   if (!isValidDate(date) || date < context.today) {
@@ -289,7 +231,7 @@ function toOperation({
     case "clearTargetDate":
       return toDateOperation({ change, today: context.today });
     case "focusAreas":
-      return toFocusOperation({ change, context });
+      return toFocusOperation({ areas: change.areas, context, parts: change.parts });
     case "skipAreas":
     case "restoreAreas":
     case "reduceAreas":
@@ -316,7 +258,7 @@ function toOperation({
         topics: change.topics ?? [],
       });
     default:
-      return toBiasOperation(change);
+      return toSettingOperation({ change, context });
   }
 }
 

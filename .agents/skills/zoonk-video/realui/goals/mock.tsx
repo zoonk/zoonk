@@ -240,7 +240,7 @@ function mockView(lang: Lang, state: "running" | "finished"): Mock {
       lang === "pt"
         ? { area: null, day: 2, kind: "full" }
         : { area: null, day: null, kind: "half" },
-    scoreNotes: { noticeScoring: null, relative: false, scale: null },
+    scoreNotes: { counts: "rightAnswers", noticeScoring: null, relative: false, scale: null },
     speaking: null,
     sizeSource: {
       formats: "notice",

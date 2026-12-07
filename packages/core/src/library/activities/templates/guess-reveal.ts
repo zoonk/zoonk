@@ -61,7 +61,18 @@ function workingIssues(fields: GuessRevealFields, value: number | null) {
 export const guessRevealTemplate = defineActivityTemplate({
   checks: ["numeric"],
   description:
-    'Guess on a scale first (linear or log), then see the real value next to the guess, so the gap is memorable, like how many seconds are in a year or how much the usual world map shrinks Africa. The real value is computed by code (`truth.kind` "computed": an expression and the workings that reach it) or cited data (`truth.kind` "cited": the value, with its source in `data`). Fills: the question, the scale and its range, the real value, an optional concrete comparison and the takeaway.',
+    'Guess on a scale first (linear or log), then see the real value next to the guess, so the gap is memorable, like how many seconds are in a year or how much the usual world map shrinks Africa. The real value is computed by code (`truth.kind` "computed": an expression and the workings that reach it) or a published figure (`truth.kind` "cited": its value is drawn from one cell of a `DATA` table named in `data`). Fills: the question, the scale and its range, the real value, an optional concrete comparison and the takeaway.',
+  drawsData: {
+    count: (fields) => (fields.truth.kind === "cited" ? 1 : 0),
+    fill: (fields, { cells: [cell], unit }) =>
+      cell
+        ? {
+            ...fields,
+            truth: { kind: "cited" as const, value: cell.value },
+            unit: unit ?? fields.unit,
+          }
+        : fields,
+  },
   fields: guessRevealFields,
   formulas: (fields) =>
     fields.truth.kind === "computed"

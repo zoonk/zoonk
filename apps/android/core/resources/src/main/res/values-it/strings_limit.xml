@@ -31,7 +31,7 @@
   "limit_map_enough_today": "e37dfe817320a921c9dd26519cccbc97e49ae40d612dd27818f6e4736976ea75",
   "limit_map_enough_tomorrow": "fcb00c3bbd7565778bf1c864d9ced72f3288af23ead96b5c30fddd8f606d0b7c",
   "limit_map_needs_subscription": "01bd7c3f9b2c5c5928ed95a8477fc1460794c69f7b2825f5835330e6086726ae",
-  "limit_map_needs_subscription_line": "92f584b182ccd2ad88b3d7806ca9295209d0b32c92fd2c21bc343297f5816afa",
+  "limit_map_needs_subscription_line": "7fc1f0d727d5bc98ea0fbcf179283724e79cc5d6758a122ac2f8f8719d517db1",
   "limit_map_not_enough": "dce0deaed794d8762ef6299947fe77af6f579566baa954c77e6151e2a143640f",
   "limit_map_ready": "2153c14fddec84427560bc445ed32eeb6f5fb5d6ff33c51ba3b986836fcdea0f",
   "limit_messages_day": "de137e8a291f568fe87cc9beeb1c5e1e851e1a2fa93fff2459d2a90f06973c57",
@@ -43,7 +43,7 @@
   "limit_more_later_today_or_subscribe": "8490b76b43d96e3c449f10dd2bbb0e70146d9b3ca969885aa522613bb7b1715e",
   "limit_more_on": "bc6860bab0fab00c7bbdbd9e47e3c309d133e0ba9a70a084ba681a61a899f728",
   "limit_more_on_or_subscribe": "e33722c8e114fc82ed9688db29977ab99000262ddea8cc171dfff237d393a59c",
-  "limit_more_tomorrow": "256de6323af6c9d1af4405effc4289b7deb43e95817ed78ade9c5c8cdb0db344",
+  "limit_more_tomorrow": "4134630e00410e547c70042082cd6e659614ebac5ace1298060acf7858dbf298",
   "limit_more_tomorrow_or_subscribe": "d74cb22b0658dc05f8e2ab231f13f171f0a2c59407d35fabf465cb37c889c3ac",
   "limit_outlines_day": "e80223f722824d1631d0f2e3c1562a85aa14677b9fd7c0aceb9ac8f27bec3d73",
   "limit_outlines_guest": "d88a17a46ed3268c2ce6e9498e18b8f13561428e52fda1e7ec55d4a844f67655",
@@ -85,7 +85,9 @@
         <item quantity="other">Fai una breve pausa. Puoi riprovare tra %1$s minuti.</item>
     </plurals>
     <string name="limit_sign_up_required">Serve un account gratuito</string>
-    <string name="limit_more_tomorrow">Altro domani.</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
+    <string name="limit_more_tomorrow">Potrai continuare domani.</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow_or_subscribe">Potrai continuare domani, oppure abbonati per farlo subito.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">Potrai continuare più tardi in giornata.</string>
@@ -132,7 +134,7 @@
     <string name="limit_map_ready">Puoi creare questa mappa ora</string>
     <string name="limit_map_needs_subscription">Per questa mappa serve un abbonamento</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map needs every lesson of its chapter, and this chapter has more lessons than a free learner can start. -->
-    <string name="limit_map_needs_subscription_line">Questo capitolo ha più lezioni di quante ne puoi seguire gratis.</string>
+    <string name="limit_map_needs_subscription_line">Questo capitolo ha più lezioni di quante puoi seguire gratis.</string>
     <string name="limit_mind_maps_guest">Per altre mappe mentali serve un account</string>
     <string name="limit_mind_maps_day">Hai raggiunto il limite di nuove mappe mentali per oggi</string>
     <string name="limit_mind_maps_used">Hai esaurito le mappe mentali</string>
@@ -174,7 +176,7 @@
     <string name="limit_label_uploads">Caricamenti</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">Nuove mappe</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Tempo per le conversazioni</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">Lezioni anticipate</string>

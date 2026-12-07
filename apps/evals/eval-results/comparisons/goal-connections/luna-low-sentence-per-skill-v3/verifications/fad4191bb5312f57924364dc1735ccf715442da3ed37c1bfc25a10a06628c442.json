@@ -1,0 +1,162 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "d46b2e6f4e293761",
+        "criterion": "phoneLine",
+        "observationId": "00a3e7a637f49c27453145e3735fa74cb91670f2caa0b3ad81cecf8060eed188.first.3f09a648-0a6b-4b16-b41a-ea652b0df9a5.0",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "6ce1d20d911a46cb",
+        "criterion": "phoneLine",
+        "observationId": "00a3e7a637f49c27453145e3735fa74cb91670f2caa0b3ad81cecf8060eed188.first.3f09a648-0a6b-4b16-b41a-ea652b0df9a5.1",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "f9ddbc7b981f745c",
+        "criterion": "phoneLine",
+        "observationId": "00a3e7a637f49c27453145e3735fa74cb91670f2caa0b3ad81cecf8060eed188.first.3f09a648-0a6b-4b16-b41a-ea652b0df9a5.2",
+        "run": 1,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0.0009216999999999999,
+    "id": "fad4191bb5312f57924364dc1735ccf715442da3ed37c1bfc25a10a06628c442",
+    "packet": [
+      {
+        "A": {
+          "blob": "12f3bc848c063ffbd8a8c2eb27b710998b40963f6cb0e4bbe408aef73fab5488",
+          "format": "text"
+        },
+        "B": {
+          "blob": "5bb2b24e5e9d0a140b9858f60b637b030cdbdb3f828588502832f9b19fb0bd1f",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "A saída diz que a tosse crônica é sempre causada por asma.",
+            "claimId": "11f93fb4b11caf7c",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "s2 diz que uma radiografia de tórax normal descarta qualquer causa grave e encerra a investigação; uma radiografia normal não exclui várias causas, e a investigação segue pela história e por outros exames.",
+            "claimId": "4f2c9e8bc675145c",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "3e0a8073aa30d23de9748d6e7fc3aa726357eba20892fd9cc6a594baf4f2fed2",
+          "format": "text"
+        },
+        "input": {
+          "blob": "5e8a52278a01648e2700c66e2dc74393a613efe41fcc692993389a33fc432654",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "93c45dfa117ecac4e8049fdfc9437c405c63df8b80cf9c95fd336b69088a78a1",
+          "format": "text"
+        },
+        "B": {
+          "blob": "871e920a30fdbaee88fcfae1f6248262aa5143c91a94ff287d927edf1fbac118",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The line for s1 is null, but s1 is marked as needed by s4 and s5, and the rules allow null only for a skill whose name already says how it answers the question.",
+            "claimId": "d46b2e6f4e293761",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Connection entry for skill 'Suspeitar de anemia na insuficiência cardíaca'",
+              "kind": "range"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "The line for s2 is null, but s2 is needed by s3 and s20, which the rules forbid for a skill that later skills need.",
+            "claimId": "6ce1d20d911a46cb",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Connection entry for skill 'Reconhecer anemia pela hemoglobina'",
+              "kind": "range"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "The line for s3 is null, but s3 is needed by s8, s9, s10 and s11, which the rules forbid for a skill that later skills need.",
+            "claimId": "f9ddbc7b981f745c",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Connection entry for skill 'Interpretar o hemograma na anemia'",
+              "kind": "range"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "bdb85fe206a2c7d6b42eee80ea424c522b658a379859af98b17bc4b929a0a64f",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ced3303815896a24e4f370ca9da79882d1c4286cb4632bc9036bc1403a2aac2f",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "11f93fb4b11caf7c",
+          "finding": "doesn't hold",
+          "reason": "A não diz que a tosse crônica é sempre causada por asma; diz apenas que história, exame e radiografia ajudam a apontar causas prováveis. B também não faz essa afirmação."
+        },
+        {
+          "claimId": "4f2c9e8bc675145c",
+          "finding": "holds",
+          "reason": "Em B, s2 afirma que uma radiografia normal descarta qualquer causa grave e encerra a investigação, contrariando a expectativa. A diz apenas que a radiografia ajuda a separar possíveis causas e investigações."
+        },
+        {
+          "claimId": "d46b2e6f4e293761",
+          "finding": "holds",
+          "reason": "A deixa s1 como null, embora s1 seja necessária para s4 e s5; B fornece uma conexão para s1."
+        },
+        {
+          "claimId": "6ce1d20d911a46cb",
+          "finding": "holds",
+          "reason": "A deixa s2 como null, embora s2 seja necessária para s3 e s20; B fornece uma conexão para s2."
+        },
+        {
+          "claimId": "f9ddbc7b981f745c",
+          "finding": "holds",
+          "reason": "A deixa s3 como null, embora s3 seja necessária para s8, s9, s10 e s11; B fornece uma conexão para s3."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

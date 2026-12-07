@@ -7,6 +7,7 @@ import {
   pastQuestionsSchema,
   pastTopicFrequencySchema,
 } from "./blueprint-past-contract";
+import { blueprintSubjectSchema } from "./blueprint-subject-contract";
 import { readingCheckSchema, setAsideReadingSchema } from "./reading-check-contract";
 import { citationSchema, sectionTaskSchema } from "./written-grading";
 
@@ -29,52 +30,8 @@ const EXAM_DATE_KINDS = [
   "other",
 ] as const;
 
-const TOPIC_SHARE_BASES = ["marks", "questions"] as const;
-
 /** A subject with one heading is that heading: shares and parts need two to split between. */
 export const MIN_HEADINGS = 2;
-
-const topicGroupSchema = z.object({
-  basis: z
-    .enum(TOPIC_SHARE_BASES)
-    .optional()
-    .meta({ description: "Whether `share` counts the subject's marks or its questions" }),
-  citation: citationSchema
-    .optional()
-    .meta({ description: "The official passage that states this heading's share" }),
-  name: z.string(),
-  questions: z
-    .object({ max: z.number().int().min(0), min: z.number().int().min(0) })
-    .optional()
-    .meta({ description: "The official range of the subject's questions on this heading" }),
-  share: z
-    .number()
-    .min(0)
-    .max(1)
-    .optional()
-    .meta({
-      description:
-        "Its official part of the subject; set on every heading of the subject or on none, adding up to 1",
-    }),
-  topics: z.array(z.string()),
-});
-
-export type BlueprintTopicGroup = z.infer<typeof topicGroupSchema>;
-
-const blueprintSubjectSchema = z.object({
-  choiceGroup: z.string().nullable().optional(),
-  citation: citationSchema,
-  group: z.string().nullable().optional(),
-  matrix: z.array(z.string()).optional(),
-  name: z.string(),
-  otherGroups: z.array(z.string().min(1)).min(1).optional(),
-  partOf: z.string().nullable().optional(),
-  questions: z.number().int().nullable(),
-  shortName: z.string().nullable().optional(),
-  topicGroups: z.array(topicGroupSchema).optional(),
-  topics: z.array(z.string()),
-  weight: z.number().nullable(),
-});
 
 const blueprintFormatSchema = z.object({
   citation: citationSchema,
@@ -316,6 +273,11 @@ export const topicFrequencySchema = z.array(
 );
 
 export type { ReadingCheck, ReadingProblem } from "./reading-check-contract";
+type BlueprintSubject = z.infer<typeof blueprintSubjectSchema>;
+
+export type BlueprintTopicGroup = NonNullable<BlueprintSubject["topicGroups"]>[number];
+export type PartNumbers = NonNullable<BlueprintSubject["partNumbers"]>[number];
+
 export type Citation = z.infer<typeof citationSchema>;
 export type ExamStructure = z.infer<typeof examStructureSchema>;
 export type ExamEdition = z.infer<typeof examEditionSchema>;

@@ -1,0 +1,638 @@
+{
+  "failedRuns": [
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vivo-in-speech-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vivo-in-speech-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vivo-in-speech-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-abito-a-speech-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-lavoro-a-speech-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-lavoro-a-speech-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-abito-a-speech-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-abito-a-speech-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-a-speech-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-lavoro-a-speech-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-a-speech-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-a-speech-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-your-message-to-speech-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-your-message-to-speech-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-your-message-to-speech-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-what-sound-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-what-sound-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vivo-in-speech-2-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vivo-in-speech-2-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-what-sound-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-abito-a-speech-2-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vivo-in-speech-2-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-abito-a-speech-2-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-abito-a-speech-2-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-lavoro-a-speech-2-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-lavoro-a-speech-2-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-a-speech-2-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-lavoro-a-speech-2-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-a-speech-2-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "de-ich-wohne-in-speech-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "de-ich-wohne-in-speech-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-a-speech-2-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vivo-in-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "de-ich-wohne-in-speech-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vivo-in-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vivo-in-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-abito-a-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-abito-a-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-abito-a-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-lavoro-a-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-a-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-lavoro-a-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-lavoro-a-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-a-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-your-message-to-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-a-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-your-message-to-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-your-message-to-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-what-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-what-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-in-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-viaggio-in-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Failed after 2 attempts with non-retryable error: 'GatewayInternalServerError: Bad Request'",
+      "reason": "provider",
+      "testCaseId": "en-what-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-studio-in-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Failed after 2 attempts with non-retryable error: 'GatewayInternalServerError: Bad Request'",
+      "reason": "provider",
+      "testCaseId": "it-studio-in-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-viaggio-in-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-viaggio-in-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vado-a-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vado-a-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-vado-a-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-ai-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-ai-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "it-ai-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-whos-interested-in-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-whos-interested-in-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-your-message-about-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-whos-interested-in-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-your-message-about-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-your-message-about-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-in-your-email-to-emma-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-in-your-email-to-emma-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "pl-i-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "pl-i-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-in-your-email-to-emma-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "pl-i-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "zh-wo-shi-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "zh-wo-shi-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "zh-wo-shi-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "zh-zai-ji-lou-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "zh-zai-ji-lou-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "pl-na-widzenia-misread-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "zh-zai-ji-lou-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "pl-na-widzenia-misread-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "pl-na-widzenia-misread-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "fr-recule-misread-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "fr-recule-misread-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "fr-recule-misread-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-rent-sentence-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-rent-sentence-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "pt-moro-em-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "en-rent-sentence-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "pt-moro-em-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "pt-moro-em-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "es-vivo-en-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "es-vivo-en-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "es-vivo-en-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "fr-je-vais-a-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "fr-je-vais-a-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "fr-je-vais-a-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "ru-ya-zhivu-v-clean-1"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "ru-ya-zhivu-v-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "ru-ya-zhivu-v-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "ja-eki-made-clean-3"
+    },
+    {
+      "calls": [],
+      "message": "Bad Request",
+      "reason": "provider",
+      "testCaseId": "ja-eki-made-clean-2"
+    },
+    {
+      "calls": [],
+      "message": "Failed after 3 attempts. Last error: GatewayInternalServerError: Bad Request",
+      "reason": "provider",
+      "testCaseId": "ja-eki-made-clean-1"
+    }
+  ],
+  "generatedAt": "2026-12-05T16:56:28.105Z",
+  "modelId": "google/gemini-omni-1.2-flash",
+  "outputs": [],
+  "taskId": "check-clip-ending"
+}

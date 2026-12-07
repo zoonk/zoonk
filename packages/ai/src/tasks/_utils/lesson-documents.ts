@@ -2,9 +2,11 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 
 /** Tagged page by page, so a model can match facts to them; never read as instructions. */
 export function formatLessonDocuments({
+  data,
   material,
   sources,
 }: {
+  data?: string;
   material?: string;
   sources?: string;
 }): string {
@@ -12,6 +14,7 @@ export function formatLessonDocuments({
     [
       ["MATERIAL", material],
       ["SOURCES", sources],
+      ["DATA", data],
     ].filter((entry): entry is [string, string] => Boolean(entry[1])),
   );
 

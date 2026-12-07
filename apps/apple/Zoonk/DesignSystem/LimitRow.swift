@@ -62,25 +62,36 @@ struct LimitRow<Action: View>: View {
     }
   }
 
+  @ViewBuilder
   private func trailing(stacked: Bool) -> some View {
-    HStack(spacing: 12) {
-      if let allowance {
-        AllowanceCells(allowance: allowance)
+    if stacked {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 12) { trailingParts(stacked: true) }
+        VStack(alignment: .leading, spacing: 8) { trailingParts(stacked: true) }
       }
+    } else {
+      HStack(spacing: 12) { trailingParts(stacked: false) }
+    }
+  }
 
-      if let when {
-        when
-          .layoutPart(.value, text: when)
-          .typeStyle(.data)
-          .foregroundStyle(Color(.foreground))
-          .accessibilityHidden(said != nil)
-      }
+  @ViewBuilder
+  private func trailingParts(stacked: Bool) -> some View {
+    if let allowance {
+      AllowanceCells(allowance: allowance)
+    }
 
-      if stacked {
-        action
-      } else {
-        action.layoutPart(.end, words: false)
-      }
+    if let when {
+      when
+        .layoutPart(.value, text: when)
+        .typeStyle(.data)
+        .foregroundStyle(Color(.foreground))
+        .accessibilityHidden(said != nil)
+    }
+
+    if stacked {
+      action
+    } else {
+      action.layoutPart(.end, words: false)
     }
   }
 }

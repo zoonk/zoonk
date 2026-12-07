@@ -1,5 +1,4 @@
-import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
-import { isLanguageRegion } from "@zoonk/utils/language-regions";
+import { isCountryCode } from "@zoonk/utils/countries";
 import { type GoalContentCountry } from "../country-contract";
 
 export function toCountryChoice({ code, language }: { code: string | null; language: string }) {
@@ -8,20 +7,6 @@ export function toCountryChoice({ code, language }: { code: string | null; langu
   }
 
   return { code, name: new Intl.DisplayNames([language], { type: "region" }).of(code) ?? code };
-}
-
-export function getLessonVariety({
-  code,
-  language,
-}: {
-  code: string;
-  language: string;
-}): GoalContentCountry["lessonVariety"] {
-  const ownCountry = getLanguageCountry(language);
-
-  return ownCountry && code !== ownCountry && isLanguageRegion({ language, region: code })
-    ? { language, region: ownCountry }
-    : null;
 }
 
 export function toContentCountryView({
@@ -45,12 +30,5 @@ export function toContentCountryView({
     return null;
   }
 
-  return {
-    ...country,
-    editable,
-    kind,
-    lessonVariety: getLessonVariety({ code: country.code, language }),
-    rebuild,
-    source,
-  };
+  return { ...country, editable, kind, rebuild, source };
 }

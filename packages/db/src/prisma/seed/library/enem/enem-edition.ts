@@ -1,9 +1,8 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { localDay } from "../../_utils/dates";
 
 const SUNDAY = 0;
 const NOVEMBER = 10;
-const DAYS_PER_WEEK = 7;
 
 const EXAM_TIME_ZONE = "America/Sao_Paulo";
 

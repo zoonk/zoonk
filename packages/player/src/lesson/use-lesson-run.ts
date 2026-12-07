@@ -26,6 +26,7 @@ export function useLessonRun({
   const runRef = useRef<Promise<StartedRun | null> | null>(null);
   const beforeStartRef = useRef<(() => Promise<boolean>) | null>(null);
   const pendingRef = useRef(new Set<Promise<unknown>>());
+  const disputesRef = useRef(new Set<Promise<unknown>>());
   const screensRef = useRef(new Map<string, ScreenQueue>());
   const heldRef = useRef(new Map<string, HeldAnswer>());
   const { closeClock, flushClock, resendClock, runClock } = useLessonClock(adapters);
@@ -95,6 +96,27 @@ export function useLessonRun({
     return request;
   }, []);
 
+  /** "I said it right" on its way, which the lesson's end waits for and every answer too. */
+  const keepDispute = useCallback(
+    <T>(request: Promise<T>): Promise<T> => {
+      disputesRef.current.add(request);
+
+      void request.then(
+        () => disputesRef.current.delete(request),
+        () => disputesRef.current.delete(request),
+      );
+
+      return keepPending(request);
+    },
+    [keepPending],
+  );
+
+  /** An answer counts the run's held takes, so a dispute still on its way reaches the server first. */
+  const ensureRunForAnswer = useCallback(async () => {
+    await Promise.allSettled(disputesRef.current);
+    return ensureRun();
+  }, [ensureRun]);
+
   const getQueue = useCallback((stepId: string): ScreenQueue => {
     const queue = screensRef.current.get(stepId) ?? { last: Promise.resolve(), sending: null };
     screensRef.current.set(stepId, queue);
@@ -114,7 +136,7 @@ export function useLessonRun({
     adapters,
     beforeStartRef,
     dispatch,
-    ensureRun,
+    ensureRun: ensureRunForAnswer,
     getQueue,
     heldRef,
     keepPending,
@@ -130,5 +152,17 @@ export function useLessonRun({
     return saved;
   }, [flushClock, resendKept]);
 
-  return { closeClock, ensureRun, flushUnsaved, hold, keepGrade, reopen, resendUnsaved, startRun };
+  return {
+    closeClock,
+    ensureRun,
+    ensureRunForAnswer,
+    flushUnsaved,
+    hold,
+    keepDispute,
+    keepGrade,
+    keepPending,
+    reopen,
+    resendUnsaved,
+    startRun,
+  };
 }

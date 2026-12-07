@@ -9,7 +9,7 @@
   "story_kind_mind_maps": "f7ea63e2991d63b9a9138a126eac45eaf640ae0e0ea5a8118d71b8cfaa4c949b",
   "story_kind_mistakes": "f448ff2a8a465ed88b635df569119ca2c86526d8da87a2ec205fc81bedbede98",
   "story_kind_mock": "8909fe976eb9521df1973aa5ca8fbe2cf4b9a3d9979e7eaf05774dbf78e43147",
-  "story_kind_practice": "88c5e44b4053c6bc06d3ab0d62f066ce114e647bf920c752aebed28141ff3423",
+  "story_kind_practice": "ec6adebdc299646620ae6cb854ad0223b06a5af67e788c932ea85f973aa42895",
   "story_kind_review": "915e5a22a08582f87288e3bd4a65d492cffb8c161f6d53c46e3b87890a9945c6",
   "story_kind_writing": "ec15451f6b1e692d3d9c6a38d7610c032e8ecb2ea5c90fee8506fac6ac83a2bc",
   "story_level_brain_power": "46f25c5ab991fd1e41954bbe18bdbfece6eb1cf07997b2a557ea281b517e24ee",
@@ -26,11 +26,8 @@
 }
 -->
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">復習完了</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">練習完了</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">ライティング完了</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -40,13 +37,12 @@
     <string name="story_score">スコア</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">時間</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s脳力</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="other">%d件のミスを修正</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">今日のミッション完了</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">ミッション完了</string>
@@ -61,7 +57,7 @@
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">レッスン</string>
     <string name="story_kind_review">復習</string>
-    <string name="story_kind_practice">演習</string>
+    <string name="story_kind_practice">練習</string>
     <string name="story_kind_mistakes">間違い</string>
     <string name="story_kind_mock">模試</string>
     <string name="story_kind_challenge">チャレンジ</string>

@@ -24,7 +24,7 @@ Count the whole suite first and last (files, lines, test cases per workspace), s
 
 - Un-export what only deleted tests used and delete what nothing calls any more, so `pnpm knip` stays clean; update any list that names a deleted file (CI workflows, Vitest configs, the Xcode project).
 - Run the affected suites in full, before and after, through `pnpm dev:queue`, with Vitest's JSON reporter, back to back on a quiet machine, so the PR shows tests and wall time before → after per workspace. Android's per-test times are in Gradle's JUnit XML (`build/test-results/`), Apple's in the run's result bundle (`xcrun xcresulttool get test-results tests --path <bundle>.xcresult`). A failure that also fails before the cuts is pre-existing: name it, and give it its own thread.
-- Then follow [verify](../verify/SKILL.md) and [zoonk-pull-request](../zoonk-pull-request/SKILL.md). The PR title starts with `test: delete low-value tests` so the next run finds it.
+- Then follow [verify](../verify/SKILL.md) and [zoonk-pull-request](../zoonk-pull-request/SKILL.md). The PR title starts with `test(repo): delete low-value tests` so the next run finds it.
 
 ## Report
 

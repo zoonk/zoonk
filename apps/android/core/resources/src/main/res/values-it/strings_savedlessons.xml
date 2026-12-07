@@ -30,6 +30,7 @@
     <string name="savedlessons_remove">Rimuovi</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">Rimuovi %1$s dalle lezioni salvate</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="savedlessons_show_more">Mostra altro</string>
     <string name="savedlessons_save_failed">Non è stato possibile salvare questa lezione. Riprova.</string>
     <!-- Taking the lesson out of the saved lessons didn't work, so it's still saved. -->

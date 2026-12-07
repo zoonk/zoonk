@@ -1,4 +1,5 @@
 import "server-only";
+import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type LanguageModelUsage, Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -10,16 +11,15 @@ import {
   AREA_STARTS,
   LANGUAGE_ACTIVITIES,
   type PlanEdit,
-  type PlanEditSkill,
   WRITTEN_CADENCES,
   normalizePlanEdit,
-  toSkillKey,
 } from "./normalize-plan-edit";
 import {
   DEEPENING_SCOPES,
   type DeepeningLesson,
   type OpenDeepeningProposal,
 } from "./plan-edit-deepening";
+import { type PlanEditSkill, toSkillKey } from "./plan-edit-focus";
 import systemPrompt from "./plan-edit-intent.prompt.md";
 import { formatMemory, formatToday, formatWeek } from "./plan-prompt-format";
 
@@ -47,6 +47,7 @@ export const PLAN_EDIT_KINDS = [
   "restoreActivities",
   "setPracticeBias",
   "setDifficultyBias",
+  "setLanguageFocus",
   "setAreaStart",
   "setWrittenCadence",
   "addExamStrategy",
@@ -64,6 +65,7 @@ const changeSchema = z.object({
     .nullable(),
   cadence: z.enum(WRITTEN_CADENCES).nullable(),
   date: z.string().nullable(),
+  focus: z.enum(LANGUAGE_FOCUSES).nullable(),
   kind: z.enum(PLAN_EDIT_KINDS),
   lessons: z.int().nullable(),
   minutes: z.number().nullable(),
@@ -94,6 +96,7 @@ export type PlanEditInput = {
   openProposal?: OpenDeepeningProposal;
   goalKind: "exam" | "explain" | "language" | "learn";
   language: string;
+  languageFocus?: LanguageFocus;
   /** It fills in what the request leaves open and never adds a change on its own. */
   memory?: readonly string[];
   request: string;
@@ -158,6 +161,7 @@ function buildUserPrompt(input: PlanEditInput): string {
     LANGUAGE: ${getPromptLanguageName({ language: input.language })}
     TODAY: ${formatToday(input.today)}
     GOAL_KIND: ${input.goalKind}
+    LANGUAGE_FOCUS: ${input.languageFocus ?? "none"}
     EXAM_STRATEGY_OFFERED: ${input.examStrategyOffered === true}
     DAILY_MINUTES: ${input.dailyMinutes}
     WEEK: ${formatWeek(input.weekdayMinutes)}
@@ -215,6 +219,7 @@ function toClassifierInput(input: PlanEditInput): Record<string, string> {
   return {
     AREAS: input.areas.join("\n") || "none",
     EXAM_STRATEGY_OFFERED: String(input.examStrategyOffered === true),
+    LANGUAGE_FOCUS: input.languageFocus ?? "none",
     ...(input.lesson && { LESSON: formatLesson(input.lesson) }),
     ...(input.openProposal && { OPEN_PROPOSAL: JSON.stringify(input.openProposal) }),
     REQUEST: input.request,
@@ -244,6 +249,8 @@ export const planEditKindClassifier = {
       "Some areas' lessons are too basic: start them past the basics, or from them again.",
     setDailyMinutes: "A new daily time for every study day.",
     setDifficultyBias: "Lessons feel too easy or too hard.",
+    setLanguageFocus:
+      "A language plan that leans toward speaking and holding conversations with people, or back to every skill alike.",
     setPracticeBias: "More practice or more explanation.",
     setTargetDate: "A new date for the exam or goal.",
     setWeekdayMinutes: "A different time or a day off on some weekdays only.",

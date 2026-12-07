@@ -1,20 +1,16 @@
-import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import "server-only";
 import { findActiveSubscription } from "../../auth/subscription";
 import { type PlanOperation } from "../plan-contract";
 import { hasFocusGain, hasReduceEffect } from "../planner/focus-gain";
 import { getNextMockMove } from "../planner/next-mock-move";
 import { getPhaseDatesEffect } from "../planner/phase-dates-move";
-import { getWeeklyEventWeekday, toIsoDate } from "../planner/plan-calendar";
-import {
-  type PlanEffect,
-  type WeeklyEventMove,
-  getAddedSkillsStart,
-  startsBeforeBasics,
-} from "../planner/plan-effect";
+import { toIsoDate } from "../planner/plan-calendar";
+import { type PlanEffect, getAddedSkillsStart, startsBeforeBasics } from "../planner/plan-effect";
 import { type PlanState } from "../planner/plan-state";
 import { isShortExam } from "../planner/short-exam-plan";
 import { computeFocusedPlan, getFocusStarts } from "./focus-change";
+import { getWeeklyEventMove } from "./missing-weekly-move";
 import { planPhaseDatesMove } from "./moved-phase-dates";
 import { type PlanContext, getStateTargetDate } from "./plan-context";
 import { readSavedFinish } from "./plan-summary";
@@ -93,32 +89,6 @@ function hasNoEffect({
     keepsGoal &&
     hasSameItems({ after: computed.built.items, before: baseline.built.items })
   );
-}
-
-function getEventWeekday(plan: ComputedPlan): number {
-  return getWeeklyEventWeekday({
-    dailyMinutes: plan.state.goal.dailyMinutes,
-    weekdayMinutes: plan.state.settings.weekdayMinutes,
-  });
-}
-
-function getWeeklyEventMove({
-  baseline,
-  computed,
-}: {
-  baseline: ComputedPlan;
-  computed: ComputedPlan;
-}): WeeklyEventMove | null {
-  const ahead = computed.built.items.filter((item) => item.status === "todo");
-  const hasMocks = ahead.some((item) => item.kind === "mock");
-  const hasChallenges = ahead.some((item) => item.kind === "checkpoint");
-  const [before, after] = [getEventWeekday(baseline), getEventWeekday(computed)];
-
-  if (before === after || (!hasMocks && !hasChallenges)) {
-    return null;
-  }
-
-  return { after, before, kind: hasMocks ? "mock" : "challenge" };
 }
 
 function getChangeEffect({

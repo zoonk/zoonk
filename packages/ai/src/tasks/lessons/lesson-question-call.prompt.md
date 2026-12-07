@@ -1,0 +1,1 @@
+- `call`: the result of a call the learner finished: the call, its goals with what each asked for, and its review (`review`), as the result shows them.

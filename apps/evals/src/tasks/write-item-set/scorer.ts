@@ -9,20 +9,27 @@ import { toCheckedItem } from "@zoonk/core/library/items/item-checks";
 import {
   MIN_SET_QUESTIONS,
   checkWrittenItemSet,
+  drawWrittenItemSet,
   repairWrittenItemSet,
 } from "@zoonk/core/library/items/item-set-checks";
 import { WRITE_ITEM_SET_SCORE_CATEGORIES } from "./score-categories";
 
 type WriteItemSetCase = Pick<
   WriteItemSetParams,
-  "examFormat" | "format" | "language" | "skills" | "targetLanguage"
+  "data" | "examFormat" | "format" | "language" | "skills" | "targetLanguage"
 >;
 
 const SET_CHECKS = 1;
 
 export const checkWriteItemSetOutput: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as WriteItemSetCase;
-  const set = repairWrittenItemSet(JSON.parse(output) as WrittenItemSet);
+
+  const drawn = drawWrittenItemSet({
+    set: repairWrittenItemSet(JSON.parse(output) as WrittenItemSet),
+    tables: input.data ?? [],
+  });
+
+  const { set } = drawn;
   const check = checkWrittenItemSet({ set, skillCount: input.skills.length });
 
   const optionCount =
@@ -52,6 +59,7 @@ export const checkWriteItemSetOutput: TaskCodeChecks = ({ output, testCase }) =>
 
   return {
     blockingProblems: [
+      ...drawn.problems,
       ...check.set,
       ...(passing.length < MIN_SET_QUESTIONS
         ? [`Fewer than ${MIN_SET_QUESTIONS} questions passed the set checks.`]

@@ -11,6 +11,7 @@ import { formatDuration } from "@/lib/format-duration";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Stat, StatIcon, StatLabel } from "@zoonk/ui/components/stat";
 import { cn } from "@zoonk/ui/lib/utils";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import {
   CheckIcon,
   ChevronRightIcon,
@@ -22,7 +23,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { adminPages } from "./admin-navigation";
-import { type AttentionItem, WEEK_DAYS, type WeekNumber, type loadWeek } from "./home-data";
+import { type AttentionItem, type WeekNumber, type loadWeek } from "./home-data";
 
 const formatNumber = (value: number) => value.toLocaleString("en");
 
@@ -128,7 +129,7 @@ export function AttentionTilesSkeleton() {
 
 function trendOf(number: WeekNumber, title: string) {
   return {
-    before: WEEK_DAYS,
+    before: DAYS_PER_WEEK,
     label: `${title} a day, the last 14 complete days`,
     values: number.daily,
   };

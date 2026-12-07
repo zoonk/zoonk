@@ -1,10 +1,12 @@
 import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
 import { formatLocalContext, formatMoneyContext } from "../_utils/language-context";
+import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
+import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { formatUsedSituations } from "../items/used-situations";
 import {
   type LessonScreen,
@@ -29,6 +31,7 @@ export type LessonWritingContext = {
   chapterLessons?: ChapterLesson[];
   material?: string;
   sources?: string;
+  data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
   setup?: boolean;
   /** Otherwise the lesson asks only what learners pick (`getWrittenKinds`). */
@@ -155,7 +158,7 @@ export function formatLessonPlan(context: LessonWritingContext): string {
   );
 
   return `
-LANGUAGE: ${getPromptLanguageName({ language: context.language })}
+LANGUAGE: ${getPromptLanguageName({ language: context.language, region: context.country })}
 ${formatLocalContext({ country: context.country, language: context.language })}
 ${formatMoneyContext({ country: context.country, language: context.language })}
 ${formatCast({ country: context.country, language: context.language, seed: `${context.courseTitle}:${spec.title}` })}
@@ -176,5 +179,5 @@ ${screens.join("\n")}
 
 ACTIVITY_TEMPLATES:
 ${formatTemplates(context.activityTemplates)}
-${formatLessonDocuments({ material: context.material, sources: context.sources })}`;
+${formatLessonDocuments({ data: formatDataTables(context.data ?? []), material: context.material, sources: context.sources })}`;
 }

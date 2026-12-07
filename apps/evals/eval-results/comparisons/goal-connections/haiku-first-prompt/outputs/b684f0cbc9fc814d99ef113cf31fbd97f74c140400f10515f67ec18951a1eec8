@@ -1,0 +1,64 @@
+{
+  "connections": [
+    {
+      "connection": "Separating harmless bacteriuria from cystitis decides whether treatment is needed at all, which later steps build on.",
+      "key": "s1",
+      "skill": "Distinguish bacteriuria from acute cystitis"
+    },
+    {
+      "connection": "Reading the urine culture tells a true infection from contamination, which decides whether to treat.",
+      "key": "s2",
+      "skill": "Interpret urine cultures in pregnancy"
+    },
+    {
+      "connection": "Matching susceptibility results to the organism shows which antibiotics are likely to work for this patient.",
+      "key": "s3",
+      "skill": "Assess urinary pathogen susceptibility"
+    },
+    {
+      "connection": "Comparing oral beta-lactams shows which pregnancy-compatible pills suit a lower infection given local resistance.",
+      "key": "s4",
+      "skill": "Select oral beta-lactams for lower UTI"
+    },
+    {
+      "connection": "Knowing when nitrofurantoin or fosfomycin fits a bladder infection, and when it cannot reach the kidneys.",
+      "key": "s5",
+      "skill": "Select nitrofurantoin or fosfomycin"
+    },
+    {
+      "connection": "Picking a starting antibiotic for a lower infection before cultures return, based on symptoms and pregnancy status.",
+      "key": "s6",
+      "skill": "Choose empiric treatment for lower UTI"
+    },
+    {
+      "connection": "Adjusting the drug and course length to the culture result and local guidance once the organism is known.",
+      "key": "s7",
+      "skill": "Tailor treatment for lower UTI"
+    },
+    {
+      "connection": "Brings the earlier steps together to choose and adjust treatment for an uncomplicated pregnant case.",
+      "key": "s8",
+      "skill": "Choose treatment for a straightforward case"
+    },
+    {
+      "connection": "Weighing gestational age, G6PD status and drug risks to the baby removes unsafe options before choosing.",
+      "key": "s9",
+      "skill": "Assess pregnancy-specific antibiotic risks"
+    },
+    {
+      "connection": "Spotting fever or flank pain separates kidney infection from bladder infection, which sets the treatment path.",
+      "key": "s10",
+      "skill": "Recognize pyelonephritis in pregnancy"
+    },
+    {
+      "connection": "Recognizing sepsis or instability decides whether the patient needs urgent escalation instead of outpatient treatment.",
+      "key": "s11",
+      "skill": "Escalate suspected severe infection"
+    },
+    {
+      "connection": "Choosing an IV antibiotic for suspected kidney infection fits resistance risk and pregnancy safety.",
+      "key": "s12",
+      "skill": "Choose initial therapy for pyelonephritis"
+    }
+  ]
+}
