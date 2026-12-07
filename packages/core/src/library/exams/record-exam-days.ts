@@ -8,8 +8,13 @@ import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
-import { type ExamDate, type ExamEdition } from "./blueprint-contract";
-import { hasNoExamDayAhead, isNewerBasis, toStatedExamDays } from "./exam-days-check";
+import { type ExamDate, type ExamEdition, examEditionSchema } from "./blueprint-contract";
+import {
+  hasNoExamDayAhead,
+  isNewerBasis,
+  isOfficialHost,
+  toStatedExamDays,
+} from "./exam-days-check";
 import { readBlueprintContent, toDateColumns } from "./save-exam-blueprint";
 
 export type ExamDaysLookup = {
@@ -149,6 +154,41 @@ function applyFinding({
     : { change: null, edition: checked };
 }
 
+/** The document's text, when it's on the exam's own sites or a government's; else nothing vouches. */
+async function readOfficialText({
+  examBlueprintId,
+  sourceId,
+}: {
+  examBlueprintId: string;
+  sourceId: string;
+}): Promise<string | null> {
+  const [source, blueprint] = await Promise.all([
+    prisma.source.findUnique({
+      select: { extractedText: true, url: true },
+      where: { id: sourceId },
+    }),
+    prisma.examBlueprint.findUnique({
+      select: { edition: true, source: { select: { url: true } } },
+      where: { id: examBlueprintId },
+    }),
+  ]);
+
+  const edition = examEditionSchema.safeParse(blueprint?.edition).data;
+
+  const read = await prisma.source.findMany({
+    select: { url: true },
+    where: { id: { in: edition?.sourceIds ?? [] } },
+  });
+
+  const knownUrls = [
+    edition?.noticeUrl ?? null,
+    blueprint?.source?.url ?? null,
+    ...read.map((item) => item.url),
+  ];
+
+  return source && isOfficialHost({ knownUrls, url: source.url }) ? source.extractedText : null;
+}
+
 /**
  * Internal workflow bridge: the blueprint and source must come from the run that looked the days
  * up. Writes the days only when the stored document states each one as found.
@@ -164,9 +204,9 @@ export async function recordExamDays({
 }): Promise<ExamDaysChange> {
   const now = new Date();
 
-  const source =
+  const text =
     sourceId && finding.status !== "unknown"
-      ? await prisma.source.findUnique({ select: { extractedText: true }, where: { id: sourceId } })
+      ? await readOfficialText({ examBlueprintId, sourceId })
       : null;
 
   const change = await writePlanInputs(async (tx) => {
@@ -182,13 +222,7 @@ export async function recordExamDays({
     const days =
       finding.status === "unknown" || !sourceId
         ? null
-        : toStatedExamDays({
-            edition,
-            finding,
-            now,
-            sourceId,
-            text: source?.extractedText ?? null,
-          });
+        : toStatedExamDays({ edition, finding, now, sourceId, text });
 
     const applied = applyFinding({
       checkedAt: now.toISOString(),

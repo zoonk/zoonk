@@ -373,6 +373,23 @@ export function isPassageExactlyInDocument({
   );
 }
 
+/** Where the normalized document holds the passage word for word from `after` on, else -1. */
+export function findExactPassage({
+  after = 0,
+  passage,
+  text,
+}: {
+  after?: number;
+  passage: string;
+  text: string;
+}): number {
+  const normalizedPassage = normalizeText(passage);
+
+  return isLongEnough(normalizedPassage)
+    ? checkedDocument(text).normalized.indexOf(normalizedPassage, after)
+    : -1;
+}
+
 /**
  * The page's own whole lines around each place it holds the passage, so a quote cropped from a line
  * or with a line break where the page has a space is judged by the line it came from.

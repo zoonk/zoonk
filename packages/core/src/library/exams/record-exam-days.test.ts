@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -53,6 +54,10 @@ async function undatedExam({ examDay = "official", days = [] as string[] } = {})
   return blueprint;
 }
 
+function officialOrder(extractedText: string, host = "obrnadzor.gov.ru") {
+  return sourceFixture({ extractedText, url: `https://${host}/orders/${randomUUID()}.pdf` });
+}
+
 async function readEdition(examBlueprintId: string) {
   const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } });
   return { edition: examEditionSchema.parse(stored.edition), examDate: stored.examDate };
@@ -92,8 +97,8 @@ describe(recordExamDays, () => {
   it("keeps last year's days as the basis, then the edition's own order as its days", async () => {
     const [blueprint, lastOrder, order] = await Promise.all([
       undatedExam(),
-      sourceFixture({ extractedText: ORDER_2026 }),
-      sourceFixture({ extractedText: ORDER_2027 }),
+      officialOrder(ORDER_2026),
+      officialOrder(ORDER_2027),
     ]);
 
     const lastSitting = {
@@ -144,10 +149,7 @@ describe(recordExamDays, () => {
   });
 
   it("records only the check when the document doesn't state the days or names last year's", async () => {
-    const [blueprint, lastOrder] = await Promise.all([
-      undatedExam(),
-      sourceFixture({ extractedText: ORDER_2026 }),
-    ]);
+    const [blueprint, lastOrder] = await Promise.all([undatedExam(), officialOrder(ORDER_2026)]);
 
     const asThisYears = {
       date: "2027-06-04",
@@ -168,5 +170,28 @@ describe(recordExamDays, () => {
     expect(stored.edition.dates).toStrictEqual([]);
     expect(stored.edition.expectedFrom).toMatchObject({ dates: [] });
     expect(stored.examDate).toBeNull();
+  });
+
+  it("never takes days from a page off the exam's own sites and any government's", async () => {
+    const [blueprint, copied] = await Promise.all([
+      undatedExam(),
+      officialOrder(ORDER_2027, "news.example.ru"),
+    ]);
+
+    const official = {
+      date: "2027-06-03",
+      label: "Физика",
+      passage: "3 июня 2027 года (четверг) – физика, литература",
+    };
+
+    await expect(
+      recordExamDays({
+        examBlueprintId: blueprint.id,
+        finding: { dates: [official], source: SOURCE, status: "official" },
+        sourceId: copied.id,
+      }),
+    ).resolves.toBeNull();
+
+    await expect(readEdition(blueprint.id)).resolves.toMatchObject({ examDate: null });
   });
 });

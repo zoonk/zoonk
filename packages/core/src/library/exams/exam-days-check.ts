@@ -1,6 +1,6 @@
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { type ExamDate, type ExamEdition } from "./blueprint-contract";
-import { isPassageExactlyInDocument } from "./passage-check";
+import { findExactPassage } from "./passage-check";
 
 type FoundDays = Exclude<ExamDaysFinding, { status: "unknown" }>;
 
@@ -21,16 +21,83 @@ export function statesYear({ passage, year }: { passage: string; year: number | 
   return new RegExp(`(?<!\\d)${year}(?!\\d)`, "u").test(passage);
 }
 
-/** A heading and the row under it, joined by "…", are each the document's own words. */
+/** A heading and the row under it, joined by "…", are the document's own words, in its order. */
 function isQuoted({ passage, text }: { passage: string; text: string }): boolean {
   const parts = passage
     .split("…")
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
 
+  const end = parts.reduce<number | null>((after, part) => {
+    const at = after === null ? -1 : findExactPassage({ after, passage: part, text });
+    return at < 0 ? null : at + 1;
+  }, 0);
+
+  return parts.length > 0 && end !== null;
+}
+
+/** The quoted line itself states the day of the month, so a real line can't carry another day. */
+function statesDay({ date, passage }: { date: string; passage: string }): boolean {
+  const line = passage.split("…").at(-1) ?? "";
+  const day = Number(date.slice("YYYY-MM-".length));
+  return new RegExp(`(?<!\\d)0?${day}(?!\\d)`, "u").test(line);
+}
+
+const GOVERNMENT_LABELS = new Set(["go", "gob", "gouv", "gov", "govt"]);
+const COUNTRY_CODE_LENGTH = 2;
+const SHORT_SECOND_LEVEL = 3;
+
+function toHost(url: string | null): string | null {
+  return url
+    ? (URL.parse(url)
+        ?.hostname.toLowerCase()
+        .replace(/^www\./u, "") ?? null)
+    : null;
+}
+
+function toSite(host: string): string {
+  const labels = host.split(".");
+  const tld = labels.at(-1) ?? "";
+  const second = labels.at(-2) ?? "";
+
+  const keeps =
+    labels.length > 2 && tld.length === COUNTRY_CODE_LENGTH && second.length <= SHORT_SECOND_LEVEL
+      ? 3
+      : 2;
+
+  return labels.slice(-keeps).join(".");
+}
+
+function isGovernmentHost(host: string): boolean {
+  const labels = host.split(".");
+  const tld = labels.at(-1) ?? "";
+
   return (
-    parts.length > 0 && parts.every((part) => isPassageExactlyInDocument({ passage: part, text }))
+    tld === "gov" ||
+    (tld.length === COUNTRY_CODE_LENGTH && GOVERNMENT_LABELS.has(labels.at(-2) ?? ""))
   );
+}
+
+/** A timetable counts only from the exam's own sites (its notice's and sources') or a government's. */
+export function isOfficialHost({
+  knownUrls,
+  url,
+}: {
+  knownUrls: readonly (string | null)[];
+  url: string | null;
+}): boolean {
+  const host = toHost(url);
+
+  if (!host) {
+    return false;
+  }
+
+  const sites = knownUrls.flatMap((known) => {
+    const knownHost = toHost(known);
+    return knownHost ? [toSite(knownHost)] : [];
+  });
+
+  return isGovernmentHost(host) || sites.includes(toSite(host));
 }
 
 function isDayStated({
@@ -50,6 +117,7 @@ function isDayStated({
 
   return (
     isQuoted({ passage: day.passage, text }) &&
+    statesDay({ date: day.date, passage: day.passage }) &&
     statesYear({ passage: day.passage, year: day.date.slice(0, YEAR_LENGTH) }) &&
     (!isThisEdition ||
       edition.year === null ||
