@@ -8,6 +8,9 @@ import { prProgress, summarize } from "../pr/status.mts";
 const threadSchema = z.object({
   thread: z.object({
     parentThreadId: z.string().nullable(),
+    pendingBackgroundTasks: z
+      .array(z.object({ childThreadId: z.string().optional(), kind: z.string() }))
+      .default([]),
     pullRequests: z.array(
       z.object({ number: z.number(), state: z.string(), url: z.string(), watching: z.boolean() }),
     ),
@@ -43,7 +46,9 @@ function showArgs(threadId: string): string[] {
   return ["thread", "show", threadId, "--json", "--messages", "0"];
 }
 
-function openPullRequests(threadId: string): { url: string; watching: boolean }[] {
+type ThreadFacts = { children: string[]; prs: { url: string; watching: boolean }[] };
+
+function readThread(threadId: string): ThreadFacts {
   const { thread } = threadSchema.parse(
     JSON.parse(
       execFileSync(T3, showArgs(threadId), {
@@ -56,12 +61,17 @@ function openPullRequests(threadId: string): { url: string; watching: boolean }[
 
   // T3 Code tells delegated children never to watch a PR; their lead does.
   if (thread.parentThreadId !== null) {
-    return [];
+    return { children: [], prs: [] };
   }
 
-  return thread.pullRequests
-    .filter((pr) => pr.state === "open")
-    .map((pr) => ({ url: pr.url, watching: pr.watching }));
+  return {
+    children: thread.pendingBackgroundTasks.flatMap((task) =>
+      task.kind === "subagent" && task.childThreadId ? [task.childThreadId] : [],
+    ),
+    prs: thread.pullRequests
+      .filter((pr) => pr.state === "open")
+      .map((pr) => ({ url: pr.url, watching: pr.watching })),
+  };
 }
 
 function isRunningUnwatched(pr: ThreadPr): boolean {
@@ -81,11 +91,22 @@ export function isPendingChild({ settled, status }: { settled: boolean; status: 
 }
 
 /**
- * The threads this session delegated, by the child ids its transcript holds. T3 Code lists a
- * thread's pending tasks only once its turn has ended, after this hook runs.
+ * The threads this thread delegated: those T3 Code lists as pending, which it does only between
+ * turns, and those this session's transcript names, which covers the turn that's ending.
  */
-async function pendingChildren(threadId: string, transcript: string): Promise<string[]> {
-  const ids = new Set(transcript.match(/thread:delegated-task:[\w%:.-]+/gu));
+async function pendingChildren({
+  listed,
+  threadId,
+  transcript,
+}: {
+  listed: string[];
+  threadId: string;
+  transcript: string;
+}): Promise<string[]> {
+  const ids = new Set([
+    ...listed,
+    ...(transcript.match(/thread:delegated-task:[\w%:.-]+/gu) ?? []),
+  ]);
 
   const reads = await Promise.allSettled(
     [...ids].map(async (id) => {
@@ -149,8 +170,7 @@ export function holdReason({
   ].join("\n");
 }
 
-async function threadPullRequests(threadId: string): Promise<ThreadPr[]> {
-  const listed = openPullRequests(threadId);
+async function threadPullRequests(listed: ThreadFacts["prs"]): Promise<ThreadPr[]> {
   const reads = await Promise.allSettled(listed.map((pr) => readPrFacts(pr.url)));
 
   return reads
@@ -190,10 +210,17 @@ if (import.meta.main) {
   if (threadId) {
     try {
       const stop = readStop();
-      const prs = await threadPullRequests(threadId);
+      const thread = readThread(threadId);
+      const prs = await threadPullRequests(thread.prs);
 
       const children =
-        prs.length > 0 ? await pendingChildren(threadId, readTranscript(stop.transcript_path)) : [];
+        prs.length > 0
+          ? await pendingChildren({
+              listed: thread.children,
+              threadId,
+              transcript: readTranscript(stop.transcript_path),
+            })
+          : [];
 
       const reason = holdReason({ children, continued: stop.stop_hook_active === true, prs });
 
