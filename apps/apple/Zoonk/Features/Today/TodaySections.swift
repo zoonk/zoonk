@@ -246,6 +246,7 @@ struct TodayPlanChangeSection: View {
   @Binding var isOpen: Bool
   let isSaving: Bool
   let failed: Bool
+  let rebuildRetry: VisitRequest<Bool>
   let answer: (PlanChangeDecision) -> Void
   let showNext: () -> Void
   let adjust: (AdjustPlanSheet.Section) -> Void
@@ -315,7 +316,8 @@ struct TodayPlanChangeSection: View {
   @ViewBuilder
   private var changeContent: some View {
     if shown.switchedAudience {
-      TodayRebuildRow(goalID: view.goal.id, rebuild: view.rebuild ?? .preparing)
+      TodayRebuildRow(
+        goalID: view.goal.id, rebuild: view.rebuild ?? .preparing, retry: rebuildRetry)
     } else if let decision = shown.decision {
       // The suggestion keeps its own mark once answered, as main's does: an answer isn't progress,
       // and a withdrawn one isn't done.

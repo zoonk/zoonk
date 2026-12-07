@@ -22,10 +22,14 @@ struct PageVisit {
   ) async throws {
     let server = PageServer(holding: holding)
     let tabs = VisitTabs()
+    let clients = APIClientFactory(
+      baseURL: URL(string: "https://api.zoonk.test")!, transport: server)
     let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
+      clients: clients,
       session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: kind))
+      subscriptionStore: .live(),
+      learnerSummaryAPI: OneGoalSummary(kind: kind, rebuildAPI: LearnerSummaryAPI(clients: clients))
+    )
     // The app's shell reads the summary before any page, which takes its goal from it.
     await dependencies.learnerSummaryStore.summary.load()
 
@@ -157,6 +161,7 @@ actor PageServer: ClientTransport {
 struct OneGoalSummary: LearnerSummaryAPIClient {
   let kind: LearnerGoal.Kind
   var level: LearnerLevel? = nil
+  var rebuildAPI: LearnerSummaryAPI? = nil
 
   func getSummary(token: String) async throws -> LearnerSummary {
     LearnerSummary(
@@ -187,6 +192,8 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
   {
     .notOffered
   }
-  func retryRebuild(token: String, goalID: String) async throws {}
+  func retryRebuild(token: String, goalID: String) async throws {
+    try await rebuildAPI?.retryRebuild(token: token, goalID: goalID)
+  }
   func setAudience(token: String, goalID: String, audience: String) async throws {}
 }

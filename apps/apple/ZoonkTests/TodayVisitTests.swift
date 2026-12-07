@@ -7,8 +7,26 @@ import XCTest
 /// request that failed after the learner left leaves its button working on return.
 @MainActor
 final class TodayVisitTests: XCTestCase {
+  func testReturningWhileARebuildRetryIsPendingLetsTheLearnerRetryAgain() async throws {
+    let operation = "createGoalGeneration"
+    var day = try todayDay(kind: .learn, title: "Biology", status: "onTrack", notice: .rebuild)
+    day.rebuild = .failed
+    let visit = try await todayVisit(day, goal: .learn, holding: operation)
+    let label = String(localized: "Try again", table: "Plan")
+    try await visit.activate(label)
+    try await visit.server.waitForHeldRequest()
+    try await visit.leaveAndComeBack()
+    try await visit.activate(label)
+    try await visit.server.release()
+
+    try await waitForTestCondition("The next visit could not retry") {
+      await visit.server.writes.filter { $0 == operation }.count == 2
+    }
+  }
+
   func testReturningWhileKeepStudyingSavesDoesNotSendAnotherChange() async throws {
-    let visit = try await todayVisit(try pastDateDay(), holding: "createPlanChange")
+    let day = try todayDay(kind: .exam, title: "ENEM", status: "pastDate")
+    let visit = try await todayVisit(day, goal: .exam, holding: "createPlanChange")
     let label = String(localized: "Keep studying", table: "Plan")
     try await visit.activate(label)
     try await visit.server.waitForHeldRequest()
@@ -50,16 +68,19 @@ final class TodayVisitTests: XCTestCase {
     localized: "Couldn't save. Check your connection and try again.", table: "Today")
 
   /// Today's day in a tab tall enough to draw all of it.
-  private func todayVisit(_ view: TodayView, holding: String? = nil) async throws -> PageVisit {
-    let visit = try await PageVisit(in: self, goal: .exam, holding: holding) {
+  private func todayVisit(_ view: TodayView, goal: LearnerGoal.Kind, holding: String) async throws
+    -> PageVisit
+  {
+    let visit = try await PageVisit(in: self, goal: goal, holding: holding) {
       TodayDayView(view: view)
     }
     visit.window.frame = CGRect(x: 0, y: 0, width: 420, height: 1600)
     return visit
   }
 
-  /// An exam day whose date has passed, so Today offers Keep studying.
-  private func pastDateDay() throws -> TodayView {
+  private func todayDay(
+    kind: LearnerGoal.Kind, title: String, status: String, notice: TodayView.Notice? = nil
+  ) throws -> TodayView {
     func decode<Value: Decodable>(_ json: String) throws -> Value {
       try JSONDecoder().decode(Value.self, from: Data(json.utf8))
     }
@@ -67,13 +88,13 @@ final class TodayVisitTests: XCTestCase {
     return TodayView(
       allowance: nil, earlierWork: [], exam: nil, examChoice: nil, focusTest: nil,
       goal: try decode(
-        #"{"dateEstimated":false,"daysLeft":null,"id":"\#(PageServer.goalID)","kind":"exam","title":"ENEM"}"#
+        #"{"dateEstimated":false,"daysLeft":null,"id":"\#(PageServer.goalID)","kind":"\#(kind.rawValue)","title":"\#(title)"}"#
       ),
-      insight: nil, mockFunding: nil, notice: nil,
+      insight: nil, mockFunding: nil, notice: notice,
       planChange: nil,
       progress: TodayView.Progress(
         lessons: nil, measure: "lessons",
-        status: TodayView.PlanStatus(challenges: nil, days: nil, kind: "pastDate", lessons: nil),
+        status: TodayView.PlanStatus(challenges: nil, days: nil, kind: status, lessons: nil),
         value: 0, weekGain: nil),
       session: try decode(
         #"""

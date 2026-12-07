@@ -1098,7 +1098,8 @@
       ZoonkList {
         TodayPlanChangeSection(
           view: Self.view, shown: AnsweredPlanChange(change: Self.change), next: nil,
-          isOpen: $isOpen, isSaving: false, failed: false, answer: { _ in }, showNext: {},
+          isOpen: $isOpen, isSaving: false, failed: false, rebuildRetry: VisitRequest(),
+          answer: { _ in }, showNext: {},
           adjust: { adjusting = $0 })
 
         SuggestedGoalSection(

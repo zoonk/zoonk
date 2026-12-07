@@ -4,14 +4,18 @@ import SwiftUI
 /// they're in: being written, or stopped with Try again. Plan says the same in the same words.
 struct TodayRebuildRow: View {
   @Environment(LearnerSummaryStore.self) private var learner
-  @State private var retrying = false
-  @State private var retried = false
-  @State private var retryFailed = false
 
   let goalID: String
   let rebuild: ContentCountry.Rebuild
+  let retry: VisitRequest<Bool>
 
-  private var failed: Bool { rebuild == .failed && !retried }
+  private var failed: Bool { rebuild == .failed && retry.outcome != true }
+
+  private var retryFailed: Binding<Bool> {
+    Binding(
+      get: { retry.outcome == false },
+      set: { if !$0 { retry.outcome = nil } })
+  }
 
   var body: some View {
     // Try again sits under the words, as Plan's notice has it, so a narrow column never squeezes
@@ -51,7 +55,7 @@ struct TodayRebuildRow: View {
         .foregroundStyle(.mutedForeground)
 
         if failed {
-          BusyButton(isBusy: retrying, icon: .retry, action: retry) {
+          BusyButton(isBusy: retry.isRunning, icon: .retry, action: startAgain) {
             Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
           }
           .buttonStyle(.outline)
@@ -65,14 +69,9 @@ struct TodayRebuildRow: View {
     .layoutRow(.listGroup)
     .paddedAsDividedRow()
     .accessibilityElement(children: .contain)
-    .onChange(of: rebuild) {
-      if rebuild != .failed {
-        retried = false
-      }
-    }
     .alert(
       Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the goal"),
-      isPresented: $retryFailed
+      isPresented: retryFailed
     ) {
     } message: {
       Text(
@@ -81,14 +80,7 @@ struct TodayRebuildRow: View {
     }
   }
 
-  private func retry() {
-    retrying = true
-
-    Task {
-      let started = await learner.retryRebuild(goalID: goalID)
-      retried = started
-      retryFailed = !started
-      retrying = false
-    }
+  private func startAgain() {
+    retry.run { await learner.retryRebuild(goalID: goalID) }
   }
 }

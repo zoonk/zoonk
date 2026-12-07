@@ -22,6 +22,7 @@ struct TodayDayView: View {
   @State private var shownNotice: TodayView.Notice?
   /// The Focus test's Not now; true once it saved.
   @State private var focusTestDismissal = VisitRequest<Bool>()
+  @State private var rebuildRetry = VisitRequest<Bool>()
   @State private var examChecklist: Set<ExamView.ChecklistItem> = []
   @State private var examChoice: PlanEditor?
   @State private var examChoiceDraft: [String] = []
@@ -92,6 +93,7 @@ struct TodayDayView: View {
     .onChange(of: isCovered) {
       if isCovered {
         tapTask.leave()
+        rebuildRetry.leave()
       } else {
         startVisit()
       }
@@ -138,10 +140,14 @@ struct TodayDayView: View {
         await learner.followRebuild(goalID: view.goal.id)
       }
     }
+    .onChange(of: view.rebuild != .failed && rebuildRetry.outcome != nil) { _, acknowledged in
+      if acknowledged { rebuildRetry.outcome = nil }
+    }
     .onDisappear {
       tapTask.leave()
       examChoice?.cancel()
       focusTestDismissal.leave()
+      rebuildRetry.leave()
       insightAnswer.leave()
       suggestedGoalAnswer.leave()
       uploadDismissal.leave()
@@ -334,7 +340,7 @@ struct TodayDayView: View {
       TodayPlanChangeSection(
         view: view, shown: shown, next: store.nextPlanChange(in: view),
         isOpen: $disclosures.planChange, isSaving: busy == .planChange,
-        failed: failed == .planChange
+        failed: failed == .planChange, rebuildRetry: rebuildRetry
       ) { decision in
         holdShownNotice()
         perform(.planChange) { await store.answer(shown.change, with: decision, in: view) }
@@ -364,7 +370,7 @@ struct TodayDayView: View {
     case .rebuild:
       if let rebuild = view.rebuild {
         Section {
-          TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild)
+          TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
         }
       }
     case .insight:
@@ -452,7 +458,7 @@ struct TodayDayView: View {
     switch shownNotice ?? view.notice {
     case .rebuild:
       if let rebuild = view.rebuild {
-        TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild)
+        TodayRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
       }
     case .planChange:
       planChange(grouped: true)
