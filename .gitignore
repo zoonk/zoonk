@@ -40,6 +40,8 @@ out/
 build
 dist
 *.tsbuildinfo
+# Next.js writes it in every app, and a checkout keeps it after an app stops using Next.
+next-env.d.ts
 
 # Apple development
 xcuserdata/
