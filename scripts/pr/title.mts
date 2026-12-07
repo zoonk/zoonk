@@ -1,16 +1,17 @@
 const TYPES = ["feat", "fix", "refactor", "test", "chore"];
 const HEADER = /^(?<type>[A-Za-z]+)(?:\((?<scope>[^)]*)\))?!?:\s*(?<message>.*)$/u;
 const SCOPE = /^[a-z0-9][a-z0-9-]*$/u;
+const REVERT = /^Revert ".+"/u;
 
 const SCOPE_RULE =
-  "The scope is the app or package that owns the change, such as `main`, `core`, `ai` or `apple`. A change across several takes the shared package that decides the behavior (`core`, `ai`, `learn`, `player`…), otherwise `main`. Work no app or package owns takes `agents`, `ci`, `deps`, `tooling` or `repo` (zoonk-commit skill, Scope).";
+  "The scope is the app or package that owns the change, such as `main`, `core`, `ai` or `apple`. A change across several takes the shared package that decides the behavior (`core`, `ai`, `learn`, `player`…); without one, `main` when web changes too, since it's the reference, otherwise the app with the most of the change. Work no app or package owns takes `agents`, `ci`, `deps`, `tooling` or `repo` (zoonk-commit skill, Scope).";
 
 /**
  * What's wrong with a PR title, which becomes the squash commit's header on `main`, and what to
  * write instead; null when it is `type(scope): message`. A GitHub revert keeps its own title.
  */
 export function titleProblem(title: string): string | null {
-  if (title.startsWith('Revert "')) {
+  if (REVERT.test(title)) {
     return null;
   }
 

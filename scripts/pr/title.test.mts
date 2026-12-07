@@ -30,6 +30,7 @@ test.each([
   ["a breaking-change mark", "feat(core)!: drop the old plan", "isn't `type(scope): message`"],
   ["no space after the colon", "feat(core):drop the old plan", "isn't `type(scope): message`"],
   ["no message", "feat(core): ", "isn't `type(scope): message`"],
+  ["a revert with nothing quoted", 'Revert ""', "doesn't start with a commit type"],
 ])("refuses %s", (_case, title, problem) => {
   expect(titleProblem(title)).toContain(problem);
 });
