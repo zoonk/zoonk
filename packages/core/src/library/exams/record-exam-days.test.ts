@@ -157,6 +157,54 @@ describe(recordExamDays, () => {
     expect(confirmed.examDate).toStrictEqual(new Date("2027-06-03T00:00:00.000Z"));
   });
 
+  it("keeps the days of the basis a draft replaces, so a plan set from them still reads as expected", async () => {
+    const draftText = [
+      "Проект приказа об утверждении единого расписания ЕГЭ в 2027 году",
+      "10 июня 2027 года (четверг) – обществознание, физика",
+    ].join("\n");
+
+    const [blueprint, lastOrder, draft] = await Promise.all([
+      undatedExam(),
+      officialOrder(ORDER_2026),
+      officialOrder(draftText),
+    ]);
+
+    await recordExamDays({
+      examBlueprintId: blueprint.id,
+      finding: {
+        dates: [
+          {
+            date: "2026-06-04",
+            label: "Физика",
+            passage: "ЕГЭ в 2026 году … 4 июня 2026 года (четверг) – физика, литература",
+          },
+        ],
+        source: SOURCE,
+        status: "lastSitting",
+      },
+      sourceId: lastOrder.id,
+    });
+
+    const draftDay = {
+      date: "2027-06-10",
+      label: "Физика",
+      passage: "Проект приказа … 10 июня 2027 года (четверг) – обществознание, физика",
+    };
+
+    await expect(
+      recordExamDays({
+        examBlueprintId: blueprint.id,
+        finding: { dates: [draftDay], source: SOURCE, status: "draft" },
+        sourceId: draft.id,
+      }),
+    ).resolves.toBe("basis");
+
+    const { edition: stored } = await readEdition(blueprint.id);
+
+    expect(stored.expectedFrom?.dates.map((day) => day.date)).toStrictEqual(["2027-06-10"]);
+    expect(stored.expectedFrom?.earlier?.map((day) => day.date)).toStrictEqual(["2026-06-04"]);
+  });
+
   it("records only the check when the document doesn't state the days or names last year's", async () => {
     const [blueprint, lastOrder] = await Promise.all([undatedExam(), officialOrder(ORDER_2026)]);
 

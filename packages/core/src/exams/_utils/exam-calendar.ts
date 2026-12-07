@@ -1,7 +1,7 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { type ExamEdition } from "../../library/exams/blueprint-contract";
+import { type ExamDate, type ExamEdition } from "../../library/exams/blueprint-contract";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
 import { type ExamDay } from "../view/exam-view-contract";
@@ -29,15 +29,31 @@ function toExamDay(day: ExamDay): ExamDay {
   return { date: day.date, label: day.label, startTime: day.startTime };
 }
 
+/** Each basis a plan may have taken its date from: the current one, then each it replaced. */
+function listBases(edition: ExamEdition | null): ExamDate[][] {
+  const expectedFrom = edition?.expectedFrom;
+
+  if (!expectedFrom) {
+    return [];
+  }
+
+  const earlier = Map.groupBy(expectedFrom.earlier ?? [], (day) => day.date.slice(0, YEAR_LENGTH));
+
+  return [expectedFrom.dates, ...earlier.values()];
+}
+
 /**
- * A date the plan took from the basis stays an estimate until the learner takes the official one;
- * a day of the learner's own, however near, stays theirs.
+ * A date the plan took from a basis stays an estimate until the learner takes the official one,
+ * also after a later basis moved the estimate; a day of the learner's own, however near, stays theirs.
  */
 function isExpectedDate({ edition, goalDate }: { edition: ExamEdition | null; goalDate: string }) {
   const year = Number(goalDate.slice(0, YEAR_LENGTH));
-  const { days } = getExpectedDays({ edition, examYear: year, from: goalDate });
 
-  return days.some((day) => day.date === goalDate);
+  return listBases(edition).some((basis) =>
+    getExpectedDays({ basis, examYear: year, from: goalDate }).days.some(
+      (day) => day.date === goalDate,
+    ),
+  );
 }
 
 function findOfficialSitting({

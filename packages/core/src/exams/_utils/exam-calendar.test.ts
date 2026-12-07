@@ -59,7 +59,15 @@ function examBlueprint({
   };
 }
 
-function withBasis(blueprint: ExamBlueprint, days: string[]): ExamBlueprint {
+function toBasisDays(days: string[]) {
+  return days.map((date) => ({ citation, date, kind: "exam", label: "Physics", startTime: null }));
+}
+
+function withBasis(
+  blueprint: ExamBlueprint,
+  days: string[],
+  earlier: string[] = [],
+): ExamBlueprint {
   const edition = blueprint.edition as Record<string, unknown>;
 
   return {
@@ -68,13 +76,8 @@ function withBasis(blueprint: ExamBlueprint, days: string[]): ExamBlueprint {
       ...edition,
       expectedFrom: {
         checkedAt: "2026-09-01T00:00:00.000Z",
-        dates: days.map((date) => ({
-          citation,
-          date,
-          kind: "exam",
-          label: "Physics",
-          startTime: null,
-        })),
+        dates: toBasisDays(days),
+        earlier: toBasisDays(earlier),
       },
     },
   };
@@ -259,6 +262,22 @@ describe(getExamCalendar, () => {
     expect(getExamCalendar({ blueprint: ege, goal: goalOn("2027-06-04") })).toMatchObject({
       estimated: false,
       stageDays: [{ date: "2027-06-04" }],
+    });
+  });
+
+  it("keeps a day the plan took from a basis a later one replaced estimated, never the exam's", () => {
+    const draft = withBasis(
+      examBlueprint({ days: [], year: 2027 }),
+      ["2027-07-10"],
+      ["2026-06-04"],
+    );
+
+    const goal = goalOn("2027-06-03", { examDay: "official", examYear: 2027 });
+
+    expect(getExamCalendar({ blueprint: draft, goal })).toMatchObject({
+      days: [{ date: "2027-06-03" }],
+      estimated: true,
+      stageDays: [],
     });
   });
 

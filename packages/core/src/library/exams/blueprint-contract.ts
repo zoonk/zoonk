@@ -258,6 +258,8 @@ export const examEditionSchema = z.object({
       checkedAt: z.iso.datetime().optional(),
       claimedAt: z.iso.datetime().optional(),
       dates: z.array(examDateSchema),
+      /** The exam days of each basis a later one replaced: a plan may still sit on one's estimate. */
+      earlier: z.array(examDateSchema).optional(),
     })
     .nullable()
     .optional(),

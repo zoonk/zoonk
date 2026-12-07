@@ -125,15 +125,15 @@ function estimateNextEdition({
 
 /** The days estimated from the looked-up basis alone, whatever the notice states. */
 export function getExpectedDays({
-  edition,
+  basis,
   examYear,
   from,
 }: {
-  edition: ExamEdition | null;
+  basis: readonly ExamDate[];
   examYear: number | null;
   from: string;
 }): EditionExamDays {
-  const days = (edition?.expectedFrom?.dates ?? [])
+  const days = basis
     .filter((date) => date.kind === "exam")
     .toSorted((first, second) => first.date.localeCompare(second.date));
 
@@ -193,7 +193,7 @@ function getEditionDays({
   const [first] = days;
 
   if (!first) {
-    return getExpectedDays({ edition, examYear, from });
+    return getExpectedDays({ basis: edition?.expectedFrom?.dates ?? [], examYear, from });
   }
 
   const editionYear = edition?.year ?? yearOf(first.date);

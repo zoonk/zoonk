@@ -159,7 +159,15 @@ function applyFinding({
 
   if (stated.status !== "official") {
     const isNewer = isNewerBasis({ next: stated.days, stored: basis });
-    const expectedFrom = { ...checked.expectedFrom, dates: stated.days };
+
+    const expectedFrom = {
+      ...checked.expectedFrom,
+      dates: stated.days,
+      earlier: [
+        ...(checked.expectedFrom.earlier ?? []),
+        ...basis.filter((day) => day.kind === "exam"),
+      ],
+    };
 
     if (isNewer) {
       return { change: "basis", edition: { ...edition, expectedFrom } };
