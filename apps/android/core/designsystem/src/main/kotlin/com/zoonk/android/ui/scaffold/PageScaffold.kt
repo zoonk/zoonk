@@ -73,6 +73,7 @@ fun PageScaffold(
     backEnabled: Boolean = true,
     /** The page is in a task for now, such as a test inside the setup: its way back is the task's ✕, which [onBack] does. */
     closes: Boolean = false,
+    backBusy: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val focus = rememberTitleFocus()
@@ -106,12 +107,18 @@ fun PageScaffold(
                         val back =
                             @Composable {
                                 if (closes) {
-                                    CloseButton(onClick = onBack, modifier = Modifier.offset(x = pageMargin() - CLOSE_INK_START))
+                                    CloseButton(
+                                        onClick = onBack,
+                                        modifier = Modifier.offset(x = pageMargin() - CLOSE_INK_START),
+                                        enabled = backEnabled,
+                                        busy = backBusy,
+                                    )
                                 } else {
                                     BackButton(
                                         onClick = onBack,
                                         modifier = Modifier.offset(x = pageMargin() - BACK_INK_START),
                                         enabled = backEnabled,
+                                        busy = backBusy,
                                     )
                                 }
                             }

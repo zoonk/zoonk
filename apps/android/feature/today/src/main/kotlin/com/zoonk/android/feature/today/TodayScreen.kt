@@ -104,6 +104,7 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeDraftValue
 import com.zoonk.api.models.SuggestedGoal
 import com.zoonk.api.models.TodayGoal
 import kotlinx.coroutines.launch
@@ -433,8 +434,8 @@ internal fun UnfinishedGoal(
     onboarding: OnboardingStore,
     navigate: (AppRoute) -> Unit,
 ) {
-    val state by onboarding.unfinishedGoal.collectShown()
-    val draft = state.value ?: return
+    val state by onboarding.resume.collectShown()
+    val draft = (state.value?.resume as? OnboardingResumeResumeDraftValue)?.value ?: return
 
     SuggestionCard(
         label = draft.prompt,

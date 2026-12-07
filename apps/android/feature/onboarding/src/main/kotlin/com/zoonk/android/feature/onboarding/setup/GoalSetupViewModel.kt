@@ -78,6 +78,8 @@ internal fun setupProgress(
  */
 private val QUESTIONS_THAT_ADD_QUESTIONS = setOf(OnboardingStep.PURPOSE, OnboardingStep.REASON)
 
+internal enum class SetupExit { Back, FinishLater, CloseTest }
+
 private fun countsAsQuestion(step: OnboardingStep) =
     (step in QUESTION_SCREENS || step.profileQuestion != null) && step != OnboardingStep.PLACEMENT
 
@@ -179,8 +181,13 @@ internal class GoalSetupViewModel(
     var isStartingOver by mutableStateOf(false)
         private set
 
-    /** Only an answer that decides what follows, or Start over, holds the screen's buttons. */
-    val answerPending get() = flow.waitingOnAnswer || isStartingOver
+    private val exitRequested = visit.outcome<SetupExit>()
+    val readyToLeave = visit.outcome<SetupExit>()
+
+    val leaving get() = exitRequested.value?.takeUnless { flow.queue.failed }
+
+    /** Ordinary answers save behind the next question. Leaving waits for all of them. */
+    val answerPending get() = flow.waitingOnAnswer || isStartingOver || leaving != null
 
     /** A placement test's question on screen: its bar takes the step dots' place, and its ✕ Back's. */
     var placementProgress by mutableStateOf<Sitting?>(null)
@@ -229,10 +236,12 @@ internal class GoalSetupViewModel(
         input: OnboardingAnswerInput,
         profileAnswer: ProfileDraft? = null,
     ): Boolean {
+        if (leaving != null) return false
         val step = flow.current ?: return false
         val view = (store.onboardings[goalId].state.value as? LoadState.Loaded)?.value
         val next = flow.answering(input, step, waits = view?.decidesWhatFollows.orEmpty().contains(step))
         if (next === flow) return false
+        exitRequested.clear()
         clearFailure()
         unsentWords[flow.queue.nextId] = drafts?.sending(goalId, step.value)
         update(next)
@@ -285,14 +294,21 @@ internal class GoalSetupViewModel(
 
                 is WriteOutcome.Refused -> {
                     unsentWords.remove(answer.id)
+                    exitRequested.clear()
                     update(flow.refused(answer.id, outcome.refusal as? Refusal.DayTooShort))
                 }
 
-                WriteOutcome.Failed, WriteOutcome.Obsolete -> {
+                WriteOutcome.Failed -> {
+                    update(flow.failed())
+                }
+
+                WriteOutcome.Obsolete -> {
+                    exitRequested.clear()
                     update(flow.failed())
                 }
             }
             send()
+            leaveWhenSaved()
         }
     }
 
@@ -321,9 +337,22 @@ internal class GoalSetupViewModel(
         send()
     }
 
+    fun requestExit(exit: SetupExit) {
+        val queue = flow.queue
+        if (isStartingOver || leaving != null || (queue.refused != null && queue.answers.isNotEmpty())) return
+        exitRequested.send(visit.number, exit)
+        send()
+        leaveWhenSaved()
+    }
+
+    private fun leaveWhenSaved() {
+        if (flow.queue.answers.isEmpty()) leaving?.let { readyToLeave.send(visit.number, it) }
+    }
+
     fun back() {
-        if (flow.waitingOnAnswer) return
+        if (answerPending) return
         val previous = flow.goingBack() ?: return
+        exitRequested.clear()
         clearFailure()
         update(previous)
     }
@@ -334,7 +363,8 @@ internal class GoalSetupViewModel(
 
     /** The time question's link to the date question: its Back returns to the time unchanged. */
     fun changeDate() {
-        if (flow.waitingOnAnswer) return
+        if (answerPending) return
+        exitRequested.clear()
         clearFailure()
         update(flow.opening(OnboardingStep.TARGET_DATE))
     }
@@ -344,8 +374,9 @@ internal class GoalSetupViewModel(
 
     /** Answers not sent yet are dropped, and a reply still on its way changes nothing. */
     fun startOver(goalIds: List<String>) {
-        if (isStartingOver || flow.waitingOnAnswer) return
+        if (answerPending) return
         isStartingOver = true
+        exitRequested.clear()
         answers++
         unsentWords.clear()
         update(flow.dropped())
