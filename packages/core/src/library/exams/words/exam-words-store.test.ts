@@ -47,6 +47,23 @@ describe(addExamWords, () => {
       settings: { examSubjects: ["Алгебра"] },
     });
 
+    const graded = await prisma.attempt.create({
+      data: {
+        answer: {
+          examBlueprintId,
+          itemId: crypto.randomUUID(),
+          writing: { part: "Часть 1", subject: "Алгебра" },
+        },
+        durationMs: 1000,
+        fromLesson: false,
+        hour: 9,
+        isCorrect: true,
+        localDate: new Date("2026-12-01"),
+        userId,
+        weekday: 1,
+      },
+    });
+
     const recording = await prisma.itemSet.create({
       data: {
         content: { scriptLanguage: "ru", task: "Часть 1" },
@@ -128,6 +145,10 @@ describe(addExamWords, () => {
       },
       settings: { examSubjects: ["Algebra"] },
       version: plan.version + 1,
+    });
+
+    await expect(prisma.attempt.findUnique({ where: { id: graded.id } })).resolves.toMatchObject({
+      answer: { writing: { part: "Part 1", subject: "Algebra" } },
     });
 
     await expect(prisma.itemSet.findUnique({ where: { id: recording.id } })).resolves.toMatchObject(

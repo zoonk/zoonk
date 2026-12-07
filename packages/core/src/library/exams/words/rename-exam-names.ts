@@ -22,6 +22,7 @@ import {
   renameWeightedSubjects,
   renameWritingNames,
 } from "./rename-stored-names";
+import { renameWritingAttempts } from "./rename-writing-attempts";
 import { settleStoredAreas, storedSkills } from "./settle-stored-areas";
 
 type RenameInput = {
@@ -309,6 +310,7 @@ export async function renameExamNames(
     changed.plans && renameSharedGraphs(tx, input),
     changed.writing && renameWritingItems(tx, input),
     changed.writing && renameListeningSets(tx, input),
+    changed.writing && renameWritingAttempts(tx, { ...input, names: names.names }),
     changed.plans && renamePlans(tx, input),
     changed.results && renameResults(tx, input),
     changed.histories && renameHistories(tx, input),
