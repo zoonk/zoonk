@@ -19,6 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearningProfileSuggestedInner
 import org.junit.Rule
@@ -36,6 +37,36 @@ class PlanEditorResizeTest {
     private val restoration = StateRestorationTester(compose)
 
     private var width by mutableStateOf(411.dp)
+
+    @Test
+    fun anAudienceChangeThatFailsExplainsTheFailureInTheConfirmation() {
+        var failed by mutableStateOf(false)
+        restoration.setContent {
+            ZoonkTheme {
+                PlanAudienceChoice(
+                    GoalAudience(
+                        built = GoalAudience.Built.GENERAL,
+                        choice = null,
+                        rebuild = GoalAudience.Rebuild.NONE,
+                        switching = null,
+                    ),
+                    PlanEdits(
+                        failed = if (failed) setOf(PlanPart.Audience) else emptySet(),
+                        setAudience = { failed = true },
+                    ),
+                )
+            }
+        }
+
+        compose.onNodeWithText(appString(R.string.catalog_for_professionals)).performClick()
+        compose.onNodeWithText(appString(R.string.plan_apply)).performClick()
+        compose.onNodeWithText(appString(R.string.plan_save_failed)).assertIsDisplayed()
+        compose.onNodeWithText(appString(R.string.plan_apply)).assertIsDisplayed()
+
+        compose.onNodeWithText(appString(R.string.plan_cancel)).performClick()
+        compose.onNodeWithText(appString(R.string.catalog_for_professionals)).performClick()
+        compose.onNodeWithText(appString(R.string.plan_save_failed)).assertDoesNotExist()
+    }
 
     @Test
     fun aCountryAwaitingConfirmationStaysAsTheEditorMovesToTheSidePanel() {

@@ -51,7 +51,6 @@ struct PlanAudienceSection: View {
               after: picked.rawValue, before: picked == .practitioner ? "general" : "practitioner"
             )))
       }
-      .audienceSaveAlert(visit.save)
     }
   }
 

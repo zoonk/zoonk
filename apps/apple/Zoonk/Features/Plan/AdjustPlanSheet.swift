@@ -121,7 +121,14 @@ struct AdjustPlanSheet: View {
       }
       .alert(
         Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the plan"),
-        isPresented: $editor.failed
+        isPresented: Binding(
+          get: { editor.failed || audience.save.outcome == false },
+          set: { shown in
+            if !shown {
+              editor.failed = false
+              audience.save.outcome = nil
+            }
+          })
       ) {
       } message: {
         Text(
@@ -247,6 +254,7 @@ struct AdjustPlanSheet: View {
             Image(systemName: "sofa")
           }
         }
+        .layoutCellControl("switch")
 
         if on {
           Picker(

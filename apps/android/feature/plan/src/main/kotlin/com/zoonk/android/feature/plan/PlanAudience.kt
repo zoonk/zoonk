@@ -131,17 +131,24 @@ internal fun PlanAudienceChoice(
     }
 
     asking?.let { picked ->
+        var attempted by rememberSaveable(picked) { mutableStateOf(false) }
         val practitioner = picked == PRACTITIONER
         PlanChangeDialog(
             title = audienceQuestion(practitioner),
             confirmLabel = stringResource(R.string.plan_apply),
             pending = pending,
-            onConfirm = { edits.setAudience(picked) },
+            onConfirm = {
+                attempted = true
+                edits.setAudience(picked)
+            },
             onCancel = { asking = null },
         ) {
-            Text(
-                stringResource(if (practitioner) R.string.plan_effect_audience_practitioner else R.string.plan_effect_audience_general),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(if (practitioner) R.string.plan_effect_audience_practitioner else R.string.plan_effect_audience_general),
+                )
+                if (attempted && edits.hasFailed(PlanPart.Audience)) SaveFailedText()
+            }
         }
     }
 }
