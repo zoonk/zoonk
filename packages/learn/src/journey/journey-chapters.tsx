@@ -79,7 +79,7 @@ export function FoldedNames({ names }: { names: readonly string[] }) {
 }
 
 /** Whether the list would name any chapter: lessons being written right now aren't rows yet. */
-export function hasListedChapters(chapters: readonly PlanChapterView[]): boolean {
+function hasListedChapters(chapters: readonly PlanChapterView[]): boolean {
   return chapters.some((chapter) => !isWritingAhead(chapter));
 }
 

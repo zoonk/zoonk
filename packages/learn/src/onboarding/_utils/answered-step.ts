@@ -11,7 +11,7 @@ export type QueuedAnswer = { id: number; input: OnboardingAnswerInput; step: Onb
 export type DayTooShort = { goals: number; minutes: number };
 
 /** A refused answer is back on its question, with what was sent and why it wasn't taken. */
-export type RefusedAnswer = QueuedAnswer & { dayTooShort: DayTooShort | null };
+type RefusedAnswer = QueuedAnswer & { dayTooShort: DayTooShort | null };
 
 export type AnswerQueue = {
   answers: QueuedAnswer[];
@@ -48,7 +48,7 @@ export const EMPTY_QUEUE: AnswerQueue = {
 /** These read the server, so they open on their loading state until every answer before them is saved. */
 const GATES = new Set<OnboardingStep>(["placement", "schedule", "plan"]);
 
-export function isGate(step: OnboardingStep): boolean {
+function isGate(step: OnboardingStep): boolean {
   return GATES.has(step);
 }
 
@@ -60,7 +60,7 @@ function isCovered({ answers, step }: { answers: readonly QueuedAnswer[]; step: 
 }
 
 /** The first step the server still lists that no answer on its way covers. */
-export function findNextStep({
+function findNextStep({
   answers,
   steps,
 }: {
