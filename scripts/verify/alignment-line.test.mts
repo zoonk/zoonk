@@ -83,6 +83,30 @@ describe("one line of a row, as craft E5 places each part", () => {
     assert.match(lineMiss(lineRow("mark", 15, 1)), /the mark 15 above the row's center/u);
   });
 
+  it("counts a wrapped title with a test button underneath as two lines", () => {
+    const capture = lineRow("mark", 30, 1);
+
+    capture.elements = capture.elements.map((item) => {
+      if (item.part === "label") {
+        return { ...item, ink: [28, 8, 100, 44], lines: 2 };
+      }
+
+      if (item.part === "note") {
+        return { ...item, ink: [220, 68, 100, 30] };
+      }
+
+      return item;
+    });
+
+    assert.equal(lineMiss(capture), "");
+
+    capture.elements = capture.elements.map((item) =>
+      item.part === "mark" ? { ...item, ink: [0, 10, 10, 10] } : item,
+    );
+
+    assert.match(lineMiss(capture), /the mark 15 above the row's center/u);
+  });
+
   it("centers an Apple row within its content frame when its cell also holds other content", () => {
     const capture = lineRow("end", 30, 1);
 
