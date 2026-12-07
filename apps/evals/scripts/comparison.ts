@@ -126,6 +126,7 @@ function unreadPackets(comparison: Comparison): SealedPacket[] {
 }
 
 async function writePages(taskId: string, id: string) {
+  const build = await sourcesStamp({ app: "evals", repository: REPOSITORY });
   const comparison = await loadComparison(taskId, id);
   const packets = unreadPackets(comparison);
 
@@ -135,7 +136,6 @@ async function writePages(taskId: string, id: string) {
   }
 
   const images = await pictures(directory(taskId, id), packets);
-  const build = await sourcesStamp({ app: "evals", repository: REPOSITORY });
   const pages = buildReadPages({ build, images, packets, taskId });
 
   const out = path.resolve(

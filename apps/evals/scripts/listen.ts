@@ -99,6 +99,9 @@ async function freshListening(text: string): Promise<Listening> {
 }
 
 async function main() {
+  // Before the audio wait, so a source edited meanwhile can't stamp a page drawn by older code.
+  const build = await sourcesStamp({ app: "evals", repository: REPOSITORY });
+
   const listenings = options.text
     ? [await freshListening(options.text)]
     : await Promise.all((options.case ?? []).map((caseId) => savedListening(caseId)));
@@ -107,7 +110,6 @@ async function main() {
     throw new Error("No clips found. Pass --case with a saved language-audio case, or --text.");
   }
 
-  const build = await sourcesStamp({ app: "evals", repository: REPOSITORY });
   const page = buildListenPage({ build, listenings });
 
   const out = path.resolve(
