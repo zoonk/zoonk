@@ -250,11 +250,13 @@ export async function startCourseGoal({
       timeZone: input.timeZone,
     },
     {
-      audience: course.audience,
-      country: course.country,
-      courseId,
-      details: courseStart,
-      sourceCourseId: decision.kind === "learnerLanguage" ? courseId : undefined,
+      courseStart: {
+        audience: course.audience,
+        country: course.country,
+        courseId,
+        details: courseStart,
+        sourceCourseId: decision.kind === "learnerLanguage" ? courseId : undefined,
+      },
     },
   );
 

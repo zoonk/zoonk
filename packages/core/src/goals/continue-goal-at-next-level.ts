@@ -137,7 +137,6 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
             sourceCourseId: goal.sourceCourseId ?? undefined,
           },
         }),
-        breadth,
         dailyMinutes: goal.dailyMinutes,
         draft: {
           details: buildNextDetails({ goal, level: nextLevel }),
@@ -154,6 +153,7 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
           studyTime: goal.studyTime ?? undefined,
           timeZone: goal.timezone ?? undefined,
         },
+        keptReading: { breadth, subjectIsDiscipline: goal.subjectIsDiscipline },
         planShown: true,
         replacesGoal: goal,
         testedLanguage: null,

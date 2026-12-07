@@ -15,7 +15,7 @@ import { startGoalFromPlanLink } from "./start-goal-from-plan-link";
 /** Before other tests' learning events, so their pace never changes these plans. */
 const NOW = new Date("2020-09-28T12:00:00Z");
 
-async function setup() {
+async function setup(subjectIsDiscipline = false) {
   const [owner, course] = await Promise.all([
     userFixture(),
     courseFixture({ description: "How markets set prices", title: "How the stock market works" }),
@@ -35,6 +35,7 @@ async function setup() {
   const { goal, plan } = await unplannedGoalFixture({
     primaryCourseId: course.id,
     prompt: "I need this for my job at Acme before my review",
+    subjectIsDiscipline,
     title: "Markets for my Acme review",
     userId: owner.id,
   });
@@ -104,8 +105,8 @@ describe("plan links", () => {
     await expect(getPlanLink("not-a-plan")).resolves.toStrictEqual({ status: "notFound" });
   });
 
-  it("starts the visitor's own goal from the plan's public structure", async () => {
-    const { course, library, plan, secret } = await setup();
+  it("starts the visitor's own discipline goal from the plan's public structure", async () => {
+    const { course, library, plan, secret } = await setup(true);
     const visitor = await userFixture();
     mockSession(visitor.id);
 
@@ -116,6 +117,7 @@ describe("plan links", () => {
 
     expect(result).toMatchObject({
       goal: {
+        audience: { built: "general", choice: null },
         dailyMinutes: 20,
         isActive: true,
         kind: "learn",
@@ -138,7 +140,11 @@ describe("plan links", () => {
 
     const own = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
 
-    expect(own).toMatchObject({ prompt: "How the stock market works", userId: visitor.id });
+    expect(own).toMatchObject({
+      prompt: "How the stock market works",
+      subjectIsDiscipline: true,
+      userId: visitor.id,
+    });
 
     const questions = await getOnboarding({ goalId });
 
@@ -152,7 +158,7 @@ describe("plan links", () => {
 
     const result = await startGoalFromPlanLink({ input: { timeZone: "UTC" }, planId: plan.id });
 
-    expect(result).toMatchObject({ goal: { dailyMinutes: 15 }, status: "created" });
+    expect(result).toMatchObject({ goal: { audience: null, dailyMinutes: 15 }, status: "created" });
 
     const questions = await getOnboarding({
       goalId: result.status === "created" ? result.goal.id : "",

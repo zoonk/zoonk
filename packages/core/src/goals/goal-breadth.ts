@@ -7,14 +7,15 @@ export const GOAL_BREADTHS = ["field", "bounded"] as const;
 
 export type GoalBreadth = (typeof GOAL_BREADTHS)[number];
 
+export type GoalReading = { breadth?: GoalBreadth; subjectIsDiscipline: boolean };
+
 export function readBreadth(value: unknown): GoalBreadth | undefined {
   return GOAL_BREADTHS.find((breadth) => breadth === value);
 }
 
 /**
- * How much a new learn goal asks for, as onboarding read the learner's words, or as the goal it
- * continues was read. The server keeps the reading, so a client can't send one: a goal from a card
- * it doesn't find stays a field, as goals were before the reading existed.
+ * A new learn goal takes its reading from onboarding, a continued goal or a linked plan. The
+ * server supplies the reading so a client can't send one.
  */
 export async function resolveNewGoalReading({
   courseStart,
@@ -26,11 +27,10 @@ export async function resolveNewGoalReading({
   /** A goal started from a course follows that course. */
   courseStart?: { courseId: string };
   draft: GoalDraft;
-  /** The reading a goal keeps from the goal it continues. */
-  keptReading?: { breadth?: GoalBreadth; subjectIsDiscipline: boolean };
+  keptReading?: GoalReading;
   tx: TransactionClient;
   userId: string;
-}): Promise<{ breadth?: GoalBreadth; subjectIsDiscipline: boolean }> {
+}): Promise<GoalReading> {
   if (courseStart || draft.kind !== "learn") {
     return { subjectIsDiscipline: false };
   }

@@ -96,31 +96,34 @@ export async function startGoalFromPlanLink({
 
   const time = readStartTime(input.dailyMinutes);
 
-  const created = await createGoals({
-    dailyMinutes: time.dailyMinutes,
-    goals: [
-      {
-        details: time.details,
-        examBlueprintId:
-          source.goal.examBlueprint?.visibility === "public"
-            ? source.goal.examBlueprint.id
-            : undefined,
-        kind: source.goal.kind,
-        language: source.goal.language,
-        primaryCourseId:
-          source.goal.primaryCourse?.visibility === "public"
-            ? source.goal.primaryCourse.id
-            : undefined,
-        prompt: title,
-        targetDate: input.targetDate,
-        targetLanguage: source.goal.targetLanguage ?? undefined,
-        title,
-      },
-    ],
-    studyDays: input.studyDays,
-    studyTime: input.studyTime,
-    timeZone: input.timeZone,
-  });
+  const created = await createGoals(
+    {
+      dailyMinutes: time.dailyMinutes,
+      goals: [
+        {
+          details: time.details,
+          examBlueprintId:
+            source.goal.examBlueprint?.visibility === "public"
+              ? source.goal.examBlueprint.id
+              : undefined,
+          kind: source.goal.kind,
+          language: source.goal.language,
+          primaryCourseId:
+            source.goal.primaryCourse?.visibility === "public"
+              ? source.goal.primaryCourse.id
+              : undefined,
+          prompt: title,
+          targetDate: input.targetDate,
+          targetLanguage: source.goal.targetLanguage ?? undefined,
+          title,
+        },
+      ],
+      studyDays: input.studyDays,
+      studyTime: input.studyTime,
+      timeZone: input.timeZone,
+    },
+    { keptReading: { subjectIsDiscipline: source.goal.subjectIsDiscipline } },
+  );
 
   if (created.status === "refused") {
     return { refusals: created.refused, status: "refused" };

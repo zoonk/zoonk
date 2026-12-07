@@ -13,7 +13,7 @@ import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
 import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
 import { type CourseStart } from "../course-start-details";
-import { type GoalBreadth, resolveNewGoalReading } from "../goal-breadth";
+import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
 import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
@@ -64,14 +64,13 @@ function toCardColumns(card?: CardPlace) {
 }
 
 type GoalRecord = {
-  /** The reading a goal keeps from the goal it continues; otherwise the onboarding card's. */
-  breadth?: GoalBreadth;
   card?: CardPlace;
   courseStart?: CourseGoalOrigin;
   dailyMinutes: number;
   draft: GoalDraft;
   id: string;
   input: Pick<GoalCreateInput, "studyDays" | "studyTime" | "timeZone">;
+  keptReading?: GoalReading;
   testedLanguage: string | null;
   userId: string;
 };
@@ -87,13 +86,13 @@ type NewGoalRecord = GoalRecord & {
 export async function insertGoalWithPlan(
   tx: TransactionClient,
   {
-    breadth: keptBreadth,
     card,
     courseStart,
     dailyMinutes,
     draft,
     id,
     input,
+    keptReading,
     planShown = false,
     replacesGoal,
     testedLanguage,
@@ -101,7 +100,7 @@ export async function insertGoalWithPlan(
   }: GoalRecord & {
     /** The learner reaches this goal's plan without a reveal, so none is owed. */
     planShown?: boolean;
-    replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id" | "subjectIsDiscipline">;
+    replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
   },
 ): Promise<void> {
   const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
@@ -118,10 +117,7 @@ export async function insertGoalWithPlan(
   const { breadth, subjectIsDiscipline } = await resolveNewGoalReading({
     courseStart,
     draft,
-    keptReading: replacesGoal && {
-      breadth: keptBreadth,
-      subjectIsDiscipline: replacesGoal.subjectIsDiscipline,
-    },
+    keptReading,
     tx,
     userId,
   });

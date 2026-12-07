@@ -28,6 +28,7 @@ import {
 } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { splitDailyBudget } from "./daily-budget";
+import { type GoalReading } from "./goal-breadth";
 import { type GoalCreateInput, type GoalDraft, type GoalView } from "./goal-contract";
 
 export type GoalRefusal = { decision: RefusedUsage; index: number };
@@ -213,14 +214,17 @@ type CreatedGoals = {
   refused: GoalRefusal[];
 };
 
-export function createGoals(requested: GoalCreateInput): Promise<GoalCreateResult>;
 export function createGoals(
   requested: GoalCreateInput,
-  courseStart: CourseGoalOrigin,
+  origin?: { courseStart?: never; keptReading: GoalReading },
+): Promise<GoalCreateResult>;
+export function createGoals(
+  requested: GoalCreateInput,
+  origin: { courseStart: CourseGoalOrigin; keptReading?: never },
 ): Promise<CourseGoalCreateResult>;
 export async function createGoals(
   requested: GoalCreateInput,
-  courseStart?: CourseGoalOrigin,
+  { courseStart, keptReading }: { courseStart?: CourseGoalOrigin; keptReading?: GoalReading } = {},
 ): Promise<CourseGoalCreateResult> {
   const viewer = await getEntitlementViewer();
 
@@ -260,6 +264,7 @@ export async function createGoals(
         draft,
         id,
         input,
+        keptReading,
         sentSourceIds: index === 0 ? input.sourceIds : undefined,
         testedLanguage:
           (draft.kind === "exam" && testedLanguages.get(draft.examBlueprintId ?? "")) || null,

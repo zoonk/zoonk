@@ -15,6 +15,7 @@ export async function loadLinkedPlan(planId: string) {
           kind: true,
           language: true,
           primaryCourse: { select: { description: true, id: true, title: true, visibility: true } },
+          subjectIsDiscipline: true,
           targetLanguage: true,
           userId: true,
         },
