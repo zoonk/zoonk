@@ -538,6 +538,13 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["item.createMany", "item.deleteMany", "item.updateMany"],
     },
   ],
+  "seed/write-foreign-exam-plan.ts": [
+    {
+      verdict: "covered",
+      why: "seed tooling: a persona copy's own exam blueprint, created before the copy's plan links to it, so no plan read it earlier",
+      writes: ["examBlueprint.create"],
+    },
+  ],
   "staff/content-fixes/_utils/apply-content-fix.ts": [
     {
       fields: ["updatedAt"],
