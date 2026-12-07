@@ -23,7 +23,7 @@ import kotlinx.coroutines.awaitAll
  */
 @Composable
 internal fun PlanAimChoices(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     modifier: Modifier = Modifier,
 ) {
@@ -79,7 +79,7 @@ internal fun PlanAimChoices(
  */
 @Composable
 internal fun PlanLanguageFocus(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     modifier: Modifier = Modifier,
 ) {

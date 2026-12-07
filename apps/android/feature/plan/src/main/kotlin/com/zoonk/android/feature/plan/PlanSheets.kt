@@ -76,7 +76,7 @@ internal fun ColumnScope.PlanSheetContent(
  */
 @Composable
 internal fun ColumnScope.PlanChangeApplied(
-    page: PlanPageState,
+    page: PlanEditorState,
     title: String,
     description: String?,
     latest: EditorChange,

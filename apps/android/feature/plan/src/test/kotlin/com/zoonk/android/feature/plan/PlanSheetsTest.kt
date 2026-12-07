@@ -47,7 +47,7 @@ class PlanSheetsTest {
                 sheetAnswers = sheetAnswers,
             )
         compose.setContent {
-            ZoonkTheme { Column { if (open) ChooseFocusBody(page, edits, onFocusTest = {}, onDone = { done++ }) } }
+            ZoonkTheme { Column { if (open) ChooseFocusBody(page.editorState(), edits, onFocusTest = {}, onDone = { done++ }) } }
         }
     }
 
