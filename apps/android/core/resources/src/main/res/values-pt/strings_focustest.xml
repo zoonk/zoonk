@@ -51,9 +51,9 @@
   "focustest_take_test": "37f559d916c4e2411b18bad8fd46947e3e3bae08adb255931f8b57ae91adc8f0",
   "focustest_title": "6ad3a06fb0853f52dec4a81ce039cd9b6448aac533b093f7848d49a277e50b3f",
   "focustest_title_basics": "99e45864a49eca1948a2fe3d6673939544d6670ca85a67bc2ef14a9590cf5711",
-  "focustest_title_focus": "49bb5987606561f3a598a39c00e6c652ef97a70c6375ec076eab7464ee30a10e",
+  "focustest_title_focus": "2d9072269720d411a492a80e8ecb6ef1ab85823a151e4ffd9784b529da446e79",
   "focustest_title_skips": "e1fa141b0c3de9d16b62f6fc92a80291f1964b31981ae21852ccb5f6fbc46b5f",
-  "focustest_title_suggests": "95b890177d8b2c32152cf49a1d99b2e518d4d84d65a3259d008b368deec0d5a3",
+  "focustest_title_suggests": "87a7ce91aacc19e1ab17342a3a748632a40912db5a109c9f7ed80d88086eb7b0",
   "focustest_undo": "4257caf817592c8b6448f08032f60706edc22073b699f0443f1b7adee53d4e4f",
   "focustest_update_plan": "db12c62f3956ea0b658bdc3df30eaaa5561143e13503d274540387013b4d8a0a",
   "focustest_written_not_checked": "952a4d84e8a0cea43601ab15ea51aba4eee85f456c602f51d6f7483f84b58f0f"
@@ -126,13 +126,13 @@
     <string name="focustest_not_today_failed">Não deu para salvar. Tente de novo.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Foque nestas %d matérias</item>
+        <item quantity="one">Foque nesta matéria</item>
         <item quantity="many">Foque nestas %d matérias</item>
         <item quantity="other">Foque nestas %d matérias</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
     <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
-        <item quantity="one">O teste sugere estas %d matérias</item>
+        <item quantity="one">O teste sugere esta matéria</item>
         <item quantity="many">O teste sugere estas %d matérias</item>
         <item quantity="other">O teste sugere estas %d matérias</item>
     </plurals>

@@ -928,6 +928,12 @@
         "fr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Concentre-toi sur cette matière"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1000,6 +1006,12 @@
         "pt" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Foque nesta matéria"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2327,6 +2339,12 @@
         "fr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le test suggère cette matière"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2411,6 +2429,12 @@
         "pt" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O teste sugere esta matéria"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",

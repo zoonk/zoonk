@@ -286,6 +286,35 @@ describe(rewrite, () => {
     );
   });
 
+  it("gives a native plural the =1 wording for one when the translation writes no one branch", () => {
+    const web = shape(
+      "{count, plural, one {Focus on this subject} other {Focus on these # subjects}}",
+    );
+
+    const android = shape(
+      "{count, plural, one {Focus on this subject} other {Focus on these {arg1} subjects}}",
+      { arg1: "d" },
+    );
+
+    const translation = "{count, plural, =1 {Foque nesta matéria} other {Foque nestas # matérias}}";
+
+    const rewritten = rewrite({
+      from: web,
+      locale: "pt",
+      storesExact: false,
+      to: android,
+      translation,
+    });
+
+    expect(rewritten).toBe(
+      "{count, plural, one {Foque nesta matéria} other {Foque nestas {arg1} matérias}}",
+    );
+
+    expect(comparable({ locale: "pt", shape: android, translation: rewritten ?? "" })).toBe(
+      comparable({ locale: "pt", shape: web, translation }),
+    );
+  });
+
   it("matches each plural by its argument when a translation reorders them", () => {
     const from = shape(
       "Get {count, plural, one {# right} other {# right}} before {misses, plural, one {# miss} other {# misses}}",

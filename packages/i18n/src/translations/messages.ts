@@ -264,7 +264,8 @@ function hasArgument(elements: MessageFormatElement[]) {
 
 /**
  * What a catalog that can't store `=1` shows for the category 1 falls in: the `=1` wording when it shows an argument
- * ("Edite a linha {lines}"), else the category's own wording when it shows the number, else `other`'s.
+ * ("Edite a linha {lines}") or the translation writes no branch for that category, else the category's own wording
+ * when it shows the number, else `other`'s.
  */
 function wordingForOne({
   plural,
@@ -275,7 +276,7 @@ function wordingForOne({
   key: string;
   branchFor: (key: string) => MessageFormatElement[];
 }): MessageFormatElement[] {
-  if (hasArgument(branchFor(MAIN_OF_ONE))) {
+  if (hasArgument(branchFor(MAIN_OF_ONE)) || !plural.options[key]) {
     return branchFor(MAIN_OF_ONE);
   }
 

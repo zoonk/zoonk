@@ -93,8 +93,9 @@ function showsCount({ value, counts }: { value: MessageFormatElement[]; counts: 
 
 /**
  * Removes every exact plural branch, for a catalog that can't store them. The category 1 falls in then takes the
- * `=1` wording when that shows an argument ("Edite a linha {lines}"), keeps its own when it shows the number, and
- * otherwise takes `other`'s ("didn't come up" was written for 0 once `=1` said "once").
+ * `=1` wording when that shows an argument ("Edite a linha {lines}") or the translation writes no branch of its own
+ * for it ("Foque nesta matéria"), keeps its own when it shows the number, and otherwise takes `other`'s ("didn't come
+ * up" was written for 0 once `=1` said "once").
  */
 function withoutExact({
   message,
@@ -129,7 +130,7 @@ function withoutExact({
       return;
     }
 
-    if (showsArgument(exactOne.value)) {
+    if (showsArgument(exactOne.value) || !own?.location) {
       const text = sliceOf({ location: exactOne.location, message });
 
       if (own?.location) {

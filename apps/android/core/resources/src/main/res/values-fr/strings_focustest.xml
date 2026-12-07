@@ -5,7 +5,7 @@
   "focustest_answer_more": "60b3a4f40d83d7c39d83652a4eb7ee19b85963322c4cf862688c3300845b2e9a",
   "focustest_answers_saved_title": "1998147f2e85ea68f73af5255873a58221fe61ce848acd1126b241a7fe0db8d2",
   "focustest_change_focus": "e1deb3cb4f492ed68894571504c386e7459b2b428c85a5f853daf2bd574128a1",
-  "focustest_chip_current": "3bdc17837acaf3c9514cc8e751d0dc6c190d2bf4bd947c112d8ead5ca4f9f95a",
+  "focustest_chip_current": "10bb3c9b17e42c0350126ca4d137c8d3da86f38e82753b3f452fb8351139c2c1",
   "focustest_chip_current_single": "5c94e909e3118b5637edb3ab35391e4c4c7afe4eeed55b67d84f0f6b859dcaa5",
   "focustest_chip_declined": "f1ab16e119fb2210628da17470050f793123a4c4c6794eb816a19fa86982398f",
   "focustest_chip_hand_picked": "e703930cfd1a80f1aa370b074051ffeb28b1fb3040fdf9690861cd49bdb869be",
@@ -51,9 +51,9 @@
   "focustest_take_test": "cc38c6dacaed5e3bf05b6cf70fe9751b272563d2b37bcb44522aa1af7cbe0cd2",
   "focustest_title": "ee5b69aacf00887fbd98e1b7a9e0bfc79e98429ee63bbd7e70cf6a8da77fe798",
   "focustest_title_basics": "ec7d485ef1adc184abc394f2b7546887f71d5fb192b6501e54e026c753edeadc",
-  "focustest_title_focus": "16b6758f2b2a85008e44feb926534a39f27529e6237a95fca82153a62f971291",
+  "focustest_title_focus": "a07115b34ca4cdf651e25fe6fc3749aa2bf433444fceba8d44a43e7212531846",
   "focustest_title_skips": "6576f03dd0932bda2e50bd9c93c253f9d60d83095b299b3c156126e169e582fd",
-  "focustest_title_suggests": "364128de303de571ad93b73721747a00cd7a802dba72f7f9f756e820f2b9ff92",
+  "focustest_title_suggests": "802817d1ef3f0a601e0843ae4c52db86fb4889f9e5c17c063e5156b84a2da60e",
   "focustest_undo": "bd2dc11bd7bd0b207dbc2fd68707531ccddc728ffac85317e31fc7404632e80d",
   "focustest_update_plan": "fff25cadbd54a43074b4baf28166f5d0bab6dd1924a63e18ff337f8dfdac6ad3",
   "focustest_written_not_checked": "829e42a8a20b56df0d3c59fbb74329143948cfea5df6cbd01e4b55e940bbad77"
@@ -126,13 +126,13 @@
     <string name="focustest_not_today_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Concentre-toi sur ces %d matières</item>
+        <item quantity="one">Concentre-toi sur cette matière</item>
         <item quantity="many">Concentre-toi sur ces %d matières</item>
         <item quantity="other">Concentre-toi sur ces %d matières</item>
     </plurals>
     <!-- The Focus test's result headline when the learner's plan keeps its own focus: the test only suggests these. -->
     <plurals name="focustest_title_suggests" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Le test suggère ces %d matières</item>
+        <item quantity="one">Le test suggère cette matière</item>
         <item quantity="many">Le test suggère ces %d matières</item>
         <item quantity="other">Le test suggère ces %d matières</item>
     </plurals>
@@ -154,7 +154,7 @@
     <string name="focustest_plan_focus">La priorité de ton plan</string>
     <string name="focustest_chip_current_single">Cette matière</string>
     <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Ces %d matières</item>
+        <item quantity="one">Cette matière</item>
         <item quantity="many">Ces %d matières</item>
         <item quantity="other">Ces %d matières</item>
     </plurals>
