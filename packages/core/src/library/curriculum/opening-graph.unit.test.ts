@@ -66,6 +66,7 @@ describe(keepOpeningFirst, () => {
         examWeight: null,
         key: "pathogens",
         level: "beginner",
+        libraryId: "skill-id",
         name: "Identify pathogens",
         outcome: false,
         phase: 1,

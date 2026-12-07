@@ -165,4 +165,32 @@ describe(linkGoalSkillPrerequisites, () => {
       }),
     ).resolves.toMatchObject({ createdAt });
   });
+
+  it("gives a reused skill the links this graph adds and keeps every link it had", async () => {
+    const [opening, algebra, arithmetic, other] = await Promise.all([
+      skillFixture(),
+      skillFixture(),
+      skillFixture(),
+      skillFixture(),
+    ]);
+
+    await prisma.skillPrerequisite.create({
+      data: { prerequisiteId: arithmetic.id, skillId: opening.id },
+    });
+
+    await linkGoalSkillPrerequisites({
+      idsByKey: { algebra: algebra.id, arithmetic: arithmetic.id, opening: opening.id },
+      skills: [
+        { key: "opening", libraryId: opening.id, prerequisites: ["algebra"] },
+        graphSkill("algebra"),
+        graphSkill("arithmetic"),
+      ],
+    });
+
+    await expect(listPrerequisiteIds(opening.id)).resolves.toStrictEqual(
+      [algebra.id, arithmetic.id].toSorted(),
+    );
+
+    await expect(listPrerequisiteIds(other.id)).resolves.toStrictEqual([]);
+  });
 });

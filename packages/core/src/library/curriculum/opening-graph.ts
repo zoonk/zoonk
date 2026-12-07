@@ -91,7 +91,6 @@ export function keepOpeningFirst({
     prerequisites: written?.prerequisites ?? [],
   });
 
-  // No `libraryId`: the opening is this graph's own skill, so the graph writes its prerequisites.
   const first: GraphSkill = {
     area: written?.area ?? skill.area,
     course: course.key,
@@ -100,6 +99,7 @@ export function keepOpeningFirst({
     examWeight: null,
     key: skill.key,
     level: skill.level,
+    libraryId: skill.id,
     name: skill.name,
     outcome: false,
     phase: 1,
