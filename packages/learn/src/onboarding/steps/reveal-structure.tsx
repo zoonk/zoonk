@@ -72,7 +72,7 @@ function PhaseRow({ edge, phase }: { edge?: "end" | "start"; phase: PlanPhaseVie
           <PhaseTitleText name={phaseRowName(phase)} />
         </span>
         {names.length > 0 && (
-          <span className="text-muted-foreground text-sm">{chapterCount(names.length)}</span>
+          <span className="text-muted-foreground text-xs">{chapterCount(names.length)}</span>
         )}
         <LeftOutTopicsLine count={phase.leftOut.length} />
       </PathRowBody>
