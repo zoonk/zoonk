@@ -16,6 +16,7 @@ import {
   examRenames,
   renameGraphNames,
   renameMockNames,
+  renameProposalNames,
   renameSettingNames,
   renameWeightedSubjects,
   renameWritingNames,
@@ -118,8 +119,10 @@ async function renamePlans(
       const settings = renameSettingNames(plan.settings, names.names);
 
       if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
+        // A new version retires the Undo of the change before, whose snapshot keeps the old names.
         await tx.plan.update({
           data: {
+            version: { increment: 1 },
             ...(!isDeepStrictEqual(graph, plan.graph) && { graph: storedJson.parse(graph) }),
             ...(!isDeepStrictEqual(settings, plan.settings) && {
               settings: storedJson.parse(settings),
@@ -128,6 +131,26 @@ async function renamePlans(
           where: { id: plan.id },
         });
       }
+    }),
+  );
+
+  const proposals = await tx.planChange.findMany({
+    select: { id: true, payload: true },
+    where: { planId: { in: plans.map((plan) => plan.id) }, status: "proposed" },
+  });
+
+  await Promise.all(
+    proposals.flatMap((proposal) => {
+      const payload = renameProposalNames(proposal.payload, names.names);
+
+      return isDeepStrictEqual(payload, proposal.payload)
+        ? []
+        : [
+            tx.planChange.update({
+              data: { payload: storedJson.parse(payload) },
+              where: { id: proposal.id },
+            }),
+          ];
     }),
   );
 }

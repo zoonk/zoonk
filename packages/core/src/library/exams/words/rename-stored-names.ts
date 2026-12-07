@@ -291,14 +291,12 @@ function renameAreaRows(record: Json, key: string, names: Names) {
 }
 
 const MOCK_NAME_KEYS = new Set(["area", "movedTopics", "name", "part", "subject", "unpicked"]);
+const PROPOSAL_NAME_KEYS = new Set(["area", "areas", "group", "name", "subjects"]);
 
-/**
- * A mock names the exam's sections, subjects, parts, tasks and topics all through its start snapshot,
- * marking and result, so each name is renamed wherever it sits rather than field by field.
- */
-export function renameMockNames(value: unknown, names: Names): unknown {
+/** Renames each name stored under `keys` wherever it sits, so a record's names move together. */
+function renameNamedValues(value: unknown, names: Names, keys: ReadonlySet<string>): unknown {
   if (Array.isArray(value)) {
-    return value.map((item: unknown) => renameMockNames(item, names));
+    return value.map((item: unknown) => renameNamedValues(item, names, keys));
   }
 
   if (!isJsonObject(value)) {
@@ -307,20 +305,26 @@ export function renameMockNames(value: unknown, names: Names): unknown {
 
   return Object.fromEntries(
     Object.entries(value).map(([key, child]) => {
-      if (!MOCK_NAME_KEYS.has(key)) {
-        return [key, renameMockNames(child, names)];
-      }
-
-      if (typeof child === "string") {
+      if (keys.has(key) && typeof child === "string") {
         return [key, renameText(child, names)];
       }
 
       return [
         key,
-        Array.isArray(child) && child.every((item) => typeof item === "string")
+        keys.has(key) && Array.isArray(child) && child.every((item) => typeof item === "string")
           ? renameList(child, names)
-          : renameMockNames(child, names),
+          : renameNamedValues(child, names, keys),
       ];
     }),
   );
+}
+
+/** A mock names sections, subjects, parts, tasks and topics all through its snapshot, marking and result. */
+export function renameMockNames(value: unknown, names: Names): unknown {
+  return renameNamedValues(value, names, MOCK_NAME_KEYS);
+}
+
+/** A plan proposal still waiting for the learner names the areas, parts and picks it would change. */
+export function renameProposalNames(payload: unknown, names: Names): unknown {
+  return renameNamedValues(payload, names, PROPOSAL_NAME_KEYS);
 }

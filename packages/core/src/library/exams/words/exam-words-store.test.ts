@@ -47,6 +47,16 @@ describe(addExamWords, () => {
       settings: { examSubjects: ["Алгебра"] },
     });
 
+    const proposal = await prisma.planChange.create({
+      data: {
+        kind: "edit",
+        payload: { operations: [{ areas: ["Алгебра"], kind: "skipAreas" }] },
+        planId: plan.id,
+        reason: "Skip algebra",
+        status: "proposed",
+      },
+    });
+
     const result = await prisma.examResult.create({
       data: { examBlueprintId, examName: "ЕГЭ, 2, Профильная математика", goalId: goal.id, userId },
     });
@@ -105,6 +115,13 @@ describe(addExamWords, () => {
         ],
       },
       settings: { examSubjects: ["Algebra"] },
+      version: plan.version + 1,
+    });
+
+    await expect(
+      prisma.planChange.findUnique({ where: { id: proposal.id } }),
+    ).resolves.toMatchObject({
+      payload: { operations: [{ areas: ["Algebra"], kind: "skipAreas" }] },
     });
 
     await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({

@@ -12,6 +12,17 @@ const PLAN_NAMES = new Set<ExamWordKind>([
   "part",
 ]);
 
+/** Goal weights and mocks store these: a mock's sections, parts, tasks and moved topics included. */
+const HISTORY_NAMES = new Set<ExamWordKind>([
+  "subject",
+  "shortName",
+  "group",
+  "section",
+  "part",
+  "task",
+  "topic",
+]);
+
 const WRITING_NAMES = new Set<ExamWordKind>([
   "subject",
   "shortName",
@@ -39,12 +50,7 @@ export function changedExamNames(
       changed.plans ||= PLAN_NAMES.has(kind);
       changed.writing ||= WRITING_NAMES.has(kind);
 
-      changed.histories ||=
-        kind === "subject" ||
-        kind === "shortName" ||
-        kind === "part" ||
-        kind === "group" ||
-        kind === "section";
+      changed.histories ||= HISTORY_NAMES.has(kind);
 
       changed.results ||= kind === "examName" || kind === "role";
     }
