@@ -7,10 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -45,11 +41,9 @@ internal fun TodayRebuildRow(
     val saved = state.read.today.rebuild
     val retry = viewModel.rebuildRetry(state.read)
     val pending = retry == RebuildRetryPhase.Pending
-    var seen by remember { mutableStateOf(false) }
-    if (saved != null && !seen) seen = true
-    LaunchedEffect(state.read.noticeVisit(), saved, retry) { viewModel.rebuildRead(state.read) }
+    LaunchedEffect(state.read.noticeVisit(), saved, retry, asked) { viewModel.rebuildRead(state.read) }
     val failed = saved == Today.Rebuild.FAILED && retry != RebuildRetryPhase.Started
-    val preparing = !failed && (saved != null || (asked && !seen))
+    val preparing = !failed && (saved != null || (asked && !viewModel.hasSeenRebuild(state.read)))
 
     if (!failed && !preparing) return
 

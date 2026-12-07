@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,6 +41,25 @@ import java.util.UUID
 class TodayRebuildTest {
     @get:Rule
     val rule = createComposeRule()
+
+    @Test
+    fun aFinishedAudienceSwitchStaysGoneAfterRecreation() {
+        val restoration = StateRestorationTester(rule)
+        val viewModel = viewModel()
+        var today by mutableStateOf(failedRebuild().copy(rebuild = Today.Rebuild.PREPARING))
+        restoration.setContent {
+            val state = TodayNoticeState(TodayRead.Day(today, day()), settled = true, viewModel = viewModel, navigate = {})
+            ZoonkTheme { TodayRebuildRow(state, asked = true) }
+        }
+
+        val waiting = rule.onNodeWithText(appString(R.string.country_rebuild_title))
+        waiting.assertExists()
+        rule.runOnIdle { today = today.copy(rebuild = null) }
+        waiting.assertDoesNotExist()
+
+        restoration.emulateSavedInstanceStateRestore()
+        waiting.assertDoesNotExist()
+    }
 
     @Test
     fun aRetriedRebuildThatStopsAgainOffersTryAgain() {
@@ -95,6 +115,15 @@ class TodayRebuildTest {
         response: CompletableDeferred<String>? = null,
         read: () -> Today,
     ): TodayViewModel {
+        val viewModel = viewModel(response)
+        rule.setContent {
+            val state = TodayNoticeState(TodayRead.Day(read(), day()), settled = true, viewModel = viewModel, navigate = {})
+            ZoonkTheme { TodayNotice(state, SuggestionLayout.Line) }
+        }
+        return viewModel
+    }
+
+    private fun viewModel(response: CompletableDeferred<String>? = null): TodayViewModel {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), scope)
         val study = FakeStudyApi()
@@ -105,20 +134,12 @@ class TodayRebuildTest {
                     goalId: UUID,
                 ): String = response?.await() ?: "run"
             }
-        val viewModel =
-            TodayViewModel(
-                StudyOpener(study, study::writeLesson, cache, timeZone = { "UTC" }),
-                TodayStore(FakeTodayApi(emptyList()), cache, scope, timeZone = { "UTC" }),
-                PlanStore(planApi, cache),
-                unusedFocusTests(cache),
-            )
-
-        rule.setContent {
-            val state = TodayNoticeState(TodayRead.Day(read(), day()), settled = true, viewModel = viewModel, navigate = {})
-            ZoonkTheme { TodayNotice(state, SuggestionLayout.Line) }
-        }
-
-        return viewModel
+        return TodayViewModel(
+            StudyOpener(study, study::writeLesson, cache, timeZone = { "UTC" }),
+            TodayStore(FakeTodayApi(emptyList()), cache, scope, timeZone = { "UTC" }),
+            PlanStore(planApi, cache),
+            unusedFocusTests(cache),
+        )
     }
 
     private fun failedRebuild() = decodeFixture<Today>("today", "notice" to "rebuild", "rebuild" to "failed")

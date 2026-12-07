@@ -270,6 +270,11 @@ class TodayViewModel(
                 is MutationResult.Done -> {
                     val saved = result.value
                     val proposed = saved.status == PlanChange.Status.PROPOSED
+                    if (status == PlanChangeDecisionInput.Status.APPLIED && saved.status == PlanChange.Status.APPLIED &&
+                        saved.effect?.audience != null
+                    ) {
+                        rebuildSeen.clear()
+                    }
                     planChangeAnswer = PlanChangeAnswer(on, status, saved).takeIf { !proposed }
                     repricedChange = RepricedChange(on, saved).takeIf { proposed && status == PlanChangeDecisionInput.Status.APPLIED }
                 }
@@ -284,11 +289,17 @@ class TodayViewModel(
     }
 
     private val rebuildRetry = visits.outcome<RebuildRetry>()
+    private val rebuildSeen = visits.outcome<NoticeVisit>()
 
     internal fun rebuildRetry(read: TodayRead.Day): RebuildRetryPhase? = rebuildRetry.value?.takeIf { it.on == read.noticeVisit() }?.phase
 
+    internal fun hasSeenRebuild(read: TodayRead.Day): Boolean = rebuildSeen.value == read.noticeVisit()
+
     /** A read that doesn't say the rebuild stopped has seen the new run, so the next stop offers Try again. */
     fun rebuildRead(read: TodayRead.Day) {
+        if (read.today.rebuild != null) {
+            rebuildSeen.send(visit, read.noticeVisit())
+        }
         if (read.today.rebuild != Today.Rebuild.FAILED && rebuildRetry(read) == RebuildRetryPhase.Started) {
             rebuildRetry.clear()
         }
