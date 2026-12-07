@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -29,15 +30,16 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
+import com.zoonk.android.data.WritingWaits
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.RevealStructure
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
-import com.zoonk.android.feature.plan.ADJUST_CHOICES
-import com.zoonk.android.feature.plan.ADJUST_TIME
 import com.zoonk.android.feature.plan.PlanChoiceLines
+import com.zoonk.android.feature.plan.PlanSection
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.plan.rememberGoalPlanEditor
 import com.zoonk.android.feature.session.BlockMark
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.DayView
@@ -211,6 +213,8 @@ internal fun leadToRevealed(
     revealed.step?.let(navigator::open)
 }
 
+internal val LocalRevealWritingWaits = staticCompositionLocalOf<WritingWaits?> { null }
+
 /** What a reveal shows, read once for its page: the plan, the day the action opens, and what the action says. */
 internal class RevealShown(
     val plan: Plan,
@@ -247,6 +251,7 @@ internal fun rememberRevealShown(
     val day = todayState.value?.today?.toDayView()
     val step = day?.steps?.firstOrNull { it.position == day.nextPosition && it.canOpen }
     val syllabus by plans.syllabus[goal.id].collectShown()
+    val edit = LocalRevealWritingWaits.current?.let { rememberGoalPlanEditor(goal, plan, plans, it, navigator) }
     return RevealShown(
         plan = plan,
         goal = goal,
@@ -259,15 +264,8 @@ internal fun rememberRevealShown(
         failure = reveal.failed,
         isGuest = isGuest,
         onStart = { reveal.start(goal.id.toString(), day, step) },
-        // Android's reveal can't open the plan's editor over itself, so the Plan opens on it.
-        onAdjust = {
-            navigator.closeSection()
-            navigator.open(AppRoute.Plan(focus = ADJUST_TIME))
-        },
-        onChangeChoice = {
-            navigator.closeSection()
-            navigator.open(AppRoute.Plan(focus = ADJUST_CHOICES))
-        },
+        onAdjust = { edit?.invoke(PlanSection.Time) },
+        onChangeChoice = { edit?.invoke(PlanSection.Choices) },
         onUseNoticeDay = { reveal.useNoticeDay(goal.id.toString(), plans, it) },
         onCreateAccount = { navigator.open(AppRoute.Login) },
     )
@@ -319,10 +317,10 @@ private fun RevealReadoutsButton(
 internal fun ColumnScope.RevealContent(
     shown: RevealShown,
     choicesInline: Boolean,
+    goalName: String?,
 ) {
-    // A finished moment says so in its title; the goal's name is the line under it.
     BuddyHeading(BuddyExpression.Happy, ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS), reserveBuddySpace = true) {
-        StepHeading(stringResource(R.string.warm_up_plan_ready), shown.goal.displayName)
+        StepHeading(stringResource(R.string.warm_up_plan_ready), description = goalName)
     }
     if (choicesInline) RevealChoices(shown)
     shown.step?.let { RevealFirstStep(it, first = !shown.started, busy = shown.starting, onStart = shown.onStart) }
@@ -421,17 +419,19 @@ fun TodayPlanReveal(
     fallback: @Composable () -> Unit,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
-    TodayPlanReveal(
-        app.plans,
-        app.onboarding,
-        reveal,
-        isGuest = (session as? SessionState.SignedIn)?.isGuest == true,
-        navigator,
-        goal,
-        buddy,
-        frame,
-        fallback,
-    )
+    CompositionLocalProvider(LocalRevealWritingWaits provides app.writingWaits) {
+        TodayPlanReveal(
+            app.plans,
+            app.onboarding,
+            reveal,
+            isGuest = (session as? SessionState.SignedIn)?.isGuest == true,
+            navigator,
+            goal,
+            buddy,
+            frame,
+            fallback,
+        )
+    }
 }
 
 @Composable
@@ -458,7 +458,7 @@ fun TodayPlanReveal(
             shown.failure?.let { { RevealFailureLine(it) } },
             { RevealBar(shown) },
             { RevealPlanPane { RevealChoices(shown) } },
-        ) { beside -> RevealContent(shown, choicesInline = !beside) }
+        ) { beside -> RevealContent(shown, choicesInline = !beside, goalName = null) }
     }
 }
 

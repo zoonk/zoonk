@@ -358,7 +358,7 @@ class PlanFinishScreenshots {
             ZoonkTheme(darkTheme = dark) {
                 if (isEditor) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Column(Modifier.padding(24.dp)) { PlanScheduleSection(page, PlanEdits(), EditorDrafts()) }
+                        Column(Modifier.padding(24.dp)) { PlanScheduleSection(page.editorState(), PlanEdits(), EditorDrafts()) }
                     }
                 } else {
                     Surface { Content(page) }

@@ -2,6 +2,7 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanFinishPrecision
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
@@ -22,12 +23,17 @@ data class FullCourse(
 }
 
 /** Null when there's nothing to choose. */
-fun fullCourse(page: PlanPageState): FullCourse? {
-    val plan = page.plan
+fun fullCourse(page: PlanPageState): FullCourse? = fullCourse(page.plan, page.goal.kind)
+
+fun fullCourse(
+    plan: Plan,
+    kind: LearnerSummaryGoal.Kind,
+): FullCourse? {
+    val exam = kind == LearnerSummaryGoal.Kind.EXAM
     val schedule = plan.schedule
     schedule.targetDate ?: return null
     val fits = plan.feasibility?.fits ?: false
-    if (page.goal.kind == LearnerSummaryGoal.Kind.EXPLAIN || (page.isExam && fits && !schedule.fullCourse)) return null
-    val end = if (page.isExam) plan.estimate.fullCourseEndDate else null
-    return FullCourse(page.isExam, schedule.fullCourse, end?.toJavaLocalDate(), plan.estimate.precision)
+    if (kind == LearnerSummaryGoal.Kind.EXPLAIN || (exam && fits && !schedule.fullCourse)) return null
+    val end = if (exam) plan.estimate.fullCourseEndDate else null
+    return FullCourse(exam, schedule.fullCourse, end?.toJavaLocalDate(), plan.estimate.precision)
 }

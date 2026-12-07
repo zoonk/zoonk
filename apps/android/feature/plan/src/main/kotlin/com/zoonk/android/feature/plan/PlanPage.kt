@@ -210,15 +210,6 @@ internal fun PlanPage(
         }
     val isSaving by viewModel.isSaving.collectAsStateWithLifecycle()
     val renameDialog by viewModel.rename.collectAsStateWithLifecycle()
-    val pending by viewModel.pending.collectAsStateWithLifecycle()
-    val asked by viewModel.asked.collectAsStateWithLifecycle()
-    val failed = viewModel.failed
-    val latest by viewModel.latest.collectAsStateWithLifecycle()
-    val changes by viewModel.changes.collectAsStateWithLifecycle()
-    val sheetAnswers by viewModel.sheetAnswers.collectAsStateWithLifecycle()
-    val timeToCover by viewModel.timeToCover.collectAsStateWithLifecycle()
-    val basesAdvice by viewModel.basesAdvice.collectAsStateWithLifecycle()
-    val preview by viewModel.preview.collectAsStateWithLifecycle()
     val slotPreview by viewModel.slotPreview.collectAsStateWithLifecycle()
     val nextLevel = viewModel.nextLevel
     val end =
@@ -260,31 +251,8 @@ internal fun PlanPage(
         MockScheduleSheet(app.mockSchedule, UUID.fromString(id), navigator) { scheduleId = null }
     }
     val links = PlanLinks(navigator, page, farTopics::open, rememberWriteNow(app, page.goal.id, navigator), { scheduleId = it })
-    val edits =
-        PlanEdits(
-            pending = pending,
-            asked = asked,
-            failed = failed,
-            latest = latest,
-            changes = changes,
-            change = viewModel::change,
-            undo = viewModel::undo,
-            setRegion = viewModel::setRegion,
-            setContentCountry = viewModel::setContentCountry,
-            retryCountryRebuild = viewModel::retryCountryRebuild,
-            timeToCover = timeToCover,
-            findTimeToCover = viewModel::findTimeToCover,
-            chooseFocus = { choosingFocus = true },
-            studyEverything = { studyingEverything = true },
-            chooseExamOption = viewModel::chooseExamOption,
-            chooseTools = viewModel::chooseTools,
-            setupLessons = viewModel.setupLessons,
-            preview = viewModel::preview,
-            basesAdvice = basesAdvice,
-            askBasesAdvice = viewModel::askBasesAdvice,
-            sheetAnswers = sheetAnswers,
-            outcomes = viewModel.outcomes,
-        )
+    val edits = planEdits(viewModel, { choosingFocus = true }, { studyingEverything = true })
+    val editorPage = remember(page.goal, page.plan) { page.editorState() }
     val report =
         rememberReportProblem(
             app,
@@ -359,47 +327,35 @@ internal fun PlanPage(
 
     if (editing) {
         PlanEditor(
-            page = page,
+            page = editorPage,
             edits = edits,
             section = editingAt,
             onDismiss = { editing = false },
         )
     }
 
-    if (choosingFocus) {
-        ChooseFocusSheet(
-            page = page,
-            edits = edits,
-            onFocusTest = {
-                choosingFocus = false
-                editing = false
-                links.focusTest()
-            },
-            onDismiss = { choosingFocus = false },
-        )
-    }
+    PlanEditSheets(
+        editorPage,
+        edits,
+        viewModel,
+        choosingFocus = choosingFocus,
+        studyingEverything = studyingEverything,
+        closeFocus = { choosingFocus = false },
+        closeEverything = { studyingEverything = false },
+        onFocusTest = {
+            editing = false
+            links.focusTest()
+        },
+    )
 
     FarTopicSheet(farTopics, navigator) { links.chapter(it.toString()) }
-
-    if (studyingEverything) {
-        StudyEverythingSheet(
-            page = page,
-            edits = edits,
-            preview = preview,
-            onPreview = { viewModel.requestPreview(page.plan, it) },
-            onDismiss = { studyingEverything = false },
-        )
-    }
 }
 
 /** Main's `?focus=` arrivals, as Today's and the tutor's links open the Plan. */
 private const val ADJUST = "adjust"
 
-/** The plan reveal's Add time: Android's reveal can't open the editor itself. */
-const val ADJUST_TIME = "time"
-
-/** The plan reveal's Change beside the exam option the plan follows: Android's reveal can't open the editor itself. */
-const val ADJUST_CHOICES = "choices"
+private const val ADJUST_TIME = "time"
+private const val ADJUST_CHOICES = "choices"
 private const val CHOOSE_FOCUS = "choose"
 private const val STUDY_EVERYTHING = "everything"
 

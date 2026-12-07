@@ -33,10 +33,7 @@ import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
-import com.zoonk.android.feature.plan.ADJUST_CHOICES
-import com.zoonk.android.feature.plan.PlanChoiceLines
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.plan.today
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.DayView
 import com.zoonk.android.feature.session.toDayView
@@ -125,7 +122,7 @@ internal fun ColumnScope.PlanRevealStep(
             } else {
                 val shown = rememberRevealShown(plan, goal, plans, store, reveal, isGuest, navigator)
                 SetupContent(aside = { RevealPlanPane { RevealChoices(shown) } }) {
-                    RevealContent(shown, choicesInline = !LocalWaitBeside.current)
+                    RevealContent(shown, choicesInline = !LocalWaitBeside.current, goalName = goal.displayName)
                     PageActions(note = shown.failure?.let { { RevealFailureLine(it) } }) { RevealBar(shown) }
                 }
             }

@@ -31,7 +31,6 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountrySheet
-import com.zoonk.android.feature.country.choices
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -44,10 +43,6 @@ import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
-/** The goal's content country when the learner can change it: a country-dependent learn goal's. */
-internal val LearnerSummaryGoal.editableCountry: GoalContentCountry?
-    get() = contentCountry?.takeIf { it.editable && it.kind == GoalContentCountry.Kind.CONTENT }
-
 /**
  * The Adjust plan row, as the language's: the content country, the lesson language when core
  * discloses one, and Change. A new country rebuilds the plan, so it asks first; the old plan stays
@@ -55,7 +50,7 @@ internal val LearnerSummaryGoal.editableCountry: GoalContentCountry?
  */
 @Composable
 internal fun ContentCountryRow(
-    goal: LearnerSummaryGoal,
+    page: PlanEditorState,
     country: GoalContentCountry,
     drafts: EditorDrafts,
     onPick: (String) -> Unit,
@@ -77,8 +72,8 @@ internal fun ContentCountryRow(
     if (drafts.picking == PlanPicker.Country) {
         CountrySheet(
             title = stringResource(R.string.onboarding_variety_title),
-            suggested = goal.suggested.choices(),
-            language = goal.language,
+            suggested = page.suggestedCountries,
+            language = page.language,
             selected = country.code,
             onPick = { choice: CountryChoice? -> choice?.let { drafts.countryAsked = CountryAsked(it.code, it.name) } },
             onDismiss = { drafts.picking = null },
@@ -113,17 +108,17 @@ internal fun ContentCountryRow(
 /** The read-only country rows, where Adjust plan is the only place a phone lists the plan's settings: a foreign exam's country, a general course's examples. */
 @Composable
 internal fun CountryFacts(
-    goal: LearnerSummaryGoal,
+    page: PlanEditorState,
     modifier: Modifier = Modifier,
 ) {
-    goal.contentCountry?.takeIf { goal.editableCountry == null }?.let { country ->
+    page.contentCountry?.takeIf { page.editableCountry == null }?.let { country ->
         val label = if (country.kind == GoalContentCountry.Kind.EXAM) R.string.country_exam_label else R.string.country_label
         ListRow(headline = { Text(stringResource(label)) }, supporting = { Text(country.name) }, modifier = modifier)
     }
-    goal.examplesCountry?.let { examples ->
+    page.examplesCountry?.let { examples ->
         ListRow(
             headline = { Text(stringResource(R.string.country_label)) },
-            supporting = { Text(examples.name) },
+            supporting = { Text(examples) },
             modifier = modifier,
         )
     }
