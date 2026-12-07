@@ -44,7 +44,6 @@ import com.zoonk.android.feature.session.DayView
 import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.toDayView
 import com.zoonk.android.feature.today.DayMinutes
-import com.zoonk.android.feature.today.DayQueueRow
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -55,6 +54,7 @@ import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
@@ -330,8 +330,8 @@ internal fun ColumnScope.RevealContent(
 }
 
 /**
- * Main's `RevealFirstStep`: what starts now, at the head of the plan, held like Today's next row; tapping it does what
- * the action does.
+ * Main's `RevealFirstStep`: what starts now, at the head of the plan, held like Today's next row: its title, "Lesson 1"
+ * under it when the plan starts with a lesson, and its minutes. Tapping it does what the action does.
  */
 @Composable
 private fun RevealFirstStep(
@@ -340,25 +340,21 @@ private fun RevealFirstStep(
     busy: Boolean,
     onStart: () -> Unit,
 ) {
-    DayQueueRow(
-        onClick = onStart,
+    ListRow(
+        headline = { Text(blockTitle(step)) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        leading = { BlockMark(step) },
-        isNext = true,
+        onClick = onStart,
         busy = busy,
-        meta = { DayMinutes(step.estimatedMinutes) },
-    ) {
-        Column {
+        highlighted = true,
+        leading = { BlockMark(step) },
+        supporting =
             if (first && step.kind == StudyBlock.Kind.LEARN) {
-                Text(
-                    stringResource(R.string.onboarding_reveal_lesson_one),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Text(blockTitle(step))
-        }
-    }
+                { Text(stringResource(R.string.onboarding_reveal_lesson_one)) }
+            } else {
+                null
+            },
+        meta = { DayMinutes(step.estimatedMinutes) },
+    )
 }
 
 /** The action says where it leads: lesson 1, the day's next step, or Today when nothing opens yet. */
