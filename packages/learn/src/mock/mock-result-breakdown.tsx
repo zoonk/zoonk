@@ -13,6 +13,7 @@ import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatRange } from "../_utils/range";
 import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
 import { BandScale } from "./band-scale";
+import { useMockScreen } from "./mock-context";
 import { useMockNumber } from "./mock-labels";
 import { ResultSection } from "./mock-result-section";
 
@@ -25,12 +26,19 @@ function byShare(first: Topic, second: Topic): number {
   return first.correct / first.total - second.correct / second.total || second.total - first.total;
 }
 
-function useRightOf() {
+type Tally = Pick<Area, "correct" | "points" | "total">;
+
+/** A subject's or a topic's tally in the headline's unit, so the rows add up to it. */
+function useTallyOf() {
   const t = useExtracted();
   const number = useMockNumber();
+  const { runner } = useMockScreen();
+  const inPoints = runner.view.scoreNotes.counts !== "rightAnswers";
 
-  return ({ correct, total }: { correct: number; total: number }) =>
-    t("{correct} of {total}", { correct: number(correct), total: number(total) });
+  return ({ correct, points, total }: Tally) =>
+    inPoints && points
+      ? t("{correct} of {total}", { correct: number(points.earned), total: number(points.asked) })
+      : t("{correct} of {total}", { correct: number(correct), total: number(total) });
 }
 
 export function useMockRange() {
@@ -43,7 +51,7 @@ const TOPICS_SHOWN = 5;
 
 function TopicRows({ topics }: { topics: readonly Topic[] }) {
   const t = useExtracted();
-  const rightOf = useRightOf();
+  const tallyOf = useTallyOf();
   const sorted = topics.toSorted(byShare);
   const hidden = sorted.length - TOPICS_SHOWN;
   const [open, setOpen] = useState(false);
@@ -74,7 +82,7 @@ function TopicRows({ topics }: { topics: readonly Topic[] }) {
           >
             <span className="text-muted-foreground min-w-0">{topic.name}</span>
             <span className="text-foreground shrink-0 font-mono text-xs tabular-nums">
-              {rightOf(topic)}
+              {tallyOf(topic)}
             </span>
           </li>
         ))}
@@ -96,7 +104,7 @@ function TopicRows({ topics }: { topics: readonly Topic[] }) {
 }
 
 function AreaFacts({ area }: { area: Area }) {
-  const rightOf = useRightOf();
+  const tallyOf = useTallyOf();
   const range = useMockRange();
 
   return (
@@ -112,7 +120,7 @@ function AreaFacts({ area }: { area: Area }) {
         />
       )}
       <span className="w-[8ch] shrink-0 text-right font-mono text-xs tabular-nums">
-        {area.score ? range(area.score) : rightOf(area)}
+        {area.score ? range(area.score) : tallyOf(area)}
       </span>
     </>
   );

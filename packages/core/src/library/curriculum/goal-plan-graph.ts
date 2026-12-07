@@ -9,6 +9,7 @@ export type PlannedSkillGraph = Omit<GoalSkillGraph, "extraSkills" | "skills"> &
 
 type PlannedSkill = GoalSkillGraph["skills"][number] & {
   domain?: PlanGraphSkill["domain"];
+  goalConnection?: string;
   outlined?: boolean;
   topicsUnknown?: boolean;
 };
@@ -79,6 +80,7 @@ export function toGoalPlanGraph({
           area: skill.area || (courseTitles.get(skill.course) ?? null),
           courseIds: courseId ? [courseId] : [],
           ...(skill.domain && { domain: skill.domain }),
+          ...(skill.goalConnection && { goalConnection: skill.goalConnection }),
           lessons: skill.estimatedLessons,
           name: skill.name,
           ...(skill.outcome ? { outcome: true } : {}),

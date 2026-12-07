@@ -1,0 +1,134 @@
+{
+  "connections": [
+    {
+      "connection": "Reconhecer sinais que podem vir tanto da anemia quanto da insuficiência cardíaca ajuda a decidir quando investigar anemia.",
+      "key": "s1",
+      "skill": "Suspeitar de anemia na insuficiência cardíaca"
+    },
+    {
+      "connection": "Estabelecer se há anemia é o primeiro passo para interpretar os exames e distinguir concentração baixa de hemoglobina.",
+      "key": "s2",
+      "skill": "Reconhecer anemia pela hemoglobina"
+    },
+    {
+      "connection": "Caracterizar a anemia pelo hemograma orienta quais causas merecem ser investigadas em seguida.",
+      "key": "s3",
+      "skill": "Interpretar o hemograma na anemia"
+    },
+    {
+      "connection": "A história ajuda a ligar o início da anemia a sangramentos, alimentação, doenças ou medicamentos relevantes.",
+      "key": "s4",
+      "skill": "Colher a história da anemia cardíaca"
+    },
+    {
+      "connection": "O exame físico acrescenta pistas de anemia, sangramento ou congestão sem confundir suas possíveis causas.",
+      "key": "s5",
+      "skill": "Examinar sinais relevantes à anemia"
+    },
+    {
+      "connection": "Interpretar as medidas de ferro prepara a identificação de deficiência de ferro, inclusive quando não há anemia.",
+      "key": "s6",
+      "skill": "Interpretar marcadores de ferro"
+    },
+    {
+      "connection": "Reconhecer deficiência de ferro segundo critérios próprios da insuficiência cardíaca direciona uma causa frequente da investigação.",
+      "key": "s7",
+      "skill": "Identificar deficiência de ferro na insuficiência cardíaca"
+    },
+    {
+      "connection": "Avaliar a função renal ajuda a separar uma possível contribuição dos rins de outras causas de anemia.",
+      "key": "s8",
+      "skill": "Avaliar função renal na anemia cardíaca"
+    },
+    {
+      "connection": "Integrar história, exame e exames iniciais transforma suspeitas em um plano inicial de investigação da anemia cardíaca.",
+      "key": "s9",
+      "skill": "Investigar um caso inicial de anemia cardíaca"
+    },
+    {
+      "connection": "A resposta dos reticulócitos ajuda a distinguir produção insuficiente de hemácias de outras explicações para a anemia.",
+      "key": "s10",
+      "skill": "Interpretar reticulócitos na anemia"
+    },
+    {
+      "connection": "Combinar tamanho das hemácias e reticulócitos organiza hipóteses sem confundir padrões laboratoriais com diagnósticos.",
+      "key": "s11",
+      "skill": "Diferenciar padrões laboratoriais de anemia"
+    },
+    {
+      "connection": "Entender como a inflamação limita o ferro disponível explica resultados que não refletem apenas as reservas.",
+      "key": "s12",
+      "skill": "Relacionar inflamação à disponibilidade de ferro"
+    },
+    {
+      "connection": "Separar falta de reservas de ferro de ferro pouco disponível ajuda a interpretar causas distintas na insuficiência cardíaca.",
+      "key": "s13",
+      "skill": "Diferenciar deficiência de ferro e inflamação"
+    },
+    {
+      "connection": "Relacionar doença renal à produção de hemácias permite avaliar essa causa sem ignorar fatores concomitantes.",
+      "key": "s14",
+      "skill": "Investigar contribuição renal à anemia"
+    },
+    {
+      "connection": "Investigar B12 e folato amplia a busca quando história e hemograma tornam essas deficiências relevantes.",
+      "key": "s15",
+      "skill": "Investigar deficiência de B12 e folato"
+    },
+    {
+      "connection": "Reconhecer sinais laboratoriais de destruição de hemácias acrescenta a hemólise às hipóteses que exigem investigação.",
+      "key": "s16",
+      "skill": "Investigar hemólise na anemia"
+    },
+    {
+      "connection": "Buscar fontes de sangramento conforme a história ajuda a identificar perdas que podem explicar ou agravar a anemia.",
+      "key": "s17",
+      "skill": "Investigar perdas sanguíneas na anemia"
+    },
+    {
+      "connection": "Revisar medicamentos ajuda a avaliar se eles contribuem para sangramento ou anemia no caso investigado.",
+      "key": "s18",
+      "skill": "Avaliar medicamentos associados à anemia"
+    },
+    {
+      "connection": "Priorizar causas e exames organiza a investigação quando deficiência de ferro, doença renal e outras hipóteses se sobrepõem.",
+      "key": "s19",
+      "skill": "Priorizar causas de anemia cardíaca"
+    },
+    {
+      "connection": "Considerar a congestão evita interpretar a hemoglobina sem levar em conta mudanças no volume plasmático.",
+      "key": "s20",
+      "skill": "Interpretar hemoglobina na congestão"
+    },
+    {
+      "connection": "Analisar resultados de ferro discordantes ajuda a decidir como inflamação e critérios aplicáveis afetam a interpretação.",
+      "key": "s21",
+      "skill": "Interpretar resultados discordantes de ferro"
+    },
+    {
+      "connection": "Reconhecer causas simultâneas evita atribuir toda a anemia à insuficiência cardíaca e indica quando ampliar a investigação.",
+      "key": "s22",
+      "skill": "Reconhecer anemia de múltiplas causas"
+    },
+    {
+      "connection": "Avaliar o contexto para investigar o trato gastrointestinal ajuda a buscar perdas sem tratar um teste negativo como exclusão.",
+      "key": "s23",
+      "skill": "Direcionar investigação gastrointestinal da anemia"
+    },
+    {
+      "connection": "Alterações inexplicadas ou adicionais no hemograma ajudam a reconhecer quando a investigação precisa de avaliação hematológica.",
+      "key": "s24",
+      "skill": "Reconhecer necessidade de avaliação hematológica"
+    },
+    {
+      "connection": "Identificar sangramento ativo, instabilidade ou sintomas graves separa situações urgentes da investigação ambulatorial.",
+      "key": "s25",
+      "skill": "Identificar urgência na anemia cardíaca"
+    },
+    {
+      "connection": "Integrar gravidade, congestão, resultados conflitantes e causas possíveis permite priorizar a investigação de um caso complexo.",
+      "key": "s26",
+      "skill": "Planejar investigação de anemia cardíaca complexa"
+    }
+  ]
+}

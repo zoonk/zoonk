@@ -8185,10 +8185,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "L’épreuve pratique ne peut pas faire partie d’un examen blanc."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "Cet examen blanc était plus court et n’incluait donc pas {name}."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "{name} figure uniquement dans les examens blancs complets."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8211,6 +8212,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "Environ {score} sur l’échelle de l’examen, de {min} à {max}."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "Cet examen blanc affiche tes points."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "Cet examen blanc affiche tes points bruts, avant leur conversion par l’examen réel."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "Cet examen blanc indique ton nombre de bonnes réponses."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "Comment l’examen officiel est noté : {rule}"
@@ -8219,11 +8235,6 @@ msgstr "Comment l’examen officiel est noté : {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "Le vrai examen te classe parmi les autres candidats."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "Cet examen blanc indique ton nombre de bonnes réponses."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8592,6 +8603,12 @@ msgstr "En baisse par rapport à {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "En hausse par rapport à {before}"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Points bruts"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"

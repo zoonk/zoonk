@@ -1,6 +1,8 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { loadPartAreas } from "../../exams/choices/load-exam-choices";
+import { isLanguageAim, readLanguageAim } from "../../language/aims/language-aims";
 import { type PlanOperation } from "../plan-contract";
 import { isAreaOperation } from "../planner/area-operations";
 import { getSkillArea } from "../planner/graph-areas";
@@ -97,14 +99,34 @@ export async function applyChangeOperations({
     return { error: "baseChoiceClosed" };
   }
 
+  const placed = withParts.map((operation) =>
+    withPlacedAim({ details: context.goal.details, operation }),
+  );
+
   const result = applyPlanOperations({
     goalKind: context.goal.kind,
-    operations: withParts,
+    operations: placed,
     state: context.state,
     today: context.today,
   });
 
-  return "error" in result ? result : { operations: withParts, state: result.state };
+  return "error" in result ? result : { operations: placed, state: result.state };
+}
+
+/** An aim the learner is already at plans as the plan reads it: the next aim past their start. */
+function withPlacedAim({
+  details,
+  operation,
+}: {
+  details: unknown;
+  operation: PlanOperation;
+}): PlanOperation {
+  if (operation.kind !== "setAim" || !isJsonObject(details)) {
+    return operation;
+  }
+
+  const aim = readLanguageAim({ ...details, targetLevel: null, targetScore: operation.aim });
+  return isLanguageAim(aim) ? { ...operation, aim } : operation;
 }
 
 function hasClosedBaseChoice({

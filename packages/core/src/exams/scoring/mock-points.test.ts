@@ -578,6 +578,83 @@ describe("mocks that judge nothing", () => {
       markItems({ items: plannedItems([{ area: "Matemática", count: 5 }]), structure }),
     ).toBeNull();
   });
+
+  it("gives a scaled exam no points where the notice states none per question", () => {
+    const structure = examStructure({
+      scoring: {
+        method: "scaled",
+        parts: [part("Comprensión de lectura", { maxPoints: 250, questions: 38 })],
+      },
+      subjects: [subject("Lectura", "Comprensión de lectura", 38)],
+    });
+
+    expect(
+      markItems({ items: plannedItems([{ area: "Lectura", count: 5 }]), structure }),
+    ).toBeNull();
+  });
+});
+
+describe("a scaled exam whose notice states each question's primary points", () => {
+  const structure = examStructure({
+    scoring: {
+      marking: [
+        row(null, 1, { questions: 12 }),
+        row(null, 2, { questions: 4 }),
+        row(null, 2, { questions: 4 }),
+      ],
+      method: "scaled",
+    },
+    subjects: [subject("Механика", null, null), subject("Электродинамика", null, null)],
+    totalQuestions: 20,
+  });
+
+  const planned: Planned[] = [
+    { area: "Механика", count: 10, format: "numeric" },
+    { area: "Электродинамика", count: 10, format: "numeric" },
+  ];
+
+  it("scores 12 questions at 1 point and 8 at 2, out of 28", () => {
+    const marking = mark({ planned, structure });
+    const values = Object.values(marking.items).map((item) => item.points);
+
+    expect(values.filter((points) => points === 1)).toHaveLength(12);
+    expect(values.filter((points) => points === 2)).toHaveLength(8);
+    expect(marking.maxPoints).toBe(28);
+  });
+
+  it("counts questions no row covers at 1 point in the exam's maximum", () => {
+    const partial = examStructure({
+      scoring: { marking: [row(null, 2, { format: "numeric", questions: 8 })], method: "scaled" },
+      subjects: [subject("Механика", null, null)],
+      totalQuestions: 20,
+    });
+
+    const marking = mark({
+      planned: [
+        { area: "Механика", count: 8, format: "numeric" },
+        { area: "Механика", count: 12, format: "multipleChoice" },
+      ],
+      structure: partial,
+    });
+
+    expect(marking.maxPoints).toBe(28);
+  });
+
+  it("counts the 2-point questions' points, not one per right answer", () => {
+    const marking = mark({ planned, structure });
+
+    const answers = Object.values(marking.items).map((item) => {
+      const outcome: NetOutcome = item.points === 2 ? "right" : "wrong";
+      return { credit: outcome === "right" ? 1 : 0, marking: item, outcome };
+    });
+
+    expect(scoreMockPoints({ answers, marking, scope: "full" })).toMatchObject({
+      asked: 28,
+      earned: 16,
+      max: 28,
+      projected: null,
+    });
+  });
 });
 
 describe("incomplete notice evidence", () => {

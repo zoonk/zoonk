@@ -85,6 +85,15 @@ export const EXCEPTIONS: AlignmentException[] = [
   },
   {
     configuration: "phone touch",
+    issue: 3774,
+    maxMeasured: 50,
+    piece: "list-group",
+    reason: "Apple's Today rows keep an empty 44 pt slot for a menu they don't have, on main too",
+    relation: "end-edge",
+    scenario: "goal-connection-today",
+  },
+  {
+    configuration: "phone touch",
     issue: 2929,
     maxMeasured: null,
     piece: "page",

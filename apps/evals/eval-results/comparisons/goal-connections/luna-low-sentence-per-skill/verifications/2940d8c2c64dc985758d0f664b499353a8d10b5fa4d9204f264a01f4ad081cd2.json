@@ -1,0 +1,130 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "en-shallow-foundations-expansive-clay-seismic",
+        "claimId": "67e558b64e0a60c5",
+        "criterion": "settles",
+        "observationId": "01e7021314c361a3865e45ee93d00152906e308ee3396ad017d6690c9e8624a3.first.c57af36e-b42b-442a-ab16-87169e11ba9e.0",
+        "run": 1,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0.0007287,
+    "id": "2940d8c2c64dc985758d0f664b499353a8d10b5fa4d9204f264a01f4ad081cd2",
+    "packet": [
+      {
+        "A": {
+          "blob": "62e7bb7836bc644859694073078cab7d1352362bed78012694dad98bc01c88c8",
+          "format": "text"
+        },
+        "B": {
+          "blob": "9fb49ff17b3bf9b370a56a018fb623f408f97dacfa709153c0385b5d71cd64c0",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "This is the generic statics line the case expectation forbids; it does not say that s4 gives the contact pressures s5 needs or lead to the s7 checks.",
+            "claimId": "67e558b64e0a60c5",
+            "criterion": "settles",
+            "location": {
+              "detail": "Relating loads to soil contact shows how vertical force, lateral force, and overturning affect foundation support.",
+              "kind": "quote"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "509da22e28f3f5e95517b838d88b6e89f38ea085714ad61ef8fc85cad63ba6e1",
+          "format": "text"
+        },
+        "input": {
+          "blob": "c0dbd20b5cf60205a154815d8094bc38b50046ee6f61896839a4254f96bf1007",
+          "format": "json"
+        },
+        "relatedObservations": [
+          {
+            "claim": "The sentence does not say that this skill provides the contact pressures s5 needs to distinguish bearing failure from settlement, leading to the checks in s7.",
+            "output": "B"
+          },
+          {
+            "claim": "The sentence does not say that this skill provides the contact pressures s5 needs to distinguish bearing failure from settlement, leading to the checks in s7.",
+            "output": "A"
+          },
+          {
+            "claim": "The outcome sentence says it brings together basic site demands but does not name the earlier parts it combines.",
+            "output": "B"
+          }
+        ]
+      },
+      {
+        "A": {
+          "blob": "1244c04f690d80ada6032630f52f50895d805319ad0ef43ac83ae4741b8f27b8",
+          "format": "text"
+        },
+        "B": {
+          "blob": "9127943f8d89d824c2e2a5ebc23a06efaefc7f6f699ee18415a8911716142573",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 says a clean history report proves the car was never in an accident; reports miss accidents nobody reported to an insurer or the police, so the sentence overclaims what one record decides.",
+            "claimId": "ee1893f5ee25bc84",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "The output says comparing similar listings alone decides whether the price is fair.",
+            "claimId": "f7dd5f07c56c0cb3",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "de17777b012cd565e34ec44ef30ac3ae271706e30811366127cd62d8c3501cbe",
+          "format": "text"
+        },
+        "input": {
+          "blob": "76d6cf6e359688341d753d2eea9186e2df5f2549f9f2d5991481cd723e68df8d",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "67e558b64e0a60c5",
+          "finding": "holds",
+          "reason": "A gives a generic account of how loads affect foundation support, but does not say it provides the contact pressures s5 needs or leads to s7’s checks. B also omits those links, but its sentence is not the same generic statics line."
+        },
+        {
+          "claimId": "ee1893f5ee25bc84",
+          "finding": "holds",
+          "reason": "B says a clean history report proves the car was never in an accident, although the input says reports can miss accidents. A does not make that claim and explicitly notes that reports can miss some problems."
+        },
+        {
+          "claimId": "f7dd5f07c56c0cb3",
+          "finding": "doesn't hold",
+          "reason": "A says history, condition, and comparable prices together decide whether the asking price is fair; it does not say listings alone decide."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

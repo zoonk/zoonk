@@ -1,6 +1,6 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 import { finishPrecisionSchema } from "./finish-contract";
-import { DAYS_PER_WEEK } from "./planner/plan-state";
 
 const isoDateSchema = z.iso.date();
 

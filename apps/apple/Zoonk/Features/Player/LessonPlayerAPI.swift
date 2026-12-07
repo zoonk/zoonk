@@ -12,6 +12,9 @@ struct PlayableLesson: Hashable, Sendable {
   let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
   var resume: [LessonRunAnswer] = []
   var saved: Bool? = nil
+  /// The learner's goal asks one narrow question and this lesson settles part of it, so its tutor
+  /// also offers to say why they're studying it.
+  var tutorAsksWhy = false
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -152,7 +155,8 @@ struct LessonPlayerAPI: Sendable {
             steps: lesson.steps,
             summary: lesson.summary?.value1,
             tutorSuggestions: ready.tutorSuggestions,
-            resume: (ready.resume ?? []).map(lessonRunAnswer), saved: ready.saved))
+            resume: (ready.resume ?? []).map(lessonRunAnswer), saved: ready.saved,
+            tutorAsksWhy: ready.goalConnection != nil))
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(

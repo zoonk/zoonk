@@ -1,0 +1,11 @@
+{
+  "caseId": "en-shallow-foundations-expansive-clay-seismic",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 15,
+  "problems": [],
+  "run": 1,
+  "side": "incumbent",
+  "total": 15
+}

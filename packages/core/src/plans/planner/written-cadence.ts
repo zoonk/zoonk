@@ -1,6 +1,7 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { addDays, daysBetween, getStartOfWeek } from "./plan-calendar";
 import { getExamWindows } from "./plan-phases";
-import { DAYS_PER_WEEK, type WrittenCadence } from "./plan-state";
+import { type WrittenCadence } from "./plan-state";
 
 const FINAL_WEEKS_MIN_DAYS = 21;
 const FINAL_WEEKS_MAX_DAYS = 56;

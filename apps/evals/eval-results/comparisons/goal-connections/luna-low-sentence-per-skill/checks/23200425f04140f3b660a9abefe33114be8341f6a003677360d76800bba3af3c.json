@@ -1,0 +1,11 @@
+{
+  "caseId": "pt-termo-taxa-selic",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 16,
+  "problems": [],
+  "run": 2,
+  "side": "challenger",
+  "total": 16
+}

@@ -1,6 +1,6 @@
 import { type Goal, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { type findActiveSubscription } from "../../auth/subscription";
 import { loadWeeklyOutline } from "../../exams/mocks/_utils/plan-weekly-mock";
 import { loadScheduledMock } from "../../exams/mocks/_utils/scheduled-mock";
@@ -27,8 +27,6 @@ import { isPastPlusOnlyMock } from "../plus-only-mock";
 import { loadCheckpointCandidates } from "./checkpoint-candidates";
 import { findLastCheckpointResult } from "./checkpoint-results";
 import { isWeeklyCall } from "./weekly-call";
-
-const WEEK_DAYS = 7;
 
 export const WEEKLY_CHALLENGE_KINDS = ["checkpoint", "mock"] as const satisfies PlanItem["kind"][];
 
@@ -139,7 +137,7 @@ export async function loadWeekSkillIds({
   const rows = await tx.attempt.groupBy({
     by: ["skillId"],
     where: {
-      answeredAt: { gte: new Date(now.getTime() - WEEK_DAYS * MS_PER_DAY) },
+      answeredAt: { gte: new Date(now.getTime() - MS_PER_WEEK) },
       skillId: { in: [...skillIds] },
       userId,
     },

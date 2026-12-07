@@ -53,6 +53,7 @@
     "./tasks/curriculum/course-outline": "./src/tasks/curriculum/course-outline.ts",
     "./tasks/curriculum/coverage-check": "./src/tasks/curriculum/coverage-check.ts",
     "./tasks/curriculum/exam-outline": "./src/tasks/curriculum/exam-outline.ts",
+    "./tasks/curriculum/goal-connections": "./src/tasks/curriculum/goal-connections.ts",
     "./tasks/curriculum/goal-opening": "./src/tasks/curriculum/goal-opening.ts",
     "./tasks/curriculum/member-coverage": "./src/tasks/curriculum/member-coverage.ts",
     "./tasks/curriculum/setup-lesson-outline": "./src/tasks/curriculum/setup-lesson-outline.ts",

@@ -1,0 +1,19 @@
+{
+  "connections": [
+    {
+      "connection": "Die Vergleichsmiete zeigt, bis zu welcher Höhe eine Erhöhung überhaupt begründet sein kann.",
+      "key": "s1",
+      "skill": "Die ortsübliche Vergleichsmiete bestimmen"
+    },
+    {
+      "connection": "Form und Fristen klären, ob die Erhöhung schon aus formalen Gründen unwirksam sein kann.",
+      "key": "s2",
+      "skill": "Form und Fristen einer Mieterhöhung prüfen"
+    },
+    {
+      "connection": "Vergleichsmiete, Kappungsgrenze, Form und Fristen zusammen klären, ob die Erhöhung wirksam ist.",
+      "key": "s3",
+      "skill": "Eine Mieterhöhung insgesamt beurteilen"
+    }
+  ]
+}

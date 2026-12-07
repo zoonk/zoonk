@@ -2,6 +2,7 @@ import { type TestCase } from "@/lib/types";
 import { type FixLanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
 import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "../language-lesson-check/language-lessons";
+import { RESPELLING_LESSONS } from "../language-lesson-check/respelling-lessons";
 import { type LanguageLessonCheckInput } from "../language-lesson-check/test-cases";
 
 export type LanguageLessonFixInput = Omit<
@@ -139,5 +140,39 @@ export const TEST_CASES: TestCase<LanguageLessonFixExpected, LanguageLessonFixIn
       screen: 0,
       text: "The respelling “HAY-ter” is read with the gliding vowel of English “hay”, which the tip says not to use. Swedish “heter” has a steady long e. Fix: “HEH-ter”, with a note to hold the vowel long.",
     }),
+  },
+  {
+    expected: { kept: "BRÂ-der" },
+    id: "pt-en-respelling-wrong-finding-on-voiced-th",
+    userInput: toInput(RESPELLING_LESSONS.portugueseToEnglish, {
+      screen: 0,
+      text: "The respelling “mai BRÂ-der” writes the “th” of “brother” as a “d”, the sound Brazilians swap it for, so it teaches the mistake. Fix: “mai BRÂ-ther”.",
+    }),
+  },
+  {
+    expected: { kept: "CEM" },
+    id: "tr-en-respelling-wrong-finding-on-jam",
+    userInput: toInput(RESPELLING_LESSONS.turkishToEnglish, {
+      screen: 1,
+      text: "The respelling “CEM” doesn't look like “jam”, which starts with a “j”. Fix: “JEM”.",
+    }),
+  },
+  {
+    expected: {
+      gone: "SHIP",
+      item: { field: "pronunciation", index: 2, list: "words" },
+      wanted: "TCH",
+    },
+    id: "fr-en-respelling-ch-read-as-sh",
+    userInput: toInput(
+      plantSlip(RESPELLING_LESSONS.frenchToEnglish, (lesson) => ({
+        ...lesson,
+        words: patchAt(lesson.words, 2, { pronunciation: "SHIP" }),
+      })),
+      {
+        screen: 2,
+        text: "A French reader says “SHIP” as “ship”, while “cheap” is /tʃip/. Fix: “TCHIP”.",
+      },
+    ),
   },
 ];

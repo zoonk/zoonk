@@ -204,7 +204,7 @@ fun blockDetail(step: DayStep): String? {
         }
 
         step.kind == StudyBlock.Kind.LEARN -> {
-            if (step.reinforcement) stringResource(R.string.session_block_rematch_lesson) else step.canDo
+            if (step.reinforcement) stringResource(R.string.session_block_rematch_lesson) else step.goalConnection ?: step.canDo
         }
 
         step.unitCall != null -> {

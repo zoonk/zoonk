@@ -1,8 +1,7 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type MockScheduleView } from "../plan-view-contract";
 import { daysBetween, toIsoDate } from "../planner/plan-calendar";
 import { type ExistingPlanItem } from "../planner/plan-items";
-
-const DAYS_PER_WEEK = 7;
 
 function listMockDaysAhead({
   items,
