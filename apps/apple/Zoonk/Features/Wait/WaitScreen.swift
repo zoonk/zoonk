@@ -133,7 +133,7 @@ struct WaitSections<Status: View, Progress: View>: View {
           status()
         }
         // The course's status and the game under it read as two things.
-        .listSectionSeparator(.visible, edges: .bottom)
+        .sectionSeparator(.visible, edges: .bottom)
       }
 
       if let dealt = deal.dealt {

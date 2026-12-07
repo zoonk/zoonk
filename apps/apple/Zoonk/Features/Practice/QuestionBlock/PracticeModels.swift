@@ -403,7 +403,29 @@ struct QuestionBlockDetail: Hashable, Sendable, Decodable {
   /// False in checkpoints: a duel without hints.
   var hints: Bool
   var questions: [PracticeQuestion]
+  /// A sentence to say out loud in place of some of the questions, in a plan that leans toward
+  /// conversation.
+  var sayIt: StudySayIt?
   var trueFalseLabels: PracticeTrueFalseLabels
+}
+
+/// A practice or review block's sentence to say out loud: the lesson speaking screen the learner
+/// met, the questions it takes the place of, and its one answer once given.
+struct StudySayIt: Hashable, Sendable, Decodable {
+  struct Answered: Hashable, Sendable, Decodable {
+    let isCorrect: Bool
+  }
+
+  let answered: Answered?
+  let lesson: MistakeLessonReplay
+  let replacesItemIds: [String]
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine(lesson.lessonId)
+    hasher.combine(lesson.step.id)
+    hasher.combine(replacesItemIds)
+    hasher.combine(answered)
+  }
 }
 
 struct PracticeReached: Hashable, Sendable, Decodable {

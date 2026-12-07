@@ -1,5 +1,5 @@
-import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isWeeklyChallengeItem } from "../../checkpoints/_utils/load-weekly-challenge";
 import { canMoveChallengeBlock } from "../../checkpoints/_utils/movable-challenge-block";
@@ -16,6 +16,7 @@ import {
   toPlanChangePayload,
 } from "./plan-change-payload";
 import { type PlanContext } from "./plan-context";
+import { readUnitCallFact } from "./unit-call-fact";
 
 export function moveWeeklyBlock({
   context,
@@ -37,6 +38,7 @@ export function moveWeeklyBlock({
   const item = context.items.find(
     (entry) =>
       isWeeklyChallengeItem(entry) &&
+      !readUnitCallFact(entry.facts) &&
       entry.status === "todo" &&
       entry.scheduledFor?.getTime() === context.today.getTime(),
   );

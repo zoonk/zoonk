@@ -126,12 +126,13 @@ extension VoiceServices {
     stepId: String,
     studySessionId: String?,
     recording: VoiceRecording,
-    mistake: SpokenMistakeTarget? = nil
+    mistake: SpokenMistakeTarget? = nil,
+    sayItBlockId: String? = nil
   ) async -> GradeOutcome<Components.Schemas.SpokenAnswerGrade> {
     await grade(invalidating: [.learnerModel, .userProgress, .userSession]) { [api] token in
       try await api.answerSpokenStep(
         stepId: stepId, studySessionId: studySessionId, recording: recording, token: token,
-        mistake: mistake)
+        mistake: mistake, sayItBlockId: sayItBlockId)
     }
   }
 }

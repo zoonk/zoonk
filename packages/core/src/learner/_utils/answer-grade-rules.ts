@@ -1,0 +1,1 @@
+export const ANSWER_GRADE_CLAIM_TTL_MS = 360_000;

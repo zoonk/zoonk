@@ -67,7 +67,13 @@ function toViewCheckpoint({
     return null;
   }
 
-  const { mockQuestions: _mockQuestions, ...view } = checkpoint;
+  const {
+    callLevel: _callLevel,
+    callRegion: _callRegion,
+    mockQuestions: _mockQuestions,
+    ...view
+  } = checkpoint;
+
   return studyCheckpointSchema.parse({ ...view, call: isCallCheckpoint({ checkpoint, goalKind }) });
 }
 
@@ -179,11 +185,16 @@ function getSkipFields({
       ? (answeredAttemptIds?.has(target.attemptId) ?? false)
       : target.itemIds.some((id) => answeredItemIds.has(id)));
 
+  const covered =
+    payload.sayIt?.attemptId && answeredAttemptIds?.has(payload.sayIt.attemptId)
+      ? new Set([...answeredItemIds, ...payload.sayIt.replacesItemIds])
+      : answeredItemIds;
+
   return {
     answered:
       payload.checkpoint?.weeklyActivity === "trickster"
         ? payload.checkpointAnswers.length
-        : itemIds.filter((id) => answeredItemIds.has(id)).length,
+        : itemIds.filter((id) => covered.has(id)).length,
     skip: getBlockSkip({ block, dayOpen, goalKind, hasProtectedAnswer, payload }),
     skipRevision: payload.skipRevision ?? null,
   };

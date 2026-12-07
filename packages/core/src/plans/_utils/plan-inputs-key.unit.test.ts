@@ -80,11 +80,13 @@ const input: Required<BuildPlanInput> = {
   ]),
   setAsideLeftWork: true,
   settings: parsePlanSettings({ startDate: "2026-10-12" }),
+  spokenSkillIds: new Set(["ratios"]),
   startLessonId: "fractions-0",
   strongAreas: new Set(["Math"]),
   today: TODAY,
   todayShown: true,
   topicLevels: [{ level: "high", subject: "Math", topic: "Ratios" }],
+  unitCalls: { budgetMinutes: 52, chapterMinutes: 2, checkpointMinutes: 2, plus: true },
   weeklyCheckpointMinutes: 6,
   weeklyConversationMinutes: 6,
   writing: { practice: [], skillIds: new Set(), tests: [] },
@@ -119,6 +121,8 @@ describe(getPlanInputsKey, () => {
     const {
       extras: _extras,
       mockMisses: _mockMisses,
+      spokenSkillIds: _spokenSkillIds,
+      unitCalls: _unitCalls,
       weeklyCheckpointMinutes: _weeklyCheckpointMinutes,
       weeklyConversationMinutes: _weeklyConversationMinutes,
       writing: _writing,
@@ -201,7 +205,7 @@ describe(getPlanInputsKey, () => {
     expect(getPlanInputsKey({ input, items: [{ ...item, status: "done" }] })).not.toBe(key);
   });
 
-  it("reads a lesson's chapter and its place in the course order as no news", () => {
+  it("keys chapter changes only when they can affect the plan", () => {
     const [first, second, ...rest] = lessons;
 
     const placed = {
@@ -209,7 +213,13 @@ describe(getPlanInputsKey, () => {
       lessons: [{ ...second!, chapterId: "chapter-new" }, first!, ...rest],
     };
 
-    expect(getPlanInputsKey({ input: placed, items: [] })).toBe(key);
+    const balanced = getPlanInputsKey({ input: { ...input, unitCalls: undefined }, items: [] });
+
+    expect(getPlanInputsKey({ input: { ...placed, unitCalls: undefined }, items: [] })).toBe(
+      balanced,
+    );
+
+    expect(getPlanInputsKey({ input: placed, items: [] })).not.toBe(key);
   });
 });
 

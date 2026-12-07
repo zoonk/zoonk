@@ -10,7 +10,7 @@ import {
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { LearnLink } from "../learn-link";
 import { usePlanScreen } from "../plan/plan-context";
 import { useLeftOutTopicsLabel } from "../syllabus/left-out-topics";
@@ -28,6 +28,7 @@ import {
   PathRowBody,
 } from "./journey-phase-events";
 import { RailLine, type RailState, getChapterRail, railProps, usePhaseRail } from "./rail";
+import { UnitCallRow } from "./unit-call-row";
 
 const NO_PHASE = { index: -1, state: "upcoming" } as const;
 
@@ -49,6 +50,17 @@ function useChapterTitle() {
 
     return chapter.title || t("More lessons");
   };
+}
+
+function getUnitCallRail({
+  chapter,
+  phaseRail,
+}: {
+  chapter: PlanChapterView;
+  phaseRail: RailState | null;
+}): RailState | null {
+  const rail = getChapterRail({ phaseRail, state: chapter.state });
+  return rail === "place" ? "ahead" : rail;
 }
 
 function isWritingAhead(chapter: PlanChapterView): boolean {
@@ -253,14 +265,25 @@ export function JourneyChapters({
   return (
     <ul className="flex flex-col" id={listId}>
       {shown.map((chapter) => (
-        <li key={getChapterKey(chapter)}>
-          <ChapterRow
-            chapter={chapter}
-            isNext={chapter.state === "current"}
-            links={links}
-            rail={phaseRail}
-          />
-        </li>
+        <Fragment key={getChapterKey(chapter)}>
+          <li>
+            <ChapterRow
+              chapter={chapter}
+              isNext={chapter.state === "current"}
+              links={links}
+              rail={phaseRail}
+            />
+          </li>
+          {chapter.unitCall && (
+            <li>
+              <UnitCallRow
+                call={chapter.unitCall}
+                links={links}
+                rail={getUnitCallRail({ chapter, phaseRail })}
+              />
+            </li>
+          )}
+        </Fragment>
       ))}
 
       {hidden > 0 && (

@@ -1,8 +1,9 @@
 import "server-only";
 import { readBlockPayload } from "../block-payload";
 import { type SettleInput, prepareQuestionBlock } from "./prepare-question-block";
+import { countOpenedCapsules } from "./session-answers";
 import { type ProgressChange } from "./session-progress";
-import { type QuestionBlockSettlement, countOpenedCapsules } from "./settle-question-block";
+import { type QuestionBlockSettlement } from "./settle-question-block";
 
 /** Replayed settlements have no Energy delta because only their first finish celebrates it. */
 type SettledQuestionBlock =

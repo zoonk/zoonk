@@ -11,6 +11,7 @@ export type ExpectedChange = {
   cadence?: string;
   clearDonorRestriction?: true;
   date?: string | null;
+  focus?: string;
   kind: string;
   lessons?: number;
   minutes?: ExpectedMinutes;
@@ -141,6 +142,7 @@ function matches(operation: GeneratedOperation, expected: ExpectedChange): boole
     expected.activities === undefined || sameSet(operation.activities, expected.activities),
     expected.bias === undefined || operation.bias === expected.bias,
     expected.cadence === undefined || operation.cadence === expected.cadence,
+    expected.focus === undefined || operation.focus === expected.focus,
     expected.clearDonorRestriction === undefined || operation.clearDonorRestriction === true,
     expected.start === undefined || operation.start === expected.start,
     expected.parts === undefined || matchesParts(operation.parts, expected.parts),
