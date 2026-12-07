@@ -17,7 +17,7 @@ import { refreshGoalPlan } from "./refresh-goal-plan";
 async function takeTest(
   goalId: string,
   pair: { language: string; targetLanguage: string },
-  path: "agree" | "lower" | "pass" | "practice" | "defer",
+  path: "agree" | "lower" | "pass" | "practice" | "defer" | "deferLower",
 ) {
   const questions = levelTestQuestions(CEFR_LEVELS);
 
@@ -54,6 +54,8 @@ async function takeTest(
     const { kind, question } = view.next;
 
     const known = path !== "agree" || CEFR_LEVELS.indexOf(question.level) <= 1;
+    const deferring = (path === "defer" || path === "deferLower") && question.skill === "listening";
+    const unknown = path === "lower" || (path === "deferLower" && question.skill === "reading");
 
     const tap = (answerIndex: number) =>
       tapInLevelTest({
@@ -68,18 +70,13 @@ async function takeTest(
     const answer = await answerLanguageLevelTest({
       goalId,
       input: {
-        answerIndex:
-          kind === "confirmation" ||
-          path === "lower" ||
-          (path === "defer" && question.skill === "listening")
-            ? null
-            : tap(Number(!known)),
+        answerIndex: kind === "confirmation" || unknown || deferring ? null : tap(Number(!known)),
         attemptId,
         questionId: question.id,
         ...(kind === "confirmation" && {
           answerIndices: (known ? [0, 2] : [1, 2]).map((index) => tap(index)),
         }),
-        ...(path === "defer" && question.skill === "listening" && { audioDeferred: true }),
+        ...(deferring && { audioDeferred: true }),
       },
     });
 
@@ -100,6 +97,8 @@ describe("the first lesson after language placement", () => {
     { expected: 1, expectedEnd: "nothing_to_check", path: "agree", stated: "basic" },
     { expected: 1, expectedEnd: null, path: "skip", stated: "B1+" },
     { expected: 1, expectedEnd: "audio_deferred", path: "defer", stated: "B1+" },
+    { expected: 0, expectedEnd: "audio_deferred", path: "deferLower", stated: "intermediate" },
+    { expected: 0, expectedEnd: null, path: "skip", stated: "basic" },
     { expected: 0, expectedEnd: "unknown_streak", path: "lower", stated: "B1+" },
     { expected: 3, expectedEnd: "check_passed", path: "pass", stated: "B1+" },
     { expected: 2, expectedEnd: "check_passed", path: "practice", stated: "B1+" },
