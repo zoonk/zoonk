@@ -44,6 +44,7 @@ import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.android.feature.onboarding.syllabusOf
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.format.formatMinutes
@@ -92,6 +93,7 @@ class GoalSetupFlowTest {
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var screen by mutableIntStateOf(0)
     private var drafts by mutableStateOf<SetupDrafts?>(null)
+    private lateinit var navigator: AppNavigator
 
     private val spinning = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)
 
@@ -127,10 +129,86 @@ class GoalSetupFlowTest {
                 CompositionLocalProvider(LocalSetupDrafts provides drafts) {
                     key(
                         screen,
-                    ) { GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID), store, plans, isGuest = false, rememberAppNavigator()) }
+                    ) {
+                        navigator = rememberAppNavigator()
+                        GoalSetupScreen(AppRoute.GoalSetup(GOAL_ID), store, plans, isGuest = false, navigator)
+                    }
                 }
             }
         }
+    }
+
+    @Test
+    fun finishLaterWaitsForBothQueuedAnswers() {
+        val first = CompletableDeferred<Unit>()
+        val second = CompletableDeferred<Unit>()
+        queueTwoAnswers(first, second)
+
+        rule.onNodeWithContentDescription(appString(R.string.onboarding_more)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_finish_later)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+        rule.onNodeWithText(appString(R.string.onboarding_finish_later)).assertIsNotEnabled()
+
+        first.complete(Unit)
+        rule.runOnIdle {
+            assertEquals(2, api.answers.size)
+            assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)
+        }
+
+        second.complete(Unit)
+        rule.runOnIdle { assertEquals(AppRoute.Today, navigator.currentRoute) }
+    }
+
+    @Test
+    fun backingOutStaysOnSetupWhenTheLastSaveFailsAndFinishesAfterRetry() {
+        val first = CompletableDeferred<Unit>()
+        val second = CompletableDeferred<Unit>()
+        var fails = true
+        queueTwoAnswers(first, second) { if (fails) throw ApiException(ApiError.Network) }
+
+        repeat(3) { rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick() }
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsNotEnabled()
+
+        first.complete(Unit)
+        second.complete(Unit)
+        rule.onNodeWithText(appString(R.string.practice_save_error)).assertIsDisplayed()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+
+        rule.runOnIdle { fails = false }
+        rule.onNodeWithText(appString(R.string.practice_try_again)).performClick()
+        rule.runOnIdle {
+            assertEquals(3, api.answers.size)
+            assertEquals(AppRoute.Today, navigator.currentRoute)
+        }
+    }
+
+    private fun queueTwoAnswers(
+        first: CompletableDeferred<Unit>,
+        second: CompletableDeferred<Unit>,
+        onSecond: () -> Unit = {},
+    ) {
+        api.setup = { setupView(listOf("purpose", "level", "buddy", "plan")) }
+        api.answerGate = first
+        api.reply = { _, answer ->
+            if (answer is OnboardingAnswerInput.OnboardingAnswerInputPurposeValue) {
+                api.answerGate = second
+                setupView(listOf("level", "buddy", "plan"))
+            } else {
+                onSecond()
+                setupView(listOf("buddy", "plan"))
+            }
+        }
+        show()
+        rule.runOnIdle { navigator.open(AppRoute.GoalSetup(GOAL_ID)) }
+
+        rule.onNodeWithText(appString(R.string.onboarding_purpose_overview)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.mainClock.advanceTimeBy(500)
+        rule.onNodeWithText(appString(R.string.onboarding_level_none)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_buddy_title)).assertExists()
+        rule.runOnIdle { assertEquals(1, api.answers.size) }
     }
 
     @Test

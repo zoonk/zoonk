@@ -6,9 +6,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -77,6 +80,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.AlertDialog
+import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MoreButton
@@ -193,7 +197,7 @@ fun GoalSetupScreen(
     ) { store.onboardings[vm.goalId].refreshed() }
     val inQuestions = step != null && step != OnboardingStep.PLAN
     val testing = vm.placementProgress.takeIf { step == OnboardingStep.PLACEMENT }
-    val back = { vm.back() }.takeIf { inQuestions && testing == null && vm.flow.goingBack() != null && !vm.flow.waitingOnAnswer }
+    val questionBack = inQuestions && vm.flow.goingBack() != null && !vm.flow.waitingOnAnswer
 
     // The time question keeps what the learner set while a screen after it is open, such as the date they went to change.
     val schedule = rememberSaveableStateHolder()
@@ -211,18 +215,39 @@ fun GoalSetupScreen(
     // A test's answers are final and saved: its ✕ and Back leave the setup as Finish later does, never a
     // step back, and Start over waits until it ends.
     val tracker = LocalEventTracker.current
-    val leave = {
-        testing?.asking?.let { tracker.track(it.left) }
-        navigator.showRoot(AppTab.Today)
+    val leaveTest = { vm.requestExit(SetupExit.CloseTest) }
+    ActOn(vm.readyToLeave) { exit ->
+        if (exit == SetupExit.Back) {
+            navigator.back()
+        } else {
+            if (exit == SetupExit.CloseTest) testing?.asking?.let { tracker.track(it.left) }
+            navigator.showRoot(AppTab.Today)
+        }
     }
     val waysOut = rememberWaysOut()
-    val close = { closeTest(testing, waysOut, leave) }
-    BackHandler(enabled = back != null || testing != null) { if (testing != null) close() else back?.invoke() }
+    val saveBlocked = vm.flow.queue.failed || vm.flow.queue.refused != null
+    LaunchedEffect(saveBlocked) { if (saveBlocked) waysOut.value = false }
+    val back: () -> Unit = {
+        when {
+            vm.leaving != null || vm.isStartingOver -> Unit
+            testing != null -> closeTest(testing, waysOut, leaveTest)
+            questionBack -> vm.back()
+            else -> vm.requestExit(SetupExit.Back)
+        }
+    }
+    val handlesBack =
+        questionBack || testing != null || vm.answerPending ||
+            vm.flow.queue.answers
+                .isNotEmpty()
+    BackHandler(enabled = handlesBack, onBack = back)
+    val backBusy = vm.leaving == SetupExit.Back || (vm.leaving == SetupExit.CloseTest && !waysOut.value)
 
     PageScaffold(
         onBack = {
-            if (backDispatcher?.hasEnabledCallbacks() == true) backDispatcher.onBackPressed() else navigator.back()
+            if (backDispatcher?.hasEnabledCallbacks() == true) backDispatcher.onBackPressed() else back()
         },
+        backEnabled = !vm.isStartingOver && (vm.leaving == null || backBusy),
+        backBusy = backBusy,
         closes = testing != null,
         middle = {
             when {
@@ -239,12 +264,14 @@ fun GoalSetupScreen(
             if (view != null && inQuestions && testing == null) {
                 val profile = step.profileQuestion != null
                 MoreMenu(
-                    disabled = vm.answerPending,
+                    enabled = !vm.isStartingOver && vm.leaving == null,
+                    answersPending = vm.answerPending,
+                    finishingLater = vm.leaving == SetupExit.FinishLater,
                     onSkipAll =
                         { vm.skipProfiles(false) }
                             .takeIf { profile && vm.flow.stepsAhead.any { it != step && it.profileQuestion != null } },
                     onNeverAsk = { vm.skipProfiles(true) }.takeIf { profile },
-                    onFinishLater = { navigator.showRoot(AppTab.Today) },
+                    onFinishLater = { vm.requestExit(SetupExit.FinishLater) },
                     onStartOver = { vm.startOver(view.goalIds.map { it.toString() }) },
                 )
             }
@@ -314,7 +341,7 @@ fun GoalSetupScreen(
             ActivityAnnouncement(announced)
         }
     }
-    TestWaysOut(testing, waysOut, leave)
+    TestWaysOut(testing, waysOut, busy = vm.leaving == SetupExit.CloseTest, leave = leaveTest)
 }
 
 @Composable
@@ -569,7 +596,9 @@ private fun ColumnScope.QuestionStep(
 
 @Composable
 private fun MoreMenu(
-    disabled: Boolean,
+    enabled: Boolean,
+    answersPending: Boolean,
+    finishingLater: Boolean,
     onSkipAll: (() -> Unit)? = null,
     onNeverAsk: (() -> Unit)? = null,
     onFinishLater: () -> Unit,
@@ -577,20 +606,31 @@ private fun MoreMenu(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     var confirming by rememberSaveable { mutableStateOf(false) }
+    var finishPressed by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(finishPressed, finishingLater) {
+        if (finishPressed && !finishingLater) {
+            open = false
+            finishPressed = false
+        }
+    }
 
     Box {
-        MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.onboarding_more), enabled = !disabled)
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.onboarding_more), enabled = enabled)
+        DropdownMenu(expanded = open, onDismissRequest = { if (!finishingLater) open = false }) {
             DropdownMenuItem(
                 text = { MenuText(R.string.onboarding_finish_later, R.string.onboarding_finish_later_description) },
+                enabled = enabled && !finishingLater,
+                trailingIcon = { BusyContent(finishingLater) { Spacer(Modifier.size(ButtonDefaults.IconSize)) } },
                 onClick = {
-                    open = false
+                    finishPressed = true
                     onFinishLater()
                 },
             )
             if (onSkipAll != null) {
                 DropdownMenuItem(
                     text = { MenuText(R.string.profile_questions_skip_all, R.string.profile_questions_skip_all_label) },
+                    enabled = !answersPending,
                     onClick = {
                         open = false
                         onSkipAll()
@@ -600,6 +640,7 @@ private fun MoreMenu(
             if (onNeverAsk != null) {
                 DropdownMenuItem(
                     text = { MenuText(R.string.profile_questions_never_ask, R.string.profile_questions_never_ask_help) },
+                    enabled = !answersPending,
                     onClick = {
                         open = false
                         onNeverAsk()
@@ -608,6 +649,7 @@ private fun MoreMenu(
             }
             DropdownMenuItem(
                 text = { MenuText(R.string.onboarding_start_over, R.string.onboarding_start_over_description) },
+                enabled = !answersPending,
                 onClick = {
                     open = false
                     confirming = true
