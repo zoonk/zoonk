@@ -260,17 +260,12 @@ struct TodayPlanChangeSection: View {
 
   private var change: TodayView.PlanChange { shown.change }
 
-  /// Main's switch of whom the lessons are for: once accepted, its new lessons are on their way.
-  private var switchedAudience: Bool {
-    shown.decision == .applied && change.status == "applied" && change.effect?.audience != nil
-  }
-
   /// What shows as one row (a proposal's, or a switch's new lessons on their way) rather than a
   /// card of its own.
   static func isRow(_ shown: AnsweredPlanChange) -> Bool {
     let change = shown.change
 
-    if shown.decision == .applied, change.status == "applied", change.effect?.audience != nil {
+    if shown.switchedAudience {
       return true
     }
 
@@ -319,7 +314,7 @@ struct TodayPlanChangeSection: View {
 
   @ViewBuilder
   private var changeContent: some View {
-    if switchedAudience {
+    if shown.switchedAudience {
       TodayRebuildRow(goalID: view.goal.id, rebuild: view.rebuild ?? .preparing)
     } else if let decision = shown.decision {
       // The suggestion keeps its own mark once answered, as main's does: an answer isn't progress,

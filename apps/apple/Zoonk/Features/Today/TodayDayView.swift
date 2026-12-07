@@ -132,6 +132,8 @@ struct TodayDayView: View {
       await rereadWhenLessonsReturn()
     }
     .task(id: view.rebuild) {
+      store.sawRebuild(in: view)
+
       if view.rebuild == .preparing {
         await learner.followRebuild(goalID: view.goal.id)
       }
