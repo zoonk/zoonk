@@ -42,11 +42,13 @@ struct WeekdayToggles: View {
       .measuresRow($width)
     } else {
       ForEach(ScheduleTime.mondayFirst, id: \.self) { weekday in
-        Toggle(PlanDate.weekdayName(number: weekday, label: true), isOn: binding(weekday))
-          .disabled(!isEnabled(weekday))
-          .measuresRow($width)
+        SettingToggle(
+          isOn: binding(weekday),
+          title: Text(verbatim: PlanDate.weekdayName(number: weekday, label: true))
+        )
+        .disabled(!isEnabled(weekday))
+        .measuresRow($width)
       }
-      .tint(.success)
     }
   }
 
