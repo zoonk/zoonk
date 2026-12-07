@@ -195,22 +195,33 @@ struct WrittenProjectionSections: View {
 
 /// A block's one number: the range large, its scale small beside it ("54–61 of 100"). A headline
 /// never claims more than its parts, so its ends round outward.
+/// The range large, its scale small beside it ("54–61 of 100"), or alone when the exam gives no
+/// scale.
 struct PointsReadout: View {
   let range: WritingRange
-  let max: Double
+  var max: Double?
   var decimals: Int?
 
   var body: some View {
-    FigureLine(
-      AttributedString(
-        localized:
-          "**\(WritingLabels.range(range, decimals: decimals, headline: true))** of \(WritingLabels.partPoints(max))",
-        table: "Essay",
-        comment:
-          "Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”."
-      )
+    FigureLine(line)
+      .monospacedDigit()
+  }
+
+  private var line: AttributedString {
+    let score = WritingLabels.range(range, decimals: decimals, headline: true)
+
+    guard let max else {
+      var figure = AttributedString(score)
+      figure.inlinePresentationIntent = .stronglyEmphasized
+      return figure
+    }
+
+    return AttributedString(
+      localized: "**\(score)** of \(WritingLabels.partPoints(max))",
+      table: "Essay",
+      comment:
+        "Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”."
     )
-    .monospacedDigit()
   }
 }
 

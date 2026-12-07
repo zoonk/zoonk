@@ -16,6 +16,8 @@ import systemPrompt from "./extract-exam-blueprint.prompt.md";
 import { applyQuestionFormats, questionFormatSchema } from "./extract-question-formats";
 import { getReadingReasoning } from "./reading-reasoning";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
+import { type SubjectTopics, isTopicsCorrection, withEmptyTopics } from "./subject-topics";
+import { withWrittenTestSubjects } from "./written-test-subjects";
 
 /**
  * On 12 notices (8 Nov 2026), Flash scored 9.61 on the 10 it read, at $149.75/1k, and kept the CGU
@@ -38,8 +40,6 @@ const READING_TIMEOUT = { chunkMs: 60_000, firstChunkMs: 150_000 };
  * gateway only falls back on errors, so the task reads the documents again with the next model.
  */
 const CONTENT_FILTER = "content-filter";
-
-const topicHeadingSchema = z.object({ firstTopic: z.string(), name: z.string() });
 
 /**
  * `fromPercent` only where the notice publishes a linear conversion from the share of right
@@ -134,8 +134,6 @@ const extractionSchema = z.object({
       /** For one of several subjects candidates take some of (ENEM's foreign language); else null. */
       choiceGroup: z.string().nullable(),
       group: z.string().nullable(),
-      /** When the topics are a skills matrix's paired contents (ENEM's); empty otherwise. */
-      matrix: z.array(z.string()),
       name: z.string(),
       /** The other parts that test it too, when the notice tests it in more than one; else empty. */
       otherGroups: z.array(z.string()),
@@ -144,9 +142,6 @@ const extractionSchema = z.object({
       questions: z.number().int().nullable(),
       /** What learners call a long-named subject. */
       shortName: z.string(),
-      /** Each with the first of `topics` under it; empty when the syllabus has no headings. */
-      topicHeadings: z.array(topicHeadingSchema),
-      topics: z.array(z.string()),
       weight: z.number().nullable(),
     }),
   ),
@@ -164,7 +159,13 @@ const extractionSchema = z.object({
   ),
 });
 
-type Extraction = z.infer<typeof extractionSchema>;
+type Reading = z.infer<typeof extractionSchema>;
+
+/** The reading's subjects with the topics each one's own read copied (`readSubjectTopics`). */
+type Extraction = Omit<Reading, "subjects"> & {
+  subjects: (Reading["subjects"][number] & SubjectTopics)[];
+};
+
 type Mock = NonNullable<Extraction["mock"]>;
 type Section = Mock["sections"][number];
 type Task = Section["tasks"][number];
@@ -209,9 +210,10 @@ export type ExtractExamBlueprintParams = {
 };
 
 /**
- * Never fills a gap from the model's own knowledge. The question formats are read on their own after
- * the reading, tied to the parts it found, and lead the reading's; so are the subjects each written
- * task is on. Either read failing leaves the reading as it is.
+ * Never fills a gap from the model's own knowledge. Each subject's topics are read on their own after
+ * the reading, which lists the subjects. The question formats are too, tied to the parts it found,
+ * and lead the reading's; so are the subjects each written task is on. A read failing leaves the
+ * reading as it is.
  */
 export async function extractExamBlueprint(
   params: ExtractExamBlueprintParams,
@@ -219,11 +221,13 @@ export async function extractExamBlueprint(
   Omit<Awaited<ReturnType<typeof readBlueprint>>, "data"> & { data: BlueprintExtraction }
 > {
   const reading = await readWithFallback(params);
+  // The written tests the formats add as subjects get their topics read too, as in the API's steps.
+  const extraction = withWrittenTestSubjects(withEmptyTopics(reading.data));
 
   const data =
     params.readFollowUps === false
-      ? applyQuestionFormats({ extraction: reading.data, found: [] })
-      : await readFollowUps({ extraction: reading.data, params });
+      ? applyQuestionFormats({ extraction, found: [] })
+      : await readFollowUps({ extraction, params });
 
   return { ...reading, data };
 }
@@ -257,10 +261,6 @@ class ContentFilteredError extends Error {
 function describeUnconfirmed(
   correction: Extract<ReadingCorrection, { kind: "unconfirmed" }>,
 ): string {
-  if (correction.part === "topics") {
-    return `- The topics of "${correction.subject}": none is in the documents word for word. Copy each item as the syllabus writes it, with a number only where the syllabus gives one.`;
-  }
-
   return correction.part === "scale"
     ? "- The scale the exam's result is reported on: no passage of `mock` states it. Quote in `mock.passages` the sentence that states the scale and the one that states the passing score."
     : "- The exam's day: its passage doesn't state everything its date says. Give it the passage that states the day, and a `label` in that passage's words.";
@@ -312,7 +312,7 @@ function toCorrectionParts(corrections: readonly ReadingCorrection[]): TextPart[
 
 async function readBlueprint({
   analytics,
-  corrections = [],
+  corrections: allCorrections = [],
   documents,
   exam,
   model = defaultModel,
@@ -321,6 +321,7 @@ async function readBlueprint({
   useFallback = true,
 }: ExtractExamBlueprintParams) {
   const intro = `EXAM: ${exam}\nDOCUMENTS: ${documents.length}`;
+  const corrections = allCorrections.filter((correction) => !isTopicsCorrection(correction));
   const instructions = getInstructions(corrections);
   const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 

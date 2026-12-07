@@ -34,7 +34,9 @@ import {
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import {
   checkLevelTestAnswersStep,
+  countAbandonedSpokenTakesStep,
   countOpenReviewFlagsStep,
+  deleteExpiredSpokenTakesStep,
   deleteInactiveGuestsStep,
   deleteRetiredStepsStep,
   listDueFreshnessTargetsStep,
@@ -51,6 +53,7 @@ import {
 } from "./steps/sweep-steps";
 
 const MAX_GUEST_BATCHES = 20;
+const MAX_SPOKEN_TAKE_BATCHES = 20;
 
 type SweepCounts = {
   accessRecordsPurged: number;
@@ -73,6 +76,8 @@ type SweepCounts = {
   sentenceOrders: number;
   silentAudio: number;
   skillLevels: number;
+  spokenTakesCounted: number;
+  spokenTakesDeleted: number;
   verificationsPurged: number;
 };
 
@@ -189,6 +194,33 @@ async function deleteGuests(): Promise<number> {
   return total;
 }
 
+/** Held spoken takes left behind count, as an abandoned wrong take always has. */
+async function countAbandonedSpokenTakes(): Promise<number> {
+  const { total } = await repeatUntil<{ remaining: boolean; total: number }>({
+    done: ({ remaining }) => !remaining,
+    run: async (previous) => {
+      const { counted, remaining } = await countAbandonedSpokenTakesStep();
+      return { remaining, total: (previous?.total ?? 0) + counted };
+    },
+    times: MAX_SPOKEN_TAKE_BATCHES,
+  });
+
+  return total;
+}
+
+async function deleteExpiredSpokenTakes(): Promise<number> {
+  const { total } = await repeatUntil<{ remaining: boolean; total: number }>({
+    done: ({ remaining }) => !remaining,
+    run: async (previous) => {
+      const { deleted, remaining } = await deleteExpiredSpokenTakesStep();
+      return { remaining, total: (previous?.total ?? 0) + deleted };
+    },
+    times: MAX_SPOKEN_TAKE_BATCHES,
+  });
+
+  return total;
+}
+
 async function rewriteFlaggedContent(): Promise<boolean> {
   const open = await countOpenReviewFlagsStep();
 
@@ -243,6 +275,8 @@ async function sweep(): Promise<SweepCounts> {
     sentenceOrders,
     skillLevels,
     memberChecks,
+    spokenTakesCounted,
+    spokenTakesDeleted,
     silentAudio,
   ] = await Promise.allSettled([
     checkFreshness(),
@@ -264,6 +298,8 @@ async function sweep(): Promise<SweepCounts> {
     writeOwedSentenceOrders(),
     tagOwedSkillLevels(),
     checkOwedPlanMembers(),
+    countAbandonedSpokenTakes(),
+    deleteExpiredSpokenTakes(),
     voiceSilentAudio(),
     startOwedMindMapRedraws(),
     startExamNoticeRepairs(),
@@ -291,6 +327,8 @@ async function sweep(): Promise<SweepCounts> {
     sessionsPurged: access.status === "fulfilled" ? access.value.sessionsPurged : 0,
     silentAudio: countOf(silentAudio),
     skillLevels: countOf(skillLevels),
+    spokenTakesCounted: countOf(spokenTakesCounted),
+    spokenTakesDeleted: countOf(spokenTakesDeleted),
     verificationsPurged: countOf(verifications),
   };
 }

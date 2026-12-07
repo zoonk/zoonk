@@ -4,6 +4,8 @@
   "audio_check_failed": "4e58f5f959ef568b23ce7fdac08bd27f1481b8d41a507614dd86207474101344",
   "audio_checking_slow": "17eec73ccdc44ea42763363bdee95de369e9b65ce4167ddab3bd131fb15f25c1",
   "audio_did_not_play": "0bed9fe3ed08ec2226f1cf5d31d35449c4f9b8fd6779d308e50e35815d73a60c",
+  "audio_dispute_counted": "9ba4cf8b7b8e92707ff83a33dc884a4dc8947557349c59a177c178d703089810",
+  "audio_dispute_failed": "633faf6931467c8ad6f7a0844758db7807128c0fc6531f8e7daf2b86d52db5f6",
   "audio_getting_ready": "b07a98f4bbed5d322cbd6afb4fc0d38b0d7039abda04f4d145cd2e65c2fbffb6",
   "audio_here_is_what_it_says": "df29384daff4eaa95d4e4f20b00b9a5e8104d4544baeeeb9005ad1c1a5c9b7a9",
   "audio_microphone_ask_again": "ed88916e4fd017ddd8c9ab520562539fd7533abd5ff2a0954635f09a9cd4df8c",
@@ -13,10 +15,16 @@
   "audio_microphone_unavailable": "a2c4beaf257b27a1163b6c6cf496e0bf814d34946af5d50c688cff0ceb090974",
   "audio_missed_start": "c11f71af1a330974ad1099af1ac9482d572d0d9173bdeefd65bf8d77be14d0ea",
   "audio_no_speech": "3a174d597983fa9b37f69c95f6a72e8ac10994b168afdde14fb498eb175272cd",
+  "audio_not_counted": "68a61dfcb4a8c1ce799475bed65c2f7424e33ce5cf80805010d86d76e58d4738",
   "audio_open_settings": "6ed5b10c2399cce480778bba1aa172f8e13bf3641795a41851b4a5015ad2100f",
   "audio_record": "dbfd2d949c8e96b9b58141dabc4d166052e9c6d68e091319571cc1103a28cd4e",
   "audio_record_stop": "257cc04744a13121aa60870a2ccd6751a8ec107e83db1e562a74c5fc9fc32b93",
+  "audio_recording_ask": "564e4300430aaf425f748040ef6e2874f79ec1cbc4a543105ef55dd1d747360d",
+  "audio_recording_sent": "da5923fdc2628b407758589a3a39698be5712cc68a2dc3ba45242fb86dd52a14",
+  "audio_said_it_right": "c910cc0e87eca4dc22e3063a9e2cc6fa6977f60b82b9b31fd34553f35d500d5f",
   "audio_say_when_cue_appears": "ecf1291663c7e3ebeab1e87fa9fc18a070d404e928e7117aa2cb9510f2407a06",
+  "audio_send_recording": "858252922a99376cc27b3ef56adfae86a272f6a5c7f20898df6e504f88d1607c",
+  "audio_send_recording_again": "7a8340b76307f11c7688fde6cc4de4e5ab2fd0b555d28639d75f3b9404f70965",
   "audio_speak_now": "75e8265c9b390b0f71e38ec73aeaa8f5e04b9a195bb9b9d553781312aa70fc27",
   "audio_stop": "bceea9e530fdf7f6ae94a9ac90034a377163dd86c476288d585211b030d8cc84",
   "audio_try_again": "6017a323fc9fdec0c90f4cda5460d8d7dd6a2364b2ab34212d1ae9b527fde17b",
@@ -31,8 +39,9 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Esto es lo que dice:</string>
     <string name="audio_try_again">Intentar de nuevo</string>
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">Grabar</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">Detener</string>
     <string name="audio_checking_slow">Aún estamos comprobando tu respuesta. Está tardando más de lo habitual.</string>
     <string name="audio_no_speech">No pudimos escuchar ninguna palabra. Inténtalo de nuevo.</string>
@@ -51,4 +60,20 @@
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">No podemos usar tu micrófono. Revísalo y luego toca Grabar.</string>
     <string name="audio_open_settings">Abrir Configuración</string>
+    <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
+    <string name="audio_said_it_right">Lo dije bien</string>
+    <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->
+    <string name="audio_not_counted">No cuenta</string>
+    <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
+    <string name="audio_recording_ask">Nuestro equipo puede escuchar esta grabación y mejorar cómo evaluamos las respuestas habladas.</string>
+    <!-- Button that sends the recording of the learner's spoken answer to our team. -->
+    <string name="audio_send_recording">Enviar grabación</string>
+    <!-- After the learner sent the recording of their spoken answer to our team. -->
+    <string name="audio_recording_sent">Grabación enviada</string>
+    <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
+    <string name="audio_send_recording_again">Intentar enviar de nuevo</string>
+    <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
+    <string name="audio_dispute_failed">No pudimos cambiar esta respuesta. Espera un momento e intenta “%1$s” otra vez.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->
+    <string name="audio_dispute_counted">Esta respuesta ya cuenta como error.</string>
 </resources>

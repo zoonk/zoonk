@@ -105,6 +105,10 @@ struct SpokenAnswerVerdict: Hashable, Sendable {
   let heard: SpokenHeard
   /// False when the sentence was fixed after the learner started: the take counts neither way.
   var checked = true
+  /// The server's id for the take.
+  var attemptId: String? = nil
+  /// A wrong take not counted yet, which "I said it right" can take back.
+  var dispute: SpokenTakeDispute? = nil
 }
 
 /// What was heard, word by word against the expected sentence, and at most two words to practice.
@@ -150,8 +154,7 @@ struct SpokenAnswerContext {
   let stepId: String
   let content: SpokenAnswerContent
   let isLocked: Bool
-  /// Spoken grading needs the lesson's run: a recording made while it starts waits for it, and
-  /// isn't graded when it doesn't start.
+  /// Spoken grading waits for the lesson's run to start and for earlier disputes to settle.
   let waitForRun: @MainActor () async -> Bool
   /// The run's session, once it started.
   let studySessionId: @MainActor () -> String?

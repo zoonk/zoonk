@@ -19,7 +19,7 @@
   "mistakes_practice_already_fixed": "7a26e6f31b9a6bf06e90c11abf8fff62c47fb7c8a211693cb70a90eea0630a5c",
   "mistakes_practice_count": "3c5a8f59710be65781dd3946218e38f17862a20b9829624a66824e3389a1cf04",
   "mistakes_practice_done": "55c432486e105f5a783c15071a656cf7bff745981f64b59ba89730b3c1d305c7",
-  "mistakes_practice_end": "24a3f5d6c39c06e407df54201783bdb86328fc0bd13fe5c47af15107bac0511f",
+  "mistakes_practice_end": "67ed63ef01cf9d24f970965f54bfdba08858c47683cc5901587ce7b707ec1d77",
   "mistakes_practice_later_day": "42de3ab36f71182a99c1297a042094c5967c4d1ffd6f2e6c3af2c5191863b547",
   "mistakes_practice_not_marked": "7370541be33c9dc36774d0cd5785185de6c390e0f8490576552d92c3a5c5bec2",
   "mistakes_practice_not_saved": "4e7967674b607da03a85d80bc6ed68642dd5a8bc6c7b160fa7787d008588d461",
@@ -37,8 +37,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Fehler üben</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
-    <string name="mistakes_practice_end">Beenden. Deine bisherigen Antworten zählen.</string>
+    <string name="mistakes_practice_end">Verlassen. Deine bisherigen Antworten zählen.</string>
     <string name="mistakes_nothing_title">Nichts zu üben</string>
     <string name="mistakes_notebook_title">Fehlerheft</string>
     <string name="mistakes_practice">Fehler üben</string>
@@ -51,29 +50,30 @@
     <string name="mistakes_to_fix_count">%1$s noch offen</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">%1$s korrigiert</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">Noch offen</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Korrigiert</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Andere Fragen</string>
     <string name="mistakes_empty_open">Gerade gibt es nichts zu korrigieren. Fehler aus deinen Lektionen und Wiederholungen erscheinen hier.</string>
     <string name="mistakes_empty_fixed">Fehler, die du beim Üben korrigierst, erscheinen hier.</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Mehr anzeigen</string>
     <string name="mistakes_more_failed">Das Laden hat nicht geklappt. Versuch es noch einmal.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">Wusste ich noch nicht</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Frage falsch gelesen</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">Auf eine Falle hereingefallen</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">Zeit abgelaufen</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">Geraten</string>
     <string name="mistakes_practice_topic">Dieses Thema üben</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">Diese Frage kommt an einem anderen Tag noch einmal, damit du sie wirklich kannst.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Noch einmal üben</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Fertig</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">Für diesen Fehler brauchst du die aktuelle Version von Zoonk</string>

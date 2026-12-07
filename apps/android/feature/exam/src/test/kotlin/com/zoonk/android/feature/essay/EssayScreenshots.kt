@@ -178,6 +178,10 @@ class EssayScreenshots {
     fun resultZeroed() = result("05-result-zeroed-full", ZEROED_RESULT)
 
     @Test
+    @Config(qualifiers = "w390dp-h844dp-xxhdpi")
+    fun resultZeroedByLevel() = result("06-result-levels-zeroed", LEVELS_ZEROED_RESULT)
+
+    @Test
     @Config(qualifiers = "w390dp-h2400dp-xxhdpi")
     fun resultAtTwiceTheFontSize() {
         RuntimeEnvironment.setFontScale(2f)

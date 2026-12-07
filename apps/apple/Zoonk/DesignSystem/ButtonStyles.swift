@@ -247,7 +247,8 @@ private struct TrailingIconLabel: View {
 
 /// Grows a button's hit area to 44pt in each direction it's shorter than that, as main's `hit-area` does, and
 /// no further, so buttons side by side don't share the space between them.
-private struct MinimumHitArea: Shape {
+/// At least 44 points to press, centered on what's drawn, however small that is.
+struct MinimumHitArea: Shape {
   func path(in rect: CGRect) -> Path {
     Path(rect.insetBy(dx: -max(0, (44 - rect.width) / 2), dy: -max(0, (44 - rect.height) / 2)))
   }

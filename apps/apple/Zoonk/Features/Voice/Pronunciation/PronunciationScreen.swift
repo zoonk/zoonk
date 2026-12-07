@@ -8,6 +8,8 @@ struct PronunciationScreen: View {
 
   /// Nil for the active goal.
   var goalId: String? = nil
+  /// A round already under way on these sentences, as a test shows one.
+  var round: PronunciationRound? = nil
 
   var body: some View {
     NavigationStack {
@@ -18,7 +20,7 @@ struct PronunciationScreen: View {
         }
       }
       .navigationTitle(
-        Text("Say it again", tableName: "Voice", comment: "Pronunciation round title")
+        Text("Say it again", tableName: "Voice")
       )
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -66,7 +68,7 @@ struct PronunciationScreen: View {
         await reviews.refresh()
       }
     case .loaded(let value):
-      PronunciationRoundView(reviews: value)
+      PronunciationRoundView(reviews: value, round: round)
         .id(value.goalId)
     }
   }
@@ -83,6 +85,11 @@ private struct PronunciationRoundView: View {
 
   let reviews: Components.Schemas.PronunciationReviews
 
+  init(reviews: Components.Schemas.PronunciationReviews, round: PronunciationRound?) {
+    self.reviews = reviews
+    _round = State(initialValue: round)
+  }
+
   var body: some View {
     Group {
       if let round {
@@ -93,7 +100,10 @@ private struct PronunciationRoundView: View {
       }
     }
     .onAppear {
-      round = round ?? PronunciationRound(sentences: reviews.sentences, actions: actions)
+      round =
+        round
+        ?? PronunciationRound(
+          sentences: reviews.sentences, actions: .live(voice: voice, goalId: reviews.goalId))
     }
     .feedbackSheet(
       isPresented: $showsSaveReport,
@@ -103,26 +113,6 @@ private struct PronunciationRoundView: View {
       recorder.cancel()
       voice.player.stop(owner: reviews.goalId)
     }
-  }
-
-  private var actions: PronunciationRound.Actions {
-    let voice = voice
-    let goalId = reviews.goalId
-
-    return PronunciationRound.Actions(
-      answer: { reviewId, roundId, recording in
-        await voice.grade(invalidating: [.learnerModel]) { [api = voice.api] token in
-          try await api.answerPronunciation(
-            reviewId: reviewId, goalId: goalId, roundId: roundId, recording: recording,
-            token: token)
-        }
-      },
-      finish: { roundId in
-        await voice.cache.mutate(invalidating: [.userProgress]) { [api = voice.api] identity in
-          try await api.completePronunciationRound(
-            roundId: roundId, goalId: goalId, token: identity.bearerToken)
-        }
-      })
   }
 
   @ViewBuilder
@@ -140,15 +130,17 @@ private struct PronunciationRoundView: View {
         let listen = self.listen(sentence)
 
         QuestionSpread(
-          readableWidth: PracticeLayout.readableWidth, spacing: 24, note: note(state)?.note,
-          band: band(state, word: sentence.word), usesPracticeBar: true
+          readableWidth: PracticeLayout.readableWidth, spacing: 24,
+          note: note(state)?.note ?? round.dispute?.barNote,
+          band: band(state, word: sentence.word, dispute: round.dispute), usesPracticeBar: true
         ) {
           EmptyView()
         } stimulus: {
           RoundMeter(round: round)
 
           PronunciationSentenceView(
-            listen: listen, grade: state.grade, canListen: !isTakeOn,
+            listen: listen, grade: marked(state.grade, dispute: round.dispute),
+            canListen: !isTakeOn,
             cue: canRecord
               ? RecordCue(recorder: recorder, isChecking: round.isPending, prompt: prompt(state))
               : nil
@@ -167,7 +159,7 @@ private struct PronunciationRoundView: View {
         }
         .taskOptions(
           isShown: canRecord,
-          label: Text("Screen options", tableName: "Voice", comment: "The round's options menu")
+          label: Text("Screen options", tableName: "Voice")
         ) {
           skipButton(round)
         }
@@ -175,6 +167,9 @@ private struct PronunciationRoundView: View {
         .announcesStatus(announcement(state, word: sentence.word))
         .slowCheck(round.isPending, isSlow: $isSlow)
         .onChange(of: round.index) { recorder.clearStartFailure() }
+        .onChange(of: round.isClosed) { _, isClosed in
+          if isClosed { dismiss() }
+        }
       }
     }
   }
@@ -191,6 +186,14 @@ private struct PronunciationRoundView: View {
     )
   }
 
+  /// A take "I said it right" took back marks nothing on its sentence, as before it was said.
+  private func marked(
+    _ grade: PronunciationRound.Grade?, dispute: SpokenTakeDispute?
+  ) -> PronunciationRound.Grade? {
+    guard let grade, !grade.isCorrect, dispute?.isDisputed == true else { return grade }
+    return nil
+  }
+
   private func canRecord(_ state: PronunciationRound.SentenceState) -> Bool {
     if case .ready = state { return recorder.microphoneProblem == nil }
     return false
@@ -201,7 +204,7 @@ private struct PronunciationRoundView: View {
       Task { await round.next() }
     } label: {
       Label {
-        Text("Skip", tableName: "Voice", comment: "Skips a word in the round")
+        Text("Skip", tableName: "Voice")
       } icon: {
         Image(systemName: "forward.end")
       }
@@ -220,12 +223,21 @@ private struct PronunciationRoundView: View {
     }
   }
 
-  private func band(_ state: PronunciationRound.SentenceState, word: String) -> BarBand? {
+  private func band(
+    _ state: PronunciationRound.SentenceState, word: String, dispute: SpokenTakeDispute?
+  ) -> BarBand? {
     guard case .graded(let grade) = state else { return nil }
     let verdict = PracticeVerdict(isCorrect: grade.isCorrect)
+    let take = grade.isCorrect ? nil : dispute
 
-    return BarBand(tone: verdict.tone, arrives: true) {
-      PronunciationGradeVerdict(grade: grade, word: word)
+    return BarBand(
+      tone: take?.tone(otherwise: verdict.tone) ?? verdict.tone, arrives: true, dispute: take
+    ) {
+      if let take, take.isDisputed {
+        SpokenDisputedVerdict(dispute: take)
+      } else {
+        PronunciationGradeVerdict(grade: grade, word: word, dispute: take)
+      }
     }
   }
 
@@ -289,7 +301,7 @@ private struct PronunciationRoundView: View {
   ) -> some View {
     switch state {
     case .graded(let grade):
-      ButtonRow(spacing: 12) {
+      PracticeActionRow {
         SentenceReplayButton(listen: listen)
 
         if !grade.isCorrect {
@@ -304,21 +316,24 @@ private struct PronunciationRoundView: View {
           }
           .buttonStyle(.outline)
           .controlSize(.large)
+          .buttonSizing(.flexible)
+          .disabled(round.isPending)
         }
 
         BusyButton(isBusy: round.isPending) {
           Task { await round.next() }
         } label: {
-          if round.isLast {
-            Text("See result", tableName: "Voice", comment: "Ends the round")
-          } else {
+          if !round.isLast {
             Text("Continue", tableName: "Voice", comment: "Goes on to the next word")
+          } else if round.countsNothing {
+            Text("Done", tableName: "Voice", comment: "Closes the finished round")
+          } else {
+            Text("See result", tableName: "Voice")
           }
         }
         .buttonStyle(.mainAction)
-        .controlSize(.large)
-        .buttonSizing(.flexible)
         .keyboardShortcut(.defaultAction)
+        .practiceMainAction()
       }
     case .ready:
       PracticeActionRow {
@@ -326,16 +341,22 @@ private struct PronunciationRoundView: View {
           Button {
             Task { await round.next() }
           } label: {
-            Text("Skip", tableName: "Voice", comment: "Skips a word in the round")
+            if round.isLast && round.countsNothing {
+              Text("Done", tableName: "Voice", comment: "Closes the finished round")
+            } else {
+              Text("Skip", tableName: "Voice")
+            }
           }
           .buttonStyle(.mainAction)
           .practiceMainAction()
+          .disabled(round.isPending)
         } else {
           SentenceReplayButton(listen: listen)
             .disabled(isTakeOn)
 
           RecordButton(recorder: recorder, isChecking: round.isPending) {
             Task {
+              guard !round.isPending else { return }
               voice.player.stopAny()
               await recorder.start { recording in
                 Task { await round.record(recording) }
@@ -371,6 +392,27 @@ private struct PronunciationRoundView: View {
   }
 }
 
+extension PronunciationRound.Actions {
+  @MainActor
+  static func live(voice: VoiceServices, goalId: String) -> Self {
+    Self(
+      answer: { reviewId, roundId, recording in
+        await voice.grade(invalidating: [.learnerModel]) { [api = voice.api] token in
+          try await api.answerPronunciation(
+            reviewId: reviewId, goalId: goalId, roundId: roundId, recording: recording,
+            token: token)
+        }
+      },
+      finish: { roundId in
+        await voice.cache.mutate(invalidating: [.userProgress]) { [api = voice.api] identity in
+          try await api.completePronunciationRound(
+            roundId: roundId, goalId: goalId, token: identity.bearerToken)
+        }
+      },
+      disputes: voice.spokenTakeRequests)
+  }
+}
+
 private struct RoundMeter: View {
   let round: PronunciationRound
 
@@ -380,7 +422,7 @@ private struct RoundMeter: View {
         switch round.outcomes[position] {
         case .right: .right
         case .wrong: .wrong
-        case .skipped: .read
+        case .skipped, .notCounted: .read
         case nil: position == round.index ? .current : .ahead
         }
       },
@@ -393,12 +435,19 @@ private struct RoundMeter: View {
 struct PronunciationGradeVerdict: View {
   let grade: PronunciationRound.Grade
   let word: String
+  var dispute: SpokenTakeDispute?
 
   var body: some View {
     let verdict = PracticeVerdict(isCorrect: grade.isCorrect)
 
     VerdictBar(tone: verdict.tone) {
-      VerdictBarHeader(Text(verdict.label))
+      VerdictBarHeader(
+        Text(verdict.label),
+        action: {
+          if let dispute {
+            SpokenDisputeAction(dispute: dispute)
+          }
+        })
 
       switch grade.verdict {
       case .right:
@@ -425,15 +474,14 @@ extension PronunciationRound.Grade {
     switch verdict {
     case .right: nil
     case .heard(let heard): Self.heardLine(heard, word: word)
-    case .notHeard: String(localized: "Missing: \(word)", table: "DesignSystem")
+    case .notHeard: VerdictBarAnswer.spoken(word, missing: true)
     }
   }
 
   fileprivate static func heardLine(_ heard: String, word: String) -> String {
     let line = String(
-      localized: "We heard “\(heard)”", table: "Voice",
-      comment: "What the grader heard when a word didn't sound right")
-    return [line, String(localized: "Right answer: \(word)", table: "DesignSystem")]
+      localized: "We heard “\(heard)”", table: "Voice")
+    return [line, VerdictBarAnswer.spoken(word)]
       .joinedSentences()
   }
 
@@ -508,15 +556,8 @@ private struct PronunciationResultView: View {
   @ViewBuilder private var summary: some View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
-        Group {
-          if result == nil {
-            Text(
-              "Nothing said this time", tableName: "Voice", comment: "A round with no answers")
-          } else {
-            Text("Practice done", tableName: "Voice", comment: "A finished round")
-          }
-        }
-        .typeStyle(.section)
+        Text("Practice done", tableName: "Voice")
+          .typeStyle(.section)
       }
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
@@ -539,7 +580,7 @@ private struct PronunciationResultView: View {
             .monospacedDigit()
             .foregroundStyle(.brainText)
         } title: {
-          Text("Brain Power", tableName: "Voice", comment: "Points earned label")
+          Text("Brain Power", tableName: "Voice")
         } icon: {
           Image(systemName: "brain.head.profile")
             .foregroundStyle(.brain)
@@ -552,8 +593,7 @@ private struct PronunciationResultView: View {
   private var continueButton: some View {
     Button(action: done) {
       Text(
-        "Continue studying", tableName: "Voice",
-        comment: "Leaves Say it again when there were no words to say")
+        "Continue studying", tableName: "Voice")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)

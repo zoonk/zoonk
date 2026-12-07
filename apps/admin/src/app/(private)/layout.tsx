@@ -21,6 +21,7 @@ export default function PrivateLayout({ children }: LayoutProps<"/">) {
   const counts = {
     accountDeletions: count("accountDeletions"),
     contentFixes: count("contentFixes"),
+    disputedRecordings: count("disputedRecordings"),
     feedback: count("feedback"),
     sourceChanges: count("sourceChanges"),
   };

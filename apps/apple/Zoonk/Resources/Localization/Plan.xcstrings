@@ -22341,65 +22341,6 @@
         }
       }
     },
-    "Lesson language: %@" : {
-      "comment" : "Under a country whose lessons are written in another variety of the language; the argument is a language with its country, such as Portuguese (Brazil)",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprache der Lektionen: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idioma de las lecciones: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langue des leçons : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lingua delle lezioni: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レッスンの言語：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "레슨 언어: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Język lekcji: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idioma das aulas: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ders dili: %@"
-          }
-        }
-      }
-    },
     "Lessons" : {
       "comment" : "A row of a plan change's details: the net change in its lessons\nRow of the plan's lessons done\nSection of a chapter's lessons",
       "localizations" : {

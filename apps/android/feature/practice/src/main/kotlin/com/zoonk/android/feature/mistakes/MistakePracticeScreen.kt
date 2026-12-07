@@ -109,6 +109,7 @@ fun MistakePracticeScreen(
                 saved = createSavedStateHandle(),
                 sessionId = route.sessionId?.toUuid().takeIf { key.blockId != null },
                 steps = app.studyOpener,
+                takes = app.spokenTakes,
             )
         }
     val state by viewModel.state.collectAsStateWithLifecycle()

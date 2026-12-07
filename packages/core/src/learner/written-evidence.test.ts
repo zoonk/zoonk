@@ -41,11 +41,13 @@ async function samplesFixture() {
     day,
     rewrite = false,
     strong = true,
+    zeroReason = null,
   }: {
     block: typeof first;
     day: number;
     rewrite?: boolean;
     strong?: boolean;
+    zeroReason?: string | null;
   }) {
     const localDate = new Date(Date.UTC(2026, 10, day));
 
@@ -72,6 +74,7 @@ async function samplesFixture() {
           kind: "levels",
           nextStep: null,
           progress: null,
+          zeroReason,
         },
         text: "My argument",
       },
@@ -112,5 +115,19 @@ describe("written evidence", () => {
     expect(
       readSkillClaims(readWritingEvidence([initial, ...ignored, reopen], wanted)),
     ).toStrictEqual(new Map([[skill.id, "gap"]]));
+  });
+
+  it("never counts an answer the exam's zero rule gives zero as strong, whatever its criteria", async () => {
+    const { first, sample, second, skill, wanted } = await samplesFixture();
+    const zeroReason = "An answer with any identification gets zero.";
+
+    const signed = [
+      sample({ block: first, day: 20, zeroReason }),
+      sample({ block: second, day: 21, zeroReason }),
+    ];
+
+    expect(readSkillClaims(readWritingEvidence(signed, wanted))).toStrictEqual(
+      new Map([[skill.id, "gap"]]),
+    );
   });
 });

@@ -84,33 +84,182 @@ struct VerdictBar<Content: View>: View {
   }
 }
 
-struct VerdictBarHeader<End: View>: View {
+/// The verdict's word, and what ends its line. At an accessibility text size what ends it moves
+/// under the word instead of squeezing it, and the bar grows. Beside an action the word stays
+/// whole, and an action too wide for what's left takes the next line, at its end.
+struct VerdictBarHeader<End: View, Action: View>: View {
   let word: Text
+  var focus: AccessibilityFocusState<Bool>.Binding?
   @ViewBuilder var end: End
+  @ViewBuilder var action: Action
 
   @Environment(\.verdictTone) private var tone
+  @Environment(\.stacksContent) private var isStacked
 
-  init(_ word: Text, @ViewBuilder end: () -> End = { EmptyView() }) {
+  init(
+    _ word: Text, focus: AccessibilityFocusState<Bool>.Binding? = nil,
+    @ViewBuilder end: () -> End = { EmptyView() },
+    @ViewBuilder action: () -> Action = { EmptyView() }
+  ) {
     self.word = word
+    self.focus = focus
     self.end = end()
+    self.action = action()
   }
 
   var body: some View {
-    HStack(alignment: .center, spacing: 8) {
+    VerdictLineLayout(stacksEnd: isStacked) {
       VerdictBarMark(tone: tone)
+      verdictWord
+      HStack(spacing: 6) { end }.modifier(VerdictEndStyle())
+      ZStack { action }.modifier(VerdictEndStyle())
+    }
+  }
 
+  @ViewBuilder private var verdictWord: some View {
+    let styled =
       word
-        .typeStyle(.verdictWord)
-        .foregroundStyle(tone.words)
-        .accessibilityAddTraits(.isHeader)
-        .frame(maxWidth: .infinity, alignment: .leading)
+      .typeStyle(.verdictWord)
+      .foregroundStyle(tone.words)
+      .accessibilityAddTraits(.isHeader)
 
-      HStack(spacing: 6) {
-        end
-      }
+    if let focus {
+      styled.accessibilityFocused(focus)
+    } else {
+      styled
+    }
+  }
+}
+
+private struct VerdictEndStyle: ViewModifier {
+  func body(content: Content) -> some View {
+    content
       .typeStyle(.meta.weight(.medium))
       .foregroundStyle(.mutedForeground)
+  }
+}
+
+/// The header's mark, word, end and action, in that order. The word takes what the end leaves;
+/// the action sits at the line's end while the whole word fits beside it, and otherwise on a line
+/// of its own, at its end. With `stacksEnd` the end takes its own line under the word.
+private struct VerdictLineLayout: Layout {
+  let stacksEnd: Bool
+  private let spacing: CGFloat = 8
+
+  private struct Plan {
+    var frames: [CGRect]
+    var size: CGSize
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    plan(width: proposal.width, subviews).size
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    for (subview, frame) in zip(subviews, plan(width: bounds.width, subviews).frames) {
+      subview.place(
+        at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+        anchor: .topLeading, proposal: ProposedViewSize(frame.size))
     }
+  }
+
+  private func plan(width proposed: CGFloat?, _ subviews: Subviews) -> Plan {
+    guard subviews.count == 4 else { return Plan(frames: [], size: .zero) }
+    let (markView, wordView, endView, actionView) = (
+      subviews[0], subviews[1], subviews[2], subviews[3]
+    )
+
+    let mark = markView.sizeThatFits(.unspecified)
+    let endIdeal = endView.sizeThatFits(.unspecified)
+    let actionIdeal = actionView.sizeThatFits(.unspecified)
+    let wordIdeal = wordView.sizeThatFits(.unspecified)
+    let hasEnd = endIdeal.width > 0
+    let hasAction = actionIdeal.width > 0
+    let endInLine = hasEnd && !stacksEnd
+
+    let width =
+      proposed
+      ?? mark.width + spacing + wordIdeal.width + (hasEnd ? spacing + endIdeal.width : 0)
+      + (hasAction ? spacing + actionIdeal.width : 0)
+    let room = max(0, width - mark.width - spacing)
+    let end = endView.sizeThatFits(
+      ProposedViewSize(width: min(endIdeal.width, endInLine ? room : width), height: nil))
+    let endRoom = endInLine ? spacing + end.width : 0
+    let actionRoom = hasAction ? spacing + actionIdeal.width : 0
+    let wordRoom = max(0, room - endRoom)
+    let besideWord = wordIdeal.width + actionRoom <= wordRoom
+    let word = wordView.sizeThatFits(
+      ProposedViewSize(width: besideWord ? wordRoom - actionRoom : wordRoom, height: nil))
+    let action =
+      besideWord
+      ? actionIdeal : actionView.sizeThatFits(ProposedViewSize(width: width, height: nil))
+
+    let lineHeight = max(
+      mark.height, word.height, endInLine ? end.height : 0, besideWord ? action.height : 0)
+    let lineEnd = width - (besideWord ? actionRoom : 0)
+    var bottom = lineHeight
+
+    func centered(_ size: CGSize, x: CGFloat) -> CGRect {
+      CGRect(origin: CGPoint(x: x, y: (lineHeight - size.height) / 2), size: size)
+    }
+
+    var endFrame = centered(end, x: lineEnd - end.width)
+    if hasEnd, !endInLine {
+      endFrame = CGRect(origin: CGPoint(x: 0, y: bottom + spacing), size: end)
+      bottom = endFrame.maxY
+    }
+
+    var actionFrame = centered(action, x: width - action.width)
+    if hasAction, !besideWord {
+      actionFrame = CGRect(
+        origin: CGPoint(x: width - action.width, y: bottom + spacing), size: action)
+      bottom = actionFrame.maxY
+    }
+
+    return Plan(
+      frames: [
+        centered(mark, x: 0), centered(word, x: mark.width + spacing), endFrame, actionFrame,
+      ],
+      size: CGSize(width: width, height: bottom))
+  }
+}
+
+/// "I said it right" at the end of a wrong spoken verdict's line: a quiet text button that disputes
+/// the verdict, pressed like any button though its words stay small. While the dispute is out a
+/// spinner covers it and it ignores taps.
+struct VerdictBarDispute: View {
+  /// Its label, which the note after a failed tap names too.
+  static let label = LocalizedStringResource(
+    "I said it right", table: "DesignSystem",
+    comment:
+      "Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them."
+  )
+
+  let isBusy: Bool
+  let action: () -> Void
+
+  var body: some View {
+    BusyButton(isBusy: isBusy, action: action) {
+      Text(Self.label)
+        .underline()
+        .multilineTextAlignment(.trailing)
+        .fixedSize(horizontal: false, vertical: true)
+        .contentShape(MinimumHitArea())
+    }
+    .buttonStyle(VerdictBarDisputeStyle())
+  }
+}
+
+private struct VerdictBarDisputeStyle: ButtonStyle {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .opacity(configuration.isPressed ? 0.6 : 1)
+      .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
+      .layoutAction("ghost")
   }
 }
 
@@ -138,8 +287,7 @@ struct VerdictBarCount: View {
 
   var body: some View {
     Text(
-      "\(right) of \(total)", tableName: "DesignSystem",
-      comment: "At a verdict's end: how many parts of a missed answer were right, as in 2 of 3"
+      "\(right) of \(total)", tableName: "DesignSystem"
     )
     .typeStyle(.data)
     .fixedSize()
@@ -192,7 +340,9 @@ struct VerdictBarSave: View {
         comment: "One word at a verdict's end: this mistake is fixed and leaves the notebook.")
       : Text(
         "Saved", tableName: "DesignSystem",
-        comment: "One word at a verdict's end: this miss was saved to the Mistakes notebook.")
+        comment:
+          "One word at a verdict's end: this miss was saved to the Mistakes notebook.\nAn answer the learner saved, without showing it."
+      )
   }
 
   private var name: Text {
@@ -223,10 +373,16 @@ struct VerdictBarAnswer: View {
       .lineLimit(isDiff ? nil : 3)
       .fixedSize(horizontal: false, vertical: true)
       .padding(.top, 12)
-      .accessibilityLabel(
-        missing
-          ? Text("Missing: \(spoken)", tableName: "DesignSystem")
-          : Text("Right answer: \(spoken)", tableName: "DesignSystem"))
+      .accessibilityLabel(Text(verbatim: Self.spoken(spoken, missing: missing)))
+  }
+
+  /// The answer read aloud after its label, as main's bar reads its hidden label first.
+  nonisolated static func spoken(_ answer: String, missing: Bool = false) -> String {
+    let label =
+      missing
+      ? String(localized: "Missing:", table: "DesignSystem")
+      : String(localized: "Right answer:", table: "DesignSystem")
+    return "\(label) \(answer)"
   }
 }
 
@@ -256,7 +412,9 @@ struct VerdictExplainRow: View {
   var body: some View {
     let title = Text(
       "Explain", tableName: "DesignSystem",
-      comment: "A row under a checked answer that opens the full explanation of that answer.")
+      comment:
+        "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
+    )
 
     VStack(spacing: 0) {
       Rectangle()
@@ -357,7 +515,9 @@ enum VerdictExplain {
   static var title: LocalizedStringResource {
     LocalizedStringResource(
       "verdictExplainTitle", defaultValue: "Explain", table: "DesignSystem",
-      comment: "Title of the panel that explains a checked answer in full.")
+      comment:
+        "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full."
+    )
   }
 }
 
@@ -370,7 +530,7 @@ struct VerdictExplainPane<Content: View>: View {
       HStack(spacing: 8) {
         Button(action: close) {
           Label {
-            Text("Back", tableName: "DesignSystem", comment: "Closes Explain beside the task")
+            Text("Back", tableName: "DesignSystem")
           } icon: {
             Image(systemName: "chevron.left")
           }

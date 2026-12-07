@@ -48,8 +48,22 @@ function getOnboardingId(draft: GoalDraft): string | null {
 type NewGoalCountry = {
   contentCountry: string | null;
   countryDependent: boolean | null;
+  /** An exam the app will ask whose it is: the countries its name could belong to, offered first. */
+  examCountries?: string[];
   source: CountrySource;
 };
+
+/**
+ * The countries whose exam the reading said the goal's could be, when it asks whose it is: from a
+ * goal's details or the stored card's goal entry.
+ */
+export function readExamCountries(holder: unknown): string[] {
+  const codes = isJsonObject(holder) ? holder.examCountries : undefined;
+
+  return Array.isArray(codes)
+    ? codes.filter((code): code is string => typeof code === "string" && isCountryCode(code))
+    : [];
+}
 
 function readUnderstoodCountry(understood: unknown) {
   const countryDependent =
@@ -83,10 +97,12 @@ function resolveExamCountry({
   const { countryDependent, saved } = readUnderstoodCountry(understood);
   const chosen = draft.contentCountry === undefined ? saved : draft.contentCountry;
   const country = isChosenCountry(chosen) ? chosen : null;
+  const examCountries = country ? [] : readExamCountries(understood);
 
   return {
     contentCountry: country,
     countryDependent,
+    ...(examCountries.length > 0 && { examCountries }),
     source: country ? requestedCountrySource({ country, understood }) : "default",
   };
 }

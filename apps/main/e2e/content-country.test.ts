@@ -99,8 +99,6 @@ test.describe("Content country", () => {
       await page.getByRole("button", { name: "Adjust plan" }).click();
       const editor = page.getByRole("dialog", { name: "Adjust plan" });
 
-      await expect(editor.getByText("Português (Brasil)")).toBeVisible();
-
       await editor.getByRole("button", { name: "Portugal" }).click();
 
       const picker = page.getByRole("dialog", { name: "Country" });
@@ -125,7 +123,6 @@ test.describe("Content country", () => {
       await expect.poll(readCountry).toBe("DE");
 
       await expect(editor.getByRole("button", { name: "Alemanha" })).toBeVisible();
-      await expect(editor.getByText("Português (Brasil)")).toHaveCount(0);
 
       await page.keyboard.press("Escape");
 

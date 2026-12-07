@@ -9,7 +9,6 @@ import {
 import { searchCourses } from "../../courses/search-courses";
 import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
-import { getLessonVariety } from "../../goals/_utils/content-country-view";
 import { hasCountryReading, isCountryGoal } from "../../goals/_utils/goal-content-country";
 import { MAX_GOAL_PROMPT_LENGTH } from "../../goals/goal-input-limits";
 import { loadDuePronunciation } from "../../language/pronunciation/load-due-pronunciation";
@@ -231,8 +230,6 @@ export async function offerCountry({
       goalId: goal.id,
       kind,
       languageFlag: code.toLowerCase(),
-      lessonVariety:
-        kind === "contentCountry" ? getLessonVariety({ code, language: goal.language }) : null,
     },
     status: "offered",
   };

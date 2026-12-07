@@ -309,7 +309,7 @@ private struct ChapterReferenceSection: View {
       MindMapRowContent(
         goalId: goalId, map: map, place: .chapter,
         placeholder: Text(
-          "Mind map", tableName: "MindMaps", comment: "A chapter's mind map, on its page"))
+          "Mind map", tableName: "MindMaps"))
     }
   }
 

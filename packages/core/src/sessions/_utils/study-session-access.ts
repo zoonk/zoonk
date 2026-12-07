@@ -47,15 +47,17 @@ export type OwnedStudyBlock =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-/** Requires sign-in and ownership of both the session and its block. */
-export async function findOwnedStudyBlock({
+/** Internal: `userId` must come from a session or a learner's own write, never from a client. */
+export async function findStudyBlockFor({
   blockId,
   sessionId,
+  userId,
 }: {
   blockId: string;
   sessionId: string;
-}): Promise<OwnedStudyBlock> {
-  const owned = await findOwnedStudySession(sessionId);
+  userId: string;
+}): Promise<Exclude<OwnedStudyBlock, { status: "unauthorized" }>> {
+  const owned = await findStudySessionFor({ sessionId, userId });
 
   if (owned.status !== "ready") {
     return owned;
@@ -66,4 +68,19 @@ export async function findOwnedStudyBlock({
   return block
     ? { block, session: owned.session, status: "ready", userId: owned.userId }
     : { status: "notFound" };
+}
+
+/** Requires sign-in and ownership of both the session and its block. */
+export async function findOwnedStudyBlock({
+  blockId,
+  sessionId,
+}: {
+  blockId: string;
+  sessionId: string;
+}): Promise<OwnedStudyBlock> {
+  const session = await getSession();
+
+  return session
+    ? findStudyBlockFor({ blockId, sessionId, userId: session.user.id })
+    : { status: "unauthorized" };
 }

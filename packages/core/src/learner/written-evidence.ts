@@ -11,13 +11,18 @@ type WrittenAnswer = z.infer<typeof writtenAnswerSchema>;
 type Sample = Pick<WrittenSample, "answeredAt" | "id" | "itemId" | "localDate"> & {
   answer: {
     conditions: Pick<WrittenAnswer["conditions"], "version">;
-    grade: { criteria: Pick<WrittenAnswer["grade"]["criteria"][number], "level">[] };
+    grade: {
+      criteria: Pick<WrittenAnswer["grade"]["criteria"][number], "level">[];
+      zeroReason?: string | null;
+    };
   };
   prompt: { assessedSkillIds: string[] };
 };
 
+/** A zero rule's answer is never strong: the exam wouldn't read it, however good its criteria. */
 function isStrong(grade: Sample["answer"]["grade"]) {
   return (
+    !grade.zeroReason &&
     grade.criteria.length > 0 &&
     grade.criteria.every(({ level }) => level === "strong" || level === "complete")
   );

@@ -18,11 +18,11 @@
   "belt_white": "8a582741fc9f1c3326140f658510ad572de670eae780b5194ab6be653febf36c",
   "belt_yellow": "978d0a5e39edf7fd2916d58413df9229e31c1d0966c1f214713b40dcb7fc7e77",
   "citation_checked": "aea53fee7551afbdfcfa98bbc05bd9cbaf76031886854e60241108d98865fc9b",
-  "citation_checked_by": "dfee2adcaed08f0c3159d136686d68f9a5c0e4bdef693858a2591e360f08a63b",
+  "citation_checked_by": "b0347a2a3b5aa234f19e7fd6c4fd8921de86b859c00719cbebef392898becbeb",
   "citation_open_source": "135c15dbc0c224e6d50622dfdcb0a35c1c374e371134693a6f23e47856a1ab4e",
-  "citation_page": "3811697d5461db1f7a263f78850578fa770048803041074bd808f4d416e3a729",
+  "citation_page": "fbc56f757a6b7f7cb48ff222f05662362026253566ad915e2362b09459f127db",
   "citation_slide": "b652e51a549d27dc0b686763494d6fc9b01c118f1d7c480b9c0b35b0a9688c4d",
-  "citation_sources_chip": "57c3ba52944ec2e3575b02273212bbfae2ee65e3c33a3f739423b3dcd6be1ccf",
+  "citation_sources_chip": "d87e22ba10d169ddd0ab83edd225b7d8fd38e5d66d87309490ad095472eeb928",
   "close_sheet": "2226e0bb1dd73bd5f3492587f5d4f2cadd3546ebe1a6eae6515e2ffff8ea0418",
   "daily_time_less": "3c98d57603b40f800e1dc23ae5714758d98c98ef842ecab3e7c9520314e7feb9",
   "daily_time_more": "31d29913115284a26bf2d97ef839f276dc3915a26cb38a1d97e4d025bcf802d7",
@@ -44,11 +44,11 @@
   "goal_with_variety": "70862f927a401b687ca5e7170e639cb884043f678f16027d898cd87538cfb27c",
   "lesson_summaries_title": "2bc180e0bc0a3d3aa46398616298bf8d1aaffafd192243ce41dc71eec154306f",
   "lessons_anytime": "2aaf0e7357bc1dec932524129861b1549897e02fa1807f6c3459697d0a7c2bf6",
-  "lessons_coming_up": "c0ca0eac66c24c7d3ec1eb8d79833d421dd1c4a802b400f6c748d3125e2f573d",
+  "lessons_coming_up": "bc09edf3de2e071e0e107db3411740af0fea5502e30fb8574273fe30579fadc1",
   "lessons_done": "c72bc8d69bf4896de630a2674b1467b23039094adebf73504ccfb5621b0c4506",
   "lessons_in_your_plan": "06f0b4be9d0a63b8e45eaba3c47e9c61cf85adeafd97438d62c0d76d24643ad9",
   "lessons_position": "2a657372973f462183545f2f859d01fd617af201d46c1d81c261dcca7bd310a8",
-  "lessons_up_next": "3d934ae26df298c84ff6ad3e7c8dc0a6a1ed81143bf2c83bf71260d92c691de3",
+  "lessons_up_next": "c79becec0ad8e1a404d5ad6dc5a61d078c458a3efaecbba1a02361ba173a288c",
   "list_row_states": "2e2886527e22ffcb16f2edba9ba71325b4f828eb88ae613ed720ac0a61c4035a",
   "load_failed_description": "da1924863d37b5f5755fa8b9982108e17a8a9ae69e98b5b268b9114744c91812",
   "load_failed_title": "cc1cc95a1f6e1e1b152e3b89be8f5c93fb18f106ca99b2b20955c9eea9050d60",
@@ -71,14 +71,14 @@
   "not_found_go_home": "fc41ce91d9c1d35a82a8ec96e825ed75324dad1efc63d0d9ab530b2ab39b1d0c",
   "not_found_title": "12326177841bbc90578b294f5e0784ea93661a9b3e09d3fefdc431cd05ce4c8b",
   "player_not_saved": "d66bc9b5d3048a476b8fa0a70340508de4847c91762ade0c9c1f925137275e0e",
-  "player_not_saved_description": "376547f3d52ee0220c01d7d7ca993d5d6b6d5f7a25ebc1c1feb7d4a5dbd61b9a",
+  "player_not_saved_description": "de9798947115e02fc869c6461babee1639b545bd78db5b5f7dcf49422ecad727",
   "suggestion_other_options": "f5259764d87f6c6e459620889390faa3c4968bdddae3f0ea3b5bb1f11160c75b",
   "suggestion_save_failed": "02fbee30e383655064d1e2eb7fe48ce9521e4e2fc702ca3eeb5513fe63fa06cf",
   "suggestion_view": "e3a1fb8f637296b1df8426e16ce50ab0f7e50bd50aacf93f195548bbe8f8599a",
   "task_leave": "c1f53a985e7316412400f7f986d42a52663c3a0411340458979daf05c7a44180",
   "test_out_take": "54800a5c836e54c02ff908fac473b2b57cc7346f84f5c90bdcce971589b7d055",
   "test_out_title": "99d0a6baeb202c06b9c436031d22cbe2cd84ecfbbbc4f4d3b79c8ad07e1be040",
-  "verdict_count_of": "e4edfe912d31331940910c9b479aae77ce7b34a910548f7c00eb5aedaf08f091",
+  "verdict_count_of": "81a24c44cc07470ccaeb33b80193847eca434c4b3cc541c1457fa1ca2469359f",
   "verdict_explain": "297da9af0c9b555a58ca47d5a8336c1ed9f13092e374f9c854a69627ec8e4c75",
   "verdict_fixed": "f98fae17b5f0dcc840ed36909fc1ba40b7ceaba174cd1e22be473b7a06bf0737",
   "verdict_fixed_said": "2eb60716942c924c71bae8eabaa98fefa69c56e26bbdb4f5b71bf4c9f48c1a03",
@@ -88,7 +88,7 @@
   "verdict_saved_said": "aa74d6678c47ede5337a318ade4d3bf40254dba3f8c1e0747ddf266abebf2f6d",
   "verdict_streak": "9185984d519a25bc2b15c98e0fb1478a78e46da4a1c2daf551205c82d05a799b",
   "web_page_unavailable": "9412c97ce9e2b4e9954ffc571950465206b6af7a2e17ea4c3a50b7dcf5a5a1c2",
-  "weekend_time_differs": "1083582922e27d74f0b0c910453d7466b73b32126e83dcb60a43136a47a7c5a6",
+  "weekend_time_differs": "7a9fab227fa9a0e39053fd2465c0d8c904347660aaa3e71c91779f0894fd97e5",
   "weekend_time_label": "0a35cc6691bf0f1e7887d44aebc5153d9270563e1477afe439af7026f3acd83b"
 }
 -->
@@ -115,7 +115,6 @@
     <!-- Under "You've been logged out". Their plan is still saved; logging in shows it again. -->
     <string name="gate_session_ended_description">로그인해서 계획을 이어가세요.</string>
     <string name="gate_log_in">로그인</string>
-    <!-- Starts a new goal: the visitor tells us what to learn and gets a plan. -->
     <string name="gate_build_plan">내 계획 만들기</string>
     <string name="gate_start_goal_title">목표부터 시작하기</string>
     <string name="gate_start_goal_description">배우고 싶은 것을 알려 주세요. 목표에 도달할 때까지 매일 무엇을 공부할지 계획해 드려요.</string>
@@ -137,17 +136,19 @@
     <string name="belt_level_words">레벨 %1$s</string>
     <string name="answer_tag_correct">정답</string>
     <string name="answer_tag_your_answer">내 답</string>
+    <!-- Tags the learner's pick when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">내 예상</string>
     <string name="load_failed_title">페이지를 불러오지 못했어요</string>
     <string name="load_failed_description">인터넷 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="load_failed_try_again">다시 시도</string>
+    <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">보기</string>
     <string name="suggestion_save_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
     <string name="suggestion_other_options">다른 방법</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">최대 %1$d개까지 선택하세요.</string>
-    <!-- Switch to study a different amount of time a day on weekends, not at a different time of day. -->
-    <string name="weekend_time_differs">주말 학습 시간 따로 설정하기</string>
+    <!-- A switch to study a different amount of time a day on weekends. -->
+    <string name="weekend_time_differs">주말 학습 시간 따로 설정</string>
     <string name="weekend_time_label">주말 학습 시간</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
     <string name="exam_choice_left_out">계획에 포함할 항목을 하나 선택하세요.</string>
@@ -162,14 +163,11 @@
     <string name="lessons_anytime">언제든</string>
     <!-- A lesson's number in its list: "3." -->
     <string name="lessons_position">%1$s.</string>
-    <!-- TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
     <string name="lessons_done">완료</string>
-    <string name="lessons_up_next">다음 레슨</string>
-    <string name="lessons_coming_up">앞으로 배울 내용</string>
-    <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
+    <string name="lessons_up_next">다음</string>
+    <string name="lessons_coming_up">예정</string>
     <string name="lesson_summaries_title">요약</string>
     <string name="test_out_title">이미 아는 내용인가요?</string>
-    <!-- At the end of the "Already know this?" row: what pressing it does. -->
     <string name="test_out_take">테스트 보기</string>
     <string name="not_found_title">페이지를 찾을 수 없어요</string>
     <string name="not_found_description">오래된 링크이거나 주소가 잘못 입력되었을 수 있어요.</string>
@@ -181,37 +179,35 @@
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">하단 패널 닫기</string>
     <string name="daily_time_suggested">%1$s (추천)</string>
-    <!-- TalkBack's label for the minus button that lowers the daily study time one step. -->
     <string name="daily_time_less">시간 줄이기</string>
-    <!-- TalkBack's label for the plus button that raises the daily study time one step. -->
     <string name="daily_time_more">시간 늘리기</string>
-    <!-- When the sources were last checked: %1$s is a month and year, like "Oct 2026", never a day. -->
-    <string name="citation_sources_chip">출처 · %1$s 확인</string>
-    <string name="citation_checked_by">%1$s · %2$s 확인</string>
+    <!-- {date} is a month and year, like "May 2026". -->
+    <string name="citation_sources_chip">출처 · %1$s 확인</string>
+    <!-- {date} is a full date, like "May 5, 2026". -->
+    <string name="citation_checked_by">%1$s · %2$s 확인</string>
+    <!-- {date} is a full date, like "May 5, 2026". -->
     <string name="citation_checked">%1$s 확인</string>
     <string name="citation_open_source">출처 열기</string>
-    <!-- %1$s is a document\'s title, %2$s a page number. -->
-    <string name="citation_page">%1$s, %2$s페이지</string>
+    <string name="citation_page">%1$s, %2$s쪽</string>
     <string name="citation_slide">%1$s, %2$s번 슬라이드</string>
     <string name="player_not_saved">아직 저장되지 않음</string>
-    <string name="player_not_saved_description">일부 답이 아직 저장되지 않았어요. 레슨이 열려 있는 동안 계속 저장을 시도할게요.</string>
+    <string name="player_not_saved_description">아직 저장되지 않은 답이 있어요. 이 레슨이 열려 있는 동안 계속 저장을 시도할게요.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">단위: %1$s</string>
-    <!-- Read by TalkBack before the right answer in the bar after a check. -->
     <string name="verdict_right_answer">정답:</string>
-    <!-- Read by TalkBack before the point a part-right written answer left out. -->
     <string name="verdict_missing">빠진 내용:</string>
-    <!-- One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
+    <!-- One word at a verdict's end: this miss was saved to the Mistakes notebook.
+An answer the learner saved, without showing it. -->
     <string name="verdict_saved">저장됨</string>
-    <!-- "your mistakes" is the learner's Mistakes notebook, in lowercase as in the English. -->
+    <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">오답 노트에 저장했어요</string>
     <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="verdict_fixed">고친 문제</string>
     <string name="verdict_fixed_said">오답을 고쳤어요. 오답 노트에서 지워져요.</string>
-    <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
+    <!-- A row under a checked answer that opens the full explanation of that answer.
+Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">해설</string>
-    <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
-    <string name="verdict_count_of">%1$s/%2$s</string>
+    <string name="verdict_count_of">%1$s / %2$s</string>
     <plurals name="verdict_streak">
         <item quantity="other">%d문제 연속 정답</item>
     </plurals>

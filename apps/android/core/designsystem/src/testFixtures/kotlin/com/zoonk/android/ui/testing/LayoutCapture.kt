@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DrawnDescriptionsKey
 import com.zoonk.android.ui.components.LayoutNoWordsKey
+import com.zoonk.android.ui.components.LayoutPageMarginKey
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LayoutPartKey
 import com.zoonk.android.ui.components.LayoutScrollSignKey
@@ -272,7 +273,53 @@ internal object LayoutCapture {
                             }
                         }
                     role?.let { put("textRole", it) }
+                    putAll(textColumn(node, layout, ancestors))
                 }
+        }
+
+        /**
+         * The sides on which the kit's sideways strip around a text fades past the column, the sides it continues to: what's
+         * under the fade is the strip's sign, not words off the column.
+         */
+        private fun fades(ancestors: List<SemanticsNode>): Pair<Boolean, Boolean> {
+            if (ancestors.none { it.config.getOrNull(LayoutScrollSignKey) == true }) return false to false
+            val strip = ancestors.firstOrNull { it.config.contains(SemanticsProperties.HorizontalScrollAxisRange) } ?: return false to false
+            val range = strip.config[SemanticsProperties.HorizontalScrollAxisRange]
+            val back = range.value() > 0f
+            val more = range.value() < range.maxValue()
+            val toStart = if (range.reverseScrolling) more else back
+            val toEnd = if (range.reverseScrolling) back else more
+            return if (strip.layoutInfo.layoutDirection == LayoutDirection.Rtl) toEnd to toStart else toStart to toEnd
+        }
+
+        /**
+         * A page text's column, the room of the page around it ([LayoutPageMarginKey]) less its margin, and the letters it laid out
+         * as far as they show, which the alignment check keeps inside it. A text on no page (a dialog, a piece alone) isn't judged.
+         */
+        private fun textColumn(
+            node: SemanticsNode,
+            layout: TextLayoutResult,
+            ancestors: List<SemanticsNode>,
+        ): Map<String, Any?> {
+            val page = ancestors.firstOrNull { it.config.contains(LayoutPageMarginKey) }
+            if (page == null || layout.lineCount == 0) return emptyMap()
+            val margin = page.config[LayoutPageMarginKey].value
+            val (x, _, width) = bounds(page)
+            val column = listOf(x + margin, x + width - margin)
+            val at = node.positionInRoot.x + alignmentShift(layout)
+            val lines = 0 until layout.lineCount
+            val shown = node.boundsInRoot
+            val (fadesLeft, fadesRight) = fades(ancestors)
+            val shownLeft = if (fadesLeft) maxOf(shown.left, originX + column[0] * density) else shown.left
+            val shownRight = if (fadesRight) minOf(shown.right, originX + column[1] * density) else shown.right
+            val left = maxOf(at + lines.minOf(layout::getLineLeft), shownLeft)
+            val right = minOf(at + lines.maxOf(layout::getLineRight), shownRight)
+            if (right <= left) return emptyMap()
+            val (_, y, _, height) = bounds(node)
+            return mapOf(
+                "column" to column,
+                "ink" to listOf((left - originX) / density, y, (right - left) / density, height),
+            )
         }
 
         private fun walk(
