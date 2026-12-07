@@ -32,4 +32,21 @@ describe(splitPartShares, () => {
       { group: "P2", name: "English", questions: 5 },
     ]);
   });
+
+  it("splits a nested subject only in the parent's parts it names", () => {
+    const shares = splitPartShares({
+      candidates: [skill("Languages"), skill("English")],
+      shares: [
+        { group: "P1", name: "Languages", questions: 20 },
+        { group: "P2", name: "Languages", questions: 10 },
+        { group: "P1", name: "English", partOf: "Languages", questions: null },
+      ],
+    });
+
+    expect(shares.map(({ group, name, questions }) => ({ group, name, questions }))).toStrictEqual([
+      { group: "P1", name: "Languages", questions: 10 },
+      { group: "P2", name: "Languages", questions: 10 },
+      { group: "P1", name: "English", questions: 10 },
+    ]);
+  });
 });

@@ -104,6 +104,11 @@ function isNumberCell(cell: string): boolean {
   return /^\d+(?:[.,]\d+)*$/u.test(cell);
 }
 
+/** A Markdown table's line under its header, such as `| --- | :---: |`. */
+function isSeparatorCell(cell: string): boolean {
+  return /^:?-{3,}:?$/u.test(cell);
+}
+
 /** The row above a table row that heads the column: the nearest one with a word in that column. */
 function findHeaderRow({ page, position }: { page: string; position: number }): string | null {
   const { end, start } = lineAt({ page, position });
@@ -121,7 +126,13 @@ function findHeaderRow({ page, position }: { page: string; position: number }): 
   return (
     table.find((line) => {
       const cell = cellAt({ column, line });
-      return countCells(line) === countCells(row) && cell.length > 0 && !isNumberCell(cell);
+
+      return (
+        countCells(line) === countCells(row) &&
+        cell.length > 0 &&
+        !isNumberCell(cell) &&
+        !isSeparatorCell(cell)
+      );
     }) ?? null
   );
 }

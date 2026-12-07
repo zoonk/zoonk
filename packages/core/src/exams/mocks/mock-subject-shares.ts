@@ -45,7 +45,14 @@ export function splitPartShares({
       return [];
     }
 
-    const wholes = shares.filter((other) => other.name === share.partOf);
+    const named = shares.flatMap((other) =>
+      other.name === share.name && other.group ? [other.group] : [],
+    );
+
+    const wholes = shares.filter(
+      (other) =>
+        other.name === share.partOf && (named.length === 0 || named.includes(other.group ?? "")),
+    );
 
     if (wholes.length === 0) {
       return [{ ...share, questions: 0 }];

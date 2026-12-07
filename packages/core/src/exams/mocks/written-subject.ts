@@ -172,9 +172,10 @@ export function listObjectiveSubjectParts(input: {
   return parts.filter(
     (part) =>
       !isWrittenTestInPart({ ...input, part }) &&
-      !input.structure.mock?.sections.some(
-        (section) => section.kind === "written" && section.name === part,
-      ),
+      (namesObjectiveSitting({ part, structure: input.structure }) ||
+        !input.structure.mock?.sections.some(
+          (section) => section.kind === "written" && section.name === part,
+        )),
   );
 }
 

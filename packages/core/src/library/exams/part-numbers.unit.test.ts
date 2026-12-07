@@ -457,6 +457,19 @@ describe("a number's column and label", () => {
     ]);
   });
 
+  it("reads a paper's column under a Markdown table's separator row", () => {
+    const markdown = ["| Subject | Paper 1 | Paper 2 |", "| --- | --- | --- |", row].join("\n");
+
+    expect(read(markdown, [finding(2, { questions: stated(row, 14) })])).toStrictEqual([
+      {
+        citation: { passage: row, sourceId: "guide" },
+        maxPoints: null,
+        part: "Paper 2",
+        questions: 14,
+      },
+    ]);
+  });
+
   it("rejects a count from another paper's column", () => {
     expect(read(table, [finding(2, { questions: stated(row, 7) })])).toBeNull();
   });

@@ -321,3 +321,20 @@ describe("a subject asked in two objective parts", () => {
     expect([...byPart.values()].map((items) => items[0]?.points)).toStrictEqual([1, 1, 2]);
   });
 });
+
+describe("a part with both an objective and a written sitting", () => {
+  it("keeps a subject's objective quota in it", () => {
+    const structure = multiPart([
+      sitting("P1", 10),
+      sitting("P2", 20),
+      { ...sitting("P2", 5), kind: "written" },
+    ]);
+
+    expect(getSubjectShares(structure)).toContainEqual({
+      group: "P2",
+      name: "Algebra",
+      partOf: null,
+      questions: 5,
+    });
+  });
+});
