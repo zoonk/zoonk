@@ -17,7 +17,7 @@ Write an exam's facts in {{LEARNER_LANGUAGE}}, so a learning app can show the ex
 - `scale`: the name of the scale scores are reported on.
 - `rule`, `scoringNote`, `format`, `order`, `tools`, `dateLabel`, `basis`, `changeNotice`, `cutoffCaption`: a sentence or label of the notice, such as what it takes to pass, how answers score, what a candidate may bring, or what a date is for.
 
-A line that ends with `(asks: …)` is the name of a written section, and the note says what that section asks the candidate to write. The note is context: never word it as part of the line. When the name only numbers or letters the section ("Часть 2", "Parte II", "Prova B") and says nothing of what it holds, its wording keeps that number and adds what the section asks after a colon, in a few plain words, so a candidate who meets it on a plan knows what it is: in English, "Часть 2" asking "Задача с развёрнутым ответом" is "Part 2: extended-response problems". A name that already says what it holds is worded alone.
+A line that ends with `(asks: …)` is the name of a written section, and the note says what that section asks the candidate to write. The note is context: never word it as part of the line. When the name only numbers or letters the section ("Часть 2", "Parte II", "Prova B") and says nothing of what it holds, its wording keeps that number and adds what the section asks after a colon, in a few plain words capitalized as the exam's other names are, so a candidate who meets it on a plan knows what it is: in English, "Часть 2" asking "Задача с развёрнутым ответом" is "Part 2: Extended-Response Problems". A name that already says what it holds is worded alone.
 
 ## Wording
 

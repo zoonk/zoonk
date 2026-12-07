@@ -34,7 +34,7 @@ const EN: Record<string, string> = {
   Физика: "Physics",
   Фотоэффект: "Photoelectric effect",
   "Часть 1": "Part 1",
-  "Часть 2": "Part 2: extended-response problems",
+  "Часть 2": "Part 2: Extended-Response Problems",
   "Электрическое поле": "Electric field",
   Электродинамика: "Electrodynamics",
 };
@@ -299,7 +299,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
       "Molecular Physics. Thermodynamics",
       "Electrodynamics",
       "Quantum Physics",
-      ...(written ? ["Part 2: extended-response problems"] : []),
+      ...(written ? ["Part 2: Extended-Response Problems"] : []),
     ]);
 
     expect(

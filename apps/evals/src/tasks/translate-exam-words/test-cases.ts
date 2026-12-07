@@ -16,7 +16,7 @@ export const TEST_CASES: TestCase<unknown, TranslateExamWordsParams>[] = [
 - The exam's name is written in Latin letters as English speakers write it ("EGE", or "Unified State Exam (EGE)"), never left in Cyrillic.
 - The subjects read as an English speaker names them: Russian Language, Mathematics (the advanced/profile level kept apart from the basic level), Social Studies, History, Physics.
 - "Часть 1" is "Part 1".
-- "Часть 2", whose line says it asks for extended-response problems, keeps its number and says what it asks after it, such as "Part 2: extended-response problems", never a bare "Part 2".
+- "Часть 2", whose line says it asks for extended-response problems, keeps its number and says what it asks after it, such as "Part 2: Extended-Response Problems", capitalized as the subjects are, never a bare "Part 2".
 - The task line reads as an extended-response problem, and the "(asks: …)" note never appears in any wording.`,
     id: "en-ege-names",
     userInput: {
