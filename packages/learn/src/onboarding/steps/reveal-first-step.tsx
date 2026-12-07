@@ -43,10 +43,10 @@ export function RevealFirstStep({
           <BlockMark block={step} />
         </ListRowLeading>
         <ListRowContent>
+          <ListRowTitle>{blockTitle(step)}</ListRowTitle>
           {first && step.kind === "learn" && (
             <ListRowDescription>{t("Lesson 1")}</ListRowDescription>
           )}
-          <ListRowTitle>{blockTitle(step)}</ListRowTitle>
         </ListRowContent>
         <ListRowTrailing className="font-mono text-xs tabular-nums">
           {formatDuration(step.estimatedMinutes)}
