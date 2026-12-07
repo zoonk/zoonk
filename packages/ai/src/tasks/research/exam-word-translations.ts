@@ -82,10 +82,11 @@ function findWordedLineProblems({
   testedLanguage: string | null;
 }): string[] {
   const scripts = [...listScripts(language), ...listScripts(testedLanguage)];
-  const ordinary = lines.filter((line) => isOrdinary(line.text));
+  const ordinary = lines.filter((line) => line.kind !== "examName" && isOrdinary(line.text));
 
   const copied =
-    ordinary.length >= 3 && ordinary.every((line) => sameText(line.text, line.translation));
+    ordinary.length >= 3 &&
+    ordinary.filter((line) => sameText(line.text, line.translation)).length > ordinary.length / 2;
 
   return [
     ...lines.flatMap(({ kind, number, text, translation }) => {
@@ -101,7 +102,7 @@ function findWordedLineProblems({
           : [`Line ${number} isn't in the learner's language`]),
       ];
     }),
-    ...(copied ? ["Every line came back unchanged"] : []),
+    ...(copied ? ["Most ordinary lines came back unchanged"] : []),
   ];
 }
 

@@ -81,7 +81,7 @@ describe(readExamWordTranslations, () => {
       "Line 1 isn't in the learner's language",
       "Line 2 isn't in the learner's language",
       "Line 3 isn't in the learner's language",
-      "Every line came back unchanged",
+      "Most ordinary lines came back unchanged",
     ]);
   });
 });
@@ -100,7 +100,19 @@ describe(findExamWordingProblems, () => {
 
   it("refuses a batch copied back unchanged in the same alphabet", () => {
     expect(findExamWordingProblems({ language: "en", lines: german })).toStrictEqual([
-      "Every line came back unchanged",
+      "Most ordinary lines came back unchanged",
+    ]);
+  });
+
+  it("refuses a mostly copied batch across languages using the same script", () => {
+    const portuguese = [
+      { kind: "subject", text: "Matemática", translation: "Matemática" },
+      { kind: "topic", text: "Interpretação de texto", translation: "Interpretação de texto" },
+      { kind: "subject", text: "Língua Portuguesa", translation: "Portuguese language" },
+    ];
+
+    expect(findExamWordingProblems({ language: "en", lines: portuguese })).toStrictEqual([
+      "Most ordinary lines came back unchanged",
     ]);
   });
 
