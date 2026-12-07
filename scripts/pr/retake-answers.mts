@@ -20,6 +20,17 @@ function names(answers: string[], { id, picture }: Asked): boolean {
   return answers.some((answer) => answer === id || answer === `${id}@${picture}`);
 }
 
+/** `read` takes one folder, so ids typed after one `--gone` or `--still` land here as extra folders. */
+export function readFolder(positionals: string[]): string | undefined {
+  if (positionals.length > 1) {
+    throw new Error(
+      `read takes one folder, not ${positionals.join(", ")}. Give each id its own flag: --gone <id> --gone <id> --still <id>.`,
+    );
+  }
+
+  return positionals[0];
+}
+
 export function answerFor(answers: Answers, asked: Asked): "gone" | "still" | undefined {
   if (names(answers.still, asked)) {
     return "still";

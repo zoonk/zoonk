@@ -26,6 +26,7 @@ import {
 import { resolveCommit, sha256File } from "./provenance.mts";
 import { readAnswers, recordReads } from "./read.mts";
 import { formatCheck } from "./report.mts";
+import { readFolder } from "./retake-answers.mts";
 import { writeSection } from "./section.mts";
 import { recordSketch } from "./sketches.mts";
 import { writeReadingSheet } from "./tiles.mts";
@@ -98,9 +99,9 @@ async function refreshSection(root: string): Promise<boolean> {
   return written;
 }
 
-async function recordRead({ positionals: [folder], values }: Arguments) {
+async function recordRead({ positionals, values }: Arguments) {
   const by = values.by ?? "";
-  const root = resolve(folder ?? CAPTURE);
+  const root = resolve(readFolder(positionals) ?? CAPTURE);
 
   const { findings, gone, scan, still } = values;
   const { entries, scans } = await readAnswers({ findings, scan }).catch(failWith);
