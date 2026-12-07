@@ -1411,6 +1411,76 @@ function noticeSubjectOf(name: string, partOf: string | null, share: number) {
   };
 }
 
+describe("a chapter that teaches skills of two subjects", () => {
+  const mechanics = "Mechanics";
+  const heat = "Thermodynamics";
+
+  function sharedChapter() {
+    return buildSyllabus({
+      areaCourses: new Map(),
+      chapterTitles: new Map([["ch-measure", "Measurement and experimental evidence"]]),
+      items: [
+        lesson({ chapterId: "ch-measure", lessonId: "measure-1", skillId: "s-motion" }),
+        lesson({ chapterId: "ch-measure", lessonId: "measure-2", skillId: "s-motion" }),
+        lesson({ chapterId: "ch-measure", lessonId: "measure-3", skillId: "s-gas" }),
+        lesson({ chapterId: "ch-gas", lessonId: "gas-1", skillId: "s-gas", status: "done" }),
+      ],
+      knownSkillIds: new Set(),
+      notice: {
+        courseWeights: null,
+        fromMaterial: false,
+        passMarks: null,
+        questionsSource: null,
+        subjects: [
+          { ...noticeSubjectOf(mechanics, null, 0.5), topics: ["Motion"] },
+          { ...noticeSubjectOf(heat, null, 0.5), topics: ["Gas laws"] },
+        ],
+        url: null,
+      },
+      pastBasicsSkillIds: new Set(),
+      skills: [
+        { area: mechanics, name: "Measure motion", skillId: "s-motion", topics: ["Motion"] },
+        { area: heat, name: "Measure a gas", skillId: "s-gas", topics: ["Gas laws"] },
+      ],
+      skippedAreas: [],
+    });
+  }
+
+  it("lists it once, whole, under the subject most of its lessons teach", () => {
+    const syllabus = sharedChapter();
+
+    const listed = syllabus.subjects.map((subject) => [
+      subject.name,
+      subject.chapters.map((chapter) => [chapter.title, chapter.lessonsTotal, chapter.position]),
+    ]);
+
+    expect(listed).toStrictEqual([
+      [mechanics, [["Measurement and experimental evidence", 3, 1]]],
+      [heat, [["A lesson", 1, 1]]],
+    ]);
+  });
+
+  it("keeps each subject's lesson counts and links its topics to the chapter where it's listed", () => {
+    const syllabus = sharedChapter();
+
+    expect(
+      syllabus.subjects.map((subject) => [subject.name, subject.lessonsDone, subject.lessonsTotal]),
+    ).toStrictEqual([
+      [mechanics, 0, 2],
+      [heat, 1, 2],
+    ]);
+
+    expect(syllabus.lessons).toStrictEqual({ done: 1, known: 0, total: 4 });
+
+    const gasLaws = syllabus.subjects[1]?.topics.find((topic) => topic.name === "Gas laws");
+
+    expect(gasLaws?.chapters.map((chapter) => [chapter.title, chapter.position])).toStrictEqual([
+      ["A lesson", 1],
+      ["Measurement and experimental evidence", 1],
+    ]);
+  });
+});
+
 describe("an exam subject out of the plan", () => {
   const ethics = lesson({ chapterId: "ch-ethics", skillId: "s-ethics" });
   const lawDone = lesson({ chapterId: "ch-law", skillId: "s-law", status: "done" });
