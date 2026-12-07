@@ -62,7 +62,7 @@ export function GridCaption({
       recessive: traits.recessive,
       recessiveCount: String(counts.recessive),
       total: String(total),
-    });
+    }).replace(" · ", " · ");
   }
 
   const held = [...new Set(room.map((state) => text(state)))];
