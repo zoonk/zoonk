@@ -10,41 +10,38 @@ type SpeakingStimulus = "topic" | "photos" | "text" | "data";
 type SpeakingCue = { atSeconds: number; say: string };
 
 /** What a task asks the candidate to do, whatever the paper calls it, so every exam's task reads alike. */
-export const SPEAKING_ACTIVITIES = [
-  "argueView",
-  "collaborative",
-  "conversation",
-  "debate",
-  "describePhoto",
-  "describePhotoAndTalk",
-  "discussion",
-  "exchangeInformation",
-  "headlines",
-  "imaginePhoto",
-  "interview",
-  "interviewOnTalk",
-  "interviewOnTopic",
-  "introduceYourself",
-  "makeRequests",
-  "monologue",
-  "monologueAndDiscussion",
-  "negotiate",
-  "planTogether",
-  "pointOfView",
-  "presentDocument",
-  "presentTopic",
-  "questionsAboutYou",
-  "rolePlay",
-  "shortPresentation",
-  "surveyOpinion",
-  "talk",
-  "talkAboutTopic",
-  "talkAboutYourself",
-  "talkWithExaminer",
-  "weighProposals",
-] as const;
-
-type SpeakingActivity = (typeof SPEAKING_ACTIVITIES)[number];
+type SpeakingActivity =
+  | "argueView"
+  | "collaborative"
+  | "conversation"
+  | "debate"
+  | "describePhoto"
+  | "describePhotoAndTalk"
+  | "discussion"
+  | "exchangeInformation"
+  | "headlines"
+  | "imaginePhoto"
+  | "interview"
+  | "interviewOnTalk"
+  | "interviewOnTopic"
+  | "introduceYourself"
+  | "makeRequests"
+  | "monologue"
+  | "monologueAndDiscussion"
+  | "negotiate"
+  | "planTogether"
+  | "pointOfView"
+  | "presentDocument"
+  | "presentTopic"
+  | "questionsAboutYou"
+  | "rolePlay"
+  | "shortPresentation"
+  | "surveyOpinion"
+  | "talk"
+  | "talkAboutTopic"
+  | "talkAboutYourself"
+  | "talkWithExaminer"
+  | "weighProposals";
 
 export type SpeakingTaskFormat = {
   activity: SpeakingActivity;
