@@ -59,6 +59,7 @@ import com.zoonk.android.feature.session.WaitState
 import com.zoonk.android.feature.session.mapReviewOffer
 import com.zoonk.android.feature.session.page
 import com.zoonk.android.feature.session.rememberWaitState
+import com.zoonk.android.feature.session.unitCall
 import com.zoonk.android.feature.subscription.shownAllowance
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -439,9 +440,19 @@ private fun TodayAction(
             }
 
             TodayMainAction.Continue -> {
-                val label = if (model.day.started) R.string.today_continue_session else R.string.today_start_session
+                // Continue names a unit's call by who the learner calls, so the button says what happens next.
+                val call =
+                    model.day.nextStep
+                        ?.unitCall
+                        ?.characterName
+                val label =
+                    when {
+                        call != null -> stringResource(R.string.conversation_call, call)
+                        model.day.started -> stringResource(R.string.today_continue_session)
+                        else -> stringResource(R.string.today_start_session)
+                    }
                 ActionButton(
-                    stringResource(label),
+                    label,
                     busy,
                     buttonModifier,
                     waiting,

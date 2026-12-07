@@ -4,8 +4,9 @@ import { holdSounds } from "@zoonk/ui/lib/sounds";
 import { createContext, use, useEffect, useMemo } from "react";
 import { type HelpLimit } from "../_components/help-limit-notice";
 
+/** A clip still `checking` may be replaced by a new voicing, so it's asked for again on replay. */
 export type SpeechClipOutcome =
-  | { status: "ready"; url: string }
+  | { checking?: boolean; status: "ready"; url: string }
   | { limit: HelpLimit | null; status: "failed" };
 
 /**
@@ -73,7 +74,7 @@ function createSpeechPlayer(
     }
 
     const loading = voice(input).then((outcome) => {
-      if (outcome.status !== "ready") {
+      if (outcome.status !== "ready" || outcome.checking) {
         clips.delete(key);
       }
 

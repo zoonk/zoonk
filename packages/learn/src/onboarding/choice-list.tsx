@@ -7,7 +7,7 @@ import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { MAX_PICK_KEYS, shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Fragment, useRef } from "react";
+import { Fragment, useRef, useState } from "react";
 import { CHOICE_MARK_LINE_CLASS } from "../_components/answer-pick-mark";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
@@ -219,6 +219,47 @@ export function ChoiceList<Value extends string>({
 
       {choices.find((choice) => Boolean(choice.after))?.after}
     </>
+  );
+}
+
+/**
+ * A saved setting's choices: a tap, a number key or Enter on the highlighted one picks it, and the
+ * arrow keys only move. An undo or another screen's change moves `value`, and the highlight follows.
+ */
+export function SettingChoiceList<Value extends string>({
+  choices,
+  label,
+  numberKeys = true,
+  onPick,
+  pending,
+  value,
+}: {
+  choices: Choice<Value>[];
+  label: string;
+  numberKeys?: boolean;
+  onPick: (value: Value) => void;
+  pending: boolean;
+  value: Value | null;
+}) {
+  const [highlighted, setHighlighted] = useState(value);
+  const [shownSaved, setShownSaved] = useState(value);
+
+  if (shownSaved !== value) {
+    setShownSaved(value);
+    setHighlighted(value);
+  }
+
+  return (
+    <ChoiceList
+      choices={choices}
+      label={label}
+      numberKeys={numberKeys}
+      onChange={setHighlighted}
+      onPick={onPick}
+      pickOnEnter
+      readOnly={pending}
+      value={highlighted}
+    />
   );
 }
 

@@ -423,6 +423,7 @@ public struct LessonChart: Codable, Hashable, Sendable {
   public let categories: [String]
   public let series: [Series]
   public let source: String?
+  public let sourceUrl: String?
 }
 
 public struct LessonPlot: Codable, Hashable, Sendable {
@@ -455,6 +456,7 @@ public struct LessonPlot: Codable, Hashable, Sendable {
   public let series: [Series]
   public let references: [Reference]
   public let source: String?
+  public let sourceUrl: String?
 }
 
 public struct LessonTimeline: Codable, Hashable, Sendable {

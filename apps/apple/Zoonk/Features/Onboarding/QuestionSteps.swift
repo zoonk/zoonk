@@ -209,7 +209,7 @@ struct StepHeader: View {
       .listRowBackground(Color.clear)
     }
     // Main's step reads on from its heading, a row's room below it, not a section's.
-    .listSectionSpacing(0)
+    .sectionSpacing(0)
   }
 }
 

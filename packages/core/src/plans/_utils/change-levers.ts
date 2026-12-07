@@ -9,6 +9,7 @@ const SINGLE_LEVERS = {
   followNotice: "notice",
   setAim: "aim",
   setAudience: "audience",
+  setLanguageFocus: "languageFocus",
 } as const;
 
 type SingleLeverOperation = Extract<PlanOperation, { kind: keyof typeof SINGLE_LEVERS }>;

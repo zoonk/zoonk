@@ -36,7 +36,7 @@ class ExploreFlowTest {
             assertTrue("$name has no canvas", name.substringBefore('.') in activityRenderers)
             rule.onNodeWithText(name).assertIsDisplayed()
             rule.onNodeWithText(appString(R.string.player_action_check)).assertDoesNotExist()
-            harness.tap(appString(R.string.player_action_next))
+            harness.tap(appString(R.string.player_action_continue))
         }
     }
 }

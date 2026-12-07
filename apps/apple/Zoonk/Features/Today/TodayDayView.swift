@@ -214,7 +214,7 @@ struct TodayDayView: View {
         }
       }
     }
-    .listSectionSpacing(.compact)
+    .sectionSpacing(.compact)
   }
 
   /// Main's `useDayTitle`: the day's title says where the day stands, a day off, a done day, a

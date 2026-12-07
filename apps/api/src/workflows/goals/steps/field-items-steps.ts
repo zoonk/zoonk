@@ -1,5 +1,6 @@
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
 import {
@@ -9,6 +10,7 @@ import {
   listLessonFieldItemTargets,
 } from "@zoonk/core/library/items/field-items";
 import { resolveGoalField } from "@zoonk/core/library/items/goal-field";
+import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
 import { type ContentAnalytics, toContentAnalytics } from "../../_shared/content-analytics";
 import { startPictureChecks } from "../../images/start-picture-checks";
 import { checkItemKeysStep } from "./item-keys-step";
@@ -71,11 +73,13 @@ async function writeFieldItemsStep({
   "use step";
 
   const { field, skill, usedSituations } = target;
+  const tables = await loadSkillDataTables([skill.id]);
 
   const { data, provenance } = await generateItems({
     analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),
     count: FIELD_ITEMS_PER_SKILL,
     country: skill.country,
+    data: tables,
     field,
     format: "multipleChoice",
     language: skill.language,
@@ -85,7 +89,7 @@ async function writeFieldItemsStep({
     usedSituations,
   });
 
-  return { items: data.items, provenance };
+  return { items: drawGeneratedItems({ items: data.items, tables }), provenance };
 }
 
 async function storeFieldItemsStep({
@@ -111,6 +115,7 @@ async function storeFieldItemsStep({
     language: skill.language,
     provenance,
     skillId: skill.id,
+    tables: await loadSkillDataTables([skill.id]),
   });
 
   await startPictureChecks({ analytics: context, assetIds: unchecked });

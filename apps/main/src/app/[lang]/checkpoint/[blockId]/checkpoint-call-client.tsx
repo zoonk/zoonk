@@ -1,5 +1,6 @@
 "use client";
 
+import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { learnerStaying } from "@/lib/learner/learner-store";
@@ -9,7 +10,6 @@ import {
   type LanguageConversationIntro,
 } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
-import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { CheckpointCallPreparing } from "@zoonk/learn/language/conversation/checkpoint-call-preparing";
 import { CheckpointCallIntro } from "@zoonk/learn/language/conversation/conversation-intro";
 import { type TappedCallAudio } from "@zoonk/learn/language/conversation/conversation-screen";
@@ -26,13 +26,13 @@ function loadConversationClient() {
 
 export function CheckpointCallPreviewClient({
   blockId,
-  buddy,
   intro,
+  tutor,
   userId,
 }: {
   blockId: string;
-  buddy: LearnBuddy;
   intro: LanguageConversationIntro;
+  tutor: Omit<TutorViewer, "goalId">;
   userId: string;
 }) {
   const router = useRouter();
@@ -61,11 +61,11 @@ export function CheckpointCallPreviewClient({
   if (call) {
     return (
       <call.Client
-        buddy={buddy}
         callAudio={call.audio}
         conversation={call.conversation}
         fromExam={false}
         fromMock={null}
+        tutor={tutor}
       />
     );
   }

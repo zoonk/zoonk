@@ -29,9 +29,6 @@ internal sealed interface PlanAsker {
     /** A save whose failure the app's snackbar says. */
     data object SaysFailure : PlanAsker
 
-    /** The aim's picker, which closes once the aim applied, while the picker that asked still shows. */
-    data object AimPicker : PlanAsker
-
     /** Move date, after which the keyboard goes to the time picked, while the editor opening that asked lasts. */
     data object MoveDate : PlanAsker
 }
@@ -80,9 +77,6 @@ internal class PlanOutcomes(
     /** The suggestion slot's item while its sheet or panel shows, whose searches ask: it ends when that goes. */
     val suggestion = visit.opening(endSuggestion)
 
-    /** The aim's picker inside the editor while it shows: an aim it applied closes it, and closing it ends it. */
-    val aimPicker = editor.opening()
-
     /** The language's country picker inside the editor while it shows. */
     val varietyPicker = editor.opening()
 
@@ -94,9 +88,6 @@ internal class PlanOutcomes(
 
     /** A save that didn't, said in the app's snackbars, since the bar or menu that asked can be gone by then. */
     val saveFailed = visit.outcome<Unit>()
-
-    /** The aim's pick applied: its picker closes. */
-    val aimPicked = aimPicker.outcome<Unit>()
 
     /** The language's country saved: its picker closes. */
     val regionSaved = varietyPicker.outcome<Unit>()

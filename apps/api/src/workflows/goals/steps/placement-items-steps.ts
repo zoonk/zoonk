@@ -1,11 +1,14 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import {
   type PlacementSkillItems,
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
+import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
+import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
 import { type PlacementChoice } from "@zoonk/core/lookahead/item-exam";
 import {
   type PlacementItemFormat,
@@ -57,12 +60,14 @@ async function storeSkillItems({
   optionCount,
   provenance,
   skill,
+  tables,
   ...written
 }: SkillItems & {
   analytics: PlacementAnalytics;
   optionCount: number | null;
   provenance: PlacementProvenance;
   skill: PlacementItemPick;
+  tables: ConfirmedDataTable[];
 }): Promise<number> {
   if (written.items.length === 0) {
     return 0;
@@ -77,6 +82,7 @@ async function storeSkillItems({
     optionLanguage: skill.targetLanguage,
     provenance,
     skillId: skill.id,
+    tables,
   });
 
   await startPictureChecks({ analytics, assetIds: unchecked });
@@ -90,14 +96,16 @@ async function storePlacementItems({
   provenance,
   quickFormat,
   skill,
+  tables,
 }: {
   analytics: PlacementAnalytics;
   items: CheckedSkillItems;
   provenance: PlacementProvenance;
   quickFormat: PlacementQuickFormat;
   skill: PlacementItemPick;
+  tables: ConfirmedDataTable[];
 }): Promise<boolean> {
-  const shared = { analytics, provenance, skill };
+  const shared = { analytics, provenance, skill, tables };
 
   const tapsOf = (format: "matchPairs" | "order") =>
     items.taps.filter((item) => item.format === format);
@@ -198,9 +206,12 @@ export async function writePlacementBatchStep({
     return null;
   }
 
+  const tables = await loadSkillDataTables(skills.map((skill) => skill.id));
+
   const { data, provenance } = await generatePlacementItems({
     analytics: toContentAnalytics({ analytics, scope: first, workflowRunId }),
     country: first.country,
+    data: tables,
     examFormat: first.exam,
     language: first.language,
     practitioner: first.audience === "practitioner",
@@ -218,8 +229,8 @@ export async function writePlacementBatchStep({
   });
 
   const items = data.skills.map(({ quick, taps }) => ({
-    quick,
-    taps: taps.filter((item) => isTapWorthStoring(item)),
+    quick: drawGeneratedItems({ items: quick, tables }),
+    taps: drawGeneratedItems({ items: taps, tables }).filter((item) => isTapWorthStoring(item)),
   }));
 
   return { items, provenance };
@@ -241,6 +252,8 @@ export async function storePlacementBatchStep({
 }): Promise<string[]> {
   "use step";
 
+  const tables = await loadSkillDataTables(skills.map((skill) => skill.id));
+
   const stored = await Promise.allSettled(
     skills.map((skill, index) =>
       storePlacementItems({
@@ -249,6 +262,7 @@ export async function storePlacementBatchStep({
         provenance,
         quickFormat,
         skill,
+        tables,
       }),
     ),
   );

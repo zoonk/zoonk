@@ -4,10 +4,11 @@ import { z } from "zod";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { buildProviderOptions } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
+import { formatDataBlock } from "../_utils/data-tables-prompt";
 import { formatLocalContext } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { challengeVisualSchema } from "../visuals/visual-schema";
+import { type ChallengeVisual, writtenChallengeVisualSchema } from "../visuals/visual-schema";
 import { CHALLENGE_MODELS } from "./challenge-models";
 import promptTemplate from "./challenge-plan.prompt.md";
 import { type ChallengeCaseParams, challengeCaseSchema } from "./challenge-schema";
@@ -39,7 +40,9 @@ const jobPlanSchema = z.object({
   facts: z.array(
     z.object({ id: z.string(), fact: z.string(), derivation: z.string(), known: knownSchema }),
   ),
-  visuals: z.array(z.object({ id: z.string(), known: knownSchema, visual: challengeVisualSchema })),
+  visuals: z.array(
+    z.object({ id: z.string(), known: knownSchema, visual: writtenChallengeVisualSchema }),
+  ),
   panels,
   startDecisionId: z.string(),
   decisions: z.array(
@@ -65,6 +68,12 @@ function getChallengePlanSchema(variant: ChallengeCaseParams["variant"]) {
 
 export type ChallengePlan = z.infer<typeof whatIfPlanSchema> & { deadline?: string };
 
+type PlannedVisual = ChallengePlan["visuals"][number];
+
+export type BoundChallengePlan = Omit<ChallengePlan, "visuals"> & {
+  visuals: (Omit<PlannedVisual, "visual"> & { visual: ChallengeVisual })[];
+};
+
 export type ChallengePlanParams = ChallengeCaseParams;
 
 function formatList(items: readonly string[]): string {
@@ -88,22 +97,27 @@ function buildUserPrompt(params: ChallengePlanParams): string {
     params.problems?.length && `PROBLEMS_TO_AVOID: ${formatList(params.problems)}`,
   ];
 
-  return lines.filter(Boolean).join("\n");
+  return `${lines.filter(Boolean).join("\n")}\n${formatDataBlock(params.data)}`;
 }
 
 export function getChallengeSystemPrompt({
+  data,
   field,
   practitioner,
   template,
   variant,
-}: Pick<ChallengeCaseParams, "field" | "practitioner" | "variant"> & { template: string }): string {
+}: Pick<ChallengeCaseParams, "data" | "field" | "practitioner" | "variant"> & {
+  template: string;
+}): string {
   const job = variant === "work";
 
   const prompt = selectPromptVariants({
     template,
     variants: {
+      data: Boolean(data?.length),
       field: job && Boolean(field),
       job,
+      noData: !data?.length,
       practitioner: Boolean(practitioner),
       whatIf: !job,
       work: job && !field,

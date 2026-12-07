@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  drawnScreen,
   writtenTemperatureLesson,
   writtenTypedAnswer,
 } from "../quality/_test-utils/written-lessons";
@@ -19,7 +20,10 @@ function screenAt(index: number) {
 
 describe(toStepContent, () => {
   it("turns a calculation into a check whose options code computed, in increasing order", () => {
-    const converted = toStepContent(screenAt(3), { allowImage: false, language: "en" });
+    const converted = toStepContent(drawnScreen(screenAt(3)), {
+      allowImage: false,
+      language: "en",
+    });
 
     expect(converted).toMatchObject({
       content: {
@@ -78,8 +82,8 @@ describe(toStepContent, () => {
       visual: null,
     };
 
-    const shared = toStepContent(doorways, { allowImage: true, language: "en" });
-    const version = toStepContent(doorways, { allowImage: false, language: "en" });
+    const shared = toStepContent(drawnScreen(doorways), { allowImage: true, language: "en" });
+    const version = toStepContent(drawnScreen(doorways), { allowImage: false, language: "en" });
 
     const pictures = (converted: typeof shared) =>
       converted.ok && "options" in converted.content
@@ -118,12 +122,12 @@ describe(toStepContent, () => {
       explore: { content: JSON.stringify(content), template: "numberLine" },
     });
 
-    const valid = toStepContent(withExplore({ check: { kind: "numeric" }, fields }), {
+    const valid = toStepContent(drawnScreen(withExplore({ check: { kind: "numeric" }, fields })), {
       allowImage: false,
       language: "en",
     });
 
-    const invalid = toStepContent(withExplore({ fields: { ...fields, moves: [] } }), {
+    const invalid = toStepContent(drawnScreen(withExplore({ fields: { ...fields, moves: [] } })), {
       allowImage: false,
       language: "en",
     });
@@ -142,7 +146,7 @@ describe(toStepContent, () => {
     const long = `It goes up ${"one degree at a time ".repeat(10)}`.trim();
 
     const converted = toStepContent(
-      { ...writtenTypedAnswer(), acceptedAnswers: ["3 °C", " ", long] },
+      drawnScreen({ ...writtenTypedAnswer(), acceptedAnswers: ["3 °C", " ", long] }),
       { allowImage: false, language: "en" },
     );
 

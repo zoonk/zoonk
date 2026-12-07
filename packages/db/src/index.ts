@@ -38,6 +38,7 @@ export type {
   CourseCategory,
   CourseChapter,
   DailyProgress,
+  DataTable,
   EvaluationRun,
   ExamBlueprint,
   Feedback,

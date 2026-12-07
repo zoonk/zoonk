@@ -1,6 +1,7 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
 const FULL = 10;
 const MIN_SCORE = 1;
@@ -35,13 +36,14 @@ type ExpectedGoal = {
   examTarget?: "admission" | "position" | "score" | null;
   examYear?: number;
   hasTargetDate?: boolean;
+  languageFocus?: LanguageFocus;
   month?: string;
   nativeLanguage?: string;
   ownLevel?: string;
-  subjectIsDiscipline?: boolean;
   purpose?: string;
   /** Null when the words give no reason, such as a line the app wrote from the learner's choice. */
   reason?: null;
+  subjectIsDiscipline?: boolean;
   /** The exact day, for a relative date the words give. */
   targetDate?: string;
   targetLanguage?: string;
@@ -262,8 +264,12 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
     [!expected.breadth || goal.breadth === expected.breadth, `breadth ${show(goal.breadth)}`],
     [
       expected.subjectIsDiscipline === undefined ||
-        (goal.subjectIsDiscipline ?? false) === expected.subjectIsDiscipline,
+        goal.subjectIsDiscipline === expected.subjectIsDiscipline,
       `subject is discipline ${show(goal.subjectIsDiscipline)}`,
+    ],
+    [
+      !expected.languageFocus || goal.languageFocus === expected.languageFocus,
+      `languageFocus ${show(goal.languageFocus)}`,
     ],
     [matchesText({ pattern: expected.role, value: goal.role }), `role ${show(goal.role)}`],
     [!expected.hasTarget || hasTarget, "target missing"],

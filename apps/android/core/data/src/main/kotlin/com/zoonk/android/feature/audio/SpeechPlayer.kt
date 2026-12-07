@@ -6,6 +6,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.ui.components.Limit
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -45,14 +46,20 @@ data class SpeechPlayback(
     val segment: Int,
 )
 
+/** A clip still [checking] may be replaced by a new voicing. */
+data class SpeechClip(
+    val url: String,
+    val checking: Boolean,
+)
+
 fun interface SpeechClips {
-    /** The clip's URL; throws [ApiException]. */
+    /** Throws [ApiException]. */
     suspend fun clip(
         session: AuthenticatedSession,
         language: String,
         text: String,
         personal: Boolean,
-    ): String
+    ): SpeechClip
 }
 
 interface AudioOutput {
@@ -83,7 +90,7 @@ class SpeechPlayer(
     val playback: StateFlow<SpeechPlayback?> = current.asStateFlow()
 
     private var job: Job? = null
-    private val clipUrls = mutableMapOf<ClipKey, Deferred<String>>()
+    private val clipUrls = mutableMapOf<ClipKey, Deferred<SpeechClip>>()
     private var clipsSession: AuthenticatedSession? = null
 
     /** Another owner's sound reads as idle. */
@@ -184,7 +191,7 @@ class SpeechPlayer(
             }
             val text = segment.text ?: throw ApiException(ApiError.Unavailable)
             val session = reading.session ?: throw ApiException(ApiError.Unauthorized)
-            val url = clipUrl(session, ClipKey(reading.language, text, segment.personal)).await()
+            val url = clipUrl(session, ClipKey(reading.language, text, segment.personal)).await().url
             try {
                 files.file(url, session)
             } catch (e: ApiException) {
@@ -193,20 +200,26 @@ class SpeechPlayer(
             }
         }
 
-    /** A failure isn't kept, so trying again asks again; another session never reuses this one's clips. */
+    /**
+     * A failure isn't kept, so trying again asks again, and neither is a clip still being checked, so a
+     * replay gets the one that replaced it. Another session never reuses this one's clips.
+     */
     private fun clipUrl(
         session: AuthenticatedSession,
         key: ClipKey,
-    ): Deferred<String> {
+    ): Deferred<SpeechClip> {
         if (clipsSession != session) {
             clipUrls.clear()
             clipsSession = session
         }
         clipUrls[key]?.let { return it }
+        // Started once it's cached, so a clip that comes back at once can't be dropped before that.
         val request =
-            scope.async {
+            scope.async(start = CoroutineStart.LAZY) {
                 try {
-                    clips.clip(session, key.language, key.text, key.personal)
+                    clips.clip(session, key.language, key.text, key.personal).also { clip ->
+                        if (clip.checking && clipsSession == session) clipUrls.remove(key)
+                    }
                 } catch (e: Exception) {
                     if (clipsSession == session) clipUrls.remove(key)
                     if ((e as? ApiException)?.error == ApiError.Unauthorized) sessions.expire(session)
@@ -214,6 +227,7 @@ class SpeechPlayer(
                 }
             }
         clipUrls[key] = request
+        request.start()
         return request
     }
 

@@ -11,7 +11,6 @@
   "onboarding_aim_beyond": "039daba9a7b5150c9d3e4a262695bf85e3f2b5c521b747433232f6d78505b75b",
   "onboarding_aim_by_month": "b04716d0fc346f07af8a0523116088ed88dbff418fd2885245e7744d899ba58f",
   "onboarding_aim_change": "06dcf7835c37e8393137ecc8dddfbf3a52775fc40bfc51a8daf54fbb8c92ab06",
-  "onboarding_aim_description": "91d16d5665305f13df6148d48d18d3ac3d1d121a63be5df12b8ba3e424914838",
   "onboarding_aim_fluent": "c55e90fe88db9e214ca97903f34e834fce3b58838f73a853857e7acac233a153",
   "onboarding_aim_from_advanced": "8c20e44feec793dafd723914dff1274f61c1085aadc7f27c3d80f1de61a598c5",
   "onboarding_aim_from_basic": "a5db45d97056f805dbb8d95622331534b94732279f37e8765577d106c79b88ed",
@@ -767,7 +766,6 @@
     <string name="onboarding_aim_from_advanced">A partir de um nível avançado, com %1$s por dia.</string>
     <string name="onboarding_aim_from_level">A partir de %1$s, com %2$s por dia.</string>
     <string name="onboarding_reason_choices">Por que você está aprendendo esse idioma</string>
-    <string name="onboarding_aim_description">Até onde seu curso vai, o que define a duração do seu plano.</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
     <string name="onboarding_variety_title">País</string>
     <!-- Under the title of the sheet choosing the country whose way of speaking a language goal follows; %1$s is the language as lessons teach it, such as "Spanish (Mexico)", lowercase mid-sentence where the language needs it. -->

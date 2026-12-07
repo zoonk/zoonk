@@ -6,6 +6,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
   case dailyMinutes(Int)
   /// The subjects to focus on: they come first and get more depth.
   case focusAreas([String])
+  case languageFocus(LanguageFocus)
   /// An operation the API offered as it is (a fit offer's), sent back unchanged.
   case operation(JSONValue)
   case baseChoices([(skillId: String, choice: BaseChoice)])
@@ -40,6 +41,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case bias
     case cadence
     case choices
+    case focus
     case fullCourse
     case kind
     case minutes
@@ -70,6 +72,9 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case .focusAreas(let areas):
       try container.encode("focusAreas", forKey: .kind)
       try container.encode(areas, forKey: .areas)
+    case .languageFocus(let focus):
+      try container.encode("setLanguageFocus", forKey: .kind)
+      try container.encode(focus, forKey: .focus)
     case .baseChoices(let choices):
       try container.encode("setBaseChoices", forKey: .kind)
       try container.encode(

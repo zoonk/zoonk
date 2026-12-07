@@ -3,6 +3,7 @@ import { type Goal, type Plan, type PlanItem, type TransactionClient, prisma } f
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readLanguageAim } from "../../language/aims/language-aims";
+import { readGoalLanguageFocus } from "../../language/aims/language-focus";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type SavedPlan } from "../../learner/facts/saved-plan";
 import { fromIsoDate, toIsoDate } from "../planner/plan-calendar";
@@ -95,6 +96,7 @@ export function getPlanState({
           ? readLanguageAim(goal.details)
           : null,
       dailyMinutes: goal.dailyMinutes,
+      languageFocus: readGoalLanguageFocus(goal),
       targetDate: goal.targetDate ? toIsoDate(goal.targetDate) : null,
     },
     graph: parsePlanGraph(plan.graph),

@@ -4,10 +4,12 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { formatDataBlock } from "../_utils/data-tables-prompt";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
-import { lessonVisualSchema } from "../visuals/visual-schema";
+import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
+import { writtenVisualSchema } from "../visuals/visual-schema";
 import { type ItemExamFormat } from "./generate-items";
 import { withItemRules, withPlotRule } from "./item-rules";
 import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "./item-schemas";
@@ -54,6 +56,7 @@ export type WriteItemSetParams = {
   targetLanguage?: string | null;
   examFormat?: ItemExamFormat | null;
   usedTitles?: readonly string[];
+  data?: readonly ConfirmedDataTable[];
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -75,7 +78,7 @@ function buildSchema(format: ItemSetFormat) {
     kind: z.enum(ITEM_SET_KINDS),
     title: z.string().nullable(),
     text: z.string(),
-    visual: lessonVisualSchema.nullable(),
+    visual: writtenVisualSchema.nullable(),
     questions: z.array(
       z.object({
         skill: z.number().int(),
@@ -133,7 +136,7 @@ ${formatItemSetting({ country: params.country, language, seed: skills.map((skill
     EXAM_STYLE: ${examFormat?.style ?? "none"}${formatPastQuestions(examFormat)}${usedTitles}
     SKILLS:
 ${formatSkills(skills)}
-  `;
+${formatDataBlock(params.data)}`;
 }
 
 /**
@@ -154,6 +157,8 @@ export async function writeItemSet(params: WriteItemSetParams) {
   const setPrompt = selectPromptVariants({
     template: withPlotRule(taskPrompt),
     variants: {
+      data: Boolean(params.data?.length),
+      noData: !params.data?.length,
       practitioner: Boolean(params.practitioner),
       usedTitles: Boolean(params.usedTitles?.length),
     },

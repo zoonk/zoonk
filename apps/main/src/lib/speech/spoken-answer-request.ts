@@ -43,6 +43,7 @@ export async function requestSpokenGrade({
   stepId,
   studySessionId,
   practice,
+  sayItBlockId,
 }: {
   attemptId: string;
   audio: Blob;
@@ -58,6 +59,7 @@ export async function requestSpokenGrade({
     answerIds: string[];
     practiceDurationMs: number;
   };
+  sayItBlockId?: string;
 }): Promise<SpokenAnswerOutcome> {
   const form = new FormData();
   form.set("attemptId", attemptId);
@@ -85,6 +87,10 @@ export async function requestSpokenGrade({
 
   if (studySessionId) {
     form.set("studySessionId", studySessionId);
+  }
+
+  if (sayItBlockId) {
+    form.set("blockId", sayItBlockId);
   }
 
   const response = await postFromBrowser({

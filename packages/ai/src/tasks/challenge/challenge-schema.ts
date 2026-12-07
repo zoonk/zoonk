@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServedSpeed, type ServiceTier } from "../../provider-options";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
+import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { challengeVisualSchema } from "../visuals/visual-schema";
 
 /** A work case feels like a real job; a "What if" is a light scenario for overview courses. */
@@ -85,6 +86,7 @@ export type ChallengeCaseParams = {
   field?: string | null;
   /** What code found wrong with an earlier attempt. */
   problems?: string[];
+  data?: readonly ConfirmedDataTable[];
   model?: string;
   useFallback?: boolean;
   reasoning?: Reasoning;

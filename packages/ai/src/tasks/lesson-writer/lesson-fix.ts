@@ -102,6 +102,8 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
   const rules = selectPromptVariants({
     template: fixPrompt,
     variants: {
+      data: Boolean(params.data?.length),
+      noData: !params.data?.length,
       novice,
       practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),

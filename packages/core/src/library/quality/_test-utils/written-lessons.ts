@@ -4,6 +4,11 @@ import {
   type WrittenLesson,
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { type DrawnScreen, drawScreen } from "../drawn-screens";
+
+export function drawnScreen(screen: WrittenScreen): DrawnScreen {
+  return drawScreen({ screen, tables: [] }).screen;
+}
 
 export function temperatureSpec(): LessonSpec {
   return {

@@ -10,11 +10,17 @@ import {
   getAddressFormPrompt,
 } from "../_utils/address-form";
 import { createAnswerStream } from "../_utils/answer-stream";
+import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import callRulesPrompt from "../lessons/call-screen-rules.prompt.md";
 import { type LessonQuestionPriorTurn } from "../lessons/lesson-question";
 import { type PlanScopeContext, type TutorScreenContext } from "../lessons/lesson-question-context";
 import screenRulesPrompt from "../lessons/lesson-screen-rules.prompt.md";
-import { getLessonScreenVariants } from "../lessons/lesson-screen-variants";
+import {
+  getLessonScreenVariants,
+  getScreenPromptLanguages,
+} from "../lessons/lesson-screen-variants";
+import callScreenPrompt from "./goal-tutor-call.prompt.md";
 import {
   type OfferGoalAppTool,
   type ProposeGoalPlanChange,
@@ -162,6 +168,7 @@ const lessonPrompt = `${lessonScreenPrompt}\n${screenRulesPrompt}`;
 /** A thread stays on one screen, so its messages share a cached prompt. */
 const SCREEN_PROMPTS = {
   answer: lessonPrompt,
+  call: `${callScreenPrompt}\n${callRulesPrompt}`,
   chapter: chapterScreenPrompt,
   item: itemScreenPrompt,
   lesson: lessonPrompt,
@@ -205,9 +212,13 @@ function getSystemPrompt({
   const { screen } = contextSnapshot;
 
   const screenPrompt = screen
-    ? selectPromptVariants({
-        template: SCREEN_PROMPTS[screen.scope.kind],
-        variants: getLessonScreenVariants({ context: screen, practitioner }),
+    ? fillPromptLanguages({
+        learnerLanguage: contextSnapshot.language,
+        ...getScreenPromptLanguages(screen),
+        template: selectPromptVariants({
+          template: SCREEN_PROMPTS[screen.scope.kind],
+          variants: getLessonScreenVariants({ context: screen, practitioner }),
+        }),
       })
     : "";
 

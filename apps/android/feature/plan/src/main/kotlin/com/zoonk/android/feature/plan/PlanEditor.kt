@@ -40,7 +40,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,8 +91,6 @@ import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanChangePreview
 import com.zoonk.api.models.PlanChangeResult
 import com.zoonk.api.models.PlanTool
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.datetime.toJavaLocalDate
 import java.io.Serializable
 import java.util.UUID
@@ -173,7 +170,7 @@ internal class EditorDrafts(
 ) {
     var datePicking by mutableStateOf(datePicking)
 
-    /** The aim's, language's or content country's picker while it's open. */
+    /** The language's or content country's picker while it's open. */
     var picking by mutableStateOf(picking)
 
     /** The new content country while the learner is asked to confirm it. */
@@ -206,7 +203,7 @@ internal class EditorDrafts(
     }
 }
 
-internal enum class PlanPicker { Aim, Variety, Country }
+internal enum class PlanPicker { Variety, Country }
 
 /** [sent] once the learner confirmed it, so only that save's failure closes the question. */
 internal data class CountryAsked(
@@ -247,10 +244,8 @@ internal fun PlanEditor(
 
     // The editor is Move date's asker, and each picker its own inside it: closing one drops what it's owed.
     VisitOf(edits.outcomes.editor)
-    if (drafts.picking == PlanPicker.Aim) VisitOf(edits.outcomes.aimPicker)
     if (drafts.picking == PlanPicker.Variety) VisitOf(edits.outcomes.varietyPicker)
     if (drafts.picking == PlanPicker.Country) VisitOf(edits.outcomes.countryPicker)
-    ActOn(edits.outcomes.aimPicked) { drafts.picking = null }
     ActOn(edits.outcomes.regionSaved) { drafts.picking = null }
     ActOn(edits.outcomes.countrySaved) {
         drafts.countryAsked = null
@@ -283,24 +278,6 @@ internal fun ColumnScope.PlanEditorBody(
     onClose: (() -> Unit)? = null,
     drafts: EditorDrafts = remember { EditorDrafts() },
 ) {
-    val aimDates by produceState<Map<String, PlanForecast?>>(emptyMap(), page.plan) {
-        value = emptyMap()
-        val aim = page.plan.languageAim
-        value =
-            aim
-                ?.choices
-                .orEmpty()
-                // A half band's own date isn't any choice's: previewing its band would plan another target.
-                .filterNot { it.aim.value == aim?.aim?.value && aim.label != null && aim.label != aim.aim?.value }
-                .map { choice ->
-                    async {
-                        val preview = edits.preview(listOf(PlanOp.Aim(choice.aim.value)))
-                        choice.aim.value to preview?.takeIf { it.ready }?.forecast
-                    }
-                }.awaitAll()
-                .toMap()
-    }
-
     val requesters = remember { PlanSection.entries.associateWith { BringIntoViewRequester() } }
 
     fun Modifier.section(section: PlanSection) = bringIntoViewRequester(requesters.getValue(section))
@@ -330,26 +307,8 @@ internal fun ColumnScope.PlanEditorBody(
                 .padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        page.plan.languageAim?.let { languageAim ->
-            languageAim.aim?.let { aim ->
-                LanguageAimRow(
-                    aim.value,
-                    languageAim.label,
-                    languageAim.targetLanguage,
-                    languageAim.choices,
-                    open = drafts.picking == PlanPicker.Aim,
-                    onOpenChange = { open -> drafts.picking = if (open) PlanPicker.Aim else null },
-                    // Its picker closes once the aim applied, through the editor's outcomes.
-                    onPick = { next, _ -> edits.change(PlanPart.Aim, listOf(PlanOp.Aim(next)), PlanAsker.AimPicker) },
-                    pending = edits.isPending(PlanPart.Aim),
-                    failed = edits.hasFailed(PlanPart.Aim),
-                    note = stringResource(R.string.onboarding_aim_description),
-                    dates = { aimDates },
-                    endDate = aimDates[aim.value],
-                    modifier = Modifier.bleed(LIST_ITEM_INSET),
-                )
-            }
-        }
+        PlanAimChoices(page, edits)
+        PlanLanguageFocus(page, edits)
         PlanScheduleSection(
             page,
             edits,

@@ -1,4 +1,5 @@
 import { type ProfileQuestion } from "@zoonk/db/enums";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -129,6 +130,11 @@ export type UnderstoodGoalView = {
   /** Empty until research has stored notice dates. */
   examDates: OnboardingExamDate[];
   languageAim: LanguageAimView | null;
+  /**
+   * Language goals not studied for a certificate only: whether the plan leans toward speaking with
+   * people. The goal keeps the stored card's value, never one a client sends.
+   */
+  languageFocus?: LanguageFocus;
   /** The countries a language goal can pick, named in the learner's language; empty for other goals. */
   regionChoices: RegionChoice[];
 };

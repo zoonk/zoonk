@@ -4,9 +4,11 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { formatDataBlock } from "../_utils/data-tables-prompt";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
+import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import taskPrompt from "./generate-items.prompt.md";
 import { withItemRules } from "./item-rules";
 import {
@@ -84,6 +86,7 @@ export type GenerateItemsParams = {
   field?: string | null;
   examFormat?: ItemExamFormat | null;
   usedSituations?: readonly string[];
+  data?: readonly ConfirmedDataTable[];
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -139,7 +142,7 @@ ${formatItemSetting({ country: params.country, language: params.language, seed, 
     SKILL_EXAMPLE: ${skill.example ?? "none"}${fieldLine}
     EXAM: ${examFormat?.name ?? "none"}
     EXAM_STYLE: ${examFormat?.style ?? "none"}${formatWrongPenalty(params)}${formatPastQuestions(examFormat)}${formatUsedSituations({ indent: "    ", situations: usedSituations })}
-  `;
+${formatDataBlock(params.data)}`;
 }
 
 /** Callers run the item checks in `@zoonk/core` before storing. */
@@ -174,6 +177,7 @@ export async function generateItems(params: GenerateItemsParams) {
     learnerRegion: params.country,
     targetLanguage: params.targetLanguage ?? undefined,
     template: withItemRules(instructions, {
+      data: Boolean(params.data?.length),
       field: Boolean(params.field),
       formats: [format],
       language: params.language,

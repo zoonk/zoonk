@@ -26,6 +26,8 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   var bias: String?
   var choices: [BaseChoiceEntry]?
   var estimated: Bool?
+  /// `conversation` or `balanced`.
+  var focus: String?
   var fullCourse: Bool?
   var group: String?
   var minutes: Int?
@@ -130,7 +132,7 @@ enum PlanChangeWords {
     if let only = operations.first, operations.count == 1,
       let own = question(only, dateKind: dateKind)
     {
-      return Words(title: own, why: reason)
+      return Words(title: own, why: reason ?? sourceReason(source))
     }
 
     return Words(
@@ -138,6 +140,18 @@ enum PlanChangeWords {
         localized: "Change your plan?", table: "Plan",
         comment: "Title of a plan change that makes several changes at once"),
       why: reason ?? (operations.isEmpty ? nil : statements(operations, dateKind: dateKind)))
+  }
+
+  /// Main's `useSourceReason`: why a proposal the plan made by itself is asked, where it saved no
+  /// reason of its own.
+  private static func sourceReason(_ source: String) -> String? {
+    source == "unitCallSkips"
+      ? String(
+        localized: "You skipped most of your calls lately.", table: "Plan",
+        comment:
+          "Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units."
+      )
+      : nil
   }
 
   /// A change the plan made by itself says why in one sentence.
@@ -415,6 +429,18 @@ enum PlanChangeWords {
         comment:
           "Asks to change the level a language course goes up to; the argument is a level like B1"
       )
+    case "setLanguageFocus":
+      return operation.focus == "conversation"
+        ? String(
+          localized: "Practice conversation most?", table: "Plan",
+          comment:
+            "Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud."
+        )
+        : String(
+          localized: "Practice reading, listening, writing and speaking evenly?", table: "Plan",
+          comment:
+            "Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly."
+        )
     case "fitLessons":
       return String(
         localized: "Add the lessons that fit your time?", table: "Plan",
@@ -599,6 +625,12 @@ enum PlanChangeWords {
       return AudienceWords.statement(GoalAudience.Audience(operation: operation.audience))
     case "setAim":
       return aimStatement(operation.aim ?? "")
+    case "setLanguageFocus":
+      return operation.focus == "conversation"
+        ? String(localized: "Your plan now practices conversation most.", table: "Plan")
+        : String(
+          localized: "Your plan now practices reading, listening, writing and speaking evenly.",
+          table: "Plan")
     case "fitLessons":
       return String(
         localized: "Lessons added to your plan.", table: "Plan",

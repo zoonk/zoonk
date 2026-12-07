@@ -20,6 +20,7 @@ import com.zoonk.api.models.PlanOperationSetDailyMinutes
 import com.zoonk.api.models.PlanOperationSetDifficultyBias
 import com.zoonk.api.models.PlanOperationSetExtras
 import com.zoonk.api.models.PlanOperationSetFullCourse
+import com.zoonk.api.models.PlanOperationSetLanguageFocus
 import com.zoonk.api.models.PlanOperationSetPracticeBias
 import com.zoonk.api.models.PlanOperationSetTargetDate
 import com.zoonk.api.models.PlanOperationSetWeekdayMinutes
@@ -152,6 +153,11 @@ sealed interface PlanOp {
         val audience: String,
     ) : PlanOp
 
+    /** `conversation` or `balanced`: what a language plan practices most. */
+    data class LanguageFocus(
+        val focus: String,
+    ) : PlanOp
+
     /** The optional exam study the learner asked for, such as exam strategy, by its skills. */
     data class Extras(
         val skillIds: List<String>,
@@ -195,6 +201,10 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
 
         "setAudience" -> {
             PlanOp.Audience(json.string("audience").orEmpty())
+        }
+
+        "setLanguageFocus" -> {
+            PlanOp.LanguageFocus(json.string("focus").orEmpty())
         }
 
         "setDailyMinutes" -> {
@@ -436,6 +446,12 @@ fun PlanOp.toOperation(): PlanOperation? =
         is PlanOp.Aim -> {
             PlanOperation.PlanOperationSetAimValue(
                 PlanOperationSetAim(contractEnum(aim), PlanOperationSetAim.Kind.SET_AIM),
+            )
+        }
+
+        is PlanOp.LanguageFocus -> {
+            PlanOperation.PlanOperationSetLanguageFocusValue(
+                PlanOperationSetLanguageFocus(contractEnum(focus), PlanOperationSetLanguageFocus.Kind.SET_LANGUAGE_FOCUS),
             )
         }
 

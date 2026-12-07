@@ -1218,30 +1218,6 @@ class PlanViewModelTest {
         }
 
     @Test
-    fun anAimThatAppliesWhileThePlanIsRecreatedClosesItsPickerOnce() =
-        runTest {
-            // No frame acts while the save is out, as when the window is recreated.
-            viewModel.change(PlanPart.Aim, listOf(PlanOp.Aim("conversation")), PlanAsker.AimPicker)
-
-            assertEquals(Unit, actOn(viewModel.outcomes.aimPicked))
-            assertNull(actOn(viewModel.outcomes.aimPicked))
-        }
-
-    @Test
-    fun anAimThatAppliesAfterThePlanLeftClosesNothingOnReturn() =
-        runTest {
-            val aim = PlanOp.Aim("conversation")
-            val held = CompletableDeferred<Unit>().also { api.gates[aim] = it }
-
-            viewModel.change(PlanPart.Aim, listOf(aim), PlanAsker.AimPicker)
-            viewModel.visit.end()
-            held.complete(Unit)
-
-            assertEquals(listOf(listOf<PlanOp>(aim)), api.changes)
-            assertNull(actOn(viewModel.outcomes.aimPicked))
-        }
-
-    @Test
     fun aMovedDateThatSavedBeforeThePlanActedAndThenLeftMovesNoFocusOnReturn() =
         runTest {
             viewModel.change(PlanPart.Schedule, listOf(PlanOp.TargetDate(LocalDate.parse("2027-06-12"))), PlanAsker.MoveDate)
@@ -1335,20 +1311,6 @@ class PlanViewModelTest {
     private fun <T : Any> actOn(outcome: VisitOutcome<T>) = outcome.value?.also(outcome::acted)
 
     @Test
-    fun anAimFromAnEarlierEditorOpeningClosesNoPickerInTheNext() =
-        runTest {
-            val aim = PlanOp.Aim("conversation")
-            val held = CompletableDeferred<Unit>().also { api.gates[aim] = it }
-
-            viewModel.change(PlanPart.Aim, listOf(aim), PlanAsker.AimPicker)
-            reopenEditor()
-            held.complete(Unit)
-
-            assertEquals(listOf(listOf<PlanOp>(aim)), api.changes)
-            assertNull(viewModel.outcomes.aimPicked.value)
-        }
-
-    @Test
     fun aCountryFromAnEarlierEditorOpeningClosesNoPickerInTheNext() =
         runTest {
             val held = CompletableDeferred<Unit>().also { api.goalGate = it }
@@ -1360,20 +1322,6 @@ class PlanViewModelTest {
 
             assertNull(viewModel.outcomes.regionSaved.value)
             assertNull(viewModel.outcomes.countrySaved.value)
-        }
-
-    @Test
-    fun anAimFromAPickerTheLearnerClosedClosesNoOtherPicker() =
-        runTest {
-            val aim = PlanOp.Aim("conversation")
-            val held = CompletableDeferred<Unit>().also { api.gates[aim] = it }
-
-            viewModel.change(PlanPart.Aim, listOf(aim), PlanAsker.AimPicker)
-            viewModel.outcomes.aimPicker.end()
-            held.complete(Unit)
-
-            assertEquals(listOf(listOf<PlanOp>(aim)), api.changes)
-            assertNull(viewModel.outcomes.aimPicked.value)
         }
 
     @Test

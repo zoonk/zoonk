@@ -114,6 +114,7 @@ function getJourneyLinks(
   { completedLessons, hasMindMaps, savedLessons }: JourneyPlaces,
 ): JourneyLinks {
   return {
+    call: ({ blockId, sessionId }) => `/checkpoint/${blockId}?session=${sessionId}`,
     challenge: (planItemId) => `/challenge/${planItemId}`,
     chapter: (chapterId) =>
       goalKind === "language" ? `/content/units/${chapterId}` : `/content/chapters/${chapterId}`,

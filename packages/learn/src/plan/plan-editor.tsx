@@ -30,6 +30,7 @@ import {
 } from "./plan-editor-sections";
 import { PlanExamChoices } from "./plan-exam-choices";
 import { PlanLanguage } from "./plan-language";
+import { PlanLanguageFocus } from "./plan-language-focus";
 import { PlanSchedule } from "./plan-schedule";
 import { PlanTools } from "./plan-tools";
 import { PlanWrittenPractice } from "./written-cadence";
@@ -43,6 +44,9 @@ function EditorSections({ audience }: { audience: AudienceChoice }) {
     <>
       <RequestScope name="aim">
         <PlanAim />
+      </RequestScope>
+      <RequestScope name="languageFocus">
+        <PlanLanguageFocus />
       </RequestScope>
       <RequestScope name="schedule">
         <PlanSchedule />

@@ -25,7 +25,7 @@ import {
 import { getQuestionStoryOpening } from "./question-story-opening";
 import { recordQuestionBlockEvents } from "./record-question-block-events";
 import { lockSessionAnswerBlock } from "./record-session-attempt";
-import { type SessionAnswer } from "./session-answers";
+import { type SessionAnswer, countOpenedCapsules } from "./session-answers";
 import { trackQuestionBlockCompleted } from "./session-events";
 import { type ProgressChange, applySessionProgress } from "./session-progress";
 import { getMasteryRewards, readSessionSnapshot, withPaidRewards } from "./session-snapshot";
@@ -66,15 +66,6 @@ async function loadExtraEarnedToday(
   return blocks
     .filter((block) => readBlockPayload(block).extra)
     .reduce((sum, block) => sum + block.brainPower, 0);
-}
-
-export function countOpenedCapsules({
-  own,
-  payload,
-}: Pick<PreparedBlock, "own" | "payload">): number {
-  return payload.capsules.filter((capsule) =>
-    own.some((answer) => answer.itemId && capsule.itemIds.includes(answer.itemId)),
-  ).length;
 }
 
 /** Read mastery rewards under the session lock so concurrent block completions cannot pay a skill twice. */

@@ -100,3 +100,37 @@ export function isOnSearchedHost({ hosts, url }: { hosts: Set<string>; url: stri
   const hostname = getHostname(url);
   return hostname !== null && hosts.has(hostname);
 }
+
+function isUnder({ domain, host }: { domain: string; host: string }): boolean {
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
+/**
+ * A publisher's API or export often sits on its own subdomain of the site search returned
+ * (`apisidra.ibge.gov.br` when search returned `sidra.ibge.gov.br`), so an address also counts when
+ * it and a searched host sit under one of the official `domains`. `domains` must come from the
+ * request, never from the model's answer.
+ */
+export function isOnSearchedSite({
+  domains,
+  hosts,
+  url,
+}: {
+  domains: readonly string[];
+  hosts: Set<string>;
+  url: string;
+}): boolean {
+  const hostname = getHostname(url);
+
+  if (hostname === null) {
+    return false;
+  }
+
+  return (
+    hosts.has(hostname) ||
+    domains.some(
+      (domain) =>
+        isUnder({ domain, host: hostname }) && [...hosts].some((host) => isUnder({ domain, host })),
+    )
+  );
+}

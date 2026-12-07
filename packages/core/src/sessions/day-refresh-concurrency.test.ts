@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -77,19 +78,20 @@ async function waitForSessionWriter(holderPid: number) {
       async () => prisma.$queryRaw<{ pid: number }[]>`
         SELECT pid FROM pg_stat_activity
         WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
-          AND query ~* 'study_sessions.*FOR NO KEY UPDATE'
+          AND query ~* 'study_session(s|_blocks).*FOR (NO KEY )?UPDATE'
       `,
       { interval: 10, timeout: 4000 },
     )
     .not.toHaveLength(0);
 }
 
-/** Hold completion until refresh waits on its lock, so the test covers a genuinely stale parent read. */
-async function completeDuringRefresh<T>({
+async function changeDuringRefresh<T>({
+  startBlockId,
   refresh,
   sessionId,
   waitForLock = true,
 }: {
+  startBlockId?: string;
   refresh: () => Promise<T>;
   sessionId: string;
   waitForLock?: boolean;
@@ -99,6 +101,13 @@ async function completeDuringRefresh<T>({
 
   const held = prisma.$transaction(
     async (tx) => {
+      if (startBlockId) {
+        await tx.$queryRaw`
+          SELECT id FROM study_session_blocks
+          WHERE session_id = ${sessionId}::uuid ORDER BY id FOR UPDATE
+        `;
+      }
+
       await tx.$queryRaw`
         SELECT id FROM study_sessions WHERE id = ${sessionId}::uuid FOR NO KEY UPDATE
       `;
@@ -107,10 +116,17 @@ async function completeDuringRefresh<T>({
       ready.resolve(connection?.pid ?? 0);
       await complete.promise;
 
-      await tx.studySession.update({
-        data: { endedAt: NOW, status: "completed" },
-        where: { id: sessionId },
-      });
+      if (startBlockId) {
+        await tx.studySessionBlock.update({
+          data: { startedAt: NOW, status: "active" },
+          where: { id: startBlockId },
+        });
+      } else {
+        await tx.studySession.update({
+          data: { endedAt: NOW, status: "completed" },
+          where: { id: sessionId },
+        });
+      }
     },
     { timeout: 12_000 },
   );
@@ -156,7 +172,7 @@ describe("day refresh races a completed parent with unchanged finished blocks", 
   it("reopens the freshly completed day when the learner's change adds work", async () => {
     const { goal, session, user } = await setupCompletionWindow();
 
-    const result = await completeDuringRefresh({
+    const result = await changeDuringRefresh({
       refresh: () =>
         followPlanChangeToday({
           goalId: goal.id,
@@ -184,10 +200,50 @@ describe("day refresh races a completed parent with unchanged finished blocks", 
     expect(refreshed.status).toBe("active");
   });
 
+  it("leaves the queue unchanged when a block starts while refresh waits for its lock", async () => {
+    const { goal, session, user } = await setupCompletionWindow();
+
+    const block = await studySessionBlockFixture({
+      estimatedMinutes: 1,
+      payload: { extra: true },
+      position: Math.max(...session.blocks.map((entry) => entry.position)) + 1,
+      sessionId: session.id,
+    });
+
+    const result = await changeDuringRefresh({
+      refresh: () =>
+        followPlanChangeToday({
+          goalId: goal.id,
+          localDate: session.localDate,
+          timeZone: "UTC",
+          userId: user.id,
+        }),
+      sessionId: session.id,
+      startBlockId: block.id,
+    });
+
+    expect(result).toBe("kept");
+
+    const blocks = await prisma.studySessionBlock.findMany({
+      orderBy: { position: "asc" },
+      where: { sessionId: session.id },
+    });
+
+    expect(blocks.slice(0, -1)).toStrictEqual(session.blocks);
+
+    expect(blocks.at(-1)).toMatchObject({
+      id: block.id,
+      payload: block.payload,
+      position: block.position,
+      startedAt: NOW,
+      status: "active",
+    });
+  });
+
   it("reads around concurrent completion without appending newly available lessons", async () => {
     const { goal, session } = await setupCompletionWindow();
 
-    const during = await completeDuringRefresh({
+    const during = await changeDuringRefresh({
       refresh: () =>
         countDatabaseStatements(() => getSessionPageView({ goalId: goal.id, timeZone: "UTC" })),
       sessionId: session.id,

@@ -39,6 +39,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Certificate: ["key", "code"],
   Chapter: ["identityKey"],
   Course: ["uncomparableNotesHash"],
+  DataTable: ["requestKey", "sourceHash"],
   EvaluationRun: ["inputHash"],
   ExamBlueprint: ["identityKey"],
   ExamCourseWeights: ["targetKey"],

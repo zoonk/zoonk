@@ -10,7 +10,7 @@ Only on screens whose plan names an `Activity template`, with that template. `te
   - An `explanation` is read by every learner after checking, right or wrong: it says why the answer is what it is, never what the learner did, missed or still needs ("You still need to…").
   - `choice`: a question about what the learner saw, with exactly one correct option and a `reason` on every option. When options carry a `value`, the correct one must be closest to what code computes.
 - Formulas use the same expression language as `mathCheck`, and may only use the variables the template's fields declare (a slider's `name`). A template without sliders takes formulas with numbers only.
-- When the template shows data, the data is real and cited in `data.source`, or labeled with `{ "isExample": true }`. Never present made-up numbers as facts. A template that shows no data (sorting, matching, ordering) has no `data`.
+- When the template shows data, set `data` as its template's rules say: for real figures, the `DATA` table and one of its cells per value the fields show, in order, picked by row and column, never by a remembered value (the app copies each cell's published value and names the table as the source); otherwise `{ "isExample": true }` for made-up numbers in a clearly invented case, which name no source anywhere. Never present made-up numbers as facts, and never put them on real places. A template that shows no data (sorting, matching, ordering) has no `data`.
 - Labels are short (aim for 40 characters or fewer).
 
 {{#spotAiMistake}}

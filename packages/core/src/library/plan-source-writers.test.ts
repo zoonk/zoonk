@@ -96,7 +96,11 @@ import { getListeningAudioKey } from "./listening/listening-audio-key";
 import { listeningContentSchema } from "./listening/listening-content";
 import { prepareListeningRecording } from "./listening/voice-listening-set";
 import { removeImageAsset } from "./media/check-image-asset";
-import { temperatureSpec, writtenTemperatureLesson } from "./quality/_test-utils/written-lessons";
+import {
+  drawnScreen,
+  temperatureSpec,
+  writtenTemperatureLesson,
+} from "./quality/_test-utils/written-lessons";
 import { setAsidePublishedLesson } from "./quality/set-aside-published-lesson";
 import { replaceFlaggedDrills } from "./review-flags/rewrite-flagged-drills";
 import { toStepContent } from "./steps/written-screens";
@@ -962,7 +966,9 @@ async function publishLessonCase(): Promise<WriterCase> {
 
 function mathScreen(skillId: string): LessonScreenToSave {
   const written = writtenTemperatureLesson().screens[3];
-  const converted = written && toStepContent(written, { allowImage: false, language: "en" });
+
+  const converted =
+    written && toStepContent(drawnScreen(written), { allowImage: false, language: "en" });
 
   if (!converted?.ok) {
     throw new Error("Expected a numeric screen");

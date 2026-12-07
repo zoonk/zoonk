@@ -29,6 +29,7 @@ struct AdjustPlanSheet: View {
   /// touched, it shows whether the plan's weekend has its own time.
   @State private var weekendChoice: Bool?
   @State private var aimEnds: [String: PlanForecast] = [:]
+  @State private var focusEnds: [String: PlanForecast] = [:]
 
   let goal: LearnerGoal
   let plan: GoalPlan
@@ -53,6 +54,19 @@ struct AdjustPlanSheet: View {
                 $aimEnds, aims: languageAim.previewedAims, key: plan
               ) { [editor] aim in
                 await editor.preview([.aim(aim)])?.forecast
+              }
+          }
+
+          if let focus = plan.languageFocus {
+            focusSection(focus)
+              .readsAimEnds(
+                $focusEnds, aims: LanguageFocus.allCases.map(\.rawValue), key: plan
+              ) { [editor] choice in
+                guard let focus = LanguageFocus(rawValue: choice) else {
+                  return nil
+                }
+
+                return await editor.preview([.languageFocus(focus)])?.forecast
               }
           }
 
@@ -147,6 +161,33 @@ struct AdjustPlanSheet: View {
       ChoiceWords(
         title: Text(aimName: name, style: ChoiceWords.titleStyle, legibility: legibility),
         detail: detail.map { Text($0) })
+    }
+  }
+
+  /// Main's `PlanLanguageFocus`: what a language plan practices most, each choice dated only when
+  /// the two dates differ. Only a tap applies one.
+  private func focusSection(_ focus: LanguageFocus) -> some View {
+    let ends = LanguageFocus.ends(focusEnds)
+    let callsRequirePlus = plan.access?.callsRequirePlus ?? false
+
+    return SwiftUI.Section {
+      ForEach(LanguageFocus.allCases, id: \.self) { choice in
+        ChoiceRow(isPicked: choice == focus) {
+          guard choice != focus else {
+            return
+          }
+
+          editor.run { await editor.change([.languageFocus(choice)]) }
+        } words: {
+          ChoiceWords(
+            title: Text(choice.name),
+            detail: choice.detail(callsRequirePlus: callsRequirePlus, end: ends[choice]).map {
+              Text($0)
+            })
+        }
+      }
+    } header: {
+      SectionTitle(Text(LanguageFocus.title))
     }
   }
 
