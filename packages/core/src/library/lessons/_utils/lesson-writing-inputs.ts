@@ -11,6 +11,7 @@ import {
   describeActivityTemplates,
 } from "../../activities/writer-templates";
 import { getLessonCountry } from "../../content-country";
+import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
 import { loadUsedSituations } from "../../items/used-situations";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
@@ -30,6 +31,7 @@ export type LessonWritingInputs = {
   chapterLessons: ChapterLesson[];
   chapterTitle: string;
   courseTitle: string;
+  data: NonNullable<LessonWritingContext["data"]>;
   exams: NonNullable<LessonWritingContext["exams"]>;
   heldBackDrafts: HeldBackDraft[];
   language: string;
@@ -93,7 +95,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
     lessonId: lesson.id,
   };
 
-  const [{ material, sources }, chapterLessons, exams, shortAnswers, usedSituations] =
+  const [{ material, sources }, chapterLessons, exams, shortAnswers, usedSituations, data] =
     await Promise.all([
       loadLessonDocuments({ ...goalsOf, query: toMaterialQuery(spec) }),
       loadChapterLessons({
@@ -109,6 +111,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
         publicOnly: true,
         skillIds: lesson.skills.map((entry) => entry.skillId),
       }),
+      loadLessonDataTables(lesson.id),
     ]);
 
   const course = lesson.homeChapter?.homeCourse;
@@ -122,6 +125,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       chapterTitle: lesson.homeChapter?.title ?? lesson.title,
       country: getLessonCountry({ course, skill: lesson.skills[0]?.skill }),
       courseTitle: course?.title ?? lesson.homeChapter?.title ?? lesson.title,
+      data,
       exams: material.length > 0 ? [] : exams,
       heldBackDrafts: parseHeldBackDrafts(lesson.heldBackDrafts),
       language: lesson.language,
@@ -168,6 +172,7 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     chapterTitle: inputs.chapterTitle,
     country: inputs.country,
     courseTitle: inputs.courseTitle,
+    data: inputs.data.length > 0 ? inputs.data : undefined,
     exams: inputs.exams,
     language: inputs.language,
     level: inputs.level,

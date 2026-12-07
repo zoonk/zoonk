@@ -22,7 +22,7 @@ import { getPracticeTimeZone, listReadyMistakes } from "./mistake-availability";
 import { type DrillView, getDrillKind, selectMistakesToPractice } from "./mistake-drills";
 import { getMistakeShowing, toMistakeQuestion } from "./mistake-item";
 import { type MistakeLessonReplay } from "./mistake-replay";
-import { type MistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
+import { type MistakeSnapshot, toMistakeSnapshotView } from "./mistake-snapshot";
 
 type MistakePracticeEntry = {
   cause: Mistake["cause"];
@@ -96,7 +96,7 @@ export async function getMistakePractice(
       mistakeId: mistake.id,
       questions: replay.kind === "item" ? [toMistakeQuestion({ replay, showing })] : [],
       showing,
-      snapshot: readMistakeSnapshot(mistake.snapshot),
+      snapshot: toMistakeSnapshotView(mistake.snapshot),
       tutorAvailable: replay.tutorAvailable,
     };
   });

@@ -46,6 +46,8 @@ const NOT_FIXED: Record<string, string> = {
   "Course: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   CourseFamily: "Holds only an id grouping a course's editions in other languages.",
   DailyProgress: ONE_LEARNERS,
+  DataTable:
+    "Observations are rebuilt from official cells. Fixes can correct the source or the visual that used it.",
   DeviceCode: SIGN_IN,
   EssayGradeClaim: ONE_LEARNERS,
   EvaluationRun: BOOKKEEPING,
@@ -70,6 +72,7 @@ const NOT_FIXED: Record<string, string> = {
   LearningEvent: ONE_LEARNERS,
   "Lesson: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
+  LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
   LessonIcon: "Pixels lesson marks point at; marks are derived and a fix can't redraw.",
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,

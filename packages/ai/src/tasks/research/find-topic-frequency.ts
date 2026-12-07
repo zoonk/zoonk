@@ -25,8 +25,6 @@ const fallbackModels = ["openai/gpt-6.1-terra"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
 
-const MAX_STEPS = 8;
-
 const topicSchema = z.object({
   appearances: z.number().int().nullable(),
   level: z.enum(TOPIC_FREQUENCY_LEVELS),
@@ -100,7 +98,6 @@ export async function findTopicFrequency({
     analytics,
     fallbackModels,
     libraryInput: true,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,

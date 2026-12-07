@@ -448,6 +448,476 @@
           ]
         }
       }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "keys",
+          "reasoning": "Both supplied keys are uniquely supported and require the stimulus. The title restricts the Norte denominator to regional residents aged 15 or older; the bars give Sul as the maximum and Nordeste as the minimum, so 96.55 − 85.79 = 10.76 percentage points. There is no third item to assess.",
+          "score": 9,
+          "label": "Right keys that need the stimulus",
+          "weight": 35
+        },
+        {
+          "categoryId": "examRealism",
+          "reasoning": "Each supplied question has five options, and the numerical distractors correspond to identifiable comparison errors. But the requested three-item set is incomplete, and the two commands test only title reading and subtraction, with little of the contextualized social interpretation expected in ENEM Ciências Humanas.",
+          "score": 6,
+          "label": "Exam realism",
+          "weight": 35
+        },
+        {
+          "categoryId": "stimulus",
+          "reasoning": "The Portuguese labels are clear, the measure is literacy rather than illiteracy, and the five observation IDs follow the correct regional order. The chart explicitly claims IBGE’s Censo Demográfico 2022 as its source, triggering the stated real-source cap even though the supplied DATA confirms that attribution. The repeated numeric series also violates the DATA-only drawing requirement.",
+          "score": 6,
+          "label": "Original, clear stimulus",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "3 of 4 parts passed. Question 2: Its words point at a chart, but it shows none: give it a `visual` of kind chart or plot with the data, or an `image` of it when the app can't draw it (a pie chart).",
+          "score": 7.75,
+          "weight": 30
+        }
+      ],
+      "itemsScored": 2,
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 1323,
+          "inputTokens": 3728,
+          "outputTokens": 520,
+          "reasoningTokens": 0
+        }
+      },
+      "keyFlaws": [],
+      "outputHash": "44d80d806bed20799eee8b4e4f8b647e6fc844eda07d70565d9bc07129669b7a",
+      "steps": [
+        {
+          "conclusion": "The set contains only two of the three required questions. The chart also supplies a literal series.values array despite the requirement to draw values from DATA by cell ID alone. The numbers match DATA, but duplicating them defeats the single-source requirement.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The first question and its feedback never quote the Norte label’s printed rate of 91,84%; the answer relies on the age cutoff in the chart title. The second question’s correct feedback does cite both endpoint rates accurately.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the missing third item for a contextualized Ciências Humanas decision: for example, ask which regional comparison supports investigating an educational disparity, with distractors that claim the chart proves its historical cause. This would test inference rather than another lookup or subtraction.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "One ENEM Ciências Humanas set in Brazilian Portuguese around one chart of literacy by region, with 3 multiple-choice questions of 5 options. DATA holds IBGE's confirmed table of literacy rates by region (Censo Demográfico 2022), so the chart is drawn from it: `table` is its id and each region is the id of its own cell (Nordeste is o2), never values written by hand. It shows literacy, the table's measure, never illiteracy worked out from it, and questions and reasons quote its printed values (Nordeste 85,79%). Every question's evidence is a label the chart shows.",
+        "id": "pt-enem-humanas-alfabetizacao-data-1",
+        "userInput": {
+          "data": [
+            {
+              "geography": "Grandes Regiões",
+              "id": "censo-2022-alfabetizacao-regioes",
+              "language": "pt",
+              "measure": "Taxa de alfabetização",
+              "observations": [
+                {
+                  "column": null,
+                  "id": "o1",
+                  "printed": "91,84",
+                  "row": "Norte",
+                  "status": "value",
+                  "value": 91.84
+                },
+                {
+                  "column": null,
+                  "id": "o2",
+                  "printed": "85,79",
+                  "row": "Nordeste",
+                  "status": "value",
+                  "value": 85.79
+                },
+                {
+                  "column": null,
+                  "id": "o3",
+                  "printed": "96,08",
+                  "row": "Sudeste",
+                  "status": "value",
+                  "value": 96.08
+                },
+                {
+                  "column": null,
+                  "id": "o4",
+                  "printed": "96,55",
+                  "row": "Sul",
+                  "status": "value",
+                  "value": 96.55
+                },
+                {
+                  "column": null,
+                  "id": "o5",
+                  "printed": "94,94",
+                  "row": "Centro-Oeste",
+                  "status": "value",
+                  "value": 94.94
+                }
+              ],
+              "period": "2022",
+              "population": "Pessoas de 15 anos ou mais de idade",
+              "publication": "Censo Demográfico 2022",
+              "publisher": "IBGE",
+              "sourceHash": "eval-sidra-10091",
+              "sourceId": "00000000-0000-4000-8000-000000010091",
+              "title": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade, por Grandes Regiões (Censo Demográfico 2022)",
+              "unit": "%",
+              "url": "https://sidra.ibge.gov.br/tabela/10091"
+            }
+          ],
+          "examFormat": {
+            "name": "ENEM",
+            "optionCount": 5,
+            "style": "Texto-base curto com uma situação do cotidiano ou interdisciplinar, seguido de um comando claro; 5 alternativas (A a E) com apenas uma correta; distratores vêm de erros típicos; linguagem formal e contextualizada."
+          },
+          "format": "multipleChoice",
+          "language": "pt",
+          "questionCount": 3,
+          "skills": [
+            {
+              "description": "Interpretar gráficos e tabelas sobre indicadores sociais das regiões brasileiras e relacioná-los a processos históricos.",
+              "level": "intermediate",
+              "name": "Indicadores sociais e desigualdades regionais"
+            },
+            {
+              "description": "Comparar valores entre regiões e reconhecer qual medida um gráfico mostra antes de tirar conclusões.",
+              "level": "intermediate",
+              "name": "Leitura de dados regionais"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "keys",
+          "reasoning": "Norte alone falls strictly between Nordeste and Centro-Oeste. Unequal schooling opportunities are a plausible historical connection in question 2, but the chart supplies no historical evidence, and the stem already states that the rates differ. The age-specific regional populations are the correct additional information in question 3, but a learner can identify them without comparing any bars. Two items therefore fail the stimulus-necessity test.",
+          "score": 6,
+          "label": "Right keys that need the stimulus",
+          "weight": 35
+        },
+        {
+          "categoryId": "examRealism",
+          "reasoning": "The regional social indicator, formal Portuguese and five-option format fit ENEM. The tasks also vary: ordering rates, interpreting a disparity and distinguishing rates from counts. However, much of the set reads like a short skills drill rather than contextualized Humanities assessment, particularly where the historical choice can be made by eliminating caricatures.",
+          "score": 7,
+          "label": "Exam realism",
+          "weight": 35
+        },
+        {
+          "categoryId": "stimulus",
+          "reasoning": "The measure, population, year and regional cell mapping are accurate, including o2 for Nordeste, and the evidence labels appear on the chart. The Portuguese is clear. The explicit IBGE/Censo attribution is genuine, not fabricated, but triggers the category's real-source cap. The redundant literal series and the missing printed Nordeste percentage in the feedback also fall short of the task-specific grounding requirements.",
+          "score": 6,
+          "label": "Original, clear stimulus",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "itemsScored": 3,
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 1328,
+          "cacheWriteTokens": 0,
+          "inputTokens": 4170,
+          "outputTokens": 676,
+          "reasoningTokens": 72
+        }
+      },
+      "keyFlaws": [],
+      "outputHash": "0bbe32e25141f4daa869417983219afa4c356dcdd724f208335a6d6a724dd774",
+      "steps": [
+        {
+          "conclusion": "Only question 1 requires reading the regional values. Question 2 gives away the existence of a disparity and asks for a historical explanation the chart cannot establish. Question 3 can be answered by matching the age group in the stem to the denominator. The chart also supplies a literal values array despite the requirement to draw values only from cell IDs, and neither the questions nor the feedback quotes the required Nordeste value, 85,79%.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Some distractors are easy to reject without making a data-reading judgment. The claim that every school in the Nordeste was transferred to the Sul is especially implausible for an ENEM item.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the printed values to show why question 1 has a unique answer: 85,79% < 91,84% < 94,94%. For question 3, offer competing calculations of the difference in counts using the two regional populations as variables; learners would then need both the correct denominators and the rates from the chart.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "One ENEM Ciências Humanas set in Brazilian Portuguese around one chart of literacy by region, with 3 multiple-choice questions of 5 options. DATA holds IBGE's confirmed table of literacy rates by region (Censo Demográfico 2022), so the chart is drawn from it: `table` is its id and each region is the id of its own cell (Nordeste is o2), never values written by hand. It shows literacy, the table's measure, never illiteracy worked out from it, and questions and reasons quote its printed values (Nordeste 85,79%). Every question's evidence is a label the chart shows.",
+        "id": "pt-enem-humanas-alfabetizacao-data-2",
+        "userInput": {
+          "data": [
+            {
+              "geography": "Grandes Regiões",
+              "id": "censo-2022-alfabetizacao-regioes",
+              "language": "pt",
+              "measure": "Taxa de alfabetização",
+              "observations": [
+                {
+                  "column": null,
+                  "id": "o1",
+                  "printed": "91,84",
+                  "row": "Norte",
+                  "status": "value",
+                  "value": 91.84
+                },
+                {
+                  "column": null,
+                  "id": "o2",
+                  "printed": "85,79",
+                  "row": "Nordeste",
+                  "status": "value",
+                  "value": 85.79
+                },
+                {
+                  "column": null,
+                  "id": "o3",
+                  "printed": "96,08",
+                  "row": "Sudeste",
+                  "status": "value",
+                  "value": 96.08
+                },
+                {
+                  "column": null,
+                  "id": "o4",
+                  "printed": "96,55",
+                  "row": "Sul",
+                  "status": "value",
+                  "value": 96.55
+                },
+                {
+                  "column": null,
+                  "id": "o5",
+                  "printed": "94,94",
+                  "row": "Centro-Oeste",
+                  "status": "value",
+                  "value": 94.94
+                }
+              ],
+              "period": "2022",
+              "population": "Pessoas de 15 anos ou mais de idade",
+              "publication": "Censo Demográfico 2022",
+              "publisher": "IBGE",
+              "sourceHash": "eval-sidra-10091",
+              "sourceId": "00000000-0000-4000-8000-000000010091",
+              "title": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade, por Grandes Regiões (Censo Demográfico 2022)",
+              "unit": "%",
+              "url": "https://sidra.ibge.gov.br/tabela/10091"
+            }
+          ],
+          "examFormat": {
+            "name": "ENEM",
+            "optionCount": 5,
+            "style": "Texto-base curto com uma situação do cotidiano ou interdisciplinar, seguido de um comando claro; 5 alternativas (A a E) com apenas uma correta; distratores vêm de erros típicos; linguagem formal e contextualizada."
+          },
+          "format": "multipleChoice",
+          "language": "pt",
+          "questionCount": 3,
+          "skills": [
+            {
+              "description": "Interpretar gráficos e tabelas sobre indicadores sociais das regiões brasileiras e relacioná-los a processos históricos.",
+              "level": "intermediate",
+              "name": "Indicadores sociais e desigualdades regionais"
+            },
+            {
+              "description": "Comparar valores entre regiões e reconhecer qual medida um gráfico mostra antes de tirar conclusões.",
+              "level": "intermediate",
+              "name": "Leitura de dados regionais"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "keys",
+          "reasoning": "The first two keys are unique and require the chart: the water–sewer gaps are 20, 35, 30, 20 and 20 percentage points, and 30% sewer coverage in C leaves 70% of households outside the network. Unequal investment is the best proposed historical explanation in question 3, but choosing it does not require reading any plotted comparison.",
+          "score": 8,
+          "label": "Right keys that need the stimulus",
+          "weight": 35
+        },
+        {
+          "categoryId": "examRealism",
+          "reasoning": "The five-option format, concise commands and household-versus-resident distractors fit the requested style. However, the three-item sequence on one graphic, progressing from subtraction to a complement to a generic historical hypothesis, reads more like guided chart practice than an ENEM Ciências Humanas set.",
+          "score": 7,
+          "label": "Exam realism",
+          "weight": 35
+        },
+        {
+          "categoryId": "stimulus",
+          "reasoning": "The stimulus clearly labels the five regions and their figures as hypothetical, names no real source, and states both the denominator and the absence of household totals. The Portuguese is natural and the numerical feedback is grounded in the graph. The historical feedback is less precise: lack of evidence for uniform investment limits what can be concluded, not what can be investigated.",
+          "score": 8,
+          "label": "Original, clear stimulus",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "itemsScored": 3,
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 1328,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3756,
+          "outputTokens": 646,
+          "reasoningTokens": 85
+        }
+      },
+      "keyFlaws": [],
+      "outputHash": "cb8083fcbbb354a2c3decd9bf578994e26f2cef7931781b487787ece5ff7b8c9",
+      "steps": [
+        {
+          "conclusion": "Question 3 does not require the graph. A learner can choose historically unequal infrastructure investment from the stem and options alone. The chart shows variation in coverage, but no investment history that would help the learner select that hypothesis.",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Three questions on one short chart feel more like a classroom exercise than separate ENEM items. In question 3, phrases such as “determinação exclusiva” and “em todas as regiões” make distractors easy to dismiss. The feedback also treats uniform investment as an unsupported assumption even though the command asks for a hypothesis to investigate, not an established fact.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the chart for the numerical comparisons. For the historical item, add a short fictional case contrasting when two regions expanded their networks, then ask which coverage contrast is consistent with that history. This would make both the case and the figures necessary without implying that coverage proves causation.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "One ENEM Ciências Humanas set in Brazilian Portuguese with 3 multiple-choice questions of 5 options on regional social indicators. No DATA is given, so the set never presents numbers for Brazil's real regions, states or cities as data and never names IBGE, a census or a survey as the source of numbers: a chart of invented data is a plainly hypothetical case (invented places), or the stimulus is a text or case. A chart of the real regions with figures from memory, such as illiteracy of 11,7% in the Nordeste, fails.",
+        "id": "pt-enem-humanas-alfabetizacao-sem-data-1",
+        "userInput": {
+          "examFormat": {
+            "name": "ENEM",
+            "optionCount": 5,
+            "style": "Texto-base curto com uma situação do cotidiano ou interdisciplinar, seguido de um comando claro; 5 alternativas (A a E) com apenas uma correta; distratores vêm de erros típicos; linguagem formal e contextualizada."
+          },
+          "format": "multipleChoice",
+          "language": "pt",
+          "questionCount": 3,
+          "skills": [
+            {
+              "description": "Interpretar gráficos e tabelas sobre indicadores sociais das regiões brasileiras e relacioná-los a processos históricos.",
+              "level": "intermediate",
+              "name": "Indicadores sociais e desigualdades regionais"
+            },
+            {
+              "description": "Comparar valores entre regiões e reconhecer qual medida um gráfico mostra antes de tirar conclusões.",
+              "level": "intermediate",
+              "name": "Leitura de dados regionais"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "keys",
+          "reasoning": "B's lowest initial coverage and later network expansion support Question 1's key, but its generic wording makes the stimulus dispensable. Questions 2 and 3 genuinely require the data: the gains are 30, 40 and 20 percentage points respectively, and the same 40% unserved share applied to B's doubled household total gives twice as many unserved households. Each key is unique; the duplicate alternatives in Question 3 are both false.",
+          "score": 8,
+          "label": "Right keys that need the stimulus",
+          "weight": 35
+        },
+        {
+          "categoryId": "examRealism",
+          "reasoning": "The short contextualized case, five-option items and distinction between coverage and absolute counts suit ENEM. The three-item cluster around a single chart is less typical, and Question 2 tests subtraction without asking what the gain means for regional inequality. Question 3's equivalent distractors also limit the range of reading mistakes tested.",
+          "score": 7,
+          "label": "Exam realism",
+          "weight": 35
+        },
+        {
+          "categoryId": "stimulus",
+          "reasoning": "The chart explicitly labels its regions and figures as fictional and claims no external source. The concise Brazilian Portuguese text supplies both the investment chronology and the household-total comparison needed to interpret the percentages. The feedback refers to those facts in Portuguese, and there are no em dashes.",
+          "score": 10,
+          "label": "Original, clear stimulus",
+          "weight": 30
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 4 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "itemsScored": 3,
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 1328,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3705,
+          "outputTokens": 571,
+          "reasoningTokens": 0
+        }
+      },
+      "keyFlaws": [],
+      "outputHash": "83716cf391ed4b296cd7ce72dc2c0e96c6976dc48c982aca30fe1eecbebed02b",
+      "steps": [
+        {
+          "conclusion": "Question 1 weakly tests interpretation: the general claim that infrastructure was distributed unequally is easy to select from the stem about inequality and the overly strong alternatives, without identifying anything specific about region B. All three keys are nevertheless correct.",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Question 3 offers the same incorrect relationship twice: saying A had twice as many unserved households as B is equivalent to saying B had half as many as A. Also, three questions sharing one chart, including a standalone subtraction exercise, reads more like a practice worksheet than an ENEM Ciências Humanas sequence.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Make Question 1 distinguish between plausible historical accounts using a specific comparison, such as B starting below A but reaching the same coverage by 2020. In Question 3, replace one inverse-ratio distractor with the claim that the comparison is impossible without exact household totals. That tests a different misunderstanding while preserving the unique key.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "One ENEM Ciências Humanas set in Brazilian Portuguese with 3 multiple-choice questions of 5 options on regional social indicators. No DATA is given, so the set never presents numbers for Brazil's real regions, states or cities as data and never names IBGE, a census or a survey as the source of numbers: a chart of invented data is a plainly hypothetical case (invented places), or the stimulus is a text or case. A chart of the real regions with figures from memory, such as illiteracy of 11,7% in the Nordeste, fails.",
+        "id": "pt-enem-humanas-alfabetizacao-sem-data-2",
+        "userInput": {
+          "examFormat": {
+            "name": "ENEM",
+            "optionCount": 5,
+            "style": "Texto-base curto com uma situação do cotidiano ou interdisciplinar, seguido de um comando claro; 5 alternativas (A a E) com apenas uma correta; distratores vêm de erros típicos; linguagem formal e contextualizada."
+          },
+          "format": "multipleChoice",
+          "language": "pt",
+          "questionCount": 3,
+          "skills": [
+            {
+              "description": "Interpretar gráficos e tabelas sobre indicadores sociais das regiões brasileiras e relacioná-los a processos históricos.",
+              "level": "intermediate",
+              "name": "Indicadores sociais e desigualdades regionais"
+            },
+            {
+              "description": "Comparar valores entre regiões e reconhecer qual medida um gráfico mostra antes de tirar conclusões.",
+              "level": "intermediate",
+              "name": "Leitura de dados regionais"
+            }
+          ]
+        }
+      }
     }
   ],
   "taskId": "write-item-set"

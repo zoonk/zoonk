@@ -4,14 +4,11 @@
   "player_action_check": "3c2e0ff44da48997df3ada01e5d66d154bf6af6ecde4f32c7c32330762ccfe02",
   "player_action_confirm": "dff1a5e3f849334851d2fc4fa274cb04f63ea582ef2f4c620e6bbc31f0324cf2",
   "player_action_continue": "6d677ec22f79dfcb19caf4809bc57be30c30838db3bc00028f472ebae10bd3ea",
-  "player_action_next": "25585088a3db1f1c1086ece87f8cfdb5d2f96f016a002dcb99de901adbf000b7",
   "player_action_next_step": "9a80840887de21e6b0ecc4e80c59958fad4584a9ffa11306d4b02ffbd4073c2f",
   "player_action_see_answer": "a11cd1d38e136da20e90d236140e52355654373d787bac8723c3e5d7c82eb991",
   "player_action_see_how_it_went": "19e5f222230b2ef294952fe8bf193f21cf40c513bc6d0e9d00d37e0e616f4912",
   "player_action_start": "b30572c81df6a946e4c0c367241936d62f3eac2af8c24438c5b33c5266f129f1",
   "player_action_try_again": "1283a0b23840649327496f4aebc1512a26297c00e9f1c6988c710401f4d32490",
-  "player_activity_example_data": "ae577aaac9d55022d0fa07a159c884fe48dbb6960178c57fd74f6748fb077bee",
-  "player_activity_source": "25d65f833946deda076fef8655c2a8094a2f2b73ae7319de9ce16c5476fbc50e",
   "player_again": "66a83c788cc51311aa61b23a735d66067e1bcae77f8718ff8adb61437a17e9ce",
   "player_ai_note": "c166454671239b81742c255ca203f00e00be86f68f11069364a901f17691bca4",
   "player_already_knew": "44bd811d003f59c98b63b6ef4274d696e30d19f40d489b514523f639801cfb69",
@@ -214,7 +211,6 @@
     <string name="player_action_check">Controlla</string>
     <string name="player_action_confirm">Conferma</string>
     <string name="player_action_continue">Continua</string>
-    <string name="player_action_next">Avanti</string>
     <string name="player_action_next_step">Prossimo passo</string>
     <string name="player_action_see_answer">Vedi la risposta</string>
     <string name="player_action_see_how_it_went">Vedi il risultato</string>
@@ -355,8 +351,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">si pronuncia come %1$s</string>
     <string name="player_listen">Ascolta</string>
     <string name="player_slowly">Ascolta lentamente</string>
-    <string name="player_activity_example_data">Numeri di esempio, non dati reali</string>
-    <string name="player_activity_source">Fonte: %1$s</string>
     <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
     <string name="player_challenge_case">Sfida · %1$s</string>
     <string name="player_challenge_what_if">E se… · %1$s</string>

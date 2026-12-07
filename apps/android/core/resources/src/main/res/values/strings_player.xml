@@ -29,7 +29,6 @@
     <string name="player_action_check">Check</string>
     <string name="player_action_confirm">Confirm</string>
     <string name="player_action_continue">Continue</string>
-    <string name="player_action_next">Next</string>
     <string name="player_action_next_step">Next step</string>
     <string name="player_action_see_answer">See answer</string>
     <string name="player_action_see_how_it_went">See result</string>
@@ -172,8 +171,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">sounds like %1$s</string>
     <string name="player_listen">Listen</string>
     <string name="player_slowly">Slowly</string>
-    <string name="player_activity_example_data">Example numbers, not real data</string>
-    <string name="player_activity_source">Source: %1$s</string>
     <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
     <string name="player_challenge_case">Challenge · %1$s</string>
     <string name="player_challenge_what_if">What if · %1$s</string>

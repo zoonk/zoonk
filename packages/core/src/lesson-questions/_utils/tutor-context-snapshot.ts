@@ -7,6 +7,7 @@ import {
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
 import { type LessonQuestionContextInput, type LessonScopeContextInput } from "../contract";
+import { buildCallContextSnapshot } from "./call-context-snapshot";
 import { buildChapterContextSnapshot } from "./chapter-context-snapshot";
 import { buildItemContextSnapshot } from "./item-context-snapshot";
 import { buildLibraryQuestionContextSnapshot } from "./library-context-snapshot";
@@ -66,6 +67,8 @@ async function buildScreenSnapshot({
   }
 
   switch (subject.kind) {
+    case "call":
+      return toScreenSnapshot(buildCallContextSnapshot(subject));
     case "chapter":
       return toScreenSnapshot(
         await buildChapterContextSnapshot({ chapterId: subject.chapterId, userId }),
@@ -92,6 +95,8 @@ async function buildScreenSnapshot({
 
 async function isOwnScreen(subject: ScreenSubject): Promise<boolean> {
   switch (subject.kind) {
+    case "call":
+      return true;
     case "lesson": {
       const { lesson } = subject;
       const chapter = lesson.homeChapter;

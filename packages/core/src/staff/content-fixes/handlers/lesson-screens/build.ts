@@ -5,6 +5,7 @@ import { findQuestionMatch } from "../../../../library/lessons/_utils/screen-que
 import { toCheckQuestion } from "../../../../library/steps/_utils/check-question";
 import { STEP_CONTRACT_VERSION } from "../../../../library/steps/contract/step-contract";
 import { type ContentFixEffect } from "../../contract";
+import { screenTableSources } from "../screen-content";
 import { prepareAdded } from "./added";
 import { checkBasis, remapBasis } from "./basis";
 import { editVariants, setContent } from "./content";
@@ -16,15 +17,10 @@ import { type ScreenLesson } from "./snapshot";
 import { type resolveVocabulary } from "./vocabulary";
 
 type Entry = ScreenList["screens"][number];
+type AddedEntry = Extract<Entry, { kind: string }>;
 type Vocabulary = Awaited<ReturnType<typeof resolveVocabulary>>;
 
-function blankScreen({
-  entry,
-  lesson,
-}: {
-  entry: Extract<Entry, { kind: string }>;
-  lesson: ScreenLesson;
-}): Screen {
+function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesson }): Screen {
   return {
     content: {},
     contractVersion: STEP_CONTRACT_VERSION,
@@ -200,6 +196,8 @@ export function buildScreens({
         screen,
         vocabulary,
       });
+
+      screen.sources = screenTableSources({ content: screen.content, tables: lesson.tables });
     }
 
     setPictureRequest({ entry, path, problems, screen });
@@ -215,6 +213,7 @@ export function buildScreens({
       path,
       problems,
       screen,
+      tables: lesson.tables,
       vocabulary,
     });
 

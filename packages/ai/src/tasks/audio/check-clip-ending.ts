@@ -9,15 +9,16 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./check-clip-ending.prompt.md";
 
 /**
- * On 35 labeled clips, two rounds of three runs (2 Dec 2026), Gemini 3.1 Flash Lite caught 57 of 66
- * additions and called 6 of 144 clean clips added, at $0.13 per 1k and 1.9 s p95. Google shuts it
- * down on 7 May 2027. `findClipAddition` stops waiting after 5 s, so a model counts only what it
- * catches by then: in the last round, MiMo V2.6 Pro caught 22 of 33 ($0.16), Gemini 3.5 Flash Lite
- * 13 (it always answers in time), Gemini 4 Neon 11 ($5.92), Gemini 3.8 Flash 4 to 7 at any
- * reasoning level ($0.64), and MiMo V2.6 Flash 11 of 66 (30 with reasoning off) on 3 Dec 2026.
+ * Nobody waits on this check, so the most accurate model wins and cost breaks the tie. On 35 labeled
+ * clips, three runs each (5 Dec 2026), MiMo V2.6 Flash, Gemini 3.8 Flash and Gemini 3.6 Flash caught
+ * all 33 additions with no false alarm, at $0.03, $0.64 and $0.84 per 1k. Gemini 4 Hydrogen missed 2,
+ * MiMo V2.6 Pro called one clean clip added, Gemini 3.1 Flash Lite (gone 7 May 2027) missed 2
+ * with 3 false alarms, and Muse Spark Open caught 2 of 33. Gemini Omni 1.2 Flash refuses audio
+ * through the gateway. MiMo takes no JSON schema, so it writes the answer from the prompt; none of
+ * its 105 broke the schema.
  */
-const defaultModel = "google/gemini-3.1-flash-lite";
-const fallbackModels = ["xiaomi/mimo-v2.6-pro", "google/gemini-3.5-flash-lite"] as const;
+const defaultModel = "xiaomi/mimo-v2.6-flash";
+const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the model writes what it heard before choosing. */
 const schema = z.object({ heard: z.string(), added: z.enum(["none", "speech", "sound"]) });

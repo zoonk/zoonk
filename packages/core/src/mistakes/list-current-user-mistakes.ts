@@ -16,7 +16,7 @@ import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeAvailability, type MistakeListInput } from "./contract";
 import { loadMistakePracticeAvailability } from "./mistake-availability";
 import { type MistakeLesson, findMistakeLessons, getMistakeLessonPlace } from "./mistake-lessons";
-import { type MistakeSnapshot, readMistakeSnapshot } from "./mistake-snapshot";
+import { type MistakeSnapshot, toMistakeSnapshotView } from "./mistake-snapshot";
 
 type MistakeEntry = Pick<
   Mistake,
@@ -143,7 +143,7 @@ export async function listCurrentUserMistakes(
             lesson: lessons.get(row.id) ?? null,
             practiceAvailable: practiceAvailability.readyIds.has(row.id),
             skill: row.skill,
-            snapshot: readMistakeSnapshot(row.snapshot),
+            snapshot: toMistakeSnapshotView(row.snapshot),
             status: row.status,
           },
           {

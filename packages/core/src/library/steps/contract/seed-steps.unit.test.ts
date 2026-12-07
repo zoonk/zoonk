@@ -5,6 +5,7 @@ import { englishCourse } from "../../../../../db/src/prisma/seed/library/english
 import { physicsCourse } from "../../../../../db/src/prisma/seed/library/physics/physics-course";
 import { serbianCourse } from "../../../../../db/src/prisma/seed/library/serbian/serbian-course";
 import { stockMarketCourse } from "../../../../../db/src/prisma/seed/library/stock-market/stock-market-course";
+import { checkDrawnActivityData } from "../../activities/activity-data";
 import { describeContentIssues, safeParseStepContent } from "./step-contract";
 
 const courses = [enemCourse, englishCourse, physicsCourse, serbianCourse, stockMarketCourse];
@@ -29,6 +30,16 @@ describe("seeded lesson steps", () => {
     });
 
     expect(seededSteps.length).toBeGreaterThan(0);
+    expect(issues).toStrictEqual([]);
+  });
+
+  it("never credit an official table for seeded activity values", () => {
+    const issues = seededSteps
+      .filter(({ kind }) => kind === "activity")
+      .flatMap(({ content, name }) =>
+        checkDrawnActivityData({ content, tables: [] }).map((problem) => `${name}: ${problem}`),
+      );
+
     expect(issues).toStrictEqual([]);
   });
 });

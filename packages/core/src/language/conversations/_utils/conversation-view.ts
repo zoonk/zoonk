@@ -273,6 +273,7 @@ export function toConversationView({
       row,
       settledBrainPower,
     }),
+    runningMockId: null,
     situation: data.situation,
     status: row.status,
     targetLanguage: row.targetLanguage,

@@ -9,6 +9,7 @@ import { getSeedPlus } from "./learners/write-user";
 import { writeEnemBlueprint } from "./library/enem/enem-blueprint";
 import { enemCourse } from "./library/enem/enem-course";
 import { writeEnemCourseGraph } from "./library/enem/enem-course-graph";
+import { writeEnemDataTables } from "./library/enem/enem-data-tables";
 import { getEnemEdition, getPlannedEnemEdition } from "./library/enem/enem-edition";
 import { englishCourse } from "./library/english/english-course";
 import { physicsCourse } from "./library/physics/physics-course";
@@ -51,6 +52,7 @@ export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
   );
 
   await writeEnemCourseGraph(prisma);
+  await writeEnemDataTables({ now, prisma });
 
   return now;
 }

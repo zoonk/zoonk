@@ -1,15 +1,14 @@
 import SwiftUI
 
-/// What the story hands its first screen (a result's own page), which draws its own bar.
+/// What the story hands its first screen (a result's own page), which draws its own bar and dots.
 struct StoryOpening {
   /// How many screens follow the page.
   let after: Int
-  /// To the first of them; nil when none follows.
-  let next: (() -> Void)?
+  /// To the first of them, given how many screens the page showed, so the dots after it count
+  /// them; nil when none follows.
+  let next: ((_ shown: Int) -> Void)?
   /// Whether Back brought the learner here, so the page is still.
   let returned: Bool
-  /// The story's dots with the first one lit; nil for a story of one screen.
-  let dots: StepDots?
 }
 
 /// What the story hands its last screen (Up next, the day's end), which draws its own bar.
@@ -58,6 +57,8 @@ struct Story: View {
 
   @State private var position: Position?
   @State private var furthest = Self.opening
+  /// How many screens the opening page showed (a result's steps), said as Continue leaves it.
+  @State private var openingScreens = 1
   /// Screens the learner has opened in this story, marked shown and reported once.
   @State private var opened: Set<Int> = []
   @State private var certificateShown: CertificateCode?
@@ -80,8 +81,10 @@ struct Story: View {
   private var hasEnd: Bool { end != nil }
   private var hasOpening: Bool { opening != nil }
   private var last: Int { beats.count - (hasEnd ? 0 : 1) }
-  private var total: Int { (hasOpening ? 1 : 0) + beats.count + (hasEnd ? 1 : 0) }
-  private var lead: Int { hasOpening ? 1 : 0 }
+  /// The screens after the opening page.
+  private var after: Int { beats.count + (hasEnd ? 1 : 0) }
+  private var total: Int { lead + after }
+  private var lead: Int { hasOpening ? openingScreens : 0 }
   private var soundsEnabled: Bool {
     soundsOverride ?? settings.preferences.value?.soundsEnabled ?? true
   }
@@ -131,8 +134,13 @@ struct Story: View {
     if index == Self.opening, let opening {
       opening(
         StoryOpening(
-          after: total - 1, next: total > 1 ? { go(to: 0) } : nil,
-          returned: furthest > Self.opening, dots: dots(at: 0)))
+          after: after,
+          next: after > 0
+            ? { shown in
+              openingScreens = max(shown, 1)
+              go(to: 0)
+            } : nil,
+          returned: furthest > Self.opening))
     } else if index >= 0, index < beats.count {
       beatScreen(beats[index], index: index, arrives: position.arrives)
         .preference(key: StoryShowsBeat.self, value: true)
@@ -316,9 +324,31 @@ private struct CertificateCode: Identifiable {
   let id: String
 }
 
-/// Main's `ResultStory`: a result with a page of its own (a mock's report, a call's stars, a test's
+/// What a result's own page draws from the story it opens.
+struct ResultPage {
+  /// How many screens follow the page (what the task earned).
+  let after: Int
+  /// Into what was earned, given how many steps the page showed; nil when nothing follows.
+  let into: ((_ shown: Int) -> Void)?
+  /// Whether Back brought the learner here from what was earned, so the page is still and its
+  /// steps open on their last.
+  let returned: Bool
+
+  /// The Continue of a page of one screen.
+  var next: (() -> Void)? {
+    into.map { into in { into(1) } }
+  }
+
+  /// The story's dots over a page of one screen, its own lit; nil when nothing follows it. A page
+  /// of steps draws its own (`ResultSteps`).
+  var dots: StepDots? {
+    after > 0 ? StepDots(current: 0, total: after + 1) : nil
+  }
+}
+
+/// Main's `ResultStory`: a result with a page of its own (a mock's report, a call's steps, a test's
 /// score), then what the task earned, one screen each. The page's way on moves to the last screen
-/// there is: while earned screens follow, the page gets `next` for its Continue.
+/// there is: while earned screens follow, the page gets `page.into` for its Continue.
 struct ResultStory<Page: View, WayOn: View>: View {
   let earned: [StoryBeat]
   var goalID: String?
@@ -329,7 +359,7 @@ struct ResultStory<Page: View, WayOn: View>: View {
   var openingSound = true
   /// A note over the way on, such as one of its actions failing.
   var lastNote: BarNote?
-  @ViewBuilder let page: (_ next: (() -> Void)?) -> Page
+  @ViewBuilder let page: (ResultPage) -> Page
   @ViewBuilder let wayOn: () -> WayOn
 
   var body: some View {
@@ -338,9 +368,8 @@ struct ResultStory<Page: View, WayOn: View>: View {
       openingSound: openingSound,
       opening: { opening in
         AnyView(
-          page(opening.next)
-            .environment(\.celebrates, !opening.returned)
-            .taskProgressBar(opening.dots))
+          page(ResultPage(after: opening.after, into: opening.next, returned: opening.returned))
+            .environment(\.celebrates, !opening.returned))
       },
       lastActions: { AnyView(wayOn()) }, lastNote: lastNote)
   }

@@ -6,6 +6,7 @@ import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { hasLessonMaterial } from "../sources/goal-material";
 import { selectLawArticles, toLawPages } from "../sources/law-pages";
+import { toLessonPromptContext } from "./_utils/lesson-prompt-context";
 
 export type LessonLawsPrompt = {
   chapterTitle: string;
@@ -64,20 +65,11 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
     return null;
   }
 
-  const chapter = lesson.homeChapter;
+  const prompt = toLessonPromptContext(lesson);
 
   return {
     ownerId: lesson.ownerId,
-    prompt: {
-      chapterTitle: chapter?.title ?? lesson.title,
-      courseTitle: chapter?.homeCourse?.title ?? chapter?.title ?? lesson.title,
-      isPrivate: lesson.visibility === "private",
-      language: lesson.language,
-      lessonCanDo: lesson.canDo ?? undefined,
-      lessonDescription: lesson.description,
-      lessonTitle: lesson.title,
-      skills: lesson.skills.map((entry) => entry.skill.name),
-    },
+    prompt: { ...prompt, chapterTitle: prompt.chapterTitle ?? lesson.title },
   };
 }
 

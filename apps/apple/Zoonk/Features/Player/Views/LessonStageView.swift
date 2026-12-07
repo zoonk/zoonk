@@ -633,12 +633,7 @@ struct LessonActionBar: View {
             "Next step", table: "Player"))
       }
 
-      return PrimaryAction(
-        action: .continueLesson,
-        title: state.isLastScreen
-          ? Self.continueTitle
-          : LocalizedStringResource(
-            "Next", table: "Player"))
+      return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
     if case .challenge(let content) = step.content {

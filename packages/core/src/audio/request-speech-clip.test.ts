@@ -98,6 +98,7 @@ describe(requestSpeechClip, () => {
       requestSpeechClip({ language: "it", text: `  ${text.replace(" è ", "   è ")}` }),
     ).resolves.toStrictEqual({
       clip: {
+        checking: false,
         durationMs: 1800,
         id: stored.id,
         language: "it",
@@ -119,7 +120,13 @@ describe(requestSpeechClip, () => {
     const again = await requestSpeechClip({ language: "it", text });
 
     expect(first).toStrictEqual({
-      clip: { durationMs: 2400, id: expect.any(String), language: "it", url: expect.any(String) },
+      clip: {
+        checking: false,
+        durationMs: 2400,
+        id: expect.any(String),
+        language: "it",
+        url: expect.any(String),
+      },
       status: "ready",
     });
 
@@ -127,6 +134,7 @@ describe(requestSpeechClip, () => {
 
     expect(generateLanguageAudio).toHaveBeenCalledExactlyOnceWith({
       analytics: { contentScope: "shared", distinctId: learner.id },
+      checkEnding: false,
       language: "it",
       text,
     });
@@ -153,6 +161,70 @@ describe(requestSpeechClip, () => {
     });
 
     await expect(assistClaims(learner.id)).resolves.toBe(1);
+  });
+
+  it("plays a new open phrase at once and owes the learner its ending check", async () => {
+    const learner = await signIn();
+    const text = `Vivo in ${randomUUID()}`;
+    voiceSucceeds();
+
+    const result = await requestSpeechClip({ language: "it", text });
+
+    expect(result).toMatchObject({ clip: { checking: true }, status: "ready" });
+
+    expect(generateLanguageAudio).toHaveBeenCalledWith(
+      expect.objectContaining({ checkEnding: false, text }),
+    );
+
+    const clip = await prisma.mediaAsset.findUniqueOrThrow({
+      where: { reuseKey: getSpeechClipKey({ language: "it", text }) },
+    });
+
+    expect(clip.checkOwedAt).toBeInstanceOf(Date);
+
+    await expect(
+      prisma.followUp.findMany({
+        select: { input: true, key: true },
+        where: { userId: learner.id },
+      }),
+    ).resolves.toStrictEqual([{ input: { assetId: clip.id }, key: clip.id }]);
+
+    await requestSpeechClip({ language: "it", text });
+    const other = await signIn();
+    await requestSpeechClip({ language: "it", text });
+
+    await expect(prisma.followUp.count({ where: { userId: other.id } })).resolves.toBe(0);
+    await expect(prisma.followUp.count({ where: { userId: learner.id } })).resolves.toBe(1);
+  });
+
+  it("owes no check for a sentence, which ends where its text does", async () => {
+    const learner = await signIn();
+    voiceSucceeds();
+
+    await expect(
+      requestSpeechClip({ language: "it", text: uniqueSentence() }),
+    ).resolves.toMatchObject({ clip: { checking: false } });
+
+    await expect(prisma.followUp.count({ where: { userId: learner.id } })).resolves.toBe(0);
+  });
+
+  it("stops saying a clip is being checked once its checks keep failing", async () => {
+    const guest = await userFixture();
+    const text = `Vivo in ${randomUUID()}`;
+
+    await mediaAssetFixture({
+      checkFailures: 3,
+      checkOwedAt: new Date(),
+      kind: "audio",
+      language: "it",
+      reuseKey: getSpeechClipKey({ language: "it", text }),
+    });
+
+    mockGuestSession(guest.id);
+
+    await expect(requestSpeechClip({ language: "it", text })).resolves.toMatchObject({
+      clip: { checking: false },
+    });
   });
 
   it("keeps a learner's own words in a private clip of theirs alone", async () => {

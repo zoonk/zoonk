@@ -4,14 +4,11 @@
   "player_action_check": "baa4248a33e2d464f660d742ec31f0d284c0f42afa5199998da9164b2e7483c1",
   "player_action_confirm": "2f8022b74816958c0fadd4716252c83c3bc3d42ded05b4409c2caac7c72ed333",
   "player_action_continue": "0ebe4de04fe13db94a959fbcc219c2cb7d4196439f264397f1229bec211662d6",
-  "player_action_next": "28a4f66d58d3a20568fb9a746a32e209302ce6d354d2799c234d9fdad08e912c",
   "player_action_next_step": "a26c5bc13ffd33fbf03e1cd71999eeb6fd32df4c42f761c2e750d09284c41926",
   "player_action_see_answer": "485ccd0cff40786259da59a1faf1eeaa86870214c4d669e61610e3da18e2b629",
   "player_action_see_how_it_went": "004d76c606569168c93cf2fe678917fbe6670839cb782d39eea9e826b8f0b16e",
   "player_action_start": "8495c3d527f196ac1a748b6845650bd9af39a334edbd360c7f56fef2fd54fa3d",
   "player_action_try_again": "578a550633bc51ce61da4a20c97a6544e77b609e6e4b467bdfdfd26140a0d9cd",
-  "player_activity_example_data": "4a1551cb79238578b39dd6b09986edb6065e876677d5539c5e7f1fdd44de5334",
-  "player_activity_source": "b5c57a4759eeac95789e36df1137bde0b75b317d641ce22687bc49e818abe7e1",
   "player_again": "9747056bf3c8592e408a4544302a143234e02b1ede503b7d7fec01a838a036b4",
   "player_ai_note": "cd01ff87751678570bc62ad6bc4a493b08863c63bd74a399a9b53129f150ccc7",
   "player_already_knew": "13b16b7ca1c0e932323b68af29575037d01907cbfdcbdd4568bc02bce9aef8a1",
@@ -214,7 +211,6 @@
     <string name="player_action_check">Kontrol et</string>
     <string name="player_action_confirm">Onayla</string>
     <string name="player_action_continue">Devam et</string>
-    <string name="player_action_next">Devam et</string>
     <string name="player_action_next_step">Sonraki adım</string>
     <string name="player_action_see_answer">Cevabı gör</string>
     <string name="player_action_see_how_it_went">Sonucu gör</string>
@@ -352,8 +348,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">%1$s gibi okunur</string>
     <string name="player_listen">Dinle</string>
     <string name="player_slowly">Yavaş dinle</string>
-    <string name="player_activity_example_data">Örnek sayılar, gerçek veri değil</string>
-    <string name="player_activity_source">Kaynak: %1$s</string>
     <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
     <string name="player_challenge_case">Meydan okuma · %1$s</string>
     <string name="player_challenge_what_if">Ya şöyle olsaydı · %1$s</string>

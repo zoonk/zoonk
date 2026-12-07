@@ -4,6 +4,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CourseLevel } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { censoLiteracyTable, regionLiteracyChart } from "./_test-utils/data-tables";
 import {
   hubMap,
   temperatureGuess,
@@ -15,6 +16,7 @@ import { checkScreenText, checkWrittenLesson } from "./lesson-code-checks";
 
 type CheckOptions = {
   allowActivityFallback?: boolean;
+  data?: ReturnType<typeof censoLiteracyTable>[];
   language?: string;
   level?: CourseLevel;
   shortAnswers?: boolean;
@@ -678,5 +680,55 @@ describe(checkScreenText, () => {
     expect(
       checkScreenText({ language: "pt", level: "beginner", screen: explanation(text) }),
     ).toStrictEqual([]);
+  });
+});
+
+describe("charts of real figures", () => {
+  const text = "Most adults read, but how many depends on the region.";
+
+  it("holds back a chart that names the census without a table behind it", () => {
+    const cited = {
+      ...explanation(text),
+      visual: {
+        axisStart: null,
+        categories: ["North", "Northeast"],
+        categoryLabel: "Region",
+        chart: "bar",
+        kind: "chart",
+        series: [{ name: "Illiteracy", values: [11.7, 2.9] }],
+        source: "IBGE, Censo Demográfico 2022",
+        title: "Illiteracy by region",
+        unit: "%",
+        valueLabel: "Illiteracy rate",
+      },
+    } as WrittenScreen;
+
+    expect(check(withScreen(4, cited)).problems).toContainEqual({
+      code: "visualData",
+      problem: expect.stringContaining('names a source ("IBGE, Censo Demográfico 2022")'),
+      screen: 4,
+    });
+  });
+
+  it("draws a chart picked from DATA with the table's figures, and records the table's source", () => {
+    const table = censoLiteracyTable();
+    const lesson = withScreen(4, { ...explanation(text), visual: regionLiteracyChart() });
+    const checked = check(lesson, { data: [table] });
+
+    expect(checked.problems.filter((problem) => problem.code === "visualData")).toStrictEqual([]);
+
+    expect(checked.screens[4]).toMatchObject({
+      content: {
+        visual: {
+          series: [{ values: [91.84, 85.79, 96.55] }],
+          source: "IBGE, Censo Demográfico 2022",
+          sourceUrl: table.url,
+        },
+      },
+      ok: true,
+      sources: [{ contentHash: table.sourceHash, sourceId: table.sourceId }],
+    });
+
+    expect(codesOf(lesson)).toContainEqual([4, "visualData"]);
   });
 });

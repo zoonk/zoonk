@@ -31,6 +31,7 @@ const PROVENANCE = {
 const FEEDBACK = {
   encouragement: "Muito bem!",
   improve: { better: "Is it still available?", said: "It is available?", why: "Ordem." },
+  missedGoals: [],
   pronunciation: [],
   wentWell: ["Can I see it on Saturday?"],
 };
