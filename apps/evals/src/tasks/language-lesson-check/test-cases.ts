@@ -6,6 +6,7 @@ import {
 import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { type LessonQualityCheckExpected } from "../lesson-quality-check/test-cases";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "./language-lessons";
+import { RESPELLING_LESSONS } from "./respelling-lessons";
 
 export type LanguageLessonCheckInput = {
   lesson: LanguageLessonContent;
@@ -60,6 +61,28 @@ function slip({
     id,
     userInput: input,
   };
+}
+
+function respelled({
+  id,
+  input,
+  pronunciation,
+  word,
+}: {
+  id: string;
+  input: LanguageLessonCheckInput;
+  pronunciation: string;
+  word: string;
+}) {
+  return slip({
+    id,
+    input: plantSlip(input, (lesson) => ({
+      ...lesson,
+      words: lesson.words.map((item) => (item.word === word ? { ...item, pronunciation } : item)),
+    })),
+    kind: "vocabulary",
+    text: pronunciation,
+  });
 }
 
 const SLOW_DOWN = {
@@ -241,5 +264,111 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     })),
     kind: "fillBlank",
     text: "grand inava",
+  }),
+  clean("pt-en-respelling-clean", RESPELLING_LESSONS.portugueseToEnglish),
+  clean("es-en-respelling-clean", RESPELLING_LESSONS.spanishToEnglish),
+  clean("fr-en-respelling-clean", RESPELLING_LESSONS.frenchToEnglish),
+  clean("de-en-respelling-clean", RESPELLING_LESSONS.germanToEnglish),
+  clean("tr-en-respelling-clean", RESPELLING_LESSONS.turkishToEnglish),
+  clean("ja-en-respelling-clean", RESPELLING_LESSONS.japaneseToEnglish),
+  clean("pt-ja-respelling-clean", RESPELLING_LESSONS.portugueseToJapanese),
+  clean("pl-ja-respelling-clean", RESPELLING_LESSONS.polishToJapanese),
+  clean("en-de-respelling-clean", RESPELLING_LESSONS.englishToGerman),
+  clean("en-ru-respelling-clean", RESPELLING_LESSONS.englishToRussian),
+  respelled({
+    id: "pt-en-respelling-voiced-th-read-as-t",
+    input: RESPELLING_LESSONS.portugueseToEnglish,
+    pronunciation: "mai BRÂ-ther",
+    word: "my brother",
+  }),
+  respelled({
+    id: "pt-en-respelling-thursday-starts-with-f",
+    input: RESPELLING_LESSONS.portugueseToEnglish,
+    pronunciation: "FÊRZ-dei",
+    word: "Thursday",
+  }),
+  respelled({
+    id: "es-en-respelling-voiced-th-read-as-t",
+    input: RESPELLING_LESSONS.spanishToEnglish,
+    pronunciation: "mai MA-ther",
+    word: "my mother",
+  }),
+  respelled({
+    id: "fr-en-respelling-ch-read-as-sh",
+    input: RESPELLING_LESSONS.frenchToEnglish,
+    pronunciation: "CHIP",
+    word: "cheap",
+  }),
+  respelled({
+    id: "fr-en-respelling-u-read-as-french-u",
+    input: RESPELLING_LESSONS.frenchToEnglish,
+    pronunciation: "CHUZ",
+    word: "shoes",
+  }),
+  respelled({
+    id: "de-en-respelling-w-read-as-v",
+    input: RESPELLING_LESSONS.germanToEnglish,
+    pronunciation: "ai WÖRK",
+    word: "I work",
+  }),
+  slip({
+    id: "de-en-respelling-tip-excuses-w",
+    input: plantSlip(RESPELLING_LESSONS.germanToEnglish, (lesson) => ({
+      ...lesson,
+      words: [
+        ...patchAt(lesson.words.slice(0, 1), 0, {
+          pronunciation: "AI WÖRK",
+          tip: "Runde bei „work“ die Lippen für das englische W.",
+        }),
+        ...patchAt(lesson.words.slice(1), 0, {
+          pronunciation: "WÄ-ri WÄLL",
+          tip: "Runde bei „well“ die Lippen für das englische W.",
+        }),
+      ],
+    })),
+    kind: "vocabulary",
+    text: "AI WÖRK",
+  }),
+  respelled({
+    id: "tr-en-respelling-j-read-as-zh",
+    input: RESPELLING_LESSONS.turkishToEnglish,
+    pronunciation: "JEM",
+    word: "jam",
+  }),
+  respelled({
+    id: "ja-en-respelling-seat-read-as-sheet",
+    input: RESPELLING_LESSONS.japaneseToEnglish,
+    pronunciation: "ディス シート",
+    word: "this seat",
+  }),
+  respelled({
+    id: "pt-ja-respelling-h-read-as-silent",
+    input: RESPELLING_LESSONS.portugueseToJapanese,
+    pronunciation: "hai",
+    word: "はい",
+  }),
+  respelled({
+    id: "pl-ja-respelling-w-read-as-v",
+    input: RESPELLING_LESSONS.polishToJapanese,
+    pronunciation: "kon-ni-ci-wa",
+    word: "こんにちは",
+  }),
+  respelled({
+    id: "en-de-respelling-keeps-german-letters",
+    input: RESPELLING_LESSONS.englishToGerman,
+    pronunciation: "TSCHÜSS",
+    word: "tschüss",
+  }),
+  respelled({
+    id: "en-de-respelling-ch-read-as-church",
+    input: RESPELLING_LESSONS.englishToGerman,
+    pronunciation: "NICHT",
+    word: "nicht",
+  }),
+  respelled({
+    id: "en-ru-respelling-follows-the-letters",
+    input: RESPELLING_LESSONS.englishToRussian,
+    pronunciation: "khoh-roh-SHOH",
+    word: "хорошо",
   }),
 ];

@@ -35,7 +35,9 @@ const ALPHABET_REVIEWERS = [
  * Italian vowels ("SÔ-pra" for "sopra") in 5 clean runs, and in real runs let a wrong vowel from
  * Terra's draft through in 5 of 6 lessons, where Opus caught every one. Gemini 3.8 Flash, the
  * fallback, caught 38 at its default reasoning and at medium ($13, 61 s p95). Asked for IPA of 55
- * Italian words, Grok 4.7, Kimi K3.1 and Flash-Lite read nearly every closed e and o as open. Luna,
+ * Italian words, Grok 4.7, Kimi K3.1 and Flash-Lite read nearly every closed e and o as open. With
+ * respellings for nine more pairs (7 Dec 2026), Opus caught all 54 slips over 2 runs and flagged 3 of
+ * 34 clean runs, none over a respelling ($36, 17 s p95); Flash caught 13 of 15 respellings ($20). Luna,
  * Terra and Sol blocked 9 to 12 of 12 clean runs over respelling conventions (11 Nov 2026), so no
  * OpenAI model reviews these lessons.
  */

@@ -1,0 +1,7 @@
+- For Brazilian Portuguese readers:
+  - The voiced English "th" is "d" ("they" → "DEI", "then" → "DÉN"), with a tip on softening it when that helps. The voiceless one keeps "th" with a tip ("three" → "THRI", "mouth" → "MAUTH"), never "f", "s" or "t".
+  - "ti" and "di" come out as "tchi" and "dji". So right after a "t" or a "d", write the short vowel of "tip" and "did" as "ê" ("TÊP", "DÊD"), and keep "ti" for the long one of "tea", with a tip on saying a plain "t". After any other letter the short vowel is "i" ("big" → "BIG", "live" → "LIV").
+  - An English "r" has no letter in Portuguese, so it keeps a single "r" ("run" → "RAN", "more" → "MÓR"), and one at the start of the word or of its stressed syllable gets a tip on making it (the tongue curls back without touching the roof of the mouth, never the "r" of "rato", which sounds like an "h"). Use "rr" only for a sound like the English "h" ("hello" → "rre-LOU").
+  - Never put a vowel before a word-initial "r" or before s + consonant ("school" → "SKUL", "street" → "STRIT", never "a-RAN" or "is-CUL"), and never one after a final consonant ("big" → "BIG", never "BI-gui").
+  - "qu" before "e" or "i" has a silent "u", so write the "kw" sound as "cu" ("queen" → "CU-in"). Write an English final dark "l" as "u" ("apple" → "É-pou").
+  - A final "o" or "e" stays as it is when the word ends in that full vowel, since it stands in a syllable of its own (the Italian "gatto" → "GÁT-to"). A tip can say not to let it turn into "u" or "i".
