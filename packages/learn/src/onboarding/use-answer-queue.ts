@@ -132,8 +132,6 @@ export function useAnswerQueue({
     }
   }, [drained, leaving]);
 
-  const canLeave = !leaving && !state.queue.failed && !state.queue.refused;
-
   return {
     /** Takes the answer for the screen shown; one that decides what follows keeps its screen until it's saved. */
     answer: (input: OnboardingAnswerInput) => {
@@ -158,12 +156,22 @@ export function useAnswerQueue({
       out.current = null;
       setState((previous) => ({ ...previous, queue: EMPTY_QUEUE }));
     },
+    /**
+     * Leaving waits for the answers on their way. Once one failed or was refused, it goes now: what
+     * didn't save is asked again next time, so a learner with no network is never held here.
+     */
     leaveControl: (control: LeaveControl, disabled: boolean) => ({
       busy: leaving === control,
-      disabled: disabled || !canLeave,
+      disabled: disabled || leaving !== null,
       onPress: () => {
-        if (disabled || !canLeave || leaveRequested.current) {
+        if (disabled || leaveRequested.current) {
           return;
+        }
+
+        if (state.queue.failed || state.queue.refused) {
+          visit.current += 1;
+          out.current = null;
+          setState((previous) => ({ ...previous, queue: EMPTY_QUEUE }));
         }
 
         leaveRequested.current = true;

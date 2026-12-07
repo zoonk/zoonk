@@ -307,6 +307,35 @@ test("an answer that doesn't reach the server says so where the learner is, and 
   await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 });
 
+test("leaving after an answer didn't go through goes at once and asks it again next time", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await createGoalAtAboutYou(noProgressUser.id);
+
+  await page.route(answersOf(goal.id), (route) => route.abort("failed"));
+
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "Skip" }).click();
+
+  await expect(
+    page.getByRole("alert").filter({ hasText: "That didn't go through." }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Finish later" }).click();
+
+  await expect(page).toHaveURL(/\/today$/u);
+
+  await page.unroute(answersOf(goal.id));
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+});
+
 test("a guest whose goal is still being set up gets it back from the start page", async ({
   page,
 }) => {
