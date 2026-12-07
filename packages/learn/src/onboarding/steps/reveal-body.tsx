@@ -209,11 +209,13 @@ function RevealColumn({
         <RevealPlan onAdjust={adjust} />
       </div>
 
-      {startStep && (
-        <RevealFirstStep first={!started} onStart={start} pending={starting} step={startStep} />
-      )}
+      <div className="flex flex-col gap-4">
+        {startStep && (
+          <RevealFirstStep first={!started} onStart={start} pending={starting} step={startStep} />
+        )}
 
-      <RevealStructure syllabus={syllabus} />
+        <RevealStructure syllabus={syllabus} />
+      </div>
 
       <PlanEditor
         onOpenChange={(open) => setEditor({ ...editor, open })}
