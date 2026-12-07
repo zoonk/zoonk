@@ -2,6 +2,7 @@ import { PLAN_EPSILON } from "./plan-precision";
 import { type PlanGraphSkill } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
 import { type Worth, isCutCore, rankDomainLessons, rankShortAreas } from "./rank-cores";
+import { orderOwnPrerequisites } from "./study-cycle-lanes";
 
 function sumMissingCores(dropped: readonly QueueUnit[]): Map<string, number> {
   return dropped
@@ -27,8 +28,11 @@ function putLeastWorthCoresLast({
 
   const ranked = rankShortAreas({ missing, units, worth });
 
+  // A skill one area keeps as another's base stays kept, whatever its own area ranked.
+  const kept = new Set(ranked.flatMap((area) => [...area.kept]));
+
   const places = new Map(
-    ranked.flatMap(({ kept, order }) =>
+    ranked.flatMap(({ order }) =>
       [
         ...order.filter((skillId) => kept.has(skillId)),
         ...order.filter((skillId) => !kept.has(skillId)),
@@ -37,7 +41,7 @@ function putLeastWorthCoresLast({
   );
 
   const rankedOut = new Set(
-    ranked.flatMap(({ kept, order }) => order.filter((skillId) => !kept.has(skillId))),
+    ranked.flatMap(({ order }) => order.filter((skillId) => !kept.has(skillId))),
   );
 
   const isRanked = (unit: QueueUnit) => isCutCore(unit) && places.has(unit.skillId);
@@ -46,10 +50,12 @@ function putLeastWorthCoresLast({
   const coreEnd = depthStart === -1 ? units.length : depthStart;
   const cores = units.slice(0, coreEnd);
 
-  const ordered = cores
-    .filter((unit) => isRanked(unit))
-    .toSorted((a, b) => placeOf(a) - placeOf(b))
-    .map((unit) => (rankedOut.has(unit.skillId ?? "") ? { ...unit, rankedOut: true } : unit));
+  // Worth sets the order, but a lesson never goes ahead of a base it builds on, so spare minutes
+  // go to bases first.
+  const ordered = orderOwnPrerequisites({
+    prerequisites: worth.prerequisites,
+    units: cores.filter((unit) => isRanked(unit)).toSorted((a, b) => placeOf(a) - placeOf(b)),
+  }).map((unit) => (rankedOut.has(unit.skillId ?? "") ? { ...unit, rankedOut: true } : unit));
 
   return [...cores.filter((unit) => !isRanked(unit)), ...ordered, ...units.slice(coreEnd)];
 }

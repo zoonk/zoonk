@@ -134,3 +134,54 @@ describe("a class test short on time", () => {
     expect(phases).toStrictEqual(phases.toSorted((a, b) => a - b));
   });
 });
+
+describe("an exam whose topics build on another subject's", () => {
+  const skills: PlanGraphSkill[] = [
+    { ...skill({ area: "B", skillId: "base" }), lessons: 8, weight: 2 },
+    { ...skill({ area: "A", skillId: "application" }), lessons: 4, weight: 3 },
+    { ...skill({ area: "B", skillId: "later" }), lessons: 4, weight: 2 },
+  ];
+
+  const prerequisites = new Map([
+    ["application", ["base"]],
+    ["later", ["application"]],
+  ]);
+
+  it.each([false, true])(
+    "never teaches a topic without what it builds on (full course: %s)",
+    (fullCourse) => {
+      const plan = buildPlan(
+        shortInput({
+          goal: { dailyMinutes: 10, kind: "exam", targetDate: addDays(TODAY, 2) },
+          lessons: skills.flatMap(({ lessons, skillId }) =>
+            Array.from({ length: lessons }, (_, index) => ({
+              chapterId: skillId,
+              lessonId: `${skillId}${index}`,
+              minutes: 5,
+              skillIds: [skillId],
+              title: `${skillId} ${index}`,
+            })),
+          ),
+          prerequisites,
+          settings: parsePlanSettings({ fullCourse, startDate: toIsoDate(TODAY) }),
+          skills,
+        }),
+      );
+
+      const taught = plan.items.flatMap((item) =>
+        item.kind === "lesson" && item.skillId ? [item.skillId] : [],
+      );
+
+      const first = (skillId: string) => taught.indexOf(skillId);
+
+      const before = [...prerequisites].flatMap(([skillId, required]) =>
+        taught.includes(skillId)
+          ? required.filter((id) => first(id) === -1 || first(id) > first(skillId))
+          : [],
+      );
+
+      expect(taught).toContain("base");
+      expect(before).toStrictEqual([]);
+    },
+  );
+});

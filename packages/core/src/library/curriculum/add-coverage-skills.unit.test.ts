@@ -269,9 +269,9 @@ describe(applyGraphCoverage, () => {
       ]),
     ).toStrictEqual([
       ["reading", "Língua Portuguesa", "pt", 1, ["1 Compreensão de textos"]],
+      ["rewriting", "Língua Portuguesa", "pt", 1, ["4 Reescrita"]],
       ["coverage-2", "Língua Portuguesa", "pt", 1, ["2 Ortografia"]],
       ["coverage-3", "Língua Portuguesa", "pt", 1, ["3 Crase"]],
-      ["rewriting", "Língua Portuguesa", "pt", 1, ["4 Reescrita"]],
       ["regimes", "Ciência Política", "pol", 2, ["1 Regimes políticos"]],
       ["coverage-1", "Ciência Política", "pol", 2, ["2 Sistemas eleitorais"]],
     ]);
@@ -401,6 +401,35 @@ describe(applyGraphCoverage, () => {
       phase: 3,
       prerequisites: [],
     });
+  });
+
+  it("puts a notice topic no skill teaches after its subject's skills when the subject has one phase", () => {
+    const outline: ExamOutline = {
+      ...OUTLINE,
+      subjects: [
+        {
+          group: null,
+          name: "Math",
+          questions: null,
+          topics: ["Advanced Math", "Algebra"],
+          weight: null,
+        },
+      ],
+    };
+
+    const { graph: covered } = applyGraphCoverage({
+      coverage: { examWeights: [], missing: [], placements: [] },
+      graph: {
+        ...examGraph,
+        skills: [mathSkill({ key: "linear", phase: 1, topics: ["Algebra"] })],
+      },
+      outline,
+    });
+
+    expect(covered.skills.map((item) => [item.name, item.phase])).toStrictEqual([
+      ["Skill linear", 1],
+      ["Advanced Math", 1],
+    ]);
   });
 
   it("asks for the check only with references or notice topics no skill teaches", () => {
