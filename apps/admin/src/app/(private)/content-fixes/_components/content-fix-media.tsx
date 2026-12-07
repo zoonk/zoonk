@@ -113,17 +113,20 @@ export function canRetryMedia(media: readonly MediaItem[]): boolean {
   );
 }
 
+/** `retry` shows Try again here; a fix's own page offers it in the bar's note instead. */
 export function ContentFixMedia({
   fix,
+  retry = true,
 }: {
   fix: Pick<ContentFixDetail, "changes" | "id" | "media">;
+  retry?: boolean;
 }) {
   const inPlace = shownInPlace(fix.changes);
   const media = fix.media.filter((item) => !inPlace.has(item.need.key));
   const pending = media.some((item) => item.result === null);
-  const retry = canRetryMedia(fix.media);
+  const retrying = retry && canRetryMedia(fix.media);
 
-  if (media.length === 0 && !retry) {
+  if (media.length === 0 && !retrying) {
     return null;
   }
 
@@ -133,7 +136,7 @@ export function ContentFixMedia({
         <MediaPreview item={item} key={item.need.key} />
       ))}
       {pending && <CheckAgainButton />}
-      {retry && <RetryMediaForm fixId={fix.id} />}
+      {retrying && <RetryMediaForm fixId={fix.id} />}
     </div>
   );
 }

@@ -296,7 +296,7 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
 
           <AdminSection title="Changes" titleClassName="text-lg leading-6">
             <ContentFixChanges fix={fix} />
-            {fix.status === "proposed" && <ContentFixMedia fix={fix} />}
+            {fix.status === "proposed" && <ContentFixMedia fix={fix} retry={false} />}
           </AdminSection>
 
           <AdminSection title={contentFixEffectsTitles[contentFixState(fix)]}>
