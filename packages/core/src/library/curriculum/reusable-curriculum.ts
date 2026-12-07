@@ -19,6 +19,7 @@ import { findExamSkillGraph } from "./exam-skill-graph";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
 import { type PlanSkillGraph, buildPlanSkillGraph } from "./plan-skill-graph";
 import { prunePlanNoticeGraph } from "./prune-plan-notice-graph";
+import { hasUnplacedAreas } from "./settle-notice-areas";
 import { isSharedExamGraph } from "./shared-graph-prompt";
 
 export type ReusableCurriculum = PlanSkillGraph & { primaryCourseId: string | null };
@@ -232,9 +233,14 @@ async function toReusableCurriculum({
   const { startedCourse } = inputs;
   const graph = parsePlanGraph(stored.graph);
 
-  const courseIds = [...joinOptionSkills(graph).skills, ...(graph.extraSkills ?? [])].flatMap(
-    (skill) => skill.courseIds ?? [],
-  );
+  const skills = [...joinOptionSkills(graph).skills, ...(graph.extraSkills ?? [])];
+  const outline = inputs.graphPrompt.examBlueprint;
+
+  if (outline && hasUnplacedAreas(outline, skills)) {
+    return null;
+  }
+
+  const courseIds = skills.flatMap((skill) => skill.courseIds ?? []);
 
   const course = startedCourse && {
     ...startedCourse,

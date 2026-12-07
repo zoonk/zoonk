@@ -282,6 +282,13 @@ const REGISTRY: Record<string, Registration[]> = {
       writes: ["examBlueprint.create", "examBlueprint.update"],
     },
   ],
+  "library/exams/words/place-stored-exam-skills.ts": [
+    {
+      verdict: "covered",
+      why: "the placement save locks the exam and marks its plans in this language before publishing",
+      writes: ["examSkillGraph.update"],
+    },
+  ],
   "library/exams/words/rename-exam-names.ts": [
     {
       verdict: "covered",

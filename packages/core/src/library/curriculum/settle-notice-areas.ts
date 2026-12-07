@@ -3,7 +3,7 @@ import {
   findWrittenTaskArea,
   placeInExam,
 } from "@zoonk/ai/tasks/curriculum/exam-outline";
-import { matchNoticeAreas } from "../../exams/_utils/match-areas";
+import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 
 /** What settling reads of a skill; every other field is kept as it is. */
 export type SettledSkill = {
@@ -28,7 +28,9 @@ type Notice = {
 };
 
 function readNotice(outline: ExamOutline): Notice {
-  const match = (area: string) => matchNoticeAreas({ areas: [area], subjects: outline.subjects });
+  const match = (area: string) =>
+    matchAreasToSubjects({ areas: [area], subjects: outline.subjects });
+
   const toPart = (section: string) => placeInExam({ area: section, outline, topics: [] }).area;
   const sections = [...new Set((outline.writtenTasks ?? []).map((task) => task.section))];
 
@@ -37,7 +39,7 @@ function readNotice(outline: ExamOutline): Notice {
       skill.topics.length > 0
         ? placeInExam({ area: "", outline, topics: skill.topics }).area || null
         : null,
-    isOption: (area) => Boolean(outline.subjects[match(area).named.get(area) ?? -1]?.choiceGroup),
+    isOption: (area) => Boolean(outline.subjects[match(area).get(area) ?? -1]?.choiceGroup),
     partFor: (skill) => {
       const written = [skill.name, skill.area ?? ""]
         .map((text) => findWrittenTaskArea({ area: text, outline }))
@@ -46,18 +48,13 @@ function readNotice(outline: ExamOutline): Notice {
       return written ? toPart(written.area) : null;
     },
     placeOf: (area) => {
-      const { matches, named } = match(area);
-      const subject = outline.subjects[named.get(area) ?? -1];
+      const subject = outline.subjects[match(area).get(area) ?? -1];
 
       if (subject) {
         return subject.name;
       }
 
-      if (findWrittenTaskArea({ area, outline })) {
-        return toPart(area);
-      }
-
-      return matches.has(area) ? area : null;
+      return findWrittenTaskArea({ area, outline }) ? toPart(area) : null;
     },
     writtenParts: [...new Set(sections.map((section) => toPart(section)))],
   };
@@ -168,6 +165,18 @@ function settle<Skill extends SettledSkill>({
     : skills;
 }
 
+export function hasUnplacedAreas(
+  outline: ExamOutline,
+  skills: readonly { area: string | null }[],
+): boolean {
+  if (outline.subjects.length === 0) {
+    return false;
+  }
+
+  const notice = readNotice(outline);
+  return skills.some((skill) => !skill.area || notice.placeOf(skill.area) !== skill.area);
+}
+
 /**
  * Once a plan follows the notice, every skill goes to one of its sections by the notice's own name:
  * an area that names a section in other words takes the section's name, and a skill coverage
@@ -177,10 +186,12 @@ function settle<Skill extends SettledSkill>({
  */
 export function settleNoticeAreas<Skill extends SettledSkill>({
   before,
+  keepUnplaced = false,
   outline,
   skills,
 }: {
-  /** The skills' areas before the notice placed them, to follow where their area's others went. */
+  /** A stored plan keeps these until its owed coverage step can place or prune them. */
+  keepUnplaced?: boolean;
   before: readonly Pick<SettledSkill, "area" | "key">[];
   outline: ExamOutline;
   skills: readonly Skill[];
@@ -188,8 +199,7 @@ export function settleNoticeAreas<Skill extends SettledSkill>({
   const notice = readNotice(outline);
   const inside = skills.filter((skill) => !isOutside({ notice, skill }));
 
-  // A plan that keeps its own topics, such as one from the learner's material, isn't regrouped.
-  if (inside.length * 2 < skills.length) {
+  if (outline.subjects.length === 0) {
     return [...skills];
   }
 
@@ -202,5 +212,6 @@ export function settleNoticeAreas<Skill extends SettledSkill>({
     ),
   );
 
-  return settle({ mates, notice, skills: [...skills] });
+  const settled = settle({ mates, notice, skills: [...skills] });
+  return keepUnplaced ? settled : settled.filter((skill) => !isOutside({ notice, skill }));
 }

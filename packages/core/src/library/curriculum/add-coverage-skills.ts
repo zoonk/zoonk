@@ -8,7 +8,8 @@ import {
 import { matchNoticeAreas } from "../../exams/_utils/match-areas";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
 import { insertGraphSkills, toFreeKeys } from "./insert-graph-skills";
-import { settleNoticeAreas } from "./settle-notice-areas";
+import { settleGraph } from "./settle-exam-graph";
+import { hasUnplacedAreas } from "./settle-notice-areas";
 import { estimateTopicLessons, toTopicSkillName } from "./uncovered-topic-skill";
 
 type Coverage = Awaited<ReturnType<typeof checkCoverage>>["data"];
@@ -285,22 +286,6 @@ function coverRemainingTopics({
   });
 }
 
-function settleGraph({
-  before,
-  graph,
-  outline,
-}: {
-  before: PlannedSkillGraph;
-  graph: PlannedSkillGraph;
-  outline: ExamOutline;
-}): PlannedSkillGraph {
-  const skills = settleNoticeAreas({ before: before.skills, outline, skills: graph.skills });
-
-  return skills.some((skill, index) => skill !== graph.skills[index])
-    ? { ...graph, skills }
-    : graph;
-}
-
 export function applyGraphCoverage({
   coverage,
   graph,
@@ -344,6 +329,8 @@ export function needsCoverageCheck({
 }): boolean {
   return (
     references.length > 0 ||
-    (outline !== undefined && findUncoveredTopics({ outline, skills: graph.skills }).length > 0)
+    (outline !== undefined &&
+      (hasUnplacedAreas(outline, graph.skills) ||
+        findUncoveredTopics({ outline, skills: graph.skills }).length > 0))
   );
 }

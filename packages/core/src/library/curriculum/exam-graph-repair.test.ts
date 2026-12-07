@@ -122,7 +122,7 @@ describe(saveReconciledExamGraph, () => {
     mockDecision(null);
   });
 
-  it("adds the options the graph is missing next to what they build on, changing nothing else", async () => {
+  it("adds missing exam options next to their prerequisites and removes the unrelated test-strategy extra", async () => {
     const { blueprint, graph, reading } = await writtenGraph();
     const word = uniqueWord();
     mockMissingOptions({ readingId: reading.id, word });
@@ -147,7 +147,7 @@ describe(saveReconciledExamGraph, () => {
     expect(repaired.skills[0]).toStrictEqual(stored);
     expect(repaired.skills[3]).toStrictEqual(storedMath);
     expect(repaired.phases).toStrictEqual(graph.phases);
-    expect(repaired.extraSkills).toStrictEqual(graph.extraSkills);
+    expect(repaired.extraSkills ?? []).toStrictEqual([]);
 
     const added = repaired.skills.slice(1, 3);
 

@@ -172,6 +172,31 @@ describe("settling a plan's areas into a notice in another language", () => {
       ).toMatchObject({ experiment: "Written analysis", motion: MECHANICS });
     });
 
+    it("keeps a shortened task name from becoming a separate exam section", () => {
+      const outline = {
+        ...twoParts,
+        subjects: twoParts.subjects.map((subject, index) => ({
+          ...subject,
+          writtenTasks: index === 0 ? ["Describe an experiment"] : [],
+        })),
+      };
+
+      expect(
+        areasAfter({
+          outline,
+          placements: [],
+          skills: [
+            skill({
+              area: "experiment",
+              key: "report",
+              name: "Describe an experiment",
+              outcome: true,
+            }),
+          ],
+        }).report,
+      ).toBe("Written analysis");
+    });
+
     it("follows the written part its area's other practice went to", () => {
       expect(
         areasAfter({
@@ -256,7 +281,20 @@ describe("settling a plan's areas into a notice in another language", () => {
     });
   });
 
-  it("leaves a plan that keeps its own topics as it is", () => {
+  it("places Mathematical Methods and prunes Experimental Methods when coverage finds no section", () => {
+    const result = areasAfter({
+      placements: [{ area: MECHANICS, key: "maths", topics: [] }],
+      skills: [
+        skill({ area: "Mathematical Methods", key: "maths" }),
+        skill({ area: "Experimental Methods", key: "experiment" }),
+      ],
+    });
+
+    expect(result.maths).toBe(MECHANICS);
+    expect(result).not.toHaveProperty("experiment");
+  });
+
+  it("places reachable skills and drops unrelated topics even when most areas start outside the exam", () => {
     const topical = [
       skill({ area: "Waves", key: "waves" }),
       skill({ area: "Optics", key: "light", prerequisites: ["waves"] }),
@@ -267,6 +305,13 @@ describe("settling a plan's areas into a notice in another language", () => {
 
     expect(
       areasAfter({ placements: [{ area: MECHANICS, key: "motion", topics: [] }], skills: topical }),
-    ).toMatchObject({ heat: "Heat", light: "Optics", motion: MECHANICS, waves: "Waves" });
+    ).toStrictEqual({
+      "coverage-1": MECHANICS,
+      "coverage-2": THERMO,
+      light: MECHANICS,
+      motion: MECHANICS,
+      sound: MECHANICS,
+      waves: MECHANICS,
+    });
   });
 });

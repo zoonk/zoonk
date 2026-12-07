@@ -6,6 +6,7 @@ import {
   type GoalOpeningSkill,
   keepOpeningFirst,
 } from "@zoonk/core/library/curriculum/opening-graph";
+import { settleGraph } from "@zoonk/core/library/curriculum/settle-exam-graph";
 import { loadGoalReferences } from "./goal-content-inputs";
 import { type GoalRunContext } from "./goal-run-context";
 import { buildGoalSkillGraph } from "./goal-skill-graph";
@@ -59,7 +60,7 @@ export async function buildGraph({
   return {
     ...built,
     courseIdsByKey,
-    graph: kept.graph,
+    graph: outline ? settleGraph({ before: built.graph, graph: kept.graph, outline }) : kept.graph,
     membersChecked: listed.membersChecked,
     savedSkillIds: kept.idsByKey,
   };

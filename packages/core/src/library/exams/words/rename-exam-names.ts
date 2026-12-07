@@ -1,9 +1,12 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
+import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
+import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
 import { changedExamNames } from "./changed-exam-names";
 import { type ExamText } from "./exam-text";
 import { type ExamWords, localizeExam } from "./exam-words";
@@ -17,7 +20,7 @@ import {
   renameWeightedSubjects,
   renameWritingNames,
 } from "./rename-stored-names";
-import { settleStoredAreas } from "./settle-stored-areas";
+import { settleStoredAreas, storedSkills } from "./settle-stored-areas";
 
 type RenameInput = {
   examBlueprintId: string;
@@ -43,22 +46,43 @@ async function renameSharedGraphs(
     },
   });
 
-  for (const stored of graphs) {
-    // oxlint-disable-next-line no-await-in-loop -- Settle each graph against its own skill prerequisites.
-    const graph = await settleStoredAreas(tx, {
-      before: stored.graph,
-      graph: renameGraphNames(stored.graph, names),
-      outline,
-    });
-
-    if (!isDeepStrictEqual(graph, stored.graph)) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.examSkillGraph.update({
-        data: { graph: storedJson.parse(graph) },
-        where: { id: stored.id },
+  await Promise.all(
+    graphs.map(async (stored) => {
+      const graph = await settleStoredAreas(tx, {
+        before: stored.graph,
+        graph: renameGraphNames(stored.graph, names),
+        outline,
       });
-    }
-  }
+
+      if (isJsonObject(graph) && hasUnplacedAreas(outline, storedSkills(graph))) {
+        const goal = await tx.goal.findFirst({
+          orderBy: { id: "asc" },
+          select: { userId: true },
+          where: { OR: inLanguage(language), examBlueprintId },
+        });
+
+        if (goal) {
+          await oweFollowUps({
+            db: tx,
+            followUps: [
+              {
+                input: { examBlueprintId, id: stored.id, language, target: "shared" },
+                kind: "placeExamSkills",
+              },
+            ],
+            userId: goal.userId,
+          });
+        }
+      }
+
+      if (!isDeepStrictEqual(graph, stored.graph)) {
+        await tx.examSkillGraph.update({
+          data: { graph: storedJson.parse(graph) },
+          where: { id: stored.id },
+        });
+      }
+    }),
+  );
 }
 
 async function renamePlans(
@@ -66,33 +90,46 @@ async function renamePlans(
   { examBlueprintId, language, names, outline }: RenameInput,
 ): Promise<void> {
   const plans = await tx.plan.findMany({
-    select: { graph: true, id: true, settings: true },
+    select: { goal: { select: { userId: true } }, graph: true, id: true, settings: true },
     where: { goal: { OR: inLanguage(language), examBlueprintId } },
   });
 
-  for (const plan of plans) {
-    // oxlint-disable-next-line no-await-in-loop -- Settle each graph against its own skill prerequisites.
-    const graph = await settleStoredAreas(tx, {
-      before: plan.graph,
-      graph: renameGraphNames(plan.graph, names),
-      outline,
-    });
-
-    const settings = renameSettingNames(plan.settings, names.names);
-
-    if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.plan.update({
-        data: {
-          ...(!isDeepStrictEqual(graph, plan.graph) && { graph: storedJson.parse(graph) }),
-          ...(!isDeepStrictEqual(settings, plan.settings) && {
-            settings: storedJson.parse(settings),
-          }),
-        },
-        where: { id: plan.id },
+  await Promise.all(
+    plans.map(async (plan) => {
+      const graph = await settleStoredAreas(tx, {
+        before: plan.graph,
+        graph: renameGraphNames(plan.graph, names),
+        outline,
       });
-    }
-  }
+
+      if (isJsonObject(graph) && hasUnplacedAreas(outline, storedSkills(graph))) {
+        await oweFollowUps({
+          db: tx,
+          followUps: [
+            {
+              input: { examBlueprintId, id: plan.id, language, target: "plan" },
+              kind: "placeExamSkills",
+            },
+          ],
+          userId: plan.goal.userId,
+        });
+      }
+
+      const settings = renameSettingNames(plan.settings, names.names);
+
+      if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
+        await tx.plan.update({
+          data: {
+            ...(!isDeepStrictEqual(graph, plan.graph) && { graph: storedJson.parse(graph) }),
+            ...(!isDeepStrictEqual(settings, plan.settings) && {
+              settings: storedJson.parse(settings),
+            }),
+          },
+          where: { id: plan.id },
+        });
+      }
+    }),
+  );
 }
 
 async function renameResults(

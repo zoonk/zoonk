@@ -1,5 +1,8 @@
 import { startOnce } from "../_shared/run-token";
-import { listOwedExamWordsStep } from "../research/steps/exam-words-steps";
+import {
+  listOwedExamWordsStep,
+  oweStoredExamPlacementsStep,
+} from "../research/steps/exam-words-steps";
 import { wordExamWorkflow } from "../research/word-exam-workflow";
 
 export async function startOwedExamWords(): Promise<void> {
@@ -16,6 +19,11 @@ export async function startOwedExamWords(): Promise<void> {
     );
 
     after = pairs.at(-1)?.examBlueprintId ?? null;
+  } while (after);
+
+  do {
+    // oxlint-disable-next-line no-await-in-loop -- Each page starts after its last plan.
+    after = await oweStoredExamPlacementsStep(after);
   } while (after);
 }
 

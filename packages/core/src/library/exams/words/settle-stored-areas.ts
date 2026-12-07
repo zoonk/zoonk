@@ -5,7 +5,7 @@ import { settleNoticeAreas } from "../../curriculum/settle-notice-areas";
 
 const GROUPS = ["skills", "optionSkills", "extraSkills"] as const;
 
-function storedSkills(graph: Record<string, unknown>) {
+export function storedSkills(graph: Record<string, unknown>) {
   return GROUPS.flatMap((group) => {
     const entries = graph[group];
 
@@ -41,7 +41,17 @@ function storedSkills(graph: Record<string, unknown>) {
 
 export async function settleStoredAreas(
   tx: TransactionClient,
-  { before, graph, outline }: { before: unknown; graph: unknown; outline: ExamOutline },
+  {
+    before,
+    graph,
+    outline,
+    placements,
+  }: {
+    before: unknown;
+    graph: unknown;
+    outline: ExamOutline;
+    placements?: readonly { key: string; area: string; topics: string[] }[];
+  },
 ) {
   if (!isJsonObject(graph) || !isJsonObject(before) || outline.subjects.length === 0) {
     return graph;
@@ -61,29 +71,50 @@ export async function settleStoredAreas(
 
   const prerequisites = Map.groupBy(edges, (edge) => edge.skillId);
 
+  const places = new Map(placements?.map((place) => [place.key, place]));
+
   const skills = entries.map((skill) => ({
     ...skill,
+    ...places.get(skill.key),
     prerequisites: prerequisites.get(skill.key)?.map((edge) => edge.prerequisiteId) ?? [],
   }));
 
-  const settled = settleNoticeAreas({ before: storedSkills(before), outline, skills });
+  const settled = settleNoticeAreas({
+    before: storedSkills(before),
+    keepUnplaced: placements === undefined,
+    outline,
+    skills,
+  });
+
   const result = { ...graph };
 
   for (const group of GROUPS) {
     const items = graph[group];
 
     if (Array.isArray(items)) {
-      const rows = [...items];
+      const kept = new Map(
+        settled.filter((row) => row.group === group).map((skill) => [skill.index, skill]),
+      );
 
-      for (const skill of settled.filter((row) => row.group === group)) {
-        const row = rows[skill.index];
+      const known = new Set(
+        entries.filter((row) => row.group === group).map((skill) => skill.index),
+      );
 
-        if (skill.area && isJsonObject(row) && skill.area !== row.area) {
-          rows[skill.index] = { ...row, area: skill.area };
+      result[group] = items.flatMap((row, index) => {
+        if (!known.has(index)) {
+          return [row];
         }
-      }
 
-      result[group] = rows;
+        const skill = kept.get(index);
+
+        if (!skill || !isJsonObject(row)) {
+          return [];
+        }
+
+        return [
+          { ...row, area: skill.area, ...(places.has(skill.key) && { topics: skill.topics }) },
+        ];
+      });
     }
   }
 
