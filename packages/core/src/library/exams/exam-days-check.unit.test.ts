@@ -223,6 +223,38 @@ describe("what a looked-up day must prove", () => {
     expect(stated(found("official", february), december, "ja")).toBeNull();
   });
 
+  it("takes a day and its month only from one stated date, never from two cells of a row", () => {
+    const row = "SAT 2027\nMarch 6, 2027 | February 19, 2027 | February 23, 2027";
+
+    const madeUp = found("official", {
+      date: "2027-03-19",
+      passage: "March 6, 2027 | February 19, 2027 | February 23, 2027",
+    });
+
+    expect(stated(madeUp, row, "en")).toBeNull();
+
+    const real = found("official", {
+      date: "2027-03-06",
+      passage: "March 6, 2027 | February 19, 2027 | February 23, 2027",
+    });
+
+    expect(stated(real, row, "en")).toMatchObject({ days: [{ date: "2027-03-06" }] });
+  });
+
+  it("reads a dotted date with an unpadded month, and each day of a range", () => {
+    const german = "Prüfungstermine 2027\nPrüfung am 10.6.2027";
+    const day = found("official", { date: "2027-06-10", passage: "Prüfung am 10.6.2027" });
+
+    expect(stated(day, german, "de")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+
+    const range = "Расписание 2027 года\n10–11 июня 2027 года – физика";
+    const first = { date: "2027-06-10", passage: "10–11 июня 2027 года – физика" };
+
+    expect(stated(found("official", first), range)).toMatchObject({
+      days: [{ date: "2027-06-10" }],
+    });
+  });
+
   it("keeps an order's sittings still ahead when one already passed", () => {
     const sat = [
       "SAT 2026-27 test dates",

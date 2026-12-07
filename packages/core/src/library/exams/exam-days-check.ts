@@ -42,13 +42,6 @@ function isQuoted({ passage, text }: { passage: string; text: string }): boolean
   );
 }
 
-/** The quoted line itself states the day of the month, so a real line can't carry another day. */
-function statesDay({ date, passage }: { date: string; passage: string }): boolean {
-  const line = passage.split("…").at(-1) ?? "";
-  const day = Number(date.slice("YYYY-MM-".length));
-  return new RegExp(`(?<!\\d)0?${day}(?!\\d)`, "u").test(line);
-}
-
 const DRAFT_MARKS = [
   "draft",
   "проект",
@@ -95,14 +88,19 @@ function monthNames({ date, language }: { date: string; language: string }): str
   );
 }
 
-/** A form with a number in it counts only where no digit runs into the number: "12月" isn't "2月". */
-function statesForm({ form, line }: { form: string; line: string }): boolean {
-  const after = /\d$/u.test(form) ? String.raw`(?!\d)` : "";
-  return new RegExp(String.raw`(?<!\d)${RegExp.escape(form)}${after}`, "u").test(line);
-}
+/** Words between a day and its month, never another number or a table's next cell. */
+const WORDS = String.raw`[^\d|;]{0,12}`;
 
-/** The quoted line names the day's month, in words or in numbers ("10.06", "6/10", "6月", "6월"). */
-function statesMonth({
+/** Other days of a range or list before or after this one ("10–12 июня", "June 10 and 11"). */
+const OTHER_DAYS_BEFORE = String.raw`(?:(?<!\d)\d{1,2}(?!\d)[^\d|;]{1,4}){0,3}`;
+const OTHER_DAYS_AFTER = String.raw`(?:[^\d|;]{1,4}\d{1,2}(?!\d)){0,3}`;
+
+/**
+ * The quoted line states the day and its month together, in numbers ("10.06", "10.6", "6/10",
+ * "06-10", "6月10日", "6월 10일") or as a day beside its month's name, so numbers from two cells of
+ * a row never make a date the document doesn't state.
+ */
+function statesDate({
   date,
   language,
   passage,
@@ -112,21 +110,26 @@ function statesMonth({
   passage: string;
 }): boolean {
   const line = (passage.split("…").at(-1) ?? "").toLowerCase();
-  const [, month = "", day = ""] = date.split("-");
-  const numeric = [`${day}.${month}`, `${month}/${day}`, `${day}/${month}`, `${month}-${day}`];
+  const [, mm = "", dd = ""] = date.split("-");
+  const day = String.raw`(?<!\d)0?${Number(dd)}(?!\d)`;
+  const month = String.raw`(?<!\d)0?${Number(mm)}(?!\d)`;
 
-  const short = [
-    `${Number(day)}.${month}`,
-    `${Number(month)}/${Number(day)}`,
-    `${Number(day)}/${Number(month)}`,
-    `${Number(month)}月`,
-    `${Number(month)}월`,
+  const numeric = [
+    String.raw`${day}[./]${month}`,
+    String.raw`${month}[/-]${day}`,
+    String.raw`${month}[月월]\s*${day}`,
   ];
 
-  return (
-    [...numeric, ...short].some((form) => statesForm({ form, line })) ||
-    monthNames({ date, language }).some((name) => name.length >= 3 && line.includes(name))
+  const named = monthNames({ date, language }).flatMap((name) =>
+    name.length >= 3
+      ? [
+          `${day}${OTHER_DAYS_AFTER}${WORDS}${RegExp.escape(name)}`,
+          `${RegExp.escape(name)}${WORDS}${OTHER_DAYS_BEFORE}${day}`,
+        ]
+      : [],
   );
+
+  return [...numeric, ...named].some((pattern) => new RegExp(pattern, "u").test(line));
 }
 
 function isDayStated({
@@ -147,8 +150,7 @@ function isDayStated({
   return (
     examDateSchema.shape.date.safeParse(day.date).success &&
     isQuoted({ passage: day.passage, text }) &&
-    statesDay({ date: day.date, passage: day.passage }) &&
-    statesMonth({ date: day.date, language, passage: day.passage }) &&
+    statesDate({ date: day.date, language, passage: day.passage }) &&
     statesYear({ passage: day.passage, year: day.date.slice(0, YEAR_LENGTH) }) &&
     (!isThisEdition ||
       edition.year === null ||
