@@ -218,6 +218,21 @@ describe("subjects tested in multiple counted parts", () => {
   });
 });
 
+describe("subjects counted inside another", () => {
+  it("gives a nested subject its weighted parent's share by points", () => {
+    const structure = scored({
+      finalShares: [],
+      subjects: [
+        subject("Languages", { questions: 45, weight: 0.5 }),
+        subject("English", { partOf: "Languages", questions: 5 }),
+        subject("Maths", { questions: 45, weight: 0.5 }),
+      ],
+    });
+
+    expect(readShares(structure)).toStrictEqual(expectedShares([0.5, 0.5 * (5 / 45), 0.5]));
+  });
+});
+
 const FIRST = "Prova de Conhecimentos Gerais";
 const SECOND = "Prova de Conhecimentos Específicos e Redação";
 

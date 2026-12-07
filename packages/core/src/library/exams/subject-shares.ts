@@ -140,7 +140,7 @@ export function listSubjectShares(structure: ExamStructure): (number | null)[] {
   );
 
   const points = new Map(
-    other.map((subject) => [
+    scoring.map((subject) => [
       subject,
       sumKnown(places.get(subject)?.map((place) => place.points) ?? []),
     ]),
@@ -150,6 +150,19 @@ export function listSubjectShares(structure: ExamStructure): (number | null)[] {
     (sum, subject) => sum + (counted.has(subject) ? (points.get(subject) ?? 0) : 0),
     0,
   );
+
+  const getUncoveredShare = (subject: Subject): number | null => {
+    const own = points.get(subject) ?? null;
+    return subject.weight ?? (own !== null && total > 0 ? (rest * own) / total : null);
+  };
+
+  // A subject counted inside an uncovered parent takes the parent's share by its points, weighted or not.
+  const getNestedShare = (subject: Subject, parent: Subject): number | null => {
+    const own = points.get(subject) ?? null;
+    const pool = points.get(parent) ?? null;
+    const share = getUncoveredShare(parent);
+    return own !== null && pool && share !== null ? (share * own) / pool : null;
+  };
 
   return structure.subjects.map((subject) => {
     if (!places.has(subject)) {
@@ -162,8 +175,11 @@ export function listSubjectShares(structure: ExamStructure): (number | null)[] {
       return shares.length > 0 ? shares.reduce((sum, share) => sum + share, 0) : null;
     }
 
-    const own = points.get(subject) ?? null;
-    return subject.weight ?? (own !== null && total > 0 ? (rest * own) / total : null);
+    const parent = uncovered.find((member) => member.name === subject.partOf);
+
+    return parent && !counted.has(subject) && subject.weight === null
+      ? getNestedShare(subject, parent)
+      : getUncoveredShare(subject);
   });
 }
 
