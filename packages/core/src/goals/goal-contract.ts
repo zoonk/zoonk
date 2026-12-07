@@ -1,4 +1,4 @@
-import { GoalKind } from "@zoonk/db";
+import { GoalKind } from "@zoonk/db/enums";
 import {
   type RegionChoice,
   isLanguageRegion,
