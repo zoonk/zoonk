@@ -84,6 +84,22 @@ function cleanCountry(code: string | null): string | undefined {
   return upper && isCountryCode(upper) ? upper : undefined;
 }
 
+/**
+ * Only an exam the app will ask whose it is offers the countries its name could belong to. They
+ * order the question's choices and never answer it: a list the model gives can leave one out.
+ */
+function cleanExamCountries(goal: RawUnderstoodGoal): string[] | undefined {
+  if (goal.kind !== "exam" || !goal.countryDependent || cleanCountry(goal.contentCountry)) {
+    return undefined;
+  }
+
+  const codes = [
+    ...new Set((goal.examCountries ?? []).flatMap((code) => cleanCountry(code) ?? [])),
+  ];
+
+  return codes.length > 0 ? codes : undefined;
+}
+
 function cleanTargetLanguage({
   code,
   kind,
@@ -177,13 +193,21 @@ function cleanExamFields({
   };
 }
 
+/** A class test has no notice to match, so its country never needs asking. */
+function isCountryDependent(goal: RawUnderstoodGoal): boolean {
+  return (
+    goal.countryDependent && (goal.kind === "learn" || (goal.kind === "exam" && !goal.classTest))
+  );
+}
+
 function normalizeGoal({
-  goal,
+  goal: read,
   today,
 }: {
   goal: RawUnderstoodGoal;
   today: string;
 }): UnderstoodGoal | null {
+  const goal = { ...read, countryDependent: isCountryDependent(read) };
   const title = cleanText(goal.title.slice(0, MAX_TITLE_LENGTH));
 
   const { targetLanguage, targetRegion } = cleanTargetLanguage({
@@ -200,11 +224,13 @@ function normalizeGoal({
   return {
     breadth: goal.kind === "learn" ? (goal.breadth ?? undefined) : undefined,
     contentCountry: hasOwnCountry(goal) ? cleanCountry(goal.contentCountry) : undefined,
-    countryDependent: (goal.kind === "learn" || goal.kind === "exam") && goal.countryDependent,
+    countryDependent: goal.countryDependent,
     displayName: cleanText(goal.displayName ?? null),
+    examCountries: cleanExamCountries(goal),
     ...cleanExamFields({ goal, targetDate }),
     institution: cleanText(goal.institution),
     kind: goal.kind,
+    languageFocus: goal.kind === "language" ? (goal.languageFocus ?? undefined) : undefined,
     level: cleanText(goal.level),
     nativeLanguage: goal.kind === "language" ? cleanNativeLanguage(goal.nativeLanguage) : undefined,
     ownLevel: goal.ownLevel ?? undefined,

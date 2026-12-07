@@ -87,7 +87,6 @@
   "goalcontent_written_presentation": "a2ae7a1903c8831dba06448d079e3e4b10500b34a3cffd6ca2c889cae6671127",
   "goalcontent_written_progress": "4e0747b6a4184d9a59a7880eeadc3495d7b1b9c049c80bbbcfa77ddf17047146",
   "goalcontent_written_questions": "92ae459f055cad01e505fbd0b7c5765ce5ab9f140968c98e19a3c2e0d00cde7f",
-  "goalcontent_written_share": "17b2484065015838057d0f07c538dc7c7d04fec16b2d76992be90c077bdb2822",
   "goalcontent_written_versions": "822bffce02ecd8038a8e286ba3478769cf45b93beb2345050cad81ada7dab064"
 }
 -->
@@ -241,7 +240,6 @@
     <plurals name="goalcontent_written_questions">
         <item quantity="other">%d問</item>
     </plurals>
-    <string name="goalcontent_written_share">スコアのうち%1$s</string>
     <string name="goalcontent_written_minimum_share">合格に必要な最低点：得点の%1$s以上</string>
     <string name="goalcontent_written_progress">進み具合</string>
     <string name="goalcontent_written_last_answer">直近の解答</string>

@@ -20,6 +20,7 @@ function facts(overrides: Partial<PrFacts> = {}): PrFacts {
     reviewersWorking: [],
     runningWorkflows: [],
     secondsSinceReviewRequested: 600,
+    title: "fix(core): keep the plan in order",
     unresolvedThreads: 0,
     url: "https://github.com/zoonk/zoonk/pull/1",
     ...overrides,
@@ -121,6 +122,12 @@ test("a PR that closes an issue isn't done until its body opens with the outcome
   ).toStrictEqual([]);
 
   expect(prProgress(facts({ body: changes })).problems).toStrictEqual([]);
+});
+
+test("a title with no scope isn't done, and the problem says what to write", () => {
+  expect(prProgress(facts({ title: "fix: keep the plan in order" })).problems).toStrictEqual([
+    expect.stringContaining("Write it as `fix(<scope>): keep the plan in order`"),
+  ]);
 });
 
 test("an Outcome section counts only as the body's first heading, with something in it", () => {

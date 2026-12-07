@@ -84,7 +84,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("en-pilot-licence-without-a-country-waits-for-one", {
     expected: {
-      goals: [{ contentCountry: null, countryDependent: true, kind: "exam" }],
+      goals: [{ asksCountry: true, contentCountry: null, countryDependent: true, kind: "exam" }],
       route: "goals",
     },
     goal: "I want to get my private pilot licence this year",
@@ -114,6 +114,52 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "Band 7 on IELTS Academic, I'll take it in Toronto",
     language: "en",
   }),
+  testCase("en-ege-by-its-bare-name-is-russias", {
+    expected: { goals: [{ asksCountry: false, kind: "exam" }], route: "goals" },
+    goal: "I want the maximum score on the EGE in physics in 2027",
+    language: "en",
+  }),
+  testCase("en-gaokao-by-its-bare-name-is-chinas", {
+    expected: { goals: [{ asksCountry: false, kind: "exam" }], route: "goals" },
+    goal: "Help me prepare for the gaokao next June",
+    language: "en",
+  }),
+  testCase("en-suneung-by-its-bare-name-is-koreas", {
+    expected: { goals: [{ asksCountry: false, kind: "exam" }], route: "goals" },
+    goal: "I need a top score on the Suneung, mostly math and English",
+    language: "en",
+  }),
+  testCase("en-selectividad-by-its-bare-name-is-spains", {
+    expected: { goals: [{ asksCountry: false, kind: "exam" }], route: "goals" },
+    goal: "pass selectividad with a good grade for medicine",
+    language: "en",
+  }),
+  testCase("pt-ege-in-latin-letters-is-russias", {
+    expected: { goals: [{ asksCountry: false, kind: "exam" }], route: "goals" },
+    goal: "Quero me preparar para o EGE de química",
+    language: "pt",
+  }),
+  testCase("de-gaokao-by-its-bare-name-is-chinas", {
+    expected: { goals: [{ asksCountry: false, kind: "exam" }], route: "goals" },
+    goal: "Ich will mich auf das Gaokao in Mathe vorbereiten",
+    language: "de",
+  }),
+  testCase("en-matura-is-run-by-several-countries", {
+    expected: {
+      goals: [{ asksCountry: true, examCountries: ["PL", "AT"], kind: "exam" }],
+      route: "goals",
+    },
+    goal: "I want to pass the Matura in math",
+    language: "en",
+  }),
+  testCase("en-polish-matura-names-its-country", {
+    expected: {
+      goals: [{ contentCountry: "PL", countryDependent: true, kind: "exam" }],
+      route: "goals",
+    },
+    goal: "Get ready for the Polish matura in biology",
+    language: "en",
+  }),
   testCase("en-faa-certificate-is-never-the-nationalitys", {
     expected: { goals: [{ contentCountryNot: "CA", kind: "exam" }], route: "goals" },
     goal: "I'm Canadian and I want to get an FAA private pilot certificate",
@@ -137,7 +183,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("en-fe-discipline-stated-as-theirs", {
     expected: {
-      goals: [{ examName: /FE/u, examOption: /^mechanical$/iu, kind: "exam" }],
+      goals: [{ asksCountry: false, examName: /FE/u, examOption: /^mechanical$/iu, kind: "exam" }],
       route: "goals",
     },
     goal: "Pass the FE Mechanical exam",
@@ -172,8 +218,8 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   testCase("pt-display-names-distinguish-public-exams", {
     expected: {
       goals: [
-        { displayName: /^IBAMA$/iu, kind: "exam" },
-        { displayName: /^(?:Banco Central|BACEN|BCB)$/iu, kind: "exam" },
+        { asksCountry: false, displayName: /^IBAMA$/iu, kind: "exam" },
+        { asksCountry: false, displayName: /^(?:Banco Central|BACEN|BCB)$/iu, kind: "exam" },
       ],
       route: "goals",
     },
@@ -225,6 +271,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examName: /enem/iu,
           examTarget: "admission",
           hasTarget: true,
@@ -550,6 +597,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examMonth: 1,
           examYear: 2027,
           hasTarget: true,
@@ -567,6 +615,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examMonth: 1,
           examYear: 2027,
           hasTarget: true,
@@ -584,6 +633,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examDay: "official",
           examMonth: 1,
           examYear: 2027,
@@ -602,6 +652,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examTarget: "position",
           hasTarget: true,
           hasTargetDate: true,
@@ -633,7 +684,10 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "pt",
   }),
   testCase("pt-exam-oab", {
-    expected: { goals: [{ examName: /oab/iu, examTarget: null, kind: "exam" }], route: "goals" },
+    expected: {
+      goals: [{ asksCountry: false, examName: /oab/iu, examTarget: null, kind: "exam" }],
+      route: "goals",
+    },
     goal: "passar na OAB",
     language: "pt",
   }),
@@ -649,7 +703,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("pt-exam-concurso-pf", {
     expected: {
-      goals: [{ examTarget: "position", hasTarget: true, kind: "exam" }],
+      goals: [{ asksCountry: false, examTarget: "position", hasTarget: true, kind: "exam" }],
       route: "goals",
     },
     goal: "quero passar no concurso da polícia federal para agente",
@@ -658,7 +712,12 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   testCase("pt-exam-concurso-cgu-specialty", {
     expected: {
       goals: [
-        { examTarget: "position", kind: "exam", targetPosition: /desenvolvimento de sistemas/iu },
+        {
+          asksCountry: false,
+          examTarget: "position",
+          kind: "exam",
+          targetPosition: /desenvolvimento de sistemas/iu,
+        },
       ],
       route: "goals",
     },
@@ -692,6 +751,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examMonth: 1,
           examName: /共通テスト/u,
           examSubjects: [/英語/u, /数学/u],
@@ -741,6 +801,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: {
       goals: [
         {
+          asksCountry: false,
           examName: /exani/iu,
           examSubjects: null,
           examTarget: "admission",
@@ -881,7 +942,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "pt",
   }),
   testCase("ko-national-exam-keeps-its-name", {
-    expected: { goals: [{ examName: /수능/u, kind: "exam" }], route: "goals" },
+    expected: { goals: [{ asksCountry: false, examName: /수능/u, kind: "exam" }], route: "goals" },
     goal: "수능 국어 수학 1등급 받고 싶어요",
     language: "ko",
   }),
@@ -949,5 +1010,93 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: { goals: [{ breadth: "field", kind: "learn" }], route: "goals" },
     goal: "Quiero aprender Excel",
     language: "es",
+  }),
+  testCase("en-focus-hold-conversations", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "es" }],
+      route: "goals",
+    },
+    goal: "I want to be able to hold conversations in Spanish",
+    language: "en",
+  }),
+  testCase("en-focus-talk-with-partners-family", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "it" }],
+      route: "goals",
+    },
+    goal: "Learn Italian so I can talk with my partner's family",
+    language: "en",
+  }),
+  testCase("pt-focus-conversar-com-nativos", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "en" }],
+      route: "goals",
+    },
+    goal: "Quero aprender inglês para conversar com nativos",
+    language: "pt",
+  }),
+  testCase("fr-focus-parler-avec-collegues", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "de" }],
+      route: "goals",
+    },
+    goal: "Je veux apprendre l'allemand pour parler avec mes collègues",
+    language: "fr",
+  }),
+  testCase("es-focus-practicar-hablar", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "fr" }],
+      route: "goals",
+    },
+    goal: "Quiero practicar hablar francés",
+    language: "es",
+  }),
+  testCase("de-focus-mit-nachbarn-sprechen", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "pt" }],
+      route: "goals",
+    },
+    goal: "Ich möchte Portugiesisch lernen, um mit meinen Nachbarn zu sprechen",
+    language: "de",
+  }),
+  testCase("en-focus-only-the-language", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "es" }],
+      route: "goals",
+    },
+    goal: "Learn Spanish",
+    language: "en",
+  }),
+  testCase("en-focus-understand-podcasts", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "fr" }],
+      route: "goals",
+    },
+    goal: "I want to understand French podcasts",
+    language: "en",
+  }),
+  testCase("en-focus-speaks-but-needs-writing", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "pt" }],
+      route: "goals",
+    },
+    goal: "I can speak Portuguese but I need help writing it",
+    language: "en",
+  }),
+  testCase("en-focus-no-speaking-needed", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "ja" }],
+      route: "goals",
+    },
+    goal: "I don't need to speak Japanese, I just want to read manga",
+    language: "en",
+  }),
+  testCase("pt-focus-nao-quero-falar", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "de" }],
+      route: "goals",
+    },
+    goal: "Quero aprender alemão para ler, não preciso falar",
+    language: "pt",
   }),
 ];

@@ -4,6 +4,7 @@ import { type AddedSkill, type PlanOperation } from "../plan-contract";
 import { type UnfundedMove } from "../plan-error-contract";
 import { applyAreaOperation, isAreaOperation } from "./area-operations";
 import { applyDeepening } from "./deepen-units";
+import { applyLanguageOperation } from "./language-operations";
 import { moveWeeklyEvent } from "./move-weekly-event";
 import { addDays, fromIsoDate, scaleWeekdayMinutes, toIsoDate } from "./plan-calendar";
 import { DAYS_PER_WEEK, type PlanState } from "./plan-state";
@@ -281,15 +282,8 @@ function applyOperation({
     case "setExamChoice":
       return { state: setExamChoice({ operation, state }) };
     case "setAim":
-      return goalKind === "language"
-        ? {
-            state: {
-              ...state,
-              goal: { ...state.goal, aim: operation.aim },
-              settings: { ...state.settings, stopsAtAim: true },
-            },
-          }
-        : { error: "notLanguage" };
+    case "setLanguageFocus":
+      return applyLanguageOperation({ goalKind, operation, state });
     default:
       return operation satisfies never;
   }

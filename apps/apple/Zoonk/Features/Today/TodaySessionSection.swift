@@ -63,7 +63,7 @@ struct TodaySessionSection: View {
       }
     }
     // Main's status line closes the day's list with a hairline, and opens a day with no list.
-    .listSectionSeparator(
+    .sectionSeparator(
       status == nil ? .hidden : .visible, edges: session.blocks.isEmpty ? .all : .bottom
     )
     .onChange(of: skippedPositions) { _, skipped in
@@ -348,6 +348,16 @@ struct TodaySessionAction: View {
     return action.flatMap { $0.failed ? $0.failure : nil }
   }
 
+  /// Main's `useContinueLabel`: Continue names a unit's call by who the learner calls, so the
+  /// button says what happens next.
+  private static func continueKind(_ next: StudyBlock, started: Bool) -> TodayMainAction.Kind {
+    if let unitCall = next.challenge?.unitCall, next.checkpoint?.unitCall?.characterName != nil {
+      return .call(unitCall.title)
+    }
+
+    return started ? .continueSession : .startSession
+  }
+
   private var action: TodayMainAction? {
     let state = view.shownState(writingStalled: writingStalled)
 
@@ -370,7 +380,7 @@ struct TodaySessionAction: View {
       }
 
       return TodayMainAction(
-        kind: session.isStarted ? .continueSession : .startSession, isBusy: busy == .main,
+        kind: Self.continueKind(next, started: session.isStarted), isBusy: busy == .main,
         failed: failed == .main
       ) {
         open(next, true)
@@ -379,7 +389,8 @@ struct TodaySessionAction: View {
     case .done:
       if let next = session.nextBlock {
         return TodayMainAction(
-          kind: .continueSession, isBusy: busy == .main, failed: failed == .main
+          kind: Self.continueKind(next, started: true), isBusy: busy == .main,
+          failed: failed == .main
         ) {
           open(next, true)
         }
@@ -420,6 +431,8 @@ struct TodaySessionAction: View {
 
 struct TodayMainAction: View {
   enum Kind {
+    /// "Call Ana": the next block is a unit's call.
+    case call(String)
     case continueSession
     case keepLearning
     case practice(minutes: Int)
@@ -460,7 +473,7 @@ struct TodayMainAction: View {
       LocalizedStringResource(
         "We couldn't open your next lessons. Try again.", table: "Today",
         comment: "Adding the plan's next lessons to the day failed")
-    case .continueSession, .seePlan, .startSession, .summary:
+    case .call, .continueSession, .seePlan, .startSession, .summary:
       LocalizedStringResource(
         "We couldn't open the next step. Try again.", table: "Today",
         comment: "Opening the day's next step failed")
@@ -469,6 +482,8 @@ struct TodayMainAction: View {
 
   private var title: Text {
     switch kind {
+    case .call(let name):
+      Text(verbatim: name)
     case .continueSession:
       Text("Continue", tableName: "Today", comment: "Continues today's session")
     case .keepLearning:
@@ -552,7 +567,8 @@ struct BlockRow: View {
   var failed = false
 
   var body: some View {
-    let title = BlockRowTitle(words: block.displayTitle, marks: titleMarks)
+    let title = BlockRowTitle(
+      words: block.displayTitle, aside: block.unitCallSituation, marks: titleMarks)
     let titleStyle: TypeStyle = isNext ? .nextBlockTitle : .rowTitle
 
     // The next row is a title, its sentence and its chip line, so its mark keeps to the title's
@@ -588,7 +604,11 @@ struct BlockRow: View {
       trailing
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: block.displayTitle + spokenState))
+    .accessibilityLabel(
+      Text(
+        verbatim: [block.displayTitle, block.unitCallSituation].compactMap(\.self).joinedFacts()
+          + spokenState)
+    )
     .accessibilityHint(block.remedialLine.map { Text($0) } ?? Text(verbatim: ""))
     .accessibilityValue(
       isNext
@@ -701,15 +721,23 @@ private struct BlockRowTitle: View {
   @Environment(\.legibilityWeight) private var legibility
 
   let words: String
+  /// Main's unit call situation: after the title, quiet, as "Call Ana · Ordering lunch".
+  var aside: String?
   let marks: [String]
 
   private static let gap = "\u{00A0}\u{2060}"
 
   var body: some View {
     let label = Text(verbatim: words)
+    let named = aside.map { aside in
+      let rest = Text(verbatim: "\u{00A0}· \(aside)")
+        .fontWeight(.regular)
+        .foregroundStyle(.mutedForeground)
+      return Text("\(label)\(rest)")
+    }
     let font = style.uiFont(dynamicTypeSize: dynamicTypeSize, legibility: legibility)
     let gap = Text(verbatim: Self.gap).layoutDecoration()
-    let title = symbols(for: font).reduce(label) { title, image in
+    let title = symbols(for: font).reduce(named ?? label) { title, image in
       let insets = image.alignmentRectInsets
       let centerFromBottom = (image.size.height - insets.top + insets.bottom) / 2
       let centered = image.withBaselineOffset(fromBottom: centerFromBottom - font.xHeight / 2)

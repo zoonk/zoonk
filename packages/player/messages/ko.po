@@ -57,16 +57,6 @@ msgctxt "82b3Fd"
 msgid "Turn it"
 msgstr "돌리기"
 
-#: src/activities/_components/activity-data-note.tsx
-msgctxt "9we_u3"
-msgid "Example numbers, not real data"
-msgstr "실제 데이터가 아닌 예시 수치예요"
-
-#: src/activities/_components/activity-data-note.tsx
-msgctxt "WFoGUE"
-msgid "Source:"
-msgstr "출처:"
-
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
 msgid "Your guess is close to the real value."
@@ -208,6 +198,11 @@ msgid "Running…"
 msgstr "실행하고 있어요…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "처음부터 다시 시작하기"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
@@ -228,11 +223,6 @@ msgstr "다시 실행"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "실행"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "처음부터 다시 시작하기"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"

@@ -1,4 +1,6 @@
-import { type ChallengePlan } from "./challenge-plan";
+import { type BoundChallengePlan, type ChallengePlan } from "./challenge-plan";
+
+type AnyPlan = BoundChallengePlan | ChallengePlan;
 
 const MAX_PATH_STEPS = 5;
 
@@ -16,7 +18,7 @@ function emptyArrival(): ArrivalPaths {
   return { from: new Set(), known: [], withoutVisual: false };
 }
 
-function getPlanArrivals(plan: ChallengePlan): PlanArrival[] {
+function getPlanArrivals(plan: AnyPlan): PlanArrival[] {
   const decisions = new Map(plan.decisions.map((decision) => [decision.id, decision]));
   const visualIds = new Set(plan.visuals.map((entry) => entry.id));
   const arrivals = new Map<string, ArrivalPaths>();
@@ -83,7 +85,7 @@ function getVisualProblems({
   plan,
 }: {
   arrivals: ReadonlyMap<string, PlanArrival>;
-  plan: ChallengePlan;
+  plan: AnyPlan;
 }): string[] {
   const visuals = new Map(plan.visuals.map((entry) => [entry.id, entry]));
   const shown = new Map(plan.decisions.map((decision) => [decision.id, decision.visual]));
@@ -130,7 +132,7 @@ function getVisualProblems({
   );
 }
 
-export function getPlanFactProblems(plan: ChallengePlan): string[] {
+export function getPlanFactProblems(plan: AnyPlan): string[] {
   const entries = [...plan.facts, ...plan.visuals];
   const ledger = new Map(entries.map((entry) => [entry.id, entry.known]));
   const ids = entries.map((entry) => entry.id);
@@ -190,7 +192,7 @@ function formatArrival(arrival: PlanArrival): string {
   ].join("\n");
 }
 
-export function describePlanForScript(plan: ChallengePlan): string {
+export function describePlanForScript(plan: BoundChallengePlan): string {
   const facts = plan.facts.map(({ derivation: _derivation, ...fact }) => fact);
 
   return [

@@ -27,9 +27,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.zoonk.android.R
@@ -41,6 +44,7 @@ import com.zoonk.android.feature.session.StepOpenFailed
 import com.zoonk.android.feature.session.WritingRow
 import com.zoonk.android.feature.session.alreadyFixed
 import com.zoonk.android.feature.session.blockDetail
+import com.zoonk.android.feature.session.blockSituation
 import com.zoonk.android.feature.session.blockTitle
 import com.zoonk.android.feature.session.remedialLine
 import com.zoonk.android.ui.components.ButtonSize
@@ -51,6 +55,7 @@ import com.zoonk.android.ui.components.ListRowSentence
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SubjectLabel
 import com.zoonk.android.ui.components.isBlankWords
+import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.theme.zoonkType
@@ -146,29 +151,34 @@ fun DayStepRow(
                 }
             },
     ) {
-        RowTitle(blockTitle(step), isNext, muted = finished || locked, back = reason != null, draft = draft)
+        RowTitle(blockTitle(step), blockSituation(step), isNext, muted = finished || locked, back = reason != null, draft = draft)
     }
 }
 
-/** The title with its marks inline, so they follow its last word when it wraps. */
+/** The title, a unit call's situation beside it, and its marks inline, so they follow its last word when it wraps. */
 @Composable
 private fun RowTitle(
     title: String,
+    situation: String?,
     isNext: Boolean,
     muted: Boolean,
     back: Boolean,
     draft: Boolean,
 ) {
     val marks = listOfNotNull(BACK_MARK.takeIf { back }, DRAFT_MARK.takeIf { draft })
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
     val text =
         buildAnnotatedString {
             append(title)
+            situation?.let {
+                // The title's own weight, in its quiet ink: it says where, after who.
+                withStyle(SpanStyle(color = tint, fontWeight = FontWeight.Normal)) { append("$FACT_SEPARATOR$it") }
+            }
             marks.forEach {
                 append(" ")
                 appendInlineContent(it, " ")
             }
         }
-    val tint = MaterialTheme.colorScheme.onSurfaceVariant
     val inline =
         mapOf(
             BACK_MARK to R.drawable.ic_repeat,

@@ -56,6 +56,7 @@ struct CatalogStartActions: View {
           "Continue your plan", tableName: "Courses",
           comment: "Takes a learner whose goal follows this course back to Today")
       }
+      .layoutTarget("goal:\(goal.id)")
       .buttonStyle(.mainAction)
     } else if isSecondary {
       buildPlan
@@ -73,6 +74,7 @@ struct CatalogStartActions: View {
           "Try a lesson", tableName: "Courses",
           comment: "Opens one of the course's lessons to try before starting a plan")
       }
+      .layoutTarget("lesson:\(tryLessonID)")
       .buttonStyle(.outline)
     }
   }
@@ -85,6 +87,7 @@ struct CatalogStartActions: View {
         "Build my plan", tableName: "Courses",
         comment: "Opens the start screen that builds the learner's plan from this course")
     }
+    .layoutTarget("course-start:\(courseID):\(chapterID ?? "")")
   }
 
   /// Goes where the plan is: its setup while questions are left, or Today, after making the goal the

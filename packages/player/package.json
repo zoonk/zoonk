@@ -4,10 +4,12 @@
   "type": "module",
   "exports": {
     "./activities/_assets/base-maps/base-map-view": "./src/activities/_assets/base-maps/base-map-view.ts",
+    "./lesson/can-say-it": "./src/lesson/can-say-it.ts",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",
     "./lesson/lesson-player-shell": "./src/lesson/lesson-player-shell.tsx",
     "./lesson/lesson-player-types": "./src/lesson/lesson-player-types.ts",
     "./lesson/lesson-practice-step": "./src/lesson/lesson-practice-step.tsx",
+    "./lesson/say-it-step": "./src/lesson/say-it-step.tsx",
     "./messages": "./src/messages.ts",
     "./messages/*.po": "./messages/*.po",
     "./mind-maps/map-review": "./src/mind-maps/map-review.tsx",

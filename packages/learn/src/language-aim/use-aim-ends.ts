@@ -5,27 +5,32 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useRef, useState } from "react";
 import { type FinishForecast } from "../_components/finish-readout";
 
-type AimEnds = { ends: Partial<Record<LanguageAim, FinishForecast | null>>; request: number };
+type ChoiceEnds<Choice extends string> = {
+  ends: Partial<Record<Choice, FinishForecast | null>>;
+  request: number;
+};
 
 /**
- * When each aim would be reached, read from the planner as picking that aim would lay the plan out
- * (`read`, null while it isn't known). Asked only while the choices show, since each one plans the
- * goal again; an answer to an earlier ask is dropped.
+ * When the plan would end with each choice, read from the planner as picking it would lay the plan
+ * out (`read`, null while it isn't known). Asked only while the choices show, since each one plans
+ * the goal again; an answer to an earlier ask is dropped.
  */
-export function useAimEnds(read: (aim: LanguageAim) => Promise<FinishForecast | null>) {
-  const [state, setState] = useState<AimEnds>({ ends: {}, request: 0 });
+export function useChoiceEnds<Choice extends string>(
+  read: (choice: Choice) => Promise<FinishForecast | null>,
+) {
+  const [state, setState] = useState<ChoiceEnds<Choice>>({ ends: {}, request: 0 });
   const last = useRef(0);
 
-  const ask = (aims: readonly LanguageAim[]) => {
+  const ask = (choices: readonly Choice[]) => {
     last.current += 1;
     const request = last.current;
     setState({ ends: {}, request });
 
-    for (const aim of aims) {
-      void safeAsync(() => read(aim)).then(({ data }) => {
+    for (const choice of choices) {
+      void safeAsync(() => read(choice)).then(({ data }) => {
         setState((current) =>
           current.request === request
-            ? { ...current, ends: { ...current.ends, [aim]: data ?? null } }
+            ? { ...current, ends: { ...current.ends, [choice]: data ?? null } }
             : current,
         );
       });
@@ -33,4 +38,8 @@ export function useAimEnds(read: (aim: LanguageAim) => Promise<FinishForecast | 
   };
 
   return { ask, ends: state.ends };
+}
+
+export function useAimEnds(read: (aim: LanguageAim) => Promise<FinishForecast | null>) {
+  return useChoiceEnds(read);
 }

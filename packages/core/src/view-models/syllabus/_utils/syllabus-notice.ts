@@ -1,6 +1,6 @@
 import "server-only";
 import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
-import { getWrittenTasks } from "../../../exams/_utils/written-tasks";
+import { getWrittenSections, getWrittenTasks } from "../../../exams/_utils/written-tasks";
 import { type ExamPicks, toChosenStructure } from "../../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
 import { formatExamName } from "../../../exams/exam-name";
@@ -74,6 +74,7 @@ export async function loadNotice(
     ),
     topicHeadings: getTopicHeadings(subject.topicGroups),
     topics: subject.topics,
+    writtenSections: getWrittenSections({ structure, subject }),
     writtenTasks: getWrittenTasks({ structure, subject }),
   }));
 

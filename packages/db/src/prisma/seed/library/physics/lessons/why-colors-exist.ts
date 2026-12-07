@@ -144,7 +144,7 @@ export const whyColorsExistLesson: SeedLesson = {
           tolerance: { kind: "absolute", value: 1 },
           unit: "nm",
         },
-        data: { source: { publisher: "NIST", title: "Atomic Spectra Database: hydrogen lines" } },
+        data: { isExample: true },
         fields: {
           compareAt: 1.89,
           outputs: [

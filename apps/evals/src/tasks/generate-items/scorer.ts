@@ -1,5 +1,6 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import {
   type GeneratedItem,
   type ItemFormat,
@@ -7,10 +8,12 @@ import {
   type OptionSelect,
 } from "@zoonk/ai/tasks/items/item-schemas";
 import { checkItem, findOwnEmDashes, toCheckedItem } from "@zoonk/core/library/items/item-checks";
+import { drawItemVisual } from "@zoonk/core/library/items/item-visuals";
 import { GENERATE_ITEMS_SCORE_CATEGORIES } from "./score-categories";
 import { type GenerateItemsExpected } from "./test-cases";
 
 export type GenerateItemsCase = {
+  data?: ConfirmedDataTable[];
   examFormat?: {
     entry?: NumericEntry | null;
     optionCount?: number | null;
@@ -21,21 +24,35 @@ export type GenerateItemsCase = {
   targetLanguage?: string | null;
 };
 
+function checkGeneratedItem({
+  index,
+  input,
+  item: written,
+}: {
+  index: number;
+  input: GenerateItemsCase;
+  item: GeneratedItem;
+}) {
+  const drawn = drawItemVisual({ item: written, tables: input.data ?? [] });
+
+  const checked = toCheckedItem({
+    answerFormat: {
+      entry: input.examFormat?.entry ?? undefined,
+      select: input.examFormat?.select ?? undefined,
+    },
+    format: input.format,
+    index,
+    item: drawn.item,
+    language: input.language,
+    optionCount: input.examFormat?.optionCount ?? null,
+    optionLanguage: input.targetLanguage,
+  });
+
+  return { ...checked, problems: [...drawn.problems, ...checked.problems] };
+}
+
 function blockedItems(items: GeneratedItem[], input: GenerateItemsCase) {
-  const checked = items.map((item, index) =>
-    toCheckedItem({
-      answerFormat: {
-        entry: input.examFormat?.entry ?? undefined,
-        select: input.examFormat?.select ?? undefined,
-      },
-      format: input.format,
-      index,
-      item,
-      language: input.language,
-      optionCount: input.examFormat?.optionCount ?? null,
-      optionLanguage: input.targetLanguage,
-    }),
-  );
+  const checked = items.map((item, index) => checkGeneratedItem({ index, input, item }));
 
   return checked.every((item) => item.problems.length > 0)
     ? checked.flatMap(({ index, problems }) =>
@@ -65,21 +82,26 @@ export const checkGeneratedItems: TaskCodeChecks<GenerateItemsExpected> = ({
     };
   }
 
-  const checked = items.map((item, index) => ({
-    item,
-    itemLocator: `items[${index}]`,
-    problems: [
-      ...checkItem({
-        expectedFormat: input.format,
-        item,
-        language: input.language,
-        optionCount: input.examFormat?.optionCount ?? null,
-        ...(input.examFormat?.entry ? { entry: input.examFormat.entry } : {}),
-        ...(input.examFormat?.select ? { select: input.examFormat.select } : {}),
-      }),
-      ...findOwnEmDashes(item),
-    ].map((problem) => `Item ${index + 1}: ${problem}`),
-  }));
+  const checked = items.map((written, index) => {
+    const { item, problems } = drawItemVisual({ item: written, tables: input.data ?? [] });
+
+    return {
+      item,
+      itemLocator: `items[${index}]`,
+      problems: [
+        ...problems,
+        ...checkItem({
+          expectedFormat: input.format,
+          item,
+          language: input.language,
+          optionCount: input.examFormat?.optionCount ?? null,
+          ...(input.examFormat?.entry ? { entry: input.examFormat.entry } : {}),
+          ...(input.examFormat?.select ? { select: input.examFormat.select } : {}),
+        }),
+        ...findOwnEmDashes(item),
+      ].map((problem) => `Item ${index + 1}: ${problem}`),
+    };
+  });
 
   const passing = checked.filter((entry) => entry.problems.length === 0);
 

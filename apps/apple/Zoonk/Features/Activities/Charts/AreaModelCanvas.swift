@@ -102,10 +102,15 @@ struct AreaModelCanvas: View {
 
   var body: some View {
     let total = pieces.reduce(0, +)
-    let sum =
-      "\(pieces.map { ActivityNumberFormat.format($0) }.joined(separator: " + ")) = \(hidesTotal ? "?" : ActivityNumberFormat.format(total, unit: unit))"
 
     ChartsCanvas {
+      // Checked, the board no longer splits, so the hint goes, in room it keeps.
+      Text("Drag to split", tableName: "ActivitiesCharts")
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .opacity(isChecked ? 0 : 1)
+        .accessibilityHidden(isChecked)
+
       if fields.isArea {
         AreaGrid(sides: $sides, isEnabled: !isChecked)
           .chartsPlotText()
@@ -121,8 +126,11 @@ struct AreaModelCanvas: View {
           .chartsPlotText()
       }
 
-      ChartsReadout(text: sum)
-        .accessibilityHidden(true)
+      ChartsSum(
+        parts: pieces.map { ChartsSum.Part(text: ActivityNumberFormat.format($0)) },
+        total: ActivityNumberFormat.format(total, unit: unit), hidesTotal: hidesTotal
+      )
+      .accessibilityHidden(true)
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: summary(total: total)))

@@ -14,6 +14,7 @@ import { buildCheckpointBlock, buildMockDay } from "./_utils/planned-checkpoint-
 import { type PracticeTopic, buildPracticeBlocks } from "./_utils/practice-blocks";
 import { type RemedialWork, fundRemedialBlocks } from "./_utils/remedial-blocks";
 import { fillReview, planDayReview } from "./_utils/review-block";
+import { type SayItWork, placeSayIts } from "./_utils/say-it-blocks";
 import {
   getLessonMinutes,
   getNewLessons,
@@ -97,6 +98,7 @@ export type SessionBuildInput = {
   remedial?: RemedialWork;
   /** A selected review is identified before Open assigns its persisted row ID. */
   reviewPlanItemKey?: string | null;
+  sayIt?: SayItWork;
   /** Reviews weak studied topics when nothing is due and no other work remains. */
   weakestReview?: boolean;
   /** Today's time for each lesson someone is still writing, at its place in the plan: it holds what the lessons before it leave, and practice and review leave that free so it fits once written. */
@@ -136,6 +138,13 @@ export function buildSessionBlocks(day: SessionBuildInput): {
   };
 }
 
+/** A unit's call is optional time on top of the day, so it never waits for room in it. */
+function getUnitCallBlocks(input: SessionBuildInput): PlannedBlock[] {
+  return input.checkpoints
+    .filter((checkpoint) => checkpoint.unitCall)
+    .map((checkpoint) => buildCheckpointBlock(checkpoint));
+}
+
 function buildDayBlocks(day: SessionBuildInput) {
   const input = {
     ...day,
@@ -153,7 +162,7 @@ function buildDayBlocks(day: SessionBuildInput) {
   const dayBudget = Math.max(0, available - redoMinutes);
 
   if (dayBudget < MIN_BLOCK_MINUTES && (redos.length === 0 || input.produces.length === 0)) {
-    return { blocks: [...redos], plannedMinutes: redoMinutes };
+    return { blocks: [...getUnitCallBlocks(input), ...redos], plannedMinutes: redoMinutes };
   }
 
   if (input.mockReplacesDay) {
@@ -171,7 +180,10 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
   const budget = dayBudget - produceMinutes;
 
   if (budget < MIN_BLOCK_MINUTES) {
-    return { blocks: input.produces.map(toProduceBlock), plannedMinutes: produceMinutes };
+    return {
+      blocks: [...getUnitCallBlocks(input), ...input.produces.map(toProduceBlock)],
+      plannedMinutes: produceMinutes,
+    };
   }
 
   const { available, calendar, checkpoints, leading, planItems } = fundSessionChallenges(
@@ -189,7 +201,9 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
     };
   }
 
-  const checkpointMinutes = checkpoints.reduce((total, entry) => total + entry.minutes, 0);
+  const checkpointMinutes = checkpoints
+    .filter((entry) => !entry.unitCall)
+    .reduce((total, entry) => total + entry.minutes, 0);
 
   const { review, reviewInput } = planDayReview({ budget, checkpointMinutes, input });
 
@@ -239,6 +253,9 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
 
   const built = [
     review,
+    ...calendar
+      .filter((checkpoint) => checkpoint.unitCall)
+      .map((checkpoint) => buildCheckpointBlock(checkpoint)),
     ...reinforcement.map((lesson) => toLessonBlock(lesson, true)),
     ...stretch.map((entry) =>
       entry.kind === "lesson"
@@ -256,7 +273,9 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
       topics: input.topics,
     }),
     ...input.produces.map(toProduceBlock),
-    ...calendar.map((checkpoint) => buildCheckpointBlock(checkpoint)),
+    ...calendar
+      .filter((checkpoint) => !checkpoint.unitCall)
+      .map((checkpoint) => buildCheckpointBlock(checkpoint)),
   ].filter((block) => block !== null);
 
   const filled = fillRemainingLessonTime({
@@ -272,5 +291,10 @@ function buildMixedDay(input: SessionBuildInput, dayBudget: number) {
     writingMinutes,
   });
 
-  return fundRemedialBlocks({ ...filled, budget: dayBudget, input, writingMinutes });
+  const funded = fundRemedialBlocks({ ...filled, budget: dayBudget, input, writingMinutes });
+
+  return {
+    ...funded,
+    blocks: placeSayIts({ blocks: funded.blocks, practice: input.practice, work: input.sayIt }),
+  };
 }

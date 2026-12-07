@@ -229,6 +229,17 @@ export const EXCEPTIONS: AlignmentException[] = [
     scenario: "exam.detail",
   },
   {
+    configuration: "phone touch",
+    issue: 3771,
+    maxMeasured: 63,
+    piece: "page",
+    reason:
+      "The verdict bar's save word wraps out of its one-line row beside a long verdict on purpose, leaving the glyph; the cut check reads it as cut, on main too",
+    relation: "cut",
+    scenario: "/preview",
+    words: "Saved Saved to your mistakes",
+  },
+  {
     configuration: "phone touch pt text ×2",
     issue: 2331,
     maxMeasured: 36,

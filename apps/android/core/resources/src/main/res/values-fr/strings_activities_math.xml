@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "906fc7ad1d2ed041b53e533903828bea9e33d49a79e6ee6b2809cb1cf6cc26ff",
   "activities_math_area_parts": "5b7c5a64357956a8b81ebcfcf85d83c3a6721fedfdc85cb3de5e57d6a9c3ad04",
   "activities_math_area_split_height": "969873a6b2dfb2934638c563795de4bd362766e45459e41fa8688f2b88a641a5",
   "activities_math_area_split_width": "f5eb0553af2a175d87ec55952f24d302b05a8fb956fdaa85923e61fe9c4cb61d",
@@ -134,6 +135,8 @@
         <item quantity="other">Découpage en %1$d parties : %2$s.</item>
     </plurals>
     <string name="activities_math_area_total">Ensemble, elles donnent %1$s.</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Fais glisser pour diviser</string>
     <string name="activities_math_area_split_width">Diviser dans le sens de la largeur</string>
     <string name="activities_math_area_split_height">Diviser dans le sens de la hauteur</string>
     <string name="activities_math_balance_description">Une balance. Plateau gauche : %1$s. Plateau droit : %2$s.</string>

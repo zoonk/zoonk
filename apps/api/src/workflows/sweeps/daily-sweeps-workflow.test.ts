@@ -517,16 +517,19 @@ describe(dailySweepsWorkflow, () => {
     expect(started).not.toContain(second.lesson.id);
   });
 
-  it("starts one run tagging the skills without a level that a language plan's items or graph use", async () => {
-    const [user, inItem, inGraph, survivor, tagged, exhausted, learnOnly] = await Promise.all([
-      userFixture(),
-      languageSkillFixture(),
-      languageSkillFixture(),
-      languageSkillFixture(),
-      languageSkillFixture({ cefrLevel: "A1" }),
-      languageSkillFixture({ cefrAttempts: 8 }),
-      languageSkillFixture(),
-    ]);
+  it("starts one run tagging the skills without a level or a mode that a language plan or a shared language graph uses", async () => {
+    const [user, inItem, inGraph, survivor, levelOnly, tagged, exhausted, learnOnly, sharedOnly] =
+      await Promise.all([
+        userFixture(),
+        languageSkillFixture(),
+        languageSkillFixture(),
+        languageSkillFixture(),
+        languageSkillFixture({ cefrLevel: "A1" }),
+        languageSkillFixture({ cefrLevel: "A1", mainMode: "reading" }),
+        languageSkillFixture({ cefrAttempts: 8 }),
+        languageSkillFixture(),
+        languageSkillFixture(),
+      ]);
 
     const [merged, languageGoal, learnGoal] = await Promise.all([
       languageSkillFixture({ mergedIntoId: survivor.id }),
@@ -535,8 +538,21 @@ describe(dailySweepsWorkflow, () => {
     ]);
 
     const [languagePlan] = await Promise.all([
-      planFixture({ goalId: languageGoal.id, graph: { skills: plannedSkills([inGraph, tagged]) } }),
+      planFixture({
+        goalId: languageGoal.id,
+        graph: { skills: plannedSkills([inGraph, levelOnly, tagged]) },
+      }),
       planFixture({ goalId: learnGoal.id, graph: { skills: plannedSkills([learnOnly]) } }),
+      prisma.languageSkillGraph.create({
+        data: {
+          generatedAt: new Date(),
+          graph: { skills: plannedSkills([sharedOnly]) },
+          model: "test",
+          promptKey: randomUUID(),
+          promptVersion: "test",
+          runId: "test",
+        },
+      }),
     ]);
 
     await Promise.all(
@@ -555,7 +571,9 @@ describe(dailySweepsWorkflow, () => {
     const [, args, options] = runs[0] ?? [];
     const [{ skillIds, wait }] = args as [{ skillIds: string[]; wait: string }];
 
-    expect(skillIds).toStrictEqual(expect.arrayContaining([inItem.id, inGraph.id, survivor.id]));
+    expect(skillIds).toStrictEqual(
+      expect.arrayContaining([inItem.id, inGraph.id, survivor.id, levelOnly.id, sharedOnly.id]),
+    );
 
     for (const skill of [merged, tagged, exhausted, learnOnly]) {
       expect(skillIds).not.toContain(skill.id);

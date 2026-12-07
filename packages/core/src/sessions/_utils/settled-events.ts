@@ -1,9 +1,10 @@
 import { type PlanItem } from "@zoonk/db";
 import { isWeeklyChallengeItem } from "../../checkpoints/_utils/load-weekly-challenge";
+import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { type PlanSettings } from "../../plans/planner/plan-state";
 
-type EventItem = Pick<PlanItem, "kind" | "scheduledFor" | "status">;
+type EventItem = Pick<PlanItem, "kind" | "scheduledFor" | "status"> & { facts?: unknown };
 
 /** Start's missed-days settle re-dates these, which changes their date-based keys: a past event, or today's mock that neither the learner moved there nor the plan funded. */
 function isRedatedBySettle({
@@ -15,7 +16,7 @@ function isRedatedBySettle({
   kept: ReadonlySet<string>;
   today: Date;
 }): boolean {
-  if (item.status !== "todo" || !item.scheduledFor) {
+  if (item.status !== "todo" || !item.scheduledFor || readUnitCallFact(item.facts)) {
     return false;
   }
 

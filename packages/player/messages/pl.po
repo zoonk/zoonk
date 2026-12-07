@@ -57,16 +57,6 @@ msgctxt "82b3Fd"
 msgid "Turn it"
 msgstr "Obróć"
 
-#: src/activities/_components/activity-data-note.tsx
-msgctxt "9we_u3"
-msgid "Example numbers, not real data"
-msgstr "Przykładowe liczby, a nie rzeczywiste dane"
-
-#: src/activities/_components/activity-data-note.tsx
-msgctxt "WFoGUE"
-msgid "Source:"
-msgstr "Źródło:"
-
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
 msgid "Your guess is close to the real value."
@@ -208,6 +198,11 @@ msgid "Running…"
 msgstr "Program działa…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Zacznij od nowa"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
@@ -228,11 +223,6 @@ msgstr "Uruchom ponownie"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "Uruchom"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Zacznij od nowa"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"

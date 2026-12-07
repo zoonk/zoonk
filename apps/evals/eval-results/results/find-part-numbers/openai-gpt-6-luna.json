@@ -1,0 +1,822 @@
+{
+  "modelId": "openai/gpt-6-luna",
+  "results": [
+    {
+      "outputHash": "cb67e94e1006a0a6d6acfd77e2120c93ab8ce40d9f9e710ed8284851cb36682e",
+      "steps": [
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "Biyoloji": {
+            "Alan Yeterlilik Testleri (AYT)": {
+              "maxPoints": null,
+              "questions": 13
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 6
+            }
+          },
+          "Fizik": {
+            "Alan Yeterlilik Testleri (AYT)": {
+              "maxPoints": null,
+              "questions": 14
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 7
+            }
+          },
+          "Kimya": {
+            "Alan Yeterlilik Testleri (AYT)": {
+              "maxPoints": null,
+              "questions": 13
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 7
+            }
+          }
+        },
+        "id": "tr-yks-2025-ayt-science-1",
+        "language": "tr",
+        "userInput": {
+          "documents": [
+            {
+              "text": "Tablo 1A TYT’deki Testler ve Kapsamları\n| | Testlerin Kapsamı | Soru Sayısı |\n| Türkçe Testi | Türkçeyi doğru kullanma, okuduğunu anlama ve yorumlama, kelime hazinesi, temel cümle bilgisi ve imla kurallarını kullanma becerilerini ölçmeye yönelik sorular | 40 |\n| Sosyal Bilimler Testi | Tarih, Coğrafya, Din Kültürü ve Ahlak Bilgisi, Felsefe alanlarındaki temel kavram ve ilkeleri kullanma becerilerini ölçmeye yönelik sorular | |\n| | Tarih | 5 |\n| | Coğrafya | 5 |\n| | Felsefe | 5 |\n| | Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe soruları) | 5 |\n| Temel Matematik Testi | Temel Matematik kavramlarını kullanma ve bu kavramları kullanarak işlem yapma, temel matematiksel ilişkilerden yararlanarak soyut işlemler yapma, temel matematik prensiplerini ve işlemlerini gündelik hayatta uygulama becerilerini ölçmeye yönelik sorular | 40 |\n| Fen Bilimleri Testi | Biyoloji, Fizik ve Kimya alanlarındaki temel kavram ve ilkeleri kullanma becerilerini ölçmeye yönelik sorular | |\n| | Fizik | 7 |\n| | Kimya | 7 |\n| | Biyoloji | 6 |\nTablo 1B YKS’deki Testler ve Soru Sayıları\n| | Testler | Soru Sayısı |\n| Temel Yeterlilik Testi (TYT) | Türkçe Testi | 40 |\n| | Sosyal Bilimler Testi: Tarih | 5 |\n| | Coğrafya | 5 |\n| | Felsefe | 5 |\n| | Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe soruları) | 5 |\n| | Temel Matematik Testi | 40 |\n| | Fen Bilimleri Testi: Fizik | 7 |\n| | Kimya | 7 |\n| | Biyoloji | 6 |\n| Alan Yeterlilik Testleri (AYT) | Türk Dili ve Edebiyatı-Sosyal Bilimler-1 Testi: Türk Dili ve Edebiyatı | 24 |\n| | Tarih-1 | 10 |\n| | Coğrafya-1* | 6 |\n| | Sosyal Bilimler-2 Testi: Tarih-2 | 11 |\n| | Coğrafya-2 | 11 |\n| | Felsefe Grubu (Felsefe, Psikoloji, Sosyoloji, Mantık) | 12 |\n| | Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe Grubu soruları) | 6 |\n| | Matematik Testi | 40 |\n| | Fen Bilimleri Testi: Fizik | 14 |\n| | Kimya | 13 |\n| | Biyoloji | 13 |\n| Yabancı Dil Testi (YDT) | Yabancı Dil Testi | 80 |",
+              "title": "2025 Yükseköğretim Kurumları Sınavı (YKS) Kılavuzu"
+            }
+          ],
+          "exam": "Yükseköğretim Kurumları Sınavı (YKS) 2025, SAY",
+          "language": "tr",
+          "subjects": [
+            {
+              "group": "Temel Yeterlilik Testi (TYT)",
+              "name": "Fizik",
+              "otherGroups": [
+                "Alan Yeterlilik Testleri (AYT)"
+              ],
+              "questions": 7
+            },
+            {
+              "group": "Temel Yeterlilik Testi (TYT)",
+              "name": "Kimya",
+              "otherGroups": [
+                "Alan Yeterlilik Testleri (AYT)"
+              ],
+              "questions": 7
+            },
+            {
+              "group": "Temel Yeterlilik Testi (TYT)",
+              "name": "Biyoloji",
+              "otherGroups": [
+                "Alan Yeterlilik Testleri (AYT)"
+              ],
+              "questions": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "8d414e1d893d95b7093ee4a841a0266e4c1d0e5ed01aac523594d978bd3d3a5c",
+      "steps": [
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "Biyoloji": {
+            "Alan Yeterlilik Testleri (AYT)": {
+              "maxPoints": null,
+              "questions": 13
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 6
+            }
+          },
+          "Fizik": {
+            "Alan Yeterlilik Testleri (AYT)": {
+              "maxPoints": null,
+              "questions": 14
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 7
+            }
+          },
+          "Kimya": {
+            "Alan Yeterlilik Testleri (AYT)": {
+              "maxPoints": null,
+              "questions": 13
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 7
+            }
+          }
+        },
+        "id": "tr-yks-2025-ayt-science-2",
+        "language": "tr",
+        "userInput": {
+          "documents": [
+            {
+              "text": "Tablo 1A TYT’deki Testler ve Kapsamları\n| | Testlerin Kapsamı | Soru Sayısı |\n| Türkçe Testi | Türkçeyi doğru kullanma, okuduğunu anlama ve yorumlama, kelime hazinesi, temel cümle bilgisi ve imla kurallarını kullanma becerilerini ölçmeye yönelik sorular | 40 |\n| Sosyal Bilimler Testi | Tarih, Coğrafya, Din Kültürü ve Ahlak Bilgisi, Felsefe alanlarındaki temel kavram ve ilkeleri kullanma becerilerini ölçmeye yönelik sorular | |\n| | Tarih | 5 |\n| | Coğrafya | 5 |\n| | Felsefe | 5 |\n| | Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe soruları) | 5 |\n| Temel Matematik Testi | Temel Matematik kavramlarını kullanma ve bu kavramları kullanarak işlem yapma, temel matematiksel ilişkilerden yararlanarak soyut işlemler yapma, temel matematik prensiplerini ve işlemlerini gündelik hayatta uygulama becerilerini ölçmeye yönelik sorular | 40 |\n| Fen Bilimleri Testi | Biyoloji, Fizik ve Kimya alanlarındaki temel kavram ve ilkeleri kullanma becerilerini ölçmeye yönelik sorular | |\n| | Fizik | 7 |\n| | Kimya | 7 |\n| | Biyoloji | 6 |\nTablo 1B YKS’deki Testler ve Soru Sayıları\n| | Testler | Soru Sayısı |\n| Temel Yeterlilik Testi (TYT) | Türkçe Testi | 40 |\n| | Sosyal Bilimler Testi: Tarih | 5 |\n| | Coğrafya | 5 |\n| | Felsefe | 5 |\n| | Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe soruları) | 5 |\n| | Temel Matematik Testi | 40 |\n| | Fen Bilimleri Testi: Fizik | 7 |\n| | Kimya | 7 |\n| | Biyoloji | 6 |\n| Alan Yeterlilik Testleri (AYT) | Türk Dili ve Edebiyatı-Sosyal Bilimler-1 Testi: Türk Dili ve Edebiyatı | 24 |\n| | Tarih-1 | 10 |\n| | Coğrafya-1* | 6 |\n| | Sosyal Bilimler-2 Testi: Tarih-2 | 11 |\n| | Coğrafya-2 | 11 |\n| | Felsefe Grubu (Felsefe, Psikoloji, Sosyoloji, Mantık) | 12 |\n| | Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe Grubu soruları) | 6 |\n| | Matematik Testi | 40 |\n| | Fen Bilimleri Testi: Fizik | 14 |\n| | Kimya | 13 |\n| | Biyoloji | 13 |\n| Yabancı Dil Testi (YDT) | Yabancı Dil Testi | 80 |",
+              "title": "2025 Yükseköğretim Kurumları Sınavı (YKS) Kılavuzu"
+            }
+          ],
+          "exam": "Yükseköğretim Kurumları Sınavı (YKS) 2025, SAY",
+          "language": "tr",
+          "subjects": [
+            {
+              "group": "Temel Yeterlilik Testi (TYT)",
+              "name": "Fizik",
+              "otherGroups": [
+                "Alan Yeterlilik Testleri (AYT)"
+              ],
+              "questions": 7
+            },
+            {
+              "group": "Temel Yeterlilik Testi (TYT)",
+              "name": "Kimya",
+              "otherGroups": [
+                "Alan Yeterlilik Testleri (AYT)"
+              ],
+              "questions": 7
+            },
+            {
+              "group": "Temel Yeterlilik Testi (TYT)",
+              "name": "Biyoloji",
+              "otherGroups": [
+                "Alan Yeterlilik Testleri (AYT)"
+              ],
+              "questions": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "7a45a576e346ca297f3f576abec51c06a4d895144f07df136a553a17156d5ccc",
+      "steps": [
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "Biyoloji": {
+            "Alan Yeterlilik Testleri (AYT)": {
+              "maxPoints": null,
+              "questions": 13
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 6
+            }
+          },
+          "Fizik": {
+            "Alan Yeterlilik Testleri (AYT)": {
+              "maxPoints": null,
+              "questions": 14
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 7
+            }
+          },
+          "Kimya": {
+            "Alan Yeterlilik Testleri (AYT)": {
+              "maxPoints": null,
+              "questions": 13
+            },
+            "Temel Yeterlilik Testi (TYT)": {
+              "maxPoints": null,
+              "questions": 7
+            }
+          }
+        },
+        "id": "tr-yks-2025-ayt-science-3",
+        "language": "tr",
+        "userInput": {
+          "documents": [
+            {
+              "text": "Tablo 1A TYT’deki Testler ve Kapsamları\n| | Testlerin Kapsamı | Soru Sayısı |\n| Türkçe Testi | Türkçeyi doğru kullanma, okuduğunu anlama ve yorumlama, kelime hazinesi, temel cümle bilgisi ve imla kurallarını kullanma becerilerini ölçmeye yönelik sorular | 40 |\n| Sosyal Bilimler Testi | Tarih, Coğrafya, Din Kültürü ve Ahlak Bilgisi, Felsefe alanlarındaki temel kavram ve ilkeleri kullanma becerilerini ölçmeye yönelik sorular | |\n| | Tarih | 5 |\n| | Coğrafya | 5 |\n| | Felsefe | 5 |\n| | Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe soruları) | 5 |\n| Temel Matematik Testi | Temel Matematik kavramlarını kullanma ve bu kavramları kullanarak işlem yapma, temel matematiksel ilişkilerden yararlanarak soyut işlemler yapma, temel matematik prensiplerini ve işlemlerini gündelik hayatta uygulama becerilerini ölçmeye yönelik sorular | 40 |\n| Fen Bilimleri Testi | Biyoloji, Fizik ve Kimya alanlarındaki temel kavram ve ilkeleri kullanma becerilerini ölçmeye yönelik sorular | |\n| | Fizik | 7 |\n| | Kimya | 7 |\n| | Biyoloji | 6 |\nTablo 1B YKS’deki Testler ve Soru Sayıları\n| | Testler | Soru Sayısı |\n| Temel Yeterlilik Testi (TYT) | Türkçe Testi | 40 |\n| | Sosyal Bilimler Testi: Tarih | 5 |\n| | Coğrafya | 5 |\n| | Felsefe | 5 |\n| | Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe soruları) | 5 |\n| | Temel Matematik Testi | 40 |\n| | Fen Bilimleri Testi: Fizik | 7 |\n| | Kimya | 7 |\n| | Biyoloji | 6 |\n| Alan Yeterlilik Testleri (AYT) | Türk Dili ve Edebiyatı-Sosyal Bilimler-1 Testi: Türk Dili ve Edebiyatı | 24 |\n| | Tarih-1 | 10 |\n| | Coğrafya-1* | 6 |\n| | Sosyal Bilimler-2 Testi: Tarih-2 | 11 |\n| | Coğrafya-2 | 11 |\n| | Felsefe Grubu (Felsefe, Psikoloji, Sosyoloji, Mantık) | 12 |\n| | Din Kültürü ve Ahlak Bilgisi (veya ilave Felsefe Grubu soruları) | 6 |\n| | Matematik Testi | 40 |\n| | Fen Bilimleri Testi: Fizik | 14 |\n| | Kimya | 13 |\n| | Biyoloji | 13 |\n| Yabancı Dil Testi (YDT) | Yabancı Dil Testi | 80 |",
+              "title": "2025 Yükseköğretim Kurumları Sınavı (YKS) Kılavuzu"
+            }
+          ],
+          "exam": "Yükseköğretim Kurumları Sınavı (YKS) 2025, SAY",
+          "language": "tr",
+          "subjects": [
+            {
+              "group": "Temel Yeterlilik Testi (TYT)",
+              "name": "Fizik",
+              "otherGroups": [
+                "Alan Yeterlilik Testleri (AYT)"
+              ],
+              "questions": 7
+            },
+            {
+              "group": "Temel Yeterlilik Testi (TYT)",
+              "name": "Kimya",
+              "otherGroups": [
+                "Alan Yeterlilik Testleri (AYT)"
+              ],
+              "questions": 7
+            },
+            {
+              "group": "Temel Yeterlilik Testi (TYT)",
+              "name": "Biyoloji",
+              "otherGroups": [
+                "Alan Yeterlilik Testleri (AYT)"
+              ],
+              "questions": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "d174987333ede26f60f393a31933feab097484646c1fbedf59e2d9abc267d442",
+      "steps": [
+        {
+          "conclusion": "Subjects 5/5",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 5/5",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 5/5",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "Linguagens e suas Tecnologias": {
+            "Prova de Conhecimentos Específicos e Redação (2ª fase)": {
+              "maxPoints": null,
+              "questions": 12
+            }
+          }
+        },
+        "id": "pt-unesp-2026-second-phase-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Vestibular Unesp 2026 – Manual do Candidato",
+              "url": "https://vestibular.unesp.br/Home/manualdocandidato/vestibular-unesp-2026----manual-do-candidato.pdf"
+            }
+          ],
+          "exam": "Vestibular Unesp 2026",
+          "language": "pt",
+          "ownTests": [
+            "Redação"
+          ],
+          "subjects": [
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Linguagens e suas Tecnologias",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Linguagens"
+            },
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Ciências Humanas e Sociais Aplicadas",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Ciências Humanas"
+            },
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Ciências da Natureza e suas Tecnologias",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Ciências da Natureza"
+            },
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Matemática e suas Tecnologias",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Matemática"
+            },
+            {
+              "group": "Prova de Conhecimentos Específicos e Redação (2ª fase)",
+              "name": "Redação",
+              "questions": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "208cfcf69daaa1d3a96d1b173f8c38425c0a266ac211bd715f1a98665006082e",
+      "steps": [
+        {
+          "conclusion": "Subjects 4/5. Linguagens e suas Tecnologias: [] instead of [[\"Prova de Conhecimentos Específicos e Redação (2ª fase)\",null,12]]",
+          "kind": "majorErrors",
+          "score": 8.4
+        },
+        {
+          "conclusion": "Subjects 4/5. Linguagens e suas Tecnologias: [] instead of [[\"Prova de Conhecimentos Específicos e Redação (2ª fase)\",null,12]]",
+          "kind": "minorErrors",
+          "score": 8.4
+        },
+        {
+          "conclusion": "Subjects 4/5. Linguagens e suas Tecnologias: [] instead of [[\"Prova de Conhecimentos Específicos e Redação (2ª fase)\",null,12]]",
+          "kind": "potentialImprovements",
+          "score": 8.4
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "Linguagens e suas Tecnologias": {
+            "Prova de Conhecimentos Específicos e Redação (2ª fase)": {
+              "maxPoints": null,
+              "questions": 12
+            }
+          }
+        },
+        "id": "pt-unesp-2026-second-phase-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Vestibular Unesp 2026 – Manual do Candidato",
+              "url": "https://vestibular.unesp.br/Home/manualdocandidato/vestibular-unesp-2026----manual-do-candidato.pdf"
+            }
+          ],
+          "exam": "Vestibular Unesp 2026",
+          "language": "pt",
+          "ownTests": [
+            "Redação"
+          ],
+          "subjects": [
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Linguagens e suas Tecnologias",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Linguagens"
+            },
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Ciências Humanas e Sociais Aplicadas",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Ciências Humanas"
+            },
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Ciências da Natureza e suas Tecnologias",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Ciências da Natureza"
+            },
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Matemática e suas Tecnologias",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Matemática"
+            },
+            {
+              "group": "Prova de Conhecimentos Específicos e Redação (2ª fase)",
+              "name": "Redação",
+              "questions": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "c444d5b094e39915f085c38d861bb7ede96e21ecc13a3f95d3f14192c5cf689a",
+      "steps": [
+        {
+          "conclusion": "Subjects 5/5",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 5/5",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 5/5",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "Linguagens e suas Tecnologias": {
+            "Prova de Conhecimentos Específicos e Redação (2ª fase)": {
+              "maxPoints": null,
+              "questions": 12
+            }
+          }
+        },
+        "id": "pt-unesp-2026-second-phase-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Vestibular Unesp 2026 – Manual do Candidato",
+              "url": "https://vestibular.unesp.br/Home/manualdocandidato/vestibular-unesp-2026----manual-do-candidato.pdf"
+            }
+          ],
+          "exam": "Vestibular Unesp 2026",
+          "language": "pt",
+          "ownTests": [
+            "Redação"
+          ],
+          "subjects": [
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Linguagens e suas Tecnologias",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Linguagens"
+            },
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Ciências Humanas e Sociais Aplicadas",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Ciências Humanas"
+            },
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Ciências da Natureza e suas Tecnologias",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Ciências da Natureza"
+            },
+            {
+              "group": "Prova de Conhecimentos Gerais (1ª fase)",
+              "name": "Matemática e suas Tecnologias",
+              "otherGroups": [
+                "Prova de Conhecimentos Específicos e Redação (2ª fase)"
+              ],
+              "questions": null,
+              "shortName": "Matemática"
+            },
+            {
+              "group": "Prova de Conhecimentos Específicos e Redação (2ª fase)",
+              "name": "Redação",
+              "questions": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "c820cc8ad88af16a9b5323530c436fc819f54bca245bd6babcd55d65e2ff6534",
+      "steps": [
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "Biology": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
+            "Paper 2": {
+              "maxPoints": 30,
+              "questions": 3
+            }
+          },
+          "Chemistry": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
+            "Paper 2": {
+              "maxPoints": 30,
+              "questions": 3
+            }
+          },
+          "Physics": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
+            "Paper 2": {
+              "maxPoints": 40,
+              "questions": 4
+            }
+          }
+        },
+        "id": "en-two-papers-written-marks-1",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "NATIONAL SCIENCE CERTIFICATE – EXAMINATION REGULATIONS 2027\n4. The examination has two papers, and the final grade adds Paper 1 and Paper 2 with equal weight.\n4.1 Paper 1 (Objective): 60 multiple-choice questions of one mark each.\n| Subject | Questions |\n| Physics | 20 |\n| Chemistry | 20 |\n| Biology | 20 |\n4.2 Paper 2 (Written): 10 structured questions worth 100 marks in total.\n| Subject | Questions | Marks |\n| Physics | 4 | 40 |\n| Chemistry | 3 | 30 |\n| Biology | 3 | 30 |",
+              "title": "National Science Certificate regulations 2027"
+            }
+          ],
+          "exam": "National Science Certificate 2027",
+          "language": "en",
+          "subjects": [
+            {
+              "group": "Paper 1",
+              "name": "Physics",
+              "otherGroups": [
+                "Paper 2"
+              ],
+              "questions": 20
+            },
+            {
+              "group": "Paper 1",
+              "name": "Chemistry",
+              "otherGroups": [
+                "Paper 2"
+              ],
+              "questions": 20
+            },
+            {
+              "group": "Paper 1",
+              "name": "Biology",
+              "otherGroups": [
+                "Paper 2"
+              ],
+              "questions": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "8485b3e43679537d6e1c2bf5fd16a7f75b4e1a3aaf668211a62e2e7b3a64b72c",
+      "steps": [
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "Biology": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
+            "Paper 2": {
+              "maxPoints": 30,
+              "questions": 3
+            }
+          },
+          "Chemistry": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
+            "Paper 2": {
+              "maxPoints": 30,
+              "questions": 3
+            }
+          },
+          "Physics": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
+            "Paper 2": {
+              "maxPoints": 40,
+              "questions": 4
+            }
+          }
+        },
+        "id": "en-two-papers-written-marks-2",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "NATIONAL SCIENCE CERTIFICATE – EXAMINATION REGULATIONS 2027\n4. The examination has two papers, and the final grade adds Paper 1 and Paper 2 with equal weight.\n4.1 Paper 1 (Objective): 60 multiple-choice questions of one mark each.\n| Subject | Questions |\n| Physics | 20 |\n| Chemistry | 20 |\n| Biology | 20 |\n4.2 Paper 2 (Written): 10 structured questions worth 100 marks in total.\n| Subject | Questions | Marks |\n| Physics | 4 | 40 |\n| Chemistry | 3 | 30 |\n| Biology | 3 | 30 |",
+              "title": "National Science Certificate regulations 2027"
+            }
+          ],
+          "exam": "National Science Certificate 2027",
+          "language": "en",
+          "subjects": [
+            {
+              "group": "Paper 1",
+              "name": "Physics",
+              "otherGroups": [
+                "Paper 2"
+              ],
+              "questions": 20
+            },
+            {
+              "group": "Paper 1",
+              "name": "Chemistry",
+              "otherGroups": [
+                "Paper 2"
+              ],
+              "questions": 20
+            },
+            {
+              "group": "Paper 1",
+              "name": "Biology",
+              "otherGroups": [
+                "Paper 2"
+              ],
+              "questions": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "9a36bdce9fa0f7900b3f61895d759cc659cb24566e8c4ac5ed465811157f2265",
+      "steps": [
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Subjects 3/3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "Biology": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
+            "Paper 2": {
+              "maxPoints": 30,
+              "questions": 3
+            }
+          },
+          "Chemistry": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
+            "Paper 2": {
+              "maxPoints": 30,
+              "questions": 3
+            }
+          },
+          "Physics": {
+            "Paper 1": {
+              "maxPoints": null,
+              "questions": 20
+            },
+            "Paper 2": {
+              "maxPoints": 40,
+              "questions": 4
+            }
+          }
+        },
+        "id": "en-two-papers-written-marks-3",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "NATIONAL SCIENCE CERTIFICATE – EXAMINATION REGULATIONS 2027\n4. The examination has two papers, and the final grade adds Paper 1 and Paper 2 with equal weight.\n4.1 Paper 1 (Objective): 60 multiple-choice questions of one mark each.\n| Subject | Questions |\n| Physics | 20 |\n| Chemistry | 20 |\n| Biology | 20 |\n4.2 Paper 2 (Written): 10 structured questions worth 100 marks in total.\n| Subject | Questions | Marks |\n| Physics | 4 | 40 |\n| Chemistry | 3 | 30 |\n| Biology | 3 | 30 |",
+              "title": "National Science Certificate regulations 2027"
+            }
+          ],
+          "exam": "National Science Certificate 2027",
+          "language": "en",
+          "subjects": [
+            {
+              "group": "Paper 1",
+              "name": "Physics",
+              "otherGroups": [
+                "Paper 2"
+              ],
+              "questions": 20
+            },
+            {
+              "group": "Paper 1",
+              "name": "Chemistry",
+              "otherGroups": [
+                "Paper 2"
+              ],
+              "questions": 20
+            },
+            {
+              "group": "Paper 1",
+              "name": "Biology",
+              "otherGroups": [
+                "Paper 2"
+              ],
+              "questions": 20
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "taskId": "find-part-numbers"
+}

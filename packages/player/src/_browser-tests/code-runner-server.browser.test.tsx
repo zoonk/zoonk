@@ -4,7 +4,7 @@ import { type CodeRunResult } from "@zoonk/core/library/activities/programs/sand
 import { gluedIndent } from "@zoonk/learn/code/code-listing";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { checkActivity, expectVerdict } from "../_test-utils/activity-player";
 import { render } from "../_test-utils/render";
@@ -65,6 +65,35 @@ function openJava(runCode: RunCode, content: ActivityContentFor<"codeRunner"> = 
 
 const lineThree = () => page.getByRole("textbox", { name: "Line 3, yours to edit" });
 const runButton = () => page.getByRole("button", { exact: true, name: "Run" });
+
+/** The text of each row a code line wraps onto, as drawn. */
+function lineRows(number: number): string[] {
+  const line = document.querySelectorAll('[data-slot="code-line"]')[number - 1];
+  const mirror = line?.querySelector('[data-slot="activity-code-line-input"] > span');
+  const code = mirror ?? line?.children[1];
+
+  if (!code) {
+    throw new Error(`No line ${number}`);
+  }
+
+  const rows = new Map<number, string>();
+  const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent ?? "";
+
+    for (let index = 0; index < text.length; index += 1) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + 1);
+      const top = Math.round(range.getBoundingClientRect().top);
+      rows.set(top, (rows.get(top) ?? "") + text[index]);
+    }
+  }
+
+  return [...rows.values()];
+}
+
 const STALE = "You changed the code. Run it again to see the new output.";
 
 describe("a code runner in a language our servers run", () => {
@@ -256,6 +285,27 @@ describe("a code runner in a language our servers run", () => {
     expect(requests).toStrictEqual([requests[0], requests[0]]);
   });
 
+  it("keeps Try again in its place, turned off, once the answer is checked", async () => {
+    const outcomes: CodeRunOutcome[] = [printed("Hello, Java\n"), { status: "unavailable" }];
+    const runCode = vi.fn<RunCode>(async () => outcomes.shift() ?? printed(""));
+    openJava(runCode);
+
+    await lineThree().fill('        System.out.println("Hello, Java");');
+    await runButton().click();
+
+    await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
+
+    await runButton().click();
+
+    await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+
+    await expect.element(page.getByRole("button", { name: "Try again" })).toBeDisabled();
+    expect(runCode).toHaveBeenCalledTimes(2);
+  });
+
   it("puts Subscribe in Run's place when the day's runs are used up", async () => {
     openJava(async () => ({ period: "day", status: "limitReached", tier: "free" }));
     await runButton().click();
@@ -263,6 +313,61 @@ describe("a code runner in a language our servers run", () => {
     await expect.element(page.getByText("No more code runs today")).toBeVisible();
     await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
     expect(runButton().query()).toBeNull();
+  });
+
+  it("keeps the day's limit and Output in place once a run it refused is checked right", async () => {
+    const outcomes: CodeRunOutcome[] = [
+      printed("Hello, Java\n"),
+      { period: "day", status: "limitReached", tier: "free" },
+    ];
+
+    openJava(async () => outcomes.shift() ?? printed(""));
+
+    await lineThree().fill('        System.out.println("Hello, Java");');
+    await runButton().click();
+
+    await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
+
+    await runButton().click();
+
+    await expect.element(page.getByText("No more code runs today")).toBeVisible();
+
+    const output = page.getByText("Output", { exact: true });
+    const before = output.element().getBoundingClientRect().top;
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+
+    await expect.element(page.getByText("No more code runs today")).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
+    expect(output.element().getBoundingClientRect().top).toBe(before);
+  });
+
+  it("brings back the bar for the working code in the limit's room once a refused run is checked wrong", async () => {
+    const outcomes: CodeRunOutcome[] = [
+      printed("Hello\n"),
+      { period: "day", status: "limitReached", tier: "free" },
+    ];
+
+    openJava(async () => outcomes.shift() ?? printed(""));
+
+    await runButton().click();
+
+    await expect.element(page.getByText("Hello", { exact: true }).first()).toBeVisible();
+
+    await runButton().click();
+
+    await expect.element(page.getByText("No more code runs today")).toBeVisible();
+
+    const output = page.getByText("Output", { exact: true });
+    const before = output.element().getBoundingClientRect().top;
+
+    await checkActivity();
+    await expectVerdict("Not quite");
+
+    await expect.element(page.getByRole("button", { name: "Show working code" })).toBeVisible();
+    expect(page.getByRole("link", { name: "Subscribe" }).query()).toBeNull();
+    expect(output.element().getBoundingClientRect().top).toBe(before);
   });
 
   it("offers no plan for the day's run ceiling, which every plan shares, and turns Run off", async () => {
@@ -312,6 +417,31 @@ describe("a code runner in a language our servers run", () => {
   });
 
   describe("on a phone, where lines wrap", () => {
+    it("keeps the learner's line on the rows it had as a field once the answer is checked", async () => {
+      await page.viewport(393, 852);
+      document.documentElement.style.fontSize = "200%";
+
+      onTestFinished(() => {
+        document.documentElement.style.removeProperty("font-size");
+      });
+
+      openJava(async () => printed("Hello, Java\n"));
+
+      await lineThree().fill('        System.out.println("Hello, Java");');
+      await runButton().click();
+
+      await expect.element(page.getByText("Hello, Java", { exact: true }).first()).toBeVisible();
+
+      const rows = lineRows(3);
+
+      expect(rows.length).toBeGreaterThan(1);
+
+      await checkActivity();
+      await expectVerdict("Correct!");
+
+      expect(lineRows(3)).toStrictEqual(rows);
+    });
+
     it("holds Run in place and clears the result when starting over", async () => {
       await page.viewport(393, 852);
       openJava(async () => printed("Hellp, Java\n"));

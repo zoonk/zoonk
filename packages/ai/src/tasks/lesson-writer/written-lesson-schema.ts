@@ -6,7 +6,7 @@ import {
   type LessonScreenKind,
   isPlannedActivity,
 } from "../lesson-spec/lesson-spec-rules";
-import { lessonVisualSchema } from "../visuals/visual-schema";
+import { writtenVisualSchema } from "../visuals/visual-schema";
 
 const MIN_OPTIONS = 2;
 export const MAX_GUESS_OPTIONS = 4;
@@ -17,7 +17,7 @@ export const LESSON_MAP_SHAPES = ["hub", "nested"] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the kind comes first, then the setup, then the answers. */
 
-const visual = lessonVisualSchema.nullable();
+const visual = writtenVisualSchema.nullable();
 
 const hookGuessScreen = z.object({
   kind: z.literal("hookGuess"),

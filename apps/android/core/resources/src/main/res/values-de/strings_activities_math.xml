@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "9114640035785afeccb6c5105e453b8a3bd8e027ca53a9a63009b88fc6225ded",
   "activities_math_area_parts": "55c67bf8455dcf598d43f5c110f28e7db7c6b2100b0332b7a39fbe738d70cc98",
   "activities_math_area_split_height": "b8a7fcbae01436983b1e6a1769d03eb40e3de36b299877a66a241e4f27d14d35",
   "activities_math_area_split_width": "3eed815dfc6667f5563bc0234abaa90c3d5e679e08031b8b9c4f2a9ab23e48b8",
@@ -135,6 +136,8 @@
     <string name="activities_math_area_total">Zusammen ergeben sie %1$s.</string>
     <string name="activities_math_area_split_width">In der Breite teilen</string>
     <string name="activities_math_area_split_height">In der Höhe teilen</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Zum Teilen ziehen</string>
     <string name="activities_math_balance_description">Eine Waage. Linke Waagschale: %1$s. Rechte Waagschale: %2$s.</string>
     <string name="activities_math_balance_level">Die Waagschalen sind im Gleichgewicht.</string>
     <string name="activities_math_balance_left_heavier">Die linke Waagschale ist schwerer.</string>

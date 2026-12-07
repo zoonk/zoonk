@@ -21,9 +21,11 @@ function toHeader({ document, number }: { document: ResearchDocument; number: nu
 /** Text is delimited as data because documents come from the web and from learners. */
 function toTextPart({
   document,
+  maxTextLength,
   number,
 }: {
   document: ResearchDocument;
+  maxTextLength: number;
   number: number;
 }): TextPart {
   const header = toHeader({ document, number });
@@ -33,7 +35,7 @@ function toTextPart({
   }
 
   return {
-    text: `${header}\n${formatUntrustedInput({ [`DOCUMENT_${number}`]: document.text.slice(0, MAX_TEXT_LENGTH) })}`,
+    text: `${header}\n${formatUntrustedInput({ [`DOCUMENT_${number}`]: document.text.slice(0, maxTextLength) })}`,
     type: "text",
   };
 }
@@ -53,10 +55,31 @@ function toFileParts(document: ResearchDocument): FilePart[] {
   ];
 }
 
-/** Numbered from 1, so facts can cite a document by its number. */
-export function toDocumentParts(documents: ResearchDocument[]): (FilePart | TextPart)[] {
+/**
+ * Numbered from 1, so facts can cite a document by its number. `wholeText` sends each text in full,
+ * for a read whose answer sits in a notice's annexes, past the usual length.
+ */
+export function toDocumentParts(
+  documents: ResearchDocument[],
+  { wholeText = false }: { wholeText?: boolean } = {},
+): (FilePart | TextPart)[] {
+  const maxTextLength = wholeText ? Infinity : MAX_TEXT_LENGTH;
+
   return documents.flatMap((document, index) => [
-    toTextPart({ document, number: index + 1 }),
+    toTextPart({ document, maxTextLength, number: index + 1 }),
     ...toFileParts(document),
   ]);
+}
+
+/**
+ * A read that copies words reads them from the text, which its check compares with; Luna, its
+ * fallback, counts the TJPB's notice as a PDF at 196,584 input tokens and as text at about 43,000
+ * (5 Dec 2026). The API loads them this way itself (`preferText`), which also keeps an upload's
+ * PDF when its text covers only some pages; this is for documents read without it, as the evals'
+ * are.
+ */
+export function preferDocumentText(documents: ResearchDocument[]): ResearchDocument[] {
+  return documents.map((document) =>
+    document.file && document.text?.trim() ? { ...document, file: null } : document,
+  );
 }

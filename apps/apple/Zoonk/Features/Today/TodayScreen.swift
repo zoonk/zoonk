@@ -159,7 +159,7 @@ struct UnfinishedGoalSection: View {
         UnfinishedGoalCard(draft: draft)
       }
       // Main keeps it with the day's notice, a card's small gap under it.
-      .listSectionSpacing(12)
+      .sectionSpacing(12)
     }
   }
 }
@@ -408,7 +408,7 @@ private struct TodayGoalPaused: View {
               comment: "Today's title while the learner's goal is paused."))
         }
       }
-      .listSectionSpacing(.compact)
+      .sectionSpacing(.compact)
 
       TodayPracticeSection(goalID: goal.id)
     }

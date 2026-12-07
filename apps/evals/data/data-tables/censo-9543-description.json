@@ -1,0 +1,605 @@
+{
+  "Id": 9543,
+  "Nome": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade por sexo, cor ou raça e grupos de idade",
+  "Fonte": "IBGE - Censo Demográfico",
+  "Pesquisa": {
+    "Id": "CD",
+    "Nome": "Censo Demográfico",
+    "UrlSidra": "https://sidra.ibge.gov.br/pesquisa/censo-demografico",
+    "Temas": [
+      "Educação",
+      "Estatísticas multidomínio",
+      "Estatísticas multidomínio - Condições de vida, pobreza e desigualdade",
+      "Estatísticas multidomínio - Cultura, recreação e esporte",
+      "Estatísticas multidomínio - Gênero",
+      "Estatísticas multidomínio - Sociedade da Informação",
+      "Habitação",
+      "População",
+      "População - Características gerais da população",
+      "População - Componentes da dinâmica demográfica e estatísticas vitais",
+      "População - Família",
+      "População - Grupos populacionais específicos",
+      "População - Nupcialidade",
+      "Proteção social",
+      "Rendimento, despesa e consumo",
+      "Saúde",
+      "Trabalho",
+      "Trabalho - Outras formas de trabalho",
+      "Trabalho - Trabalho remunerado"
+    ]
+  },
+  "PlanoDeDivulgacao": "CD 2022 - Alfabetização",
+  "Assunto": "Educação",
+  "Notas": "1 - Dados do Universo<br />2 - No Censo Demogr&aacute;fico 2022, definiu-se como ind&iacute;gena a pessoa residente em localidades ind&iacute;genas que se declarou ind&iacute;gena pelo quesito de cor ou ra&ccedil;a ou pelo quesito se considera ind&iacute;gena; ou a pessoa residente fora das localidades ind&iacute;genas que se declarou ind&iacute;gena no quesito de cor ou ra&ccedil;a. Por essa raz&atilde;o, o total de pessoas ind&iacute;genas &eacute; superior ou igual ao total de pessoas de cor ou ra&ccedil;a declarada ind&iacute;gena, nos diferentes recortes.<br /> 3 - No Censo Demogr&aacute;fico 2022, foram consideradas localidades ind&iacute;genas aquelas que comp&otilde;em o conjunto das Terras Ind&iacute;genas, dos agrupamentos ind&iacute;genas e das demais &aacute;reas de conhecida ou potencial ocupa&ccedil;&atilde;o ind&iacute;gena. Para mais detalhes, consultar a documenta&ccedil;&atilde;o metodol&oacute;gica.<br /> 4 - No Censo Demogr&aacute;fico 2022, foram consideradas as Terras Ind&iacute;genas declaradas, homologadas, regularizadas ou encaminhadas como Reservas Ind&iacute;genas at&eacute; 31 de julho de 2022, data de refer&ecirc;ncia da pesquisa, conforme os dados da Funda&ccedil;&atilde;o Nacional dos Povos Ind&iacute;genas &ndash; FUNAI. Para mais informa&ccedil;&otilde;es, consultar a documenta&ccedil;&atilde;o metodol&oacute;gica.<br /> 5 - A categoria Total de cor ou ra&ccedil;a inclui os ignorados omitidos na tabela.",
+  "Disponibilidade": "2010, 2022",
+  "TipoPeriodo": "Ano",
+  "Variaveis": [
+    {
+      "Id": 2513,
+      "Nome": "Taxa de alfabetização das pessoas de 15 anos ou mais de idade",
+      "Desidentificacao": 1,
+      "DecimaisApresentacao": 2,
+      "DecimaisArmazenamento": 2,
+      "Descricao": null,
+      "VariaveisDerivadas": [],
+      "UnidadeDeMedida": [{ "Periodo": "2010, 2022", "Unidade": "%" }]
+    },
+    {
+      "Id": 3597,
+      "Nome": "Pessoas de 15 anos ou mais de idade alfabetizadas",
+      "Desidentificacao": 1,
+      "DecimaisApresentacao": 0,
+      "DecimaisArmazenamento": 0,
+      "Descricao": null,
+      "VariaveisDerivadas": [],
+      "UnidadeDeMedida": [{ "Periodo": "2010, 2022", "Unidade": "Pessoas" }]
+    },
+    {
+      "Id": 950,
+      "Nome": "Pessoas de 15 anos ou mais de idade",
+      "Desidentificacao": 1,
+      "DecimaisApresentacao": 0,
+      "DecimaisArmazenamento": 0,
+      "Descricao": null,
+      "VariaveisDerivadas": [],
+      "UnidadeDeMedida": [{ "Periodo": "2010, 2022", "Unidade": "Pessoas" }]
+    }
+  ],
+  "ClassificacoesCount": 3,
+  "Classificacoes": [
+    {
+      "Id": 2,
+      "Nome": "Sexo",
+      "PossuiUnidadeDeMedida": false,
+      "AdmiteSoma": true,
+      "AdmiteTotal": true,
+      "IndiceTotal": 6794,
+      "TotalCalculado": false,
+      "VariaveisSemSoma": [],
+      "VariaveisSemTotal": [],
+      "Categorias": [
+        {
+          "IdentacaoApresentacao": 0,
+          "Id": 6794,
+          "Nome": "Total",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 4,
+          "Nome": "Homens",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 5,
+          "Nome": "Mulheres",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        }
+      ],
+      "Conjuntos": []
+    },
+    {
+      "Id": 86,
+      "Nome": "Cor ou raça",
+      "PossuiUnidadeDeMedida": false,
+      "AdmiteSoma": true,
+      "AdmiteTotal": true,
+      "IndiceTotal": 95251,
+      "TotalCalculado": false,
+      "VariaveisSemSoma": [],
+      "VariaveisSemTotal": [],
+      "Categorias": [
+        {
+          "IdentacaoApresentacao": 0,
+          "Id": 95251,
+          "Nome": "Total",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 2776,
+          "Nome": "Branca",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 2777,
+          "Nome": "Preta",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 2778,
+          "Nome": "Amarela",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 2779,
+          "Nome": "Parda",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 2780,
+          "Nome": "Indígena",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        }
+      ],
+      "Conjuntos": []
+    },
+    {
+      "Id": 287,
+      "Nome": "Idade",
+      "PossuiUnidadeDeMedida": false,
+      "AdmiteSoma": true,
+      "AdmiteTotal": true,
+      "IndiceTotal": 100362,
+      "TotalCalculado": false,
+      "VariaveisSemSoma": [],
+      "VariaveisSemTotal": [],
+      "Categorias": [
+        {
+          "IdentacaoApresentacao": 0,
+          "Id": 100362,
+          "Nome": "Total",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 93086,
+          "Nome": "15 a 19 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6572,
+          "Nome": "15 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6573,
+          "Nome": "16 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6574,
+          "Nome": "17 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6575,
+          "Nome": "18 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6576,
+          "Nome": "19 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 93087,
+          "Nome": "20 a 24 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6577,
+          "Nome": "20 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6578,
+          "Nome": "21 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6579,
+          "Nome": "22 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6580,
+          "Nome": "23 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6581,
+          "Nome": "24 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 2999,
+          "Nome": "25 a 34 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6582,
+          "Nome": "25 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6656,
+          "Nome": "26 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6657,
+          "Nome": "27 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6658,
+          "Nome": "28 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6659,
+          "Nome": "29 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6583,
+          "Nome": "30 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6584,
+          "Nome": "31 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6585,
+          "Nome": "32 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6586,
+          "Nome": "33 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6587,
+          "Nome": "34 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 9482,
+          "Nome": "35 a 44 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6588,
+          "Nome": "35 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6589,
+          "Nome": "36 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6590,
+          "Nome": "37 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6591,
+          "Nome": "38 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6592,
+          "Nome": "39 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6593,
+          "Nome": "40 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6594,
+          "Nome": "41 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6595,
+          "Nome": "42 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6596,
+          "Nome": "43 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6597,
+          "Nome": "44 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 9483,
+          "Nome": "45 a 54 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6598,
+          "Nome": "45 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6599,
+          "Nome": "46 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6600,
+          "Nome": "47 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6601,
+          "Nome": "48 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6602,
+          "Nome": "49 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6603,
+          "Nome": "50 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6604,
+          "Nome": "51 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6605,
+          "Nome": "52 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6606,
+          "Nome": "53 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6607,
+          "Nome": "54 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 9484,
+          "Nome": "55 a 64 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6608,
+          "Nome": "55 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6609,
+          "Nome": "56 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6610,
+          "Nome": "57 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6611,
+          "Nome": "58 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6612,
+          "Nome": "59 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6613,
+          "Nome": "60 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6614,
+          "Nome": "61 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6615,
+          "Nome": "62 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6616,
+          "Nome": "63 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 6617,
+          "Nome": "64 anos",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 1,
+          "Id": 3000,
+          "Nome": "65 anos ou mais",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 2,
+          "Id": 9486,
+          "Nome": "75 anos ou mais",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        },
+        {
+          "IdentacaoApresentacao": 3,
+          "Id": 113623,
+          "Nome": "80 anos ou mais",
+          "Disponibilidade": "2010, 2022",
+          "Descricao": null
+        }
+      ],
+      "Conjuntos": []
+    }
+  ],
+  "NiveisTerritoriais": [
+    { "Nome": "Brasil", "Sigla": "BR" },
+    { "Nome": "Grande Região", "Sigla": "GR" },
+    { "Nome": "Unidade da Federação", "Sigla": "UF" },
+    { "Nome": "Região Geográfica Intermediária", "Sigla": "IN" },
+    { "Nome": "Região Geográfica Imediata", "Sigla": "IM" },
+    { "Nome": "Concentração Urbana", "Sigla": "CU" },
+    { "Nome": "Município", "Sigla": "MU" }
+  ]
+}

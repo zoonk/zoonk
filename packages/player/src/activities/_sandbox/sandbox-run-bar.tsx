@@ -3,8 +3,10 @@
 import { type CodeRunPhase } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
+import { cn } from "@zoonk/ui/lib/utils";
 import { Play, RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type ReactNode } from "react";
 import { type SandboxRuntimeStatus } from "./use-sandbox-runtime";
 
 /** A warm run answers sooner, so its phases never flash. */
@@ -110,66 +112,41 @@ export function useRunStatus({
   }
 }
 
+/** What takes Start over's place once the answer is checked, such as the working code after a miss. */
+export type RunBarSwap = { content: ReactNode; isShown: boolean };
+
 /**
- * Run, then Start over once there's something to undo, so Run never moves. What a run does and
- * why one didn't happen read below the bar, where its result appears.
+ * Start over's place, laid out with what can take it, each unseen and out of reach while the other
+ * shows, so the place keeps the room of the taller one and nothing moves when they trade.
  */
-export function SandboxRunBar({
-  canRun = true,
-  hasRun,
+function ResetPlace({
+  isLocked,
   isRunning,
-  isExploring,
   onReset,
-  onRetry,
-  onRun,
-  problem = null,
-  runtimeStatus,
+  swap,
 }: {
-  canRun?: boolean;
-  hasRun: boolean;
+  isLocked: boolean;
   isRunning: boolean;
-  isExploring: boolean;
   onReset?: () => void;
-  onRetry: () => void;
-  onRun: () => void;
-  problem?: ServerRunProblem | null;
-  runtimeStatus: SandboxRuntimeStatus;
+  swap?: RunBarSwap;
 }) {
   const t = useExtracted();
+  const isSwapped = swap?.isShown ?? false;
 
-  if (needsRetry({ problem, runtimeStatus })) {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          icon={<RotateCcw aria-hidden="true" />}
-          onClick={onRetry}
-          size="lg"
-          variant="outline"
-        >
-          {t("Try again")}
-        </Button>
-      </div>
-    );
+  if (!onReset && !isSwapped) {
+    return null;
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button
-        busy={isRunning}
-        disabled={!canRun || isRunning}
-        icon={<Play aria-hidden="true" />}
-        onClick={onRun}
-        size="lg"
-        variant="outline"
-      >
-        {isExploring && hasRun ? t("Run again") : t("Run")}
-      </Button>
-
+    <div className="grid max-w-full *:col-start-1 *:row-start-1 *:self-start *:justify-self-start">
       {onReset && (
         <Button
-          disabled={isRunning}
+          aria-hidden={isSwapped || undefined}
+          className={cn(isSwapped && "invisible")}
+          disabled={isLocked || isRunning}
           focusableWhenDisabled
           icon={<RotateCcw aria-hidden="true" />}
+          inert={isSwapped}
           onClick={onReset}
           size="lg"
           variant="outline"
@@ -177,6 +154,79 @@ export function SandboxRunBar({
           {t("Start over")}
         </Button>
       )}
+
+      {swap && (
+        <div
+          aria-hidden={!isSwapped || undefined}
+          className={cn("max-w-full", !isSwapped && "invisible")}
+          inert={!isSwapped}
+        >
+          {swap.content}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Run, then Start over once there's something to undo, so Run never moves. A checked board keeps
+ * the bar it had, Try again included, locked, so the bar keeps its rows at any text size; `swap`
+ * takes Start over's place then. What a run does and why one didn't happen read below the bar,
+ * where its result appears.
+ */
+export function SandboxRunBar({
+  canRun = true,
+  hasRun,
+  isLocked = false,
+  isRunning,
+  isExploring,
+  onReset,
+  onRetry,
+  onRun,
+  problem = null,
+  runtimeStatus,
+  swap,
+}: {
+  canRun?: boolean;
+  hasRun: boolean;
+  isLocked?: boolean;
+  isRunning: boolean;
+  isExploring: boolean;
+  onReset?: () => void;
+  onRetry: () => void;
+  onRun: () => void;
+  problem?: ServerRunProblem | null;
+  runtimeStatus: SandboxRuntimeStatus;
+  swap?: RunBarSwap;
+}) {
+  const t = useExtracted();
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {needsRetry({ problem, runtimeStatus }) ? (
+        <Button
+          disabled={isLocked}
+          icon={<RotateCcw aria-hidden="true" />}
+          onClick={onRetry}
+          size="lg"
+          variant="outline"
+        >
+          {t("Try again")}
+        </Button>
+      ) : (
+        <Button
+          busy={isRunning}
+          disabled={isLocked || !canRun || isRunning}
+          icon={<Play aria-hidden="true" />}
+          onClick={onRun}
+          size="lg"
+          variant="outline"
+        >
+          {isExploring && hasRun ? t("Run again") : t("Run")}
+        </Button>
+      )}
+
+      <ResetPlace isLocked={isLocked} isRunning={isRunning} onReset={onReset} swap={swap} />
     </div>
   );
 }

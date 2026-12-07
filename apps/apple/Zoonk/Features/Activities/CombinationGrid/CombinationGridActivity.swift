@@ -56,19 +56,31 @@ private struct CombinationGridCanvas: View {
   }
 
   var body: some View {
+    let caption = caption(checked: isChecked)
+    // The caption holds the room of what it says before and after the check, so the check moves
+    // nothing under it at any text size, and balances its lines so a count never ends alone.
+    let room = [false, true].compactMap { self.caption(checked: $0) }
+
     VStack(alignment: .leading, spacing: 12) {
       Text(fields.title)
         .typeStyle(.body.weight(.semibold))
 
       board
 
-      if let caption {
-        ActivityCaption(Text(caption))
-      } else if let heldCaption {
-        // The count a check writes under a read-only grid holds its line from the start.
-        ActivityCaption(Text(heldCaption))
-          .opacity(0)
-          .accessibilityHidden(true)
+      if !room.isEmpty {
+        ZStack(alignment: .topLeading) {
+          ForEach(Array(room.enumerated()), id: \.offset) { _, words in
+            ActivityCaption(Text(words))
+              .balancedLines()
+              .opacity(0)
+              .accessibilityHidden(true)
+          }
+
+          if let caption {
+            ActivityCaption(Text(caption))
+              .balancedLines()
+          }
+        }
       }
 
       // Checked, the picker stays, dimmed, so nothing under the grid rises.
@@ -132,12 +144,18 @@ private struct CombinationGridCanvas: View {
       .accessibilityHidden(true)
   }
 
+  /// Checked, a square shows its right value, with a wrong answer struck under it, as main's does.
+  /// Every square holds a filled one's room and that struck line's, so filling or checking it
+  /// moves nothing at any text size.
   private func cell(_ index: Int, row: String, column: String) -> some View {
-    let value = isChecked && isReadOnly ? nil : fill[index]
+    let learner = isReadOnly ? nil : fill[index]
+    let shown = isChecked ? right[index] : fill[index]
+    let isWrong = isChecked && learner.map { !CombinationGrid.same($0, right[index]) } ?? false
+    let sample = CombinationGrid.options(fields).first ?? right[index]
     let isActive = !isLocked && activeCell == index
     let mark: ActivityTileMark =
-      if isChecked, !isReadOnly, let value {
-        CombinationGrid.same(value, right[index]) ? .right : .wrong
+      if isChecked, let learner {
+        CombinationGrid.same(learner, right[index]) ? .right : .wrong
       } else if counted.contains(index) {
         .right
       } else {
@@ -148,21 +166,27 @@ private struct CombinationGridCanvas: View {
       activeCell = index
     } label: {
       VStack(spacing: 2) {
-        Text(value ?? (isChecked && isReadOnly ? right[index] : " "))
+        Text(shown ?? sample)
           .lineLimit(1)
           .minimumScaleFactor(0.5)
           .typeStyle(.body.weight(.semibold).monospaced())
-        if isChecked, !isReadOnly, mark == .wrong {
-          Text(right[index])
-            .typeStyle(.data)
-            .foregroundStyle(.primary)
-        } else if let traits = fields.traits, let shown = value ?? (isReadOnly ? right[index] : nil)
-        {
-          Text(CombinationGrid.isDominant(shown) ? traits.dominant : traits.recessive)
+          .opacity(shown == nil ? 0 : 1)
+        if let traits = fields.traits {
+          Text(CombinationGrid.isDominant(shown ?? sample) ? traits.dominant : traits.recessive)
             .typeStyle(.small)
             .foregroundStyle(.mutedForeground)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
+            .opacity(shown == nil ? 0 : 1)
+        }
+        if !isReadOnly {
+          Text(learner ?? sample)
+            .strikethrough()
+            .typeStyle(.data)
+            .foregroundStyle(.destructiveText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .opacity(isWrong ? 1 : 0)
         }
       }
       .frame(maxWidth: .infinity, minHeight: cellSize)
@@ -170,17 +194,33 @@ private struct CombinationGridCanvas: View {
     .buttonStyle(ActivityTileStyle(mark: mark, isCompact: true))
     .disabled(isLocked)
     .accessibilityLabel(
-      value.map {
-        Text(
-          "Square \(index + 1), \(row) and \(column): \($0)", tableName: "Activities",
-          comment: "VoiceOver: a filled square of a grid, its row and column values, then its value"
-        )
-      }
-        ?? Text(
-          "Square \(index + 1), \(row) and \(column): empty", tableName: "Activities")
+      cellLabel(index, row: row, column: column, shown: shown, wrong: isWrong ? learner : nil)
     )
     .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
     .accessibilityAddTraits(isActive ? .isSelected : [])
+  }
+
+  private func cellLabel(
+    _ index: Int, row: String, column: String, shown: String?, wrong learner: String?
+  ) -> Text {
+    guard let shown else {
+      return Text(
+        "Square \(index + 1), \(row) and \(column): empty", tableName: "Activities",
+        comment: "VoiceOver: an empty square of a grid, with its row and column values")
+    }
+
+    if let learner {
+      return Text(
+        "Square \(index + 1), \(row) and \(column): \(shown). Your answer: \(learner)",
+        tableName: "Activities",
+        comment:
+          "VoiceOver after the check: a square the learner filled wrong, its row and column values, the right value, then the learner's"
+      )
+    }
+
+    return Text(
+      "Square \(index + 1), \(row) and \(column): \(shown)", tableName: "Activities",
+      comment: "VoiceOver: a filled square of a grid, its row and column values, then its value")
   }
 
   private var description: Text {
@@ -203,32 +243,26 @@ private struct CombinationGridCanvas: View {
     }
   }
 
-  private var heldCaption: String? {
-    guard !isChecked, isReadOnly, let output, !isInteraction else {
-      return nil
-    }
-
-    return countCaption(output: output)
-  }
-
   private func countCaption(output: String) -> String {
+    let count = right.filter { CombinationGrid.cellMatches($0, output: output) }.count
     let what =
       fields.traits.map { traits in
         output == "dominant" ? traits.dominant : output == "recessive" ? traits.recessive : output
       } ?? output
 
     return String(
-      localized: "Squares showing \(what): \(counted.count) of \(fill.count)", table: "Activities",
+      localized: "Squares showing \(what): \(count) of \(fill.count)", table: "Activities",
       locale: .appLanguage,
       comment:
         "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". {what} is that result."
     )
   }
 
-  private var caption: String? {
+  /// What the caption says before the check or after it.
+  private func caption(checked: Bool) -> String? {
     let total = fill.count
 
-    if isChecked, let output, !isInteraction {
+    if checked, let output, !isInteraction {
       return countCaption(output: output)
     }
 
@@ -236,7 +270,7 @@ private struct CombinationGridCanvas: View {
       return nil
     }
 
-    if isChecked {
+    if checked {
       let rightCount = fill.indices.filter { index in
         fill[index].map { CombinationGrid.same($0, right[index]) } ?? false
       }.count

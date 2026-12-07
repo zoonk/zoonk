@@ -2897,3 +2897,76 @@ describe("the lessons the plan counts for a skill", () => {
     expect(built.skillLessons.get("needs")).toBe(3);
   });
 });
+
+function languagePlan(count: number) {
+  const skills = Array.from({ length: count }, (_, index) => skill(`s${index}`, { lessons: 2 }));
+
+  return planInput({
+    goal: { dailyMinutes: 45, kind: "language", targetDate: null },
+    graph: { phases: [{ milestone: null, name: "First conversations" }], skills },
+    lessons: skills.flatMap(({ skillId }) =>
+      ["first", "second"].map((suffix) => ({
+        ...lesson(`${skillId}-${suffix}`, [skillId]),
+        chapterId: `chapter-${skillId}`,
+      })),
+    ),
+  });
+}
+
+describe("conversation-focused language plans", () => {
+  const unitCalls = { budgetMinutes: 52, chapterMinutes: 2, checkpointMinutes: 4, plus: true };
+
+  it("places a call immediately after the last rotated lesson of every unit except the phase ending", () => {
+    const input = languagePlan(6);
+    const balanced = buildPlan(input);
+    const focused = buildPlan({ ...input, unitCalls });
+    const calls = focused.items.filter((item) => item.key.startsWith("call:"));
+
+    expect(calls).toHaveLength(5);
+
+    expect(
+      summarize({ items: focused.items.filter((item) => !item.key.startsWith("call:")) }),
+    ).toStrictEqual(summarize(balanced));
+
+    expect(
+      calls.map((call) => focused.items[focused.items.indexOf(call) - 1]?.chapterId),
+    ).toStrictEqual(calls.map((call) => call.chapterId));
+
+    expect(calls).not.toContainEqual(
+      expect.objectContaining({
+        chapterId: balanced.items.findLast((item) => item.kind === "lesson")?.chapterId,
+      }),
+    );
+
+    expect(calls.every((call) => call.facts && !call.weeklyActivity)).toBe(true);
+    expect(calls.map((call) => call.minutes)).toStrictEqual([2, 2, 2, 2, 2]);
+  });
+
+  it("keeps a unit's pending call when its last lesson finishes", () => {
+    const input = { ...languagePlan(3), unitCalls };
+    const saved = saveWithFacts(input);
+    const first = saved.find((item) => item.kind === "lesson")?.chapterId;
+
+    const items = saved.map((item) =>
+      item.kind === "lesson" && item.chapterId === first
+        ? { ...item, completedAt: TODAY, status: "done" as const }
+        : item,
+    );
+
+    const rebuilt = buildPlan({ ...input, items, mode: "automatic" });
+
+    expect(rebuilt.items).toContainEqual(
+      expect.objectContaining({ chapterId: first, key: `call:${first}`, status: "todo" }),
+    );
+  });
+
+  it("keeps the free rows without charging the calendar study time", () => {
+    const input = languagePlan(6);
+    const free = buildPlan({ ...input, unitCalls: { ...unitCalls, plus: false } });
+    const calls = free.items.filter((item) => item.key.startsWith("call:"));
+
+    expect(calls).toHaveLength(5);
+    expect(calls.every((call) => call.minutes === 0)).toBe(true);
+    expect(free.lessonDayMinutes).toStrictEqual(buildPlan(input).lessonDayMinutes);
+  });
+});
