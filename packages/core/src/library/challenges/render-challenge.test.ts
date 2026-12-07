@@ -29,7 +29,7 @@ describe("challenge review rendering", () => {
 
   it("lists a map's classes with their places and values where the learner reads it", () => {
     const base = challengeCaseFixture();
-    const visual = brazilRegionsMapFixture();
+    const visual = { ...brazilRegionsMapFixture(), source: "IBGE, PNAD Contínua 2022" };
 
     const rendered = renderChallengeMap({
       ...base,
