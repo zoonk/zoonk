@@ -26,7 +26,7 @@ import {
 import { SubscribeGate } from "../../_components/subscribe-gate";
 import { useFormatDuration } from "../../_utils/time-format";
 import { LearnLink } from "../../learn-link";
-import { useTaskRoleLabel } from "./exam-speaking-labels";
+import { useCriterionGloss, useTaskActivity, useTaskRoleLabel } from "./exam-speaking-labels";
 
 /** A range keeps its own label, since the shared duration has no range form. */
 export function useTaskMinutes() {
@@ -138,6 +138,8 @@ export function TaskRow({
   const t = useExtracted();
   const format = useFormatter();
   const facts = useTaskFacts();
+  const gloss = useCriterionGloss();
+  const activity = useTaskActivity();
   const lastTryText = useLastTryText();
   const [gated, setGated] = useState(false);
 
@@ -148,7 +150,7 @@ export function TaskRow({
           <ListRowIcon className="font-mono text-xs tabular-nums">{index + 1}</ListRowIcon>
         </ListRowLeading>
         <ListRowContent>
-          <ListRowTitle lang={language}>{task.name}</ListRowTitle>
+          <ListRowTitle>{activity(task)}</ListRowTitle>
           <ListRowDescription>{facts(task)}</ListRowDescription>
           {task.lastTry && (
             <ListRowDescription>{lastTryText(task.lastTry, level)}</ListRowDescription>
@@ -158,10 +160,13 @@ export function TaskRow({
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="flex flex-col items-start gap-3 ps-7 pt-1 pb-4">
+          <p className="text-muted-foreground max-w-column text-sm" lang={language}>
+            {task.name}
+          </p>
           <p className="text-muted-foreground max-w-column text-sm">
             {t("Rated on {criteria}.", {
               criteria: format.list(
-                task.criteria.map(({ name }) => name),
+                task.criteria.map((criterion) => gloss(criterion)),
                 { type: "conjunction" },
               ),
             })}

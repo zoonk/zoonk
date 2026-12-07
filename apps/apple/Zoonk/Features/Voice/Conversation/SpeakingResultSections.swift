@@ -24,9 +24,8 @@ struct ExamSpeakingSections: View {
     if let feedback, criteria.contains(where: { $0.grade != nil }) {
       Section {
         VStack(alignment: .leading, spacing: 6) {
-          Text(task.task.name)
+          Text(speakingTaskActivity(task.task.activity, officialName: task.task.name))
             .typeStyle(.section)
-            .typesettingLanguage(.init(identifier: language))
           ForEach(notes(feedback), id: \.self) { note in
             Text(note)
               .typeStyle(.note)
@@ -69,8 +68,12 @@ struct ExamSpeakingSections: View {
       {
         Section {
           VStack(alignment: .leading, spacing: 4) {
-            Text(focus.criterion.name)
+            Text(speakingCriterionName(focus.criterion.key, officialName: focus.criterion.name))
               .typeStyle(.body.weight(.semibold))
+            Text(focus.criterion.name)
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+              .typesettingLanguage(.init(identifier: language))
           }
           SpeakingGradeDetails(evidence: grade.evidence, tip: grade.tip)
         } header: {
@@ -132,8 +135,12 @@ struct ExamSpeakingSections: View {
   ) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: 12) {
       VStack(alignment: .leading, spacing: 2) {
-        Text(criterion.name)
+        Text(speakingCriterionName(criterion.key, officialName: criterion.name))
           .typeWeight(.medium)
+        Text(criterion.name)
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+          .typesettingLanguage(.init(identifier: language))
       }
       .frame(maxWidth: .infinity, alignment: .leading)
 

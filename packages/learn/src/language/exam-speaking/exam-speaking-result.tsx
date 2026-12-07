@@ -22,7 +22,12 @@ import { EstimateNote, ResultRow, ResultRows } from "../conversation/result-rows
 import { TryCallAgain } from "../conversation/try-call-again";
 import { type CallStartOutcome } from "../conversation/use-call-start";
 import { CriteriaDetails } from "./exam-speaking-criteria";
-import { useEstimateText, useStandingText } from "./exam-speaking-labels";
+import {
+  useCriterionGloss,
+  useEstimateText,
+  useStandingText,
+  useTaskActivity,
+} from "./exam-speaking-labels";
 import { useExamTaskTitle } from "./exam-task-intro";
 
 type Grade = ExamSpeakingFeedbackView["criteria"][number];
@@ -45,12 +50,29 @@ function isGraded(item: { grade: Grade | null }): item is GradedCriterion {
   return item.grade !== null;
 }
 
-function CriterionName({ criterion }: { criterion: SpeakingCriterionView }) {
+function CriterionName({
+  criterion,
+  language,
+}: {
+  criterion: SpeakingCriterionView;
+  language: string;
+}) {
+  const gloss = useCriterionGloss();
+
   return (
     <span className="flex min-w-0 flex-col">
       <span className="font-medium" data-slot="list-row-title">
-        {criterion.name}
+        {gloss(criterion)}
       </span>
+      {criterion.name.toLowerCase() !== gloss(criterion).toLowerCase() && (
+        <span
+          className="text-muted-foreground text-xs"
+          data-slot="list-row-description"
+          lang={language}
+        >
+          {criterion.name}
+        </span>
+      )}
     </span>
   );
 }
@@ -120,6 +142,7 @@ function CriteriaStep({
 }) {
   const t = useExtracted();
   const title = useExamTaskTitle();
+  const activity = useTaskActivity();
   const levelLine = useLevelLine({ examTask });
   const notes = useEvidenceNotes({ feedback });
 
@@ -128,7 +151,7 @@ function CriteriaStep({
       <StepCard>
         <StepHeader>
           <Eyebrow>{title(examTask)}</Eyebrow>
-          <StepTitle lang={conversation.targetLanguage}>{examTask.task.name}</StepTitle>
+          <StepTitle>{activity(examTask.task)}</StepTitle>
           {levelLine && <StepDetail>{levelLine}</StepDetail>}
           {notes.map((note) => (
             <StepDetail key={note}>{note}</StepDetail>
@@ -137,7 +160,7 @@ function CriteriaStep({
         <ResultRows>
           {listCriteria({ examTask, feedback }).map((item) => (
             <ResultRow className="items-start" key={item.criterion.key}>
-              <CriterionName criterion={item.criterion} />
+              <CriterionName criterion={item.criterion} language={conversation.targetLanguage} />
               {isGraded(item) ? (
                 <CriterionEstimate
                   focus={item.criterion.key === feedback.focus}
@@ -157,15 +180,17 @@ function CriteriaStep({
   );
 }
 
-function FocusStep({ focus }: { focus: GradedCriterion }) {
+function FocusStep({ focus, language }: { focus: GradedCriterion; language: string }) {
   const t = useExtracted();
+  const gloss = useCriterionGloss();
 
   return (
     <>
       <StepCard>
         <StepHeader>
           <Eyebrow>{t("Work on this first")}</Eyebrow>
-          <StepTitle>{focus.criterion.name}</StepTitle>
+          <StepTitle>{gloss(focus.criterion)}</StepTitle>
+          <StepDetail lang={language}>{focus.criterion.name}</StepDetail>
           <StepDetail>{focus.grade.evidence}</StepDetail>
         </StepHeader>
       </StepCard>
@@ -211,6 +236,7 @@ export function ExamSpeakingResult({
   onTryAgain: (() => Promise<CallStartOutcome>) | null;
 }) {
   const t = useExtracted();
+  const language = conversation.targetLanguage;
   const criteria = feedback ? listCriteria({ examTask, feedback }) : [];
   const graded = criteria.filter((item) => isGraded(item));
   const focus = graded.find(({ criterion }) => criterion.key === feedback?.focus);
@@ -224,7 +250,7 @@ export function ExamSpeakingResult({
             ),
             id: "criteria",
           },
-          focus && { content: <FocusStep focus={focus} />, id: "focus" },
+          focus && { content: <FocusStep focus={focus} language={language} />, id: "focus" },
         ].filter((item) => item !== undefined)
       : [{ content: <NoGradeStep />, id: "noGrade" }];
 
@@ -252,7 +278,9 @@ export function ExamSpeakingResult({
                   {t("Try again")}
                 </TryCallAgain>
               )}
-              {graded.length > 0 && <CriteriaDetails graded={graded} level={examTask.level} />}
+              {graded.length > 0 && (
+                <CriteriaDetails graded={graded} language={language} level={examTask.level} />
+              )}
             </>
           }
           items={items}

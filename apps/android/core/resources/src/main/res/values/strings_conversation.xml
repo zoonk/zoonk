@@ -161,23 +161,23 @@
     <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">other candidate (AI)</string>
     <string name="conversation_role_examiner">examiner (AI)</string>
-
-
-
-
-
+    <string name="conversation_criterion_accuracy">Accuracy</string>
+    <string name="conversation_criterion_coherence">Coherence</string>
+    <string name="conversation_criterion_discourse">Organizing what you say</string>
+    <string name="conversation_criterion_fluency">Fluency</string>
+    <string name="conversation_criterion_overall">Overall impression</string>
     <string name="conversation_criterion_grammar">Grammar</string>
-
-
-
-
-
+    <string name="conversation_criterion_grammar_vocabulary">Grammar and vocabulary</string>
+    <string name="conversation_criterion_interaction">Interaction</string>
+    <string name="conversation_criterion_interviewer">The examiner\'s overall rating</string>
+    <string name="conversation_criterion_language">Language</string>
+    <string name="conversation_criterion_language_use">Use of language</string>
     <string name="conversation_criterion_vocabulary">Vocabulary</string>
     <string name="conversation_criterion_pronunciation">Pronunciation</string>
-
+    <string name="conversation_criterion_questions">Questions and answers</string>
     <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
-
-
+    <string name="conversation_criterion_range">Range of language</string>
+    <string name="conversation_criterion_task">Doing the task</string>
     <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s of %2$s points</string>
     <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->
@@ -216,4 +216,35 @@
     <string name="conversation_writing_task_line_3">Preparing what the examiner says…</string>
     <string name="conversation_writing_task_line_4">Adding phrases you can lean on…</string>
     <string name="conversation_time_used">%1$s</string>
+    <string name="conversation_activity_argue_view">Argue a point of view</string>
+    <string name="conversation_activity_collaborative">Work on a task together</string>
+    <string name="conversation_activity_conversation">Take part in a conversation</string>
+    <string name="conversation_activity_debate">Debate</string>
+    <string name="conversation_activity_describe_photo">Describe a photo</string>
+    <string name="conversation_activity_describe_photo_and_talk">Describe a photo and talk about it</string>
+    <string name="conversation_activity_discussion">Discuss a topic</string>
+    <string name="conversation_activity_exchange_information">Ask for and give information</string>
+    <string name="conversation_activity_headlines">Discuss news headlines</string>
+    <string name="conversation_activity_imagine_photo">Imagine the scene in a photo and talk about it</string>
+    <string name="conversation_activity_interview">Answer questions about yourself</string>
+    <string name="conversation_activity_interview_on_talk">Answer questions on your talk</string>
+    <string name="conversation_activity_interview_on_topic">Answer questions on a topic</string>
+    <string name="conversation_activity_introduce_yourself">Introduce yourself</string>
+    <string name="conversation_activity_make_requests">Make requests and respond to them</string>
+    <string name="conversation_activity_monologue">Talk on your own</string>
+    <string name="conversation_activity_monologue_and_discussion">Talk on your own, then discuss</string>
+    <string name="conversation_activity_negotiate">Negotiate in a casual conversation</string>
+    <string name="conversation_activity_plan_together">Plan something together</string>
+    <string name="conversation_activity_point_of_view">Give your point of view</string>
+    <string name="conversation_activity_present_document">Present a document</string>
+    <string name="conversation_activity_present_topic">Present a topic</string>
+    <string name="conversation_activity_questions_about_you">Ask and answer questions about yourselves</string>
+    <string name="conversation_activity_role_play">Act out a situation</string>
+    <string name="conversation_activity_short_presentation">Give a short presentation</string>
+    <string name="conversation_activity_survey_opinion">Give your view on survey results</string>
+    <string name="conversation_activity_talk">Give a talk</string>
+    <string name="conversation_activity_talk_about_topic">Talk about a topic</string>
+    <string name="conversation_activity_talk_about_yourself">Talk about yourself</string>
+    <string name="conversation_activity_talk_with_examiner">Talk with the examiner</string>
+    <string name="conversation_activity_weigh_proposals">Weigh up proposals and discuss them</string>
 </resources>

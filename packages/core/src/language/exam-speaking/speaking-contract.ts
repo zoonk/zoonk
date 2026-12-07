@@ -14,6 +14,12 @@ const minutesSchema = z.object({ max: z.number(), min: z.number() });
 
 const speakingTaskViewSchema = z
   .object({
+    activity: z
+      .string()
+      .meta({
+        description:
+          "What the task asks the candidate to do, as a key shared across exams, such as `planTogether` (Goethe's \"Gemeinsam etwas planen\") or `monologue` (Cambridge's long turn). New keys can appear",
+      }),
     key: z.string().meta({ description: "The task's key in its paper: `t1`, `p2`" }),
     minutes: minutesSchema.meta({ description: "The task's official speaking time" }),
     mode: z.enum(["monologue", "interaction", "monologueThenInteraction", "rolePlay"]),
@@ -45,7 +51,7 @@ const speakingPaperTaskSchema = speakingTaskViewSchema
   .extend({
     criteria: z
       .array(z.object({ key: z.string(), name: z.string() }))
-      .meta({ description: "The criteria the task is rated on, in the learner's language" }),
+      .meta({ description: "The official criteria the task is rated on, in the exam's language" }),
     lastTry: z
       .object({
         atLevel: z.int().meta({ description: "How many of its estimates reach the exam's level" }),
@@ -154,7 +160,7 @@ const speakingCriterionViewSchema = z
           "The band from which an estimate reaches the exam's level: `levelBand`, or 60% of the scale where the exam passes from 60% (Goethe)",
       }),
     maxBand: z.int(),
-    name: z.string().meta({ description: "The criterion's name in the learner's language" }),
+    name: z.string().meta({ description: "The official name, in the exam's language" }),
     points: z
       .array(z.number())
       .nullable()

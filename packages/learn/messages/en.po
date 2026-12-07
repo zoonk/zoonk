@@ -6227,6 +6227,161 @@ msgid "Doing the task"
 msgstr "Doing the task"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "oYmqpP"
+msgid "Argue a point of view"
+msgstr "Argue a point of view"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "VPoY32"
+msgid "Work on a task together"
+msgstr "Work on a task together"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "kRxkw6"
+msgid "Take part in a conversation"
+msgstr "Take part in a conversation"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "6GzaOk"
+msgid "Debate"
+msgstr "Debate"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "GRN0Ol"
+msgid "Describe a photo"
+msgstr "Describe a photo"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "lM8Hzn"
+msgid "Describe a photo and talk about it"
+msgstr "Describe a photo and talk about it"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "0yFjVv"
+msgid "Discuss a topic"
+msgstr "Discuss a topic"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "qwUuHa"
+msgid "Ask for and give information"
+msgstr "Ask for and give information"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "AoaykJ"
+msgid "Discuss news headlines"
+msgstr "Discuss news headlines"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "7vrLGT"
+msgid "Imagine the scene in a photo and talk about it"
+msgstr "Imagine the scene in a photo and talk about it"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "cT2bBa"
+msgid "Answer questions about yourself"
+msgstr "Answer questions about yourself"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "kcL6fu"
+msgid "Answer questions on your talk"
+msgstr "Answer questions on your talk"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "N8kIXp"
+msgid "Answer questions on a topic"
+msgstr "Answer questions on a topic"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "of4q2G"
+msgid "Introduce yourself"
+msgstr "Introduce yourself"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "8T3v74"
+msgid "Make requests and respond to them"
+msgstr "Make requests and respond to them"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "SkrPkm"
+msgid "Talk on your own"
+msgstr "Talk on your own"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "Kei4vG"
+msgid "Talk on your own, then discuss"
+msgstr "Talk on your own, then discuss"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "zvcV1F"
+msgid "Negotiate in a casual conversation"
+msgstr "Negotiate in a casual conversation"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "Z_AvD-"
+msgid "Plan something together"
+msgstr "Plan something together"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "KQ8Ntz"
+msgid "Give your point of view"
+msgstr "Give your point of view"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "85SAoy"
+msgid "Present a document"
+msgstr "Present a document"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "fl258Y"
+msgid "Present a topic"
+msgstr "Present a topic"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "he6Deu"
+msgid "Ask and answer questions about yourselves"
+msgstr "Ask and answer questions about yourselves"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "CPE9Mg"
+msgid "Act out a situation"
+msgstr "Act out a situation"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "7AdarY"
+msgid "Give a short presentation"
+msgstr "Give a short presentation"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "l9h8Fr"
+msgid "Give your view on survey results"
+msgstr "Give your view on survey results"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "UJ4G0D"
+msgid "Give a talk"
+msgstr "Give a talk"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "gN4GZq"
+msgid "Talk about a topic"
+msgstr "Talk about a topic"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "cYQ9-5"
+msgid "Talk about yourself"
+msgstr "Talk about yourself"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "G276if"
+msgid "Talk with the examiner"
+msgstr "Talk with the examiner"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "VydQ0E"
+msgid "Weigh up proposals and discuss them"
+msgstr "Weigh up proposals and discuss them"
+
+#: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "_5gLPg"
 msgid "With another candidate (AI)"
 msgstr "With another candidate (AI)"

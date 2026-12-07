@@ -494,11 +494,11 @@ describe("exam speaking tasks", () => {
 
     expect(byKey.get("t3")).toMatchObject({
       criteria: [
-        { key: "coherence", name: "Coerência" },
-        { key: "fluency", name: "Fluência" },
-        { key: "accuracy", name: "Precisão" },
-        { key: "range", name: "Variedade de linguagem" },
-        { key: "holistic", name: "Impressão geral" },
+        { key: "coherence", name: "Coherencia" },
+        { key: "fluency", name: "Fluidez" },
+        { key: "accuracy", name: "Corrección" },
+        { key: "range", name: "Alcance" },
+        { key: "holistic", name: "Escala holística" },
       ],
       lastTry: { atLevel: 0, conversationId: second, nearLevel: 0, rated: 5 },
     });

@@ -147,8 +147,8 @@ class SpeakingGateTest {
             """
             {"exam":"dele","language":"es","level":"B2","paper":"oral","source":"https://example.com","title":"DELE B2",
              "access":"$access","minutes":{"min":15,"max":20},"prepMinutes":0,"prepTasks":[],
-             "tasks":[{"key":"1","minutes":{"min":6,"max":7},"mode":"monologue","name":"Tarea 1","options":1,"prepMinutes":0,
-               "prepShared":null,"role":"examiner","stimulus":"topic","criteria":[{"key":"fluency","name":"Fluency"}],
+             "tasks":[{"activity":"talk","key":"1","minutes":{"min":6,"max":7},"mode":"monologue","name":"Tarea 1","options":1,"prepMinutes":0,
+               "prepShared":null,"role":"examiner","stimulus":"topic","criteria":[{"key":"fluency","name":"Fluidez"}],
                "lastTry":{"atLevel":1,"conversationId":"00000000-0000-4000-8000-0000000000c2","nearLevel":0,"rated":2}}]}
             """.trimIndent(),
         )

@@ -11930,6 +11930,99 @@
           }
         }
       }
+    },
+    "Act out a situation" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Answer questions about yourself" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Answer questions on a topic" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Answer questions on your talk" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Argue a point of view" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Ask and answer questions about yourselves" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Ask for and give information" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Debate" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Describe a photo" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Describe a photo and talk about it" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Discuss a topic" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Discuss news headlines" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Give a short presentation" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Give a talk" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Give your point of view" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Give your view on survey results" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Imagine the scene in a photo and talk about it" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Introduce yourself" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Make requests and respond to them" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Negotiate in a casual conversation" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Plan something together" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Present a document" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Present a topic" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Take part in a conversation" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Talk about a topic" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Talk about yourself" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Talk on your own" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Talk on your own, then discuss" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Talk with the examiner" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Weigh up proposals and discuss them" : {
+      "comment" : "What a speaking exam task asks"
+    },
+    "Work on a task together" : {
+      "comment" : "What a speaking exam task asks"
     }
   },
   "version" : "1.0"

@@ -56,3 +56,117 @@ func speakingRatedOn(_ criteria: [String]) -> String {
     localized: "Rated on \(criteria.formatted(.list(type: .and))).", table: "Voice",
     comment: "The official criteria a speaking task is rated on")
 }
+
+/// Mirrors main's `useTaskActivity`. An unknown activity keeps the task's official name.
+func speakingTaskActivity(_ activity: String, officialName: String) -> String {
+  switch activity {
+  case "argueView":
+    String(
+      localized: "Argue a point of view", table: "Voice", comment: "What a speaking exam task asks")
+  case "collaborative":
+    String(
+      localized: "Work on a task together", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "conversation":
+    String(
+      localized: "Take part in a conversation", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "debate":
+    String(localized: "Debate", table: "Voice", comment: "What a speaking exam task asks")
+  case "describePhoto":
+    String(localized: "Describe a photo", table: "Voice", comment: "What a speaking exam task asks")
+  case "describePhotoAndTalk":
+    String(
+      localized: "Describe a photo and talk about it", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "discussion":
+    String(localized: "Discuss a topic", table: "Voice", comment: "What a speaking exam task asks")
+  case "exchangeInformation":
+    String(
+      localized: "Ask for and give information", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "headlines":
+    String(
+      localized: "Discuss news headlines", table: "Voice", comment: "What a speaking exam task asks"
+    )
+  case "imaginePhoto":
+    String(
+      localized: "Imagine the scene in a photo and talk about it", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "interview":
+    String(
+      localized: "Answer questions about yourself", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "interviewOnTalk":
+    String(
+      localized: "Answer questions on your talk", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "interviewOnTopic":
+    String(
+      localized: "Answer questions on a topic", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "introduceYourself":
+    String(
+      localized: "Introduce yourself", table: "Voice", comment: "What a speaking exam task asks")
+  case "makeRequests":
+    String(
+      localized: "Make requests and respond to them", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "monologue":
+    String(localized: "Talk on your own", table: "Voice", comment: "What a speaking exam task asks")
+  case "monologueAndDiscussion":
+    String(
+      localized: "Talk on your own, then discuss", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "negotiate":
+    String(
+      localized: "Negotiate in a casual conversation", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "planTogether":
+    String(
+      localized: "Plan something together", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "pointOfView":
+    String(
+      localized: "Give your point of view", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "presentDocument":
+    String(
+      localized: "Present a document", table: "Voice", comment: "What a speaking exam task asks")
+  case "presentTopic":
+    String(localized: "Present a topic", table: "Voice", comment: "What a speaking exam task asks")
+  case "questionsAboutYou":
+    String(
+      localized: "Ask and answer questions about yourselves", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "rolePlay":
+    String(
+      localized: "Act out a situation", table: "Voice", comment: "What a speaking exam task asks")
+  case "shortPresentation":
+    String(
+      localized: "Give a short presentation", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "surveyOpinion":
+    String(
+      localized: "Give your view on survey results", table: "Voice",
+      comment: "What a speaking exam task asks")
+  case "talk":
+    String(localized: "Give a talk", table: "Voice", comment: "What a speaking exam task asks")
+  case "talkAboutTopic":
+    String(
+      localized: "Talk about a topic", table: "Voice", comment: "What a speaking exam task asks")
+  case "talkAboutYourself":
+    String(
+      localized: "Talk about yourself", table: "Voice", comment: "What a speaking exam task asks")
+  case "talkWithExaminer":
+    String(
+      localized: "Talk with the examiner", table: "Voice", comment: "What a speaking exam task asks"
+    )
+  case "weighProposals":
+    String(
+      localized: "Weigh up proposals and discuss them", table: "Voice",
+      comment: "What a speaking exam task asks")
+  default:
+    officialName
+  }
+}

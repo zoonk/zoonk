@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.conversation.taskActivity
 import com.zoonk.android.feature.mock.runner.StepDetail
 import com.zoonk.android.feature.mock.runner.StepTitle
 import com.zoonk.android.ui.components.Eyebrow
@@ -73,7 +74,7 @@ internal fun SpeakingEstimate(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(task.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Text(taskActivity(task.activity, task.name), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 if (task.status == SpeakingSectionTasksInner.Status.COMPLETED) {
                     OutlinedButton(onClick = { onSeeFeedback(task) }) { Text(stringResource(R.string.mock_result_see_feedback)) }
                 } else {

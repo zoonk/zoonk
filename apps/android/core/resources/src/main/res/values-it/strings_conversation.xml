@@ -23,9 +23,22 @@
   "conversation_challenge_passed": "78bc74cf824c89b6a327d4db436fde0fd2f65608c778dc0a007f2cc6a23bec27",
   "conversation_character_detail": "b04af38878924f0810702430b3a8f49ed8ff471d0ade624b871cfbf122904159",
   "conversation_character_said": "1c65d13e84d33a547ea9567e6acc9c5447664ee2e019d4cca559bfcd891ecdfa",
+  "conversation_criterion_accuracy": "4b34f474a2ca0d8793d6de5055a95f4d661cc95f4de689904ca3e5b73b4e7aa6",
+  "conversation_criterion_coherence": "4ce46a46e13bb02ef263a551c0399bab6d1572b7e8f12181d617c9a03c5eb81e",
+  "conversation_criterion_discourse": "ccbb0543765eaf569f3338b14fd035723d447613882b96096bcc2ef1fb6f3167",
+  "conversation_criterion_fluency": "4f9b1fdb106ea947a420d7af4b91df7d85f31698fed6e4bebde0d3078cce9c74",
   "conversation_criterion_grammar": "cfbd95fcba8d9c6df0269ce77ce95d677f3e2cc3b31d2f4443497a463ec37efe",
+  "conversation_criterion_grammar_vocabulary": "bd40be22a6516045c17da08ab9a1144cc6763228d499b0cd1c97b68ddb0331e0",
+  "conversation_criterion_interaction": "b46239bcea0e8ac2ab4037f6f8b5ecc11122cbab7c0d0c262f7b18e7db071610",
+  "conversation_criterion_interviewer": "ae036996d6763b7e2852bf9a9497149890d74469f5a8725d818b9b4fca480e42",
+  "conversation_criterion_language": "258f1d0ac224ae36e254cbbf9a3ab1472aea63109f26d36a96249c920cb806cf",
+  "conversation_criterion_language_use": "892b100cd48ac2842a8d1a48262508f80182eac2a553f29251d101971fff5fc8",
   "conversation_criterion_line": "8a302fcb7a61f551e2f20404fa908eadabda150d1c83f06057fede261419d588",
+  "conversation_criterion_overall": "ab5651df635b0bf2a601a2cebfbbeec11e85b28274ccce69d69d44296e330cb9",
   "conversation_criterion_pronunciation": "848e9696549d09f963285412a108e78cb91ccdf3aea440d1e26eed79ee3725a2",
+  "conversation_criterion_questions": "5a040b75b1653136592a3e5528d6fa4c5aa3368b2153f7b4d13d1f386a836bbc",
+  "conversation_criterion_range": "dfa3e5e22cb50d14aa95fc7b4c466df52344ddd05d5c761f3e9e76f2ac34ed66",
+  "conversation_criterion_task": "418a3fd011ad7df32b752130f20a5926fc6f4682a48c1645a856a67c048bffe8",
   "conversation_criterion_vocabulary": "f4a47f5defd6f14945ba7c2baa62818a885ec4999a3d833b9a343c7d4b78f7df",
   "conversation_dropped": "d8a0c926db3cb0853306f54328c15755b36ce95f673759c1bf4614e6a3315cd2",
   "conversation_dropped_title": "9df56bce3364f23d81814d21846e4d633e4d7762b250d24af283c11c045a4f0c",
@@ -320,10 +333,23 @@
     <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">altra persona candidata (IA)</string>
     <string name="conversation_role_examiner">chi conduce l’esame (IA)</string>
+    <string name="conversation_criterion_accuracy">Correttezza</string>
+    <string name="conversation_criterion_coherence">Coerenza</string>
+    <string name="conversation_criterion_discourse">Organizzazione del discorso</string>
+    <string name="conversation_criterion_fluency">Fluidità</string>
+    <string name="conversation_criterion_overall">Impressione complessiva</string>
     <string name="conversation_criterion_grammar">Grammatica</string>
+    <string name="conversation_criterion_grammar_vocabulary">Grammatica e lessico</string>
+    <string name="conversation_criterion_interaction">Interazione</string>
+    <string name="conversation_criterion_interviewer">Valutazione complessiva dell’esaminatore</string>
+    <string name="conversation_criterion_language">Lingua</string>
+    <string name="conversation_criterion_language_use">Uso della lingua</string>
     <string name="conversation_criterion_vocabulary">Lessico</string>
     <string name="conversation_criterion_pronunciation">Pronuncia</string>
+    <string name="conversation_criterion_questions">Domande e risposte</string>
     <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
+    <string name="conversation_criterion_range">Ricchezza linguistica</string>
+    <string name="conversation_criterion_task">Svolgimento del compito</string>
     <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s punti su %2$s</string>
     <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->

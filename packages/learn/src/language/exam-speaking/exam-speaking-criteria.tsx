@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { useExtracted } from "next-intl";
 import { DetailsDrawer } from "../../_components/details-drawer";
-import { useEstimateText, useStandingText } from "./exam-speaking-labels";
+import { useCriterionGloss, useEstimateText, useStandingText } from "./exam-speaking-labels";
 
 type GradedCriterion = {
   criterion: SpeakingCriterionView;
@@ -15,12 +15,15 @@ type GradedCriterion = {
 
 export function CriteriaDetails({
   graded,
+  language,
   level,
 }: {
   graded: readonly GradedCriterion[];
+  language: string;
   level: string;
 }) {
   const t = useExtracted();
+  const gloss = useCriterionGloss();
   const estimateText = useEstimateText();
   const standingText = useStandingText();
 
@@ -31,10 +34,13 @@ export function CriteriaDetails({
           <li className="flex flex-col gap-1 text-sm" key={criterion.key}>
             <p className="font-semibold">
               {t("{criterion} · {estimate} · {standing}", {
-                criterion: criterion.name,
+                criterion: gloss(criterion),
                 estimate: estimateText(grade.estimate),
                 standing: standingText(grade.standing, level),
               })}
+            </p>
+            <p className="text-muted-foreground text-xs" lang={language}>
+              {criterion.name}
             </p>
             <p className="text-muted-foreground">{grade.evidence}</p>
             <p>{grade.tip}</p>

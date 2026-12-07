@@ -161,7 +161,7 @@ private struct SpeakingPaperView: View {
         .foregroundStyle(.mutedForeground)
 
       VStack(alignment: .leading, spacing: 2) {
-        Text(task.name)
+        Text(speakingTaskActivity(task.activity, officialName: task.name))
           .typeStyle(.body.weight(.semibold))
 
         FactSegments(facts(task))
@@ -182,10 +182,15 @@ private struct SpeakingPaperView: View {
     let showsStart = paper.access != .callsPaused && !isWriting && !isGated
 
     return VStack(alignment: .leading, spacing: 8) {
+      Text(task.name)
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .typesettingLanguage(.init(identifier: paper.language))
+
       if !task.criteria.isEmpty {
         Text(
           speakingRatedOn(
-            task.criteria.map(\.name))
+            task.criteria.map { speakingCriterionName($0.key, officialName: $0.name) })
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)

@@ -76,7 +76,6 @@ export async function loadSpeakingPaper({
   return toSpeakingPaperView({
     access: isLiveCallAvailable() ? access : "callsPaused",
     format,
-    language: goal.language,
     lastTries,
   });
 }

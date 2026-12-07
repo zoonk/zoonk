@@ -64,8 +64,10 @@ import com.zoonk.android.feature.conversation.CallRequest
 import com.zoonk.android.feature.conversation.CallStartModel
 import com.zoonk.android.feature.conversation.CallStarter
 import com.zoonk.android.feature.conversation.OpenStartedCall
+import com.zoonk.android.feature.conversation.criterionGloss
 import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.conversation.spokenList
+import com.zoonk.android.feature.conversation.taskActivity
 import com.zoonk.android.feature.conversation.taskMinutes
 import com.zoonk.android.feature.conversation.taskRoleLabel
 import com.zoonk.android.feature.subscription.SubscribeGate
@@ -436,7 +438,7 @@ private fun TaskRow(
             }
         }
     ListRow(
-        headline = { Text(inLanguage(task.name, paper.language)) },
+        headline = { Text(taskActivity(task.activity, task.name)) },
         modifier = Modifier.bringIntoViewRequester(requester).bleed(LIST_ITEM_INSET),
         onClick = { open = !open },
         expanded = open,
@@ -452,7 +454,12 @@ private fun TaskRow(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                stringResource(R.string.speaking_rated_on, spokenList(task.criteria.map { it.name }, locale)),
+                inLanguage(task.name, paper.language),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                stringResource(R.string.speaking_rated_on, spokenList(task.criteria.map { criterionGloss(it.key, it.name) }, locale)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )

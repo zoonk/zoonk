@@ -37884,7 +37884,7 @@
           },
           "name": {
             "type": "string",
-            "description": "The criterion's name in the learner's language"
+            "description": "The official name, in the exam's language"
           },
           "points": {
             "nullable": true,
@@ -37919,6 +37919,10 @@
       "SpeakingTask": {
         "type": "object",
         "properties": {
+          "activity": {
+            "type": "string",
+            "description": "What the task asks the candidate to do, as a key shared across exams, such as `planTogether` (Goethe's \"Gemeinsam etwas planen\") or `monologue` (Cambridge's long turn). New keys can appear"
+          },
           "key": {
             "type": "string",
             "description": "The task's key in its paper: `t1`, `p2`"
@@ -38007,6 +38011,7 @@
           }
         },
         "required": [
+          "activity",
           "key",
           "minutes",
           "mode",
@@ -40621,6 +40626,10 @@
       "SpeakingPaperTask": {
         "type": "object",
         "properties": {
+          "activity": {
+            "type": "string",
+            "description": "What the task asks the candidate to do, as a key shared across exams, such as `planTogether` (Goethe's \"Gemeinsam etwas planen\") or `monologue` (Cambridge's long turn). New keys can appear"
+          },
           "key": {
             "type": "string",
             "description": "The task's key in its paper: `t1`, `p2`"
@@ -40724,7 +40733,7 @@
                 "name"
               ]
             },
-            "description": "The criteria the task is rated on, in the learner's language"
+            "description": "The official criteria the task is rated on, in the exam's language"
           },
           "lastTry": {
             "nullable": true,
@@ -40765,6 +40774,7 @@
           }
         },
         "required": [
+          "activity",
           "key",
           "minutes",
           "mode",
@@ -62625,6 +62635,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "activity": {
+                  "type": "string",
+                  "description": "What the task asks the candidate to do, as a key shared across exams, such as `planTogether` (Goethe's \"Gemeinsam etwas planen\") or `monologue` (Cambridge's long turn). New keys can appear"
+                },
                 "key": {
                   "type": "string",
                   "description": "The task's key in its paper: `t1`, `p2`"
@@ -62726,6 +62740,7 @@
                 }
               },
               "required": [
+                "activity",
                 "key",
                 "minutes",
                 "mode",

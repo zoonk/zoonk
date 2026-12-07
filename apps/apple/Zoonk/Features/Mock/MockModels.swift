@@ -476,6 +476,7 @@ struct MockSpeaking: Hashable, Decodable, Sendable {
       var min: Double
     }
 
+    var activity: String?
     var conversationId: String
     var key: String
     var minutes: Minutes

@@ -1062,7 +1062,7 @@ private struct MockSpeakingSection: View {
             Text("Not done", tableName: "Mock", comment: "A speaking task left undone")
           }
         } label: {
-          Text(task.name)
+          Text(speakingTaskActivity(task.activity ?? "", officialName: task.name))
         }
       }
     } header: {

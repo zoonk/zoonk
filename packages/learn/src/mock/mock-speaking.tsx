@@ -20,6 +20,7 @@ import { QuestionTitle } from "../_components/question-title";
 import { DoneMark } from "../_components/status-mark";
 import { TaskActions } from "../_components/task-layout";
 import { WritingWait } from "../generation/writing-wait";
+import { useTaskActivity } from "../language/exam-speaking/exam-speaking-labels";
 import { useTaskMinutes } from "../language/exam-speaking/speaking-task-row";
 import { LearnLink } from "../learn-link";
 import { TaskMainButton } from "../shell/task-frame";
@@ -34,6 +35,7 @@ function SpeakingTaskRow({ number, task }: { number: number; task: SpeakingTask 
   const t = useExtracted();
   const { hrefs } = useMockScreen();
   const minutes = useTaskMinutes();
+  const activity = useTaskActivity();
   const done = task.status === "completed";
 
   return (
@@ -43,7 +45,7 @@ function SpeakingTaskRow({ number, task }: { number: number; task: SpeakingTask 
           {t("Task {number, number} · {time}", { number, time: minutes(task.minutes) })}
         </p>
         <p className="text-sm leading-snug font-medium" data-slot="list-row-title">
-          {task.name}
+          {activity(task)}
         </p>
       </div>
 

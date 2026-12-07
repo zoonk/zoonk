@@ -94,9 +94,9 @@ internal const val SPEAKING =
     """{"exam":"dele","language":"es","level":"B2","paper":"Prueba 4","source":"https://examenes.cervantes.es/dele-b2","title":"DELE B2",
     "estimate":{"complete":true,"high":17,"low":14,"total":25,"typed":false},"id":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b41",
     "pass":{"kind":"group","min":30,"of":50},"prepMinutes":20,"prepTasks":["1","2"],
-    "tasks":[{"key":"1","minutes":{"min":6,"max":7},"mode":"monologueThenInteraction","name":"Valorar propuestas","options":2,"prepMinutes":10,
+    "tasks":[{"activity":"weighProposals","key":"1","minutes":{"min":6,"max":7},"mode":"monologueThenInteraction","name":"Valorar propuestas","options":2,"prepMinutes":10,
       "prepShared":null,"role":"examiner","stimulus":"text","conversationId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b51","status":"completed"},
-     {"key":"2","minutes":{"min":5,"max":5},"mode":"monologue","name":"Describir una situación","options":1,"prepMinutes":0,
+     {"activity":"imaginePhoto","key":"2","minutes":{"min":5,"max":5},"mode":"monologue","name":"Describir una situación","options":1,"prepMinutes":0,
       "prepShared":null,"role":"partner","stimulus":"photos","conversationId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b52","status":"completed"}]}"""
 
 /** A finished mock; [extra]'s top-level fields replace the defaults. */
