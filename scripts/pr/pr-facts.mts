@@ -85,15 +85,13 @@ export function latestChecks(rollup: RollupCheck[]): RollupCheck[] {
   const runs = new Map<string, CheckRun>();
 
   for (const check of rollup) {
-    if ("context" in check) {
-      continue;
-    }
+    if (!("context" in check)) {
+      const key = `${check.workflowName}\n${check.name}`;
+      const seen = runs.get(key);
 
-    const key = `${check.workflowName}\n${check.name}`;
-    const seen = runs.get(key);
-
-    if (!seen || startOf(check) >= startOf(seen)) {
-      runs.set(key, check);
+      if (!seen || startOf(check) >= startOf(seen)) {
+        runs.set(key, check);
+      }
     }
   }
 

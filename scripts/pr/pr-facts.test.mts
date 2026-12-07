@@ -123,32 +123,21 @@ test("comments without a readable marker mean Codex hasn't started", () => {
   ).toStrictEqual({ started: false, working: false });
 });
 
-test("a check that ran again on the same commit counts only by its latest run", () => {
-  const run = (conclusion: string, startedAt: string, status = "COMPLETED") => ({
-    conclusion,
-    name: "pr-title",
-    startedAt,
-    status,
-    workflowName: "PR Title",
-  });
+function titleRun(conclusion: string, startedAt: string, status = "COMPLETED") {
+  return { conclusion, name: "pr-title", startedAt, status, workflowName: "PR Title" };
+}
 
-  const vitest = {
-    ...run("SUCCESS", "2026-12-07T11:00:00Z"),
-    name: "vitest",
-    workflowName: "Vitest",
-  };
+test("a check that ran again on the same commit counts only by its latest run", () => {
+  const passed = titleRun("SUCCESS", "2026-12-07T11:50:40Z");
+  const running = titleRun("", "", "IN_PROGRESS");
+  const vitest = { ...titleRun("SUCCESS", "2026-12-07T11:00:00Z"), name: "vitest" };
   const status = { context: "cubic · AI code reviewer", state: "SUCCESS" };
 
   expect(
-    latestChecks([
-      run("SUCCESS", "2026-12-07T11:50:40Z"),
-      status,
-      run("FAILURE", "2026-12-07T11:50:32Z"),
-      vitest,
-    ]),
-  ).toStrictEqual([status, run("SUCCESS", "2026-12-07T11:50:40Z"), vitest]);
+    latestChecks([passed, status, titleRun("FAILURE", "2026-12-07T11:50:32Z"), vitest]),
+  ).toStrictEqual([status, passed, vitest]);
 
-  expect(
-    latestChecks([run("CANCELLED", "2026-12-07T11:50:32Z"), run("", "", "IN_PROGRESS")]),
-  ).toStrictEqual([run("", "", "IN_PROGRESS")]);
+  expect(latestChecks([titleRun("CANCELLED", "2026-12-07T11:50:32Z"), running])).toStrictEqual([
+    running,
+  ]);
 });
