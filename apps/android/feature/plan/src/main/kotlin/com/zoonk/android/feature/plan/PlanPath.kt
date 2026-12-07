@@ -270,12 +270,12 @@ internal fun PhaseRow(
     alignChevron: Boolean = false,
     rail: RailState? = null,
     edge: RailEdge? = null,
-    monthly: Boolean = false,
     mocks: Int = 0,
     module: Boolean = true,
+    dated: Boolean = true,
 ) {
     // A paused plan's phases end when the learner resumes, so no date says otherwise, as main's `usePhaseEnd`.
-    val date = if (paused) null else phaseEnd(plan, phase, plan.today, monthly)
+    val date = if (paused || !dated) null else phaseEnd(plan, phase, plan.today)
     val name = phaseRowName(phase, plan.access.mocksRequirePlus, byPlace)
     val state =
         if (nextChapter != null && phase.state != PlanPhase.State.CURRENT) {
@@ -353,13 +353,12 @@ internal fun phaseEnd(
     phase: PlanPhase,
 ): PlanDateWords? = phaseEnd(page.plan, phase, page.today)
 
-/** [monthly] gives every phase its month and year, for a plan seen whole before it starts (main's `PhaseWhen`). */
+/** Main's `PhaseWhen`. */
 @Composable
 fun phaseEnd(
     plan: Plan,
     phase: PlanPhase,
     today: LocalDate,
-    monthly: Boolean = false,
 ): PlanDateWords? =
     when (val end = plan.phaseEnd(phase)) {
         null -> {
@@ -375,7 +374,7 @@ fun phaseEnd(
         }
 
         is PlanEnd -> {
-            val month = end.month || (monthly && !end.year)
+            val month = end.month
             val day = !month && !end.year
             val weekday = day && phase.state == PlanPhase.State.CURRENT && !isInAnotherYear(end.date, today)
             endWords(
@@ -658,7 +657,7 @@ private val LINE_MARK = 12.dp
 
 /** Main's `FoldedNames`: names a fold opens to, which open nothing themselves, as one quiet list of bullets hanging off the rows' title edge. */
 @Composable
-private fun FoldedNames(
+internal fun FoldedNames(
     names: List<String>,
     indent: Dp,
     modifier: Modifier = Modifier,

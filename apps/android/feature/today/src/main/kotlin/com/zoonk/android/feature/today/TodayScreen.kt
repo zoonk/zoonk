@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,6 +50,10 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.questionsLeftCount
+import com.zoonk.android.feature.onboarding.setup.RevealFrame
+import com.zoonk.android.feature.onboarding.setup.RevealViewModel
+import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
+import com.zoonk.android.feature.onboarding.setup.rememberTodayReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.MaterialButton
@@ -115,6 +120,8 @@ fun TodayScreen(
     // Today, and the welcome stays until goal setup opens from it or its failure shows under its box.
     val welcome = viewModel(key = "visitor-welcome") { GoalSenderViewModel(app.onboarding, app.analytics) }
     val welcomeWords = rememberTextFieldState()
+    // A ready plan's Start: Today drops its reveal as soon as the plan is marked seen, so Start leads on from here.
+    val reveal = rememberTodayReveal(app, navigator)
     SentGoalOpens(welcome, welcomeWords, navigator)
     val shownAccess = if (welcome.isSending || welcome.error != null) LearnerAccess.Visitor else access
     val language = currentLocale().language
@@ -155,7 +162,7 @@ fun TodayScreen(
             }
 
             LearnerAccess.SignedIn, LearnerAccess.NoGoal, LearnerAccess.Learner -> {
-                TodayRead(app, navigator, viewModel, padding)
+                TodayRead(app, navigator, viewModel, reveal, padding)
             }
         }
     }
@@ -166,6 +173,7 @@ private fun TodayRead(
     app: AppContainer,
     navigator: AppNavigator,
     viewModel: TodayViewModel,
+    reveal: RevealViewModel,
     padding: PaddingValues,
 ) {
     val blockSkips = viewModel(key = "today-block-skip") { StudyBlockSkipViewModel(app) }
@@ -251,7 +259,7 @@ private fun TodayRead(
                 }
 
                 is TodayRead.Preparing -> {
-                    Preparing(app, navigator, read, padding, summary.value?.buddy?.look() ?: BuddyLook())
+                    Preparing(app, navigator, reveal, read, padding, summary.value?.buddy?.look() ?: BuddyLook())
                 }
 
                 TodayRead.GoalNotActive -> {
@@ -558,6 +566,7 @@ internal fun PausedPage(
 private fun Preparing(
     app: AppContainer,
     navigator: AppNavigator,
+    reveal: RevealViewModel,
     read: TodayRead.Preparing,
     padding: PaddingValues,
     buddy: BuddyLook,
@@ -567,7 +576,14 @@ private fun Preparing(
     val left = onboarding?.left()
 
     if (onboarding != null && left != null) {
-        SetupLeft(left, onboarding.questionsLeftCount, buddy, padding) { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }
+        val setupLeft = @Composable {
+            SetupLeft(left, onboarding.questionsLeftCount, buddy, padding) { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }
+        }
+        if (left == OnboardingLeft.Reveal) {
+            TodayPlanReveal(app, navigator, reveal, onboarding.goal, buddy, frame = todayRevealFrame(padding), fallback = setupLeft)
+        } else {
+            setupLeft()
+        }
         return
     }
 
@@ -588,6 +604,19 @@ private fun Preparing(
         if (poll.stalled) PlanWaitStalled(poll.restart) else TodayPlanWait(read.displayName)
     }
 }
+
+/**
+ * The plan's reveal itself, in Today's frame: one press ends it and opens lesson 1. What was chosen goes in a pane
+ * beside it where the window has room, as on the setup's reveal.
+ */
+internal fun todayRevealFrame(padding: PaddingValues): RevealFrame =
+    { note, bar, aside, content ->
+        PageWithSupportingPane(supportingPane = aside, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) { beside ->
+            TodayPage(PaddingValues(), note = note, bottomBar = bar) {
+                Column(verticalArrangement = Arrangement.spacedBy(24.dp)) { content(beside) }
+            }
+        }
+    }
 
 /** Polling gave up: it may still be building, so Reconnect starts reading again. */
 @Composable

@@ -7,10 +7,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.serialization.saved
 import androidx.lifecycle.viewModelScope
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.GenerationFollower
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.Refusal
@@ -20,18 +20,12 @@ import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileSkipAll
 import com.zoonk.android.feature.profile.suggestedSupports
-import com.zoonk.android.feature.session.DayStep
-import com.zoonk.android.feature.session.DayView
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.Onboarding
 import com.zoonk.api.models.OnboardingAnswerInput
 import com.zoonk.api.models.OnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -87,43 +81,16 @@ private val QUESTIONS_THAT_ADD_QUESTIONS = setOf(OnboardingStep.PURPOSE, Onboard
 private fun countsAsQuestion(step: OnboardingStep) =
     (step in QUESTION_SCREENS || step.profileQuestion != null) && step != OnboardingStep.PLACEMENT
 
-@Serializable
-data class SetupFlow(
-    val goalId: String,
-    val current: OnboardingStep? = null,
-    val history: List<OnboardingStep> = emptyList(),
-)
-
-internal fun SetupFlow.goingBack(): SetupFlow? {
-    val index = history.lastIndex
-    return if (index < 0) null else copy(current = history[index], history = history.take(index))
-}
-
-/** [step] opens from the screen shown, which its Back returns to. */
-internal fun SetupFlow.opening(step: OnboardingStep): SetupFlow = current?.let { copy(current = step, history = history + it) } ?: this
-
 /**
- * After [answered] saves, [next] shows. Arriving at a screen already behind the learner cuts the
- * history back to before it, so a screen opened from it and answered adds nothing to Back.
+ * Each answer is a POST from the learner's tap, and its reply is the goal's whole new setup. An answer shows the next
+ * screen at once and goes out behind it ([SetupFlow]); only one that decides what follows keeps its screen until it's
+ * saved.
  */
-internal fun SetupFlow.arriving(
-    goalId: String,
-    answered: OnboardingStep,
-    next: OnboardingStep,
-): SetupFlow {
-    if (goalId != this.goalId) return SetupFlow(goalId, next)
-    val trail = history + answered
-    val seen = trail.indexOf(next)
-    return SetupFlow(goalId, next, if (seen < 0) trail else trail.take(seen))
-}
-
-/** Each answer is a POST from the learner's tap; its reply is the goal's whole new setup. */
 internal class GoalSetupViewModel(
     private val store: OnboardingStore,
     private val drafts: SetupDrafts?,
     private val handle: SavedStateHandle,
     goalId: String,
-    private val doors: RevealDoors = RevealDoors(),
 ) : ViewModel() {
     /** This visit to the setup: what its saves lead to (a failure, lesson 1) shows only on it. */
     val visit = Visit()
@@ -196,88 +163,24 @@ internal class GoalSetupViewModel(
         }
     }
 
-    /** Where the reveal leads once its plan is marked seen and Today is read again: Today, and the step it opened. */
-    val revealed = visit.outcome<Revealed>()
-
-    /** "Start": marks the plan seen, reads Today again, then leads there. */
-    fun reveal() =
-        reveal { started ->
-            doors.prepareToday()
-            revealed.send(started, Revealed())
-            true
-        }
-
-    private val startStepFailure = visit.outcome<Unit>()
-
-    /** Start's step didn't open on this visit. */
-    val startStepFailed get() = startStepFailure.value != null
-
-    /** "Start" with a step to open: marks the plan seen, opens the step, reads Today again, then leads to it. */
-    fun openRevealStep(
-        day: DayView,
-        step: DayStep,
-    ) {
-        val open = doors.openRow ?: return
-        val tappedGoal = java.util.UUID.fromString(goalId)
-        reveal { started ->
-            when (val result = open(day, step, tappedGoal)) {
-                is MutationResult.Done -> {
-                    result.value?.let {
-                        doors.prepareToday()
-                        revealed.send(started, Revealed(it))
-                    }
-                    true
-                }
-
-                MutationResult.Obsolete -> {
-                    true
-                }
-
-                is MutationResult.Failed -> {
-                    false
-                }
-            }
-        }
-    }
-
-    /** Marks the plan seen, then runs [opened] with the visit that asked, only while that visit lasts. */
-    private fun reveal(opened: suspend (started: Int) -> Boolean) {
-        if (isSaving) return
-        isSaving = true
-        startStepFailure.clear()
-        clearFailure()
-        val started = visit.number
-        val revealingGoal = goalId
-        viewModelScope.launch {
-            when (store.markPlanRevealed(revealingGoal)) {
-                is WriteOutcome.Done -> {
-                    // A visit that ended while it marked opens no step and leads nowhere.
-                    if (visit.number == started && !opened(started)) startStepFailure.send(started, Unit)
-                }
-
-                WriteOutcome.Obsolete -> {}
-
-                else -> {
-                    failure.send(started, SaveFailure())
-                }
-            }
-            isSaving = false
-        }
-    }
-
-    var flow by mutableStateOf(saved)
+    /** A request a reclaimed process lost never answered, so it goes out again. */
+    var flow by mutableStateOf(saved.unsent())
         private set
 
+    /** The aim sheet's save; answers never wait for it or for one another. */
     var isSaving by mutableStateOf(false)
         private set
 
     private val failure = visit.outcome<SaveFailure>()
 
+    /** Start over didn't go through; an answer's own failure is the queue's. */
     val saveFailed get() = failure.value != null
-    val dayTooShort get() = failure.value?.dayTooShort
 
     var isStartingOver by mutableStateOf(false)
         private set
+
+    /** Only an answer that decides what follows, or Start over, holds the screen's buttons. */
+    val answerPending get() = flow.waitingOnAnswer || isStartingOver
 
     /** A placement test's question on screen: its bar takes the step dots' place, and its ✕ Back's. */
     var placementProgress by mutableStateOf<Sitting?>(null)
@@ -305,169 +208,152 @@ internal class GoalSetupViewModel(
             followed = true
             follower.follow(view.generationId)
         }
-        if (flow.current != null) return
-        update(flow.copy(current = view.steps.firstOrNull() ?: OnboardingStep.PLAN, history = answeredScreens(view)))
+        if (flow.current == null) {
+            update(SetupFlow(flow.goalId, view.steps.firstOrNull() ?: OnboardingStep.PLAN, answeredScreens(view), view.steps))
+        }
+        send()
     }
 
-    private val lessonStartVisit = visit.opening()
+    /** The words of each answer on its way, removed once the server has them. */
+    private val unsentWords = mutableMapOf<Int, DraftHandle<List<String>>?>()
 
-    /** "Save and start lesson 1": survives recreation, but Back ends the question's pending start. */
-    val startLesson = lessonStartVisit.outcome<Unit>()
-
-    fun answerThenStartLesson(
-        input: OnboardingAnswerInput,
-        profileAnswer: ProfileDraft,
-    ) {
-        val started = lessonStartVisit.number
-        val saving = answer(input, profileAnswer = profileAnswer) ?: return
-        viewModelScope.launch { if (saving.await() is WriteOutcome.Done) startLesson.send(started, Unit) }
-    }
+    /** Bumped by Start over, so a reply to an answer from before it changes nothing. */
+    private var answers = 0
 
     /**
-     * One answer saves at a time, so a pick and a Continue never save twice. [from] is the screen the
-     * answer belongs to: a placement that finishes after Back still answers placement.
+     * Takes the answer for the screen shown and moves on at once; it goes out behind the learner, one at a time. An
+     * answer that decides what follows (core's `decidesWhatFollows`) keeps its screen until it's saved. Says whether it
+     * was taken: an answer for a screen no longer shown, or a second press, isn't.
      */
     fun answer(
         input: OnboardingAnswerInput,
-        from: OnboardingStep? = flow.current,
-        showFailure: Boolean = true,
         profileAnswer: ProfileDraft? = null,
-    ): Deferred<WriteOutcome<Onboarding>>? {
-        val step = from ?: return null
-        if (isSaving) return null
-        isSaving = true
+    ): Boolean {
+        val step = flow.current ?: return false
+        val view = (store.onboardings[goalId].state.value as? LoadState.Loaded)?.value
+        val next = flow.answering(input, step, waits = view?.decidesWhatFollows.orEmpty().contains(step))
+        if (next === flow) return false
         clearFailure()
-        val started = visit.number
-        val answeredGoal = goalId
-        val draft = drafts?.sending(answeredGoal, step.value)
-        return viewModelScope.async {
-            val outcome = store.answer(answeredGoal, input)
-            when (outcome) {
-                is WriteOutcome.Done -> {
-                    draft?.remove()
-                    step.profileQuestion?.takeIf { profileAnswer == null }?.let {
-                        // Skipping conditions takes back the supports their picks prechecked.
-                        val unchecks = it == ProfileQuestion.CONDITIONS && supportsSuggested
-                        profileDrafts = profileDrafts - it - if (unchecks) setOf(ProfileQuestion.LEARNING_SUPPORT) else emptySet()
-                        savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
-                        if (unchecks) supportsSuggested = false
-                    }
-                    if (step == OnboardingStep.CONDITIONS && profileAnswer != null && flow.current == step &&
-                        outcome.value.steps.firstOrNull() == OnboardingStep.LEARNING_SUPPORT
-                    ) {
-                        val picks = profileAnswer.picks
-                        val suggestions = suggestedSupports(picks)
-                        val support =
-                            outcome.value.profile.questions
-                                .first { it.id == ProfileQuestion.LEARNING_SUPPORT }
-                        val previous = profileDrafts[ProfileQuestion.LEARNING_SUPPORT] ?: ProfileDraft.from(support)
-                        if (suggestions.isNotEmpty() && ProfileQuestion.LEARNING_SUPPORT !in profileDrafts) {
-                            changeProfile(
-                                ProfileQuestion.LEARNING_SUPPORT,
-                                previous.copy(picks = (previous.picks + suggestions).distinct(), declined = false),
-                            )
-                            supportsSuggested = true
-                        }
-                    }
-                    applyAnswer(step, outcome.value)
-                }
+        unsentWords[flow.queue.nextId] = drafts?.sending(goalId, step.value)
+        update(next)
+        step.profileQuestion?.let { keepProfile(it, profileAnswer, view) }
+        send()
+        return true
+    }
 
-                WriteOutcome.Obsolete -> {}
-
-                else -> {
-                    // Only the screen that saved shows its failure: the learner may have gone Back while it saved.
-                    if (showFailure && flow.current == step) {
-                        failure.send(started, SaveFailure((outcome as? WriteOutcome.Refused)?.refusal as? Refusal.DayTooShort))
-                    }
-                }
-            }
-            isSaving = false
-            outcome
+    private fun keepProfile(
+        question: ProfileQuestion,
+        answer: ProfileDraft?,
+        view: Onboarding?,
+    ) {
+        if (answer == null) {
+            // Skipping conditions takes back the supports their picks prechecked.
+            val unchecks = question == ProfileQuestion.CONDITIONS && supportsSuggested
+            profileDrafts = profileDrafts - question - if (unchecks) setOf(ProfileQuestion.LEARNING_SUPPORT) else emptySet()
+            savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
+            if (unchecks) supportsSuggested = false
+            return
+        }
+        val support = view?.profile?.questions?.find { it.id == ProfileQuestion.LEARNING_SUPPORT }
+        val suggestions = suggestedSupports(answer.picks)
+        if (question == ProfileQuestion.CONDITIONS && flow.current == OnboardingStep.LEARNING_SUPPORT && support != null &&
+            suggestions.isNotEmpty() && ProfileQuestion.LEARNING_SUPPORT !in profileDrafts
+        ) {
+            val previous = ProfileDraft.from(support)
+            changeProfile(
+                ProfileQuestion.LEARNING_SUPPORT,
+                previous.copy(picks = (previous.picks + suggestions).distinct(), declined = false),
+            )
+            supportsSuggested = true
         }
     }
 
+    /** Sends the oldest answer not saved yet, unless one is out, a save failed or a refusal holds the rest. */
+    private fun send() {
+        val answer = flow.queue.toSend ?: return
+        update(flow.sending(answer.id))
+        val sentWith = answers
+        val goal = goalId
+        viewModelScope.launch {
+            val outcome = store.answer(goal, answer.input)
+            if (sentWith != answers) return@launch
+            when (outcome) {
+                is WriteOutcome.Done -> {
+                    unsentWords.remove(answer.id)?.remove()
+                    saved(answer, outcome.value)
+                }
+
+                is WriteOutcome.Refused -> {
+                    unsentWords.remove(answer.id)
+                    update(flow.refused(answer.id, outcome.refusal as? Refusal.DayTooShort))
+                }
+
+                WriteOutcome.Failed, WriteOutcome.Obsolete -> {
+                    update(flow.failed())
+                }
+            }
+            send()
+        }
+    }
+
+    private fun saved(
+        answer: QueuedAnswer,
+        view: Onboarding,
+    ) {
+        val goalId = view.goal.id.toString()
+        val movedGoal = goalId != flow.goalId
+        update(flow.saved(answer.id, goalId, view.steps))
+        if (answer.skipsProfile) {
+            profileDrafts = emptyMap()
+            savedProfiles = emptyMap()
+            supportsSuggested = false
+        }
+        // "Pass an exam" moved a language goal to an exam goal, whose curriculum starts now.
+        if (movedGoal) {
+            followed = true
+            follower.follow(view.generationId)
+        }
+    }
+
+    /** "Try again" on a save that didn't go through: the answers go out again from the oldest. */
+    fun retry() {
+        update(flow.retrying())
+        send()
+    }
+
     fun back() {
+        if (flow.waitingOnAnswer) return
         val previous = flow.goingBack() ?: return
-        lessonStartVisit.end()
         clearFailure()
         update(previous)
     }
 
     fun skipProfiles(forever: Boolean) {
-        val saving = answer(profileSkipAll(forever)) ?: return
-        viewModelScope.launch {
-            if (saving.await() is WriteOutcome.Done) {
-                profileDrafts = emptyMap()
-                savedProfiles = emptyMap()
-                supportsSuggested = false
-            }
-        }
+        answer(profileSkipAll(forever))
     }
 
     /** The time question's link to the date question: its Back returns to the time unchanged. */
     fun changeDate() {
-        if (isSaving) return
+        if (flow.waitingOnAnswer) return
         clearFailure()
         update(flow.opening(OnboardingStep.TARGET_DATE))
-    }
-
-    /** The reveal's "Use this date": the day the exam's notice gives becomes the goal's date. */
-    fun useNoticeDay(
-        plans: com.zoonk.android.feature.plan.PlanStore,
-        date: java.time.LocalDate,
-    ) {
-        if (isSaving) return
-        isSaving = true
-        clearFailure()
-        val started = visit.number
-        viewModelScope.launch {
-            val result =
-                plans.change(
-                    java.util.UUID.fromString(goalId),
-                    listOf(
-                        com.zoonk.android.feature.plan.PlanOp
-                            .TargetDate(date),
-                    ),
-                )
-            val applied =
-                result is com.zoonk.android.data.MutationResult.Done &&
-                    result.value.status == com.zoonk.api.models.PlanChangeResult.Status.APPLIED
-            if (!applied && result != com.zoonk.android.data.MutationResult.Obsolete) failure.send(started, SaveFailure())
-            isSaving = false
-        }
     }
 
     /** Start over archived what this setup made: the learner starts again from their words. */
     val startedOver = visit.outcome<Unit>()
 
+    /** Answers not sent yet are dropped, and a reply still on its way changes nothing. */
     fun startOver(goalIds: List<String>) {
-        if (isStartingOver) return
+        if (isStartingOver || flow.waitingOnAnswer) return
         isStartingOver = true
+        answers++
+        unsentWords.clear()
+        update(flow.dropped())
+        clearFailure()
         val started = visit.number
         viewModelScope.launch {
             if (store.startOver(goalIds) is WriteOutcome.Done) startedOver.send(started, Unit) else failure.send(started, SaveFailure())
             isStartingOver = false
-        }
-    }
-
-    /** A reply for a screen no longer shown (the learner went Back while it saved) keeps them where they are. */
-    private fun applyAnswer(
-        step: OnboardingStep,
-        view: Onboarding,
-    ) {
-        val goalId = view.goal.id.toString()
-        val movedGoal = goalId != flow.goalId
-        update(
-            if (flow.current == step) {
-                flow.arriving(goalId, step, view.steps.firstOrNull { it != step } ?: OnboardingStep.PLAN)
-            } else {
-                flow.copy(goalId = goalId)
-            },
-        )
-        // "Pass an exam" moved a language goal to an exam goal, whose curriculum starts now.
-        if (movedGoal) {
-            followed = true
-            follower.follow(view.generationId)
         }
     }
 
@@ -489,21 +375,5 @@ internal fun answeredScreens(view: Onboarding): List<OnboardingStep> =
         .mapNotNull { answer -> OnboardingStep.entries.find { it.value == (answer as? JsonPrimitive)?.contentOrNull } }
         .filter { it in QUESTION_SCREENS || it.profileQuestion != null }
 
-/** A save that failed on the setup's visit, and the day's minimum it fell short of when that was why. */
-internal data class SaveFailure(
-    val dayTooShort: Refusal.DayTooShort? = null,
-)
-
-/** Where a reveal leads: Today, and [step] over it when the learner opened one of its steps. */
-internal data class Revealed(
-    val step: AppRoute? = null,
-)
-
-/**
- * What the reveal reaches outside the setup, from the app's container: Today read again before it's shown, and a
- * step of the revealed day opened. Without [openRow] (a host with no study opener) the day's steps don't open.
- */
-internal class RevealDoors(
-    val prepareToday: suspend () -> Unit = {},
-    val openRow: (suspend (DayView, DayStep, java.util.UUID) -> MutationResult<AppRoute?>)? = null,
-)
+/** Start over that failed on the setup's visit. */
+internal class SaveFailure
