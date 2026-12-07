@@ -124,7 +124,7 @@ fun GoalSetupScreen(
         LocalSetupDrafts provides signedIn?.session?.let { SetupDrafts(app.drafts, it, app.sessions) },
         LocalSetupSpeech provides app.speech,
         LocalSetupBuddy provides summary.value?.buddy?.look(),
-        LocalRevealWritingWaits provides app.writingWaits,
+        LocalRevealPlanEditing provides RevealPlanEditing(app.writingWaits, app.readingScripts),
     ) {
         GoalSetupScreen(
             route,

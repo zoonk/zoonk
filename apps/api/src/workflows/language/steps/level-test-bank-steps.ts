@@ -13,7 +13,7 @@ import {
   findOwedLevelTestAudio,
   listLevelTestPassagesToVoice,
   settleLevelTestAudio,
-  voiceLevelTestPassage,
+  storeLevelTestPassage,
 } from "@zoonk/core/language/level-test/prepare-level-test-audio";
 import {
   type LevelTestBankClaim,
@@ -132,10 +132,9 @@ export async function findOwedLevelTestAudioStep(
   return findOwedLevelTestAudio(pair);
 }
 
-export async function settleLevelTestAudioStep(input: {
-  owed: OwedLevelTestAudio;
-  pair: LanguagePair;
-}): Promise<void> {
+export async function settleLevelTestAudioStep(
+  input: Parameters<typeof settleLevelTestAudio>[0],
+): Promise<void> {
   "use step";
 
   await settleLevelTestAudio(input);
@@ -147,23 +146,10 @@ export async function listLevelTestPassagesStep(pair: LanguagePair): Promise<str
   return listLevelTestPassagesToVoice(pair);
 }
 
-/** One clip per step, so a failed clip retries alone and never fails the test. */
-export async function voiceLevelTestPassageStep({
-  analytics,
-  language,
-  text,
-  workflowRunId,
-}: {
-  analytics?: ContentAnalytics;
-  language: string;
-  text: string;
-  workflowRunId: string;
-}): Promise<void> {
+export async function storeLevelTestPassageStep(
+  input: Parameters<typeof storeLevelTestPassage>[0],
+): Promise<void> {
   "use step";
 
-  await voiceLevelTestPassage({
-    analytics: toBankAnalytics({ analytics, workflowRunId }),
-    language,
-    text,
-  });
+  await storeLevelTestPassage(input);
 }

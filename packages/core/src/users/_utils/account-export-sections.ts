@@ -78,28 +78,40 @@ async function loadDisputedTakes(userId: string) {
 }
 
 export async function loadLanguageExport(userId: string) {
-  const [levels, words, pronunciationReviews, calls, mistakePatterns, disputedTakes] =
-    await Promise.all([
-      prisma.languageSkillLevel.findMany({ orderBy: byCreation, where: { userId } }),
-      prisma.learnerWord.findMany({
-        orderBy: [{ learnedAt: "asc" }, { id: "asc" }],
-        where: { userId },
-      }),
-      prisma.pronunciationReview.findMany({ orderBy: byCreation, where: { userId } }),
-      prisma.languageConversation.findMany({
-        omit: { ...MODEL_FIELDS, liveModel: true },
-        orderBy: byCreation,
-        where: { userId },
-      }),
-      prisma.mistakePattern.findMany({
-        omit: MODEL_FIELDS,
-        orderBy: byCreation,
-        where: { userId },
-      }),
-      loadDisputedTakes(userId),
-    ]);
+  const [
+    levels,
+    words,
+    pronunciationReviews,
+    calls,
+    mistakePatterns,
+    disputedTakes,
+    readingScripts,
+  ] = await Promise.all([
+    prisma.languageSkillLevel.findMany({ orderBy: byCreation, where: { userId } }),
+    prisma.learnerWord.findMany({
+      orderBy: [{ learnedAt: "asc" }, { id: "asc" }],
+      where: { userId },
+    }),
+    prisma.pronunciationReview.findMany({ orderBy: byCreation, where: { userId } }),
+    prisma.languageConversation.findMany({
+      omit: { ...MODEL_FIELDS, liveModel: true },
+      orderBy: byCreation,
+      where: { userId },
+    }),
+    prisma.mistakePattern.findMany({ omit: MODEL_FIELDS, orderBy: byCreation, where: { userId } }),
+    loadDisputedTakes(userId),
+    prisma.learnerLanguage.findMany({ orderBy: byCreation, where: { userId } }),
+  ]);
 
-  return { calls, disputedTakes, levels, mistakePatterns, pronunciationReviews, words };
+  return {
+    calls,
+    disputedTakes,
+    levels,
+    mistakePatterns,
+    pronunciationReviews,
+    readingScripts,
+    words,
+  };
 }
 
 /** Excludes private source file addresses. */

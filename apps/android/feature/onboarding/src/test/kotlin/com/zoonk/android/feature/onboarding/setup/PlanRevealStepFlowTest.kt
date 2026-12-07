@@ -136,7 +136,7 @@ class PlanRevealStepFlowTest {
         setContent {
             ZoonkTheme {
                 navigator = rememberAppNavigator()
-                CompositionLocalProvider(LocalRevealWritingWaits provides writingWaits(WritingRuns(), session)) {
+                CompositionLocalProvider(LocalRevealPlanEditing provides RevealPlanEditing(writingWaits(WritingRuns(), session), null)) {
                     if (onToday) {
                         TodayPlanReveal(
                             plans,

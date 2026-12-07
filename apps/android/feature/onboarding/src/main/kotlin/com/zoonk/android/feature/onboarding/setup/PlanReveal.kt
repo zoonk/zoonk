@@ -31,6 +31,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.WritingWaits
+import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.RevealStructure
@@ -213,7 +214,13 @@ internal fun leadToRevealed(
     revealed.step?.let(navigator::open)
 }
 
-internal val LocalRevealWritingWaits = staticCompositionLocalOf<WritingWaits?> { null }
+/** What the reveal's plan editor saves with, provided where the reveal shows in the app. */
+internal class RevealPlanEditing(
+    val writingWaits: WritingWaits,
+    val readingScripts: ReadingScriptStore?,
+)
+
+internal val LocalRevealPlanEditing = staticCompositionLocalOf<RevealPlanEditing?> { null }
 
 /** What a reveal shows, read once for its page: the plan, the day the action opens, and what the action says. */
 internal class RevealShown(
@@ -251,7 +258,7 @@ internal fun rememberRevealShown(
     val day = todayState.value?.today?.toDayView()
     val step = day?.steps?.firstOrNull { it.position == day.nextPosition && it.canOpen }
     val syllabus by plans.syllabus[goal.id].collectShown()
-    val edit = LocalRevealWritingWaits.current?.let { rememberGoalPlanEditor(goal, plan, plans, it, navigator) }
+    val edit = LocalRevealPlanEditing.current?.let { rememberGoalPlanEditor(goal, plan, plans, it.writingWaits, it.readingScripts, navigator) }
     return RevealShown(
         plan = plan,
         goal = goal,
@@ -419,7 +426,7 @@ fun TodayPlanReveal(
     fallback: @Composable () -> Unit,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalRevealWritingWaits provides app.writingWaits) {
+    CompositionLocalProvider(LocalRevealPlanEditing provides RevealPlanEditing(app.writingWaits, app.readingScripts)) {
         TodayPlanReveal(
             app.plans,
             app.onboarding,

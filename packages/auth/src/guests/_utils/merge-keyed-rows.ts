@@ -236,6 +236,22 @@ async function moveStudySummaryVisits({ guestUserId, transaction, userId }: Gues
   `;
 }
 
+/** A script the account already chose for a language stays; the guest's fills the others. */
+async function moveLearnerLanguages({ guestUserId, transaction, userId }: GuestLinkContext) {
+  await transaction.$executeRaw`
+    WITH guest_rows AS (
+      DELETE FROM learner_languages
+      WHERE user_id = ${guestUserId}::uuid
+      RETURNING *
+    )
+    INSERT INTO learner_languages (id, user_id, language, reading_script, created_at, updated_at)
+    SELECT id, ${userId}::uuid, language, reading_script, created_at, updated_at
+    FROM guest_rows
+    ORDER BY language
+    ON CONFLICT (user_id, language) DO NOTHING
+  `;
+}
+
 export async function moveKeyedRows(context: GuestLinkContext) {
   await moveLearnerSkills(context);
   await moveMilestones(context);
@@ -251,4 +267,5 @@ export async function moveKeyedRows(context: GuestLinkContext) {
   await moveSavedMindMaps(context);
   await moveSavedLessons(context);
   await moveStudySummaryVisits(context);
+  await moveLearnerLanguages(context);
 }

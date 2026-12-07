@@ -65,6 +65,7 @@ const NOT_FIXED: Record<string, string> = {
   LanguageSkillLevel: ONE_LEARNERS,
   LawLookup: "A cached search result; the Source it found is fixable.",
   LearnerCondition: ONE_LEARNERS,
+  LearnerLanguage: ONE_LEARNERS,
   LearnerSkill: ONE_LEARNERS,
   LearnerSource: ONE_LEARNERS,
   LearnerWord: ONE_LEARNERS,

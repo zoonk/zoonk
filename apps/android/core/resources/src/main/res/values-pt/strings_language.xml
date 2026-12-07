@@ -28,6 +28,7 @@
   "language_pattern_typos": "dc73eb5359217a091daed4821a48a0385e0af7afd5a1aabdd32f8fe45aae69f3",
   "language_pattern_typos_description": "2dbaa5a715e6c5045c1630a9779e251508ccb63be7957e19e7570d9f9f54d501",
   "language_practice_estimates": "81f166302659b1559f221eb1867ea0e894f85e8bfc035e812df0d8bcf5504025",
+  "language_reading_script": "a5b2d90a1a046da916400424482cfe4a6d81b12cd34dc335ec9c361c711e9299",
   "language_say_again": "8e0c0407eb0cc69c21203bc62484cdd281dcb96188cc79649fa452f14299e18e",
   "language_say_them": "5d1f501eafeed368990a47b624f83ba02c2d8beb53db9dbdf66917533114acf3",
   "language_skill_listening": "1a91a0a9bb4f4ad4ee3bfaec6d5660b936e600474a69983a511761c9090b04fe",
@@ -128,4 +129,6 @@
     <string name="language_alphabet_skip_failed">Não foi possível salvar. Tente de novo.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Repetir as palavras</string>
+    <!-- Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <string name="language_reading_script">Alfabeto</string>
 </resources>

@@ -11,6 +11,7 @@ import {
 } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { type LiveCallConnection, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { getStoredScript } from "@zoonk/utils/reading-script";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
@@ -19,6 +20,7 @@ import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { getLiveCallCostMicros } from "../../entitlements/limits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readCallNote } from "../../memory/call-fact";
+import { getReaderScript, loadReadingScripts } from "../reading-script/_utils/reader-script";
 import { getLiveCallBuilder } from "./_utils/conversation-view";
 import { getEndingCharge, isWithinConnectWindow } from "./_utils/live-call-money";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
@@ -100,7 +102,10 @@ async function prepareCreation({
       return unchanged({ status: "notFound" as const });
     }
 
-    const buildCall = getLiveCallBuilder({ learnerNote, row: conversation });
+    const language = conversation.targetLanguage;
+    const scripts = getStoredScript(language) ? await loadReadingScripts(userId, transaction) : {};
+    const readingScript = getReaderScript({ language, scripts });
+    const buildCall = getLiveCallBuilder({ learnerNote, readingScript, row: conversation });
 
     if (!buildCall || conversation.reviewRunId !== null) {
       return unchanged({ status: "conversationEnded" as const });

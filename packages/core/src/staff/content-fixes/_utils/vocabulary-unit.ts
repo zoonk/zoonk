@@ -110,7 +110,11 @@ function copiedWhere(change: StoredChange) {
 }
 
 function findCopyingScreens(db: TransactionClient, changes: readonly StoredChange[]) {
-  const where = changes.flatMap((change) => copiedWhere(change) ?? []);
+  const where = changes
+    .map((change) =>
+      change.op === "mergeInto" ? { id: { in: change.spokenStepIds } } : copiedWhere(change),
+    )
+    .filter((condition) => condition !== null);
 
   return where.length === 0
     ? Promise.resolve([])
@@ -136,7 +140,13 @@ function ordersWhere(change: StoredChange) {
 }
 
 async function findOwedOrders(db: TransactionClient, changes: readonly StoredChange[]) {
-  const where = changes.flatMap((change) => ordersWhere(change) ?? []);
+  const where = changes
+    .map((change) =>
+      change.op === "mergeInto" && change.model === "Sentence"
+        ? { lessonId: { in: change.lessonIds }, sentenceId: { in: [change.id, change.mergeInto] } }
+        : ordersWhere(change),
+    )
+    .filter((condition) => condition !== null);
 
   if (where.length === 0) {
     return { lessonIds: [], where };
@@ -160,6 +170,10 @@ export async function findLessonsWritten(
 ): Promise<string[]> {
   const where = changes.flatMap((change) => screensWhere(change) ?? []);
 
+  const mergedLessons = changes.flatMap((change) =>
+    change.op === "mergeInto" ? change.lessonIds : [],
+  );
+
   const [screens, orders] = await Promise.all([
     where.length === 0
       ? []
@@ -167,7 +181,9 @@ export async function findLessonsWritten(
     findOwedOrders(db, changes),
   ]);
 
-  return [...new Set([...screens.map((step) => step.lessonId), ...orders.lessonIds])];
+  return [
+    ...new Set([...screens.map((step) => step.lessonId), ...orders.lessonIds, ...mergedLessons]),
+  ];
 }
 
 async function keptPronunciations(
@@ -201,7 +217,7 @@ export async function vocabularyEffects(
   db: TransactionClient,
   { changes, unit }: { changes: readonly StoredChange[]; unit: VocabularyUnit },
 ): Promise<ContentFixEffect[]> {
-  const [lessonIds, screens, copying, orders, pronunciations] = await Promise.all([
+  const [shown, screens, copying, orders, pronunciations] = await Promise.all([
     findLessonsShowing(db, unit),
     findShowingScreens(db, changes),
     findCopyingScreens(db, changes),
@@ -209,6 +225,11 @@ export async function vocabularyEffects(
     keptPronunciations(db, changes),
   ]);
 
+  const mergedLessonIds = changes.flatMap((change) =>
+    change.op === "mergeInto" ? change.lessonIds : [],
+  );
+
+  const lessonIds = [...new Set([...shown, ...mergedLessonIds])].toSorted();
   const written = await Promise.all(screens.map((stepId) => writtenFromScreen(db, stepId)));
 
   return [
@@ -308,7 +329,10 @@ export async function applyVocabularyUnit(
     unit,
   }: { changes: readonly StoredChange[]; context: FixContext; unit: VocabularyUnit },
 ): Promise<void> {
-  const screens = await findShowingScreens(tx, changes);
+  const screens = [
+    ...(await findShowingScreens(tx, changes)),
+    ...changes.flatMap((change) => (change.op === "mergeInto" ? change.stepIds : [])),
+  ];
 
   if (screens.length > 0) {
     await deleteWrittenFromScreens(tx, screens);

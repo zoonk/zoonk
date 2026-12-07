@@ -86,6 +86,7 @@
   "player_keep_writing": "7ceda197774c7298330b217aaf218ff9068180c1cb1cb1a9ab4ddb4e5d38d881",
   "player_key_points": "c049aca14b1cb2b4e3e61ae2f605374d98a7903f9eb3742b30920f84d4b4ff10",
   "player_know_this": "cc3868c56986bdfa8058b7bc385a000a44cfabc4ea4cf7334b00b168281cabc2",
+  "player_latin_letters": "6ddb7465aefdc5c14dc86a2a04305d05b5a58ab1a9d37e509356536a24a15c9f",
   "player_leave_description": "d9d179bbf0c8eaea64227a9624556dd574b8236b51a78d7830bc37f198a6b124",
   "player_leave_title": "523fe18da954d2a20e2595ee32510d4983ed89b52e3b6cc173edc99162caa17b",
   "player_lesson_complete": "614de0afda152acadf73389a4d99e03be4910a1c8ad59b5606bd39d6f05d0201",
@@ -412,4 +413,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_citation_from_material">내 자료에서 가져온 내용: %1$s</string>
     <string name="player_citation_not_in_material">내 자료에 없는 내용</string>
     <string name="player_not_found_description">오래된 링크이거나 주소가 잘못 입력되었을 수 있어요.</string>
+    <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
+    <string name="player_latin_letters">라틴 문자</string>
 </resources>

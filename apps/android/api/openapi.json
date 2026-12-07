@@ -10175,6 +10175,100 @@
         }
       }
     },
+    "/me/reading-scripts/{language}": {
+      "put": {
+        "description": "The script the learner reads a language in, one of its `scriptChoices`. Every text of the language they receive afterwards, in lessons, goals, Today, reviews and calls, is written in it, and answers are accepted in either script. Reading Latin, a learner isn't offered the Cyrillic alphabet lesson, and the day's alphabet lesson leaves Today without counting as skipped; reading Cyrillic offers it again unless it was finished or skipped. Sending the saved script again changes nothing.",
+        "operationId": "setCurrentUserReadingScript",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Set the script the current user reads a language in",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "maxLength": 10,
+              "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$",
+              "description": "The language, as a language goal's `targetLanguage` writes it: `sr`"
+            },
+            "required": true,
+            "description": "The language, as a language goal's `targetLanguage` writes it: `sr`"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingScriptInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The script as saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerReadingScript"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The language is written one way, or the script isn't one of its `scriptChoices`. Nothing was saved. Error code: READING_SCRIPT_NOT_OFFERED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/summary": {
       "get": {
         "description": "What an app's frame shows about the learner or guest in one read: goals, buddy, today's saved queue and missions, places, plan, time zone and analytics settings. It never builds or changes the day. Read it again after `nextChangeAt`.",
@@ -30053,6 +30147,26 @@
         ],
         "additionalProperties": false
       },
+      "ReadingScriptInput": {
+        "type": "object",
+        "properties": {
+          "readingScript": {
+            "$ref": "#/components/schemas/ReadingScript"
+          }
+        },
+        "required": [
+          "readingScript"
+        ],
+        "additionalProperties": false
+      },
+      "ReadingScript": {
+        "type": "string",
+        "enum": [
+          "Cyrl",
+          "Latn"
+        ],
+        "description": "A script, as ISO 15924 codes write it: `Cyrl` for Cyrillic, `Latn` for Latin"
+      },
       "LessonClockInput": {
         "type": "object",
         "properties": {
@@ -31286,6 +31400,14 @@
             "maxLength": 2000,
             "description": "What the learner typed"
           },
+          "readingScript": {
+            "description": "The script a language goal's learner reads the language in, one of the language's `scriptChoices`. A tag naming one (`sr-Latn`) is stored as the language (`sr`) with that `readingScript`. Creating the goal saves it as the learner's script for the language (`PUT /me/reading-scripts/{language}`); left out, the learner's script stays as it was. A script the language isn't read in, or one that contradicts the tag, is refused as invalid",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
           "targetDate": {
             "description": "A new goal's deadline: from tomorrow through calendar day 3,650 after the learner's today, inclusive. A date outside either bound is refused with 422 TARGET_DATE_OUT_OF_RANGE before any goal is created, except on a goal from an onboarding card (`details.onboardingId`): a card's date can stop being ahead after the card was read, so that goal starts without it and its setup asks for one.",
             "type": "string",
@@ -31293,7 +31415,7 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
           "targetLanguage": {
-            "description": "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`",
+            "description": "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`, and one with a script the language is read in (`sr-Latn`) as the language (`sr`) with that `readingScript`",
             "type": "string",
             "maxLength": 10,
             "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$"
@@ -32274,6 +32396,9 @@
           },
           {
             "$ref": "#/components/schemas/OnboardingDraftEditTargetRegion"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingDraftEditReadingScript"
           },
           {
             "$ref": "#/components/schemas/OnboardingDraftEditLanguageFocus"
@@ -33846,6 +33971,13 @@
                   "additionalProperties": {}
                 }
               },
+              "readingScripts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              },
               "words": {
                 "type": "array",
                 "items": {
@@ -33860,10 +33992,11 @@
               "levels",
               "mistakePatterns",
               "pronunciationReviews",
+              "readingScripts",
               "words"
             ],
             "additionalProperties": false,
-            "description": "Language levels, words, pronunciation reviews, calls, mistake patterns and disputed spoken takes"
+            "description": "Language levels, words, pronunciation reviews, calls, mistake patterns, disputed spoken takes and the scripts chosen for languages read in two"
           },
           "learnerModel": {
             "type": "object",
@@ -40027,6 +40160,22 @@
               "additionalProperties": false
             }
           },
+          "readingScript": {
+            "nullable": true,
+            "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
+          "scriptChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChoice"
+            },
+            "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -40194,6 +40343,8 @@
           "examplesCountry",
           "languageCountry",
           "suggested",
+          "readingScript",
+          "scriptChoices",
           "createdAt",
           "dailyMinutes",
           "details",
@@ -40216,6 +40367,28 @@
           "targetRegion",
           "timezone",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "ScriptChoice": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReadingScript"
+          },
+          "name": {
+            "type": "string",
+            "description": "The script's name in the learner's language"
+          },
+          "sample": {
+            "type": "string",
+            "description": "A greeting in the language, written in this script: Здраво, Zdravo"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "sample"
         ],
         "additionalProperties": false
       },
@@ -47521,6 +47694,23 @@
         ],
         "additionalProperties": false
       },
+      "LearnerReadingScript": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The language, as goals write `targetLanguage`"
+          },
+          "readingScript": {
+            "$ref": "#/components/schemas/ReadingScript"
+          }
+        },
+        "required": [
+          "language",
+          "readingScript"
+        ],
+        "additionalProperties": false
+      },
       "LearnerSummaryResponse": {
         "type": "object",
         "properties": {
@@ -48047,6 +48237,22 @@
               "additionalProperties": false
             }
           },
+          "readingScript": {
+            "nullable": true,
+            "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
+          "scriptChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChoice"
+            },
+            "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
+          },
           "courseChapterId": {
             "nullable": true,
             "description": "The chapter of `courseId`'s course that holds the goal's next lesson, so that course's page marks where the learner is; null when `courseId` is null, the goal has no lesson left, or its next lesson isn't written into a chapter yet",
@@ -48172,6 +48378,8 @@
           "examplesCountry",
           "languageCountry",
           "suggested",
+          "readingScript",
+          "scriptChoices",
           "courseChapterId",
           "courseId",
           "courseLevel",
@@ -64803,6 +65011,14 @@
               "$ref": "#/components/schemas/RegionChoice"
             }
           },
+          "scriptChoices": {
+            "default": [],
+            "description": "The scripts a language goal can be read in, named in the learner's language, for `draft.readingScript`; edit it with field readingScript. Empty for languages written one way",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChoice"
+            }
+          },
           "suggested": {
             "default": [],
             "maxItems": 8,
@@ -64839,6 +65055,7 @@
           "examDates",
           "languageAim",
           "regionChoices",
+          "scriptChoices",
           "suggested"
         ],
         "additionalProperties": false
@@ -71938,6 +72155,14 @@
             "maxLength": 2000,
             "description": "What the learner typed"
           },
+          "readingScript": {
+            "description": "The script a language goal's learner reads the language in, one of the language's `scriptChoices`. A tag naming one (`sr-Latn`) is stored as the language (`sr`) with that `readingScript`. Creating the goal saves it as the learner's script for the language (`PUT /me/reading-scripts/{language}`); left out, the learner's script stays as it was. A script the language isn't read in, or one that contradicts the tag, is refused as invalid",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
           "targetDate": {
             "description": "A new goal's deadline: from tomorrow through calendar day 3,650 after the learner's today, inclusive. A date outside either bound is refused with 422 TARGET_DATE_OUT_OF_RANGE before any goal is created, except on a goal from an onboarding card (`details.onboardingId`): a card's date can stop being ahead after the card was read, so that goal starts without it and its setup asks for one.",
             "type": "string",
@@ -71945,7 +72170,7 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
           "targetLanguage": {
-            "description": "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`",
+            "description": "The language being learned. A tag with one of the language's countries (`es-AR`) is stored as the language (`es`) with that `targetRegion`, and one with a script the language is read in (`sr-Latn`) as the language (`sr`) with that `readingScript`",
             "type": "string",
             "maxLength": 10,
             "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$"
@@ -75407,6 +75632,38 @@
             "description": "One of the goal's `regionChoices`, or null for none",
             "type": "string",
             "pattern": "^[A-Z]{2}$"
+          }
+        },
+        "required": [
+          "field",
+          "goal",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "OnboardingDraftEditReadingScript": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "readingScript"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "goal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Which goal of the card, in order: 0 is the main goal"
+          },
+          "value": {
+            "description": "The script a language goal's learner reads it in, one of `getScriptChoices` for its language. Refused for a language written one way",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
           }
         },
         "required": [
@@ -80814,6 +81071,22 @@
               "targetLanguage": {
                 "nullable": true,
                 "type": "string"
+              },
+              "readingScript": {
+                "nullable": true,
+                "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ReadingScript"
+                  }
+                ]
+              },
+              "scriptChoices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ScriptChoice"
+                },
+                "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
               }
             },
             "required": [
@@ -80828,7 +81101,9 @@
               "skills",
               "steps",
               "summary",
-              "targetLanguage"
+              "targetLanguage",
+              "readingScript",
+              "scriptChoices"
             ],
             "additionalProperties": false
           },

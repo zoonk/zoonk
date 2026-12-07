@@ -1,13 +1,16 @@
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
-import { usesNonLatinScript } from "@zoonk/utils/languages";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getAlphabetIdentityKey } from "../../library/language/alphabet/alphabet-identity";
-import { ALPHABET_INTRO_DETAIL } from "../../library/language/alphabet/alphabet-intro";
+import {
+  ALPHABET_INTRO_DETAIL,
+  readsNonLatinScript,
+} from "../../library/language/alphabet/alphabet-intro";
 import { oweStartedDaySettlements } from "../../sessions/_utils/owe-started-day-settlements";
+import { loadReadingScripts } from "../reading-script/_utils/reader-script";
 
 export type SkipAlphabetIntroResult = {
   status: "notFound" | "notLanguage" | "skipped" | "unauthorized";
@@ -21,11 +24,12 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
   }
 
   const { goal, userId } = owned;
+  const scripts = await loadReadingScripts(userId);
 
   if (
     goal.kind !== "language" ||
     !goal.targetLanguage ||
-    !usesNonLatinScript(goal.targetLanguage)
+    !readsNonLatinScript({ language: goal.targetLanguage, scripts })
   ) {
     return { status: "notLanguage" };
   }
@@ -75,7 +79,10 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
       if (
         current.kind !== "language" ||
         !current.targetLanguage ||
-        !usesNonLatinScript(current.targetLanguage)
+        !readsNonLatinScript({
+          language: current.targetLanguage,
+          scripts: await loadReadingScripts(userId, tx),
+        })
       ) {
         return unchanged({ status: "notLanguage" } as const);
       }

@@ -129,7 +129,7 @@ class LessonLoadTest {
         val lesson =
             """
             {"id":"00000000-0000-4000-8000-000000000001","description":"","estimatedMinutes":1,
-             "language":"en","title":"Test","level":"beginner","skills":[],"steps":[]}
+             "language":"en","title":"Test","level":"beginner","skills":[],"readingScript":null,"scriptChoices":[],"steps":[]}
             """.trimIndent()
 
         fun opened(goalConnection: String?): String? {
@@ -150,7 +150,7 @@ class LessonLoadTest {
         val lesson =
             """
             {"id":"00000000-0000-4000-8000-000000000001","description":"","estimatedMinutes":1,
-             "language":"en","title":"Test","level":"beginner","skills":[],"steps":[$check,$unsupported]}
+             "language":"en","title":"Test","level":"beginner","skills":[],"readingScript":null,"scriptChoices":[],"steps":[$check,$unsupported]}
             """.trimIndent()
         val library =
             ApiJson.decodeFromString<PlayableLibraryLessonResponse>(

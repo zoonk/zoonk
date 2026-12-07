@@ -4423,208 +4423,6 @@
       "categoryScores": [
         {
           "categoryId": "coverage",
-          "reasoning": "Provides a strong black-hole overview covering gravity, formation, mass ranges, growth, spin, surroundings, observational evidence, and open theoretical questions. No required topic pillar is missing.",
-          "score": 10,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The displayed sequence is sensible, the first skill is preserved, and the single phase has an appropriate stage title and attainable milestone. However, gravity-spacetime remains an independent starting node, and multiple dependent skills omit the explicitly required direct prerequisite on explain-black-holes. These several prerequisite errors trigger the cap of 7.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The 18 skills, one phase, and estimated 4.4 hours match the requested compact overview. Skills describe focused conceptual abilities rather than whole courses or excessively narrow trivia.",
-          "score": 10,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "Every skill contributes substantive black-hole knowledge. There are no orientation, motivation, or recap skills, and no second skill reteaches the definition of a black hole or event horizon. Related skills distinguish physical mechanisms from their observational uses.",
-          "score": 10,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "Uses US English and one canonical Astronomy course at overview level. The content is conceptual, suitable for a curious beginner, and contains no formula or coding requirements. Descriptions appropriately distinguish theoretical predictions from observations.",
-          "score": 10,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "Emphasizes explanation, evidence, interpretation, and scientific uncertainty rather than rote procedures. Interpreting images, inferring unseen objects from orbits, and distinguishing predicted Hawking radiation from observation support durable judgment. An AI-tool skill is not required for this overview goal.",
-          "score": 10,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 9 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 5220,
-          "outputTokens": 1037,
-          "reasoningTokens": 419
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The graph does not fully enforce the required first-skill prerequisite structure. Although explain-black-holes appears first and preserves the supplied content, gravity-spacetime has no prerequisites and is therefore another starting node. Several skills that build on the first skill, including tidal-forces, accretion-disks, and black-hole-growth, also omit its explicitly required prerequisite entry, relying instead on indirect connections.",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in US English\n      - A curious adult wants the big picture of black holes: one overview course in plain words, about 10 to 25 skills and one phase\n      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, and every other skill comes after it\n      - No other skill teaches what FIRST_SKILL teaches under another name (such as a second skill on what an event horizon is); skills that build on it list it as a prerequisite\n    ",
-        "id": "en-black-holes-first-skill-1",
-        "userInput": {
-          "firstSkill": {
-            "course": {
-              "key": "astronomy",
-              "title": "Astronomy"
-            },
-            "description": "Describe a black hole as a region where gravity is so strong that nothing, not even light, can escape once inside its event horizon.",
-            "key": "explain-black-holes",
-            "level": "overview",
-            "name": "Explain black holes and event horizons"
-          },
-          "goal": "Understand black holes",
-          "goalKind": "learn",
-          "language": "en",
-          "ownLevel": "none",
-          "purpose": "overview"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "The graph covers the major areas needed for general accounting work: bookkeeping, supporting documents, reconciliation, accrual adjustments, inventories, fixed assets, borrowing, provisions, payroll accounting, financial statements, Brazilian taxation, ancillary obligations, costing, systems, spreadsheets, data protection, analysis, communication, and AI. No clearly required whole area or named pillar is absent. The generic tax descriptions limit visibility into detailed coverage, but do not establish that those topics are missing.",
-          "score": 9,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "FIRST_SKILL appears first with the correct fields and no prerequisites, and most dependencies point to earlier skills. However, double-entry bookkeeping omits the explicitly required direct edge to FIRST_SKILL; two other skills remain independent roots; and routine bookkeeping omits accrual accounting as a prerequisite. These constitute several dependency errors, triggering the maximum of 7. “Primeiros registros” also triggers the phase-title cap of 9; the lower cap governs. The overall sequence remains broadly followable.",
-          "score": 7,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "Most skills have action-oriented names and nominal allocations of 8–15 lessons, but their hours imply very short lessons. Broad operational-tax calculation, tax-regime comparison, and digital compliance each receive only about 1.2–1.5 hours, insufficient for their distinctions and practical cases. Preparing explanatory notes and equity movements also combines separate deliverables into one skill. Several mis-sized areas trigger the maximum of 7; the concern is their practical depth, not the total duration alone.",
-          "score": 7,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The skills are relevant to accounting work, with no motivational, historical, orientation, or general career filler. The patrimonial-equation skill is not duplicated. Account classification, chart-of-accounts use, transaction recording, reconciliation, and later reporting have distinguishable purposes. Conceptual accrual accounting and subsequent adjustment entries are also legitimate separate capabilities.",
-          "score": 10,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The result uses Brazilian Portuguese and targets practical accounting responsibilities at beginner and intermediate levels. Brazilian taxation, accounting standards, payroll entries, digital obligations, systems, and workplace communication fit the stated context. The courses are recognizable subjects rather than personalized learner titles, and there is no clear role or level mismatch.",
-          "score": 10,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "The explicit AI skill includes task definition, calculation checking, source verification, response review, and protection of sensitive data. Across the rest of the graph, reconciliation, investigation of discrepancies, evaluation of provisions, checking formulas, interpreting limitations, and communicating risks emphasize judgment rather than rote execution. Concrete AI examples would improve instructional specificity, but the required AI capabilities are present and no cap is triggered.",
-          "score": 9,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 9 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 8746,
-          "outputTokens": 1860,
-          "reasoningTokens": 898
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "The required FIRST_SKILL is reproduced correctly, but its dependency requirement is not: registrar-partidas-dobradas does not list it directly as a prerequisite. Document checking and data protection also have no prerequisites, so the graph does not ensure that every other skill follows FIRST_SKILL. Several broad workplace capabilities are substantially compressed: the estimates imply roughly six minutes per lesson, leaving only 1.5 hours for operational tax calculation and 1.4 hours for preparing digital declarations and bookkeeping obligations.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "“Primeiros registros” names the activity taught rather than a distinct stage of the path. “Preparar notas e movimentações patrimoniais” bundles preparing explanatory disclosures with presenting changes in equity, which are separate reporting capabilities. Routine bookkeeping also lacks an explicit prerequisite on accrual accounting, despite requiring decisions about recognition timing.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Make the Brazilian workplace applications more concrete by identifying representative tax regimes, fiscal-document checks, and digital obligations within the existing skills. Give the AI skill concrete accounting exercises, such as checking a proposed reconciliation against source documents and detecting unsupported tax guidance.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Someone who works in accounting, at a basic level, wants to get better at it for their job: the skills Brazilian accounting work uses, in the order the job needs them, taken from canonical courses, including using AI tools well for that work\n      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, and every other skill comes after it\n      - No other skill teaches what FIRST_SKILL teaches under another name (such as a second skill on the patrimonial equation); skills that build on it, such as recording entries by partidas dobradas, list it as a prerequisite\n    ",
-        "id": "pt-accounting-work-first-skill-1",
-        "userInput": {
-          "firstSkill": {
-            "course": {
-              "key": "contabilidade",
-              "title": "Contabilidade"
-            },
-            "description": "Identificar como cada transação altera ativos, passivos e patrimônio líquido, mantendo a equação patrimonial equilibrada.",
-            "key": "analisar-transacoes-equacao-patrimonial",
-            "level": "beginner",
-            "name": "Analisar transações pela equação patrimonial"
-          },
-          "goal": "Contabilidade",
-          "goalKind": "learn",
-          "language": "pt",
-          "ownLevel": "basic",
-          "purpose": "work"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
           "reasoning": "Diffusion, osmosis, active transport, organelles, the nucleus, mitosis and meiosis are all explicitly taught. Neither required foundation is taught: comparing animal and plant cells compares two eukaryotes, not prokaryotes with eukaryotes. Uniform weights also fail to distinguish the listed material from supporting details.",
           "score": 7,
           "label": "Coverage",
@@ -6748,121 +6546,6 @@
         "userInput": {
           "breadth": "bounded",
           "goal": "Entender a taxa Selic",
-          "goalKind": "learn",
-          "language": "pt",
-          "ownLevel": "none",
-          "purpose": "deep"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "coverage",
-          "reasoning": "Dilution, renal contribution, medication-related bleeding and initial test selection all have identifiable skills. The missing pillar is application of the iron-deficiency criteria used in heart failure. No description specifies that decision rule; the skill about iron stores answers a different question.",
-          "score": 8,
-          "label": "Coverage",
-          "weight": 25
-        },
-        {
-          "categoryId": "orderAndPrerequisites",
-          "reasoning": "The graph starts with the exact supplied skill. The volume mechanism directly precedes volume-sensitive interpretation, and the renal mechanism directly precedes renal assessment. The central sequencing weakness is that the first case already asks for interpretation and next steps without drawing on the dilution skill. The stage titles and milestones work well.",
-          "score": 8,
-          "label": "Order & prerequisites",
-          "weight": 20
-        },
-        {
-          "categoryId": "granularity",
-          "reasoning": "The 9.4-hour estimate is plausible with practice and reviews, and most skills have manageable lesson counts. The symptom area is oversized: ten lessons across three skills support a distinction that could be taught through one focused clinical comparison.",
-          "score": 8,
-          "label": "Size matched to demand",
-          "weight": 15
-        },
-        {
-          "categoryId": "noFiller",
-          "reasoning": "The standalone B12/folate and hemolysis skills teach parts of a general anemia workup without identifying a heart-failure finding, device or drug exposure that makes those branches relevant here. In contrast, the cardiology skills on congestion and diuresis directly change how a result is interpreted and belong in the path.",
-          "score": 7,
-          "label": "No filler or overlap",
-          "weight": 15
-        },
-        {
-          "categoryId": "goalFit",
-          "reasoning": "The Brazilian Portuguese is appropriate, the skills are action-named, and the learner encounters the actual question immediately rather than taking a cardiology survey first. The main mismatch is the shift in phase two from what heart failure changes to a broader differential diagnosis of anemia.",
-          "score": 8,
-          "label": "Goal & level fit",
-          "weight": 15
-        },
-        {
-          "categoryId": "aiEraSkills",
-          "reasoning": "Learners choose tests, check results against fluid status and collection timing, avoid attributing anemia automatically to kidney disease, and make decisions in both simple and complex cases. These are judgment tasks rather than rote procedures. An AI-tool workflow is not required for this learn goal.",
-          "score": 10,
-          "label": "Skills for a world with AI",
-          "weight": 10
-        },
-        {
-          "categoryId": "codeChecks",
-          "label": "Code checks",
-          "reasoning": "All 13 parts passed the code checks.",
-          "score": 10,
-          "weight": 30
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 6919,
-          "outputTokens": 830,
-          "reasoningTokens": 0
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "No skill explicitly teaches the heart-failure-specific iron-deficiency rule: ferritin below 100 ng/mL, or ferritin from 100 to 299 ng/mL with transferrin saturation below 20%. Reading the two tests and distinguishing depleted stores from restricted iron availability do not teach that decision. Meanwhile, B12/folate deficiency and hemolysis each receive four lessons without a stated heart-failure-specific reason.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The first skill is correctly preserved, but the first case asks learners to interpret hemoglobin and choose next steps before the dedicated teaching on congestion and dilution. The initial-test skill also leaves renal function among unspecified add-on tests, so learners get little guidance on when to check it early. The ten lessons on oxygen transport, cardiac symptoms and symptom overlap are disproportionate to the useful takeaway that fatigue and dyspnea alone cannot distinguish the causes.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Keep the supplied opening unchanged. Follow it with paired cases: one with low hemoglobin during congestion, and one with ferritin in the 100–299 ng/mL range where transferrin saturation determines whether the iron-deficiency criterion is met. Have learners choose initial tests and explain their choices before moving to mixed renal and medication-related cases.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - The production path: the learner's first lesson already teaches FIRST_SKILL, which sits on the question itself, so the graph starts with it exactly as given and builds the rest of the question around it\n      - How heart failure changes the investigation of anemia (dilution, the iron-deficiency criteria used in heart failure, kidney and drug causes, which tests first), with what each skill rests on placed just before it\n      - Leaves out the causes of anemia with no bearing on heart failure and a standalone cardiology course\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
-        "expected": {
-          "ask": {
-            "terms": [
-              [
-                "anemia"
-              ],
-              [
-                "insuficiencia cardiaca"
-              ]
-            ]
-          },
-          "maxHours": 35
-        },
-        "id": "pt-narrow-anemia-in-heart-failure-from-first-skill-1",
-        "userInput": {
-          "breadth": "bounded",
-          "firstSkill": {
-            "course": {
-              "key": "hematologia",
-              "title": "Hematologia"
-            },
-            "description": "Ler hemoglobina, ferritina e saturação de transferrina numa pessoa com insuficiência cardíaca, sabendo o que a doença muda em cada resultado.",
-            "key": "interpretar-exames-anemia-insuficiencia-cardiaca",
-            "level": "intermediate",
-            "name": "Interpretar exames de anemia na insuficiência cardíaca"
-          },
-          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
           "goalKind": "learn",
           "language": "pt",
           "ownLevel": "none",
@@ -14713,6 +14396,1306 @@
               "title": "Orçamento Público"
             }
           ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Dilution, heart-failure iron criteria, renal contribution, and a concrete drug-related cause (bleeding with antithrombotics) are present. First-line test selection is missing: assembling existing results and choosing additional tests are different decisions from choosing what to order first.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The exact supplied skill comes first, and congestion recognition precedes the simple case. However, the first milestone requires identifying iron deficiency while the only explicit criteria skill follows it. The later test-selection skill depends on the simple case and reticulocytes but not on the renal and bleeding evaluations needed to prioritize targeted testing.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "The 9.3-hour estimate is plausible for short lessons with practice and review, and most individual skills describe one action. The allocation is less convincing: three separate four-lesson branches on nutritional deficiency, hemolysis, and marrow disease give a general anemia differential disproportionate depth for this bounded question.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The cardiology skills stay relevant rather than becoming a standalone course. The B12/folate, hemolysis, and marrow-disease skills, however, are presented as generic anemia investigations; none identifies a circumstance in which heart failure changes that workup. All three are made mandatory prerequisites for the final case.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The graph uses Brazilian Portuguese, preserves the requested opening skill, and introduces case reasoning in phase one. The later shift toward a general anemia differential weakens the fit to a learner asking specifically how heart failure changes the investigation.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The strongest tasks require judgment: checking hemoglobin trends against volume status, avoiding automatic attribution to renal disease, and justifying next steps when results conflict. An early decision about which tests would resolve uncertainty would extend that strength from interpreting evidence to gathering it.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 14 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6778,
+          "outputTokens": 809,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "8911c8dc6e1a2b6918f26b733dbdf291ae102895697f824a449420119ffa1e6d",
+      "steps": [
+        {
+          "conclusion": "The graph teaches learners to interpret tests already in hand, but not to choose the first tests in a patient with heart failure and anemia. Its prioritization skill explicitly addresses additional tests. The phase-one milestone also asks learners to identify iron deficiency before the graph explicitly teaches the heart-failure criteria. Meanwhile, B12/folate deficiency, hemolysis, and marrow disease each receive a four-lesson workup with no stated heart-failure-specific indication.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Medication exposure is covered through history and antithrombotic-associated bleeding, but the graph gives little guidance on using the medication review to distinguish competing explanations. The additional-test prioritization skill also lacks direct links to the renal and blood-loss skills that inform those choices.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the supplied opening skill unchanged. Before the first simple case, have the learner apply the heart-failure iron criteria and choose an initial workup, explaining what the blood count, iron studies, and renal function each resolve. Use the later case to decide which abnormal finding warrants a targeted follow-up test rather than requiring separate workups for every alternative cause.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - The production path: the learner's first lesson already teaches FIRST_SKILL, which sits on the question itself, so the graph starts with it exactly as given and builds the rest of the question around it\n      - How heart failure changes the investigation of anemia (dilution, the iron-deficiency criteria used in heart failure, kidney and drug causes, which tests first), with what each skill rests on placed just before it\n      - Leaves out the causes of anemia with no bearing on heart failure and a standalone cardiology course\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "anemia"
+              ],
+              [
+                "insuficiencia cardiaca"
+              ]
+            ]
+          },
+          "maxHours": 35
+        },
+        "id": "pt-narrow-anemia-in-heart-failure-from-first-skill-1",
+        "userInput": {
+          "breadth": "bounded",
+          "firstSkill": {
+            "course": {
+              "key": "hematologia",
+              "title": "Hematologia"
+            },
+            "description": "Ler hemoglobina, ferritina e saturação de transferrina numa pessoa com insuficiência cardíaca, sabendo o que a doença muda em cada resultado.",
+            "key": "interpretar-exames-anemia-insuficiencia-cardiaca",
+            "level": "intermediate",
+            "name": "Interpretar exames de anemia na insuficiência cardíaca"
+          },
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Every named pillar has an explicit skill: hemodilution, heart-failure iron-deficiency criteria, renal contribution, medication effects, and initial test selection. The first test-selection skill names the blood count, reticulocytes, iron studies, and renal assessment. Specifying the decision rule in the criteria skill would make its intended application easier to verify.",
+          "score": 9,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The required skill comes first exactly as supplied, both phase titles describe stages, and the first phase reaches a real case decision. The main sequencing weakness is that the first case uses iron studies before the dedicated heart-failure criteria skill. Later, inflammatory-pattern interpretation and assessment of inflammatory interference omit direct links to the mechanism skills they use.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Four to six lessons per action is workable, and 9.9 hours is plausible for the listed lessons plus practice. The allocation is too broad for this question: three peripheral diagnostic branches each receive about as much study time as the central decisions about dilution, renal function, or medications.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The B12/folate, hemolysis, and marrow-disorder skills are framed as general anemia investigations, not as decisions altered by heart failure. Their clinical validity does not establish their relevance here. By contrast, the cardiology skills address volume status, urgency, renal disease, and case decisions rather than introducing a standalone cardiology curriculum.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Portuguese is appropriate for Brazil, the action names are usable, and the supplied opening puts the learner directly on the requested question. The repeated expansion into general differential diagnosis gives a novice more breadth when the goal calls for depth on how heart failure changes the investigation.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The learner selects tests, distinguishes mechanisms that can coexist, checks whether results are distorted, and justifies uncertainty in a case. These are judgment tasks rather than rote procedures, and they appear in both phases. This learn goal does not require a separate AI-tool skill.",
+          "score": 10,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 14 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6726,
+          "outputTokens": 811,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "c112ae1b517dd9c061ab8e504c2e1cbc209bb7bbb8c229462c384693df1cf420",
+      "steps": [
+        {
+          "conclusion": "The graph covers all the requested clinical pillars, but it expands into a general anemia workup. B12/folate deficiency, hemolysis, and marrow disorders receive 13 lessons without explaining how heart failure changes their investigation. All three are on the required path to the final case.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Some prerequisite links understate what a learner needs. The inflammatory-anemia skill asks the learner to distinguish its pattern from isolated iron deficiency, but does not depend on the skill that distinguishes iron-deficiency mechanisms. Likewise, the skill on test interference includes inflammation but links only to the opening skill and hemodilution.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the supplied opening skill unchanged. Give the learner an early case that applies the heart-failure iron-deficiency rule, then use later cases to explore its limits. Move medication assessment next to the bleeding history so the learner can use it when choosing initial tests, rather than first developing it as a complex-case skill.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - The production path: the learner's first lesson already teaches FIRST_SKILL, which sits on the question itself, so the graph starts with it exactly as given and builds the rest of the question around it\n      - How heart failure changes the investigation of anemia (dilution, the iron-deficiency criteria used in heart failure, kidney and drug causes, which tests first), with what each skill rests on placed just before it\n      - Leaves out the causes of anemia with no bearing on heart failure and a standalone cardiology course\n      \n  - The goal is a bounded question or one term, not a field: the path is built around what it asks, and the learner reaches it in the first few lessons, never after weeks of the surrounding field\n  - What the ask rests on (a definition, a measurement, a rule, a mechanism) comes just before the skill that uses it, at the depth that skill needs, never as a block of the field's foundations up front\n  - The field's breadth the goal didn't ask about is left out: neighboring topics with no bearing on the ask and the full standalone course of each part\n  - Skills that put the parts together (deciding, prioritizing, judging a whole case) run along the path, not only as a capstone in its last phase\n  - The size is that of one bounded topic (a small or medium goal), never a whole field from zero; a learner with no background gets more prerequisite depth, not more breadth\n\n      \n  - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them\n  - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number\n  - Exam weights are null\n  - Don't evaluate JSON formatting\n\n    ",
+        "expected": {
+          "ask": {
+            "terms": [
+              [
+                "anemia"
+              ],
+              [
+                "insuficiencia cardiaca"
+              ]
+            ]
+          },
+          "maxHours": 35
+        },
+        "id": "pt-narrow-anemia-in-heart-failure-from-first-skill-2",
+        "userInput": {
+          "breadth": "bounded",
+          "firstSkill": {
+            "course": {
+              "key": "hematologia",
+              "title": "Hematologia"
+            },
+            "description": "Ler hemoglobina, ferritina e saturação de transferrina numa pessoa com insuficiência cardíaca, sabendo o que a doença muda em cada resultado.",
+            "key": "interpretar-exames-anemia-insuficiencia-cardiaca",
+            "level": "intermediate",
+            "name": "Interpretar exames de anemia na insuficiência cardíaca"
+          },
+          "goal": "Investigação da anemia em pacientes com insuficiência cardíaca",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph covers what a black hole is, how black holes form and grow, how they affect matter and light, and how astronomers find them. It also distinguishes observational evidence from questions that theory has not settled. No required pillar is missing.",
+          "score": 10,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The independent curved-spacetime skill creates a second entry point despite the required opening. Most other edges are useful: for example, orbital motion and radiation from accreting matter both precede the skill that uses them as evidence. The single phase has a stage title and an achievable milestone.",
+          "score": 8,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Sixteen focused skills in one four-hour phase fit the requested overview. Even the theoretical topics ask for short conceptual explanations rather than derivations.",
+          "score": 10,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "No skill reteaches the event-horizon definition. Interpreting a shadow, for instance, uses that definition to explain an image rather than offering a second lesson on what a horizon is. There are no motivational or recap skills.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The single Astronomy course uses US English and stays qualitative, with accessible explanations such as stretching by unequal gravity and seeing glowing gas rather than the horizon itself. The information question near the end is less clearly grounded in plain words.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The course favors explanation and judgment over recall: learners interpret an image, reason from motion to an unseen cause, and distinguish a theoretical prediction from an established observation. An explicit evidence-checking example would make that judgment easier to practice.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 10 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 5031,
+          "outputTokens": 740,
+          "reasoningTokens": 61
+        }
+      },
+      "outputHash": "d2396706c3cba904876a97f069c0d99f3e4e1e205c52a99666c130ab07b119c9",
+      "steps": [
+        {
+          "conclusion": "The supplied first skill is copied correctly and appears first in the list, but it is not the graph’s guaranteed starting point. `gravity-spacetime` also has no prerequisites, so the graph permits a learner to start there instead. Making `explain-black-holes` its prerequisite would put every skill downstream of the learner’s first lesson.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "A few descriptions are more abstract than necessary for a beginner. In particular, “how information is preserved” does not say what “information” means in the context of matter falling into a black hole.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Make the evidence skill a concrete judgment task: give the learner an observation of a star orbiting an unseen object and ask what its motion reveals, as distinct from what astronomers have photographed.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A curious adult wants the big picture of black holes: one overview course in plain words, about 10 to 25 skills and one phase\n      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, since an adult follows it from everyday life, and every other skill comes after it\n      - No other skill teaches what FIRST_SKILL teaches under another name (such as a second skill on what an event horizon is); skills that build on it list it as a prerequisite\n    ",
+        "id": "en-black-holes-first-skill-2",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "astronomy",
+              "title": "Astronomy"
+            },
+            "description": "Describe a black hole as a region where gravity is so strong that nothing, not even light, can escape once inside its event horizon.",
+            "key": "explain-black-holes",
+            "level": "overview",
+            "name": "Explain black holes and event horizons"
+          },
+          "goal": "Understand black holes",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "overview"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph covers bookkeeping, reconciliations, payroll, Brazilian taxation and filings, statements, analysis, systems and AI. A practical gap is applying the relevant Brazilian accounting standard to a recognition, measurement or disclosure decision. Checking fiscal legislation and observing professional ethics do not teach that accounting judgment.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The listed sequence starts with the exact supplied skill, and the progression from accounts to debits and credits to entries is intelligible. The graph nevertheless has four other roots and omits the expressly required direct edge to double-entry posting. It also reverses source-document checking and posting, and allows period close without first learning the provision adjustments taught immediately before it.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most individual actions, such as checking a trial balance or posting depreciation, are usefully bounded. Across 41 skills, however, 26 hours averages only 38 minutes per skill. That is particularly thin for practicing IRPJ and CSLL across applicable regimes, checking multiple kinds of payroll settlements, and producing both equity movements and explanatory notes.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There is no evident filler or duplicate equation lesson. Classifying accounts, determining debit and credit effects, and producing a documented entry have distinct outputs. The document checks are likewise distinguishable: the later fiscal check concerns tax treatment rather than merely the support for a posting.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The learner-facing text is in Brazilian Portuguese, the opening suits a basic learner, and the courses are recognizable subjects rather than personalized course titles. Tasks such as checking eSocial returns, reconciling ledgers and validating SPED files tie the path to Brazilian accounting work.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The explicit AI skill includes requesting assistance, protecting data, and checking calculations and references. Reconciliation, exception investigation and communicating limitations also develop judgment beyond routine processing. A worked accounting decision would make the standard for accepting or rejecting AI output more concrete.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 10 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 9077,
+          "outputTokens": 827,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "4f679d71cf89012b0d8d9b144e67b5f42a4f76b2aff2477d18fbe640e13531c4",
+      "steps": [
+        {
+          "conclusion": "The first skill is reproduced correctly, but the graph does not enforce the required starting point. `registrar-partidas-dobradas` lists only `aplicar-debitos-creditos`; the required equation skill is an indirect ancestor, not a direct prerequisite. Spreadsheets, labor events, tax obligations and professional ethics are also independent entry points. The 26-hour estimate leaves little time to practice and verify the many workflows the milestones claim, from payroll through corporate taxes and financial reporting.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Document review is taught after documented posting, even though its description says to check the documents before recording the transaction. Confidentiality and professional responsibility come after payroll and AI use. The graph also combines changes in equity and explanatory notes in one six-lesson skill, although they are distinct reporting deliverables.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Have the learner carry one sample company through a monthly close, with time budgeted for resolving a reconciliation difference and documenting an adjustment. Within that case, make the AI task concrete: give the tool anonymized inputs, request a proposed classification, and verify the answer against the source document and applicable guidance.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Someone who works in accounting, at a basic level, wants to get better at it for their job: the skills Brazilian accounting work uses, in the order the job needs them, taken from canonical courses, including using AI tools well for that work\n      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, since a learner at a basic level follows it, and every other skill comes after it\n      - No other skill teaches what FIRST_SKILL teaches under another name (such as a second skill on the patrimonial equation); skills that build on it, such as recording entries by partidas dobradas, list it as a prerequisite\n    ",
+        "id": "pt-accounting-work-first-skill-2",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "contabilidade",
+              "title": "Contabilidade"
+            },
+            "description": "Identificar como cada transação altera ativos, passivos e patrimônio líquido, mantendo a equação patrimonial equilibrada.",
+            "key": "analisar-transacoes-equacao-patrimonial",
+            "level": "beginner",
+            "name": "Analisar transações pela equação patrimonial"
+          },
+          "goal": "Contabilidade",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "basic",
+          "purpose": "work"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The supplied skill's key, name, description, level, and course are preserved. Project setup, UI construction, input, testing, and running the app are covered. The main coverage gap is that the Kotlin foundation does not explicitly teach the distinction between a value and a variable the learner can reassign; the empty topic list does not clarify that it is included.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Project setup and a Kotlin prerequisite correctly precede the supplied screen skill in Phase 1, and the phase titles describe distinct stages. However, conditions come after form validation, several downstream Compose skills omit the required direct screen prerequisite, and app scoping has an invented screen-building dependency. Together these are several prerequisite errors, not merely an unconventional presentation order.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most individual skills have a manageable lesson count, but the estimates are not credible for the work described. Phase 1 alone assigns 46 lessons in 4.6 hours, about six minutes per lesson, including project setup, hands-on screen building, and form validation for a first-time programmer. Later phases allow similarly little practice for coroutines, persistence, networking, and release. Either the core needs fewer skills or the full path needs substantially more time.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The skills generally describe concrete work, not introductory filler. The problem is making feature-specific work universal: nothing in the chosen goal establishes a need for both DataStore and Room, a web API, offline retry behavior, or post-release usage measurement. In addition, updating screen state in response to events is close to what the supplied interactive-screen skill already teaches; the later skill does not identify a clearly more advanced state-management task.",
+          "score": 6,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The US English wording and opening project milestone fit a novice who wants to make something tangible. The required later milestones are less well matched: the learner must pursue a multi-screen, data-backed app and a release workflow even if a single-screen local app solves the need identified in the scoping skill. This pattern shifts the emphasis toward general Android development rather than finishing a first app.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Scoping a user need, validating input, testing expected and error cases, diagnosing defects, and assessing feedback all exercise judgment rather than syntax recall. An AI-tool skill is not mandatory for this learn goal. A useful extension would be to apply those checking skills to a proposed code change and verify that it actually produces the intended screen behavior.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 11 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6597,
+          "outputTokens": 1001,
+          "reasoningTokens": 24
+        }
+      },
+      "outputHash": "459910e5fb639e924bb1c760a4bc74dec1a667e9220c32d41081513aeecfa835",
+      "steps": [
+        {
+          "conclusion": "The graph preserves the supplied Compose skill, but does not fully establish its Kotlin foundations: the prerequisite names values, types, and functions without making mutable variables or reassignment explicit. Phase 1 also asks learners to validate forms before Phase 2 teaches conditions. Forms and lists build on the supplied screen skill but list it only transitively, not as a direct prerequisite. The larger planning problem is scope: the required path expands from a first app into two storage systems, remote data, offline behavior, distribution, and post-release measurement, all within 20 hours.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Defining a user need does not require having built a Compose screen, so the prerequisite on app scoping is unnecessary. Basic debugging arrives after the learner has already implemented Room and a repository. The final skill's title promises app performance measurement, while its description teaches prioritizing improvements from feedback and crash information.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Organize the core path around one app the learner can finish: define a need, build the supplied interactive screen, implement one useful feature, and test it on a device. Make feature-dependent storage and networking skills optional. Teach reassignment and conditions before their first use, introduce debugging when the app first runs, and distinguish the later state skill from basic interactivity by having it teach state hoisting across components.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Someone with no programming experience wants to build their first Android app\n      - The learner's first lesson already teaches FIRST_SKILL, which builds Compose screens in Kotlin: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the Kotlin basics its later lessons use (such as values, variables and functions), in phase 1 before it, so the plan never teaches those basics after the screens that use them\n      - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite\n    ",
+        "expected": {
+          "firstSkillBuildsOn": [
+            [
+              "kotlin"
+            ]
+          ]
+        },
+        "id": "en-android-app-first-skill-needs-kotlin-1",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "android-development",
+              "title": "Android development"
+            },
+            "description": "Build an Android screen that displays information and responds to user input with Jetpack Compose.",
+            "key": "compose-interactive-screens",
+            "level": "beginner",
+            "name": "Build interactive screens with Jetpack Compose"
+          },
+          "goal": "Build my first Android app",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "All named pillars are present. The graph preserves the supplied skill's key, name, description, level, and Android development course, and covers the Kotlin foundation, project setup, interaction, debugging, testing, and packaging needed to take a first app from code to a shareable build.",
+          "score": 10,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Kotlin basics and project setup correctly precede the supplied skill in phase 1 and are its direct prerequisites. Collections are taught before lists, and the phase titles describe distinct stages. However, compose-lists, adaptive-compose-layouts, and compose-ui-tests omit the explicitly required direct edge to compose-interactive-screens. Their transitive links make the sequence followable but do not meet the direct-listing requirement.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most individual skills describe a focused action and receive a reasonable number of lessons. The problem is the time budget across several areas: phase 1 gives a nonprogrammer 5.5 hours for Kotlin, setup, interactive screens, layout, styling, lists, accessibility, and debugging. Phase 3 likewise gives 5.1 hours for 51 lessons including API integration, offline behavior, tests, and distribution. This leaves little time for practice or resolving errors.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "No skill reteaches the supplied interactive-screen skill under a different name: layout, accessibility, and state hoisting have distinct outcomes. The clearest unsupported requirements are offline cache handling and runtime permission handling; neither is tied to a feature the first app needs.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The graph uses US English, starts at the right programming level, and reaches a runnable screen early. The later mandatory path is closer to building a network-connected, offline-capable app with multiple storage mechanisms than to completing a first app. Those are useful deepening options, but requiring them obscures when the learner has achieved the stated goal.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Debugging from evidence, writing meaningful assertions, handling failures, minimizing permissions, and reviewing release readiness all develop judgment rather than syntax recall. An AI-tool skill is not required for this learn goal. The graph could strengthen problem framing by having the learner define the app's expected behavior before implementing and testing it.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 11 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6804,
+          "outputTokens": 989,
+          "reasoningTokens": 111
+        }
+      },
+      "outputHash": "dab2c323102be5348f8f50fbb87817a3ff1d9e9603c5c08f243e4e535862d612",
+      "steps": [
+        {
+          "conclusion": "Several skills that build on the supplied Compose skill do not list it directly as required: displaying Compose lists, adapting Compose layouts, and testing Compose screens all reach it only transitively. The plan also allocates 17.8 hours to 178 lessons, leaving a novice just six minutes per lesson on average, including hands-on work with Room, networking, testing, and signing a build.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The graph makes feature-dependent work mandatory without identifying a first-app feature that needs it. In particular, combining local and remote caches and requesting runtime permissions are not necessary just to build and share an interactive app. Ordinary web API access does not itself require a runtime permission prompt.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Anchor the milestones to one small app, such as a checklist: add an item, keep it after a restart, then test and share the build. That gives the learner a concrete completion test and a basis for choosing one storage approach. Move networking, offline caching, and permission-sensitive features into extensions, and estimate time for actually implementing and debugging the core app.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Someone with no programming experience wants to build their first Android app\n      - The learner's first lesson already teaches FIRST_SKILL, which builds Compose screens in Kotlin: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the Kotlin basics its later lessons use (such as values, variables and functions), in phase 1 before it, so the plan never teaches those basics after the screens that use them\n      - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite\n    ",
+        "expected": {
+          "firstSkillBuildsOn": [
+            [
+              "kotlin"
+            ]
+          ]
+        },
+        "id": "en-android-app-first-skill-needs-kotlin-2",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "android-development",
+              "title": "Android development"
+            },
+            "description": "Build an Android screen that displays information and responds to user input with Jetpack Compose.",
+            "key": "compose-interactive-screens",
+            "level": "beginner",
+            "name": "Build interactive screens with Jetpack Compose"
+          },
+          "goal": "Build my first Android app",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The graph covers project creation, interactive UI, debugging, testing, and a runnable release. Its main coverage gap is in the named Kotlin foundations: using values and calling functions does not establish that a novice learns to declare and update variables or define functions.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The phase-1 Kotlin skill correctly precedes and links to the preserved Compose skill. However, setup follows screen building, app scoping has an invented Compose dependency, and several screen-building extensions list only indirect paths to the explicitly required Compose prerequisite. Control flow does precede form validation, so its later placement is not itself an error.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most individual skills are focused and span a reasonable four to seven lessons. The hours do not match the practical workload: phase 2 alone allows 4.8 hours for 48 lessons covering navigation, ViewModel, coroutines, two storage systems, and repository integration.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "No other skill simply renames the supplied interactive-screen skill: layout, state hoisting, and form validation have distinct outcomes. The excess comes from requiring multiple data paths. Neither preferences nor remote data is needed to complete the structured local-data app the graph already supports.",
+          "score": 7,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The graph uses US English and targets a real Android app in Kotlin and Compose. The required progression through multiple persistence technologies, asynchronous networking, and repository architecture shifts the target from finishing a first app toward a broader intermediate Android curriculum.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Scoping a core user action, diagnosing errors, checking edge cases, and verifying visible UI behavior all develop judgment rather than syntax recall. An AI-tool skill is not required for this learn goal, though the debugging lessons could make verification stronger by asking the learner to predict an outcome and test a proposed fix against it.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 11 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 6564,
+          "outputTokens": 862,
+          "reasoningTokens": 98
+        }
+      },
+      "outputHash": "2c819c9823e8306a6facaa0479062f93244d1f487a51d411f28ddc342a0ac216",
+      "steps": [
+        {
+          "conclusion": "The graph preserves the supplied Compose skill, but its Kotlin prerequisite teaches values and function calls without explicitly teaching variable declaration, reassignment, or how to define a function. Later lessons expect the learner to write state updates and parameterized composables. Forms, lists, and navigation also rely on the supplied screen skill without listing it directly, contrary to the requested graph structure.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Project setup appears after the first screen build, while defining an app's core flow needlessly requires Compose. The estimate of 12.8 hours for 128 lessons leaves six minutes per lesson on average, with little time for a new programmer to run, debug, and test the app.",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Choose one concrete first app and estimate time around building it. For example, a local list app could use Room; DataStore preferences and web API loading could then be optional extensions rather than required steps.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - Someone with no programming experience wants to build their first Android app\n      - The learner's first lesson already teaches FIRST_SKILL, which builds Compose screens in Kotlin: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the Kotlin basics its later lessons use (such as values, variables and functions), in phase 1 before it, so the plan never teaches those basics after the screens that use them\n      - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite\n    ",
+        "expected": {
+          "firstSkillBuildsOn": [
+            [
+              "kotlin"
+            ]
+          ]
+        },
+        "id": "en-android-app-first-skill-needs-kotlin-3",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "android-development",
+              "title": "Android development"
+            },
+            "description": "Build an Android screen that displays information and responds to user input with Jetpack Compose.",
+            "key": "compose-interactive-screens",
+            "level": "beginner",
+            "name": "Build interactive screens with Jetpack Compose"
+          },
+          "goal": "Build my first Android app",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Both requested fields receive substantial coverage, from local approximation and integral theorems to metrics, geodesics, and curvature. The main coverage gap is at entry: manipulating expressions and describing functions does not explicitly cover the requested equation solving, powers, and roots.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "Lines, planes, and cross products correctly depend on the given vector skill, but nothing requires the learner to acquire algebra before vectors. In the displayed order, even equations of planes precede algebra. Later, gradients lack the requested direct vector edge, while surface parametrization is unnecessarily gated on multiple integration. The later progression from metrics to connections to curvature is sound but does not repair the opening.",
+          "score": 6,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most skills have a workable chapter-sized focus, but the total is less than half the hundreds of hours appropriate to this goal. The final phase budgets just 19.2 hours for ODEs, connections, geodesics, curvature, global theorems, and model geometries. That leaves little time to derive results or solve unfamiliar problems.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "No other skill reteaches the supplied vector lesson. Later uses of inner products on surfaces and manifolds introduce new mathematical objects. Likewise, applying classical Stokes, justifying it, and generalizing it to manifolds are distinct capabilities. The supporting subjects have identifiable uses.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The US English and advanced endpoint fit the request for deep learning. The entry point does not fit a learner starting from zero: computing lengths from components and working with plane equations assume algebra the learner has not yet studied.",
+          "score": 8,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The graph emphasizes durable mathematical judgment: distinguishing path evidence from a limit proof, checking boundary candidates in optimization, explaining theorem hypotheses, and comparing what curvature measures reveal. Explicit independent checks, such as verifying coordinate invariance, would strengthen an already conceptual path. An AI-tool skill is not required for this learn goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "9 of 11 parts passed. \"Apply the Gauss-Bonnet theorem\" sits at the end of a chain of 17 prerequisites; list only what a skill can't be learned without (at most 12 deep). FIRST_SKILL doesn't list the basics its later lessons use as a prerequisite.",
+          "score": 8.363636363636363,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 12936,
+          "outputTokens": 836,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "9c21ffa758622ec1bddbcf4150fb5b94094287118974fd452f430d83e9443aa5",
+      "steps": [
+        {
+          "conclusion": "The supplied vector skill is preserved, but its prerequisite list is empty. The learner encounters vector lengths, equations of planes, and cross products before the algebra skill, which does not explicitly teach solving equations or using powers and roots. The 88.6-hour estimate is also too short for mastery from zero: phase 1 alone budgets 12.1 hours for 121 lessons, about six minutes per lesson.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The gradient skill uses the dot product to compute directional derivatives but lists the supplied vector skill only indirectly. Conversely, the surface-parametrization skill requires multiple integrals even though finding tangent vectors, normals, and an area element does not require integrating them. “Understanding curved spaces” names the subject of the last phase rather than its stage.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the supplied vector skill unchanged. Move the relevant algebra before it in phase 1, make equations, powers, and roots explicit, and link that algebra directly to the vector skill. Re-estimate time using worked problems and independent practice. For example, have learners compute lengths on a sphere in two coordinate charts and check that the results agree.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - An adult starting from zero wants to master multivariable calculus and the geometry of curved spaces\n      - The learner's first lesson already teaches FIRST_SKILL, which works with vector components, lengths and dot products: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the algebra its later lessons use (such as equations, powers and roots), in phase 1 before it, so the plan never teaches that algebra after vector and cross product lessons\n      - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite\n    ",
+        "expected": {
+          "firstSkillBuildsOn": [
+            [
+              "algebra",
+              "equation",
+              "expression"
+            ]
+          ]
+        },
+        "id": "en-multivariable-first-skill-needs-algebra-1",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "multivariable-calculus",
+              "title": "Multivariable calculus"
+            },
+            "description": "Represent vectors as arrows and components, combine them, and use their lengths and dot products to compare them.",
+            "key": "represent-combine-vectors",
+            "level": "beginner",
+            "name": "Represent and combine vectors"
+          },
+          "goal": "Master multivariable calculus and differential geometry",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Both requested subjects receive substantial coverage, from gradients, constrained extrema, and integral theorems through surface geometry, connections, geodesics, and curvature. The clearest gap is in the foundations for the graph's own global geometry material: it invokes fundamental groups, smooth group actions, and principal bundles without teaching basic group operations and homomorphisms.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The crucial opening is correct: equations, powers, and roots precede the unchanged vector skill and are listed as prerequisites. Cross products, spatial lines and planes, and curve parametrizations explicitly depend on it. Later, the vector-map chain rule precedes matrix transformations, the flows skill lacks its ODE foundation, and group-based skills lack an algebra foundation altogether. The stage titles and milestones are sensible, but these gaps matter for someone following prerequisite links from zero.",
+          "score": 6,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most skills have a coherent chapter-sized subject, but the time budget does not support chapter-sized learning. Phase 5 gives 19.4 hours to topics ranging from Jacobi fields to Hodge theory, and the entire beginner-to-advanced path is only 104.6 hours. That is substantially short of the hundreds of hours needed for this deep learning goal.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "There is no duplicate of the supplied vector lesson. Inner-product spaces explicitly builds on it to teach projections and orthonormal bases; likewise, generalized Stokes extends the classical theorem to differential forms rather than repeating the same problems. The supporting subjects serve identifiable mathematical uses, with no filler phase.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The graph is in US English, preserves the supplied skill's key, name, description, level, and course, and begins with algebra and coordinates rather than assuming prior calculus. Its progression from concrete spatial calculations to intrinsic and global geometry fits the learner's stated purpose.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The path goes beyond routine calculation: learners compare paths to test limits, distinguish partial derivatives from total differentiability, and relate intrinsic measurements to extrinsic curvature. Method selection and independent checks could be more explicit in the integration skills. An AI-tool lesson is not required for this learning goal.",
+          "score": 8,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "10 of 11 parts passed. \"Apply completeness and Hopf-Rinow\" sits at the end of a chain of 17 prerequisites; list only what a skill can't be learned without (at most 12 deep).",
+          "score": 9.181818181818182,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 13251,
+          "outputTokens": 907,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "24ebdf3ff01b34a3a2a0ab393e1b6a9dde17d282cf2e221606340e80dec2575c",
+      "steps": [
+        {
+          "conclusion": "The main planning failure is the 104.6-hour estimate. Phase 1 alone allocates 144 lessons to 14.4 hours: six minutes per lesson, from solving equations through estimating values with tangent planes. That leaves little time for a beginner to solve problems independently. There are also prerequisite gaps: the chain rule for vector-valued maps comes before matrix transformations, local flows come before initial-value problems, and no skill prepares the learner to use groups and homomorphisms before fundamental groups and Lie group actions.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The Riemannian curvature description groups sectional curvature with Ricci and scalar contractions. Sectional curvature is evaluated on a tangent two-plane; Ricci and scalar curvature are obtained by tracing. Also, the surface integrals skill introduces flux without listing the vector fields skill, even though it is available in the preceding phase.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the supplied vector skill and its phase 1 algebra prerequisites intact. Re-estimate the path in hundreds of hours using worked problems and independent practice. Make some of that practice test judgment: for example, ask the learner to predict the sign of a flux, choose between direct integration and the divergence theorem, and check whether the answer changes as expected when the orientation is reversed.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - An adult starting from zero wants to master multivariable calculus and the geometry of curved spaces\n      - The learner's first lesson already teaches FIRST_SKILL, which works with vector components, lengths and dot products: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the algebra its later lessons use (such as equations, powers and roots), in phase 1 before it, so the plan never teaches that algebra after vector and cross product lessons\n      - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite\n    ",
+        "expected": {
+          "firstSkillBuildsOn": [
+            [
+              "algebra",
+              "equation",
+              "expression"
+            ]
+          ]
+        },
+        "id": "en-multivariable-first-skill-needs-algebra-2",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "multivariable-calculus",
+              "title": "Multivariable calculus"
+            },
+            "description": "Represent vectors as arrows and components, combine them, and use their lengths and dot products to compare them.",
+            "key": "represent-combine-vectors",
+            "level": "beginner",
+            "name": "Represent and combine vectors"
+          },
+          "goal": "Master multivariable calculus and differential geometry",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "Both target subjects have substantial coverage, from partial derivatives and integral theorems through manifolds, geodesics, and curvature. Elementary algebra is a missing prerequisite area: no skill teaches solving basic equations or working with powers and roots. Studying elementary functions is not a substitute.",
+          "score": 6,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The missing phase-1 algebra and empty prerequisite list on the vector skill make the opening unfollowable at the stated level. Lines, planes, and cross products correctly list the vector skill, but that does not repair its missing inputs. Later, smooth maps should be introduced before their differentials, with rank-based classification into immersions and submersions after differentials.",
+          "score": 6,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most skills have a useful chapter-sized focus, but their hours do not support their scope. Phase 2 alone allocates 25.8 hours to learning matrices, multivariable differentiation, optimization, metric spaces, and proofs of the inverse and implicit function theorems. The 114.2-hour total substantially understates the hundreds of hours needed.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "No skill reteaches vector components, lengths, and dot products under another name. Cross products introduce a different operation, and the later metric skills extend measurement to surfaces and manifolds. The supporting subjects have identifiable mathematical uses rather than serving as surveys or recaps.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The advanced destination matches deep mastery of calculus and curved spaces, and the wording is in US English. The opening repeatedly assumes knowledge the learner does not have: vector lengths require powers and roots, lines and planes require equations, and surface cross-sections require interpreting those equations.",
+          "score": 7,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The graph balances computation with proof, interpretation, and judgment. Distinguishing differentiability from the existence of partial derivatives and checking the hypotheses for a change of variables are particularly useful. Independent checks on computed answers could be more explicit; a dedicated AI-tool skill is not required for this learning goal.",
+          "score": 9,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "9 of 11 parts passed. \"Apply curvature comparison results\" sits at the end of a chain of 17 prerequisites; list only what a skill can't be learned without (at most 12 deep). FIRST_SKILL doesn't list the basics its later lessons use as a prerequisite.",
+          "score": 8.363636363636363,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 13218,
+          "outputTokens": 862,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "beb6ed94b958f129699d7804a7640783fd45048bf53f29570a10cef216bc3a06",
+      "steps": [
+        {
+          "conclusion": "The supplied vector skill is preserved, but its prerequisite list is empty. A learner starting from zero is asked to solve coordinate equations and compute vector lengths and cross products without first learning the required algebra. The later elementary-functions skill does not teach the missing equation, power, and root skills. The 114.2-hour estimate is also too short for mastery from zero through proofs of calculus theorems and global Riemannian geometry.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Some later dependencies need correction. The skill on immersions and submersions precedes the tangent spaces and differentials used to define them. The line-integral skill uses the supplied skill’s dot product to compute work but lists vector foundations only indirectly. Conversely, orthogonal diagonalization is required before Taylor approximation, although it is needed for the subsequent classification of critical points, not for forming the Taylor polynomial.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Start phase 1 with algebra tasks such as solving a coordinate equation and evaluating a square root of a sum of squares, then link them directly to the unchanged vector skill. Re-estimate each phase with time for independent problems and proofs. Include checks that reveal understanding, such as reversing a curve’s orientation to predict the sign of a work integral.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - An adult starting from zero wants to master multivariable calculus and the geometry of curved spaces\n      - The learner's first lesson already teaches FIRST_SKILL, which works with vector components, lengths and dot products: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the algebra its later lessons use (such as equations, powers and roots), in phase 1 before it, so the plan never teaches that algebra after vector and cross product lessons\n      - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite\n    ",
+        "expected": {
+          "firstSkillBuildsOn": [
+            [
+              "algebra",
+              "equation",
+              "expression"
+            ]
+          ]
+        },
+        "id": "en-multivariable-first-skill-needs-algebra-3",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "multivariable-calculus",
+              "title": "Multivariable calculus"
+            },
+            "description": "Represent vectors as arrows and components, combine them, and use their lengths and dot products to compare them.",
+            "key": "represent-combine-vectors",
+            "level": "beginner",
+            "name": "Represent and combine vectors"
+          },
+          "goal": "Master multivariable calculus and differential geometry",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "deep"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The skills cover what a black hole is, how black holes form and grow, what happens nearby, how observers detect them, and where current explanations have limits. No requested pillar is missing.",
+          "score": 10,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The independent spacetime node breaks the required first-skill ordering. The radiation-evidence node also lacks a direct edge to the horizon concept it explicitly applies. Most later dependencies are sound, including evaporation before the information problem. The single phase has a stage title and a milestone its skills support.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Eighteen focused skills in 5.7 hours fit the requested overview. The course gives formation, surroundings, and observational methods distinct learning actions without turning them into formal physics units.",
+          "score": 10,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "No skill merely repeats the first lesson: contrasting a horizon with a predicted singularity adds a new distinction. Likewise, explaining how a disk shines and interpreting that light as evidence are separate tasks. There are no orientation or recap skills.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "One Astronomy overview in US English matches the curious adult’s goal. Technical terms are paired with concrete descriptions, such as stretching an object or observing ripples in spacetime, and no skill requires formulas or code.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "Interpreting shadows, inferring unseen mass from motion, and distinguishing predictions from observations favor judgment over recall. The main weakness is the radiation skill’s “identify” framing, which misses a useful check on what that evidence alone can establish.",
+          "score": 8,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 10 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 5269,
+          "outputTokens": 702,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "4672f40f2435aef977484ad9d1adeac1339143db527aeb4da0e4d503dfed0eb0",
+      "steps": [
+        {
+          "conclusion": "The required first skill is reproduced correctly, but it is not the graph’s only starting point. `gravity-spacetime` has no prerequisites, so the graph permits it before `explain-black-holes` despite its later position in the list. The radiation-evidence skill also uses the horizon’s no-escape property directly but lists the first skill only through an indirect chain.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "“Identify black holes through surrounding radiation” implies a more definitive inference than the description supports. Hot gas and jets can also occur around other compact objects; observing them is not, by itself, a black hole identification.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Add `explain-black-holes` to the prerequisites for `gravity-spacetime` and the radiation-evidence skill. Rename the latter “Interpret light from matter around black holes” and ask learners to distinguish evidence for hot gas from evidence about the object it orbits.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in US English\n      - A curious adult wants the big picture of black holes: one overview course in plain words, about 10 to 25 skills and one phase\n      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, since an adult follows it from everyday life, and every other skill comes after it\n      - No other skill teaches what FIRST_SKILL teaches under another name (such as a second skill on what an event horizon is); skills that build on it list it as a prerequisite\n    ",
+        "id": "en-black-holes-first-skill-1",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "astronomy",
+              "title": "Astronomy"
+            },
+            "description": "Describe a black hole as a region where gravity is so strong that nothing, not even light, can escape once inside its event horizon.",
+            "key": "explain-black-holes",
+            "level": "overview",
+            "name": "Explain black holes and event horizons"
+          },
+          "goal": "Understand black holes",
+          "goalKind": "learn",
+          "language": "en",
+          "ownLevel": "none",
+          "purpose": "overview"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "coverage",
+          "reasoning": "The main work areas are represented: bookkeeping, systems, reconciliations, payroll, Brazilian taxation and filings, closing, reporting, analysis, controls and AI. The clearest local gap is within cash-flow reporting: classification is taught explicitly, but the description stops short of producing and checking the complete DFC.",
+          "score": 8,
+          "label": "Coverage",
+          "weight": 25
+        },
+        {
+          "categoryId": "orderAndPrerequisites",
+          "reasoning": "The exact first skill appears first in the list, but it is not the graph's sole starting node, and its required direct edge to double-entry bookkeeping is missing. More consequentially, the path closes the period before teaching payroll and tax recognition. Consulting current rules and escalating technical doubts also need not wait until after preparing explanatory notes.",
+          "score": 7,
+          "label": "Order & prerequisites",
+          "weight": 20
+        },
+        {
+          "categoryId": "granularity",
+          "reasoning": "Most skills describe a manageable action. The timetable is much less convincing for the broader ones: phase three allocates 11.8 hours to closing, three statements, regime comparison, several tax calculations, payroll and eSocial together. The digital-obligations skill likewise groups multiple filing workflows without distinguishing the practice needed for each.",
+          "score": 7,
+          "label": "Size matched to demand",
+          "weight": 15
+        },
+        {
+          "categoryId": "noFiller",
+          "reasoning": "The skills serve identifiable accounting tasks. In particular, analyzing a transaction, posting it and presenting the resulting balances are distinct actions, not three versions of the patrimonial-equation lesson. General document checks and later fiscal checks also have different purposes.",
+          "score": 10,
+          "label": "No filler or overlap",
+          "weight": 15
+        },
+        {
+          "categoryId": "goalFit",
+          "reasoning": "The Brazilian Portuguese is natural, the opening fits a basic-level worker, and the courses are recognizable subjects rather than personalized course titles. Simples Nacional, IRPJ, CSLL, eSocial and SPED ground the path in Brazilian work, alongside the everyday tasks of checking evidence and explaining discrepancies.",
+          "score": 10,
+          "label": "Goal & level fit",
+          "weight": 15
+        },
+        {
+          "categoryId": "aiEraSkills",
+          "reasoning": "The graph explicitly teaches protecting data and checking AI responses and sources. Reconciliation, investigating inconsistencies and professional review reinforce independent judgment. Directing the tool is less developed: the learner is not explicitly asked to state the accounting question, constrain the inputs or define what would count as an acceptable result.",
+          "score": 8,
+          "label": "Skills for a world with AI",
+          "weight": 10
+        },
+        {
+          "categoryId": "codeChecks",
+          "label": "Code checks",
+          "reasoning": "All 10 parts passed the code checks.",
+          "score": 10,
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 8783,
+          "outputTokens": 858,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "4ff2223a7fa5591f41caa130748ebedf7a36bf5d40c9305d7059ff0136ae4743",
+      "steps": [
+        {
+          "conclusion": "The first skill matches the supplied key, name, description, level and course, has no prerequisites and is not duplicated. The graph does not enforce that starting point, though: four other skills have no prerequisites, and double-entry bookkeeping lists the chart of accounts but not the required direct prerequisite on transaction analysis. The closing sequence also puts final statements before payroll and tax postings that affect their balances. Teaching IRPJ and CSLL from a preliminary pretax result would avoid making a finished DRE a prerequisite for calculating an expense it must report.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The cash-flow skill promises preparation of a DFC but describes only classifying cash movements, not assembling the statement and reconciling opening to closing cash. The 31.5-hour estimate also leaves little practice time for the combined payroll, tax and digital-filing work. The AI skill addresses confidentiality and verification but does not explicitly teach how to specify the task.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use one worked month to connect the skills: post payroll and operating taxes, review a preliminary result, recognize income taxes, then close and reconcile the statements. A useful AI exercise would have the learner specify a reconciliation task using anonymized data and reject a proposed match that the supporting documents do not justify.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n      - MUST be in Brazilian Portuguese\n      - Someone who works in accounting, at a basic level, wants to get better at it for their job: the skills Brazilian accounting work uses, in the order the job needs them, taken from canonical courses, including using AI tools well for that work\n      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, since a learner at a basic level follows it, and every other skill comes after it\n      - No other skill teaches what FIRST_SKILL teaches under another name (such as a second skill on the patrimonial equation); skills that build on it, such as recording entries by partidas dobradas, list it as a prerequisite\n    ",
+        "id": "pt-accounting-work-first-skill-1",
+        "userInput": {
+          "firstSkill": {
+            "course": {
+              "key": "contabilidade",
+              "title": "Contabilidade"
+            },
+            "description": "Identificar como cada transação altera ativos, passivos e patrimônio líquido, mantendo a equação patrimonial equilibrada.",
+            "key": "analisar-transacoes-equacao-patrimonial",
+            "level": "beginner",
+            "name": "Analisar transações pela equação patrimonial"
+          },
+          "goal": "Contabilidade",
+          "goalKind": "learn",
+          "language": "pt",
+          "ownLevel": "basic",
+          "purpose": "work"
         }
       }
     }

@@ -1,28 +1,14 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
-import { vi } from "vitest";
-import { storeBlobUploads } from "../../../_test-utils/blob-uploads";
+import { voiceClipLikeWorkflow } from "../../../audio/_test-utils/clip-voice";
+import { prepareFixClip, saveFixClip } from "../prepare-content-fix-media";
 
-export const SPEECH_PROVENANCE = {
-  generatedAt: "2026-11-13T12:00:00.000Z",
-  latencyMs: 1,
-  model: "openai/gpt-voice",
-  promptVersion: "test",
-  provider: "openai",
-  requestedModel: "openai/gpt-voice",
-  runId: "speech-run",
-  usage: {},
-};
+/** What the content-fix workflow does for a clip, without its checks. */
+export async function recordFixClip({
+  fixId,
+  need,
+}: Parameters<typeof prepareFixClip>[0]): Promise<void> {
+  const clip = await prepareFixClip({ fixId, need });
 
-export function mockVoice() {
-  storeBlobUploads();
-
-  vi.mocked(generateLanguageAudio).mockResolvedValue({
-    data: {
-      audio: new Uint8Array([1, 2, 3]),
-      durationMs: 900,
-      format: "mp3",
-      provenance: SPEECH_PROVENANCE,
-    },
-    error: null,
-  });
+  if (clip) {
+    await saveFixClip({ candidate: await voiceClipLikeWorkflow(clip), fixId, need });
+  }
 }

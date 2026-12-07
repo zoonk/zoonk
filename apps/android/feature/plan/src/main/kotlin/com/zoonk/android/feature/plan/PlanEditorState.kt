@@ -7,7 +7,9 @@ import com.zoonk.api.models.Goal
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.Plan
+import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.RegionChoice
+import com.zoonk.api.models.ScriptChoice
 
 @Immutable
 internal data class PlanEditorState(
@@ -19,6 +21,9 @@ internal data class PlanEditorState(
     val contentCountry: GoalContentCountry?,
     val examplesCountry: String?,
     val suggestedCountries: List<CountryChoice>,
+    val targetLanguage: String?,
+    val scriptChoices: List<ScriptChoice>,
+    val readingScript: ReadingScript?,
 ) {
     val isExam get() = kind == LearnerSummaryGoal.Kind.EXAM
     val dateKind get() = if (isExam) GoalDateKind.Exam else GoalDateKind.Goal
@@ -40,6 +45,9 @@ internal fun LearnerSummaryGoal.editorState(plan: Plan) =
         contentCountry,
         examplesCountry?.name,
         suggested.choices(),
+        targetLanguage,
+        scriptChoices,
+        readingScript,
     )
 
 internal fun Goal.editorState(plan: Plan) =
@@ -52,6 +60,9 @@ internal fun Goal.editorState(plan: Plan) =
         contentCountry,
         examplesCountry?.name,
         suggested.choices(),
+        targetLanguage,
+        scriptChoices,
+        readingScript,
     )
 
 private fun variety(

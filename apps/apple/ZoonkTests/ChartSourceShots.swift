@@ -140,7 +140,8 @@ private struct ChartSourceServer: ClientTransport {
       {"status": "ready", "tutorSuggestions": [], "lesson": {
         "id": "\#(Self.lessonId)", "title": "Reading charts",
         "description": "", "estimatedMinutes": 4, "language": "en", "canDo": null, "chapter": null,
-        "level": "intermediate", "skills": [], "summary": null, "targetLanguage": null, "steps": [
+        "level": "intermediate", "skills": [], "summary": null, "targetLanguage": null,
+        "readingScript": null, "scriptChoices": [], "steps": [
           {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4b51", "position": 0, "kind": "explanation",
            "content": {"title": "\#(title)",
              "text": "\#(text)",

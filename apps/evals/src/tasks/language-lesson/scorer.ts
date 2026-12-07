@@ -7,6 +7,7 @@ import {
   definitionNamesWord,
   writesNumberInDigits,
 } from "@zoonk/ai/tasks/language/language-lesson-rules";
+import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { LANGUAGE_LESSON_SCORE_CATEGORIES } from "./score-categories";
@@ -55,6 +56,25 @@ function checkNumbers(lesson: LanguageLessonContent): CodeCheckResult {
   };
 }
 
+/** Production sends these to the lesson's fix pass too: Serbian is stored only in Cyrillic. */
+function checkScript({
+  lesson,
+  targetLanguage,
+}: {
+  lesson: LanguageLessonContent;
+  targetLanguage: string;
+}): CodeCheckResult {
+  const problems = listLessonScriptProblems({ content: lesson, targetLanguage });
+
+  return {
+    criteria: ["accuracy"],
+    judgedOutput: JSON.stringify(lesson),
+    passed: problems.length === 0 ? 1 : 0,
+    problems,
+    total: 1,
+  };
+}
+
 /** Comparisons count a failed check against every criterion it lists, so list only failed ones. */
 function combineChecks(first: CodeCheckResult, second: CodeCheckResult): CodeCheckResult {
   return {
@@ -92,7 +112,10 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
     return { blockingProblems: problems, judgedOutput: output, passed: 0, problems, total: 1 };
   }
 
-  const numbers = checkNumbers(lesson);
+  const numbers = combineChecks(
+    checkNumbers(lesson),
+    checkScript({ lesson: cleaned, targetLanguage: input.targetLanguage }),
+  );
 
   const checks = isSameLanguage(input)
     ? combineChecks(checkDefinitions(lesson), numbers)

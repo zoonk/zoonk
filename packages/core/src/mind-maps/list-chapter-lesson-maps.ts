@@ -1,5 +1,9 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { readSavedMindMaps } from "../learner/facts/saved-mind-maps";
 import { resolveViewGoal } from "../view-models/_utils/resolve-view-goal";
 import { loadChapterNumbering } from "../view-models/syllabus/_utils/chapter-numbers";
@@ -50,21 +54,24 @@ export async function listChapterLessonMaps({
   const lessonMaps = await loadScopeLessonMaps({ chapters: [facts], userId: goal.userId });
   const saved = toSavedKeys(savedRows);
 
-  return {
-    lessonMaps: {
-      chapter: {
-        id: chapterId,
-        position: numbering({ chapterId, planPosition: facts.position }).position,
-        title: facts.title,
+  return inLearnerScript(
+    {
+      lessonMaps: {
+        chapter: {
+          id: chapterId,
+          position: numbering({ chapterId, planPosition: facts.position }).position,
+          title: facts.title,
+        },
+        lessons: (lessonMaps.get(chapterId) ?? []).map((map) => ({
+          lessonId: map.lessonId,
+          map: map.map,
+          position: map.position,
+          saved: saved.has(toSavedKey({ kind: "lesson", targetId: map.lessonId })),
+          title: map.title,
+        })),
       },
-      lessons: (lessonMaps.get(chapterId) ?? []).map((map) => ({
-        lessonId: map.lessonId,
-        map: map.map,
-        position: map.position,
-        saved: saved.has(toSavedKey({ kind: "lesson", targetId: map.lessonId })),
-        title: map.title,
-      })),
+      status: "ready" as const,
     },
-    status: "ready",
-  };
+    { language: getGoalContentLanguage(goal), userId: goal.userId },
+  );
 }

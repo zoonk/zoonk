@@ -27,6 +27,7 @@ function rowsOf({ id, lessonId, sentenceId, wordId, retiredAt }: Screen): FixedR
     ...(wordId
       ? [
           { id: wordId, model: "Word" },
+          { mergeInto: wordId, model: "Word", op: "mergeInto", stepIds: [id] },
           { id: wordId, lessonId, model: "LessonWord" },
           ...(retiredAt
             ? [{ changedWordIds: [wordId], id: lessonId, model: "Lesson", op: "setScreens" }]
@@ -36,6 +37,7 @@ function rowsOf({ id, lessonId, sentenceId, wordId, retiredAt }: Screen): FixedR
     ...(sentenceId
       ? [
           { id: sentenceId, model: "Sentence" },
+          { mergeInto: sentenceId, model: "Sentence", op: "mergeInto", stepIds: [id] },
           { id: sentenceId, lessonId, model: "LessonSentence" },
           ...(retiredAt
             ? [

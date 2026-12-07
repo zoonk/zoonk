@@ -1,5 +1,6 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
+import { scriptProblem } from "../../../library/language/_utils/romanization";
 import { lessonProblem } from "../_utils/lesson-problem";
 import { type Json, type Resolution, changedFields, refuse } from "../_utils/resolved-change";
 import { type ContentFixEffect } from "../contract";
@@ -119,9 +120,10 @@ async function resolveLessonRow<Model extends LessonRowModel>(
     );
   }
 
-  const [row, lesson] = await Promise.all([
+  const [row, lesson, language] = await Promise.all([
     loadLessonRow(db, { id, lessonId, model }),
     lessonProblem(db, { lessonId }),
+    db.lesson.findUnique({ select: { targetLanguage: true }, where: { id: lessonId } }),
   ]);
 
   if (!row) {
@@ -130,6 +132,16 @@ async function resolveLessonRow<Model extends LessonRowModel>(
 
   if (lesson) {
     return refuse(lesson);
+  }
+
+  const distractors = z.object({ distractors: texts.default([]) }).parse(set).distractors;
+
+  const script = language?.targetLanguage
+    ? scriptProblem({ language: language.targetLanguage, texts: distractors, tiles: distractors })
+    : null;
+
+  if (script) {
+    return refuse(`distractors: ${script}`);
   }
 
   const fields = changedFields(

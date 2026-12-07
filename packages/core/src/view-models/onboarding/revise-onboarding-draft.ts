@@ -22,14 +22,17 @@ export type ReviseOnboardingDraftResult =
 /** Retry a concurrent edit against the newly saved card so quick fixes cannot overwrite each other. */
 const MAX_ATTEMPTS = 2;
 
+/** `userId` is the signed-in learner's: a draft a guest link moved to another account is no longer theirs to edit. */
 async function applyEdit({
   attempt = 1,
   draft,
   edit,
+  userId,
 }: {
   attempt?: number;
   draft: OnboardingDraft;
   edit: OnboardingDraftEdit;
+  userId: string;
 }): Promise<ReviseOnboardingDraftResult> {
   const understanding =
     draft.status === "understood" ? parseStoredUnderstanding(draft.understanding) : null;
@@ -52,10 +55,11 @@ async function applyEdit({
   }
 
   // Save against the version read so concurrent fixes cannot undo each other.
-  const saved = await writeLearnerChange({ userId: draft.userId }, async (tx) => {
-    const current = await tx.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+  const saved = await writeLearnerChange({ userId }, async (tx) => {
+    const current = await tx.onboardingDraft.findFirst({ where: { id: draft.id, userId } });
 
     if (
+      !current ||
       current.updatedAt.getTime() !== draft.updatedAt.getTime() ||
       !isDeepStrictEqual(current.understanding, draft.understanding)
     ) {
@@ -73,7 +77,7 @@ async function applyEdit({
         id: draft.id,
         status: "understood",
         updatedAt: draft.updatedAt,
-        userId: draft.userId,
+        userId,
       },
     });
 
@@ -87,20 +91,25 @@ async function applyEdit({
         status: "understood",
         understanding: { equals: revised },
         updatedAt: draft.updatedAt,
+        userId,
       },
     });
 
     return unchanged(Boolean(same));
   });
 
-  const current = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+  const current = await prisma.onboardingDraft.findFirst({ where: { id: draft.id, userId } });
+
+  if (!current) {
+    return { status: "notFound" };
+  }
 
   if (saved) {
     return { draft: await toDraftView({ draft: current, goalId: null }), status: "revised" };
   }
 
   return attempt < MAX_ATTEMPTS
-    ? applyEdit({ attempt: attempt + 1, draft: current, edit })
+    ? applyEdit({ attempt: attempt + 1, draft: current, edit, userId })
     : { status: "conflict" };
 }
 
@@ -121,7 +130,8 @@ export async function reviseOnboardingDraft({
     return { status: "unauthorized" };
   }
 
-  const draft = await findOwnedDraft({ draftId, userId: session.user.id });
+  const userId = session.user.id;
+  const draft = await findOwnedDraft({ draftId, userId });
 
-  return draft ? applyEdit({ draft, edit }) : { status: "notFound" };
+  return draft ? applyEdit({ draft, edit, userId }) : { status: "notFound" };
 }

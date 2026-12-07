@@ -114,11 +114,13 @@ function toGraphSkill({
   key,
   missing,
   outline,
+  unplaced,
 }: {
   graph: PlannedSkillGraph;
   key: string;
   missing: MissingSkill;
   outline?: ExamOutline;
+  unplaced: boolean;
 }): { after: number; skill: GraphSkill } {
   const prerequisites = graph.skills.filter(
     (skill) =>
@@ -127,7 +129,14 @@ function toGraphSkill({
         canBuildOn({ area: missing.area ?? "", outline, prerequisiteArea: skill.area ?? "" })),
   );
 
-  const after = findAfter({ graph, missing, outline, prerequisites });
+  // A topic no skill and no check placed says nothing of what it builds on, so it never leads
+  // its subject: it comes after the subject's skills, in its last phase.
+  const subject = unplaced ? graph.skills.filter((skill) => skill.area === missing.area) : [];
+  const last = subject.at(-1);
+
+  const after = last
+    ? graph.skills.indexOf(last)
+    : findAfter({ graph, missing, outline, prerequisites });
 
   const neighbor = graph.skills[after] ?? graph.skills[after + 1];
   const phases = prerequisites.length > 0 ? prerequisites : [neighbor];
@@ -147,7 +156,7 @@ function toGraphSkill({
       level: neighbor?.level ?? "beginner",
       name: missing.name,
       ...(isWrittenTestArea({ area: missing.area, outline }) && { outcome: true }),
-      phase: Math.max(1, ...phases.map((skill) => skill?.phase ?? 1)),
+      phase: Math.max(1, ...[...phases, ...subject].map((skill) => skill?.phase ?? 1)),
       prerequisites: prerequisites.map((skill) => skill.key),
       topics: missing.topics,
     },
@@ -174,10 +183,12 @@ function addCoverageSkills({
   graph,
   missing,
   outline,
+  unplaced = false,
 }: {
   graph: PlannedSkillGraph;
   missing: readonly MissingSkill[];
   outline?: ExamOutline;
+  unplaced?: boolean;
 }): PlannedSkillGraph {
   if (missing.length === 0) {
     return graph;
@@ -186,7 +197,13 @@ function addCoverageSkills({
   const keys = toFreeKeys({ count: missing.length, graph, prefix: "coverage" });
 
   const additions = missing.map((item, index) =>
-    toGraphSkill({ graph, key: keys[index] ?? `coverage-${index + 1}`, missing: item, outline }),
+    toGraphSkill({
+      graph,
+      key: keys[index] ?? `coverage-${index + 1}`,
+      missing: item,
+      outline,
+      unplaced,
+    }),
   );
 
   return insertGraphSkills({ additions, graph });
@@ -281,6 +298,7 @@ function coverRemainingTopics({
       topics: [topic],
     })),
     outline,
+    unplaced: true,
   });
 }
 

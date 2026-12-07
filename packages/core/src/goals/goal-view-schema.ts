@@ -1,6 +1,7 @@
 import { GoalKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { readerScriptFields } from "../language/reading-script/reading-script-contract";
 import { goalCountryFieldsSchema } from "./country-contract";
 import { type GoalView, regionChoiceSchema } from "./goal-contract";
 
@@ -14,6 +15,7 @@ const isoDateSchema = z.iso.date();
 export const goalSchema = z
   .object({
     ...goalCountryFieldsSchema.shape,
+    ...readerScriptFields,
     createdAt: z.iso.datetime(),
     dailyMinutes: z.int(),
     details: z.record(z.string(), z.unknown()).meta({ description: "What onboarding understood" }),

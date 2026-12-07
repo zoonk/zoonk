@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   type AlphabetLessonContent,
   fixAlphabetLesson,
@@ -15,6 +15,7 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { serveStoredFiles } from "../_test-utils/stored-files";
 import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
 
 const CYRILLIC: AlphabetLessonContent = {
@@ -118,8 +119,10 @@ async function expectSetAside(lessonId: string) {
 
 describe(alphabetReviewWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: {
+    serveStoredFiles();
+
+    vi.mocked(voiceClipWithModel).mockResolvedValue({
+      clip: {
         audio: new Uint8Array([1, 2, 3]),
         durationMs: 900,
         format: "mp3",
@@ -134,7 +137,7 @@ describe(alphabetReviewWorkflow, () => {
           usage: {},
         },
       },
-      error: null,
+      status: "voiced",
     });
 
     vi.mocked(put).mockImplementation(async (pathname) => ({
@@ -188,7 +191,7 @@ describe(alphabetReviewWorkflow, () => {
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
   });
 
   it("publishes a fix of the flagged letter as the lesson's next version, re-voicing only its new audio", async () => {
@@ -217,7 +220,7 @@ describe(alphabetReviewWorkflow, () => {
       }),
     );
 
-    expect(vi.mocked(generateLanguageAudio).mock.calls.map(([input]) => input.text)).toStrictEqual([
+    expect(vi.mocked(voiceClipWithModel).mock.calls.map(([input]) => input.text)).toStrictEqual([
       "хо",
     ]);
 
@@ -267,7 +270,7 @@ describe(alphabetReviewWorkflow, () => {
     );
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("republished");
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
 
     const [lesson, steps] = await Promise.all([
       prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
@@ -297,7 +300,7 @@ describe(alphabetReviewWorkflow, () => {
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
 
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
 
     await expectSetAside(lessonId);
   });
@@ -311,10 +314,7 @@ describe(alphabetReviewWorkflow, () => {
 
     fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
 
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: null,
-      error: new Error("TTS failed"),
-    });
+    vi.mocked(voiceClipWithModel).mockResolvedValue({ reason: "TTS failed", status: "rejected" });
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).rejects.toThrow();
 
@@ -332,7 +332,7 @@ describe(alphabetReviewWorkflow, () => {
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
 
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
 
     await expectSetAside(lessonId);
   });
