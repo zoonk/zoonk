@@ -1,3 +1,5 @@
+import { findRowEnd } from "./entry-row";
+
 const MIN_PASSAGE_LENGTH = 8;
 
 /** PDF text breaks lines and words, so a passage may lose a few words and still be the same one. */
@@ -249,7 +251,10 @@ export type QuotedEntry = PageName & {
   entry: string;
   lead: string;
   leadStart: number;
-  /** Where the entry ends on the page past the quote: its next name or its line's end. */
+  /**
+   * Where the entry's own row ends on the page, whatever the quote holds: its next name, or the end
+   * of its name's line, or of the next line when a wrapped line puts its number there.
+   */
   rowEnd: number;
 };
 
@@ -316,7 +321,6 @@ export function findQuotedStretches({
         const previous = inside[index - 1];
         const isFirstOnLine = !previous || previous.start < leadStart;
         const end = Math.min(entry.end, span.end);
-        const lineEnd = page.indexOf("\n", end);
 
         return {
           ...entry,
@@ -324,7 +328,7 @@ export function findQuotedStretches({
           entry: page.slice(entry.start, end),
           lead: isFirstOnLine ? page.slice(leadStart, entry.start) : "",
           leadStart: isFirstOnLine ? leadStart : entry.start,
-          rowEnd: Math.min(entry.end, lineEnd === -1 ? page.length : lineEnd),
+          rowEnd: findRowEnd({ entry, page }),
         };
       }),
     };

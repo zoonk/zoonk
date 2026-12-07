@@ -128,13 +128,13 @@ function findEntryPart({
 }
 
 /**
- * The text that may hold the entry's number: after its name, and before it on its own line. Up to
- * the quote's end by default, or to `end`, such as the end of the entry's row.
+ * The text that may hold the entry's number: after its name, and before it on its own line, never
+ * past its row. Up to the quote's end by default, or to `end`, such as the row's own end.
  */
 function listNumberSpans(entry: QuotedEntry, end = entry.end): Span[] {
   return [
     { end: entry.start, start: entry.leadStart },
-    { end, start: entry.nameEnd },
+    { end: Math.min(end, entry.rowEnd), start: entry.nameEnd },
   ].filter((span) => span.end > span.start);
 }
 

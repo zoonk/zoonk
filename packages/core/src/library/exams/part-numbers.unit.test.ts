@@ -623,6 +623,22 @@ describe("checks beyond the quote", () => {
     expect(partNumbersOf(result).Physics).toBeNull();
   });
 
+  it("never takes a total row's number for the subject quoted above it", () => {
+    const exam = content({
+      subjects: [subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] })],
+    });
+
+    const passage = "Physics: 4 questions\nTotal: 40 questions";
+
+    const result = applyPartNumbers({
+      content: exam,
+      documents: [{ sourceId: "guide", text: `Paper 2\n${passage}` }],
+      findings: [finding(2, { questions: stated(passage, 40, "questions") })],
+    });
+
+    expect(partNumbersOf(result).Physics).toBeNull();
+  });
+
   it("asks a quote that stops before the entry's other number for its label", () => {
     const exam = content({
       subjects: [subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] })],
