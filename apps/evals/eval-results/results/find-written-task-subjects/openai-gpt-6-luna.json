@@ -2,6 +2,7 @@
   "modelId": "openai/gpt-6-luna",
   "results": [
     {
+      "outputHash": "90f84b4020dabea682e658253c289c3567964f3cc420306edf6608d526f69377",
       "steps": [
         {
           "conclusion": "Tasks 2/2. passages found 2/2",
@@ -111,6 +112,662 @@
       }
     },
     {
+      "outputHash": "bf63bdcbadb5be369ba66a0fb3f9447e7eca07bde6eb87f0e03bd93cebbebd38",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "2.1": [
+            "Fundamentos de Governança, Riscos e Integridade Pública e Privada",
+            "Fundamentos de Transparência, Ouvidoria e Participação Social",
+            "Fundamentos de Direito Público Aplicado, Controle e Responsabilização",
+            "Fundamentos de Evidências, Dados e Inteligência Artificial",
+            "Fundamentos de Auditoria Governamental e Atuação Integrada da CGU"
+          ],
+          "2.2": [
+            "Auditoria",
+            "Tecnologia da Informação – Ciência de Dados",
+            "Tecnologia da Informação – Infraestrutura de TI",
+            "Tecnologia da Informação – Desenvolvimento de Sistemas"
+          ]
+        },
+        "id": "cgu-2026-part-and-specialty-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU 2026 – Auditor Federal de Finanças e Controle (atualizado)",
+              "url": "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "CGU 2026, Auditor Federal de Finanças e Controle",
+          "subjects": [
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Estado, Democracia, Direitos e Ciência Política"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Ética Pública e Responsabilidade Profissional"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Governança, Riscos e Integridade Pública e Privada"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Transparência, Ouvidoria e Participação Social"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Direito Público Aplicado, Controle e Responsabilização"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Evidências, Dados e Inteligência Artificial"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Auditoria Governamental e Atuação Integrada da CGU"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Auditoria"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Tecnologia da Informação – Ciência de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Tecnologia da Informação – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Tecnologia da Informação – Desenvolvimento de Sistemas"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "uma questão discursiva, relacionada a conhecimentos complementares, a ser respondida em até 30 linhas, no valor de 30,00 pontos",
+              "id": "2.1",
+              "section": "Prova discursiva (P4)"
+            },
+            {
+              "description": "uma questão envolvendo situação-problema, a ser respondida em até 60 linhas, no valor de 70,00 pontos",
+              "id": "2.2",
+              "section": "Prova discursiva (P4)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "f8574a0be706982bf6c8d78645ba4ef0e62890cd84cfa2377670c3eb799ecd19",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "2.1": [
+            "Fundamentos de Governança, Riscos e Integridade Pública e Privada",
+            "Fundamentos de Transparência, Ouvidoria e Participação Social",
+            "Fundamentos de Direito Público Aplicado, Controle e Responsabilização",
+            "Fundamentos de Evidências, Dados e Inteligência Artificial",
+            "Fundamentos de Auditoria Governamental e Atuação Integrada da CGU"
+          ],
+          "2.2": [
+            "Auditoria",
+            "Tecnologia da Informação – Ciência de Dados",
+            "Tecnologia da Informação – Infraestrutura de TI",
+            "Tecnologia da Informação – Desenvolvimento de Sistemas"
+          ]
+        },
+        "id": "cgu-2026-part-and-specialty-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – CGU 2026 – Auditor Federal de Finanças e Controle (atualizado)",
+              "url": "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf"
+            }
+          ],
+          "exam": "CGU 2026, Auditor Federal de Finanças e Controle",
+          "subjects": [
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Estado, Democracia, Direitos e Ciência Política"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Ética Pública e Responsabilidade Profissional"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Governança, Riscos e Integridade Pública e Privada"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Transparência, Ouvidoria e Participação Social"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Direito Público Aplicado, Controle e Responsabilização"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Evidências, Dados e Inteligência Artificial"
+            },
+            {
+              "group": "Conhecimentos complementares (P2)",
+              "name": "Fundamentos de Auditoria Governamental e Atuação Integrada da CGU"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Auditoria"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Tecnologia da Informação – Ciência de Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Tecnologia da Informação – Infraestrutura de TI"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P3)",
+              "name": "Tecnologia da Informação – Desenvolvimento de Sistemas"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "uma questão discursiva, relacionada a conhecimentos complementares, a ser respondida em até 30 linhas, no valor de 30,00 pontos",
+              "id": "2.1",
+              "section": "Prova discursiva (P4)"
+            },
+            {
+              "description": "uma questão envolvendo situação-problema, a ser respondida em até 60 linhas, no valor de 70,00 pontos",
+              "id": "2.2",
+              "section": "Prova discursiva (P4)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "661ac87593e39c019a66c1c3ba5e06952e62fcc26ce43c2b4f0611354baf2c8c",
+      "steps": [
+        {
+          "conclusion": "Tasks 3/3. passages found 3/3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 3/3. passages found 3/3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 3/3. passages found 3/3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "3.1": [
+            "Comunicação Social – Divulgação Institucional",
+            "Comunicação Social – Jornalismo",
+            "Comunicação Social – Relações Públicas",
+            "Documentação e Informação Legislativa – Arquivologia",
+            "Documentação e Informação Legislativa – Biblioteconomia",
+            "Museólogo",
+            "Registro e Redação"
+          ],
+          "3.2": [
+            "Comunicação Social – Divulgação Institucional",
+            "Comunicação Social – Jornalismo",
+            "Comunicação Social – Relações Públicas",
+            "Documentação e Informação Legislativa – Arquivologia",
+            "Documentação e Informação Legislativa – Biblioteconomia",
+            "Museólogo",
+            "Registro e Redação"
+          ],
+          "3.3": [
+            "Engenharia Civil",
+            "Engenharia Elétrica",
+            "Engenharia Eletrônica/Telecomunicações",
+            "Engenharia Mecânica"
+          ]
+        },
+        "id": "camara-2026-paper-per-specialty-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
+              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
+            }
+          ],
+          "exam": "Câmara dos Deputados, Analista Legislativo",
+          "subjects": [
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Língua Inglesa"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Tecnologia da Informação e Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Comunicação Social – Divulgação Institucional"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Comunicação Social – Jornalismo"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Comunicação Social – Relações Públicas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Documentação e Informação Legislativa – Arquivologia"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Documentação e Informação Legislativa – Biblioteconomia"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Museólogo"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Registro e Redação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Civil"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Elétrica"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Eletrônica/Telecomunicações"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Mecânica"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "duas questões discursivas, relacionadas aos conhecimentos específicos, de até 20 linhas cada, valendo 15,00 pontos cada",
+              "id": "3.1",
+              "section": "Prova discursiva (P3)"
+            },
+            {
+              "description": "redação de uma peça técnica, de até 50 linhas, valendo 30,00 pontos",
+              "id": "3.2",
+              "section": "Prova discursiva (P3)"
+            },
+            {
+              "description": "três questões discursivas, relacionadas aos conhecimentos específicos, de até 30 linhas cada, valendo 20,00 pontos cada",
+              "id": "3.3",
+              "section": "Prova discursiva (P3)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "4eff81d9529bf0ba462c10d25caffaff1d1f261e49403a06f04b6e2b8ee27e3f",
+      "steps": [
+        {
+          "conclusion": "Tasks 3/3. passages found 3/3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 3/3. passages found 3/3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 3/3. passages found 3/3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "3.1": [
+            "Comunicação Social – Divulgação Institucional",
+            "Comunicação Social – Jornalismo",
+            "Comunicação Social – Relações Públicas",
+            "Documentação e Informação Legislativa – Arquivologia",
+            "Documentação e Informação Legislativa – Biblioteconomia",
+            "Museólogo",
+            "Registro e Redação"
+          ],
+          "3.2": [
+            "Comunicação Social – Divulgação Institucional",
+            "Comunicação Social – Jornalismo",
+            "Comunicação Social – Relações Públicas",
+            "Documentação e Informação Legislativa – Arquivologia",
+            "Documentação e Informação Legislativa – Biblioteconomia",
+            "Museólogo",
+            "Registro e Redação"
+          ],
+          "3.3": [
+            "Engenharia Civil",
+            "Engenharia Elétrica",
+            "Engenharia Eletrônica/Telecomunicações",
+            "Engenharia Mecânica"
+          ]
+        },
+        "id": "camara-2026-paper-per-specialty-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
+              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
+            }
+          ],
+          "exam": "Câmara dos Deputados, Analista Legislativo",
+          "subjects": [
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Língua Inglesa"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Tecnologia da Informação e Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Comunicação Social – Divulgação Institucional"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Comunicação Social – Jornalismo"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Comunicação Social – Relações Públicas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Documentação e Informação Legislativa – Arquivologia"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Documentação e Informação Legislativa – Biblioteconomia"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Museólogo"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Registro e Redação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Civil"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Elétrica"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Eletrônica/Telecomunicações"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Mecânica"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "duas questões discursivas, relacionadas aos conhecimentos específicos, de até 20 linhas cada, valendo 15,00 pontos cada",
+              "id": "3.1",
+              "section": "Prova discursiva (P3)"
+            },
+            {
+              "description": "redação de uma peça técnica, de até 50 linhas, valendo 30,00 pontos",
+              "id": "3.2",
+              "section": "Prova discursiva (P3)"
+            },
+            {
+              "description": "três questões discursivas, relacionadas aos conhecimentos específicos, de até 30 linhas cada, valendo 20,00 pontos cada",
+              "id": "3.3",
+              "section": "Prova discursiva (P3)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "22600dcbcd9b7ad9924f622044ba44eaa4f144756573ad2ccd12a51e92776f5d",
+      "steps": [
+        {
+          "conclusion": "Tasks 3/3. passages found 3/3",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 3/3. passages found 3/3",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 3/3. passages found 3/3",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "3.1": [
+            "Comunicação Social – Divulgação Institucional",
+            "Comunicação Social – Jornalismo",
+            "Comunicação Social – Relações Públicas",
+            "Documentação e Informação Legislativa – Arquivologia",
+            "Documentação e Informação Legislativa – Biblioteconomia",
+            "Museólogo",
+            "Registro e Redação"
+          ],
+          "3.2": [
+            "Comunicação Social – Divulgação Institucional",
+            "Comunicação Social – Jornalismo",
+            "Comunicação Social – Relações Públicas",
+            "Documentação e Informação Legislativa – Arquivologia",
+            "Documentação e Informação Legislativa – Biblioteconomia",
+            "Museólogo",
+            "Registro e Redação"
+          ],
+          "3.3": [
+            "Engenharia Civil",
+            "Engenharia Elétrica",
+            "Engenharia Eletrônica/Telecomunicações",
+            "Engenharia Mecânica"
+          ]
+        },
+        "id": "camara-2026-paper-per-specialty-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
+              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
+            }
+          ],
+          "exam": "Câmara dos Deputados, Analista Legislativo",
+          "subjects": [
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Língua Inglesa"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Tecnologia da Informação e Dados"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Comunicação Social – Divulgação Institucional"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Comunicação Social – Jornalismo"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Comunicação Social – Relações Públicas"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Documentação e Informação Legislativa – Arquivologia"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Documentação e Informação Legislativa – Biblioteconomia"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Museólogo"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Registro e Redação"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Civil"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Elétrica"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Eletrônica/Telecomunicações"
+            },
+            {
+              "choiceGroup": "Especialidade",
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Engenharia Mecânica"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "duas questões discursivas, relacionadas aos conhecimentos específicos, de até 20 linhas cada, valendo 15,00 pontos cada",
+              "id": "3.1",
+              "section": "Prova discursiva (P3)"
+            },
+            {
+              "description": "redação de uma peça técnica, de até 50 linhas, valendo 30,00 pontos",
+              "id": "3.2",
+              "section": "Prova discursiva (P3)"
+            },
+            {
+              "description": "três questões discursivas, relacionadas aos conhecimentos específicos, de até 30 linhas cada, valendo 20,00 pontos cada",
+              "id": "3.3",
+              "section": "Prova discursiva (P3)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "266d070871f6caad2bee14cf07b4a554ce8ab54edfa7bfb5928911a7c8de4c7d",
       "steps": [
         {
           "conclusion": "Tasks 2/2. passages found 2/2",
@@ -197,6 +854,181 @@
       }
     },
     {
+      "outputHash": "564a6b2a38c2664264e892f67e6d147521f9f0ece0f0e75fa2b802e6c2683b0d",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "4.1": [
+            "Direito Administrativo",
+            "Administração Financeira e Orçamentária",
+            "Administração Geral e Pública"
+          ],
+          "4.2": [
+            "Direito Administrativo",
+            "Administração Financeira e Orçamentária",
+            "Administração Geral e Pública"
+          ]
+        },
+        "id": "tcdf-2026-specialized-part-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – TCDF/ANACE, de 8 de julho de 2026",
+              "url": "https://cdn.cebraspe.org.br/concursos/tc_df_26_analista/arquivos/7971F586B9A9CE2C60801C731D8A1CD87F4C5136CA1F1E346C27C5C743773A73.pdf"
+            }
+          ],
+          "exam": "Concurso TCDF, Analista Administrativo de Controle Externo",
+          "subjects": [
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Lei Orgânica do Distrito Federal"
+            },
+            {
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Direito Constitucional"
+            },
+            {
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Lei Orgânica do TCDF e Regimento Interno"
+            },
+            {
+              "group": "Conhecimentos especializados (P3)",
+              "name": "Direito Administrativo"
+            },
+            {
+              "group": "Conhecimentos especializados (P3)",
+              "name": "Administração Financeira e Orçamentária"
+            },
+            {
+              "group": "Conhecimentos especializados (P3)",
+              "name": "Administração Geral e Pública"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "uma questão discursiva de até 20 linhas, valendo 15,00 pontos",
+              "id": "4.1",
+              "section": "(P4) Discursiva"
+            },
+            {
+              "description": "uma peça de natureza técnica (Informação) de até 50 linhas, valendo 35,00 pontos",
+              "id": "4.2",
+              "section": "(P4) Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "c4b43c057c6dc5f4112be9a190677abda71fb235d6f6be10449523c5ef9f42b0",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "4.1": [
+            "Direito Administrativo",
+            "Administração Financeira e Orçamentária",
+            "Administração Geral e Pública"
+          ],
+          "4.2": [
+            "Direito Administrativo",
+            "Administração Financeira e Orçamentária",
+            "Administração Geral e Pública"
+          ]
+        },
+        "id": "tcdf-2026-specialized-part-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – TCDF/ANACE, de 8 de julho de 2026",
+              "url": "https://cdn.cebraspe.org.br/concursos/tc_df_26_analista/arquivos/7971F586B9A9CE2C60801C731D8A1CD87F4C5136CA1F1E346C27C5C743773A73.pdf"
+            }
+          ],
+          "exam": "Concurso TCDF, Analista Administrativo de Controle Externo",
+          "subjects": [
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "group": "Conhecimentos básicos (P1)",
+              "name": "Lei Orgânica do Distrito Federal"
+            },
+            {
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Direito Constitucional"
+            },
+            {
+              "group": "Conhecimentos específicos (P2)",
+              "name": "Lei Orgânica do TCDF e Regimento Interno"
+            },
+            {
+              "group": "Conhecimentos especializados (P3)",
+              "name": "Direito Administrativo"
+            },
+            {
+              "group": "Conhecimentos especializados (P3)",
+              "name": "Administração Financeira e Orçamentária"
+            },
+            {
+              "group": "Conhecimentos especializados (P3)",
+              "name": "Administração Geral e Pública"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "uma questão discursiva de até 20 linhas, valendo 15,00 pontos",
+              "id": "4.1",
+              "section": "(P4) Discursiva"
+            },
+            {
+              "description": "uma peça de natureza técnica (Informação) de até 50 linhas, valendo 35,00 pontos",
+              "id": "4.2",
+              "section": "(P4) Discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "e5199efbd19c9227471425f7685c8fc05034bf072e4b8f4abca79c9f57054d66",
       "steps": [
         {
           "conclusion": "Tasks 1/1. passages found 0/0",
@@ -250,6 +1082,115 @@
       }
     },
     {
+      "outputHash": "5d467ec4ae832af5687126375a2895f23b585c933528eef9e4f2fd48f4cba906",
+      "steps": [
+        {
+          "conclusion": "Tasks 1/1. passages found 0/0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 1/1. passages found 0/0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 1/1. passages found 0/0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "2.1": []
+        },
+        "id": "municipal-theme-not-a-subject-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "PREFEITURA MUNICIPAL DE VALE ALTO\nEDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIVO\n\n5 DAS PROVAS\n5.1 O concurso será composto de prova objetiva e de prova discursiva, aplicadas no mesmo dia, com duração total de 4 horas.\n5.2 A prova objetiva terá 40 questões de múltipla escolha, com cinco alternativas cada, sobre Língua Portuguesa (15 questões), Noções de Informática (10 questões) e Conhecimentos Específicos (15 questões).\n5.3 A prova discursiva consistirá na redação de um texto dissertativo, com extensão máxima de 30 linhas, sobre tema de atualidade relacionado à administração pública municipal.",
+              "title": "Edital nº 3/2026 – Prefeitura de Vale Alto"
+            }
+          ],
+          "exam": "Concurso da Prefeitura de Vale Alto, Assistente Administrativo",
+          "subjects": [
+            {
+              "name": "Língua Portuguesa"
+            },
+            {
+              "name": "Noções de Informática"
+            },
+            {
+              "name": "Conhecimentos Específicos"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "texto dissertativo de até 30 linhas",
+              "id": "2.1",
+              "section": "Prova discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "40d1dd39ebc41948b1a6ff15b11b1996c3cfa4757b1f4f7f235771217e025d98",
+      "steps": [
+        {
+          "conclusion": "Tasks 1/1. passages found 0/0",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 1/1. passages found 0/0",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 1/1. passages found 0/0",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "2.1": []
+        },
+        "id": "municipal-theme-not-a-subject-3",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "PREFEITURA MUNICIPAL DE VALE ALTO\nEDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIVO\n\n5 DAS PROVAS\n5.1 O concurso será composto de prova objetiva e de prova discursiva, aplicadas no mesmo dia, com duração total de 4 horas.\n5.2 A prova objetiva terá 40 questões de múltipla escolha, com cinco alternativas cada, sobre Língua Portuguesa (15 questões), Noções de Informática (10 questões) e Conhecimentos Específicos (15 questões).\n5.3 A prova discursiva consistirá na redação de um texto dissertativo, com extensão máxima de 30 linhas, sobre tema de atualidade relacionado à administração pública municipal.",
+              "title": "Edital nº 3/2026 – Prefeitura de Vale Alto"
+            }
+          ],
+          "exam": "Concurso da Prefeitura de Vale Alto, Assistente Administrativo",
+          "subjects": [
+            {
+              "name": "Língua Portuguesa"
+            },
+            {
+              "name": "Noções de Informática"
+            },
+            {
+              "name": "Conhecimentos Específicos"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "texto dissertativo de até 30 linhas",
+              "id": "2.1",
+              "section": "Prova discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "7d45748426504b9d10d36cd8d97c155a927a8a69ff62938f52da287e350530cb",
       "steps": [
         {
           "conclusion": "Tasks 2/2. passages found 2/2",
@@ -327,6 +1268,163 @@
       }
     },
     {
+      "outputHash": "ae180d0012e1dd32400d065fdf6340d31a1554a8cc7577e5c9ceb4611f3f6cae",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "2.1": [
+            "Unit 1: Cells",
+            "Unit 2: Energy",
+            "Unit 3: Forces"
+          ],
+          "2.2": [
+            "Ecology",
+            "Genetics"
+          ]
+        },
+        "id": "science-core-and-option-2",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "NORTHFIELD SCIENCE CERTIFICATE – SYLLABUS 2027\n\nCandidates study the three Core Units (Unit 1: Cells, Unit 2: Energy, Unit 3: Forces) and choose one Option: Option A, Ecology, or Option B, Genetics.\n\nPaper 1 (multiple choice, 1 hour) covers the Core Units.\nPaper 2 (written, 2 hours) has two parts. Part A is one structured essay of up to 800 words on the Core Units. Part B is one extended response on the candidate's chosen Option.",
+              "title": "Northfield Science Certificate syllabus"
+            }
+          ],
+          "exam": "Northfield Science Certificate",
+          "subjects": [
+            {
+              "group": "Core Units",
+              "name": "Unit 1: Cells"
+            },
+            {
+              "group": "Core Units",
+              "name": "Unit 2: Energy"
+            },
+            {
+              "group": "Core Units",
+              "name": "Unit 3: Forces"
+            },
+            {
+              "choiceGroup": "Option",
+              "name": "Ecology"
+            },
+            {
+              "choiceGroup": "Option",
+              "name": "Genetics"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "Part A: one structured essay of up to 800 words",
+              "id": "2.1",
+              "section": "Paper 2"
+            },
+            {
+              "description": "Part B: one extended response",
+              "id": "2.2",
+              "section": "Paper 2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "487c89ca631b200edb7188fb56690ef9029aa5cfd52a6981c354d7d343e55a86",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "2.1": [
+            "Unit 1: Cells",
+            "Unit 2: Energy",
+            "Unit 3: Forces"
+          ],
+          "2.2": [
+            "Ecology",
+            "Genetics"
+          ]
+        },
+        "id": "science-core-and-option-3",
+        "language": "en",
+        "userInput": {
+          "documents": [
+            {
+              "text": "NORTHFIELD SCIENCE CERTIFICATE – SYLLABUS 2027\n\nCandidates study the three Core Units (Unit 1: Cells, Unit 2: Energy, Unit 3: Forces) and choose one Option: Option A, Ecology, or Option B, Genetics.\n\nPaper 1 (multiple choice, 1 hour) covers the Core Units.\nPaper 2 (written, 2 hours) has two parts. Part A is one structured essay of up to 800 words on the Core Units. Part B is one extended response on the candidate's chosen Option.",
+              "title": "Northfield Science Certificate syllabus"
+            }
+          ],
+          "exam": "Northfield Science Certificate",
+          "subjects": [
+            {
+              "group": "Core Units",
+              "name": "Unit 1: Cells"
+            },
+            {
+              "group": "Core Units",
+              "name": "Unit 2: Energy"
+            },
+            {
+              "group": "Core Units",
+              "name": "Unit 3: Forces"
+            },
+            {
+              "choiceGroup": "Option",
+              "name": "Ecology"
+            },
+            {
+              "choiceGroup": "Option",
+              "name": "Genetics"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "Part A: one structured essay of up to 800 words",
+              "id": "2.1",
+              "section": "Paper 2"
+            },
+            {
+              "description": "Part B: one extended response",
+              "id": "2.2",
+              "section": "Paper 2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "42e027241b71202ccff782095e4cc915ab85788d9df3052040c25d8b5a1bae42",
       "steps": [
         {
           "conclusion": "Tasks 2/2. passages found 2/2",
@@ -354,6 +1452,140 @@
           ]
         },
         "id": "court-one-discipline-each-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "TRIBUNAL REGIONAL DE SERRA CLARA – EDITAL Nº 2/2027\n6.1 A prova discursiva será composta de duas questões, de até 20 linhas cada.\n6.2 A primeira questão versará sobre Direito Constitucional e a segunda, sobre Direito Administrativo.\n7.1 A prova objetiva abordará Língua Portuguesa, Direito Constitucional, Direito Administrativo e Noções de Informática.",
+              "title": "Edital nº 2/2027 – TR Serra Clara"
+            }
+          ],
+          "exam": "Tribunal Regional de Serra Clara, Analista Judiciário",
+          "subjects": [
+            {
+              "name": "Língua Portuguesa"
+            },
+            {
+              "name": "Direito Constitucional"
+            },
+            {
+              "name": "Direito Administrativo"
+            },
+            {
+              "name": "Noções de Informática"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "primeira questão discursiva, de até 20 linhas",
+              "id": "1.1",
+              "section": "Prova discursiva"
+            },
+            {
+              "description": "segunda questão discursiva, de até 20 linhas",
+              "id": "1.2",
+              "section": "Prova discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "6d8b05d874ce43f4c05adc2ed6721e05ad46b4a4e61f40caccb3da2f3fbc78ef",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "1.1": [
+            "Direito Constitucional"
+          ],
+          "1.2": [
+            "Direito Administrativo"
+          ]
+        },
+        "id": "court-one-discipline-each-2",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "text": "TRIBUNAL REGIONAL DE SERRA CLARA – EDITAL Nº 2/2027\n6.1 A prova discursiva será composta de duas questões, de até 20 linhas cada.\n6.2 A primeira questão versará sobre Direito Constitucional e a segunda, sobre Direito Administrativo.\n7.1 A prova objetiva abordará Língua Portuguesa, Direito Constitucional, Direito Administrativo e Noções de Informática.",
+              "title": "Edital nº 2/2027 – TR Serra Clara"
+            }
+          ],
+          "exam": "Tribunal Regional de Serra Clara, Analista Judiciário",
+          "subjects": [
+            {
+              "name": "Língua Portuguesa"
+            },
+            {
+              "name": "Direito Constitucional"
+            },
+            {
+              "name": "Direito Administrativo"
+            },
+            {
+              "name": "Noções de Informática"
+            }
+          ],
+          "tasks": [
+            {
+              "description": "primeira questão discursiva, de até 20 linhas",
+              "id": "1.1",
+              "section": "Prova discursiva"
+            },
+            {
+              "description": "segunda questão discursiva, de até 20 linhas",
+              "id": "1.2",
+              "section": "Prova discursiva"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "8ebf9be1879104147dcb4f7d089bba44be61c41fe8b4dbfe419b9e5a07799e5a",
+      "steps": [
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Tasks 2/2. passages found 2/2",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "1.1": [
+            "Direito Constitucional"
+          ],
+          "1.2": [
+            "Direito Administrativo"
+          ]
+        },
+        "id": "court-one-discipline-each-3",
         "language": "pt",
         "userInput": {
           "documents": [
