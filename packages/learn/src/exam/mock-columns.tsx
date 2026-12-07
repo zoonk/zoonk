@@ -202,10 +202,12 @@ function PlannedStubs({ count }: { count: number }) {
 }
 
 function ExamFlag() {
+  const t = useExtracted();
   const formatDate = useFormatIsoDate();
   const { exam } = useExamScreen();
   const [first] = exam.days;
-  const date = first && !exam.namedMonth ? formatDate(first.date) : null;
+  const day = first && !exam.namedMonth ? formatDate(first.date) : null;
+  const date = day && exam.daysEstimated ? t("~{date}", { date: day }) : day;
 
   return (
     <li

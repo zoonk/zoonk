@@ -78,9 +78,17 @@ struct MockColumns: View {
 
   private func flag(_ day: ExamView.Day) -> some View {
     let today = PlanDate.today()
+    let estimate = PlanDate.estimate(day.date, today: today)
+    let shown =
+      exam.daysEstimated && !exam.namedMonth
+      ? String(
+        localized: "~\(estimate.text)", table: "Plan",
+        comment: "An estimated day or month, like '~Nov 20'")
+      : PlanDate.text(day.date, today: today)
     let date =
       exam.namedMonth
-      ? PlanDate.monthText(day.date, today: today) : PlanDate.text(day.date, today: today)
+      ? PlanDate.monthText(day.date, today: today)
+      : exam.daysEstimated ? estimate.spoken : shown
 
     return VStack(spacing: 6) {
       Color.clear.frame(height: labelHeight)
@@ -89,7 +97,7 @@ struct MockColumns: View {
         .foregroundStyle(Color(.foreground))
         .padding(.bottom, 20)
         .frame(height: barHeight, alignment: .bottom)
-      ColumnLabel(text: exam.namedMonth ? nil : date, height: labelHeight)
+      ColumnLabel(text: exam.namedMonth ? nil : shown, height: labelHeight)
     }
     .fixedSize(horizontal: true, vertical: false)
     .accessibilityElement(children: .ignore)
