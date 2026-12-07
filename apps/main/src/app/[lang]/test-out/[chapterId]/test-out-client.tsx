@@ -7,27 +7,20 @@ import { TEST_OUT_RESULT_PARAM, TEST_OUT_RUN_PARAM } from "@/lib/test-out/test-o
 import { requestTestOutWriting } from "@/lib/test-out/test-out-writing";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
-import { type GenerationFailure } from "@zoonk/learn/generation/generation-run";
+import { type GenerationFailure, type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { TestOutPreparing } from "@zoonk/learn/questions/test-out-preparing";
 import {
   type TestOutRecord,
   TestOutRun,
   type TestOutTest,
 } from "@zoonk/learn/questions/test-out-run";
-import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { submitTestOutAction } from "./test-out-actions";
 
 type TestOutPage = { chapterId: string; chapterTitle: string; closeHref: string; goalId: string };
 
-/** `stopped`: the followed run ended without the questions. */
-type TestOutWriting = QuestionWriting | { status: "stopped" };
-
-function getFailure(writing: TestOutWriting | null): GenerationFailure | null {
-  if (writing?.status === "failed") {
-    return "notStarted";
-  }
-
-  return writing?.status === "stopped" ? "generation" : null;
+function failedRun(failure: GenerationFailure, retry: () => void): GenerationRun {
+  return { failure, retry, status: "failed", steps: {} };
 }
 
 /** Cache invalidation re-renders this address, which must find the saved result instead of redirecting away. */
@@ -72,30 +65,23 @@ export function TestOutClient({
 }
 
 /**
- * Reads the page again once the run is ready, which then shows the test. A page that still has no
+ * Reads the page again once the run is ready, which then shows the test. A page still without
  * questions after that read follows a run that ended without them, such as one that failed before
- * runs said so, and `onEndedEmpty` says it stopped.
+ * runs said so: it shows the failure, and Try again starts writing again.
  */
 function WritingTestOut({
   generationId,
-  onEndedEmpty,
+  onStartAgain,
   page,
 }: {
   generationId: string;
-  onEndedEmpty: () => void;
+  onStartAgain: () => void;
   page: TestOutPage;
 }) {
   const router = useRouter();
   const target = { chapterId: page.chapterId, goalId: page.goalId };
   const [isReading, startReading] = useTransition();
   const [hasRead, setHasRead] = useState(false);
-  const endedEmpty = useEffectEvent(onEndedEmpty);
-
-  useEffect(() => {
-    if (hasRead && !isReading) {
-      endedEmpty();
-    }
-  }, [hasRead, isReading]);
 
   const run = useWorkflowRun({
     generationId,
@@ -122,7 +108,7 @@ function WritingTestOut({
       closeHref={page.closeHref}
       limit={null}
       onStart={() => run.retry?.()}
-      run={run}
+      run={hasRead && !isReading ? failedRun("generation", onStartAgain) : run}
       starting={false}
     />
   );
@@ -137,7 +123,7 @@ export function TestOutPreparingClient({
 }) {
   const router = useRouter();
 
-  const [writing, setWriting] = useState<TestOutWriting | null>(
+  const [writing, setWriting] = useState<QuestionWriting | null>(
     generationId ? { generationId, status: "writing" } : null,
   );
 
@@ -161,13 +147,12 @@ export function TestOutPreparingClient({
     return (
       <WritingTestOut
         generationId={writing.generationId}
-        onEndedEmpty={() => setWriting({ status: "stopped" })}
+        key={writing.generationId}
+        onStartAgain={start}
         page={page}
       />
     );
   }
-
-  const failure = getFailure(writing);
 
   return (
     <TestOutPreparing
@@ -175,7 +160,7 @@ export function TestOutPreparingClient({
       closeHref={page.closeHref}
       limit={writing?.status === "refused" ? writing.limit : null}
       onStart={start}
-      run={failure && !isPending ? { failure, retry: start, status: "failed", steps: {} } : null}
+      run={writing?.status === "failed" && !isPending ? failedRun("notStarted", start) : null}
       starting={isPending || writing?.status === "ready"}
     />
   );
