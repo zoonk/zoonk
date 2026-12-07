@@ -5,6 +5,7 @@ import { platform } from "node:os";
 import path from "node:path";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
 import {
+  getAdbPath,
   getAndroidSdkDirectory,
   parseConnectedEmulator,
   prepareEmulatorForLaunch,
@@ -196,7 +197,7 @@ function assertReadableFile({ filePath, label }: { filePath: string; label: stri
 function getAndroidToolchain(): AndroidToolchain {
   const sdkDirectory = getAndroidSdkDirectory();
   const isWindows = platform() === "win32";
-  const adbPath = path.join(sdkDirectory, "platform-tools", isWindows ? "adb.exe" : "adb");
+  const adbPath = getAdbPath(sdkDirectory);
   const emulatorPath = path.join(sdkDirectory, "emulator", isWindows ? "emulator.exe" : "emulator");
   const gradleWrapperPath = path.join(androidDirectory, isWindows ? "gradlew.bat" : "gradlew");
 

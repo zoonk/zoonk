@@ -367,7 +367,10 @@ if (parsed.values.help || !command) {
     fail(`Unknown command "${command}".`);
   }
 
-  if (!(await run({ ...parsed, positionals: rest }))) {
-    process.exitCode = 1;
-  }
+  const done = await run({ ...parsed, positionals: rest }).catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    return false;
+  });
+
+  process.exitCode = done ? 0 : 1;
 }

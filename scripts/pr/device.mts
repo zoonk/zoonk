@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { z } from "zod";
+import { AdbNotFoundError, adb } from "./adb.mts";
 import { carryReads } from "./carry.mts";
 import { emulatorScale, simulatorScale } from "./device-density.mts";
 import { REFERENCE, captionWords, unwritablePath } from "./device-section.mts";
@@ -82,13 +83,20 @@ const simulator: Omit<DeviceBridge, "screenshot"> = {
 /** A booted emulator, by its adb serial. */
 const emulator: Omit<DeviceBridge, "screenshot"> = {
   appearance: async (serial) => {
-    const { stdout } = await run("adb", ["-s", serial, "shell", "cmd", "uimode", "night"]);
+    const { stdout } = await adb(["-s", serial, "shell", "cmd", "uimode", "night"]);
     return stdout.includes("Night mode: yes") ? "dark" : "light";
   },
   describe: async (serial) => {
-    const state = await run("adb", ["-s", serial, "get-state"]).then(
+    // Only an adb that ran and named another state means the emulator isn't there.
+    const state = await adb(["-s", serial, "get-state"]).then(
       ({ stdout }) => stdout.trim(),
-      () => "",
+      (error: unknown) => {
+        if (error instanceof AdbNotFoundError) {
+          throw error;
+        }
+
+        return "";
+      },
     );
 
     if (state !== "device") {
@@ -97,7 +105,7 @@ const emulator: Omit<DeviceBridge, "screenshot"> = {
 
     const [model, release] = await Promise.all(
       ["ro.product.model", "ro.build.version.release"].map(async (name) => {
-        const { stdout } = await run("adb", ["-s", serial, "shell", "getprop", name]);
+        const { stdout } = await adb(["-s", serial, "shell", "getprop", name]);
         return stdout.trim();
       }),
     );
@@ -105,14 +113,7 @@ const emulator: Omit<DeviceBridge, "screenshot"> = {
     return `${model}, Android ${release}`;
   },
   installed: async (serial) => {
-    const { stdout } = await run("adb", [
-      "-s",
-      serial,
-      "shell",
-      "dumpsys",
-      "package",
-      ANDROID_PACKAGE,
-    ]);
+    const { stdout } = await adb(["-s", serial, "shell", "dumpsys", "package", ANDROID_PACKAGE]);
 
     const updated = /lastUpdateTime=(?<at>[\d-]+) (?<time>[\d:]+)/u.exec(stdout)?.groups;
     const version = /versionName=(?<name>\S+)/u.exec(stdout)?.groups?.name ?? "unknown";
@@ -122,7 +123,7 @@ const emulator: Omit<DeviceBridge, "screenshot"> = {
     }
 
     // `dumpsys` writes the device's local time without its zone.
-    const { stdout: zone } = await run("adb", ["-s", serial, "shell", "date", "+%z"]);
+    const { stdout: zone } = await adb(["-s", serial, "shell", "date", "+%z"]);
 
     const offset = zone
       .trim()
@@ -241,7 +242,7 @@ export async function takeDevicePicture({
     throw new Error(unwritable);
   }
 
-  const device = await bridge.describe(deviceId).catch(() => null);
+  const device = await bridge.describe(deviceId);
 
   if (!device) {
     throw new Error(

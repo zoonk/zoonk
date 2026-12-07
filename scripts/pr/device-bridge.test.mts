@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeEach, expect, test, vi } from "vitest";
 import { deviceBridge } from "./device.mts";
 import type * as ChildProcess from "node:child_process";
@@ -12,7 +15,10 @@ vi.mock("node:child_process", async (importOriginal) => {
   return { ...childProcess, execFile: Object.assign(vi.fn(), { [promisify.custom]: run }) };
 });
 
-beforeEach(() => run.mockReset());
+beforeEach(() => {
+  run.mockReset();
+  vi.stubEnv("ANDROID_HOME", join(tmpdir(), "no-android-sdk"));
+});
 
 test.each([
   ["Physical density: 420\n", 2.625],
@@ -33,4 +39,35 @@ test.each([
       ["screenshot", "/tmp/picture.png", "--platform", "android", "--serial", "emulator-5554"],
     ],
   ]);
+});
+
+test("runs the SDK's adb when PATH has none", async () => {
+  const sdk = mkdtempSync(join(tmpdir(), "android-sdk-"));
+  mkdirSync(join(sdk, "platform-tools"));
+  writeFileSync(join(sdk, "platform-tools", "adb"), "");
+  vi.stubEnv("ANDROID_HOME", sdk);
+  run.mockResolvedValueOnce({ stdout: "device\n" }).mockResolvedValue({ stdout: "Pixel\n" });
+
+  await expect(deviceBridge({ platform: "android" }).describe("emulator-5554")).resolves.toBe(
+    "Pixel, Android Pixel",
+  );
+
+  expect(run.mock.calls[0]).toStrictEqual([
+    join(sdk, "platform-tools", "adb"),
+    ["-s", "emulator-5554", "get-state"],
+  ]);
+});
+
+test("says adb wasn't found, not that a booted emulator isn't there", async () => {
+  run.mockRejectedValue(Object.assign(new Error("spawn adb ENOENT"), { code: "ENOENT" }));
+
+  await expect(deviceBridge({ platform: "android" }).describe("emulator-5554")).rejects.toThrow(
+    /adb wasn't found at .*no-android-sdk.* or on PATH.*ANDROID_HOME/u,
+  );
+});
+
+test("reads an emulator adb doesn't list as not booted", async () => {
+  run.mockRejectedValue(Object.assign(new Error("device 'emulator-5554' not found"), { code: 1 }));
+
+  await expect(deviceBridge({ platform: "android" }).describe("emulator-5554")).resolves.toBeNull();
 });
