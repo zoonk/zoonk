@@ -5,7 +5,7 @@ import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reve
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { StepOpenFailed } from "../../_components/step-open-failed";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
@@ -13,6 +13,7 @@ import { PlanChoiceLines } from "../../plan/plan-choice-lines";
 import { usePlanScreen } from "../../plan/plan-context";
 import { PlanEditor } from "../../plan/plan-editor";
 import { type PlanEditorSection } from "../../plan/plan-editor-sections";
+import { type DayStepOpen } from "../../session/day-step-opener";
 import { type DayStep } from "../../session/session-types";
 import { isFinished } from "../../today/today-queue";
 import {
@@ -66,11 +67,11 @@ function RevealActions({
 }) {
   return (
     <OnboardingActions
-      failed={failure === "save"}
+      failed={failure === "saveFailed"}
       note={
-        (failure === "open" || isGuest) && (
+        (failure === "openFailed" || isGuest) && (
           <>
-            {failure === "open" && <StepOpenFailed />}
+            {failure === "openFailed" && <StepOpenFailed />}
             {isGuest && (
               <SavePlanNote className="text-left lg:text-right" signUpHref={signUpHref} />
             )}
@@ -85,7 +86,7 @@ function RevealActions({
   );
 }
 
-type StartFailure = "open" | "save";
+type StartFailure = "openFailed" | "saveFailed";
 
 /**
  * What the learner chose, to check before starting: the time a day and where the plan ends, an
@@ -118,47 +119,40 @@ type RevealBodyProps = {
 function RevealColumn({
   buddy,
   isGuest,
-  markRevealed,
   onStart,
   openStep,
   reveal,
   signUpHref,
   syllabus,
-}: RevealBodyProps & {
-  markRevealed: () => Promise<boolean>;
-  openStep: ((step: DayStep) => Promise<boolean>) | null;
-}) {
+}: RevealBodyProps & { openStep: DayStepOpen | null }) {
   const t = useExtracted();
   const { goal } = usePlanScreen();
   const embedded = useOnboardingSection();
   const started = reveal?.today.blocks.some((block) => isFinished(block)) ?? false;
   const startStep = findRevealStart(reveal);
 
-  // Saved first on its own, so a failure says whether the plan or the step is what didn't go.
-  const openStart =
-    openStep && startStep
-      ? async (): Promise<StartFailure | null> => {
-          if (!(await markRevealed())) {
-            return "save";
-          }
-
-          return (await openStep(startStep)) ? null : "open";
-        }
-      : null;
-
+  const startRequested = useRef(false);
   const [starting, startTransition] = useTransition();
   const [startFailure, setStartFailure] = useState<StartFailure | null>(null);
 
   // Busy until the next page opens; a failed start keeps the learner here.
   const start = () => {
+    if (starting || startRequested.current) {
+      return;
+    }
+
+    startRequested.current = true;
     setStartFailure(null);
 
     startTransition(async () => {
-      const { data, error } = await safeAsync(
-        openStart ?? (async () => ((await onStart()) ? null : "save")),
+      const { data } = await safeAsync(
+        openStep && startStep
+          ? () => openStep(startStep)
+          : async () => ((await onStart()) ? ("opened" as const) : ("saveFailed" as const)),
       );
 
-      setStartFailure(error ? "save" : data);
+      startRequested.current = false;
+      setStartFailure(data === "opened" || data === "left" ? null : (data ?? "saveFailed"));
     });
   };
 
@@ -247,7 +241,7 @@ export function RevealBody({
       refresh={refresh}
       reveal={props.reveal}
     >
-      {(openStep) => <RevealColumn {...props} markRevealed={markRevealed} openStep={openStep} />}
+      {(openStep) => <RevealColumn {...props} openStep={openStep} />}
     </RevealDayOpener>
   );
 }

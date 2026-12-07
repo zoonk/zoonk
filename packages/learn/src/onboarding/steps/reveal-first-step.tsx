@@ -38,7 +38,12 @@ export function RevealFirstStep({
 
   return (
     <ListGroup>
-      <ListRowButton aria-busy={pending} className={CURRENT_ROW_CLASS} onClick={onStart}>
+      <ListRowButton
+        aria-busy={pending}
+        className={CURRENT_ROW_CLASS}
+        disabled={pending}
+        onClick={onStart}
+      >
         <ListRowLeading>
           <BlockMark block={step} />
         </ListRowLeading>

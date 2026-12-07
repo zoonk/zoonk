@@ -110,6 +110,62 @@ test.describe("Placement and the plan", () => {
 
     expect(saved.planRevealedAt).not.toBeNull();
   });
+
+  test("two taps on the first lesson row mark the plan revealed once", async ({ browser }) => {
+    const { goal, lesson, session, user } = await createStudyDay();
+    const details = isJsonObject(goal.details) ? goal.details : {};
+    const setup = Array.isArray(details.answered) ? details.answered : [];
+
+    await Promise.all([
+      prisma.goal.update({
+        data: { details: { ...details, answered: [...setup, ...ANSWERED] }, planRevealedAt: null },
+        where: { id: goal.id },
+      }),
+      prisma.studySessionBlock.deleteMany({ where: { kind: "review", sessionId: session.id } }),
+    ]);
+
+    const page = await openAs(browser, user);
+
+    const planRefresh = page.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/start/${goal.id}`) &&
+        response.request().method() === "POST" &&
+        response.request().postData() === JSON.stringify([goal.id]),
+    );
+
+    await page.goto(`/start/${goal.id}`);
+    const refreshed = await planRefresh;
+    const refreshAction = refreshed.request().headers()["next-action"];
+    const release = Promise.withResolvers<null>();
+    let marks = 0;
+
+    await page.route(`**/start/${goal.id}`, async (route) => {
+      const request = route.request();
+      const action = request.headers()["next-action"];
+
+      if (action && action !== refreshAction && request.postData() === JSON.stringify([goal.id])) {
+        marks += 1;
+        await release.promise;
+      }
+
+      await route.continue();
+    });
+
+    try {
+      await page.getByRole("button", { name: /Lesson 1/u }).dblclick();
+
+      await expect.poll(() => marks).toBeGreaterThan(0);
+    } finally {
+      release.resolve(null);
+    }
+
+    await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+    expect(marks).toBe(1);
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      planRevealedAt: expect.any(Date),
+    });
+  });
 });
 
 test("moves on with the learner's time at once, and a save that fails is sent again from Try again", async ({
