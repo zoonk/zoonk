@@ -10431,6 +10431,16 @@ msgid "Added to your plan"
 msgstr "계획에 추가"
 
 #: src/plan-diff/use-change-rows.ts
+msgctxt "HNBTD7"
+msgid "Fits at {time} a day"
+msgstr "하루 {time} 학습으로 가능"
+
+#: src/plan-diff/use-change-rows.ts
+msgctxt "WviXKR"
+msgid "Fits with an end date of {date}"
+msgstr "종료일이 {date}이면 가능"
+
+#: src/plan-diff/use-change-rows.ts
 msgctxt "Yv-EZa"
 msgid "Plan ends"
 msgstr "계획 종료"
@@ -10671,6 +10681,31 @@ msgctxt "pt_Ckx"
 msgid "Study exam strategy too?"
 msgstr "시험 전략도 공부할까요?"
 
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "9zhrfm"
+msgid "Nothing changed. All {areas} lessons are already in your plan."
+msgstr "변경된 내용이 없어요. {areas} 레슨은 모두 이미 계획에 있어요."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "xA81r5"
+msgid "Nothing changed. To fit more of {areas}, move your end date."
+msgstr "변경된 내용이 없어요. {areas}을(를) 더 넣으려면 종료일을 늦춰 보세요."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "G4PbI_"
+msgid "Nothing changed. To fit more of {areas}, study longer each day."
+msgstr "변경된 내용이 없어요. {areas}를 더 포함하려면 매일 더 오래 공부하세요."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "h-q-oq"
+msgid "Study {time} a day"
+msgstr "하루 {time} 학습하기"
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "J1n0If"
+msgid "Move end date to {date}"
+msgstr "종료일을 {date}로 옮기기"
+
 #. Link that opens the Focus test, for a learner who has not taken it.
 #: src/plan/plan-focus-test.tsx
 msgctxt "rSLsxO"
@@ -10694,16 +10729,6 @@ msgstr "{parts} 포함"
 msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "{part}만"
-
-#: src/plan/plan-focus.tsx
-msgctxt "9zhrfm"
-msgid "Nothing changed. All {areas} lessons are already in your plan."
-msgstr "변경된 내용이 없어요. {areas} 레슨은 모두 이미 계획에 있어요."
-
-#: src/plan/plan-focus.tsx
-msgctxt "G4PbI_"
-msgid "Nothing changed. To fit more of {areas}, study longer each day."
-msgstr "변경된 내용이 없어요. {areas}를 더 포함하려면 매일 더 오래 공부하세요."
 
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx

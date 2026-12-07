@@ -200,6 +200,8 @@
   "plan_effect_fewer_before_end_date": "f420045ddc4f2de7b80cd86c7321472357620c2014bffabe2308c79af9b5bf34",
   "plan_effect_fewer_before_exam": "e01a3f1d36bb1ae657667cb01fa2f479fae88f383825676e54408a5814863e46",
   "plan_effect_fewer_by": "359646ed3cf82a6ec9cd9a08ea0edc52110af30e11c9e3a01bfaec0a49b375b9",
+  "plan_effect_fits_at": "8dd6a451abd8e8757c48818cb226ac8ebc4e9c11b4bea701e739ba1a6dbdb721",
+  "plan_effect_fits_by": "a4ac894ce118ba5bb6e306ac9079299c50ca6cc17b7a8c9011526c4494dea884",
   "plan_effect_mocks_on": "f8be3b53bf07621c383534100f66665dbe26f599a16fa985144d6d17534e2899",
   "plan_effect_more": "ab8313f03d9bf8bee9e2c357f1fe7eca0c3be173334c9177a33bd5fb03e13008",
   "plan_effect_more_before_end_date": "cb3cd4ee0190baaa4753993669ffe6ac958e26d7181da708662452b0cb1d75e4",
@@ -279,11 +281,14 @@
   "plan_focus_already_in": "42242ae705f751c581988901a1944baa95806c644d4c57a80c60b75cb345011a",
   "plan_focus_balanced": "7e42f9e1f8c2f044ca547523345868232853bb78e1d4f091b279adc8d35ba335",
   "plan_focus_cant_move": "6c153d4b4fc623f70bb649258138018ef6a4089275ef00a789cdded4377f8b71",
+  "plan_focus_cant_move_date": "b5a282e4d2861a846747c29fc67a6c19f27a2173e793ba37f155337946f64fa6",
   "plan_focus_conversation": "42f00033c63022e8f1a003d8313628164bb06c3ebb732dd731cf79b2ae999df0",
   "plan_focus_conversation_line": "322e5cb38d607b40b0947c48391adf514b7c7f47ad76c722e271781ee08cc166",
   "plan_focus_conversation_line_free": "fdab7170f17487d0a956fa0038d41a44b4093065a7912663ba5a57b7277211c8",
   "plan_focus_includes": "a60559d327d3df15792509da558a8dc6b8ac82294bbcd5d87f3129308470b676",
+  "plan_focus_move_end_date": "fb8a16da16171203a5d35df46859b5775fbfc7bfe5fe63869e6a048fcbf93f11",
   "plan_focus_only": "a3e24dedb6733b940d541b36a852121ffbf73c39d34eee7d212fa2baa4b15c87",
+  "plan_focus_study_time": "312999c49a99b5cfaa442cf69ae7bf4021947fccfff7d41b01be8fe2a92b64e7",
   "plan_focus_title": "a49a71b1ad235b033ea5e9b47b4355d628c8ec252d61bb352623b90d518fce0d",
   "plan_full_course": "8c9b172a4bdff7bb62395347fa9d5d5be3131c67add484ff5c8f71556725992c",
   "plan_full_course_switch": "2ebef4584c23c7f1bf358133ba5935261d8154d5f81c650dc4bd40bbb8a55444",
@@ -1082,6 +1087,11 @@
     <string name="plan_focus_only">%1$sのみ</string>
     <string name="plan_focus_already_in">変更はありません。%1$sのレッスンはすべて、すでに学習計画に入っています。</string>
     <string name="plan_focus_cant_move">変更はありません。%1$sをもっと学習計画に入れるには、毎日の学習時間を増やしてください。</string>
+    <string name="plan_focus_cant_move_date">変更はありません。%1$sをもっと学習計画に入れるには、終了日を延ばす必要があります。</string>
+    <string name="plan_focus_study_time">1日の学習時間を%1$sにする</string>
+    <string name="plan_focus_move_end_date">終了日を%1$sに変更する</string>
+    <string name="plan_effect_fits_at">1日%1$sの学習で収まります</string>
+    <string name="plan_effect_fits_by">終了日が%1$sなら収まります</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">重点科目を解除する</string>
     <string name="plan_couldnt_check_changes">変更内容を確認できませんでした。</string>

@@ -1,6 +1,6 @@
 import { type PlanOperation } from "../plan-contract";
 import { getAreaEnds, getReducedEnds } from "../planner/focus-gain";
-import { getFocusTargets, getTargetOf } from "../planner/focus-targets";
+import { type FocusTarget, getFocusTargets, getTargetOf } from "../planner/focus-targets";
 import { getSkillArea } from "../planner/graph-areas";
 import { type AreaEnd, type AreaLessons } from "../planner/plan-effect";
 import { type PlanContext } from "./plan-context";
@@ -56,7 +56,11 @@ function listFocusedAreas(operations: readonly PlanOperation[]): string[] {
   );
 }
 
-type SteeredFocus = { areaOf: (skillId: string) => string | null; areas: string[] };
+type SteeredFocus = {
+  areaOf: (skillId: string) => string | null;
+  areas: string[];
+  targets: FocusTarget[];
+};
 
 function readFocus({
   areas,
@@ -68,7 +72,7 @@ function readFocus({
   const { graph, settings } = computed.state;
   const targets = getFocusTargets({ areas, graph, settings });
 
-  return { areaOf: getTargetOf(targets), areas: targets.map((target) => target.name) };
+  return { areaOf: getTargetOf(targets), areas: targets.map((target) => target.name), targets };
 }
 
 export function getChangeFocus({

@@ -1,7 +1,8 @@
 import { toAnnouncedStems, toFormatStems } from "../../library/exams/material-formats";
 import { toStems } from "../../library/exams/topic-key";
-import { type PlanGraphSkill } from "./plan-state";
+import { type PlanGraph, type PlanGraphSkill } from "./plan-state";
 import { type PlannerLesson, type QueueUnit } from "./plan-units";
+import { type ScoredTopic } from "./topic-weights";
 
 type Named = { id: string; skillIds: readonly string[]; words: readonly string[] };
 
@@ -117,4 +118,21 @@ export function markAnnouncedUnits({
       : announced.has(unit.lessonId) || (unit.skillId !== null && formatSkills.has(unit.skillId));
 
   return units.map((unit) => (isAnnounced(unit) ? { ...unit, announced: true } : unit));
+}
+
+/** The notice topics of the skills a teacher announced, which the cut ranks above the rest. */
+export function listAnnouncedTopics({
+  announcements = [],
+  graph,
+  topics,
+}: {
+  announcements?: readonly string[];
+  graph: PlanGraph;
+  topics: ReadonlyMap<string, readonly ScoredTopic[]>;
+}): Set<string> {
+  const skillIds = findAnnouncedSkillIds({ announcements, skills: graph.skills });
+
+  return new Set(
+    [...skillIds].flatMap((skillId) => (topics.get(skillId) ?? []).map((topic) => topic.key)),
+  );
 }
