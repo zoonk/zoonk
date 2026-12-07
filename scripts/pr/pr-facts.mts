@@ -25,6 +25,7 @@ const prSchema = z.object({
   number: z.number(),
   state: z.string(),
   statusCheckRollup: z.array(checkSchema),
+  title: z.string(),
   url: z.string(),
 });
 
@@ -44,6 +45,7 @@ export type PrFacts = {
   reviewersWorking: string[];
   runningWorkflows: string[];
   secondsSinceReviewRequested: number;
+  title: string;
   unresolvedThreads: number;
   url: string;
 };
@@ -186,7 +188,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         "view",
         ...(pr ? [pr] : []),
         "--json",
-        "baseRefName,body,closingIssuesReferences,createdAt,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,url",
+        "baseRefName,body,closingIssuesReferences,createdAt,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,title,url",
       ]),
     ),
   );
@@ -286,6 +288,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     reviewersWorking,
     runningWorkflows: runs.filter((run) => run.status !== "completed").map((run) => run.name),
     secondsSinceReviewRequested: Math.round((Date.now() - codexRequested) / 1000),
+    title: view.title,
     unresolvedThreads,
     url: view.url,
   };
