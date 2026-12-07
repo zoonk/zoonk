@@ -31,10 +31,10 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.WritingWaits
-import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.RevealStructure
+import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.plan.PlanChoiceLines
@@ -258,7 +258,17 @@ internal fun rememberRevealShown(
     val day = todayState.value?.today?.toDayView()
     val step = day?.steps?.firstOrNull { it.position == day.nextPosition && it.canOpen }
     val syllabus by plans.syllabus[goal.id].collectShown()
-    val edit = LocalRevealPlanEditing.current?.let { rememberGoalPlanEditor(goal, plan, plans, it.writingWaits, it.readingScripts, navigator) }
+    val edit =
+        LocalRevealPlanEditing.current?.let {
+            rememberGoalPlanEditor(
+                goal,
+                plan,
+                plans,
+                it.writingWaits,
+                it.readingScripts,
+                navigator,
+            )
+        }
     return RevealShown(
         plan = plan,
         goal = goal,
