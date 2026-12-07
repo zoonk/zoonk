@@ -74,6 +74,8 @@ class ReadingScriptScreenWorkTest {
             rule
                 .onAllNodesWithText(table.stem, substring = true, useUnmergedTree = true)
                 .fetchSemanticsNodes()
+                // A cell also lays out every checked pair unseen, only to keep its size.
+                .filter { it.layoutInfo.isPlaced }
                 .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }
                 .map { it.text }
         assertEquals("No ending is crossed out", emptyList<String>(), cells.filter { "  " in it })
