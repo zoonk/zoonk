@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   utimesSync,
   writeFileSync,
@@ -143,5 +144,27 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
 
     await expect(runQueuedJob({ directory, id: 0, log, slots: 1 })).resolves.toBe(0);
     expect(readEvents(log)).toContain("start 0");
+  });
+
+  it("runs a queued step inside a queued job from its own folder", () => {
+    const directory = createDirectory();
+    const inner = join(directory, "inner");
+    mkdirSync(inner);
+    const { CI: _ci, ZOONK_QUEUE_TICKET: _ticket, ...environment } = process.env;
+    const nested = `cd ${JSON.stringify(inner)} && ${JSON.stringify(process.execPath)} ${JSON.stringify(QUEUE_SCRIPT)} pwd`;
+
+    // How `pnpm dev:queue make -C apps/apple …` reaches the Makefile's own queued step.
+    const { stdout } = spawnSync(process.execPath, [QUEUE_SCRIPT, "sh", "-c", nested], {
+      cwd: directory,
+      encoding: "utf8",
+      env: {
+        ...environment,
+        INIT_CWD: directory,
+        ZOONK_QUEUE_DIR: join(directory, "queue"),
+        npm_lifecycle_event: "dev:queue",
+      },
+    });
+
+    expect(realpathSync(stdout.trim())).toBe(realpathSync(inner));
   });
 });
