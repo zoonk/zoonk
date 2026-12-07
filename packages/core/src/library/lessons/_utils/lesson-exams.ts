@@ -1,7 +1,8 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type ExamBlueprint, prisma } from "@zoonk/db";
 import { type CandidateExam, toCandidateExam } from "../../exams/candidate-exams";
 import { asksShortAnswers, readGoalExamFormats } from "../../exams/short-answers";
+import { MissingExamWordsError } from "../../exams/words/exam-words";
 import { readLearnerExamContent, toLearnerBlueprint } from "../../exams/words/learner-exam";
 import { lessonGoalsFilter } from "../../sources/goal-material";
 
@@ -9,26 +10,39 @@ const MAX_LESSON_EXAMS = 3;
 
 type LessonGoalsOf = Parameters<typeof lessonGoalsFilter>[0];
 
+async function wordedLessonExams(blueprints: ExamBlueprint[], language: string) {
+  const rows = await Promise.all(
+    blueprints.map(async (blueprint) => {
+      try {
+        return await toLearnerBlueprint({ blueprint, language, wording: "store" });
+      } catch (error) {
+        if (error instanceof MissingExamWordsError) {
+          return null;
+        }
+
+        throw error;
+      }
+    }),
+  );
+
+  return rows.filter((row) => row !== null);
+}
+
 /** Internal workflow bridge: the lesson must come from the workflow planning or writing it. */
 export async function loadLessonExams(
   input: LessonGoalsOf & { language: string },
 ): Promise<CandidateExam[]> {
   const blueprints = await prisma.examBlueprint.findMany({
     orderBy: { updatedAt: "desc" },
-    take: MAX_LESSON_EXAMS,
     where: {
       goals: { some: { kind: "exam", language: input.language, ...lessonGoalsFilter(input) } },
       ownerId: null,
     },
   });
 
-  const localized = await Promise.all(
-    blueprints.map((blueprint) =>
-      toLearnerBlueprint({ blueprint, language: input.language, wording: "store" }),
-    ),
-  );
+  const localized = await wordedLessonExams(blueprints, input.language);
 
-  return localized.map((blueprint) => toCandidateExam(blueprint));
+  return localized.slice(0, MAX_LESSON_EXAMS).map((blueprint) => toCandidateExam(blueprint));
 }
 
 /** Internal workflow bridge: the lesson must come from the workflow planning or writing it. */
@@ -45,11 +59,7 @@ export async function loadLessonShortAnswers(
     }),
   ]);
 
-  const localized = await Promise.all(
-    blueprints.map((blueprint) =>
-      toLearnerBlueprint({ blueprint, language: input.language, wording: "store" }),
-    ),
-  );
+  const localized = await wordedLessonExams(blueprints, input.language);
 
   return [
     ...localized.map((blueprint) => readLearnerExamContent(blueprint).structure),
