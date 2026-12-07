@@ -10,6 +10,8 @@ import {
   ActivityReadout,
   ActivityTextAlternative,
   AskedTotal,
+  SUM_EQUALS,
+  SUM_PLUS,
 } from "../_components/activity-canvas";
 import { ActivityPlot } from "../_components/activity-plot";
 import { hidesAskedTotal } from "../_utils/hides-asked-total";
@@ -28,9 +30,6 @@ const BAR_PADDING = { bottom: 8, left: 8, right: 8, top: 32 };
 const BAR_HEIGHT = 88;
 const MIN_GRID_HEIGHT = 140;
 const MAX_GRID_HEIGHT = 260;
-const PLUS = "+";
-const EQUALS = "=";
-const UNKNOWN = "?";
 
 function sidesOf(fields: Fields): Side[] {
   return fields.model === "area" ? [fields.width, fields.height] : [fields.bar];
@@ -113,12 +112,12 @@ export function AreaModelActivity({ content, labelId, phase }: AreaModelProps) {
         {values.map((value, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- Pieces follow the grid's cells in order.
           <Fragment key={index}>
-            {index > 0 && <span>{PLUS}</span>}
+            {index > 0 && <span>{SUM_PLUS}</span>}
             <span>{format(value)}</span>
           </Fragment>
         ))}
-        <span>{EQUALS}</span>
-        <AskedTotal isHidden={hidesTotal} total={format(total, { unit })} unknown={UNKNOWN} />
+        <span>{SUM_EQUALS}</span>
+        <AskedTotal isHidden={hidesTotal} total={format(total, { unit })} />
       </ActivityReadout>
 
       <ActivityTextAlternative>

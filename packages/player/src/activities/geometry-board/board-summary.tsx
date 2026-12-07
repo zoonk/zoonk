@@ -4,7 +4,13 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
-import { ActivityCanvasLabel, ActivityReadout, AskedTotal } from "../_components/activity-canvas";
+import {
+  ActivityCanvasLabel,
+  ActivityReadout,
+  AskedTotal,
+  SUM_EQUALS,
+  SUM_PLUS,
+} from "../_components/activity-canvas";
 import { type BoardMeasure } from "./board-geometry";
 import { fanWedges } from "./board-marks";
 import { type BoardReading } from "./board-measure";
@@ -15,9 +21,6 @@ const FAN_WIDTH = 180;
 const FAN_PADDING = 6;
 const TRIANGLE_CORNERS = 3;
 const QUADRILATERAL_CORNERS = 4;
-const PLUS = "+";
-const EQUALS = "=";
-const UNKNOWN = "?";
 
 /** A fan that waits for the check keeps its room, so the sum under it stays where it is. */
 function AngleFan({ isHeld, reading }: { isHeld: boolean; reading: BoardReading }) {
@@ -118,7 +121,7 @@ export function BoardSummary({
         measure === "pythagoras" && BOARD_TONES.highlight.ink,
         isAnswer && "text-success-text",
       )}
-      unknown={UNKNOWN}
+
       unknownClassName="text-muted-foreground -my-px rounded-lg border border-dashed px-2"
     />
   );
@@ -137,13 +140,13 @@ export function BoardSummary({
           {reading.parts.map((part, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- Parts follow the corners or sides in order.
             <Fragment key={index}>
-              {index > 0 && <span>{PLUS}</span>}
+              {index > 0 && <span>{SUM_PLUS}</span>}
               <span className={partTone({ index, measure, reading }).ink}>
                 {format(part, { unit })}
               </span>
             </Fragment>
           ))}
-          <span>{EQUALS}</span>
+          <span>{SUM_EQUALS}</span>
           {total}
         </ActivityReadout>
       )}

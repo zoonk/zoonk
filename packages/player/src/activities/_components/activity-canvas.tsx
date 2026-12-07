@@ -90,8 +90,12 @@ export function ActivityReadout({ className, ...props }: React.ComponentProps<"p
   );
 }
 
+export const SUM_PLUS = "+";
+export const SUM_EQUALS = "=";
+const UNKNOWN = "?";
+
 /**
- * A total the question asks for: `unknown` until the check, then `total`, in the room the wider of
+ * A total the question asks for: "?" until the check, then `total`, in the room the wider of
  * the two takes all along, so the number lands without moving the line it ends or the board under
  * it. The one not shown holds its room with its words drawn by CSS, so nothing reads them.
  */
@@ -99,18 +103,16 @@ export function AskedTotal({
   isHidden,
   total,
   totalClassName,
-  unknown,
   unknownClassName,
 }: {
   isHidden: boolean;
   total: string;
   totalClassName?: string;
-  unknown: string;
   unknownClassName?: string;
 }) {
   const sides = [
     { className: totalClassName, isShown: !isHidden, side: "total", text: total },
-    { className: unknownClassName, isShown: isHidden, side: "unknown", text: unknown },
+    { className: unknownClassName, isShown: isHidden, side: "unknown", text: UNKNOWN },
   ];
 
   return (
