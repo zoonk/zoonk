@@ -274,7 +274,6 @@ export function getStepsThatDecideWhatFollows(kind: GoalKind): OnboardingStep[] 
   return [...STEPS_THAT_DECIDE_WHAT_FOLLOWS[kind]];
 }
 
-
 export function hasOnboardingQuestions(steps: readonly OnboardingStep[]): boolean {
   return steps.some((step) => step !== "plan" && !isProfileQuestion(step));
 }
