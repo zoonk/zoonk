@@ -74,9 +74,9 @@ struct SetupAnswers: Equatable, Sendable {
     Self.isGate(current) && !queue.answers.isEmpty && queue.refused == nil
   }
 
-  /// Back and Start over wait for an answer that decides what follows.
+  /// Back and Start over wait for an answer that decides what follows, until its save fails.
   var isWaiting: Bool {
-    queue.waitingOn != nil
+    queue.waitingOn != nil && !queue.failed
   }
 
   /// The answer refused on the screen shown, with what was sent.
@@ -132,13 +132,19 @@ struct SetupAnswers: Equatable, Sendable {
     _ answer: OnboardingAnswer, for step: Step, skipsProfile: Bool = false, waits: Bool = false,
     steps: [Step]
   ) {
-    guard current == step, queue.waitingOn == nil else {
+    let waiting = queue.waitingOn
+    // A waiting answer whose save failed can be corrected on its screen; anything else waits for
+    // its reply.
+    let correctsFailed =
+      queue.failed && queue.answers.contains { $0.id == waiting && $0.step == step }
+
+    guard current == step, waiting == nil || correctsFailed else {
       return
     }
 
     let id = enqueue(answer, skipsProfile: skipsProfile)
 
-    guard !waits else {
+    guard !waits, waiting == nil else {
       queue.waitingOn = id
       return
     }

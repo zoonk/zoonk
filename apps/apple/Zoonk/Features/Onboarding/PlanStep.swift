@@ -619,7 +619,7 @@ private struct PlanReveal: View {
           context: context, syllabus: syllabus, firstStep: firstStep(day.value?.today),
           open: $open)
       }
-      .bottomBar(note: barNote) { action(day: day.value?.today) }
+      .bottomBar(note: barNote) { action(day: day) }
     }
     .loads(day, syllabus, refreshable: false)
     .onDisappear {
@@ -687,13 +687,15 @@ private struct PlanReveal: View {
     hostedStart ?? starting
   }
 
-  /// Main's `RevealActions`: one way in, pinned under the plan, working from the moment's first
-  /// frame.
-  private func action(day: StudyDay?) -> some View {
-    BusyButton(isBusy: start.isRunning) {
-      begin(on: day)
+  /// Main's `RevealActions`: one way in, pinned under the plan. It waits for the day's read, so it
+  /// never offers Today before it knows lesson 1.
+  private func action(day: Resource<PlanRevealRead>) -> some View {
+    let isReading = day.state == .idle || day.state == .loading
+
+    return BusyButton(isBusy: start.isRunning || isReading) {
+      begin(on: day.value?.today)
     } label: {
-      RevealAction(day).label
+      RevealAction(day.value?.today).label
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)

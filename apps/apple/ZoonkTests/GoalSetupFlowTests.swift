@@ -196,6 +196,68 @@ final class GoalSetupFlowTests: XCTestCase {
     XCTAssertEqual(flow.answers.current, .target)
   }
 
+  func testAWaitingAnswerWhoseSaveFailedIsReplacedByTheCorrection() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.reason, .level, .schedule]
+    let flow = flow(steps, server: server)
+
+    flow.answer(
+      ["question": "reason", "reason": "certificate", "words": "DELE"], for: .reason,
+      steps: steps, waits: true)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    server.fail(OnboardingError.failed(.network))
+    try await waitForTestCondition("The failure never showed") { flow.answers.queue.failed }
+
+    XCTAssertFalse(flow.answers.isWaiting)
+
+    flow.answer(
+      ["question": "reason", "reason": "travel"], for: .reason, steps: steps, waits: true)
+    try await waitForTestCondition("The correction never went out") {
+      server.sentQuestions == ["reason", "reason"]
+    }
+
+    XCTAssertTrue(flow.answers.isWaiting)
+    server.reply([.level, .schedule])
+    try await waitForTestCondition("The correction never moved on") {
+      flow.answers.current == .level
+    }
+  }
+
+  func testLeavingAfterAFailedSaveGoesNowAndDropsWhatDidNotSave() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+    var didClose = false
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    server.fail(OnboardingError.failed(.network))
+    try await waitForTestCondition("The failure never showed") { flow.answers.queue.failed }
+
+    flow.leave(from: .close) { didClose = true }
+
+    XCTAssertTrue(didClose)
+    XCTAssertTrue(flow.answers.queue.answers.isEmpty)
+    XCTAssertEqual(server.sentQuestions, ["level"])
+  }
+
+  func testAnAnswerAfterStartOverGoesOutOnceTheReplyFromBeforeEnds() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    flow.abandon()
+    flow.answer(skip, for: flow.answers.current, steps: steps, waits: false)
+    server.reply([.studies, .watch])
+
+    try await waitForTestCondition("The answer after Start over never went out") {
+      server.sentQuestions == ["level", "skipProfile"]
+    }
+    server.reply([.plan])
+  }
+
   func testBackOpensTheEarlierScreenAtOnceWhileItsAnswerIsOut() async throws {
     let server = HeldAnswers()
     let steps: [Step] = [.level, .studies, .watch]

@@ -93,12 +93,17 @@ final class GoalSetupFlow {
     sendNext()
   }
 
+  /// Leaving waits for the answers on their way. Once one failed or was refused, it goes now: what
+  /// didn't save is asked again next time, so a learner with no network is never held here.
   func leave(from control: LeaveControl, onSaved: @escaping () -> Void) {
-    guard pendingLeave == nil, !answers.queue.failed, answers.queue.refused == nil else {
+    guard pendingLeave == nil else {
       return
     }
 
-    if answers.queue.answers.isEmpty {
+    if answers.queue.failed || answers.queue.refused != nil {
+      abandon()
+      onSaved()
+    } else if answers.queue.answers.isEmpty {
       onSaved()
     } else {
       pendingLeave = (control, onSaved)
@@ -160,6 +165,7 @@ final class GoalSetupFlow {
       self.isSending = false
 
       guard self.round == sentIn else {
+        self.sendNext()
         return
       }
 

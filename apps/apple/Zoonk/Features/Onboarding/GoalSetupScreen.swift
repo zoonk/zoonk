@@ -276,9 +276,11 @@ private struct GoalSteps: View {
         GateWait(note: note)
       } else {
         StepScreen(
-          step: step, view: view, sent: flow.answers.sentHere, note: note,
+          step: step, view: view, note: note,
           isWaiting: flow.answers.isWaiting,
-          scheduleDraft: scheduleDraft ?? ScheduleQuestion.Draft(sent: flow.answers.sentHere),
+          // A refused time comes back as sent, over the draft a date change kept.
+          scheduleDraft: ScheduleQuestion.Draft(sent: flow.answers.refusedHere?.answer.answer)
+            ?? scheduleDraft ?? ScheduleQuestion.Draft(sent: flow.answers.sentHere),
           profile: profile,
           onAnswer: { answer($0, for: shown) },
           onChangeDate: changeDate,
@@ -631,8 +633,6 @@ private struct ProfileStepModel {
 private struct StepScreen: View {
   let step: Components.Schemas.OnboardingStep
   let view: GoalOnboarding
-  /// What the learner sent for this screen, still on its way or refused.
-  let sent: OnboardingAnswer?
   let note: SetupNote?
   /// An answer that decides what follows is saving: its button spins until it's saved.
   let isWaiting: Bool
