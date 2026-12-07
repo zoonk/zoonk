@@ -1,10 +1,6 @@
-// oxlint-disable-next-line zoonk/no-current-prompt-version -- The go-deeper cache must skip older replies that ask for clarification.
-import { getLessonQuestionPromptVersion } from "@zoonk/ai/tasks/lessons/lesson-question";
-import { type LessonQuestionContextSnapshot } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type LessonQuestion, type TransactionClient } from "@zoonk/db";
 import "server-only";
 import { type LessonScreenSuggestion } from "../contract";
-import { getLessonScreen } from "./lesson-screen";
 import { getQuestionMistakeId } from "./mistake-scope";
 
 export type SharedAnswerKey = { stepId: string; suggestion: LessonScreenSuggestion };
@@ -35,26 +31,6 @@ export function getSharedAnswerKey({
   return { stepId: question.libraryStepId, suggestion: question.suggestion };
 }
 
-export async function readSharedAnswer({
-  context,
-  key,
-  transaction,
-}: {
-  context: LessonQuestionContextSnapshot;
-  key: SharedAnswerKey;
-  transaction: TransactionClient;
-}) {
-  const currentVersion =
-    key.suggestion === "deeper"
-      ? getLessonQuestionPromptVersion(getLessonScreen(context))
-      : undefined;
-
-  return transaction.tutorSharedAnswer.findUnique({
-    where: { promptVersion: currentVersion, stepSuggestion: key },
-  });
-}
-
-/** The first answer for the current prompt wins. */
 export async function saveSharedAnswer({
   answer,
   key,
@@ -70,17 +46,8 @@ export async function saveSharedAnswer({
   questionId: string;
   transaction: TransactionClient;
 }) {
-  const data = { ...provenance, answer, question };
-
-  if (key.suggestion === "deeper") {
-    await transaction.tutorSharedAnswer.updateMany({
-      data,
-      where: { ...key, promptVersion: { not: provenance.promptVersion } },
-    });
-  }
-
   await transaction.tutorSharedAnswer.createMany({
-    data: [{ ...key, ...data }],
+    data: [{ ...key, ...provenance, answer, question }],
     skipDuplicates: true,
   });
 

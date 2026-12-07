@@ -5,7 +5,7 @@ import { abandonedAnswerWhere, isAnswerAbandoned } from "./abandoned-answer";
 import { getPriorTurns, hasBlockingQuestion } from "./answer-turns";
 import { parseLessonQuestionContextSnapshot } from "./context-snapshot-schema";
 import { lessonQuestionResourceOmit, lessonQuestionResourceQuery } from "./question-resource";
-import { getSharedAnswerKey, readSharedAnswer } from "./shared-answers";
+import { getSharedAnswerKey } from "./shared-answers";
 import { lockLessonQuestionThread } from "./thread-lock";
 import { decideTutorAudience } from "./tutor-audience";
 import { getTutorModel } from "./tutor-model";
@@ -64,7 +64,7 @@ async function readAnswerInputs({
       : getSharedAnswerKey({ hasPriorTurns: priorTurns.length > 0, question });
 
   const shared = sharedKey
-    ? await readSharedAnswer({ context: contextSnapshot, key: sharedKey, transaction })
+    ? await transaction.tutorSharedAnswer.findUnique({ where: { stepSuggestion: sharedKey } })
     : null;
 
   return { audience, contextSnapshot, priorTurns, shared, sharedKey, tutor };

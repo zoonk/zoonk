@@ -1,6 +1,5 @@
 import "server-only";
 import { type Reasoning, buildProviderOptions } from "@zoonk/ai/provider-options";
-import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { generateText, streamText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration, streamTaskGeneration } from "../../provenance/run-task-generation";
@@ -103,12 +102,6 @@ function getLessonQuestionPromptVersionText(contextSnapshot: LessonTutorContextS
     learnerNeedsPrompt,
     addressFormTemplate,
   ].join("\n");
-}
-
-export function getLessonQuestionPromptVersion(
-  contextSnapshot: LessonTutorContextSnapshot,
-): string {
-  return getPromptVersion({ systemPrompt: getLessonQuestionPromptVersionText(contextSnapshot) });
 }
 
 export type LessonQuestionAnswerCompletion = {
