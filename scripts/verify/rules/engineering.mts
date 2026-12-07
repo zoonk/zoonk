@@ -12,6 +12,13 @@ const EXTERNAL_SKILLS = [
 const TYPE_SCHEMA_OR_CONSTANT = String.raw`(?:type\s+\w+|\w+Schema|[A-Z][A-Z\d_]*)\b(?:\s+as\s+\w+)?`;
 const IMPORT_WITHOUT_MODEL_CALLS = String.raw`(?:import|export)\s+(?:type\b|\{\s*${TYPE_SCHEMA_OR_CONSTANT}(?:\s*,\s*${TYPE_SCHEMA_OR_CONSTANT})*\s*,?\s*\})`;
 
+/** A product window, such as `EXAM_WEEK_DAYS`, says whose week it is and keeps its own constant. */
+const DAYS_IN_A_WEEK_NAME = [
+  String.raw`\w*(?:DAYS?_(?:PER|IN|OF)_(?:A_|THE_)?WEEK|[dD]ays?(?:Per|In|Of)(?:A|The)?Week)`,
+  String.raw`\w*(?:WEEKDAYS?_(?:COUNT|LENGTH|SIZE)|[wW]eekdays?(?:Count|Length|Size))`,
+  String.raw`(?:WEEK(?:DAYS|_DAYS?|_LENGTH|_SIZE)?|[wW]eek(?:days|Days?|Length|Size)?)`,
+].join("|");
+
 export const ENGINEERING_RULES: Rule[] = [
   {
     blocks: true,
@@ -37,6 +44,19 @@ export const ENGINEERING_RULES: Rule[] = [
     name: "New top-level entry",
     question:
       "Put it inside an app, a package or `scripts/`; notes and reports stay outside the repository. If the root really needs it, add it to `ROOT_ENTRIES` in `scripts/verify/committed-source.mts`.",
+    role: "engineering",
+  },
+  {
+    blocks: true,
+    files:
+      /^(?!packages\/utils\/src\/date\.ts$|.*\/ui\/format\/WeekdayNames\.kt$).*\.(?:[cm]?[jt]sx?|kt|swift)$/u,
+    line: new RegExp(
+      String.raw`^\s*(?:[a-z]+\s+)*(?:const|let|va[lr])\s+(?:${DAYS_IN_A_WEEK_NAME})(?:\s*:\s*\w+)?\s*=\s*7\b`,
+      "u",
+    ),
+    name: "Days in a week defined again",
+    question:
+      "Import `DAYS_PER_WEEK` (or `MS_PER_WEEK`) from `@zoonk/utils/date`, or `com.zoonk.android.ui.format.DAYS_PER_WEEK` on Android. A product rule that happens to last 7 days is named for its rule, such as `EXAM_WEEK_DAYS`.",
     role: "engineering",
   },
   {

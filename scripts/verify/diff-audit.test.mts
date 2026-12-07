@@ -15,6 +15,12 @@ function names(files: ChangedFile[], client: string[] = []) {
   );
 }
 
+function weekCopies(path: string, lines: string[]) {
+  return auditDiff([file(path, lines)], () => false)
+    .filter((flag) => flag.rule.name === "Days in a week defined again" && flag.rule.blocks)
+    .flatMap((flag) => flag.lines);
+}
+
 describe("reading a diff", () => {
   it("numbers each added line and marks new files", () => {
     const diff = [
@@ -86,6 +92,33 @@ describe("questioning a diff", () => {
 
     assert.ok(
       !names([file("apps/main/src/goals.tsx", lines)]).includes("Data fetched in the browser 3"),
+    );
+  });
+
+  it("blocks another days-in-a-week constant under any name, and keeps product windows", () => {
+    const copies = [
+      "const WEEK_DAYS = 7;",
+      "export const CALENDAR_DAYS_PER_WEEK = 7;",
+      "const SCORE_WEEKDAY_COUNT = 7;",
+      "const daysInWeek: number = 7;",
+      "private const val DAYS_IN_A_WEEK = 7",
+      "  static let daysPerWeek = 7",
+    ];
+
+    const windows = [
+      "const EXAM_WEEK_DAYS = 7;",
+      "export const PLACEMENT_WEEK_DAYS = 7;",
+      "const QUIET_AFTER_DAYS = 7;",
+      "const STUDY_DAYS_PER_WEEK = 5;",
+      "const WEEK_DAYS = 70;",
+    ];
+
+    assert.deepEqual(weekCopies("apps/main/e2e/week.test.ts", copies), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(weekCopies("packages/core/src/week.ts", windows), []);
+
+    assert.deepEqual(
+      weekCopies("packages/utils/src/date.ts", ["export const DAYS_PER_WEEK = 7;"]),
+      [],
     );
   });
 
