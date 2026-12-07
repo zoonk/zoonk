@@ -40,6 +40,23 @@ export function findWrittenPart(draft: SubjectDraft, practice: SyllabusInput["wr
   return named ?? parts.find((part) => draft.areas.includes(part));
 }
 
+/** The notice's count for the subject, or its written part's own when the notice gives none. */
+export function countQuestions({
+  draft,
+  part,
+  practice,
+}: {
+  draft: SubjectDraft;
+  part: string | undefined;
+  practice: SyllabusInput["writtenPractice"];
+}): number | null {
+  return (
+    draft.questions ??
+    practice?.subjects?.find(({ points }) => points.name === part)?.questions ??
+    null
+  );
+}
+
 function toModule(area: string): SubjectDraft {
   return {
     areas: [area],

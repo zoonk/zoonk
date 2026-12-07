@@ -25,6 +25,7 @@ import {
   hasSyllabusNotice,
 } from "./syllabus-input";
 import {
+  countQuestions,
   draftSubjects,
   findWrittenPart,
   getShortName,
@@ -274,7 +275,7 @@ export function buildSyllabus(
       name: draft.name,
       nextDate: getEarliestTodoDate(own),
       notPlannedReason,
-      questions: draft.questions,
+      questions: countQuestions({ draft, part: writtenPart, practice: input.writtenPractice }),
       share: draft.share,
       sharedWith: extra ? [] : getSharedWith({ areas: draft.areas, shared }),
       shortName: getShortName({ areaCourses, draft }),

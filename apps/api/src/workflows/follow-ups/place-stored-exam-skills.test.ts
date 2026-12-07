@@ -137,6 +137,7 @@ async function readPlan(goalId: string) {
       areas: row.areas,
       chapters: row.chapters.map((chapter) => chapter.title),
       name: row.name,
+      questions: row.questions,
       shortName: row.shortName,
       source: row.source,
     })),
@@ -301,6 +302,10 @@ describe("placing pre-existing exam plans after their first wording", () => {
       "Quantum Physics",
       ...(written ? ["Part 2: Extended-Response Problems"] : []),
     ]);
+
+    expect(
+      after.subjects?.find((row) => row.name === "Part 2: Extended-Response Problems")?.questions,
+    ).toBe(written ? 6 : undefined);
 
     expect(
       after.subjects
