@@ -37,7 +37,7 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-enum class EditorKind { Text, Date, Time, Region, Script, Country }
+enum class EditorKind { Text, Date, Time, Region, Script, Country, Focus }
 
 enum class EditableField(
     val key: String,
@@ -55,6 +55,7 @@ enum class EditableField(
     TargetRegion("targetRegion", EditorKind.Region),
     ReadingScript("readingScript", EditorKind.Script),
     ContentCountry("contentCountry", EditorKind.Country),
+    LanguageFocus("languageFocus", EditorKind.Focus),
 }
 
 data class RowSource(
@@ -123,10 +124,14 @@ class UnderstoodRows(
         vararg args: Any,
     ) = resources.getString(id, *args)
 
-    /** [keepLanguage]: the learner cleared the country on this screen, so its row stays to choose again. */
+    /**
+     * [keepLanguage]: the learner cleared the country on this screen, so its row stays to choose again. Without a
+     * subscription ([callsRequirePlus]) a language plan's calls are locked, so its focus says so.
+     */
     fun rows(
         goal: UnderstoodGoal,
         keepLanguage: Boolean = false,
+        callsRequirePlus: Boolean = false,
     ): List<UnderstoodRow> {
         val draft = goal.draft
         val levelNote = draft.details.text("levelNote")
@@ -142,6 +147,7 @@ class UnderstoodRows(
             countryRow(goal),
         ) + languageRows(goal.facts(), keepLanguage) + detailRows(goal.facts(), goal.cutoff, goal.languageAim) +
             listOfNotNull(
+                focusRow(goal, callsRequirePlus),
                 levelNote?.let {
                     UnderstoodRow(
                         "level",
@@ -172,6 +178,33 @@ class UnderstoodRows(
                     else -> null
                 },
             editable = EditableField.ContentCountry.takeIf { country.editable },
+        )
+    }
+
+    /**
+     * Main's `useFocusRow`: shown for both values, so a reading that missed what the learner asked for can be corrected
+     * before the plan is built. Absent for a goal that can't have a focus.
+     */
+    private fun focusRow(
+        goal: UnderstoodGoal,
+        callsRequirePlus: Boolean,
+    ): UnderstoodRow? {
+        val focus = goal.languageFocus?.value ?: return null
+        val conversation = focus == com.zoonk.android.feature.plan.CONVERSATION
+        return UnderstoodRow(
+            id = "languageFocus",
+            label = text(R.string.plan_focus_title),
+            value = text(if (conversation) R.string.plan_focus_conversation else R.string.plan_focus_balanced),
+            note =
+                if (conversation) {
+                    text(
+                        com.zoonk.android.feature.plan
+                            .languageFocusLineResource(callsRequirePlus),
+                    )
+                } else {
+                    null
+                },
+            editable = EditableField.LanguageFocus,
         )
     }
 

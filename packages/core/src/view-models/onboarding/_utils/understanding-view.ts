@@ -1,5 +1,6 @@
 import "server-only";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { getScriptChoices } from "@zoonk/utils/reading-script";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -10,6 +11,7 @@ import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { getGoalRegionChoices } from "../../../goals/_utils/goal-region";
 import { type GoalDraft } from "../../../goals/goal-contract";
 import { toLanguageAimView } from "../../../language/aims/language-aims";
+import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
 import { DEFAULT_DAILY_MINUTES } from "../../../plans/daily-minutes";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
@@ -109,6 +111,18 @@ function understoodCountry({
   }
 }
 
+function getCardLanguageFocus({
+  details,
+  goal,
+}: {
+  details: Record<string, unknown>;
+  goal: UnderstoodGoal;
+}): { languageFocus?: LanguageFocus } {
+  return canHaveLanguageFocus({ details, kind: goal.kind })
+    ? { languageFocus: goal.languageFocus ?? "balanced" }
+    : {};
+}
+
 /** Beside the draft, not in its details: a stored card's details lose core-only keys when read back. */
 function withExamCountries({ examCountries }: UnderstoodGoal): { examCountries?: string[] } {
   return examCountries && examCountries.length > 0 ? { examCountries } : {};
@@ -199,6 +213,7 @@ async function toGoalView({
     },
     examDates: exam?.dates ?? [],
     languageAim: getUnderstoodAim({ details, kind: goal.kind, targetLanguage }),
+    ...getCardLanguageFocus({ details, goal }),
     regionChoices,
     scriptChoices,
   };

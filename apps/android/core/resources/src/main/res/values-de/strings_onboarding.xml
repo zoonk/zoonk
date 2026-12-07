@@ -11,7 +11,6 @@
   "onboarding_aim_beyond": "d885c03f2887d491ee85a6f7be5600403fca178d71a4556b9e4190d9aec2aa6f",
   "onboarding_aim_by_month": "baf98c4004dacee85f2a7503cd20b749ffe1752ef38101d960eefd7063bd4931",
   "onboarding_aim_change": "262924d0b5e9ba47dead5d3fef95b6796956abbb5e23bff62a6342744950eeb2",
-  "onboarding_aim_description": "d03c5cce09fd94792223fed8ebc7fa3f1ddb33deabcc7cf69c3a27c9ac62e0a1",
   "onboarding_aim_fluent": "3206bf34a34a5caae8d6b2bafb77278373dd80d63490bf10ae7f14207a15f09b",
   "onboarding_aim_from_advanced": "fef24d9eb8e6ab5cec1a7b90b13d3fe709a7a3175c3c2a4e42bbdc901fc98e54",
   "onboarding_aim_from_basic": "620efa532b3cc40f7affe9592b7da4f8aac83f74ec3db75ec98a34687204416c",
@@ -757,7 +756,6 @@
     <string name="onboarding_aim_from_advanced">Ab fortgeschrittenem Niveau, bei %1$s pro Tag.</string>
     <string name="onboarding_aim_from_level">Ab %1$s, bei %2$s pro Tag.</string>
     <string name="onboarding_reason_choices">Warum du die Sprache lernst</string>
-    <string name="onboarding_aim_description">Dein Kursziel bestimmt, wie lange dein Plan dauert.</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
     <string name="onboarding_variety_title">Land</string>
     <!-- Under the title of the sheet choosing the country whose way of speaking a language goal follows; %1$s is the language as lessons teach it, such as "Spanish (Mexico)", lowercase mid-sentence where the language needs it. -->

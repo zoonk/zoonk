@@ -11,6 +11,8 @@ enum PlanSheet: Identifiable, Hashable {
   case farTopic(skillId: String, title: String, lessons: Int, start: String?)
   case certificate(code: String)
   case suggestion(PlanSlotItem)
+  /// A locked unit call's gate.
+  case callGate
 
   var id: Self { self }
 
@@ -43,6 +45,7 @@ private struct PlanSheets: ViewModifier {
     case adjust(AdjustPlanSheet.Section)
     case showClaim(PlanClaim)
     case open(AppRoute)
+    case subscribe
   }
 
   func body(content: Content) -> some View {
@@ -84,12 +87,17 @@ private struct PlanSheets: ViewModifier {
             SuggestionSheet {
               PlanSuggestionSection(context: handingOff, answer: $slotAnswer, sheetItem: item)
             }
+          case .callGate:
+            PlanCallGateSheet()
           }
         }
         .environment(
           \.planSheetOpen,
           PlanSheetOpen { route in
             then = .open(route)
+            self.sheet = nil
+          } subscribe: {
+            then = .subscribe
             self.sheet = nil
           }
         )
@@ -117,6 +125,7 @@ private struct PlanSheets: ViewModifier {
     case .adjust(let section): context.adjust(section)
     case .showClaim(let claim): context.showClaim(claim)
     case .open(let route): router.open(route)
+    case .subscribe: router.present(.subscription)
     case nil: break
     }
 
@@ -130,6 +139,7 @@ private struct PlanPathSheet: View {
   @Environment(\.planSheetOpen) private var sheetOpen
   @State private var outline: PlanSheet?
   @State private var pendingRoute: AppRoute?
+  @State private var subscribes = false
 
   let context: PlanContext
 
@@ -158,15 +168,24 @@ private struct PlanPathSheet: View {
           goal: context.goal, skillId: skillId, title: title,
           line: planNotReadyLine(lessons: lessons, start: start, today: context.plan.today)
         )
-        .environment(
-          \.planSheetOpen,
-          PlanSheetOpen { route in
-            pendingRoute = route
-            outline = nil
-          }
-        )
+        .environment(\.planSheetOpen, pending)
         .zoonkSheet()
+      } else if case .callGate = sheet {
+        PlanCallGateSheet()
+          .environment(\.planSheetOpen, pending)
+          .zoonkSheet()
       }
+    }
+  }
+
+  /// What a sheet over the path opens once it and the path are closed.
+  private var pending: PlanSheetOpen {
+    PlanSheetOpen { route in
+      pendingRoute = route
+      outline = nil
+    } subscribe: {
+      subscribes = true
+      outline = nil
     }
   }
 
@@ -174,6 +193,9 @@ private struct PlanPathSheet: View {
     if let route = pendingRoute {
       pendingRoute = nil
       sheetOpen?.open(route)
+    } else if subscribes {
+      subscribes = false
+      sheetOpen?.subscribe()
     }
   }
 }

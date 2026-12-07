@@ -5,6 +5,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { loadLessonPlanSkillIds } from "../learner/_utils/lesson-plan-skills";
+import { refreshFinishedUnitCalls } from "../sessions/_utils/refresh-finished-unit-call";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
@@ -161,6 +162,8 @@ export async function completeLibraryLesson({
     progress?: LessonProgress,
     placementOffer?: LibraryLessonCompletion["placementOffer"],
   ): Promise<LibraryLessonCompletion> => {
+    await refreshFinishedUnitCalls({ lessonId, timeZone, userId });
+
     const [settled, planReveal] = await Promise.all([
       withStudyBlock({ completion, progress, runId: run.id, timeZone, userId }),
       findOwedPlanReveal({ lessonId, userId }),

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "cb3519a0ee23da064b552d81e1c49a11d62671ae3ee349d03f92997fcfb3eb1d",
   "activities_math_area_parts": "e9435932cb5ca70c2cf08634893f0b021a6dccef39e02cd481ea9758541dbb2f",
   "activities_math_area_split_height": "b102ca364b74cd60c920128e3e1fccb96345d4838d04f76a4b3d0eeee8d6f7e5",
   "activities_math_area_split_width": "8da7bb9062c4de87800ad29b655dc3566f57f1d43ae3c4795e44121ebbcd5b0d",
@@ -134,6 +135,8 @@
         <item quantity="other">Partes da divisão (%1$d): %2$s.</item>
     </plurals>
     <string name="activities_math_area_total">Juntas, elas formam %1$s.</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Arraste para dividir</string>
     <string name="activities_math_area_split_width">Dividir na largura</string>
     <string name="activities_math_area_split_height">Dividir na altura</string>
     <string name="activities_math_balance_description">Uma balança. Prato esquerdo: %1$s. Prato direito: %2$s.</string>

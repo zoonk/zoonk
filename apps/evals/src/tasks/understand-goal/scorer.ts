@@ -1,6 +1,7 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
 const FULL = 10;
 const MIN_SCORE = 1;
@@ -35,6 +36,7 @@ type ExpectedGoal = {
   examTarget?: "admission" | "position" | "score" | null;
   examYear?: number;
   hasTargetDate?: boolean;
+  languageFocus?: LanguageFocus;
   month?: string;
   nativeLanguage?: string;
   ownLevel?: string;
@@ -259,6 +261,10 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
     ],
     [!expected.purpose || goal.purpose === expected.purpose, `purpose ${show(goal.purpose)}`],
     [!expected.breadth || goal.breadth === expected.breadth, `breadth ${show(goal.breadth)}`],
+    [
+      !expected.languageFocus || goal.languageFocus === expected.languageFocus,
+      `languageFocus ${show(goal.languageFocus)}`,
+    ],
     [matchesText({ pattern: expected.role, value: goal.role }), `role ${show(goal.role)}`],
     [!expected.hasTarget || hasTarget, "target missing"],
     [

@@ -11,6 +11,7 @@ import {
   type OnboardingExamDate,
   type UnderstoodGoalView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { type ReadingScript, type ScriptChoice } from "@zoonk/utils/reading-script";
@@ -18,6 +19,7 @@ import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { type SuggestedCountry } from "../../country/country-choice";
 import { useCutoffWords } from "../../exam/target-cutoff";
+import { useLanguageFocusWords } from "../../language-aim/language-focus-words";
 import { useAimWords } from "../../language-aim/use-aim-words";
 import { useReasonCopy } from "../../language-aim/use-reason-copy";
 import {
@@ -28,6 +30,7 @@ import {
 import { isSaidInTitle } from "./said-in-title";
 import { useDateRow } from "./understood-date-row";
 import { useContentCountryRow } from "./use-content-country-row";
+import { useScriptRow } from "./use-script-row";
 
 export type EditableField =
   | { kind: "aim"; key: "targetScore" }
@@ -35,6 +38,7 @@ export type EditableField =
   | { kind: "country"; key: "targetRegion" }
   | { kind: "script"; key: "readingScript" }
   | { kind: "date"; key: "targetDate" }
+  | { kind: "focus"; key: "languageFocus" }
   | {
       kind: "text";
       key: "institution" | "reason" | "role" | "targetCourse" | "targetPosition" | "targetScore";
@@ -49,6 +53,7 @@ export type UnderstoodRow = {
   choiceDates?: string[];
   /** For a `contentCountry` row, the country and the ones its picker suggests first. */
   contentCountry?: { code: string; language: string; suggested: readonly SuggestedCountry[] };
+  focus?: { callsRequirePlus: boolean; value: LanguageFocus };
   /** For a `country` row, the language and the countries it can change to. */
   country?: { choices: readonly RegionChoice[]; language: string };
   /** For a `script` row, the language and the scripts it can be read in. */
@@ -64,7 +69,7 @@ export type UnderstoodRow = {
   value: string;
 };
 
-type GoalFacts = Pick<GoalDraft, "kind" | "language" | "displayName"> & {
+export type GoalFacts = Pick<GoalDraft, "kind" | "language" | "displayName"> & {
   readingScript?: ReadingScript | null;
   details?: Record<string, unknown> | null;
   targetLanguage?: string | null;
@@ -74,37 +79,6 @@ type GoalFacts = Pick<GoalDraft, "kind" | "language" | "displayName"> & {
 function readText(details: GoalFacts["details"], key: string): string | null {
   const value = details?.[key];
   return typeof value === "string" && value.trim() ? value : null;
-}
-
-/** Only for a script the learner named: nobody else is asked how they read the language. */
-function useScriptRow() {
-  const t = useExtracted();
-
-  return ({
-    choices,
-    draft,
-    language,
-  }: {
-    choices: readonly ScriptChoice[];
-    draft: GoalFacts;
-    language: string;
-  }): UnderstoodRow | false => {
-    const choice = choices.find((item) => item.code === draft.readingScript);
-
-    return (
-      Boolean(choice) && {
-        editable: { key: "readingScript", kind: "script" },
-        id: "readingScript",
-        label: t({
-          description:
-            "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin",
-          message: "Alphabet",
-        }),
-        script: { choices, language },
-        value: choice?.name ?? "",
-      }
-    );
-  };
 }
 
 /**
@@ -219,6 +193,25 @@ function useTargetRow() {
   };
 }
 
+function useFocusRow() {
+  const words = useLanguageFocusWords();
+
+  return (
+    focus: { callsRequirePlus: boolean; value: LanguageFocus } | null,
+  ): UnderstoodRow | null =>
+    focus && {
+      editable: { key: "languageFocus", kind: "focus" },
+      focus,
+      id: "languageFocus",
+      label: words.title,
+      note:
+        focus.value === "conversation"
+          ? words.conversationLine({ callsRequirePlus: focus.callsRequirePlus })
+          : undefined,
+      value: words.name(focus.value),
+    };
+}
+
 export function useDetailRows() {
   const t = useExtracted();
   const cutoffRow = useCutoffRow();
@@ -291,6 +284,7 @@ export function useUnderstoodRows(timeZone: string) {
   const languageRows = useLanguageRows();
   const detailRows = useDetailRows();
   const contentCountryRow = useContentCountryRow();
+  const focusRow = useFocusRow();
 
   return ({
     contentCountry,
@@ -298,6 +292,7 @@ export function useUnderstoodRows(timeZone: string) {
     cutoff,
     draft,
     examDates,
+    focus = null,
     languageAim,
     regionChoices,
     scriptChoices,
@@ -307,6 +302,7 @@ export function useUnderstoodRows(timeZone: string) {
     cutoff: TargetCutoff | null;
     draft: GoalDraft;
     examDates: OnboardingExamDate[];
+    focus?: { callsRequirePlus: boolean; value: LanguageFocus } | null;
     languageAim: LanguageAimView | null;
     regionChoices: readonly RegionChoice[];
   }): UnderstoodRow[] => {
@@ -323,6 +319,7 @@ export function useUnderstoodRows(timeZone: string) {
       ...languageRows({ countryAsked, draft, regionChoices, scriptChoices }),
       contentCountryRow({ contentCountry, language: draft.language, suggested }),
       ...detailRows(draft, cutoff, languageAim),
+      focusRow(focus),
       Boolean(levelNote) && {
         badge: t("you said"),
         id: "level",

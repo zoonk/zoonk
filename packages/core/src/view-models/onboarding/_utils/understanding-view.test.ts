@@ -71,6 +71,30 @@ describe(toUnderstandingView, () => {
     expect(card?.scriptChoices).toStrictEqual([]);
   });
 
+  it("keeps a language goal's focus on the card, balanced when the words gave none, and none for a certificate", async () => {
+    const spanish = {
+      countryDependent: false,
+      kind: "language" as const,
+      subject: "Spanish",
+      targetLanguage: "es",
+      title: "Speak Spanish",
+    };
+
+    const [talk, plain, certificate] = await Promise.all([
+      cardOf({ goal: { ...spanish, languageFocus: "conversation" } }),
+      cardOf({ goal: spanish }),
+      cardOf({ goal: { ...spanish, languageFocus: "conversation", reason: "Pass the DELE B2" } }),
+    ]);
+
+    expect([talk?.languageFocus, plain?.languageFocus, certificate?.languageFocus]).toStrictEqual([
+      "conversation",
+      "balanced",
+      undefined,
+    ]);
+
+    expect(talk?.draft.details).not.toHaveProperty("languageFocus");
+  });
+
   it("shows an exam's country as the learner said it, as whose exam it is", async () => {
     const card = await cardOf({
       goal: {

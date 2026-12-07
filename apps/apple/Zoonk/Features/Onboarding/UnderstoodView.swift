@@ -171,6 +171,8 @@ private struct UnderstoodCard: View {
   @State private var editing: FieldEdit?
   @State private var choosingVariety: VarietyChoice?
   @State private var choosingCountry: VarietyChoice?
+  @State private var choosingFocus: VarietyChoice?
+  @State private var choosingAim: VarietyChoice?
   @State private var countryAsked: Set<Int> = []
   @State private var edit = RowEdit()
 
@@ -211,6 +213,10 @@ private struct UnderstoodCard: View {
                   choosingVariety = isEditing ? VarietyChoice(goal: index) : nil
                 } else if row.field == .contentCountry {
                   choosingCountry = isEditing ? VarietyChoice(goal: index) : nil
+                } else if row.field == .languageFocus {
+                  choosingFocus = isEditing ? VarietyChoice(goal: index) : nil
+                } else if !row.aimChoices.isEmpty {
+                  choosingAim = isEditing ? VarietyChoice(goal: index) : nil
                 } else {
                   editing = isEditing ? row.field.map { FieldEdit(goal: index, field: $0) } : nil
                 }
@@ -257,6 +263,24 @@ private struct UnderstoodCard: View {
     }
     .sheet(item: $choosingCountry) { choice in
       countryPicker(goal: choice.goal)
+    }
+    .sheet(item: $choosingFocus) { choice in
+      if let focus = rows(goal: choice.goal).first(where: { $0.field == .languageFocus })?.focus {
+        LanguageFocusChoicesSheet(
+          focus: focus.value, callsRequirePlus: focus.callsRequirePlus
+        ) { picked in
+          await save(field: .languageFocus, goal: choice.goal, value: picked.rawValue)
+        }
+        .zoonkSheet()
+      }
+    }
+    .sheet(item: $choosingAim) { choice in
+      if let languageAim = languageAim(goal: choice.goal) {
+        AimChoicesSheet(languageAim: languageAim, readEnd: { _ in nil }) { aim in
+          await save(field: .targetScore, goal: choice.goal, value: aim)
+        }
+        .zoonkSheet()
+      }
     }
     .sheet(item: $choosingVariety) { choice in
       if let variety = variety(goal: choice.goal) {
@@ -326,6 +350,17 @@ private struct UnderstoodCard: View {
     }
   }
 
+  /// The aims the card's aim row picks from: nothing is planned yet, so they show no dates.
+  private func languageAim(goal index: Int) -> LanguageAimView? {
+    guard understood.goals.indices.contains(index) else {
+      return nil
+    }
+
+    return understood.goals[index].languageAim.flatMap {
+      try? PracticeJSON.recode($0, as: LanguageAimView.self)
+    }
+  }
+
   private func variety(goal index: Int) -> LanguageVariety? {
     guard understood.goals.indices.contains(index) else {
       return nil
@@ -361,8 +396,10 @@ private struct UnderstoodCard: View {
   }
 
   private func rows(goal index: Int) -> [UnderstoodRow] {
+    // Only a subscription has no cap on goals, as main reads it.
     let rows = UnderstoodRows.rows(
       for: understood.goals[index], countryAsked: countryAsked.contains(index),
+      callsRequirePlus: draft.activeGoalsLeft != nil,
       today: GoalDate.today(now: .now, timeZone: draft.timeZone))
 
     // The material and the schedule go with the first goal that starts, so they leave when none can.
@@ -702,7 +739,8 @@ private struct UnderstoodRowView: View {
                 "Edit \(String(localized: row.label))", tableName: "Onboarding",
                 comment: "Fixes one understood fact; names the fact")
             } icon: {
-              Image(systemName: "pencil")
+              // Main's: a row picked from a list opens it with a chevron; any other is fixed.
+              Image(systemName: row.picksFromList ? "chevron.down" : "pencil")
             }
             .labelStyle(.iconOnly)
           }
@@ -744,8 +782,6 @@ private struct RowEditor: View {
   let edit: RowEdit
   let onSave: (String) async -> Bool
 
-  @Environment(\.typeStyle) private var style
-  @Environment(\.legibilityWeight) private var legibility
   @State private var text = ""
   @State private var date = Date.now
   @State private var isSaving = false
@@ -768,21 +804,6 @@ private struct RowEditor: View {
             text = script.rawValue
             save()
           }
-          .disabled(isSaving)
-        }
-      case .text where !row.aimChoices.isEmpty:
-        ForEach(row.aimChoices, id: \.self) { aim in
-          Button {
-            text = aim
-            save()
-          } label: {
-            Text(aimName: aim, style: style, legibility: legibility)
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .padding(.vertical, 6)
-              .contentShape(.rect)
-          }
-          .buttonStyle(.plain)
-          .accessibilityAddTraits(aim == row.editValue ? .isSelected : [])
           .disabled(isSaving)
         }
       case .text:

@@ -4,7 +4,7 @@ import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getCallTimeLeft } from "../../../entitlements/_utils/evaluate-usage";
 import { getAllowance } from "../../../entitlements/get-allowance";
 import { type PracticeCallLengths, toPracticeCallLengths } from "./call-lengths";
-import { findUnitScenario } from "./conversation-scenario";
+import { findUnitScenario } from "./unit-scenario";
 
 type PracticeScenarioKey = { chapterId: string; level: CefrLevel; targetRegion: string };
 

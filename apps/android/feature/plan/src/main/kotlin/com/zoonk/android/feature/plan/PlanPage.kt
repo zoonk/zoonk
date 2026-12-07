@@ -108,6 +108,14 @@ class PlanLinks(
 
     fun challenge(planItemId: String) = open(AppRoute.Challenge(planItemId))
 
+    /** A unit's call held by a study day: its setup, in that day's session. */
+    fun call(
+        blockId: String,
+        sessionId: String,
+    ) = open(AppRoute.Checkpoint(blockId, sessionId))
+
+    fun subscribe() = open(AppRoute.Subscription)
+
     fun exam() = open(AppRoute.Exam)
 
     fun mocks() = open(AppRoute.MockChooser)

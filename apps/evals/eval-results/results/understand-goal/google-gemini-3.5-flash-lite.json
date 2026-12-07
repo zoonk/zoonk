@@ -20499,6 +20499,468 @@
         "expected": "goals",
         "predicted": "goals"
       },
+      "outputHash": "259077a029e0557cc646478528661bcc84fde5063a027c0dfef11b0480a93f37",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "es"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-hold-conversations-1",
+        "userInput": {
+          "goal": "I want to be able to hold conversations in Spanish",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "4ae1197d12b3712d09ccd92a57dc3770eb7089f862eee7dc12cc5c36844c94d7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "it"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-talk-with-partners-family-1",
+        "userInput": {
+          "goal": "Learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "62374d3fc2826a3e2d67b290bceca823936fd574eb027528ff9a664a99ec84f6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "en"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-focus-conversar-com-nativos-1",
+        "userInput": {
+          "goal": "Quero aprender inglês para conversar com nativos",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "32055eb76e43464f93d0891fc7135cdb2fb015edbf5469622c084e03237dcc85",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "de"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "fr-focus-parler-avec-collegues-1",
+        "userInput": {
+          "goal": "Je veux apprendre l'allemand pour parler avec mes collègues",
+          "language": "fr",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "bd359eb2e269bfe986df346e990737bc5d370b07449e112e5065fde93d8c2ea2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "fr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-focus-practicar-hablar-1",
+        "userInput": {
+          "goal": "Quiero practicar hablar francés",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "26e3c8bef63b08d87ca6329e28f79d887248cdb87154de1cd1595ba37d3ce505",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "pt"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-focus-mit-nachbarn-sprechen-1",
+        "userInput": {
+          "goal": "Ich möchte Portugiesisch lernen, um mit meinen Nachbarn zu sprechen",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "818d232f216d09bb4fe764379766fb9bfea3001a6a9462ee56c152fc9704a514",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "es"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-only-the-language-1",
+        "userInput": {
+          "goal": "Learn Spanish",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "74ae0e74006cf68a35136ab999e114c2930f534fec23f9fe939f146e7984ac02",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "fr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-understand-podcasts-1",
+        "userInput": {
+          "goal": "I want to understand French podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8cf7470ffd3aca022a521c353ce1727bd47430a943be2394630a6997ea14cf37",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "pt"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-speaks-but-needs-writing-1",
+        "userInput": {
+          "goal": "I can speak Portuguese but I need help writing it",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d4db83699b66cf592e8d9e7256b05cfda8bf536192e1b82f2202eea72a2e46e2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "ja"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-no-speaking-needed-1",
+        "userInput": {
+          "goal": "I don't need to speak Japanese, I just want to read manga",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "47242ea2517d5dc086aee7bd5dcf39bd49724690103623076b3c250356a9ce99",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "de"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-focus-nao-quero-falar-1",
+        "userInput": {
+          "goal": "Quero aprender alemão para ler, não preciso falar",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
       "outputHash": "6000c0791e5a1ed2b39a70ebb0560cb282005c59443d52c2833b2815ef110d6b",
       "steps": [
         {

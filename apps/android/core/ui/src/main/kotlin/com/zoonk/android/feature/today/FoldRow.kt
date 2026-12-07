@@ -15,10 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.DoneMark
@@ -52,6 +54,8 @@ fun FoldRow(
     modifier: Modifier = Modifier,
     skipped: Boolean = false,
 ) {
+    val openWords = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
+
     Box(
         modifier =
             modifier
@@ -59,6 +63,7 @@ fun FoldRow(
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(role = Role.Button, onClick = onToggle)
                 .semantics {
+                    stateDescription = openWords
                     if (open) {
                         collapse { onToggle().let { true } }
                     } else {
@@ -90,8 +95,9 @@ fun FoldRow(
     }
 }
 
+/** The fold arrow in a fold row's mark column, turned up while what it folds is open. */
 @Composable
-private fun FoldChevron(open: Boolean) {
+fun FoldChevron(open: Boolean) {
     Icon(
         painter = painterResource(R.drawable.ic_expand_more),
         contentDescription = null,

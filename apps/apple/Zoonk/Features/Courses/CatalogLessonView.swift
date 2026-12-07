@@ -61,11 +61,7 @@ private struct CatalogLessonList: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
 
-          Text(value.title)
-            .typeStyle(.heroTitle)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-            .heroTitle()
+          HeroTitle(value.title)
 
           if !value.description.isEmpty {
             Text(value.description)
@@ -86,19 +82,23 @@ private struct CatalogLessonList: View {
           if let context, !context.isEmpty {
             LessonTextBlocks(context)
               .foregroundStyle(.mutedForeground)
+              .layoutSectionText()
           }
 
           LessonTextBlocks(question)
             .typeStyle(.body.weight(.semibold))
+            .layoutSectionText()
 
           ForEach(options) { option in
             Label {
               LessonRichText(option.text)
+                .layoutPart(.label)
             } icon: {
               Image(systemName: "circle.fill")
                 .imageScale(.small)
                 .typeStyle(.small)
                 .foregroundStyle(.faint)
+                .layoutPart(.mark)
                 .accessibilityHidden(true)
             }
           }
@@ -119,6 +119,7 @@ private struct CatalogLessonList: View {
               .accessibilityHidden(true)
           }
           .sectionTitleStyle()
+          .layoutSectionText()
         } footer: {
           SectionFooter {
             Text(
@@ -143,6 +144,7 @@ private struct CatalogLessonList: View {
         }
         .buttonStyle(.mainAction)
         .controlSize(.large)
+        .layoutFillsCell()
       } footer: {
         SectionFooter {
           VStack(alignment: .leading, spacing: 2) {
@@ -194,8 +196,10 @@ private struct LessonPlanDay: View {
             let row = LabeledContent {
               Text(studyDuration(minutes: item.estimatedMinutes))
                 .monospacedDigit()
+                .layoutPart(.value)
             } label: {
               Text(item.displayTitle())
+                .layoutPart(.label)
             }
 
             if item.id == lesson.id {
@@ -216,12 +220,15 @@ private struct LessonPlanDay: View {
           LabeledContent {
             Text(
               "\(chapterLessons.count) lessons\u{00A0}· \(studyDuration(minutes: minutes))",
-              tableName: "Courses", comment: "How many lessons a chapter has, and how long")
+              tableName: "Courses", comment: "How many lessons a chapter has, and how long"
+            )
+            .layoutPart(.value)
           } label: {
             Text(
               "Lessons in \(lesson.chapter.title)", tableName: "Courses",
               comment: "Folds the lessons of a lesson's chapter; the argument is the chapter's name"
             )
+            .layoutPart(.label)
           }
         }
       }
@@ -229,25 +236,17 @@ private struct LessonPlanDay: View {
 
     // Main's `StartPlanLink`, secondary beside the lesson's own start: past the first chapter
     // the plan starts from this one.
-    Section {
-      VStack(alignment: .leading, spacing: 8) {
-        Text(
-          "Keep going with \(lesson.chapter.courseTitle)", tableName: "Courses",
-          comment:
-            "Heads the way into a plan on a lesson's Library page; the argument is the course"
-        )
-        .typeStyle(.section)
-        .accessibilityAddTraits(.isHeader)
-
-        PlanLine(start: startsAtChapter ? .chapter : .course)
-
-        CatalogStartActions(
-          courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
-          tryLessonID: nil, isSecondary: true
-        )
-        .padding(.top, 8)
-      }
-      .listRowBackground(Color.clear)
+    CatalogClosing(
+      title: Text(
+        "Keep going with \(lesson.chapter.courseTitle)", tableName: "Courses",
+        comment:
+          "Heads the way into a plan on a lesson's Library page; the argument is the course")
+    ) {
+      PlanLine(start: startsAtChapter ? .chapter : .course)
+    } start: {
+      CatalogStartActions(
+        courseID: lesson.chapter.courseID, chapterID: startsAtChapter ? lesson.chapter.id : nil,
+        tryLessonID: nil, isSecondary: true)
     }
   }
 

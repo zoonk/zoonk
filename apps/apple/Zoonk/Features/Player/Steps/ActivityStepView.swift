@@ -126,7 +126,7 @@ struct ActivityStepView: View {
         .typeStyle(.body.weight(.semibold))
       NumericAnswerField(
         value: answer?.number, expected: expected, tolerance: tolerance, unit: unit,
-        checkedText: checkedText, isLocked: context.isLocked
+        checkedText: checkedText, isRight: context.result?.isCorrect, isLocked: context.isLocked
       ) { number in
         context.select(number.map { .activity(.numeric($0)) })
       }
@@ -192,6 +192,8 @@ private struct NumericAnswerField: View {
   let tolerance: ActivityCheck.Tolerance
   let unit: String?
   let checkedText: String?
+  /// Checked, the field is marked right or wrong, as main's is.
+  let isRight: Bool?
   let isLocked: Bool
   let onChange: (Double?) -> Void
 
@@ -217,9 +219,11 @@ private struct NumericAnswerField: View {
       if let unit, !unitLeads {
         Text(unit).foregroundStyle(.mutedForeground).accessibilityHidden(true)
       }
+
+      FieldMark(isRight: isRight)
     }
     .typeStyle(.reading.monospacedDigit())
-    .fieldBorder(isFocused: isFocused, minHeight: 44)
+    .fieldBorder(isFocused: isFocused, isRight: isRight, minHeight: 44)
     .onChange(of: value) {
       // An answer set elsewhere (going back to the screen) shows as itself.
       if let typed, parseLocalizedNumber(typed, locale: .appLanguage) != value {

@@ -30,5 +30,6 @@ export function fundSessionChallenges(input: SessionBuildInput, budget: number) 
   });
 
   const calendar = input.checkpoints.filter((checkpoint) => !isPhaseChallenge(checkpoint));
+
   return { available, calendar, checkpoints: [...leading, ...calendar], leading, planItems };
 }

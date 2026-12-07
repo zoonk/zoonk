@@ -11,6 +11,7 @@ import { findClosingAnswer } from "../../lesson-player/_utils/answer-recording";
 import { findFixedScreenIds } from "../../lesson-player/_utils/fixed-screens";
 import { findOpenLessonRun } from "../../lesson-player/_utils/lesson-runs";
 import { gradeSpokenMistake } from "../../mistakes/grade-spoken-mistake";
+import { gradeSayIt } from "../../sessions/say-it-answers";
 import { countHeldTakes } from "../../spoken-takes/_utils/count-held-takes";
 import {
   gradedRecordingSchema,
@@ -96,8 +97,10 @@ export async function gradeSpokenAnswer({
   fields: SpokenAnswerFields;
   stepId: string;
 }): Promise<GradeSpokenAnswerResult> {
-  if (fields.mistakeId) {
-    return gradeSpokenMistake({ audio, fields, stepId });
+  if (fields.mistakeId || fields.blockId) {
+    return fields.mistakeId
+      ? gradeSpokenMistake({ audio, fields, stepId })
+      : gradeSayIt({ audio, fields, stepId });
   }
 
   const receivedAt = new Date();

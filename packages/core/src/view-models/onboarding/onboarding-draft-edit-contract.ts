@@ -1,3 +1,4 @@
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { z } from "zod";
 import { countryCodeSchema } from "../../goals/country-contract";
 import { goalDraftSchema, targetRegionSchema } from "../../goals/goal-contract";
@@ -79,6 +80,18 @@ export const onboardingDraftEditSchema = z
           description:
             "The script a language goal's learner reads it in, one of `getScriptChoices` for its language. Refused for a language written one way",
         }),
+      })
+      .strict(),
+    z
+      .object({
+        field: z.literal("languageFocus"),
+        goal: draftGoalSchema,
+        value: z
+          .enum(LANGUAGE_FOCUSES)
+          .meta({
+            description:
+              "`conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Only for a goal whose card has `languageFocus`; 422 for others",
+          }),
       })
       .strict(),
     z

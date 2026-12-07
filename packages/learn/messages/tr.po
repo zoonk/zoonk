@@ -2295,9 +2295,11 @@ msgctxt "oTjSo7"
 msgid "What to get across"
 msgstr "Anlatman gerekenler"
 
+#. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #. A week's live voice call in the language being learned, a lesson with no pass mark.
 #. The name of a study step: the week's live voice call in the language being learned.
 #: src/challenge/challenge-call-intro.tsx
+#: src/language-aim/language-focus-words.ts
 #: src/language/conversation/conversation-labels.ts
 #: src/language/conversation/conversation-live.tsx
 #: src/session/use-block-copy.ts
@@ -3520,6 +3522,7 @@ msgstr "{count, plural, other {# kez}}"
 
 #: src/exam/exam-map-section.tsx
 #: src/syllabus/subject-screen.tsx
+#: src/syllabus/subject-write-bar.tsx
 msgctxt "tLzh0I"
 msgid "{share} of the exam"
 msgstr "Sınavdaki payı: {share}"
@@ -5063,6 +5066,7 @@ msgid ", up next"
 msgstr ", sıradaki"
 
 #: src/journey/path-phase-row.tsx
+#: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
 #: src/session/session-queue.tsx
@@ -5438,11 +5442,49 @@ msgctxt "vzHrGX"
 msgid "Here's what to study next."
 msgstr "Sırada çalışacağın konular bunlar."
 
+#: src/journey/unit-call-row.tsx
+#: src/today/today-block-row.tsx
+msgctxt "bUQLj8"
+msgid ", skipped"
+msgstr ", atlandı"
+
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
 msgctxt "OIMmZ8"
 msgid "How far do you want to go?"
 msgstr "Hangi seviyeye ulaşmak istiyorsun?"
+
+#. A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "r0q_a1"
+msgid "Balanced"
+msgstr "Dengeli"
+
+#. Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.
+#: src/language-aim/language-focus-words.ts
+msgctxt "mUFo4P"
+msgid "More speaking: practice you say out loud. A short call after each unit needs a subscription."
+msgstr "Daha fazla konuşma: Sesli söyleme pratiği. Her üniteden sonraki kısa sohbet için abonelik gerekir."
+
+#. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
+#: src/language-aim/language-focus-words.ts
+msgctxt "P-v23D"
+msgid "More speaking: a short call after each unit and practice you say out loud"
+msgstr "Daha fazla konuşma: Her üniteden sonra kısa bir sohbet ve sesli söyleme pratiği"
+
+#. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "8hQwmQ"
+msgid "What to practice most"
+msgstr "En çok ne çalışılsın"
+
+#: src/language-aim/language-focus.tsx
+#: src/onboarding/understood/understood-aim-picker.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/understood-row.tsx
+msgctxt "C9D4Tz"
+msgid "Edit {field}"
+msgstr "{field} alanını düzenle"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "DV8li2"
@@ -5742,7 +5784,9 @@ msgctxt "l3VAtp"
 msgid "The call didn't start. Try again in a moment."
 msgstr "Sohbet başlamadı. Biraz sonra tekrar dene."
 
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "7YNWfY"
 msgid "Call {name}"
 msgstr "{name} ile sohbet et"
@@ -5952,7 +5996,9 @@ msgctxt "WPHuGO"
 msgid "Unit challenge"
 msgstr "Ünite meydan okuması"
 
+#. A short live voice call after a unit whose character and situation aren't written yet.
 #: src/language/conversation/conversation-labels.ts
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "waQKY7"
 msgid "Practice call"
 msgstr "Sohbet alıştırması"
@@ -10005,13 +10051,6 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "İyi bildiğin branşlar"
 
-#: src/onboarding/understood/understood-aim-picker.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/understood-row.tsx
-msgctxt "C9D4Tz"
-msgid "Edit {field}"
-msgstr "{field} alanını düzenle"
-
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
 msgid "{year}, to be confirmed"
@@ -11025,6 +11064,12 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "Sınav tarihini {date} civarına alalım mı?"
 
+#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
+#: src/plan/use-change-sentence.ts
+msgctxt "8CYih_"
+msgid "You skipped most of your calls lately."
+msgstr "Son zamanlarda sohbetlerinin çoğunu atladın."
+
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11199,6 +11244,18 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "{level} düzeyine kadar çalışalım mı?"
 
+#. Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.
+#: src/plan/use-operation-question.ts
+msgctxt "qzofsr"
+msgid "Practice conversation most?"
+msgstr "En çok konuşma pratiği yapılsın mı?"
+
+#. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
+#: src/plan/use-operation-question.ts
+msgctxt "e2b5Nz"
+msgid "Practice reading, listening, writing and speaking evenly?"
+msgstr "Okuma, dinleme, yazma ve konuşma eşit ölçüde çalışılsın mı?"
+
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11366,6 +11423,16 @@ msgstr "Bundan sonra daha fazla açıklama."
 msgctxt "0Ar6uy"
 msgid "You now study up to {level}."
 msgstr "Artık {level} seviyesine kadar çalışıyorsun."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "69u3lp"
+msgid "Your plan now practices conversation most."
+msgstr "Planında artık en çok konuşma pratiği yapılıyor."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "64eyfz"
+msgid "Your plan now practices reading, listening, writing and speaking evenly."
+msgstr "Planında artık okuma, dinleme, yazma ve konuşma eşit ölçüde çalışılıyor."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"
@@ -12797,6 +12864,12 @@ msgctxt "mTTGVX"
 msgid "Skip this review for today"
 msgstr "Bu tekrarı bugünlük atla"
 
+#. A menu item that skips the short live call after a unit. It doesn't come back another day.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "AsEGDY"
+msgid "Skip this call"
+msgstr "Bu sohbeti atla"
+
 #. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
 #: src/session/study-block-skip-menu.tsx
 msgctxt "QHZcVg"
@@ -13455,11 +13528,6 @@ msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {# soru}}"
 
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "dCMmZj"
-msgid "{share} of the score"
-msgstr "Puanın {share} kadarı"
-
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Ycseyb"
 msgid "{count, plural, one {last answer} other {last # answers}}"
@@ -13654,20 +13722,9 @@ msgid "Keep learning"
 msgstr "Öğrenmeye devam et"
 
 #: src/today/today-block-row.tsx
-msgctxt "bUQLj8"
-msgid ", skipped"
-msgstr ", atlandı"
-
-#: src/today/today-block-row.tsx
 msgctxt "3ojf5v"
 msgid ", locked until more free lessons come back"
 msgstr ", daha fazla ücretsiz ders yeniden açılana kadar kilitli"
-
-#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
-#: src/today/today-block-row.tsx
-msgctxt "pE58D7"
-msgid "Extra"
-msgstr "Ekstra"
 
 #: src/today/today-change-notice.tsx
 msgctxt "ZoDO4s"
@@ -14022,6 +14079,12 @@ msgstr ", taslak kaydedildi"
 msgctxt "0cmsKD"
 msgid "Your draft is saved"
 msgstr "Taslağın kaydedildi"
+
+#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
+#: src/today/today-title-marks.tsx
+msgctxt "pE58D7"
+msgid "Extra"
+msgstr "Ekstra"
 
 #: src/today/today-up-next.tsx
 msgctxt "oAkgEE"

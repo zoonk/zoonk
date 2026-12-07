@@ -1,35 +1,28 @@
 "use client";
 
-import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
 import { Button } from "@zoonk/ui/components/button";
-import { Input } from "@zoonk/ui/components/input";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { ChangeSaveError } from "../../_components/save-error";
-import { useFormatIsoDate, useTodayInZone } from "../../_utils/iso-date";
-import { CountryField } from "../../language-variety/country-field";
-import { ScriptChoices } from "../../language-variety/script-choices";
+import { useFormatIsoDate } from "../../_utils/iso-date";
+import { LanguageFocusPicker } from "../../language-aim/language-focus";
 import { UseDateButton } from "../../plan/notice-day";
 import { AimRowPicker } from "./understood-aim-picker";
 import { CountryRowPicker } from "./understood-country-picker";
+import { RowEditorField, useDateBounds } from "./understood-row-field";
 import { SourceLink } from "./understood-source-link";
 import { type UnderstoodRow as Row } from "./use-understood-rows";
 
 type EditorType = NonNullable<Row["editable"]>["kind"];
 
 /** Rows whose own picker is their edit button. */
-const OWN_PICKER_KINDS = new Set<EditorType>(["aim", "contentCountry"]);
+const OWN_PICKER_KINDS = new Set<EditorType>(["aim", "contentCountry", "focus"]);
 
 /** One row edits at a time, and the bar's Save submits it. */
 export const ROW_EDIT_FORM_ID = "understood-row-edit";
-
-/** The deadlines a fix can save, counted from when the editor or button appeared. */
-function useDateBounds(timeZone: string) {
-  return getTargetDateBounds(useTodayInZone(timeZone));
-}
 
 function isWithin({ bounds, date }: { bounds: { max: string; min: string }; date: string }) {
   return date >= bounds.min && date <= bounds.max;
@@ -58,8 +51,6 @@ function RowEditor({
   timeZone: string;
   type: EditorType;
 }) {
-  const bounds = useDateBounds(timeZone);
-  const inputId = useId();
   const [value, setValue] = useState(defaultValue);
   const [failed, setFailed] = useState(false);
 
@@ -86,41 +77,16 @@ function RowEditor({
         });
       }}
     >
-      {!script && (
-        <label className="sr-only" htmlFor={inputId}>
-          {label}
-        </label>
-      )}
-      {script && (
-        <ScriptChoices
-          choices={script.choices}
-          language={script.language}
-          onChange={setValue}
-          value={script.choices.find((choice) => choice.code === value)?.code ?? null}
-        />
-      )}
-      {!script && country && (
-        <CountryField
-          autoFocus
-          choices={country.choices}
-          id={inputId}
-          language={country.language}
-          onChange={(region) => setValue(region ?? "")}
-          onKeyDown={(event) => event.key === "Escape" && onCancel()}
-          value={value || null}
-        />
-      )}
-      {!script && !country && (
-        <Input
-          autoFocus
-          id={inputId}
-          onChange={(event) => setValue(event.target.value)}
-          onKeyDown={(event) => event.key === "Escape" && onCancel()}
-          type={type}
-          value={value}
-          {...(type === "date" ? bounds : {})}
-        />
-      )}
+      <RowEditorField
+        country={country}
+        label={label}
+        onCancel={onCancel}
+        onChange={setValue}
+        script={script}
+        timeZone={timeZone}
+        type={type}
+        value={value}
+      />
       {failed && <ChangeSaveError />}
     </form>
   );
@@ -241,6 +207,27 @@ export function UnderstoodFactItem({ row }: { row: Row }) {
   );
 }
 
+function RowOwnPicker({ onSave, row }: { onSave: (value: string) => Promise<boolean>; row: Row }) {
+  const kind = row.editable?.kind;
+
+  if (kind === "aim") {
+    return <AimRowPicker onSave={onSave} row={row} />;
+  }
+
+  if (kind === "contentCountry") {
+    return <CountryRowPicker onSave={onSave} row={row} />;
+  }
+
+  return kind === "focus" && row.focus ? (
+    <LanguageFocusPicker
+      callsRequirePlus={row.focus.callsRequirePlus}
+      label={row.label}
+      onPick={onSave}
+      value={row.focus.value}
+    />
+  ) : null;
+}
+
 export function UnderstoodRowItem({
   editValue,
   editing,
@@ -304,9 +291,7 @@ export function UnderstoodRowItem({
         </div>
       </div>
 
-      {row.editable?.kind === "aim" && <AimRowPicker onSave={onSave} row={row} />}
-
-      {row.editable?.kind === "contentCountry" && <CountryRowPicker onSave={onSave} row={row} />}
+      <RowOwnPicker onSave={onSave} row={row} />
 
       {row.editable && !OWN_PICKER_KINDS.has(row.editable.kind) && !editing && (
         <Button

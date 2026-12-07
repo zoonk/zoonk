@@ -72,8 +72,11 @@ function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
     }
     case "curveShift":
       return { ...answer, direction: answer.direction === "left" ? "right" : "left" };
-    case "grid":
-      return { cells: answer.cells.slice(1), kind: "grid" };
+    case "grid": {
+      const [first, ...rest] = answer.cells;
+      const other = answer.cells.find((cell) => cell !== first);
+      return other ? { cells: [other, ...rest], kind: "grid" } : null;
+    }
     case "links":
       return { kind: "links", links: answer.links.slice(1) };
     case "notes":

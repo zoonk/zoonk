@@ -1,7 +1,10 @@
-import { listSubjectGroups } from "@zoonk/utils/exam-groups";
+import { isInPart } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { listOrderedSubjectGroups } from "../../library/exams/group-label";
 import { getPartQuestions } from "../../library/exams/part-questions";
+import { findSubjectPartNumbers, listSubjectParts } from "../../library/exams/subject-membership";
+import { namesMatch } from "../_utils/name-match";
 
 type StructureSection = NonNullable<ExamStructure["mock"]>["sections"][number];
 
@@ -13,7 +16,7 @@ const WRITTEN_TEST = String.raw`(?:prova\s+)?(?:discursiva|reda[cç][aã]o|essay
 
 const WRITTEN_SUBJECT_NAME = new RegExp(`^${WRITTEN_TEST}(?:\\s*\\(${WRITTEN_TEST}\\))?$`, "iu");
 
-export function isWrittenSubject({
+function namesWrittenTest({
   structure,
   subject,
 }: {
@@ -42,7 +45,7 @@ type PaperKind = (typeof PAPER_KINDS)[number];
 
 type NamedSubject = Pick<
   ExamStructure["subjects"][number],
-  "choiceGroup" | "group" | "name" | "otherGroups" | "questions"
+  "choiceGroup" | "group" | "name" | "otherGroups" | "partNumbers" | "questions"
 >;
 
 /** The kind of paper a subject is sat as when it isn't questions on a page; null for those. */
@@ -73,52 +76,135 @@ export function isQuestionSubject({
   return getPaperKind({ structure, subject }) === null && !isWrittenOnly({ structure, subject });
 }
 
-/** A part is written when every subject it groups sits a written test, or a written section has its name. */
-export function isWrittenPart({ name, structure }: { name: string; structure: ExamStructure }) {
-  const subjects = structure.subjects.filter(
-    (subject) => subject.group === name || subject.name === name,
-  );
+type SubjectPart = { part: string | null; structure: ExamStructure; subject: NamedSubject };
 
-  return subjects.length > 0
-    ? subjects.every((subject) => isWrittenSubject({ structure, subject }))
-    : (structure.mock?.sections ?? []).some(
-        (section) => section.kind === "written" && section.name === name,
-      );
-}
-
-function isQuestionPart({ name, structure }: { name: string; structure: ExamStructure }) {
-  return getPartQuestions({ name, structure }) !== null && !isWrittenPart({ name, structure });
-}
-
-/**
- * The part a subject's questions sit in. A subject one test asks as questions and another as a
- * written test is asked as questions in the one that counts questions and isn't written.
- */
-export function getQuestionGroup({
+export function namesObjectiveSitting({
+  part,
   structure,
-  subject,
-}: {
-  structure: ExamStructure;
-  subject: Pick<ExamStructure["subjects"][number], "group" | "otherGroups">;
-}): string | null {
-  const groups = listSubjectGroups(subject);
+}: Pick<SubjectPart, "part" | "structure">) {
+  return (
+    part !== null &&
+    (structure.mock?.sections ?? []).some(
+      (section) => isObjectiveSection(section) && namesMatch(part, section.name),
+    )
+  );
+}
 
-  if (groups.length <= 1) {
-    return subject.group ?? null;
+export function isWrittenTestInPart({ part, structure, subject }: SubjectPart): boolean {
+  if (!namesWrittenTest({ structure, subject: { ...subject, group: part } })) {
+    return false;
   }
 
-  return groups.find((name) => isQuestionPart({ name, structure })) ?? groups[0] ?? null;
+  const ownTest = namesWrittenTest({ structure, subject: { ...subject, group: null } });
+  const parts = listSubjectParts(subject);
+  const questions = part === null ? null : getPartQuestions({ name: part, structure });
+
+  if (parts.length === 1) {
+    const section = structure.mock?.sections.find(
+      (entry) => entry.kind === "written" && entry.name === part,
+    );
+
+    return (
+      ownTest || (subject.questions === null && (questions === null || section?.questions === null))
+    );
+  }
+
+  if (namesObjectiveSitting({ part, structure })) {
+    return false;
+  }
+
+  if (ownTest && parts.some((other) => namesObjectiveSitting({ part: other, structure }))) {
+    return true;
+  }
+
+  return (
+    questions === null && typeof findSubjectPartNumbers({ part, subject })?.questions !== "number"
+  );
 }
 
-export function isWrittenOnly({
+export function findSubjectNamedPlace({
   structure,
   subject,
 }: {
   structure: ExamStructure;
   subject: NamedSubject;
-}): boolean {
-  return (
-    isWrittenSubject({ structure, subject }) &&
-    !(subject.otherGroups ?? []).some((name) => isQuestionPart({ name, structure }))
+}): string | null {
+  const parts = listSubjectParts(subject);
+  const written = parts.filter((part) => isWrittenTestInPart({ part, structure, subject }));
+
+  return (written.length === 1 ? written[0] : parts[0]) ?? null;
+}
+
+export function isWrittenSubject(input: { structure: ExamStructure; subject: NamedSubject }) {
+  return listSubjectParts(input.subject).some((part) => isWrittenTestInPart({ ...input, part }));
+}
+
+export function isWrittenPart({ name, structure }: { name: string; structure: ExamStructure }) {
+  const section = structure.mock?.sections.some(
+    (entry) => entry.kind === "written" && entry.name === name,
   );
+
+  if (section && !namesObjectiveSitting({ part: name, structure })) {
+    return true;
+  }
+
+  const subjects = structure.subjects.filter((subject) => isInPart({ part: name, subject }));
+
+  return (
+    subjects.length > 0 &&
+    subjects.every((subject) =>
+      isWrittenTestInPart({
+        part: subject.name === name ? findSubjectNamedPlace({ structure, subject }) : name,
+        structure,
+        subject,
+      }),
+    )
+  );
+}
+
+export function listObjectiveSubjectParts(input: {
+  structure: ExamStructure;
+  subject: NamedSubject;
+}): (string | null)[] {
+  const groups = listOrderedSubjectGroups(input);
+  const parts = groups.length === 0 ? [null] : groups;
+
+  return parts.filter(
+    (part) =>
+      !isWrittenTestInPart({ ...input, part }) &&
+      (namesObjectiveSitting({ part, structure: input.structure }) ||
+        !input.structure.mock?.sections.some(
+          (section) => section.kind === "written" && section.name === part,
+        )),
+  );
+}
+
+export function getQuestionGroup(input: {
+  structure: ExamStructure;
+  subject: NamedSubject;
+}): string | null {
+  const { structure, subject } = input;
+  const [home, ...others] = listSubjectParts(subject);
+
+  if (others.length === 0) {
+    return home ?? null;
+  }
+
+  const objective = listObjectiveSubjectParts(input);
+
+  if (subject.questions !== null && home && objective.includes(home)) {
+    return home;
+  }
+
+  return (
+    objective.find(
+      (part) => part !== null && getPartQuestions({ name: part, structure }) !== null,
+    ) ??
+    objective[0] ??
+    null
+  );
+}
+
+export function isWrittenOnly(input: { structure: ExamStructure; subject: NamedSubject }): boolean {
+  return listObjectiveSubjectParts(input).length === 0;
 }

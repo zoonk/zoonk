@@ -181,6 +181,30 @@ struct PracticeAPI: Sendable {
     }
   }
 
+  /// A block's say-it answered on its listening screen, in place of saying it out loud.
+  func answerSayIt(
+    token: String, sessionId: String, blockId: String, stepId: String, answer: LessonAnswer,
+    attemptId: String, durationMs: Int, reason: SayItListeningReason
+  ) async throws -> SayItListenOutcome {
+    let request = SayItListeningRequest(
+      answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000),
+      reason: reason, stepId: stepId, timeZone: timeZone)
+    let body: Components.Schemas.SayItListeningInput = try PracticeJSON.recode(request)
+
+    return try await perform(token) { client in
+      switch try await client.createStudySayItAnswer(
+        path: .init(sessionId: sessionId, blockId: blockId), body: .json(body))
+      {
+      case .ok(let response): return .answered(LessonStepResult(try response.body.json))
+      case .unauthorized: throw APIError.unauthorized
+      case .conflict(let response):
+        return (try? response.body.json.error.code) == "ALREADY_ANSWERED"
+          ? .alreadyAnswered : .blockNotActive
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func finishStudyBlock(token: String, sessionId: String, blockId: String) async throws
     -> Components.Schemas.StudyBlockCompletion
   {
@@ -712,6 +736,28 @@ private struct MistakeAnswerRequest<Answer: Encodable>: Encodable {
   let stepId: String?
   let attemptId: String
   let run: Run
+  let timeZone: String
+}
+
+/// Why a say-it was answered by listening instead of out loud.
+enum SayItListeningReason: String, Encodable, Sendable {
+  case cantTalk
+  case noMicrophone
+  case helpRefused
+}
+
+enum SayItListenOutcome: Sendable {
+  case answered(LessonStepResult)
+  case alreadyAnswered
+  case blockNotActive
+}
+
+private struct SayItListeningRequest: Encodable {
+  let answer: LessonAnswer
+  let attemptId: String
+  let durationMs: Int
+  let reason: SayItListeningReason
+  let stepId: String
   let timeZone: String
 }
 

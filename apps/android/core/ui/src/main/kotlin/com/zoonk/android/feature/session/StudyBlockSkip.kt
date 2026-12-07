@@ -248,16 +248,24 @@ data class StudyBlockSkipAction(
 )
 
 /** What a skip takes off the day, named as its screen names it (main's `SkipNoun`), so "this" never reads as one question. */
-enum class SkipNoun { Call, Challenge, Lesson, Practice, Review, Writing }
+enum class SkipNoun { Call, Challenge, Lesson, Practice, Review, UnitCall, Writing }
 
 val DayStep.skipNoun: SkipNoun
     get() =
         when {
+            // A unit's call skipped is settled: it doesn't come back another day.
+            unitCall != null -> SkipNoun.UnitCall
+
             isCall -> SkipNoun.Call
+
             checkpointFacts != null || kind == StudyBlock.Kind.CHECKPOINT -> SkipNoun.Challenge
+
             fullReview || kind == StudyBlock.Kind.REVIEW -> SkipNoun.Review
+
             kind == StudyBlock.Kind.LEARN -> SkipNoun.Lesson
+
             kind == StudyBlock.Kind.PRODUCE -> SkipNoun.Writing
+
             else -> SkipNoun.Practice
         }
 
@@ -269,6 +277,7 @@ private val SkipNoun.label: Int
             SkipNoun.Lesson -> R.string.study_block_skip_lesson
             SkipNoun.Practice -> R.string.study_block_skip_practice
             SkipNoun.Review -> R.string.study_block_skip_review
+            SkipNoun.UnitCall -> R.string.study_block_skip_unit_call
             SkipNoun.Writing -> R.string.study_block_skip_writing
         }
 

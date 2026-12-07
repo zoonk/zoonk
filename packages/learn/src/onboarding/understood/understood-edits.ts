@@ -1,6 +1,7 @@
 import { readingScriptSchema } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { isLanguageFocus } from "@zoonk/utils/language-focus";
 import { type EditableField, type UnderstoodRow } from "./use-understood-rows";
 
 type GoalDraft = UnderstoodGoalView["draft"];
@@ -14,6 +15,10 @@ export function readEditValue({ draft, row }: { draft: GoalDraft; row: Understoo
 
   if (field.key === "displayName") {
     return draft.displayName ?? "";
+  }
+
+  if (field.key === "languageFocus") {
+    return row.focus?.value ?? "";
   }
 
   if (field.key === "targetDate") {
@@ -59,6 +64,10 @@ export function toDraftEdit({
 
   if (field.key === "readingScript") {
     return { field: "readingScript", goal, value: readingScriptSchema.parse(value) };
+  }
+
+  if (field.key === "languageFocus") {
+    return { field: "languageFocus", goal, value: isLanguageFocus(value) ? value : "balanced" };
   }
 
   return { field: field.key, goal, value };

@@ -14,18 +14,38 @@ struct FoldRow<Label: View>: View {
   }
 }
 
-/// Main's list footer for the rows a list leaves out ("12 more units"): quiet words on the edge
-/// where the rows' titles start, and the app's fold chevron at the end.
+/// Main's `FoldRow` for the rows a list leaves out ("12 more units"): the fold chevron in the mark
+/// column, as on Today, then quiet words where the rows' titles start.
 struct MoreRowsFold: View {
   let words: Text
   @Binding var isUnfolded: Bool
 
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
   var body: some View {
-    FoldRow(isUnfolded: $isUnfolded) {
-      ListRow(words.foregroundStyle(.mutedForeground)) {
-        // The rows' mark column, left empty.
-        Color.clear.frame(width: 0, height: 0)
+    Button {
+      withAnimation(reduceMotion ? nil : .default) {
+        isUnfolded.toggle()
       }
+    } label: {
+      ListRow(words.foregroundStyle(.mutedForeground)) {
+        Image(systemName: "chevron.down")
+          .rotationEffect(.degrees(isUnfolded ? 180 : 0))
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+          .markColumn()
+          .accessibilityHidden(true)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .contentShape(.rect)
+      .paddedAsDividedRow()
     }
+    .padsItselfAsDividedRow()
+    .tint(.primary)
+    .accessibilityValue(
+      isUnfolded
+        ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")
+        : Text("Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed")
+    )
   }
 }

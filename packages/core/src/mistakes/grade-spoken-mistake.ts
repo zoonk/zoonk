@@ -17,6 +17,7 @@ import {
   type GradeSpokenAnswerResult,
   type SpokenAnswerFields,
   type SpokenAnswerGrade,
+  recordingGradeSchema,
 } from "../library/language/spoken-answer-contract";
 import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
 import {
@@ -29,11 +30,7 @@ import { getSession } from "../users/get-session";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { countRunSoFar, finishPracticeAnswer } from "./_utils/practice-feedback";
 import { heldPracticeFeedback, recordSpokenPracticeAnswer } from "./_utils/record-spoken-practice";
-import {
-  type RecordingInput,
-  recordingGradeSchema,
-  replaySpokenPractice,
-} from "./_utils/spoken-practice-grade";
+import { type RecordingInput, replaySpokenPractice } from "./_utils/spoken-practice-grade";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { applyDrillRules } from "./drill-answer";
 import { getDrillKind } from "./mistake-drills";

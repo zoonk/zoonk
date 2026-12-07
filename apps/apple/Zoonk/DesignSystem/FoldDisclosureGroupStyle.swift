@@ -7,30 +7,35 @@ import SwiftUI
 /// hairlines start at the indent under a row with a mark.
 struct FoldDisclosureGroupStyle: DisclosureGroupStyle {
   var opensUnderLabel = false
+  /// What it opens keeps the row's edge, its marks on the path's rail under the row's own.
+  var opensOnRail = false
   /// The fold is a list of its own under the rows above it, its row and what it opens one entry
   /// in it: no hairline joins its row to the rows above or to its own.
   var startsList = false
 
   func makeBody(configuration: Configuration) -> some View {
-    Fold(configuration: configuration, opensUnderLabel: opensUnderLabel, startsList: startsList)
+    Fold(
+      configuration: configuration, opensUnderLabel: opensUnderLabel, opensOnRail: opensOnRail,
+      startsList: startsList)
   }
 }
 
 extension DisclosureGroupStyle where Self == FoldDisclosureGroupStyle {
   static var fold: Self { Self() }
 
-  /// For a row with a mark that holds rows with marks, as main's path holds a phase's chapters:
-  /// what it opens starts its marks where the row's words start.
-  static var foldUnderLabel: Self { Self(opensUnderLabel: true) }
+  /// Main's path: a phase's chapters put their marks on the rail through the phase's node.
+  static var foldOnRail: Self { Self(opensOnRail: true) }
 
-  /// `foldUnderLabel` as a list of its own under the rows above, as main's lessons outside the
-  /// plan fold under the plan's.
+  /// For a row with a mark that holds rows with marks, as a list of its own under the rows above, as
+  /// main's lessons outside the plan fold under the plan's: what it opens starts its marks where the
+  /// row's words start.
   static var foldUnderLabelStartingList: Self { Self(opensUnderLabel: true, startsList: true) }
 }
 
 private struct Fold: View {
   let configuration: DisclosureGroupStyleConfiguration
   let opensUnderLabel: Bool
+  let opensOnRail: Bool
   let startsList: Bool
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -41,6 +46,10 @@ private struct Fold: View {
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
 
   private var contentIndent: CGFloat {
+    if opensOnRail {
+      return 0
+    }
+
     if opensUnderLabel {
       return stacksContent ? 0 : markWidth + MarkColumnMetrics.gap
     }

@@ -25,8 +25,20 @@ import { type StudyBlockView, toStudyBlockView } from "./_utils/session-view";
 import { type OwnedStudyBlock, findOwnedStudyBlock } from "./_utils/study-session-access";
 import { withoutReviewedSkills } from "./_utils/without-reviewed-skills";
 import { getBlueprintWritingTasks } from "./_utils/writing-block-tasks";
-import { type BlockPayload, getBlockItemIds, readBlockPayload } from "./block-payload";
+import {
+  type BlockPayload,
+  type SayItLesson,
+  getBlockItemIds,
+  readBlockPayload,
+  readSayItLesson,
+} from "./block-payload";
 import { type StudyBlockQuestion } from "./study-block-question";
+
+type StudyBlockSayIt = {
+  answered: { isCorrect: boolean } | null;
+  lesson: SayItLesson;
+  replacesItemIds: string[];
+};
 
 type StudyBlockDetail = {
   /** Includes verdicts whose question content was removed. */
@@ -35,6 +47,7 @@ type StudyBlockDetail = {
   /** Checkpoints withhold hints, explanations, and the tutor until completion. */
   hints: boolean;
   questions: StudyBlockQuestion[];
+  sayIt: StudyBlockSayIt | null;
   trueFalseLabels: TrueFalseLabels;
 };
 
@@ -81,12 +94,68 @@ export async function getStudyBlock({
   return { detail: await loadStudyBlock(owned), status: "ready" };
 }
 
+function loadSayItAnswer({ payload, userId }: { payload: BlockPayload; userId: string }) {
+  const id = payload.sayIt?.attemptId;
+
+  return id
+    ? prisma.attempt.findFirst({ select: { isCorrect: true }, where: { id, userId } })
+    : null;
+}
+
+function toSayItView({
+  answered,
+  payload,
+  questions,
+}: {
+  answered: { isCorrect: boolean } | null;
+  payload: BlockPayload;
+  questions: readonly StudyBlockQuestion[];
+}): StudyBlockSayIt | null {
+  const { sayIt } = payload;
+
+  if (
+    !sayIt ||
+    (!answered &&
+      questions.some(
+        (question) => question.answered && sayIt.replacesItemIds.includes(question.itemId),
+      ))
+  ) {
+    return null;
+  }
+
+  const replacesItemIds = sayIt.replacesItemIds.filter((itemId) =>
+    questions.some((question) => question.itemId === itemId),
+  );
+
+  if (replacesItemIds.length === 0 && !answered) {
+    return null;
+  }
+
+  return { answered, lesson: readSayItLesson(sayIt), replacesItemIds };
+}
+
 function getAnswerTargets(payload: ReturnType<typeof readBlockPayload>, itemIds: string[]) {
   const stored = { id: { in: payload.checkpointAnswers.map((answer) => answer.attemptId) } };
 
   return payload.checkpoint?.weeklyActivity === "trickster"
     ? [stored]
     : [{ itemId: { in: itemIds } }, stored];
+}
+
+function coverSayItAnswers({
+  answered,
+  payload,
+  sayItAnswer,
+}: {
+  answered: Map<string, { blank: boolean; isCorrect: boolean }>;
+  payload: BlockPayload;
+  sayItAnswer: { isCorrect: boolean } | null;
+}) {
+  if (sayItAnswer && payload.sayIt) {
+    for (const itemId of payload.sayIt.replacesItemIds) {
+      answered.set(itemId, { blank: false, isCorrect: sayItAnswer.isCorrect });
+    }
+  }
 }
 
 /** Caller must supply the authorized block snapshot. */
@@ -126,6 +195,7 @@ export async function loadStudyBlock(
     blueprint,
     blockedTestOutChapters,
     preparing,
+    sayItAnswer,
   ] = await Promise.all([
     prisma.item.findMany({
       include: {
@@ -162,6 +232,7 @@ export async function loadStudyBlock(
         })
       : new Set<string>(),
     loadPreparingMockPositions({ ...owned.session, blocks: [owned.block] }),
+    loadSayItAnswer({ payload: storedPayload, userId: owned.userId }),
   ]);
 
   const block = await withoutReviewedSkills({
@@ -185,6 +256,8 @@ export async function loadStudyBlock(
         : [],
     ),
   );
+
+  coverSayItAnswers({ answered, payload, sayItAnswer });
 
   const items = rows
     .filter((row) => itemIds.includes(row.id))
@@ -258,6 +331,7 @@ export async function loadStudyBlock(
     }),
     hints: owned.block.kind !== "checkpoint",
     questions,
+    sayIt: toSayItView({ answered: sayItAnswer, payload, questions }),
     // Before blueprint linking, the notice's first-pass formats remain authoritative.
     trueFalseLabels: getTrueFalseLabels(
       structure ?? readNoticeFormats(owned.session.goal?.details),

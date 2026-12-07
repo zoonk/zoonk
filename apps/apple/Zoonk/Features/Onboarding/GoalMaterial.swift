@@ -183,7 +183,7 @@ private struct MaterialUnreadSection: View {
           .listRowInsets(.top, 0)
       }
       // Main's line sits a small gap under the choices it follows.
-      .listSectionSpacing(12)
+      .sectionSpacing(12)
     }
   }
 
@@ -317,7 +317,7 @@ struct GoalMaterialSections: View {
             comment: "Header over what to do with attached material"))
       }
       // Main's question sits 24 under the chips: this gap and the header's own room above its text.
-      .listSectionSpacing(12)
+      .sectionSpacing(12)
 
       MaterialUnreadSection(material: material)
     }
