@@ -131,7 +131,7 @@ function mapSubjectsToSections(structure: ExamStructure | null): Map<string, str
     : own;
 }
 
-function findPartSections({
+export function findPartSections({
   part,
   sections,
 }: {

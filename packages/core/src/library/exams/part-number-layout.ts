@@ -109,11 +109,22 @@ function isSeparatorCell(cell: string): boolean {
   return /^:?-{3,}:?$/u.test(cell);
 }
 
+/** A cell's writing with its numbers blanked, so "7 questions" and "14 questions" read alike. */
+function toCellShape(cell: string): string {
+  return cell.replaceAll(/\d+(?:[.,]\d+)*/gu, "#");
+}
+
+/** Another row's data in the column: a number written the way the row's own cell writes one. */
+function isDataLike({ cell, own }: { cell: string; own: string }): boolean {
+  return /\d/u.test(own) && toCellShape(cell) === toCellShape(own);
+}
+
 /** The row above a table row that heads the column: the nearest one with a word in that column. */
 function findHeaderRow({ page, position }: { page: string; position: number }): string | null {
   const { end, start } = lineAt({ page, position });
   const row = page.slice(start, end);
   const column = columnAt({ page, position });
+  const own = cellAt({ column, line: row });
 
   const above = page
     .slice(0, Math.max(0, start - 1))
@@ -131,7 +142,8 @@ function findHeaderRow({ page, position }: { page: string; position: number }): 
         countCells(line) === countCells(row) &&
         cell.length > 0 &&
         !isNumberCell(cell) &&
-        !isSeparatorCell(cell)
+        !isSeparatorCell(cell) &&
+        !isDataLike({ cell, own })
       );
     }) ?? null
   );

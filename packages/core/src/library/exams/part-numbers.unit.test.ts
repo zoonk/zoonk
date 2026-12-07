@@ -470,6 +470,37 @@ describe("a number's column and label", () => {
     ]);
   });
 
+  it("reads a paper's column past another row whose cells carry units", () => {
+    const sciences = content({
+      subjects: ["Physics", "Chemistry"].map((name) =>
+        subject({ group: "Paper 1", name, otherGroups: ["Paper 2"] }),
+      ),
+    });
+
+    const chemistry = "| Chemistry | 8 questions | 16 questions |";
+
+    const text = [
+      "| Subject | Paper 1 | Paper 2 |",
+      "| Physics | 7 questions | 14 questions |",
+      chemistry,
+    ].join("\n");
+
+    const result = applyPartNumbers({
+      content: sciences,
+      documents: [{ sourceId: "guide", text }],
+      findings: [finding(4, { questions: stated(chemistry, 16) })],
+    });
+
+    expect(partNumbersOf(result).Chemistry).toStrictEqual([
+      {
+        citation: { passage: chemistry, sourceId: "guide" },
+        maxPoints: null,
+        part: "Paper 2",
+        questions: 16,
+      },
+    ]);
+  });
+
   it("rejects a count from another paper's column", () => {
     expect(read(table, [finding(2, { questions: stated(row, 7) })])).toBeNull();
   });
