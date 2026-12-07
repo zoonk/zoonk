@@ -238,26 +238,33 @@ struct AdjustPlanSheet: View {
           systemImage: "sofa")
 
         if on {
-          Picker(
-            selection: Binding(
-              get: { current },
-              set: { minutes in
-                guard minutes != current else {
-                  return
-                }
+          let label = Text("Weekend time", tableName: "Plan")
 
-                editor.run { await setWeekend(minutes) }
-              })
-          ) {
-            ForEach(ScheduleTime.dailyTimes(plan.schedule.dailyTimes, with: current), id: \.self) {
-              minutes in
-              Text(planDurationText(minutes: Double(minutes)))
-                .tag(minutes)
+          ListRow(label, valuePart: .glyphs) {
+            EmptyView()
+          } trailing: {
+            Picker(
+              selection: Binding(
+                get: { current },
+                set: { minutes in
+                  guard minutes != current else {
+                    return
+                  }
+
+                  editor.run { await setWeekend(minutes) }
+                })
+            ) {
+              ForEach(ScheduleTime.dailyTimes(plan.schedule.dailyTimes, with: current), id: \.self)
+              {
+                minutes in
+                Text(planDurationText(minutes: Double(minutes)))
+                  .tag(minutes)
+              }
+            } label: {
+              label
             }
-          } label: {
-            Text("Weekend time", tableName: "Plan")
+            .labelsHidden()
           }
-          .layoutCellControl("picker")
         }
       }
     }

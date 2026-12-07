@@ -459,17 +459,24 @@ struct ScheduleQuestion: View {
       if studiesOnWeekends, weekendOn {
         let current = weekendPicked ?? shown.minutes ?? view.recommendedMinutes
 
-        Picker(selection: Binding(get: { current }, set: { weekendPicked = $0 })) {
-          ForEach(ScheduleTime.dailyTimes(timeChoices.map(\.minutes), with: current), id: \.self) {
-            time in
-            Text(duration(time))
-              .tag(time)
+        let label = Text("Weekend time", tableName: "Onboarding")
+
+        ListRow(label, valuePart: .glyphs) {
+          EmptyView()
+        } trailing: {
+          Picker(selection: Binding(get: { current }, set: { weekendPicked = $0 })) {
+            ForEach(ScheduleTime.dailyTimes(timeChoices.map(\.minutes), with: current), id: \.self)
+            {
+              time in
+              Text(duration(time))
+                .tag(time)
+            }
+          } label: {
+            label
           }
-        } label: {
-          Text("Weekend time", tableName: "Onboarding")
+          .pickerStyle(.menu)
+          .labelsHidden()
         }
-        .pickerStyle(.menu)
-        .layoutCellControl("picker")
       }
     } header: {
       SectionTitle(
