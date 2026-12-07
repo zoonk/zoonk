@@ -6,29 +6,26 @@ import { type ReactNode } from "react";
 import { Page } from "../_components/page";
 import { PageWithAside } from "../shell/learn-shell";
 import { OnboardingBarRow, OnboardingPageBar } from "./onboarding-bar";
-import { type OnboardingBar, useOnboardingScreen } from "./onboarding-host";
-import { useOnboardingRail } from "./onboarding-rail";
+import { useOnboardingScreen } from "./onboarding-host";
 
-export function OnboardingSectionFrame({
-  bar,
+/** From 72rem, beside the column. */
+const RAIL_CLASS = "hidden min-[72rem]:flex";
+
+/** A screen inside another page, such as Today: that page's header over the screen, its rail beside. */
+export function OnboardingSectionPage({
   children,
   header,
-  notice,
+  rail,
 }: {
-  bar: OnboardingBar;
   children: ReactNode;
   header: ReactNode;
-  notice: ReactNode;
+  rail: ReactNode;
 }) {
   const t = useExtracted();
-  const rail = useOnboardingRail();
+  const { bar, notice } = useOnboardingScreen();
 
   return (
-    <PageWithAside
-      aside={rail}
-      asideClassName="hidden min-[72rem]:flex"
-      asideLabel={t("Getting started")}
-    >
+    <PageWithAside aside={rail} asideClassName={RAIL_CLASS} asideLabel={t("Getting started")}>
       <Page className="gap-6">
         {header}
 
@@ -41,9 +38,6 @@ export function OnboardingSectionFrame({
     </PageWithAside>
   );
 }
-
-/** From 72rem, beside the column. */
-const RAIL_CLASS = "hidden min-[72rem]:flex";
 
 /**
  * A screen asks one thing, so its column is centered in the room its bars span, as a task's is:

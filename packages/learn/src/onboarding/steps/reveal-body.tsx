@@ -23,7 +23,6 @@ import {
   OnboardingPrimaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { useOnboardingHost } from "../onboarding-host";
 import { OnboardingRailSection } from "../onboarding-rail";
 import { SavePlanNote } from "../save-plan-note";
 import { UsualStructureNote } from "./notice-reading";
@@ -130,8 +129,6 @@ function RevealColumn({
 }) {
   const t = useExtracted();
   const { goal } = usePlanScreen();
-  // Only a page has a rail beside the column; elsewhere, such as on Today, the plan stays under the title.
-  const railed = useOnboardingHost()?.kind === "page";
   const started = reveal?.today.blocks.some((block) => isFinished(block)) ?? false;
   const startStep = findRevealStart(reveal);
 
@@ -208,7 +205,7 @@ function RevealColumn({
         <OnboardingDescription>{goal.displayName}</OnboardingDescription>
       </OnboardingHeading>
 
-      <div className={railed ? "min-[72rem]:hidden" : undefined}>
+      <div className="min-[72rem]:hidden">
         <RevealPlan onAdjust={adjust} />
       </div>
 

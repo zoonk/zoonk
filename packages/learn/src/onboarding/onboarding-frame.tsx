@@ -18,7 +18,7 @@ import {
   useOnboardingScreen,
   useOnboardingSection,
 } from "./onboarding-host";
-import { OnboardingScreenPage, OnboardingSectionFrame } from "./onboarding-page";
+import { OnboardingScreenPage, OnboardingSectionPage } from "./onboarding-page";
 import { useOnboardingRail } from "./onboarding-rail";
 import { OnboardingTaskScreen } from "./onboarding-task";
 import { PlanStartNotice, usePlanStartFailure } from "./steps/plan-start-notice";
@@ -42,21 +42,11 @@ export function OnboardingFrame({
 }) {
   const host = useOnboardingHost();
 
-  if (host?.kind === "page" || host?.kind === "task") {
+  if (host) {
     return (
       <OnboardingScreenProvider value={{ bar, failure, notice }}>
         {children}
       </OnboardingScreenProvider>
-    );
-  }
-
-  if (host?.kind === "section") {
-    return (
-      <OnboardingSectionFrame bar={bar} header={host.header} notice={notice}>
-        <OnboardingScreenProvider value={{ bar, failure, notice: null }}>
-          {children}
-        </OnboardingScreenProvider>
-      </OnboardingSectionFrame>
     );
   }
 
@@ -121,14 +111,16 @@ export function OnboardingColumn({
 
   if (host?.kind === "section") {
     return (
-      <section
-        className={cn("flex w-full flex-col gap-6", className)}
-        data-slot="onboarding-column"
-        {...props}
-      >
-        {children}
-        {bar}
-      </section>
+      <OnboardingSectionPage header={host.header} rail={rail === undefined ? flowRail : rail}>
+        <section
+          className={cn("flex w-full flex-col gap-6", className)}
+          data-slot="onboarding-column"
+          {...props}
+        >
+          {children}
+          {bar}
+        </section>
+      </OnboardingSectionPage>
     );
   }
 
