@@ -96,9 +96,9 @@ const OTHER_DAYS_BEFORE = String.raw`(?:(?<!\d)\d{1,2}(?!\d)[^\d|;]{1,6}){0,3}`;
 const OTHER_DAYS_AFTER = String.raw`(?:[^\d|;]{1,6}\d{1,2}(?!\d)){0,3}`;
 
 /**
- * The quoted line states the day and its month together, in numbers ("10.06", "10.6", "6/10",
- * "06-10", "6月10日", "6월 10일") or as a day beside its month's name, so numbers from two cells of
- * a row never make a date the document doesn't state.
+ * The quoted line states the day and its month together: in numbers, year first ("2027-06-10") or
+ * else day first ("10.06", "10-6"), or "6/10", "6月10日", "6월 10일"; or as a day beside its month's
+ * name. So numbers from two cells of a row never make a date the document doesn't state.
  */
 function statesDate({
   date,
@@ -114,9 +114,12 @@ function statesDate({
   const day = String.raw`(?<!\d)0?${Number(dd)}(?!\d)`;
   const month = String.raw`(?<!\d)0?${Number(mm)}(?!\d)`;
 
+  const notInDate = String.raw`(?<!\d[-./])`;
+
   const numeric = [
-    String.raw`${day}[./]${month}`,
-    String.raw`${month}[/-]${day}`,
+    String.raw`(?<!\d)\d{4}[-./]${month}[-./]${day}`,
+    String.raw`${notInDate}${day}[-./]${month}`,
+    String.raw`${notInDate}${month}/${day}`,
     String.raw`${month}[月월]\s*${day}`,
   ];
 

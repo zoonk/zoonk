@@ -259,6 +259,20 @@ describe("what a looked-up day must prove", () => {
 
     expect(stated(second, english, "en")).toMatchObject({ days: [{ date: "2027-06-11" }] });
 
+    const hyphens = "Prüfungstermine 2027\nPrüfung am 10-06-2027";
+    const june = found("official", { date: "2027-06-10", passage: "Prüfung am 10-06-2027" });
+    const october = found("official", { date: "2027-10-06", passage: "Prüfung am 10-06-2027" });
+
+    expect(stated(june, hyphens, "de")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+    expect(stated(october, hyphens, "de")).toBeNull();
+
+    const iso = "Calendar 2027\nExam: 2027-06-10";
+    const isoDay = found("official", { date: "2027-06-10", passage: "Exam: 2027-06-10" });
+    const isoSwapped = found("official", { date: "2027-10-06", passage: "Exam: 2027-06-10" });
+
+    expect(stated(isoDay, iso, "en")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+    expect(stated(isoSwapped, iso, "en")).toBeNull();
+
     const listed = "Prüfungstermine 2027\n10 und 11 Juni 2027";
     const firstListed = found("official", { date: "2027-06-10", passage: "10 und 11 Juni 2027" });
 
