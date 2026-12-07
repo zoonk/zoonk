@@ -40,7 +40,6 @@ import com.zoonk.api.models.Onboarding
 import com.zoonk.api.models.OnboardingAnswerInput
 import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.OnboardingDraftEdit
-import com.zoonk.api.models.OnboardingResumeResume
 import com.zoonk.api.models.OnboardingStep
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
@@ -175,10 +174,9 @@ class OnboardingStore(
             session?.let { api.draft(it, id) }
         }
 
-    /** A goal typed after the learner's newest goal and not confirmed yet, which Today offers back. */
-    val unfinishedGoal =
+    val resume =
         cache.resource(Audience.SignedIn, setOf(DataDomain.Goals)) { session ->
-            session?.let { (api.resume(it).resume as? OnboardingResumeResume.OnboardingResumeResumeDraftValue)?.value }
+            session?.let { api.resume(it) }
         }
 
     /** An upload as it is now, read again while it's still being read so its chip learns how the reading ended. */
@@ -234,7 +232,7 @@ class OnboardingStore(
         return write(setOf(DataDomain.Allowance), replacing = ::replacingDraft) { api.understand(it, input) }
             .also {
                 if (it is WriteOutcome.Done) sent += it.value.id.toString()
-                unfinishedGoal.invalidate()
+                resume.invalidate()
             }
     }
 

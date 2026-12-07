@@ -32,6 +32,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
@@ -45,7 +46,6 @@ import com.zoonk.android.feature.onboarding.UPLOAD_ID
 import com.zoonk.android.feature.onboarding.draftSource
 import com.zoonk.android.feature.onboarding.failedDraft
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
-import com.zoonk.android.feature.onboarding.noAllowance
 import com.zoonk.android.feature.onboarding.readingDraft
 import com.zoonk.android.feature.onboarding.understoodDraft
 import com.zoonk.android.navigation.AppNavigator
@@ -53,8 +53,11 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.OnboardingDraft
+import com.zoonk.api.models.OnboardingResume
 import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -116,9 +119,13 @@ class StartGoalFlowTest {
         owner = entry()
     }
 
-    private fun show(route: AppRoute.StartGoal = AppRoute.StartGoal()) {
+    private fun show(
+        route: AppRoute.StartGoal = AppRoute.StartGoal(),
+        caps: AllowanceResponse? = null,
+    ) {
         cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
+        val allowance = cache.resource(Audience.SignedIn) { caps }
         rule.setContent {
             backDispatcher = requireNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
             hostExtras = (LocalViewModelStoreOwner.current as HasDefaultViewModelProviderFactory).defaultViewModelCreationExtras
@@ -129,7 +136,7 @@ class StartGoalFlowTest {
                         StartGoalScreen(
                             route,
                             store,
-                            cache.noAllowance(),
+                            allowance,
                             sessionKey = sessionKey,
                             canAttach = sessionKey != null && hasAccount,
                             appNavigator,
@@ -139,6 +146,32 @@ class StartGoalFlowTest {
             }
         }
     }
+
+    @Test
+    fun aCappedGuestResumesTheGoalInSetup() {
+        hasAccount = false
+        api.resume = ApiJson.decodeFromString<OnboardingResume>("""{"resume":{"kind":"goal","goalId":"$GOAL_ID","title":"Statistics"}}""")
+        show(caps = usedGuestAllowance())
+
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+    }
+
+    @Test
+    fun aCappedGuestWithNoSetupSeesTheAccountGate() {
+        hasAccount = false
+        show(caps = usedGuestAllowance())
+
+        rule.onNodeWithText(appString(R.string.onboarding_guest_gate_title)).assertIsDisplayed()
+    }
+
+    private fun usedGuestAllowance(): AllowanceResponse =
+        ApiJson.decodeFromString(
+            """
+            {"tier":"guest","activeGoals":{"limit":null,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,
+             "resets":{"day":"2026-10-29T00:00:00Z"},"items":[{"kind":"goal","dailyLimit":null,"rollingLimit":null,"totalLimit":1,
+             "usedToday":1,"usedLast30Days":1,"usedTotal":1,"fairUseDailyLimit":null,"remaining":null,"availableAt":null}]}
+            """.trimIndent(),
+        )
 
     private fun sendGoal(words: String) {
         rule.onNode(hasSetTextAction()).performTextInput(words)
