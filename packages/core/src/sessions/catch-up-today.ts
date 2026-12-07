@@ -40,6 +40,7 @@ export async function catchUpToday({
       const { lessons } = await loadLaterCatchUp({
         blocks: session.blocks,
         goalId: session.goalId,
+        tx: transaction,
       });
 
       if (lessons.length === 0) {

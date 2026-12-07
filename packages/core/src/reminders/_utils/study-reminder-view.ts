@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { DEFAULT_REMINDER_TIME, type StudyReminderView } from "../study-reminder-contract";
@@ -9,11 +9,14 @@ import { isReminderQuiet } from "./reminder-quiet";
 
 type ReminderUser = { email: string; id: string; isAnonymous?: boolean | null };
 
-export async function findDefaultReminderTime(userId: string): Promise<string> {
-  const goalId = await findActiveGoalId(userId);
+export async function findDefaultReminderTime(
+  userId: string,
+  db: TransactionClient = prisma,
+): Promise<string> {
+  const goalId = await findActiveGoalId(userId, undefined, db);
 
   const goal = goalId
-    ? await prisma.goal.findUnique({ select: { studyTime: true }, where: { id: goalId } })
+    ? await db.goal.findUnique({ select: { studyTime: true }, where: { id: goalId } })
     : null;
 
   return roundToQuarterHour(goal?.studyTime ?? DEFAULT_REMINDER_TIME);

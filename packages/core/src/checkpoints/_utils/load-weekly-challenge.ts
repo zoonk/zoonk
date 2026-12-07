@@ -1,4 +1,4 @@
-import { type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { type Goal, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type findActiveSubscription } from "../../auth/subscription";
@@ -127,13 +127,15 @@ async function loadMockItems({
 export async function loadWeekSkillIds({
   now,
   skillIds,
+  tx = prisma,
   userId,
 }: {
   now: Date;
   skillIds: readonly string[];
+  tx?: TransactionClient;
   userId: string;
 }): Promise<string[]> {
-  const rows = await prisma.attempt.groupBy({
+  const rows = await tx.attempt.groupBy({
     by: ["skillId"],
     where: {
       answeredAt: { gte: new Date(now.getTime() - WEEK_DAYS * MS_PER_DAY) },
@@ -152,17 +154,26 @@ export async function loadMixedItems({
   now,
   skillIds,
   target,
+  tx,
   userId,
 }: {
   examBlueprintId: string | null;
   now: Date;
   skillIds: readonly string[];
   target?: number;
+  tx?: TransactionClient;
   userId: string;
 }) {
-  const weekSkills = await loadWeekSkillIds({ now, skillIds, userId });
+  const weekSkills = await loadWeekSkillIds({ now, skillIds, tx, userId });
   const asked = weekSkills.length > 0 ? weekSkills : skillIds;
-  const candidates = await loadCheckpointCandidates({ examBlueprintId, skillIds: asked, userId });
+
+  const candidates = await loadCheckpointCandidates({
+    examBlueprintId,
+    skillIds: asked,
+    tx,
+    userId,
+  });
+
   const itemIds = selectCheckpointItems({ candidates, skillIds: asked, target });
 
   return {
