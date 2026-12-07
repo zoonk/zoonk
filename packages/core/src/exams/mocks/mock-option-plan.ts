@@ -93,16 +93,6 @@ export function planOptionMock({
     return planWrittenTest({ day: option.day, essays, structure });
   }
 
-  // The written paper's section is what marks its subject as written, so candidates are sorted
-  // against the whole exam before the objective paper drops it.
-  if (option.kind === "objective") {
-    return planOptionMock({
-      candidates: toSubjectCandidates({ candidates, structure }),
-      option: { ...option, kind: "full" },
-      structure: onlyObjectiveStructure(structure),
-    });
-  }
-
   if (option.kind === "area" && structure) {
     const section = getSubjectSectionName(option);
     const parts = option.areas.filter((name) => name !== section);
@@ -120,6 +110,10 @@ export function planOptionMock({
       return [{ ...candidate, area: subject && parts.includes(subject) ? subject : section }];
     });
 
+    const subjectShares = getSubjectShares(structure).filter((share) =>
+      option.areas.includes(share.name),
+    );
+
     return planMock({
       adaptive: false,
       areaParts,
@@ -127,29 +121,28 @@ export function planOptionMock({
       fullLength: true,
       mockNumber: 0,
       structure: toSubjectStructure({ option, structure }),
-      subjectShares:
-        parts.length > 0
-          ? getSubjectShares(structure).filter((share) => option.areas.includes(share.name))
-          : [],
+      subjectShares: parts.length > 0 || subjectShares.length > 1 ? subjectShares : [],
     });
   }
 
-  const days = getMockDays(structure);
+  const objectiveOnly = option.kind === "objective";
+  const planningStructure = objectiveOnly ? onlyObjectiveStructure(structure) : structure;
+  const days = getMockDays(planningStructure);
+  const fullLength = option.kind === "full" || objectiveOnly;
 
-  const asked =
-    option.kind === "full" ? candidates.filter((candidate) => !candidate.answered) : candidates;
+  const asked = fullLength ? candidates.filter((candidate) => !candidate.answered) : candidates;
 
   const bySubject = toSubjectCandidates({ candidates: asked, structure });
 
   return planMock({
-    adaptive: structure?.mock?.adaptive ?? false,
+    adaptive: planningStructure?.mock?.adaptive ?? false,
     candidates: bySubject,
-    essays,
-    fullLength: option.kind === "full",
-    listening,
+    essays: objectiveOnly ? [] : essays,
+    fullLength,
+    listening: objectiveOnly ? undefined : listening,
     mockNumber: Math.max(0, days.indexOf(option.day)),
-    speaking,
-    structure,
+    speaking: !objectiveOnly && speaking,
+    structure: planningStructure,
     subjectShares: getSubjectShares(structure),
   });
 }

@@ -8,9 +8,11 @@ import {
 } from "./blueprint-contract";
 import { type KeptFacts, keptOr } from "./blueprint-kept";
 import { isPartialRow } from "./blueprint-points-facts";
-import { coversSubject } from "./final-share-cover";
+import { coversPlace } from "./final-share-cover";
 import { getMarkingPenalty } from "./marking-penalty";
 import { getPartMaxPoints } from "./part-points";
+import { LABEL_PATTERN } from "./part-writings";
+import { listSubjectParts } from "./subject-membership";
 
 type Mock = NonNullable<BlueprintExtraction["mock"]>;
 type Scoring = Mock["scoring"];
@@ -19,8 +21,6 @@ const MAX_PERCENT = 100;
 
 /** Shares a reading rounds, such as 0.67 and 0.34, can add up to a little over the whole. */
 const MAX_SHARES_TOTAL = 1.01;
-
-const LABEL_PATTERN = /\((?<label>[^()]+)\)\s*$/u;
 
 function toLabel(name: string): string | null {
   const label = LABEL_PATTERN.exec(name)?.groups?.label;
@@ -206,7 +206,7 @@ function toTotalMinimum({ kept, scoring }: { kept: KeptFacts; scoring: Scoring }
   return { citation, unit: totalMinimum.unit, value: totalMinimum.value };
 }
 
-type PartSubject = Parameters<typeof coversSubject>[0]["subject"];
+type PartSubject = Parameters<typeof coversPlace>[0]["subject"];
 
 function toFinalShares({
   kept,
@@ -230,13 +230,16 @@ function toFinalShares({
       : [];
   });
 
-  const covered = subjects.map(
-    (subject) => shares.filter((share) => coversSubject({ parts: share.parts, subject })).length,
+  const hasOverlap = subjects.some((subject) =>
+    listSubjectParts(subject).some(
+      (part) =>
+        shares.filter((share) => coversPlace({ part, parts: share.parts, subject })).length > 1,
+    ),
   );
 
   const total = shares.reduce((sum, share) => sum + share.share, 0);
 
-  return covered.every((count) => count <= 1) && total <= MAX_SHARES_TOTAL ? shares : [];
+  return !hasOverlap && total <= MAX_SHARES_TOTAL ? shares : [];
 }
 
 /** A part is a test or block as a kept subject's `group` or `name` writes it. */

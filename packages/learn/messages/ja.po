@@ -3520,6 +3520,7 @@ msgstr "{count, plural, other {#回}}"
 
 #: src/exam/exam-map-section.tsx
 #: src/syllabus/subject-screen.tsx
+#: src/syllabus/subject-write-bar.tsx
 msgctxt "tLzh0I"
 msgid "{share} of the exam"
 msgstr "試験全体の{share}"
@@ -13446,11 +13447,6 @@ msgstr "{total, plural, other {{done, number} / #トピックを学習済み}}"
 msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {#問}}"
-
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "dCMmZj"
-msgid "{share} of the score"
-msgstr "スコアのうち{share}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Ycseyb"

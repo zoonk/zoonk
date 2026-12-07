@@ -2,8 +2,12 @@ import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { isSameNameWord, toNameWords } from "@zoonk/utils/name-words";
 import { normalizeString } from "@zoonk/utils/string";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getSubjectQuestions } from "../../library/exams/subject-questions";
-import { findSubjectSections } from "../mocks/exam-parts";
+import {
+  getStatedSubjectQuestions,
+  getSubjectQuestions,
+} from "../../library/exams/subject-questions";
+import { sumKnown } from "../_utils/sum-known";
+import { findPartSections, findSubjectSections } from "../mocks/exam-parts";
 import { listCountedSubjects } from "./choice-groups";
 import { listNamedParts, scopeToParts } from "./exam-part-scope";
 
@@ -94,23 +98,42 @@ function addParts({ named, subjects }: { named: Set<string>; subjects: readonly 
   ]);
 }
 
-function sumStated(values: readonly (number | null)[]): number | null {
-  return values.every((value) => value !== null)
-    ? values.reduce<number>((total, value) => total + (value ?? 0), 0)
-    : null;
+/** A subject in several parts counts only its questions in the part the section sits. */
+function countSectionQuestions({
+  section,
+  structure,
+  subject,
+}: {
+  section?: string;
+  structure: ExamStructure;
+  subject: Subject;
+}): number | null {
+  const parts = listSubjectGroups(subject);
+
+  const part =
+    section && parts.length > 1
+      ? parts.find((name) => findPartSections({ part: name, sections: [section] }).length > 0)
+      : undefined;
+
+  return part
+    ? getStatedSubjectQuestions({ part, structure, subject })
+    : getSubjectQuestions({ structure, subject });
 }
 
 function countQuestions({
+  section,
   structure,
   subjects,
 }: {
+  section?: string;
   structure: ExamStructure;
   subjects: readonly Subject[];
 }): number | null {
-  return sumStated(
+  return sumKnown(
     listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects }).map((subject) =>
-      getSubjectQuestions({ structure, subject }),
+      countSectionQuestions({ section, structure, subject }),
     ),
+    0,
   );
 }
 
@@ -118,15 +141,17 @@ function countQuestions({
 function getKeptShare({
   asked,
   kept,
+  section,
   structure,
 }: {
   asked: readonly Subject[];
   kept: ReadonlySet<string>;
+  section?: string;
   structure: ExamStructure;
 }): number {
   const ours = asked.filter((subject) => kept.has(subject.name));
-  const own = countQuestions({ structure, subjects: ours });
-  const total = countQuestions({ structure, subjects: asked });
+  const own = countQuestions({ section, structure, subjects: ours });
+  const total = countQuestions({ section, structure, subjects: asked });
 
   return total && own !== null ? Math.min(1, own / total) : 1;
 }
@@ -158,7 +183,7 @@ function scopeSections({
     const asked = structure.subjects.filter((subject) => asking(subject).includes(section.name));
 
     const share = asked.some((subject) => kept.has(subject.name))
-      ? getKeptShare({ asked, kept, structure })
+      ? getKeptShare({ asked, kept, section: section.name, structure })
       : 0;
 
     if (share === 0) {
@@ -218,8 +243,14 @@ function scopeMock({
     ...mock,
     scoring,
     sections,
-    timeLimitMinutes: sumStated(sections.map((section) => section.minutes)),
-    totalQuestions: sumStated(sections.map((section) => section.questions)),
+    timeLimitMinutes: sumKnown(
+      sections.map((section) => section.minutes),
+      0,
+    ),
+    totalQuestions: sumKnown(
+      sections.map((section) => section.questions),
+      0,
+    ),
   };
 }
 

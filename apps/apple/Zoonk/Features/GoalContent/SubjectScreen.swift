@@ -237,7 +237,7 @@ private struct SubjectContent: View {
     return [origin, examShare].compactMap(\.self)
   }
 
-  /// A written part says how many questions, its official time and its share of the score.
+  /// A written part says how many questions, its official time and its share of the exam.
   private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
     [
       written.questions.map {
@@ -246,8 +246,8 @@ private struct SubjectContent: View {
       written.minutes.map { studyDuration(minutes: $0) },
       written.share.map {
         String(
-          localized: "\(WritingLabels.share($0)) of the score",
-          table: "Plan")
+          localized: "\(WritingLabels.share($0)) of the exam",
+          table: "Exam", comment: "A subject's weight")
       },
     ].compactMap(\.self)
   }

@@ -40380,7 +40380,7 @@
                 },
                 "group": {
                   "nullable": true,
-                  "description": "The notice's group for the subject, such as its basic knowledge part (P1); null when the notice has none",
+                  "description": "Names of the notice's parts that test the subject, joined when there are several. Null when the notice has none.",
                   "type": "string"
                 },
                 "level": {
@@ -67218,6 +67218,56 @@
                   "items": {
                     "type": "string",
                     "minLength": 1
+                  }
+                },
+                "partNumbers": {
+                  "description": "What the notice states for the subject in each counted part it sits in, one entry per part",
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "citation": {
+                        "type": "object",
+                        "properties": {
+                          "passage": {
+                            "type": "string"
+                          },
+                          "sourceId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "passage",
+                          "sourceId"
+                        ]
+                      },
+                      "maxPoints": {
+                        "nullable": true,
+                        "description": "The most the subject can earn in the part; null when the notice doesn't say",
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      },
+                      "part": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "One of the subject's `group` or `otherGroups`"
+                      },
+                      "questions": {
+                        "nullable": true,
+                        "description": "The subject's questions in the part; null when the notice doesn't say",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "citation",
+                      "maxPoints",
+                      "part",
+                      "questions"
+                    ]
                   }
                 },
                 "partOf": {

@@ -6,6 +6,7 @@ import {
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { findDomainShares } from "@zoonk/ai/tasks/research/find-domain-shares";
+import { findPartNumbers } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
 import { toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import {
@@ -420,7 +421,7 @@ describe("a reading whose subjects have headings", () => {
       data: { ...read, subjects: [{ ...math, topicHeadings: [], topics: [] }] },
     });
 
-    vi.mocked(readSubjectTopics).mockRejectedValue(new Error("The provider is down"));
+    vi.mocked(readSubjectTopics).mockRejectedValueOnce(new Error("The provider is down"));
 
     await expect(readNoticeAgainWorkflow({ examBlueprintId: blueprint.id })).rejects.toThrow(
       "The provider is down",
@@ -430,5 +431,127 @@ describe("a reading whose subjects have headings", () => {
 
     expect(after.structure.subjects[0]?.topics).toStrictEqual(math.topics);
     expect(after.structure).toStrictEqual(before.structure);
+  });
+});
+
+const PAPER_ONE_LINE = "Paper 1 has 40 questions: Physics 20, Chemistry 20.";
+const PAPER_TWO_LINE = "Paper 2: Physics 14 questions, Chemistry 13 questions.";
+const PAPERS_NOTICE = [PAPER_ONE_LINE, PAPER_TWO_LINE].join("\n");
+
+function science(name: string): BlueprintExtraction["subjects"][number] {
+  return {
+    ...discipline({ choiceGroup: null, line: PAPER_ONE_LINE, name }),
+    group: "Paper 1",
+    otherGroups: ["Paper 2"],
+    passages: [
+      { document: 1, passage: PAPER_ONE_LINE },
+      { document: 1, passage: PAPER_TWO_LINE },
+    ],
+    questions: 20,
+    shortName: name,
+  };
+}
+
+function twoPaperReading(): BlueprintExtraction {
+  return {
+    ...reading(null),
+    edition: { passages: [], questionCount: null, timeZone: null, year: 2026 },
+    subjects: [science("Physics"), science("Chemistry")],
+  };
+}
+
+describe("a reading whose subjects sit in two parts that count", () => {
+  beforeEach(() => {
+    vi.mocked(checkExamReading).mockResolvedValue({
+      ...TASK,
+      data: { missingSubjects: [], statedCounts: [] },
+    });
+
+    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
+      ...TASK,
+      data: { supportedIds: facts.map((fact) => fact.id) },
+    }));
+  });
+
+  it("saves each subject's numbers in the other part, with the passage that states them", async () => {
+    const { blueprint } = await storedExam({
+      extraction: twoPaperReading(),
+      notice: PAPERS_NOTICE,
+    });
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: twoPaperReading() });
+
+    vi.mocked(findPartNumbers).mockResolvedValue({
+      ...TASK,
+      data: [
+        {
+          maxPoints: null,
+          pair: 2,
+          questions: {
+            document: 1,
+            label: "questions",
+            passage: "Paper 2: Physics 14 questions",
+            value: 14,
+          },
+        },
+      ],
+    });
+
+    await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
+
+    expect(findPartNumbers).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pairs: [
+          { part: "Paper 1", subject: "Physics" },
+          { part: "Paper 2", subject: "Physics" },
+          { part: "Paper 1", subject: "Chemistry" },
+          { part: "Paper 2", subject: "Chemistry" },
+        ],
+      }),
+    );
+
+    const { structure } = await readStored(blueprint.id);
+
+    expect(structure.subjects.map((subject) => subject.partNumbers ?? null)).toStrictEqual([
+      [
+        {
+          citation: { passage: "Paper 2: Physics 14 questions", sourceId: expect.any(String) },
+          maxPoints: null,
+          part: "Paper 2",
+          questions: 14,
+        },
+      ],
+      null,
+    ]);
+  });
+
+  it("saves the reading without them when their read fails", async () => {
+    const { blueprint } = await storedExam({
+      extraction: twoPaperReading(),
+      notice: PAPERS_NOTICE,
+    });
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: twoPaperReading() });
+    vi.mocked(findPartNumbers).mockRejectedValue(new Error("gateway down"));
+
+    await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
+
+    const { row, structure } = await readStored(blueprint.id);
+
+    expect(row.noticeRereadSource).not.toBeNull();
+
+    expect(structure.subjects.map((subject) => subject.partNumbers ?? null)).toStrictEqual([
+      null,
+      null,
+    ]);
+  });
+
+  it("doesn't read them when no subject sits in two parts", async () => {
+    const { blueprint } = await storedExam();
+    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK, data: reading("Discipline") });
+
+    await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
+
+    expect(findPartNumbers).not.toHaveBeenCalled();
   });
 });
