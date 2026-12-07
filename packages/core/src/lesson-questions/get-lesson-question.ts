@@ -7,6 +7,7 @@ import {
   markItemTurnAnswered,
   toLessonQuestionResource,
 } from "./_utils/question-resource";
+import { inTutorReaderScript } from "./_utils/tutor-reader";
 import { findThreadSubject } from "./_utils/tutor-subject";
 
 /** Requires ownership; omits the immutable AI snapshot. */
@@ -37,8 +38,15 @@ export async function getLessonQuestion({ questionId }: { questionId: string }) 
     return access;
   }
 
+  const resource = await markItemTurnAnswered({
+    question: await toLessonQuestionResource(question),
+  });
+
   return {
-    question: await markItemTurnAnswered({ question: await toLessonQuestionResource(question) }),
+    question: await inTutorReaderScript(resource, {
+      subject: access.subject,
+      userId: session.user.id,
+    }),
     status: "ready" as const,
   };
 }

@@ -6,7 +6,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
-import { getPromptLanguageName } from "../_utils/prompt-language";
+import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { WRITTEN_SCREEN_SCHEMAS } from "../lesson-writer/written-lesson-schema";
 import { NO_INSTALL_TOOL_KEY } from "./step-variant-key";
@@ -87,7 +87,13 @@ export async function generateStepVariant(params: GenerateStepVariantParams) {
   } = params;
 
   const userPrompt = buildUserPrompt(params);
-  const systemPrompt = isNoInstall(params) ? noInstallSystemPrompt : toolSystemPrompt;
+
+  const systemPrompt = fillPromptLanguages({
+    learnerLanguage: params.language,
+    targetLanguage: params.targetLanguage ?? undefined,
+    template: isNoInstall(params) ? noInstallSystemPrompt : toolSystemPrompt,
+  });
+
   const providerOptions = buildProviderOptions({ fallbackModels, model, useFallback });
   const schema: z.ZodType<WrittenVariant> = WRITTEN_SCREEN_SCHEMAS[params.screen.kind];
 

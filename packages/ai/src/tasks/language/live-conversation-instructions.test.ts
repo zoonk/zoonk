@@ -16,6 +16,10 @@ vi.mock("./live-conversation-instructions.prompt.md", () =>
   readPrompt("live-conversation-instructions.prompt.md"),
 );
 
+vi.mock("./live-conversation-latin-captions.prompt.md", () =>
+  readPrompt("live-conversation-latin-captions.prompt.md"),
+);
+
 vi.mock("./live-conversation-role-play.prompt.md", () =>
   readPrompt("live-conversation-role-play.prompt.md"),
 );
@@ -53,6 +57,17 @@ const apartmentCall: LiveConversationInstructionsParams = {
 };
 
 describe(buildLiveConversationInstructions, () => {
+  it("gives Latin-script readers Latin captions and everyone else the stored-script rule", () => {
+    const serbian = { ...apartmentCall, targetLanguage: "sr" };
+    const latin = buildLiveConversationInstructions({ ...serbian, readingScript: "Latn" });
+    const cyrillic = buildLiveConversationInstructions(serbian);
+
+    expect(latin).toContain("captions in Latin letters");
+    expect(latin).not.toContain("in Cyrillic");
+    expect(cyrillic).toContain("in Cyrillic");
+    expect(cyrillic).not.toContain("captions in Latin letters");
+  });
+
   it("fills every placeholder of a unit role play with the scenario and the learner's level", () => {
     const instructions = buildLiveConversationInstructions(apartmentCall);
 

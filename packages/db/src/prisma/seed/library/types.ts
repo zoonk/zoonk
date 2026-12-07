@@ -82,7 +82,13 @@ export type SeedChapter = {
   lessons: readonly SeedLesson[];
 };
 
-type SeedVocabulary = { text: string; pronunciation?: Localized; tip?: Localized };
+type SeedVocabulary = {
+  text: string;
+  pronunciation?: Localized;
+  /** How a word in another script reads in Latin letters, shown under it. */
+  romanization?: string;
+  tip?: Localized;
+};
 
 type SeedLevelTestPassage = {
   id: string;

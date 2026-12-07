@@ -10,7 +10,7 @@ const FETCHED_BEFORE_START_MS = 300_000;
  * Part of a stored change, such as `{ model: "Step", id }`. A change matches when it holds every
  * key with the same value, and every entry of an array value.
  */
-export type FixedRow = { [key: string]: Json; id: string; model: string };
+export type FixedRow = { [key: string]: Json; model: string };
 
 function contains(value: unknown, part: unknown): boolean {
   if (Array.isArray(part)) {

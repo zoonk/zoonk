@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readFinishedChapter } from "../mind-maps/finished-chapters";
 import { readFocusedBlockSeconds } from "./_utils/block-timing";
@@ -84,6 +88,9 @@ export async function getStudyBlockStory(input: { blockId: string; sessionId: st
 
   return {
     status: "ready" as const,
-    story: await withLiveAwards({ completedAt: block.completedAt, story: settled, userId }),
+    story: await inLearnerScript(
+      await withLiveAwards({ completedAt: block.completedAt, story: settled, userId }),
+      { language: getGoalContentLanguage(owned.session.goal), userId },
+    ),
   };
 }

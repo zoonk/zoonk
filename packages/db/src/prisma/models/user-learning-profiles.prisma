@@ -41,3 +41,26 @@ model UserLearningProfile {
 
   @@map("user_learning_profiles")
 }
+
+/// Written like ISO 15924 codes, as `Intl.Locale` names scripts.
+enum ReadingScript {
+  Cyrl
+  Latn
+}
+
+/// How the learner reads one language they study. Only languages shared content can convert have a
+/// row (Serbian: stored in Cyrillic, read in either script), and a missing row means the stored
+/// script. Only the learner's choice writes one, never a read.
+model LearnerLanguage {
+  id            String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId        String        @map("user_id") @db.Uuid
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The bare language code (`sr`), as goals store `targetLanguage`.
+  language      String
+  readingScript ReadingScript @map("reading_script")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([userId, language])
+  @@map("learner_languages")
+}

@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal, type Subscription, prisma } from "@zoonk/db";
-import { daysBetweenIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
@@ -15,12 +14,8 @@ import {
   getUserSessionCacheTag,
   getUserSubscriptionCacheTag,
 } from "../../cache/tags";
-import { getGoalDateKind } from "../../exams/_utils/exam-calendar";
 import { getCourseGoalIds } from "../../goals/_utils/find-course-goal";
-import { followsCourse } from "../../goals/_utils/follows-course";
 import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
-import { getGoalLanguageFlag } from "../../goals/_utils/goal-language-flag";
-import { getGoalRegionChoices } from "../../goals/_utils/goal-region";
 import {
   type PlanPhaseFacts,
   getCurrentPhaseFromFacts,
@@ -31,13 +26,14 @@ import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { CONTINUING_ANSWER_SESSION_WHERE } from "../../sessions/_utils/current-session";
 import { getSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
-import { isGoalSetupLeft } from "../../view-models/onboarding/onboarding-steps";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { readLearningProfile } from "../facts/learning-profile";
+import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
 import { getRequestInstant } from "../facts/request-instant";
 import { loadLearnerFacts } from "./_utils/load-learner-facts";
 import { loadActiveGoalDay } from "./_utils/summary-day";
+import { toSummaryGoals } from "./_utils/summary-goals";
 import { getPlaces } from "./_utils/summary-places";
 import { getNextChangeAt, getSummaryProgress } from "./_utils/summary-progress";
 import {
@@ -58,96 +54,6 @@ function findActiveGoal({
   }
 
   return goals.find((goal) => goal.status === "active") ?? null;
-}
-
-function getDaysLeft({
-  goal,
-  now,
-  targetDate,
-}: {
-  goal: Goal;
-  now: Date;
-  targetDate: string | null;
-}): number | null {
-  if (!targetDate) {
-    return null;
-  }
-
-  const timeZone = getAnswerTimeZone({ goal });
-  const daysLeft = daysBetweenIsoDays({ from: getIsoDay({ now, timeZone }), to: targetDate });
-  return daysLeft >= 0 ? daysLeft : null;
-}
-
-async function toSummaryGoals({
-  activeGoalId,
-  countries,
-  now,
-  phaseFacts,
-  courseStarts,
-}: {
-  courseStarts: Map<string, string>;
-  activeGoalId: string | null;
-  countries: Awaited<ReturnType<typeof loadGoalCountryViews>>;
-  now: Date;
-  phaseFacts: readonly PlanPhaseFacts[];
-}): Promise<LearnerSummaryGoal[]> {
-  const blueprintIds = [
-    ...new Set(
-      countries.flatMap(({ goal }) =>
-        goal.status !== "archived" &&
-        goal.kind === "exam" &&
-        goal.targetDate &&
-        goal.examBlueprintId
-          ? [goal.examBlueprintId]
-          : [],
-      ),
-    ),
-  ];
-
-  const blueprints =
-    blueprintIds.length > 0
-      ? await prisma.examBlueprint.findMany({ where: { id: { in: blueprintIds } } })
-      : [];
-
-  const byId = new Map(blueprints.map((blueprint) => [blueprint.id, blueprint]));
-
-  const phasesByGoal = new Map(phaseFacts.map((facts) => [facts.goalId, facts]));
-  const startsByGoal = Map.groupBy(courseStarts, ([, goalId]) => goalId);
-
-  return countries
-    .filter(({ goal }) => goal.status !== "archived")
-    .toSorted((a, b) => Number(b.goal.id === activeGoalId) - Number(a.goal.id === activeGoalId))
-    .map(({ audience, countries: countryView, goal }) => {
-      const next = followsCourse(goal) ? phasesByGoal.get(goal.id) : undefined;
-      const blueprint = goal.examBlueprintId ? (byId.get(goal.examBlueprintId) ?? null) : null;
-
-      const targetDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
-
-      return {
-        ...countryView,
-        audience,
-        courseChapterId: next?.nextChapterId ?? null,
-        courseId: followsCourse(goal) ? goal.primaryCourseId : null,
-        courseLevel: next?.nextLevel ?? null,
-        dailyMinutes: goal.dailyMinutes,
-        daysLeft: getDaysLeft({ goal, now, targetDate }),
-        displayName: goal.displayName,
-        id: goal.id,
-        isActive: goal.id === activeGoalId,
-        isSettingUp: isGoalSetupLeft(goal),
-        kind: goal.kind,
-        language: goal.language,
-        languageFlag: getGoalLanguageFlag(goal),
-        regionChoices: getGoalRegionChoices(goal),
-        startCourseIds: (startsByGoal.get(goal.id) ?? []).map(([id]) => id),
-        status: goal.status,
-        targetDate,
-        targetDateEstimated: goal.kind === "exam" && getGoalDateKind({ blueprint, goal }).estimated,
-        targetLanguage: goal.targetLanguage,
-        targetRegion: goal.targetRegion,
-        title: goal.title,
-      };
-    });
 }
 
 function getRecentSessionRange(now: Date) {
@@ -233,7 +139,7 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
     localDate: { lt: recentSessions.gte },
   };
 
-  const [profile, goals, subscription, sessions, phaseFacts, facts, courseStarts] =
+  const [profile, goals, subscription, sessions, phaseFacts, facts, courseStarts, scripts] =
     await Promise.all([
       readLearningProfile(userId),
       prisma.goal.findMany({ orderBy: { createdAt: "asc" }, where: { userId } }),
@@ -246,6 +152,7 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
       loadPlanPhaseFacts({ userId }),
       loadLearnerFacts(userId),
       getCourseGoalIds(prisma, userId),
+      readReadingScripts(userId),
     ]);
 
   const activeGoal = findActiveGoal({ activeGoalId: profile?.activeGoalId, goals });
@@ -253,7 +160,16 @@ export async function getLearnerSummary(): Promise<LearnerSummary | null> {
   const timeZone = getAnswerTimeZone({ goal: activeGoal });
   const localDate = getDateInTimeZone({ date: now, timeZone });
   const countries = await loadGoalCountryViews({ goals, profile, readRecentCountries });
-  const listed = await toSummaryGoals({ activeGoalId, countries, courseStarts, now, phaseFacts });
+
+  const listed = await toSummaryGoals({
+    activeGoalId,
+    countries,
+    courseStarts,
+    now,
+    phaseFacts,
+    scripts,
+  });
+
   const current = listed.find((goal) => goal.isActive) ?? null;
   const phaseChallengesRequired = activeGoal?.kind !== "language" || subscription !== null;
   const tier = getTier({ isAnonymous, subscription });

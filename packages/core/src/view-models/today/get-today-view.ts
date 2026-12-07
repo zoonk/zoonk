@@ -4,16 +4,17 @@ import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { loadGoalDateKind } from "../../exams/_utils/goal-date-estimate";
 import { type ExamChoiceView } from "../../exams/choices/exam-choice-contract";
-import { readExamPicks } from "../../exams/choices/exam-choices";
-import { loadExamChoiceViews } from "../../exams/choices/load-exam-choices";
 import { type ExamDocument, getExamDocument } from "../../exams/exam-document";
 import { type ExamMomentView } from "../../exams/view/exam-view-contract";
 import { loadExamMoment } from "../../exams/view/load-exam-moment";
 import { loadGoalRebuild } from "../../goals/_utils/goal-country-views";
 import { getCurrentSuggestedGoal } from "../../goals/suggestions/get-current-suggested-goal";
 import { type SuggestedGoalView } from "../../goals/suggestions/suggested-goal-contract";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { getRequestInstant } from "../../learner/facts/request-instant";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { type TodayFocusTest } from "../../learner/placement/focus-test-contract";
 import { type LessonGenerationState } from "../../library/generation/lesson-generation-state";
 import {
@@ -42,6 +43,7 @@ import { listEarlierWork } from "./_utils/earlier-work";
 import { loadAroundSession } from "./_utils/load-around-session";
 import { loadFocusTestSuggestion } from "./_utils/load-focus-test-suggestion";
 import { loadDayMockFunding } from "./_utils/load-mock-funding";
+import { loadOpenExamChoice } from "./_utils/open-exam-choice";
 import { hasStudiedOn } from "./_utils/studied-on-day";
 import { hasPronunciationDue } from "./_utils/today-pronunciation";
 import { type TodayNoticeKind, pickTodayNotice } from "./today-notice";
@@ -181,21 +183,6 @@ async function loadSessionDay({
   ]);
 
   return { exam, lessonStates, shortPlan, studied, studySession: session };
-}
-
-async function loadOpenExamChoice(goal: Goal): Promise<ExamChoiceView | null> {
-  if (goal.kind !== "exam" || !goal.examBlueprintId) {
-    return null;
-  }
-
-  const saved = await readSavedPlan(goal.userId, goal.id);
-
-  const choices = await loadExamChoiceViews({
-    examBlueprintId: goal.examBlueprintId,
-    picks: readExamPicks(saved?.settings),
-  });
-
-  return choices.find((choice) => choice.subjects.length === 0) ?? null;
 }
 
 /** An empty message has nothing to say, as main's notice drew nothing for one. */
@@ -345,5 +332,15 @@ export async function getTodayView(
 
   const admission = await admitToday(input.goalId);
 
-  return admission.status === "admitted" ? readAdmittedToday({ admission, ...input }) : admission;
+  if (admission.status !== "admitted") {
+    return admission;
+  }
+
+  const { goal, userId } = admission.owned;
+
+  return inLearnerScript(await readAdmittedToday({ admission, ...input }), {
+    language: getGoalContentLanguage(goal),
+    learnerText: ["displayName"],
+    userId,
+  });
 }

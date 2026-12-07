@@ -1,16 +1,18 @@
 import "server-only";
-import { isOpenPhrase } from "@zoonk/ai/tasks/audio/find-clip-addition";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { isOpenPhrase } from "@zoonk/ai/tasks/audio/hear-clip-ending";
 import { type MediaAsset, prisma } from "@zoonk/db";
 import { logError } from "@zoonk/utils/logger";
 import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
+import { deleteStoredFile } from "../../files/delete-stored-file";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { createOrFindByIdentity, toProvenanceData } from "../../library/_utils/library-rows";
 import { CHECK_FAILURES } from "../../library/media/media-checks";
 import { type SpeechClip } from "../speech-clip-contract";
 import { uploadAudio } from "../upload-audio";
+import { type ClipCandidate } from "../voice-clip";
 
-export type SpeechClipAnalytics = Omit<
+type SpeechClipAnalytics = Omit<
   NonNullable<Parameters<typeof generateLanguageAudio>[0]["analytics"]>,
   "contentScope"
 >;
@@ -54,10 +56,68 @@ export function uploadSpeechClip({
 }
 
 /**
- * With `waitingLearnerId`, a learner is waiting on the clip, so it's voiced without its ending
- * check, which can take seconds. An open phrase's clip is stored owing that check, which voices it
- * again if it says more than its text, and the follow-up starts it now. The learner who asked first
- * may hear the addition once.
+ * Saves a voicing under its key; a clip another request saved first wins, and this voicing's file
+ * is deleted. `owedTo` names the learner whose request owes the clip its ending check.
+ */
+export async function storeSpeechClip({
+  candidate,
+  language,
+  owedTo = null,
+  ownerId,
+  reuseKey,
+  text,
+}: {
+  candidate: ClipCandidate;
+  language: string;
+  owedTo?: string | null;
+  ownerId: string | null;
+  reuseKey: string;
+  text: string;
+}): Promise<MediaAsset> {
+  const { row } = await createOrFindByIdentity({
+    create: () =>
+      prisma.$transaction(async (tx) => {
+        const clip = await tx.mediaAsset.create({
+          data: {
+            checkOwedAt: owedTo ? new Date() : null,
+            durationMs: candidate.durationMs,
+            kind: "audio",
+            language,
+            mimeType: AUDIO_MIME_TYPE,
+            ownerId,
+            prompt: text,
+            reuseKey,
+            url: candidate.url,
+            visibility: ownerId ? "private" : "public",
+            ...toProvenanceData(candidate.provenance),
+          },
+        });
+
+        if (owedTo) {
+          await oweFollowUps({
+            db: tx,
+            followUps: [{ input: { assetId: clip.id }, kind: "checkSpeechClip" }],
+            userId: owedTo,
+          });
+        }
+
+        return clip;
+      }),
+    findExisting: () => findSpeechClip(reuseKey),
+  });
+
+  if (row.url !== candidate.url) {
+    await deleteStoredFile({ url: candidate.url });
+  }
+
+  return row;
+}
+
+/**
+ * A learner is waiting on the clip, so it's voiced without its ending check, which can take
+ * seconds. An open phrase's clip is stored owing that check, which voices it again if it says more
+ * than its text, and the follow-up starts it now. The learner who asked first may hear the addition
+ * once.
  */
 async function voiceClip({
   analytics,
@@ -67,12 +127,12 @@ async function voiceClip({
   text,
   waitingLearnerId,
 }: {
+  analytics: SpeechClipAnalytics;
   language: string;
   ownerId: string | null;
   reuseKey: string;
   text: string;
-  analytics?: SpeechClipAnalytics;
-  waitingLearnerId?: string;
+  waitingLearnerId: string;
 }): Promise<MediaAsset | null> {
   const stored = await findSpeechClip(reuseKey);
 
@@ -82,7 +142,7 @@ async function voiceClip({
 
   const { data: voiced, error } = await generateLanguageAudio({
     analytics: { ...analytics, contentScope: ownerId ? "personal" : "shared" },
-    checkEnding: !waitingLearnerId,
+    checkEnding: false,
     language,
     text,
   });
@@ -103,41 +163,14 @@ async function voiceClip({
     return null;
   }
 
-  const owedTo = waitingLearnerId && isOpenPhrase(text) ? waitingLearnerId : null;
-
-  const { row } = await createOrFindByIdentity({
-    create: () =>
-      prisma.$transaction(async (tx) => {
-        const clip = await tx.mediaAsset.create({
-          data: {
-            checkOwedAt: owedTo ? new Date() : null,
-            durationMs: voiced.durationMs,
-            kind: "audio",
-            language,
-            mimeType: AUDIO_MIME_TYPE,
-            ownerId,
-            prompt: text,
-            reuseKey,
-            url: upload.data,
-            visibility: ownerId ? "private" : "public",
-            ...toProvenanceData(voiced.provenance),
-          },
-        });
-
-        if (owedTo) {
-          await oweFollowUps({
-            db: tx,
-            followUps: [{ input: { assetId: clip.id }, kind: "checkSpeechClip" }],
-            userId: owedTo,
-          });
-        }
-
-        return clip;
-      }),
-    findExisting: () => findSpeechClip(reuseKey),
+  return storeSpeechClip({
+    candidate: { durationMs: voiced.durationMs, provenance: voiced.provenance, url: upload.data },
+    language,
+    owedTo: isOpenPhrase(text) ? waitingLearnerId : null,
+    ownerId,
+    reuseKey,
+    text,
   });
-
-  return row;
 }
 
 export function voiceSpeechClip(

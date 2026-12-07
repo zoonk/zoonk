@@ -1,3 +1,4 @@
+import { readingScriptLanguageSchema } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { PRIVATE_FILE_FOLDERS } from "@zoonk/utils/user-blobs";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -206,3 +207,7 @@ export const ownFilePathParamsSchema = z
     ownerId: uuidSchema().meta({ description: "The learner the file belongs to" }),
   })
   .meta({ id: "OwnFilePathParams" });
+
+export const readingScriptPathParamsSchema = z
+  .object({ language: readingScriptLanguageSchema })
+  .meta({ id: "ReadingScriptPathParams" });

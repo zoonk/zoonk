@@ -49,6 +49,8 @@ model Word {
   audioPromptVersion   String?               @map("audio_prompt_version")
   audioRunId           String?               @map("audio_run_id")
   audioGeneratedAt     DateTime?             @map("audio_generated_at")
+  /// Runs in which every voice's clip was unusable; automatic voicing stops at 3.
+  audioFailures        Int                   @default(0) @map("audio_failures")
   createdAt            DateTime              @default(now()) @map("created_at")
   updatedAt            DateTime              @default(now()) @updatedAt @map("updated_at")
   pronunciations       WordPronunciation[]
@@ -97,6 +99,8 @@ model Sentence {
   audioPromptVersion   String?               @map("audio_prompt_version")
   audioRunId           String?               @map("audio_run_id")
   audioGeneratedAt     DateTime?             @map("audio_generated_at")
+  /// Runs in which every voice's clip was unusable; automatic voicing stops at 3.
+  audioFailures        Int                   @default(0) @map("audio_failures")
   createdAt            DateTime              @default(now()) @map("created_at")
   updatedAt            DateTime              @default(now()) @updatedAt @map("updated_at")
   librarySteps         Step[]

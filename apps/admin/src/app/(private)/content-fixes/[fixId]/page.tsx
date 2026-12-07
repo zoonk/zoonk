@@ -205,6 +205,8 @@ function Outcome({ fix, viewer }: { fix: ContentFixDetail; viewer: ContentFixVie
     return null;
   }
 
+  const canUndo = state === "applied" && !fix.changes.some((change) => change.op === "mergeInto");
+
   const undoing = fix.revertedBy.filter(
     (revert) => revert.status !== "rejected" && revert.status !== "withdrawn",
   );
@@ -241,7 +243,7 @@ function Outcome({ fix, viewer }: { fix: ContentFixDetail; viewer: ContentFixVie
         </ul>
       )}
 
-      {state === "applied" && <RevertForm fixId={fix.id} />}
+      {canUndo && <RevertForm fixId={fix.id} />}
       {fix.status === "approved" && (
         <p className="text-muted-foreground max-w-2xl text-sm">
           {fix.deciderId === viewer.id

@@ -75,4 +75,6 @@
     <string name="language_alphabet_skip_failed">That didn\'t save. Try again.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Say them</string>
+    <!-- Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <string name="language_reading_script">Alphabet</string>
 </resources>

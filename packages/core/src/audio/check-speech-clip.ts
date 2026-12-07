@@ -1,162 +1,129 @@
 import "server-only";
-import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
+import { deleteStoredFile } from "../files/delete-stored-file";
 import { readStoredFile } from "../files/read-stored-file";
-import { type LibraryProvenance, toProvenanceData } from "../library/_utils/library-rows";
-import { AUDIO_MIME_TYPE, type SpeechClipAnalytics, uploadSpeechClip } from "./_utils/speech-clips";
+import { toProvenanceData } from "../library/_utils/library-rows";
+import {
+  type ClipAnalytics,
+  type ClipCandidate,
+  STRICT_CHECK_TIER,
+  hearEndingStrictly,
+} from "./voice-clip";
 
-/** Other learners can ask for the clip any time, so its check doesn't queue behind flex work. */
-const CHECK_TIER = chooseServiceTier({ wait: "soon" });
-
-export type SpeechClipEnding = "added" | "clean" | "missing";
-
-/** A new voicing of a clip, stored but not yet shown. */
-export type SpeechClipCandidate = {
-  durationMs: number;
-  provenance: LibraryProvenance;
-  replacing: string;
+/** A stored clip that said more than its text, with what voicing it again needs. */
+export type AddedSpeechClip = {
+  language: string;
+  model: string;
+  ownerId: string | null;
+  text: string;
   url: string;
 };
 
-function findClip(assetId: string) {
-  return prisma.mediaAsset.findFirst({
-    select: { language: true, model: true, ownerId: true, prompt: true, url: true },
-    where: { id: assetId, kind: "audio" },
-  });
-}
-
-type StoredClip = NonNullable<Awaited<ReturnType<typeof findClip>>>;
-
-function getContentScope(clip: StoredClip) {
-  return clip.ownerId ? "personal" : "shared";
-}
+export type SpeechClipEnding =
+  | { clip: AddedSpeechClip; status: "added" }
+  | { status: "clean" | "missing" };
 
 /**
- * Internal workflow bridge: hears the stored clip, or a `candidate` to replace it. A stored clip
- * that passes owes no check anymore. Throws when the clip can't be read or heard, so its step
- * retries.
+ * Internal workflow bridge: hears the stored clip. One that passes owes no check anymore. Throws
+ * when the clip can't be read or heard, so its step retries.
  */
 export async function checkSpeechClipEnding({
   analytics,
   assetId,
-  candidate,
 }: {
-  analytics?: SpeechClipAnalytics;
+  analytics: ClipAnalytics;
   assetId: string;
-  candidate?: SpeechClipCandidate;
 }): Promise<SpeechClipEnding> {
-  const clip = await findClip(assetId);
+  const clip = await prisma.mediaAsset.findFirst({
+    select: { language: true, model: true, ownerId: true, prompt: true, url: true },
+    where: { id: assetId, kind: "audio" },
+  });
 
   if (!clip?.language || !clip.prompt) {
-    return "missing";
+    return { status: "missing" };
   }
 
-  const file = await readStoredFile({ url: candidate?.url ?? clip.url });
+  const file = await readStoredFile({ url: clip.url });
 
-  const { data } = await checkClipEnding({
-    analytics: { ...analytics, contentScope: getContentScope(clip) },
+  const ending = await hearEndingStrictly({
+    analytics: { ...analytics, contentScope: clip.ownerId ? "personal" : "shared" },
     audio: file.data,
     language: clip.language,
-    mediaType: AUDIO_MIME_TYPE,
-    serviceTier: CHECK_TIER,
+    serviceTier: STRICT_CHECK_TIER,
     text: clip.prompt,
   });
 
-  if (data.added !== "none") {
-    return "added";
+  if (ending !== "clean") {
+    return {
+      clip: {
+        language: clip.language,
+        model: clip.model,
+        ownerId: clip.ownerId,
+        text: clip.prompt,
+        url: clip.url,
+      },
+      status: "added",
+    };
   }
 
-  if (!candidate) {
-    await prisma.mediaAsset.updateMany({
-      data: { checkOwedAt: null },
-      where: { id: assetId, url: clip.url },
-    });
-  }
+  await prisma.mediaAsset.updateMany({
+    data: { checkOwedAt: null },
+    where: { id: assetId, url: clip.url },
+  });
 
-  return "clean";
+  return { status: "clean" };
 }
 
 /**
- * Internal workflow bridge: voices a clip that said more than its text again, skipping the model
- * that voiced it and `skipModels`, and stores it unshown for its own check. Null when the clip is
- * gone; throws when no model could voice it, so its step retries.
- */
-export async function voiceSpeechClipAgain({
-  analytics,
-  assetId,
-  skipModels,
-}: {
-  analytics?: SpeechClipAnalytics;
-  assetId: string;
-  skipModels: string[];
-}): Promise<SpeechClipCandidate | null> {
-  const clip = await findClip(assetId);
-
-  if (!clip?.language || !clip.prompt) {
-    return null;
-  }
-
-  const { data: voiced, error } = await generateLanguageAudio({
-    analytics: { ...analytics, contentScope: getContentScope(clip) },
-    checkEnding: false,
-    language: clip.language,
-    skipModels: [clip.model, ...skipModels],
-    text: clip.prompt,
-  });
-
-  if (error) {
-    throw error;
-  }
-
-  const upload = await uploadSpeechClip({
-    audio: voiced.audio,
-    format: voiced.format,
-    language: clip.language,
-    ownerId: clip.ownerId,
-  });
-
-  if (upload.error) {
-    throw upload.error;
-  }
-
-  return {
-    durationMs: voiced.durationMs,
-    provenance: toProvenanceData(voiced.provenance),
-    replacing: clip.url,
-    url: upload.data,
-  };
-}
-
-/**
- * Internal workflow bridge: shows a candidate that passed its check. A clip deleted or replaced
- * since it was checked keeps what it has.
+ * Internal workflow bridge: shows a voicing that passed its check. False when the clip was deleted
+ * or replaced since it was checked, which keeps what it has, and the voicing is deleted. A replay
+ * of a replacement that already went through finds its own voicing shown and keeps it.
  */
 export async function replaceSpeechClip({
   assetId,
   candidate,
+  replacing,
 }: {
   assetId: string;
-  candidate: SpeechClipCandidate;
-}): Promise<void> {
-  await prisma.mediaAsset.updateMany({
+  candidate: ClipCandidate;
+  replacing: string;
+}): Promise<boolean> {
+  const { count } = await prisma.mediaAsset.updateMany({
     data: {
       checkOwedAt: null,
       durationMs: candidate.durationMs,
       url: candidate.url,
       ...toProvenanceData(candidate.provenance),
     },
-    where: { id: assetId, url: candidate.replacing },
+    where: { id: assetId, url: replacing },
   });
+
+  if (count > 0) {
+    return true;
+  }
+
+  const shown = await prisma.mediaAsset.count({ where: { id: assetId, url: candidate.url } });
+
+  if (shown > 0) {
+    return true;
+  }
+
+  await deleteStoredFile({ url: candidate.url });
+  return false;
 }
 
 /**
- * Internal workflow bridge: every other voicing added to the clip too, so it stays as it is and
- * owes no more checks: another try would voice it the same way.
+ * Internal workflow bridge: every other voicing added to the clip too, or none could voice it, so
+ * it stays as it is and owes no more checks: another try would voice it the same way.
  */
-export async function keepSpeechClip(assetId: string): Promise<void> {
-  logInfo("[audio] Clip kept after every new voicing also said more than its text", { assetId });
-  await prisma.mediaAsset.updateMany({ data: { checkOwedAt: null }, where: { id: assetId } });
+export async function keepSpeechClip({
+  assetId,
+  url,
+}: {
+  assetId: string;
+  url: string;
+}): Promise<void> {
+  logInfo("[audio] Clip kept after no new voicing said only its text", { assetId });
+  await prisma.mediaAsset.updateMany({ data: { checkOwedAt: null }, where: { id: assetId, url } });
 }

@@ -1,6 +1,7 @@
 import { goalAudienceSchema } from "@zoonk/core/goals/audience-contract";
 import { countryCodeSchema, goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
 import { goalCreateInputSchema, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
+import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
@@ -19,6 +20,7 @@ const learnerSummaryGoalSchema = z
         description:
           "Whom a learn goal's lessons are written for, and whether that's changing; null for other goals and for a subject that isn't a field someone works in, unless its lessons were written for one",
       }),
+    ...readerScriptFields,
     courseChapterId: uuidSchema()
       .nullable()
       .meta({

@@ -86,6 +86,7 @@
   "player_keep_writing": "67fa4dbd179dad2fbdabb6b512d626fb659c3e019cb906bcb164d2ed86e44245",
   "player_key_points": "f66871e6c930e83546ccc45b024c827704169b1bbe859d5273e430bf5eed1291",
   "player_know_this": "3d62709298b602306c9b024a16263513a18555a4a1a399f76264249bf683c816",
+  "player_latin_letters": "3bd235ea92d1e8e80a1808d48ec3e75768893775d1e46a123ec48174b4c7c59e",
   "player_leave_description": "ee8698c82c6a1c4b5c68e7bf68bfda9b260723d0f0838a30b8318d93ab26e399",
   "player_leave_title": "f2b12e61d46133379004c1f86f90e35901d2c3d002ed7a339b701d2220ccf68a",
   "player_lesson_complete": "36d2a70d7cfd4713bcbb94f0dd610c91f8e7f97e6c9069ac6e628758795fa235",
@@ -412,4 +413,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_citation_from_material">資料より：%1$s</string>
     <string name="player_citation_not_in_material">資料に記載されていません</string>
     <string name="player_not_found_description">リンクが古いか、正しく入力されていない可能性があります。</string>
+    <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
+    <string name="player_latin_letters">ラテン文字</string>
 </resources>

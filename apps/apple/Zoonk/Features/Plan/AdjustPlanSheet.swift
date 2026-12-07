@@ -23,8 +23,13 @@ struct AdjustPlanSheet: View {
 
   @Environment(\.dismiss) private var dismiss
   @Environment(\.legibilityWeight) private var legibility
+  @Environment(LearnerSummaryStore.self) private var learner
   @State private var editor: PlanEditor
   @State private var audience = PlanAudienceVisit()
+  @State private var picker: GoalPicker?
+  @State private var scriptSave = VisitRequest<Bool>()
+  /// The alphabet being saved; nil while none is.
+  @State private var savingScript: ReadingScript?
   /// The weekend switch answers at once, while the plan it changed is read again; until it's
   /// touched, it shows whether the plan's weekend has its own time.
   @State private var weekendChoice: Bool?
@@ -92,7 +97,10 @@ struct AdjustPlanSheet: View {
               .id(Section.everything)
           }
 
-          AdjustPlanSections(editor: editor, goal: goal, plan: plan, audience: audience)
+          AdjustPlanSections(editor: editor, goal: goal, plan: plan, audience: audience) {
+            AdjustPlanLanguageSections(
+              goal: goal, open: { picker = $0 }, savingScript: savingScript, pickScript: saveScript)
+          }
 
           // At the foot, as main's: over the settings, every save pushed them down under the finger.
           PlanEditorLatestSection(editor: editor, plan: plan, dateKind: dateKind)
@@ -121,14 +129,7 @@ struct AdjustPlanSheet: View {
       }
       .alert(
         Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the plan"),
-        isPresented: Binding(
-          get: { editor.failed || audience.save.outcome == false },
-          set: { shown in
-            if !shown {
-              editor.failed = false
-              audience.save.outcome = nil
-            }
-          })
+        isPresented: failed
       ) {
       } message: {
         Text(
@@ -137,9 +138,37 @@ struct AdjustPlanSheet: View {
       }
     }
     .presentationDetents([.medium, .large])
+    .sheet(item: $picker) { picker in
+      GoalPickerSheet(picker: picker, goal: goal)
+        .zoonkSheet()
+    }
     .onDisappear {
       editor.cancel()
       audience.leave()
+      scriptSave.leave()
+    }
+  }
+
+  private var failed: Binding<Bool> {
+    Binding {
+      editor.failed || audience.save.outcome == false || scriptSave.outcome == false
+    } set: { isShown in
+      if !isShown {
+        editor.failed = false
+        audience.save.outcome = nil
+        scriptSave.outcome = nil
+      }
+    }
+  }
+
+  /// Saved on the learner, not as a plan change: the lessons stay, read in the other alphabet.
+  private func saveScript(_ script: ReadingScript, language: String) {
+    savingScript = script
+
+    scriptSave.run { [learner] in
+      await learner.setReadingScript(script, language: language)
+    } then: { _ in
+      savingScript = nil
     }
   }
 

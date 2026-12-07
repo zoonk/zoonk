@@ -1,5 +1,7 @@
 import "server-only";
+import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { z } from "zod";
+import { inReaderScript } from "../../language/reading-script/_utils/in-reader-script";
 import { type LessonStepAnswer, type LibraryLessonRun, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
@@ -7,7 +9,13 @@ import { type LessonAnswerVerdict, gradeLessonAnswer } from "./grade-lesson-answ
 import { type ProgressAttempt } from "./lesson-runs";
 import { type LessonTake } from "./lesson-takes";
 
-type RestoringLesson = Pick<PlayableLibraryLesson, "language" | "steps" | "targetLanguage">;
+/** Its steps are written in `readingScript`, the learner's script for its `targetLanguage`. */
+type RestoringLesson = Pick<PlayableLibraryLesson, "language" | "steps" | "targetLanguage"> & {
+  readingScript: ReadingScript | null;
+};
+
+/** A typed or spoken answer's `text` is the learner's own words. */
+const learnerText = ["text"];
 
 type RegradedAnswer = {
   answer: LessonStepAnswer | null;
@@ -62,15 +70,15 @@ async function regrade({
     return UNGRADED;
   }
 
-  const verdict = await gradeLessonAnswer({
-    answer: parsed.data,
-    lesson,
-    step,
-    useModel: false,
-    userId,
+  const answer = inReaderScript(parsed.data, {
+    language: lesson.targetLanguage,
+    learnerText,
+    script: lesson.readingScript,
   });
 
-  return verdict ? { answer: parsed.data, fromCode: true, verdict } : UNGRADED;
+  const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
+
+  return verdict ? { answer, fromCode: true, verdict } : UNGRADED;
 }
 
 async function restoreRunAnswer({
@@ -122,7 +130,8 @@ function restoreLessonTake(take: LessonTake): LibraryLessonRun["answers"][number
 
 /**
  * Rebuilds each answer's result from what was saved, by code alone: no model call and no writes.
- * Held and disputed takes join them, oldest first.
+ * Saved tile text is stored in the language's stored script, so it's read in the lesson's script
+ * before it's graded against the lesson's steps. Held and disputed takes join them, oldest first.
  */
 export async function restoreRunAnswers({
   attempts,

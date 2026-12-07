@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { claimAssist } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
 import { getSession } from "../users/get-session";
@@ -66,7 +67,7 @@ export async function requestSpeechClip(input: SpeechClipInput): Promise<Request
   }
 
   const created = await voiceSpeechClip({
-    analytics: { distinctId: session.user.id },
+    analytics: { distinctId: session.user.id, traceId: randomUUID() },
     language,
     ownerId,
     reuseKey,

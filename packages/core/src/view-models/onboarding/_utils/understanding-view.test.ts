@@ -41,6 +41,38 @@ async function cardOf({
 }
 
 describe(toUnderstandingView, () => {
+  it("puts the script a learner named for Serbian in its own field, with the scripts to switch to", async () => {
+    const card = await cardOf({
+      goal: {
+        countryDependent: false,
+        kind: "language",
+        subject: "Serbian",
+        subjectIsDiscipline: false,
+        targetLanguage: "sr-Latn",
+        title: "Learn Serbian",
+      },
+    });
+
+    expect(card?.draft).toMatchObject({ readingScript: "Latn", targetLanguage: "sr" });
+    expect(card?.scriptChoices.map((choice) => choice.code)).toStrictEqual(["Cyrl", "Latn"]);
+  });
+
+  it("offers no scripts for a language written one way", async () => {
+    const card = await cardOf({
+      goal: {
+        countryDependent: false,
+        kind: "language",
+        subject: "Spanish",
+        subjectIsDiscipline: false,
+        targetLanguage: "es",
+        title: "Learn Spanish",
+      },
+    });
+
+    expect(card?.draft).not.toHaveProperty("readingScript");
+    expect(card?.scriptChoices).toStrictEqual([]);
+  });
+
   it("keeps a language goal's focus on the card, balanced when the words gave none, and none for a certificate", async () => {
     const spanish = {
       countryDependent: false,

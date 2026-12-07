@@ -68,6 +68,8 @@ class LetterMarkTest {
                 language = "en",
                 languageFlag = null,
                 regionChoices = emptyList(),
+                readingScript = null,
+                scriptChoices = emptyList(),
                 contentCountry = null,
                 countryDependent = false,
                 examCountry = null,

@@ -46,9 +46,13 @@ export const boundaries = {
     setTtl: vi.fn(),
   },
   "@vercel/oidc": { getVercelOidcToken: vi.fn() },
-  "@zoonk/ai/tasks/audio/check-clip-ending": { checkClipEnding: vi.fn() },
+  // A clip ends where its text does, unless a test says otherwise.
+  "@zoonk/ai/tasks/audio/check-clip-ending": {
+    checkClipEnding: vi.fn(async () => ({ data: { added: "none" as const, heard: "" } })),
+  },
   "@zoonk/ai/tasks/audio/check-clip-reading": { checkClipReading: vi.fn() },
   "@zoonk/ai/tasks/audio/generate-language-audio": { generateLanguageAudio: vi.fn() },
+  "@zoonk/ai/tasks/audio/voice-clip-with-model": { voiceClipWithModel: vi.fn() },
   "@zoonk/ai/tasks/audio/voice-listening-script": {
     joinListeningParts: vi.fn(),
     voiceListeningPart: vi.fn(),

@@ -1,0 +1,65 @@
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
+import { type RegionChoice } from "@zoonk/utils/language-regions";
+import { type ScriptChoice } from "@zoonk/utils/reading-script";
+import { type TargetCutoff } from "../../exams/cutoffs/target-cutoff-contract";
+import { type GoalContentCountry, type SuggestedCountry } from "../../goals/country-contract";
+import { type GoalBreadth } from "../../goals/goal-breadth";
+import { type GoalDraft } from "../../goals/goal-contract";
+import { type LanguageAimView } from "../../language/aims/language-aims";
+
+export type OnboardingExamDate = {
+  date: string;
+  /** No notice for that year yet: the day the exam usually falls on, labeled as an estimate. */
+  estimated: boolean;
+  label: string;
+  registrationClosed: boolean;
+  /** The page it was read from, so the learner can check it; null for an estimate. */
+  source: { title: string | null; url: string } | null;
+};
+
+/** Confirmed drafts can create goals; targets remain learner choices rather than promises. */
+export type UnderstoodGoalView = {
+  /**
+   * Learn goals only: a whole subject, or one bounded thing whose plan starts on what it asks. The
+   * goal keeps the stored card's reading, never one a client sends.
+   */
+  breadth?: GoalBreadth;
+  subjectIsDiscipline: boolean;
+  contentCountry?: GoalContentCountry | null;
+  suggested?: SuggestedCountry[];
+  countryDependent?: boolean;
+  /**
+   * An exam the app asks whose it is: the countries its name could belong to, offered first. The
+   * goal keeps the stored card's list, never one a client sends.
+   */
+  examCountries?: string[];
+  /** Stored public cutoff only; null when prior research has not found it. */
+  cutoff: TargetCutoff | null;
+  draft: GoalDraft;
+  /** Empty until research has stored notice dates. */
+  examDates: OnboardingExamDate[];
+  languageAim: LanguageAimView | null;
+  /**
+   * Language goals not studied for a certificate only: whether the plan leans toward speaking with
+   * people. The goal keeps the stored card's value, never one a client sends.
+   */
+  languageFocus?: LanguageFocus;
+  /** The countries a language goal can pick, named in the learner's language; empty for other goals. */
+  regionChoices: RegionChoice[];
+  /** The scripts a language goal can be read in, named in the learner's language; empty for others. */
+  scriptChoices: ScriptChoice[];
+};
+
+export type UnderstoodSchedule = {
+  dailyMinutes: number;
+  studyDays: number[] | null;
+  studyTime: string | null;
+  /** When the learner studies, in their words ("At night, after school"). */
+  studyTimeNote: string | null;
+};
+
+export type GoalUnderstandingView =
+  | { goals: UnderstoodGoalView[]; schedule: UnderstoodSchedule; status: "goals" }
+  | { question: string; status: "explain" }
+  | { instrument: string; status: "instrument" }
+  | { status: "unclear" | "unsafe" };

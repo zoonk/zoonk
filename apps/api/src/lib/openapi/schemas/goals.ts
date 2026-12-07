@@ -2,6 +2,7 @@ import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
 import { goalAudienceSchema } from "@zoonk/core/goals/audience-contract";
 import { goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
 import { type GoalView, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
+import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { GoalKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -19,6 +20,7 @@ export const goalSchema = z
         description:
           "Whom a learn goal's lessons are written for, and whether that's changing; null for other goals and for a subject that isn't a field someone works in, unless its lessons were written for one",
       }),
+    ...readerScriptFields,
     createdAt: z.iso.datetime(),
     dailyMinutes: z.int(),
     details: z.record(z.string(), z.unknown()).meta({ description: "What onboarding understood" }),

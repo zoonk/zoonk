@@ -7,6 +7,7 @@ import {
   getUserSubscriptionCacheTag,
 } from "../cache/tags";
 import { readLearningProfile } from "../learner/facts/learning-profile";
+import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { readRecentCountries } from "../learner/facts/recent-countries";
 import { readActiveSubscription } from "../learner/facts/subscription";
 import { getSession } from "../users/get-session";
@@ -62,6 +63,7 @@ export async function listCurrentUserGoals(): Promise<GoalList | null> {
       activeGoalId,
       goals: ordered,
       readRecentCountries,
+      readScripts: readReadingScripts,
       readSubscription: readActiveSubscription,
     }),
   };

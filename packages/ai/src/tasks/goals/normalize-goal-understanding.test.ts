@@ -400,6 +400,23 @@ describe(normalizeGoalUnderstanding, () => {
     });
   });
 
+  it("keeps the script a Serbian goal names, so creating the goal saves it", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({ kind: "language", targetLanguage: "sr-Latn", title: "Serbian" }),
+          rawGoal({ kind: "language", targetLanguage: "sr", title: "Serbian" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(result).toMatchObject({
+      goals: [{ targetLanguage: "sr-Latn" }, { targetLanguage: "sr" }],
+    });
+  });
+
   it("keeps a learn or exam goal's country only as a real code", () => {
     const result = normalizeGoalUnderstanding({
       dailyMinutesLimits: DAILY_MINUTES_LIMITS,

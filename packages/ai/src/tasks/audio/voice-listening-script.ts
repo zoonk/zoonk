@@ -8,7 +8,6 @@ import { combineTaskProvenance } from "../../provenance/combine-task-provenance"
 import { type TaskProvenance } from "../../provenance/task-provenance";
 import { type ServiceTier } from "../../provider-options";
 import { decodeSpeechWav, encodeMp3 } from "./convert-wav-to-mp3";
-import { type AudioResult } from "./generate-language-audio";
 import { joinSpeech, splitSpokenText } from "./listening-audio-parts";
 import {
   getListeningVoiceInstructions,
@@ -17,6 +16,7 @@ import {
 import { generateRecordedSpeech } from "./recorded-speech";
 import { assertExpectedAudioSize, getMaxSeconds } from "./speech-limits";
 import { type SpeechModelName, getSpeakingModels, speechModels } from "./speech-models";
+import { type VoicedClip } from "./voice-clip-with-model";
 
 const TASK = "listening-audio";
 
@@ -121,7 +121,7 @@ export async function voiceListeningScript({
   /** One model for every line, with a second try each, instead of the automatic order (evals). */
   model?: SpeechModelName;
   serviceTier?: ServiceTier;
-}): Promise<SafeReturn<AudioResult>> {
+}): Promise<SafeReturn<VoicedClip>> {
   const models = model ? [model, model] : listeningModels(language);
   const parts = splitListeningParts({ language, lines });
 

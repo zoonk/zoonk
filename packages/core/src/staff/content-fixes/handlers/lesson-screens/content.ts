@@ -15,6 +15,7 @@ function validateEdit({
   content,
   original,
   kind,
+  language,
   path,
   picture,
   problems,
@@ -23,12 +24,13 @@ function validateEdit({
   content: Screen["content"];
   original?: Screen["content"];
   kind: Screen["kind"];
+  language: string | null;
   path: string;
   picture?: boolean;
   problems: string[];
   tables: ScreenLesson["tables"];
 }) {
-  const invalid = screenContentProblem({ before: original, content, kind, tables });
+  const invalid = screenContentProblem({ before: original, content, kind, language, tables });
 
   if (invalid) {
     problems.push(`${path}: ${invalid}. Correct the screen's fields.`);
@@ -55,6 +57,7 @@ function validateEdit({
 
 type Context = {
   entry: Entry;
+  language: string | null;
   screen: Screen;
   original?: Screen;
   numeric: boolean;
@@ -74,7 +77,7 @@ function setSummary({
   original,
   path,
   problems,
-}: Omit<Context, "numeric" | "tables" | "vocabulary">) {
+}: Omit<Context, "language" | "numeric" | "tables" | "vocabulary">) {
   if (screen.kind === "summary" && list.ideas) {
     screen.content = { ideas: map.ideas.map(({ text }) => ({ text })) };
   }
@@ -103,7 +106,7 @@ function setSpokenContent({
   vocabulary,
   path,
   problems,
-}: Omit<Context, "map" | "numeric" | "tables">) {
+}: Omit<Context, "language" | "map" | "numeric" | "tables">) {
   if (
     screen.kind !== "spokenAnswer" ||
     !screen.sentenceId ||
@@ -148,6 +151,7 @@ function setSpokenContent({
 
 export function setContent({
   entry,
+  language,
   screen,
   original,
   numeric,
@@ -173,6 +177,7 @@ export function setContent({
     validateEdit({
       content: screen.content,
       kind: screen.kind,
+      language,
       original: original?.content,
       path: `${path}.content`,
       picture: Boolean(entry.picture),
@@ -217,6 +222,7 @@ export function editVariants({
       validateEdit({
         content: edit.content,
         kind: base.kind,
+        language: lesson.targetLanguage,
         original: variant.content,
         path: `${path}.variants[${String(index)}].content`,
         problems,

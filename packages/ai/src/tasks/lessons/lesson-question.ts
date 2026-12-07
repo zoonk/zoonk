@@ -73,10 +73,18 @@ function getSystemPrompt({
     variants: getLessonScreenVariants({ context: contextSnapshot, practitioner }),
   });
 
+  const languages =
+    "language" in contextSnapshot
+      ? { learnerLanguage: contextSnapshot.language }
+      : {
+          learnerLanguage: contextSnapshot.course.language,
+          targetLanguage: contextSnapshot.course.targetLanguage ?? undefined,
+        };
+
   return fillPromptLanguages({
-    learnerLanguage:
-      "language" in contextSnapshot ? contextSnapshot.language : contextSnapshot.course.language,
+    ...languages,
     ...getScreenPromptLanguages(contextSnapshot),
+    letters: "onRequest",
     template: [
       tutorPrompt,
       getLearnerNeedsPrompt({ needs: learnerNeeds, template: learnerNeedsPrompt }),
@@ -214,16 +222,8 @@ function createLessonQuestionGenerationOptions({
   question,
   reasoning,
   useFallback,
-}: {
-  addressForm?: AddressForm;
-  contextSnapshot: LessonTutorContextSnapshot;
-  learnerMemory?: readonly string[];
-  learnerNeeds?: LearnerNeeds;
+}: Omit<GenerateLessonQuestionAnswerParams, "analytics" | "model" | "useFallback"> & {
   model: string;
-  practitioner?: boolean;
-  priorTurns: readonly LessonQuestionPriorTurn[];
-  question: string;
-  reasoning?: Reasoning;
   useFallback: boolean;
 }) {
   return {

@@ -1,7 +1,13 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { usesNonLatinScript } from "@zoonk/utils/languages";
+import { getBaseLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
+import { getStoredScript } from "@zoonk/utils/reading-script";
+import {
+  type ReadingScripts,
+  loadReadingScripts,
+  readsStoredScript,
+} from "../../../language/reading-script/_utils/reader-script";
 import { hasFinishedLesson } from "../../../lesson-player/_utils/lesson-runs";
 import { getAlphabetIdentityKey } from "./alphabet-identity";
 
@@ -23,7 +29,37 @@ function isSkipped(details: Goal["details"]): boolean {
   return isJsonObject(details) && details[ALPHABET_INTRO_DETAIL] === "skipped";
 }
 
-async function readsScript({ language, userId }: { language: string; userId: string }) {
+/**
+ * Whether the learner reads the language in a script other than Latin, whose letters its alphabet
+ * lesson teaches: a learner reading Serbian in Latin has no Cyrillic to learn.
+ */
+export function readsNonLatinScript({
+  language,
+  scripts,
+}: {
+  language: string;
+  scripts: ReadingScripts;
+}): boolean {
+  return usesNonLatinScript(language) && readsStoredScript({ language, scripts });
+}
+
+/**
+ * A reading score says the learner reads the script, unless they ever chose a script for a
+ * language read in two: their score may have been earned reading the other one.
+ */
+async function readsScript({
+  language,
+  scripts,
+  userId,
+}: {
+  language: string;
+  scripts: ReadingScripts;
+  userId: string;
+}) {
+  if (getStoredScript(language) && scripts[getBaseLanguage(language)]) {
+    return false;
+  }
+
   const reading = await prisma.languageSkillLevel.findUnique({
     select: { score: true },
     where: { userLanguageSkill: { language, skill: "reading", userId } },
@@ -32,16 +68,25 @@ async function readsScript({ language, userId }: { language: string; userId: str
   return (reading?.score ?? 0) >= READS_SCRIPT_SCORE;
 }
 
+/** GET paths pass the learner's `scripts` from their cached fact; writes read them fresh. */
 export async function loadAlphabetIntro({
   goal,
+  scripts: knownScripts,
   userId,
 }: {
   goal: IntroGoal;
+  scripts?: ReadingScripts;
   userId: string;
 }): Promise<AlphabetIntro | null> {
   const target = goal.targetLanguage;
 
   if (goal.kind !== "language" || !target || !usesNonLatinScript(target)) {
+    return null;
+  }
+
+  const scripts = knownScripts ?? (await loadReadingScripts(userId));
+
+  if (!readsNonLatinScript({ language: target, scripts })) {
     return null;
   }
 
@@ -58,7 +103,7 @@ export async function loadAlphabetIntro({
 
   const [finished, reads] = await Promise.all([
     hasFinishedLesson({ lessonId: lesson.id, userId }),
-    readsScript({ language: target, userId }),
+    readsScript({ language: target, scripts, userId }),
   ]);
 
   return {

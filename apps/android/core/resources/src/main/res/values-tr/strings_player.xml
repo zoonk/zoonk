@@ -86,6 +86,7 @@
   "player_keep_writing": "44fedfb2b108a1db6cbfdec2a18cb9506f2682e94f6ad57d20262d3c985dea53",
   "player_key_points": "91be72a62502d6c5a5054f9c705a60e0b1e8df432f8b75ab5491225feb2ec56a",
   "player_know_this": "7539dcb818f200e32b5df2af11ddad1c78f398744cd702d2123f92f1fc8a2518",
+  "player_latin_letters": "d4037b94389333bb0f38b9823902ed40f986fdbd5406e9bf45a829d6a41e257a",
   "player_leave_description": "8396e62d659b6f24d20ab07ed1c5a11bead4328dd7a987aac0cf0f59f20e33ff",
   "player_leave_title": "3cea3abed641caa899906b5a3b219ef70fac47afc61ffcf5e074df9443594cc8",
   "player_lesson_complete": "cbb709d22a4255706059af72c5ad8fa03d07603f0e93a9f6cdc17581702894cd",
@@ -418,4 +419,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_citation_from_material">Materyalinden: %1$s</string>
     <string name="player_citation_not_in_material">Materyalinde yok</string>
     <string name="player_not_found_description">Bağlantı eski veya yanlış yazılmış olabilir.</string>
+    <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
+    <string name="player_latin_letters">Latin harfleri</string>
 </resources>
