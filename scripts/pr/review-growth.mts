@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { basename, join, matchesGlob } from "node:path";
 import { z } from "zod";
 
-/** Lines the branch's own commits changed after the PR was marked ready, and what the branch changes now. */
 export type ReviewGrowth = { afterReady: number; branch: number };
 
 type FileChange = { changes: number; filename: string };
@@ -51,7 +50,6 @@ function parseLines<T>(output: string, schema: z.ZodType<T>): T[] {
 
 const FILE_JQ = ".files[] | {filename, changes}";
 
-/** A PR that was never a draft was ready when it was opened, so `readyAt` is then its creation. */
 export async function readReviewGrowth(input: {
   gh: (args: string[]) => Promise<string>;
   number: number;
