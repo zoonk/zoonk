@@ -182,6 +182,7 @@ function NoScoreStep() {
 }
 
 export function SpeakingMockResult({
+  ask,
   buddy,
   conversation,
   earned,
@@ -190,6 +191,7 @@ export function SpeakingMockResult({
   nextHref,
   onTryAgain,
 }: {
+  ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
   /** What the call earned, one screen each after its result. */
@@ -202,16 +204,31 @@ export function SpeakingMockResult({
   const t = useExtracted();
   const focus = feedback?.criteria.find((criterion) => criterion.criterion === feedback.focus);
 
-  const items: StepsItem[] = feedback
+  const steps = feedback
     ? [
-        { content: <BandStep conversation={conversation} feedback={feedback} />, id: "band" },
+        {
+          content: <BandStep conversation={conversation} feedback={feedback} />,
+          id: "band",
+          title: null,
+        },
         feedback.criteria.length > 0 && {
           content: <CriteriaStep feedback={feedback} />,
           id: "criteria",
+          title: t("By criterion"),
         },
-        focus && { content: <FocusStep criterion={focus} />, id: "focus" },
-      ].filter((item) => item !== false && item !== undefined)
-    : [{ content: <NoScoreStep />, id: "noScore" }];
+        focus && {
+          content: <FocusStep criterion={focus} />,
+          id: "focus",
+          title: t("Work on this first"),
+        },
+      ].filter((step) => step !== false && step !== undefined)
+    : [{ content: <NoScoreStep />, id: "noScore", title: null }];
+
+  const items: StepsItem[] = steps.map((step, index) => ({
+    content: step.content,
+    id: step.id,
+    nextLabel: steps[index + 1]?.title ?? undefined,
+  }));
 
   const wayOn = <TaskMainLink href={nextHref}>{t("Continue")}</TaskMainLink>;
 
@@ -220,6 +237,7 @@ export function SpeakingMockResult({
       {(page) => (
         <Steps
           after={page.after}
+          ask={ask}
           exitHref={exitHref}
           finalAction={page.next ?? wayOn}
           finalOptions={

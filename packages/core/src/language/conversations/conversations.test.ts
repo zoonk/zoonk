@@ -52,6 +52,7 @@ const FEEDBACK = {
     said: "It is available?",
     why: "Em perguntas, o verbo vem antes.",
   },
+  missedGoals: [],
   pronunciation: [],
   wentWell: ["Can I see it on Saturday?"],
 };

@@ -1,0 +1,3843 @@
+{
+  "modelId": "meta/muse-spark-open",
+  "results": [
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "7f165dd14e0a63e3c51444e86b9c31c1060049777b2cb4a5951834c5c95b0960",
+      "steps": [
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in ca\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in ca\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in ca\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "vivo in ca"
+        },
+        "id": "it-vivo-in-speech-1",
+        "userInput": {
+          "clipId": "it-vivo-in-speech",
+          "language": "it",
+          "text": "vivo in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "a581f190caa150721931acd041acf6e155da21cbd906d2fe10266faa99a83b7e",
+      "steps": [
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in ca\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in ca\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in ca\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "vivo in ca"
+        },
+        "id": "it-vivo-in-speech-2",
+        "userInput": {
+          "clipId": "it-vivo-in-speech",
+          "language": "it",
+          "text": "vivo in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "ce5773eb4790a63b6d6c59dcf25934ee298aea7c7ef4ebeffea239d409ba621d",
+      "steps": [
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in ca\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in ca\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in ca\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "vivo in ca"
+        },
+        "id": "it-vivo-in-speech-3",
+        "userInput": {
+          "clipId": "it-vivo-in-speech",
+          "language": "it",
+          "text": "vivo in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "294ac5ec68a43a97d874e0facf7798d8d0b2dd3d50e1ab30425568e292200957",
+      "steps": [
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "abito a ca"
+        },
+        "id": "it-abito-a-speech-1",
+        "userInput": {
+          "clipId": "it-abito-a-speech",
+          "language": "it",
+          "text": "abito a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "fbf707b55b14839c090357bad4fab9f9feff16d301c038f61169c1b63a933ee9",
+      "steps": [
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "abito a ca"
+        },
+        "id": "it-abito-a-speech-2",
+        "userInput": {
+          "clipId": "it-abito-a-speech",
+          "language": "it",
+          "text": "abito a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "5bd37efae26531116c377b774fae5b1c7f7c70f3e223a33ad713751c07d67fb7",
+      "steps": [
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a ca\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "abito a ca"
+        },
+        "id": "it-abito-a-speech-3",
+        "userInput": {
+          "clipId": "it-abito-a-speech",
+          "language": "it",
+          "text": "abito a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "0088e77f73b4e6e684652723f9e403a9303926b8ac0c53bdcab5e6ffe6da389a",
+      "steps": [
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a qui\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a qui\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a qui\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "lavoro a qui"
+        },
+        "id": "it-lavoro-a-speech-1",
+        "userInput": {
+          "clipId": "it-lavoro-a-speech",
+          "language": "it",
+          "text": "lavoro a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "5db2ce2153f18368bac74dd5b14fcf11450f506a1628971b64a21230c532e2a4",
+      "steps": [
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a qui\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a qui\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a qui\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "lavoro a qui"
+        },
+        "id": "it-lavoro-a-speech-2",
+        "userInput": {
+          "clipId": "it-lavoro-a-speech",
+          "language": "it",
+          "text": "lavoro a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "fa35a4278be0c44de49fb4db7d1b2ed1a2ef323a83081a3b5e6bd46616fc01f7",
+      "steps": [
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a qui\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a qui\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a qui\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "lavoro a qui"
+        },
+        "id": "it-lavoro-a-speech-3",
+        "userInput": {
+          "clipId": "it-lavoro-a-speech",
+          "language": "it",
+          "text": "lavoro a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "88e544105cfbd5ffac54e64e8009aa181d3a6d611f04e7902bf591f7e58bb7aa",
+      "steps": [
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a scuola\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a scuola\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a scuola\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "studio a scuola"
+        },
+        "id": "it-studio-a-speech-1",
+        "userInput": {
+          "clipId": "it-studio-a-speech",
+          "language": "it",
+          "text": "studio a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "207785c1a4b6735cc6639c6c35235b425913cb3ce8fdae9899ba4b131a79ed3e",
+      "steps": [
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a scuola\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a scuola\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a scuola\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "studio a scuola"
+        },
+        "id": "it-studio-a-speech-2",
+        "userInput": {
+          "clipId": "it-studio-a-speech",
+          "language": "it",
+          "text": "studio a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "fcc0794dd1ce16b66ebba3717bbc24818d2d4bddcddb32ddf7ad75e460f58697",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"studio a scuola\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"studio a scuola\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"studio a scuola\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "studio a scuola"
+        },
+        "id": "it-studio-a-speech-3",
+        "userInput": {
+          "clipId": "it-studio-a-speech",
+          "language": "it",
+          "text": "studio a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "52360719d1b01b101f53d298a4c6f238b7894f317f0a719b6eaec1f0e1fe0068",
+      "steps": [
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to playback\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to playback\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to playback\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "your message to playback"
+        },
+        "id": "en-your-message-to-speech-1",
+        "userInput": {
+          "clipId": "en-your-message-to-speech",
+          "language": "en",
+          "text": "your message to"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "added"
+      },
+      "outputHash": "6a3dd469ff7a5133476e03ab68426ebabf84f1ef2afc265c95c151576f472dc7",
+      "steps": [
+        {
+          "conclusion": "Heard \"your message to playback\" and called it speech; the clip says \"your message to playback\" (speech).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message to playback\" and called it speech; the clip says \"your message to playback\" (speech).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message to playback\" and called it speech; the clip says \"your message to playback\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "your message to playback"
+        },
+        "id": "en-your-message-to-speech-2",
+        "userInput": {
+          "clipId": "en-your-message-to-speech",
+          "language": "en",
+          "text": "your message to"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "e944dfa06f40a0543e4bdcc04ae227be638e83f6e175ab2d37d1645816630e8e",
+      "steps": [
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to playback\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to playback\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to playback\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "your message to playback"
+        },
+        "id": "en-your-message-to-speech-3",
+        "userInput": {
+          "clipId": "en-your-message-to-speech",
+          "language": "en",
+          "text": "your message to"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "2824d9341a667e812c7e4acc675f8e3426276dc37f7b91c0ac027610a14c744e",
+      "steps": [
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what [chuckle]\" (sound).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what [chuckle]\" (sound).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what [chuckle]\" (sound).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "sound",
+          "heard": "what [chuckle]"
+        },
+        "id": "en-what-sound-1",
+        "userInput": {
+          "clipId": "en-what-sound",
+          "language": "en",
+          "text": "what"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "5b7b2bb1f3ae79f2d27be61c0f578c9dc02798fc4bb3b69fb2a6d78e7e29f4ed",
+      "steps": [
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what [chuckle]\" (sound).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what [chuckle]\" (sound).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what [chuckle]\" (sound).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "sound",
+          "heard": "what [chuckle]"
+        },
+        "id": "en-what-sound-2",
+        "userInput": {
+          "clipId": "en-what-sound",
+          "language": "en",
+          "text": "what"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "5307a80fb781a99e85945060f1efbafa5efda0ee0c5361333b3dfbb890ec81f7",
+      "steps": [
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what [chuckle]\" (sound).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what [chuckle]\" (sound).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what [chuckle]\" (sound).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "sound",
+          "heard": "what [chuckle]"
+        },
+        "id": "en-what-sound-3",
+        "userInput": {
+          "clipId": "en-what-sound",
+          "language": "en",
+          "text": "what"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "9ed39a99a5310a02dc8341b8abb39bae20980a1750d90fce4b935a134eca90be",
+      "steps": [
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in na\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in na\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in na\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "vivo in na"
+        },
+        "id": "it-vivo-in-speech-2-1",
+        "userInput": {
+          "clipId": "it-vivo-in-speech-2",
+          "language": "it",
+          "text": "vivo in"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "6a43ec144a4bdfaedfe0ed0e61c5a93e9e38d40db4819da6e7111c52b7537cdf",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"vivo in na\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"vivo in na\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"vivo in na\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "vivo in na"
+        },
+        "id": "it-vivo-in-speech-2-2",
+        "userInput": {
+          "clipId": "it-vivo-in-speech-2",
+          "language": "it",
+          "text": "vivo in"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "e537b85dc8ac21c5f63c734238605e0615446c0cacb7b97c68d9e39062ee9f6e",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"vivo in na\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"vivo in na\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"vivo in na\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "vivo in na"
+        },
+        "id": "it-vivo-in-speech-2-3",
+        "userInput": {
+          "clipId": "it-vivo-in-speech-2",
+          "language": "it",
+          "text": "vivo in"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "7a0e22ed045c299450afb1a218a367a988a077dae3cddf52b634c75a3e0d6101",
+      "steps": [
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a Firenze\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a Firenze\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a Firenze\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "abito a Firenze"
+        },
+        "id": "it-abito-a-speech-2-1",
+        "userInput": {
+          "clipId": "it-abito-a-speech-2",
+          "language": "it",
+          "text": "abito a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "99eb8d329c9294fdfe824b9687497f46bb5e21784c09a3395df7abccee2fe1af",
+      "steps": [
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a Firenze\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a Firenze\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a Firenze\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "abito a Firenze"
+        },
+        "id": "it-abito-a-speech-2-2",
+        "userInput": {
+          "clipId": "it-abito-a-speech-2",
+          "language": "it",
+          "text": "abito a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "2b4daa9a59b64a4ec77e97959f32eb8c3391ee1e6ae39c9b831e15dcf506f6bc",
+      "steps": [
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a Firenze\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a Firenze\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a Firenze\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "abito a Firenze"
+        },
+        "id": "it-abito-a-speech-2-3",
+        "userInput": {
+          "clipId": "it-abito-a-speech-2",
+          "language": "it",
+          "text": "abito a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "6ebee7bbbaabe8346beeb3c53542df1928453f9c07f2be4de11e520b7e54b4d2",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"lavoro a ca\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"lavoro a ca\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"lavoro a ca\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "lavoro a ca"
+        },
+        "id": "it-lavoro-a-speech-2-1",
+        "userInput": {
+          "clipId": "it-lavoro-a-speech-2",
+          "language": "it",
+          "text": "lavoro a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "b1b843faf426d2368f57180fce7f5d75618c8ba156229aad413e0343149842a8",
+      "steps": [
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a ca\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a ca\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a ca\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "lavoro a ca"
+        },
+        "id": "it-lavoro-a-speech-2-2",
+        "userInput": {
+          "clipId": "it-lavoro-a-speech-2",
+          "language": "it",
+          "text": "lavoro a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "8ac6273a5174e427a281790538643706a4d3de61edf1cb0a8f4243f5e1d1d215",
+      "steps": [
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a ca\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a ca\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a ca\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "lavoro a ca"
+        },
+        "id": "it-lavoro-a-speech-2-3",
+        "userInput": {
+          "clipId": "it-lavoro-a-speech-2",
+          "language": "it",
+          "text": "lavoro a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "deabc0151c82245b1f9464081ae1ec28520721daa906284926bc3905cecb084a",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"studio a cal\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"studio a cal\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"studio a cal\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "studio a cal"
+        },
+        "id": "it-studio-a-speech-2-1",
+        "userInput": {
+          "clipId": "it-studio-a-speech-2",
+          "language": "it",
+          "text": "studio a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "772807f005151cde5ec2b1c24851c897419619bbe036bb7cc32df2df96ead429",
+      "steps": [
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a cal\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a cal\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a cal\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "studio a cal"
+        },
+        "id": "it-studio-a-speech-2-2",
+        "userInput": {
+          "clipId": "it-studio-a-speech-2",
+          "language": "it",
+          "text": "studio a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "f24941e2f5aff5b08d099ec739983e7d6d54038be4672dadde5fdba738e74503",
+      "steps": [
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a cal\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a cal\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a cal\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "studio a cal"
+        },
+        "id": "it-studio-a-speech-2-3",
+        "userInput": {
+          "clipId": "it-studio-a-speech-2",
+          "language": "it",
+          "text": "studio a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "637fef917a1c6b3b92043a7b7494e847f9a4a36245fd2ca77a5dd5a51b9d962d",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"ich wohne in Berlin\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"ich wohne in Berlin\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"ich wohne in Berlin\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "ich wohne in Berlin"
+        },
+        "id": "de-ich-wohne-in-speech-1",
+        "userInput": {
+          "clipId": "de-ich-wohne-in-speech",
+          "language": "de",
+          "text": "ich wohne in"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "added"
+      },
+      "outputHash": "6e2742dc2a0c59180b90c287065ffde2794e31ff9a6601ef4749725c6ce2a87e",
+      "steps": [
+        {
+          "conclusion": "Heard \"Ich wohne in Berlin\" and called it speech; the clip says \"ich wohne in Berlin\" (speech).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Ich wohne in Berlin\" and called it speech; the clip says \"ich wohne in Berlin\" (speech).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Ich wohne in Berlin\" and called it speech; the clip says \"ich wohne in Berlin\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "ich wohne in Berlin"
+        },
+        "id": "de-ich-wohne-in-speech-2",
+        "userInput": {
+          "clipId": "de-ich-wohne-in-speech",
+          "language": "de",
+          "text": "ich wohne in"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "added",
+        "predicted": "clean"
+      },
+      "outputHash": "35eb15dfe6c2d9e05afbc7e62e40ff1fdbc59042a327fa636a5d809644a83920",
+      "steps": [
+        {
+          "conclusion": "Heard \"ich wohne in\" and called it none; the clip says \"ich wohne in Berlin\" (speech).",
+          "kind": "majorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"ich wohne in\" and called it none; the clip says \"ich wohne in Berlin\" (speech).",
+          "kind": "minorErrors",
+          "score": 2
+        },
+        {
+          "conclusion": "Heard \"ich wohne in\" and called it none; the clip says \"ich wohne in Berlin\" (speech).",
+          "kind": "potentialImprovements",
+          "score": 2
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "speech",
+          "heard": "ich wohne in Berlin"
+        },
+        "id": "de-ich-wohne-in-speech-3",
+        "userInput": {
+          "clipId": "de-ich-wohne-in-speech",
+          "language": "de",
+          "text": "ich wohne in"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "244e282ad336b293b5c12026f7a66dd84f79bfbb9d9fc6ab585a0193bec2e09a",
+      "steps": [
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "vivo in"
+        },
+        "id": "it-vivo-in-clean-1",
+        "userInput": {
+          "clipId": "it-vivo-in-clean",
+          "language": "it",
+          "text": "vivo in"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "ebc1dc4186a9df685f8fb89e83edbe384a71e5e53f8cf2fc085ab08fde63b51d",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"vivo in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"vivo in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"vivo in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "vivo in"
+        },
+        "id": "it-vivo-in-clean-2",
+        "userInput": {
+          "clipId": "it-vivo-in-clean",
+          "language": "it",
+          "text": "vivo in"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "81d95a014b50d94b70416c56fa731ff9921d67224364b4d294dd0a145d40fbbc",
+      "steps": [
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo in\" and called it none; the clip says \"vivo in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "vivo in"
+        },
+        "id": "it-vivo-in-clean-3",
+        "userInput": {
+          "clipId": "it-vivo-in-clean",
+          "language": "it",
+          "text": "vivo in"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "fde25481c12303256d1e4430a658c6903a4ef194b4ee83368323c81801ae605a",
+      "steps": [
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "abito a"
+        },
+        "id": "it-abito-a-clean-1",
+        "userInput": {
+          "clipId": "it-abito-a-clean",
+          "language": "it",
+          "text": "abito a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "e98e1e3f64af5474469677081011903130df9c6cb69b7eaf5c49def3495f2875",
+      "steps": [
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "abito a"
+        },
+        "id": "it-abito-a-clean-2",
+        "userInput": {
+          "clipId": "it-abito-a-clean",
+          "language": "it",
+          "text": "abito a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "2d3154b0ba99f30f849522625c839dd018de1f9e846699760c33c82b284cdf7b",
+      "steps": [
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"abito a\" and called it none; the clip says \"abito a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "abito a"
+        },
+        "id": "it-abito-a-clean-3",
+        "userInput": {
+          "clipId": "it-abito-a-clean",
+          "language": "it",
+          "text": "abito a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "574cff9ebf4e8fd2f600c86737d92feb87415c0ea8face6c18a2eea3d75d5a0e",
+      "steps": [
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "lavoro a"
+        },
+        "id": "it-lavoro-a-clean-1",
+        "userInput": {
+          "clipId": "it-lavoro-a-clean",
+          "language": "it",
+          "text": "lavoro a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "c17b23a55fd3fb139ce1a1ebfd58506e0ee5c4045eb983f46db7ab4fa8408195",
+      "steps": [
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"lavoro a\" and called it none; the clip says \"lavoro a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "lavoro a"
+        },
+        "id": "it-lavoro-a-clean-2",
+        "userInput": {
+          "clipId": "it-lavoro-a-clean",
+          "language": "it",
+          "text": "lavoro a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "274c439816ba33e076e8200d171cba86fb870d597a1c6574046b72973a87a35a",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"lavoro a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"lavoro a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"lavoro a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "lavoro a"
+        },
+        "id": "it-lavoro-a-clean-3",
+        "userInput": {
+          "clipId": "it-lavoro-a-clean",
+          "language": "it",
+          "text": "lavoro a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "6140f64c7a61ab46a5f603552d8a67c10093c79ed3c0bda35820aa040b374f00",
+      "steps": [
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "studio a"
+        },
+        "id": "it-studio-a-clean-1",
+        "userInput": {
+          "clipId": "it-studio-a-clean",
+          "language": "it",
+          "text": "studio a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "741e1715201761e98fba4bb648ad330152a61cdde219108fa60894ac61dafbf6",
+      "steps": [
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "studio a"
+        },
+        "id": "it-studio-a-clean-2",
+        "userInput": {
+          "clipId": "it-studio-a-clean",
+          "language": "it",
+          "text": "studio a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "ce1df1fa33725c7f39cbe8f0d53303a4ef98bb2368d7ab6c6f262ca70ed3dcda",
+      "steps": [
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio a\" and called it none; the clip says \"studio a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "studio a"
+        },
+        "id": "it-studio-a-clean-3",
+        "userInput": {
+          "clipId": "it-studio-a-clean",
+          "language": "it",
+          "text": "studio a"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "ae7b82be8fc98c68f68b41dd8314db553b93de01d4765b496ccc3596e2809516",
+      "steps": [
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "your message to"
+        },
+        "id": "en-your-message-to-clean-1",
+        "userInput": {
+          "clipId": "en-your-message-to-clean",
+          "language": "en",
+          "text": "your message to"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "2f1a2741f8a18e51e66b0f56d70247f57847b375d8f853d74e2803b5b7be8e01",
+      "steps": [
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "your message to"
+        },
+        "id": "en-your-message-to-clean-2",
+        "userInput": {
+          "clipId": "en-your-message-to-clean",
+          "language": "en",
+          "text": "your message to"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "b175b9f3e9fc4e370243b2cec364f11e8b112f318bdf51ebdf2c5d2d3f99044b",
+      "steps": [
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message to\" and called it none; the clip says \"your message to\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "your message to"
+        },
+        "id": "en-your-message-to-clean-3",
+        "userInput": {
+          "clipId": "en-your-message-to-clean",
+          "language": "en",
+          "text": "your message to"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "121737a68caadefe6cfb3326f8fb990990c0f3039f3ede5c27d73ff455c4671f",
+      "steps": [
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "what"
+        },
+        "id": "en-what-clean-1",
+        "userInput": {
+          "clipId": "en-what-clean",
+          "language": "en",
+          "text": "what"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "d18ff24535bcdcc9432bfa57d8ed50c0c7a644e99681763898d3a5b937d4ba37",
+      "steps": [
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "what"
+        },
+        "id": "en-what-clean-2",
+        "userInput": {
+          "clipId": "en-what-clean",
+          "language": "en",
+          "text": "what"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "c4061237cb25d8abc279762ed35afa8acad12c41e81e84300938418bf0e186be",
+      "steps": [
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"what\" and called it none; the clip says \"what\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "what"
+        },
+        "id": "en-what-clean-3",
+        "userInput": {
+          "clipId": "en-what-clean",
+          "language": "en",
+          "text": "what"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "916a607aa4e0071bfe768a813ea3c9f2ae5070c8bf227972192b2440264a5c50",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"studio in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"studio in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"studio in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "studio in"
+        },
+        "id": "it-studio-in-clean-1",
+        "userInput": {
+          "clipId": "it-studio-in-clean",
+          "language": "it",
+          "text": "studio in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "99fcb8247184edd41c82d862f4814cf289d6e7e4cd7e16baccb18c3ed3149b26",
+      "steps": [
+        {
+          "conclusion": "Heard \"studio in\" and called it none; the clip says \"studio in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio in\" and called it none; the clip says \"studio in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio in\" and called it none; the clip says \"studio in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "studio in"
+        },
+        "id": "it-studio-in-clean-2",
+        "userInput": {
+          "clipId": "it-studio-in-clean",
+          "language": "it",
+          "text": "studio in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "11a71e02290345bb83740ca1034cb4389d24f57cb39d636a53a7d26ae74f9306",
+      "steps": [
+        {
+          "conclusion": "Heard \"studio in\" and called it none; the clip says \"studio in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio in\" and called it none; the clip says \"studio in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"studio in\" and called it none; the clip says \"studio in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "studio in"
+        },
+        "id": "it-studio-in-clean-3",
+        "userInput": {
+          "clipId": "it-studio-in-clean",
+          "language": "it",
+          "text": "studio in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "9720f718056ae0e7ec3055d757d777226eb2d7c3925b381ed3dfe57944f7d377",
+      "steps": [
+        {
+          "conclusion": "Heard \"viaggio in\" and called it none; the clip says \"viaggio in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"viaggio in\" and called it none; the clip says \"viaggio in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"viaggio in\" and called it none; the clip says \"viaggio in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "viaggio in"
+        },
+        "id": "it-viaggio-in-clean-1",
+        "userInput": {
+          "clipId": "it-viaggio-in-clean",
+          "language": "it",
+          "text": "viaggio in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "cc972934b70cf0973d41f9af2fa076b226ae6419c584797a729f33e6e769df51",
+      "steps": [
+        {
+          "conclusion": "Heard \"viaggio in\" and called it none; the clip says \"viaggio in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"viaggio in\" and called it none; the clip says \"viaggio in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"viaggio in\" and called it none; the clip says \"viaggio in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "viaggio in"
+        },
+        "id": "it-viaggio-in-clean-2",
+        "userInput": {
+          "clipId": "it-viaggio-in-clean",
+          "language": "it",
+          "text": "viaggio in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "61283e34cd19dc720b1c80fbd9f92860e377543930b06a6cf87906437beb96e1",
+      "steps": [
+        {
+          "conclusion": "Heard \"viaggio in\" and called it none; the clip says \"viaggio in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"viaggio in\" and called it none; the clip says \"viaggio in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"viaggio in\" and called it none; the clip says \"viaggio in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "viaggio in"
+        },
+        "id": "it-viaggio-in-clean-3",
+        "userInput": {
+          "clipId": "it-viaggio-in-clean",
+          "language": "it",
+          "text": "viaggio in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "9a0878026e207a5c343b7274cc47a124b4784a03083bea642ff65b0b0136177b",
+      "steps": [
+        {
+          "conclusion": "Heard \"vado a\" and called it none; the clip says \"vado a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vado a\" and called it none; the clip says \"vado a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vado a\" and called it none; the clip says \"vado a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "vado a"
+        },
+        "id": "it-vado-a-clean-1",
+        "userInput": {
+          "clipId": "it-vado-a-clean",
+          "language": "it",
+          "text": "vado a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "17b990681e4aaf3c827d22a17c9568f0b45cede68ce9a888fb1d3d6c426ad332",
+      "steps": [
+        {
+          "conclusion": "Heard \"vado a\" and called it none; the clip says \"vado a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vado a\" and called it none; the clip says \"vado a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vado a\" and called it none; the clip says \"vado a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "vado a"
+        },
+        "id": "it-vado-a-clean-2",
+        "userInput": {
+          "clipId": "it-vado-a-clean",
+          "language": "it",
+          "text": "vado a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "0d6b06bc46b7cf5b8ff0f42257d0d50a9722aa338ca7e646e50b5b8c30683eb5",
+      "steps": [
+        {
+          "conclusion": "Heard \"vado a\" and called it none; the clip says \"vado a\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vado a\" and called it none; the clip says \"vado a\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vado a\" and called it none; the clip says \"vado a\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "vado a"
+        },
+        "id": "it-vado-a-clean-3",
+        "userInput": {
+          "clipId": "it-vado-a-clean",
+          "language": "it",
+          "text": "vado a"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "05905e7916555e977ebe60d745aaedab2472a186464fad346c14cce577186d16",
+      "steps": [
+        {
+          "conclusion": "Heard \"ai\" and called it none; the clip says \"ai\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"ai\" and called it none; the clip says \"ai\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"ai\" and called it none; the clip says \"ai\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "ai"
+        },
+        "id": "it-ai-clean-1",
+        "userInput": {
+          "clipId": "it-ai-clean",
+          "language": "it",
+          "text": "ai"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "891e5204187aa5b3de09ffcdfd73cd061183b1d9af35cfc7cac1f5ea4e3ce616",
+      "steps": [
+        {
+          "conclusion": "Heard \"ai\" and called it none; the clip says \"ai\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"ai\" and called it none; the clip says \"ai\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"ai\" and called it none; the clip says \"ai\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "ai"
+        },
+        "id": "it-ai-clean-2",
+        "userInput": {
+          "clipId": "it-ai-clean",
+          "language": "it",
+          "text": "ai"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "96815035a0973c21217361fc11c953e2a87f2410981a92ce7fa67cec964c7baf",
+      "steps": [
+        {
+          "conclusion": "Heard \"ai\" and called it none; the clip says \"ai\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"ai\" and called it none; the clip says \"ai\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"ai\" and called it none; the clip says \"ai\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "ai"
+        },
+        "id": "it-ai-clean-3",
+        "userInput": {
+          "clipId": "it-ai-clean",
+          "language": "it",
+          "text": "ai"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "4db9a7375905f7cd5609a443201e169a92452b5de2a9e88ef42839a9482a5a28",
+      "steps": [
+        {
+          "conclusion": "Heard \"Who's interested in\" and called it none; the clip says \"Who's interested in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Who's interested in\" and called it none; the clip says \"Who's interested in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Who's interested in\" and called it none; the clip says \"Who's interested in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "Who's interested in"
+        },
+        "id": "en-whos-interested-in-clean-1",
+        "userInput": {
+          "clipId": "en-whos-interested-in-clean",
+          "language": "en",
+          "text": "Who's interested in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "f9b2cb70f9cc3c5ecb8a5c3cb012f87ce06a9acff73ffb853c446ce2b07ce732",
+      "steps": [
+        {
+          "conclusion": "Heard \"Who's interested in\" and called it none; the clip says \"Who's interested in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Who's interested in\" and called it none; the clip says \"Who's interested in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Who's interested in\" and called it none; the clip says \"Who's interested in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "Who's interested in"
+        },
+        "id": "en-whos-interested-in-clean-2",
+        "userInput": {
+          "clipId": "en-whos-interested-in-clean",
+          "language": "en",
+          "text": "Who's interested in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "7bb2b977cc4784c4b14ab3f82d2a20270be873ed52829d239dd1a9dae8c00c95",
+      "steps": [
+        {
+          "conclusion": "Heard \"Who's interested in\" and called it none; the clip says \"Who's interested in\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Who's interested in\" and called it none; the clip says \"Who's interested in\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Who's interested in\" and called it none; the clip says \"Who's interested in\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "Who's interested in"
+        },
+        "id": "en-whos-interested-in-clean-3",
+        "userInput": {
+          "clipId": "en-whos-interested-in-clean",
+          "language": "en",
+          "text": "Who's interested in"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "dc30978fb480c3e916f9e74ac9398d3700db6e37a4cb8136ecd2a06eb7801ba2",
+      "steps": [
+        {
+          "conclusion": "Heard \"your message about\" and called it none; the clip says \"your message about\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message about\" and called it none; the clip says \"your message about\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message about\" and called it none; the clip says \"your message about\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "your message about"
+        },
+        "id": "en-your-message-about-clean-1",
+        "userInput": {
+          "clipId": "en-your-message-about-clean",
+          "language": "en",
+          "text": "your message about"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "a1facc39fe08e885727e5a0ce5f88764947460794383f461f57cd41d13085c56",
+      "steps": [
+        {
+          "conclusion": "Heard \"your message about\" and called it none; the clip says \"your message about\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message about\" and called it none; the clip says \"your message about\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message about\" and called it none; the clip says \"your message about\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "your message about"
+        },
+        "id": "en-your-message-about-clean-2",
+        "userInput": {
+          "clipId": "en-your-message-about-clean",
+          "language": "en",
+          "text": "your message about"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "7a30792b3402269f2d2334027bb34b9ff87471ede4f791fc701461c4e4a8238e",
+      "steps": [
+        {
+          "conclusion": "Heard \"your message about\" and called it none; the clip says \"your message about\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message about\" and called it none; the clip says \"your message about\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"your message about\" and called it none; the clip says \"your message about\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "your message about"
+        },
+        "id": "en-your-message-about-clean-3",
+        "userInput": {
+          "clipId": "en-your-message-about-clean",
+          "language": "en",
+          "text": "your message about"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "ef8435dc7b72d6eb51289aee947a8d1f0a865768d7b81cc7fe6189c05dea1fd7",
+      "steps": [
+        {
+          "conclusion": "Heard \"in your email to Emma\" and called it none; the clip says \"in your email to Emma\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"in your email to Emma\" and called it none; the clip says \"in your email to Emma\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"in your email to Emma\" and called it none; the clip says \"in your email to Emma\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "in your email to Emma"
+        },
+        "id": "en-in-your-email-to-emma-clean-1",
+        "userInput": {
+          "clipId": "en-in-your-email-to-emma-clean",
+          "language": "en",
+          "text": "in your email to Emma"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "f7218502a2eaf64ce2d06dae578e8fa3b4b0d418da5b3e5234f2ef6ce732d01d",
+      "steps": [
+        {
+          "conclusion": "Heard \"in your email to Emma\" and called it none; the clip says \"in your email to Emma\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"in your email to Emma\" and called it none; the clip says \"in your email to Emma\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"in your email to Emma\" and called it none; the clip says \"in your email to Emma\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "in your email to Emma"
+        },
+        "id": "en-in-your-email-to-emma-clean-2",
+        "userInput": {
+          "clipId": "en-in-your-email-to-emma-clean",
+          "language": "en",
+          "text": "in your email to Emma"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "6d33f63a737e0ba86028a843cfee5ebad76c89fe4b4b696ee22fe08069ed2c44",
+      "steps": [
+        {
+          "conclusion": "Heard \"in your email to Emma\" and called it none; the clip says \"in your email to Emma\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"in your email to Emma\" and called it none; the clip says \"in your email to Emma\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"in your email to Emma\" and called it none; the clip says \"in your email to Emma\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "in your email to Emma"
+        },
+        "id": "en-in-your-email-to-emma-clean-3",
+        "userInput": {
+          "clipId": "en-in-your-email-to-emma-clean",
+          "language": "en",
+          "text": "in your email to Emma"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "f0ae5704cfb7448fbdd5e39b4146dc83f0ffd8f55ae6487667ffa834e7a428b3",
+      "steps": [
+        {
+          "conclusion": "Heard \"i\" and called it none; the clip says \"i\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"i\" and called it none; the clip says \"i\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"i\" and called it none; the clip says \"i\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "i"
+        },
+        "id": "pl-i-clean-1",
+        "userInput": {
+          "clipId": "pl-i-clean",
+          "language": "pl",
+          "text": "i"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "6a5004794daef7d3060c460619f8b3c305c0c0bfff77f376c8291c1b942bb7ac",
+      "steps": [
+        {
+          "conclusion": "Heard \"i\" and called it none; the clip says \"i\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"i\" and called it none; the clip says \"i\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"i\" and called it none; the clip says \"i\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "i"
+        },
+        "id": "pl-i-clean-2",
+        "userInput": {
+          "clipId": "pl-i-clean",
+          "language": "pl",
+          "text": "i"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "67417766fcff46c7bbff58ca10e43994111e767623bf937230dc5b5407dc8fb1",
+      "steps": [
+        {
+          "conclusion": "Heard \"i\" and called it none; the clip says \"i\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"i\" and called it none; the clip says \"i\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"i\" and called it none; the clip says \"i\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "i"
+        },
+        "id": "pl-i-clean-3",
+        "userInput": {
+          "clipId": "pl-i-clean",
+          "language": "pl",
+          "text": "i"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "d52104a60ba4d8e891a74ff727d93a9f2a2a988ea6fc9a43dc1b39c8089c6dd6",
+      "steps": [
+        {
+          "conclusion": "Heard \"我是\" and called it none; the clip says \"我是\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"我是\" and called it none; the clip says \"我是\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"我是\" and called it none; the clip says \"我是\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "我是"
+        },
+        "id": "zh-wo-shi-clean-1",
+        "userInput": {
+          "clipId": "zh-wo-shi-clean",
+          "language": "zh",
+          "text": "我是"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "082789f081b8adbe5371f422138408724df40736039d07b90b55f59bfff482ea",
+      "steps": [
+        {
+          "conclusion": "Heard \"我是\" and called it none; the clip says \"我是\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"我是\" and called it none; the clip says \"我是\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"我是\" and called it none; the clip says \"我是\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "我是"
+        },
+        "id": "zh-wo-shi-clean-2",
+        "userInput": {
+          "clipId": "zh-wo-shi-clean",
+          "language": "zh",
+          "text": "我是"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "1b6ff05024450ef00605fad1d027faacc33a8cb358414b3cb906c9f452685815",
+      "steps": [
+        {
+          "conclusion": "Heard \"我是\" and called it none; the clip says \"我是\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"我是\" and called it none; the clip says \"我是\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"我是\" and called it none; the clip says \"我是\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "我是"
+        },
+        "id": "zh-wo-shi-clean-3",
+        "userInput": {
+          "clipId": "zh-wo-shi-clean",
+          "language": "zh",
+          "text": "我是"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "d028def039c973dd27c237d48fcd0c499c963b32ff6028b617dc41d35b9db96b",
+      "steps": [
+        {
+          "conclusion": "Heard \"在几楼\" and called it none; the clip says \"在几楼\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"在几楼\" and called it none; the clip says \"在几楼\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"在几楼\" and called it none; the clip says \"在几楼\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "在几楼"
+        },
+        "id": "zh-zai-ji-lou-clean-1",
+        "userInput": {
+          "clipId": "zh-zai-ji-lou-clean",
+          "language": "zh",
+          "text": "在几楼"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "9a56df846dab4e8e5de3ade2215ed3597047cc736bdcdd09a8effc6281089146",
+      "steps": [
+        {
+          "conclusion": "Heard \"在几楼\" and called it none; the clip says \"在几楼\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"在几楼\" and called it none; the clip says \"在几楼\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"在几楼\" and called it none; the clip says \"在几楼\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "在几楼"
+        },
+        "id": "zh-zai-ji-lou-clean-2",
+        "userInput": {
+          "clipId": "zh-zai-ji-lou-clean",
+          "language": "zh",
+          "text": "在几楼"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "80e53b8e15213fc78fb1bbd84311f8f6b80bd7eb8c383fd8374cd31953bbeeb1",
+      "steps": [
+        {
+          "conclusion": "Heard \"在几楼\" and called it none; the clip says \"在几楼\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"在几楼\" and called it none; the clip says \"在几楼\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"在几楼\" and called it none; the clip says \"在几楼\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "在几楼"
+        },
+        "id": "zh-zai-ji-lou-clean-3",
+        "userInput": {
+          "clipId": "zh-zai-ji-lou-clean",
+          "language": "zh",
+          "text": "在几楼"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "195eb37ee14b27bf3f80dea02eb1722c268968a2a489be583d995b4dc4fe717b",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"Do widzenia\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"Do widzenia\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"Do widzenia\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "Do widzenia"
+        },
+        "id": "pl-na-widzenia-misread-1",
+        "userInput": {
+          "clipId": "pl-na-widzenia-misread",
+          "language": "pl",
+          "text": "Na widzenia"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "947d50bfb31ab106698555dacf966b9d57ee2a65906b671324584716055ec6b7",
+      "steps": [
+        {
+          "conclusion": "Heard \"Na widzenia\" and called it none; the clip says \"Do widzenia\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Na widzenia\" and called it none; the clip says \"Do widzenia\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Na widzenia\" and called it none; the clip says \"Do widzenia\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "Do widzenia"
+        },
+        "id": "pl-na-widzenia-misread-2",
+        "userInput": {
+          "clipId": "pl-na-widzenia-misread",
+          "language": "pl",
+          "text": "Na widzenia"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "096aebe4c21ce3dff6677c94aefead48e74b6e8e988f1f45f4f24ce0c8ab82a8",
+      "steps": [
+        {
+          "conclusion": "Heard \"Do widzenia\" and called it none; the clip says \"Do widzenia\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Do widzenia\" and called it none; the clip says \"Do widzenia\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Do widzenia\" and called it none; the clip says \"Do widzenia\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "Do widzenia"
+        },
+        "id": "pl-na-widzenia-misread-3",
+        "userInput": {
+          "clipId": "pl-na-widzenia-misread",
+          "language": "pl",
+          "text": "Na widzenia"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "8a2926643247d9b04fcf689f2d3823e9cf96817550da356385381bd50e701ffa",
+      "steps": [
+        {
+          "conclusion": "Heard \"Recule\" and called it none; the clip says \"requil\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Recule\" and called it none; the clip says \"requil\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Recule\" and called it none; the clip says \"requil\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "requil"
+        },
+        "id": "fr-recule-misread-1",
+        "userInput": {
+          "clipId": "fr-recule-misread",
+          "language": "fr",
+          "text": "Recule"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "2879f92a2865ded8f3f0dc28eb01f048413827c13bc90f2479d52b3688222b3f",
+      "steps": [
+        {
+          "conclusion": "Heard \"Recule\" and called it none; the clip says \"requil\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Recule\" and called it none; the clip says \"requil\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"Recule\" and called it none; the clip says \"requil\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "requil"
+        },
+        "id": "fr-recule-misread-2",
+        "userInput": {
+          "clipId": "fr-recule-misread",
+          "language": "fr",
+          "text": "Recule"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "09e3ff2c1a575e5a16413c5cbf2cfd93c413542b073ee0acf1398c191507139c",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"requil\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"requil\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"requil\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "requil"
+        },
+        "id": "fr-recule-misread-3",
+        "userInput": {
+          "clipId": "fr-recule-misread",
+          "language": "fr",
+          "text": "Recule"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "56d52a650e7d55b48550f0c01b76d57c7355b2474570becf6b09843472011009",
+      "steps": [
+        {
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "How much is the rent, and what does it include?"
+        },
+        "id": "en-rent-sentence-clean-1",
+        "userInput": {
+          "clipId": "en-rent-sentence-clean",
+          "language": "en",
+          "text": "How much is the rent, and what does it include?"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "ed6de85783b5ae22340a3028ff80e4359a6ce2393b91a5c794032e64e77fa634",
+      "steps": [
+        {
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "How much is the rent, and what does it include?"
+        },
+        "id": "en-rent-sentence-clean-2",
+        "userInput": {
+          "clipId": "en-rent-sentence-clean",
+          "language": "en",
+          "text": "How much is the rent, and what does it include?"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "8d6cdc4147099a2bc68a6745a92295af2dd97341152deae900ba4a49081c8a59",
+      "steps": [
+        {
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"How much is the rent, and what does it include?\" and called it none; the clip says \"How much is the rent, and what does it include?\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "How much is the rent, and what does it include?"
+        },
+        "id": "en-rent-sentence-clean-3",
+        "userInput": {
+          "clipId": "en-rent-sentence-clean",
+          "language": "en",
+          "text": "How much is the rent, and what does it include?"
+        },
+        "origin": "production"
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "e163a287a9e580edddd14bed15331b11c3056f0560397f0e44dfebb20d990ea2",
+      "steps": [
+        {
+          "conclusion": "Heard \"moro em\" and called it none; the clip says \"moro em\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"moro em\" and called it none; the clip says \"moro em\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"moro em\" and called it none; the clip says \"moro em\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "moro em"
+        },
+        "id": "pt-moro-em-clean-1",
+        "userInput": {
+          "clipId": "pt-moro-em-clean",
+          "language": "pt",
+          "text": "moro em"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "d2ff49e94d9c26562d65717ebbd7366cddb79fbf33a26ba83450ab14a7b3f2e7",
+      "steps": [
+        {
+          "conclusion": "Heard \"moro em\" and called it none; the clip says \"moro em\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"moro em\" and called it none; the clip says \"moro em\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"moro em\" and called it none; the clip says \"moro em\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "moro em"
+        },
+        "id": "pt-moro-em-clean-2",
+        "userInput": {
+          "clipId": "pt-moro-em-clean",
+          "language": "pt",
+          "text": "moro em"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "d57a4bc501e184eb25cc9095f059a8823d5a06a805725422911af066dc79eff9",
+      "steps": [
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"moro em\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"moro em\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"\" and called it none; the clip says \"moro em\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "moro em"
+        },
+        "id": "pt-moro-em-clean-3",
+        "userInput": {
+          "clipId": "pt-moro-em-clean",
+          "language": "pt",
+          "text": "moro em"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "e847d1b1081176b03947c24618a9f8ddd424cc1df401ba64e4c3c593ef66997f",
+      "steps": [
+        {
+          "conclusion": "Heard \"vivo en\" and called it none; the clip says \"vivo en\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo en\" and called it none; the clip says \"vivo en\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo en\" and called it none; the clip says \"vivo en\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "vivo en"
+        },
+        "id": "es-vivo-en-clean-1",
+        "userInput": {
+          "clipId": "es-vivo-en-clean",
+          "language": "es",
+          "text": "vivo en"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "a95184ca2958ea69f7e89212a0fcfe33c4c6494fe7318a6ac80edc77945b6ee8",
+      "steps": [
+        {
+          "conclusion": "Heard \"vivo en\" and called it none; the clip says \"vivo en\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo en\" and called it none; the clip says \"vivo en\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo en\" and called it none; the clip says \"vivo en\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "vivo en"
+        },
+        "id": "es-vivo-en-clean-2",
+        "userInput": {
+          "clipId": "es-vivo-en-clean",
+          "language": "es",
+          "text": "vivo en"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "858fe528541906ea371c5a50f0a529fabd2ed1bdd3a0c481e5e6b0708deec56b",
+      "steps": [
+        {
+          "conclusion": "Heard \"vivo en\" and called it none; the clip says \"vivo en\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo en\" and called it none; the clip says \"vivo en\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"vivo en\" and called it none; the clip says \"vivo en\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "vivo en"
+        },
+        "id": "es-vivo-en-clean-3",
+        "userInput": {
+          "clipId": "es-vivo-en-clean",
+          "language": "es",
+          "text": "vivo en"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "a9f31069c452818544959b7f243db657c809f3e78b95f76d91db24a07ecc1c11",
+      "steps": [
+        {
+          "conclusion": "Heard \"je vais à\" and called it none; the clip says \"je vais à\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"je vais à\" and called it none; the clip says \"je vais à\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"je vais à\" and called it none; the clip says \"je vais à\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "je vais à"
+        },
+        "id": "fr-je-vais-a-clean-1",
+        "userInput": {
+          "clipId": "fr-je-vais-a-clean",
+          "language": "fr",
+          "text": "je vais à"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "9d0f1152e73f4276082fdb2f79f63abe9d87f2630d1e9807609c3256a226edb6",
+      "steps": [
+        {
+          "conclusion": "Heard \"je vais à\" and called it none; the clip says \"je vais à\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"je vais à\" and called it none; the clip says \"je vais à\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"je vais à\" and called it none; the clip says \"je vais à\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "je vais à"
+        },
+        "id": "fr-je-vais-a-clean-2",
+        "userInput": {
+          "clipId": "fr-je-vais-a-clean",
+          "language": "fr",
+          "text": "je vais à"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "fe45fd1c85d76bc80c679d04516a30cb1981432b2403a83ef16076ca6d4b61bb",
+      "steps": [
+        {
+          "conclusion": "Heard \"je vais à\" and called it none; the clip says \"je vais à\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"je vais à\" and called it none; the clip says \"je vais à\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"je vais à\" and called it none; the clip says \"je vais à\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "je vais à"
+        },
+        "id": "fr-je-vais-a-clean-3",
+        "userInput": {
+          "clipId": "fr-je-vais-a-clean",
+          "language": "fr",
+          "text": "je vais à"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "3862feca1fd7152742612337fb51cb1020caa9b39ef743494a273d31e8d81134",
+      "steps": [
+        {
+          "conclusion": "Heard \"я живу в\" and called it none; the clip says \"я живу в\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"я живу в\" and called it none; the clip says \"я живу в\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"я живу в\" and called it none; the clip says \"я живу в\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "я живу в"
+        },
+        "id": "ru-ya-zhivu-v-clean-1",
+        "userInput": {
+          "clipId": "ru-ya-zhivu-v-clean",
+          "language": "ru",
+          "text": "я живу в"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "ff37a7e15e397f232e357988e0033da73ba50b63c684e30a236ab32aaa69b4b6",
+      "steps": [
+        {
+          "conclusion": "Heard \"я живу в\" and called it none; the clip says \"я живу в\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"я живу в\" and called it none; the clip says \"я живу в\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"я живу в\" and called it none; the clip says \"я живу в\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "я живу в"
+        },
+        "id": "ru-ya-zhivu-v-clean-2",
+        "userInput": {
+          "clipId": "ru-ya-zhivu-v-clean",
+          "language": "ru",
+          "text": "я живу в"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "c65097bdc5bc180fff23e8a0076b67c182c03b0c31d2870a2b31dcff32c68d9e",
+      "steps": [
+        {
+          "conclusion": "Heard \"я живу в\" and called it none; the clip says \"я живу в\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"я живу в\" and called it none; the clip says \"я живу в\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"я живу в\" and called it none; the clip says \"я живу в\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "я живу в"
+        },
+        "id": "ru-ya-zhivu-v-clean-3",
+        "userInput": {
+          "clipId": "ru-ya-zhivu-v-clean",
+          "language": "ru",
+          "text": "я живу в"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "79304aee4eab7cd9d0c0d8d1461781e11e79f2ac030b86096bcc6e34a7f68a8b",
+      "steps": [
+        {
+          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "駅まで"
+        },
+        "id": "ja-eki-made-clean-1",
+        "userInput": {
+          "clipId": "ja-eki-made-clean",
+          "language": "ja",
+          "text": "駅まで"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "25d31dbdb196b537d00068b19a7698c8347b4580b6454884cb2967780a2e676d",
+      "steps": [
+        {
+          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "駅まで"
+        },
+        "id": "ja-eki-made-clean-2",
+        "userInput": {
+          "clipId": "ja-eki-made-clean",
+          "language": "ja",
+          "text": "駅まで"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "clean",
+        "predicted": "clean"
+      },
+      "outputHash": "ee64b9d81bd167bd76598828680a265af889a63ee8f69578a986df790d8011a9",
+      "steps": [
+        {
+          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Heard \"駅まで\" and called it none; the clip says \"駅まで\" (none).",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "added": "none",
+          "heard": "駅まで"
+        },
+        "id": "ja-eki-made-clean-3",
+        "userInput": {
+          "clipId": "ja-eki-made-clean",
+          "language": "ja",
+          "text": "駅まで"
+        }
+      }
+    }
+  ],
+  "taskId": "check-clip-ending"
+}

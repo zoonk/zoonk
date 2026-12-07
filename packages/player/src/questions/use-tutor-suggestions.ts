@@ -27,6 +27,8 @@ export function useTutorSuggestions({
         { question: t("Walk me through this answer") },
         ...toOffered(lessonSuggestions.filter(({ id }) => id === "simpler")),
       ];
+    case "call":
+      return [];
     case "chapter":
       return [{ question: t("What will I be able to do after this chapter?") }];
     case "lesson":

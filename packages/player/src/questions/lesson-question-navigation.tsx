@@ -4,10 +4,17 @@ import { type LessonQuestionMemoryChange } from "@zoonk/core/lesson-questions/co
 import { type TutorCards } from "@zoonk/learn/conversation/tutor-cards";
 import { type ReactNode, createContext, use } from "react";
 import { type PlayerLinkComponent } from "../player-context";
+import { type OfferedSuggestion } from "./lesson-question-state";
 import { type TutorAnswerLinks } from "./tutor-markdown";
 
 export type LessonQuestionNavigation = {
   appLinks?: Pick<TutorAnswerLinks, "openBlock">;
+  call?: {
+    description: string;
+    suggestions: OfferedSuggestion[];
+    threadLabel: string;
+    turnLabel: string;
+  };
   linkComponent: PlayerLinkComponent;
   loginHref: string;
   subscriptionHref: string;

@@ -56,11 +56,19 @@ function ThreadLoadError({
   );
 }
 
-function useThreadLabel(contextKind: LessonQuestionController["state"]["context"]["kind"]) {
+function useThreadLabel({
+  callLabel,
+  contextKind,
+}: {
+  callLabel?: string;
+  contextKind: LessonQuestionController["state"]["context"]["kind"];
+}) {
   const t = useExtracted();
   const isModule = useModuleSubject();
 
   switch (contextKind) {
+    case "call":
+      return callLabel;
     case "chapter":
       return t("Questions about this chapter");
     case "mock":
@@ -139,13 +147,15 @@ function EmptyThread({
   lessonSuggestions: readonly LessonTutorSuggestion[] | null;
   onSelect: (suggestion: OfferedSuggestion) => void;
 }) {
+  const { call } = useLessonQuestionNavigation();
+
   const offered = useTutorSuggestions({
     asksWhy,
     context,
     lessonSuggestions: lessonSuggestions ?? [],
   });
 
-  const suggestions = lessonSuggestions ? offered : [];
+  const suggestions = lessonSuggestions ? (call?.suggestions ?? offered) : [];
 
   return (
     <TutorWelcome
@@ -190,9 +200,14 @@ function useTurnKeys(state: LessonQuestionController["state"]) {
 }
 
 function ThreadTurns({ identity }: { identity: TutorIdentity }) {
-  const { renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
+  const { call, renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
   const { answerPlanChange, state } = useLessonQuestionController();
-  const threadLabel = useThreadLabel(state.context.kind);
+
+  const threadLabel = useThreadLabel({
+    callLabel: call?.threadLabel,
+    contextKind: state.context.kind,
+  });
+
   const keys = useTurnKeys(state);
 
   return (

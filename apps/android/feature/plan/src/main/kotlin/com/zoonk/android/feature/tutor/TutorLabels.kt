@@ -13,13 +13,41 @@ internal fun askLabel(
 ): String =
     identity.askText(
         when (scope) {
-            is TutorScope.Chapter -> R.string.tutor_ask_chapter
-            is TutorScope.Mock -> R.string.tutor_ask_mock
-            is TutorScope.Plan -> R.string.tutor_ask_plan
-            is TutorScope.Subject -> if (scope.module) R.string.tutor_ask_module else R.string.tutor_ask_subject
-            is TutorScope.Answer -> R.string.tutor_ask_answer
-            is TutorScope.Item -> if (scope.answered) R.string.tutor_ask_answer else R.string.tutor_ask_question
-            is TutorScope.Lesson, is TutorScope.Step -> R.string.tutor_ask_screen
+            is TutorScope.Chapter -> {
+                R.string.tutor_ask_chapter
+            }
+
+            is TutorScope.Mock -> {
+                R.string.tutor_ask_mock
+            }
+
+            is TutorScope.Plan -> {
+                R.string.tutor_ask_plan
+            }
+
+            is TutorScope.Subject -> {
+                if (scope.module) R.string.tutor_ask_module else R.string.tutor_ask_subject
+            }
+
+            is TutorScope.Answer -> {
+                R.string.tutor_ask_answer
+            }
+
+            is TutorScope.Item -> {
+                if (scope.answered) R.string.tutor_ask_answer else R.string.tutor_ask_question
+            }
+
+            is TutorScope.Lesson, is TutorScope.Step -> {
+                R.string.tutor_ask_screen
+            }
+
+            is TutorScope.Call -> {
+                when (scope.kind) {
+                    is TutorScope.Call.Kind.Practice -> R.string.tutor_ask_call
+                    is TutorScope.Call.Kind.SpeakingMock -> R.string.tutor_ask_speaking_mock
+                    is TutorScope.Call.Kind.ExamTask -> R.string.tutor_ask_task
+                }
+            }
         },
     )
 
@@ -27,18 +55,52 @@ internal fun askLabel(
 internal fun descriptionLabel(scope: TutorScope): String =
     stringResource(
         when (scope) {
-            is TutorScope.Answer -> R.string.tutor_description_answer
-            is TutorScope.Step -> R.string.tutor_description_step
-            is TutorScope.Chapter -> R.string.tutor_description_chapter
-            is TutorScope.Lesson -> R.string.tutor_description_lesson
-            is TutorScope.Mock -> R.string.tutor_description_mock
-            is TutorScope.Plan -> R.string.tutor_description_plan
-            is TutorScope.Subject -> if (scope.module) R.string.tutor_description_module else R.string.tutor_description_subject
-            is TutorScope.Item -> R.string.tutor_description_item
+            is TutorScope.Answer -> {
+                R.string.tutor_description_answer
+            }
+
+            is TutorScope.Step -> {
+                R.string.tutor_description_step
+            }
+
+            is TutorScope.Chapter -> {
+                R.string.tutor_description_chapter
+            }
+
+            is TutorScope.Lesson -> {
+                R.string.tutor_description_lesson
+            }
+
+            is TutorScope.Mock -> {
+                R.string.tutor_description_mock
+            }
+
+            is TutorScope.Plan -> {
+                R.string.tutor_description_plan
+            }
+
+            is TutorScope.Subject -> {
+                if (scope.module) R.string.tutor_description_module else R.string.tutor_description_subject
+            }
+
+            is TutorScope.Item -> {
+                R.string.tutor_description_item
+            }
+
+            is TutorScope.Call -> {
+                when (scope.kind) {
+                    is TutorScope.Call.Kind.Practice -> R.string.tutor_description_call
+                    is TutorScope.Call.Kind.SpeakingMock -> R.string.tutor_description_speaking_mock
+                    is TutorScope.Call.Kind.ExamTask -> R.string.tutor_description_task
+                }
+            }
         },
     )
 
-/** What a question in [scope]'s conversation is about; a subject's questions name a module as its page does. */
+/**
+ * What a question in [scope]'s conversation is about; a subject's questions name a module as its page does, and a call's
+ * name the result they're asked from.
+ */
 @Composable
 internal fun aboutLabel(
     about: TutorTurn.About,
@@ -47,14 +109,45 @@ internal fun aboutLabel(
     val module = (scope as? TutorScope.Subject)?.module == true
     return stringResource(
         when (about) {
-            TutorTurn.About.Answer -> R.string.tutor_about_answer
-            TutorTurn.About.Chapter -> R.string.tutor_about_chapter
-            TutorTurn.About.Lesson -> R.string.tutor_about_lesson
-            TutorTurn.About.Mock -> R.string.tutor_about_mock
-            TutorTurn.About.Plan -> R.string.tutor_about_plan
-            TutorTurn.About.Step -> R.string.tutor_about_step
-            TutorTurn.About.Subject -> if (module) R.string.tutor_about_module else R.string.tutor_about_subject
-            TutorTurn.About.Item -> R.string.tutor_about_question
+            TutorTurn.About.Answer -> {
+                R.string.tutor_about_answer
+            }
+
+            TutorTurn.About.Call -> {
+                when ((scope as? TutorScope.Call)?.kind) {
+                    is TutorScope.Call.Kind.SpeakingMock -> R.string.tutor_about_speaking_mock
+                    is TutorScope.Call.Kind.ExamTask -> R.string.tutor_about_task
+                    is TutorScope.Call.Kind.Practice, null -> R.string.tutor_about_call
+                }
+            }
+
+            TutorTurn.About.Chapter -> {
+                R.string.tutor_about_chapter
+            }
+
+            TutorTurn.About.Lesson -> {
+                R.string.tutor_about_lesson
+            }
+
+            TutorTurn.About.Mock -> {
+                R.string.tutor_about_mock
+            }
+
+            TutorTurn.About.Plan -> {
+                R.string.tutor_about_plan
+            }
+
+            TutorTurn.About.Step -> {
+                R.string.tutor_about_step
+            }
+
+            TutorTurn.About.Subject -> {
+                if (module) R.string.tutor_about_module else R.string.tutor_about_subject
+            }
+
+            TutorTurn.About.Item -> {
+                R.string.tutor_about_question
+            }
         },
     )
 }
