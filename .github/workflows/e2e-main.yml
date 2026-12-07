@@ -27,6 +27,8 @@ concurrency:
 # One job builds Main and the API into turbo's remote cache, and every suite restores that build.
 # Each app's build bakes in the other's address, so every job runs them at the same fixed ones.
 env:
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
   DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
   DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
   E2E_API_URL: http://localhost:4000

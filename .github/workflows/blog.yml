@@ -17,6 +17,10 @@ permissions:
   contents: read
   actions: read
 
+env:
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
+
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main'

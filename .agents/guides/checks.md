@@ -8,7 +8,7 @@ Which checks to run before a commit and before a PR is marked ready. CI is the f
 - Scope the checks to the behavior and contracts the change touches, including consumers and tests in files it didn't edit. When its reach is broad or unclear, run the containing suites.
 - Repeat a passing check only for a later change it covers. For a timing, concurrency or fixture-isolation change, repeat the focused test to show it's stable.
 
-Run commands from the repository root with the Node.js and pnpm versions in `.tool-versions` (with mise, prefix `mise x --` when your shell doesn't activate it).
+Run commands from the repository root with pnpm 12. pnpm runs every script and `pnpm exec` on the Node.js that `devEngines` in the root `package.json` pins, whatever `node` your shell finds first, downloading it once per machine.
 
 `pnpm verify:diff --plan` prints the change's checks from its changed paths, with the exact commands, what each needs running (a database, `pnpm start`, a device) and what to report; add `--base <base branch>` for a branch. Device-specific Apple changes also follow [Apple verification](../../apps/apple/AGENTS.md#verification).
 

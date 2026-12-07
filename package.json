@@ -100,6 +100,13 @@
     "vitest": "catalog:",
     "zod": "catalog:"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26",
+      "onFail": "download"
+    }
+  },
   "engines": {
     "node": "^26"
   },

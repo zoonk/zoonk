@@ -11,6 +11,10 @@ permissions:
   actions: read
   pull-requests: read
 
+env:
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
+
 jobs:
   checks-needed:
     runs-on: ubuntu-latest

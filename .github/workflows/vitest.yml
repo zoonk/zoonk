@@ -23,6 +23,10 @@ concurrency:
   group: vitest-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
+env:
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
+
 jobs:
   changes:
     uses: ./.github/workflows/code-changes.yml
