@@ -1,9 +1,11 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type ExamDate, type ExamEdition } from "../../library/exams/blueprint-contract";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
 import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
+import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDay } from "../view/exam-view-contract";
 import {
   getExamEditionDays,
@@ -74,6 +76,12 @@ function findOfficialSitting({
   );
 }
 
+/** A day the learner booked is theirs, whatever an older timetable projects for it. */
+function isBookedDay(goal: Pick<Goal, "details" | "targetDate">): boolean {
+  const details = isJsonObject(goal.details) ? goal.details : {};
+  return goal.targetDate !== null && isBookedExam({ details, kind: "exam" });
+}
+
 export function getExamCalendar({
   blueprint,
   goal,
@@ -103,28 +111,33 @@ export function getExamCalendar({
   const isPlanned = goalDate === null || sitting.some((day) => day.date === goalDate);
   const isEstimatedClassTest = estimated && Boolean(blueprint?.ownerId);
 
+  const booked = isBookedDay(goal);
+
   if (sitting.length > 0 && isPlanned && !isEstimatedClassTest) {
     const planned = sitting.map((day) => toExamDay(day));
+    const isEstimate = estimated && !booked;
 
     return {
       days: planned,
-      estimated,
+      estimated: isEstimate,
       namedMonth: false,
-      stageDays: estimated ? [] : planned,
+      stageDays: isEstimate ? [] : planned,
       timeZone: edition?.timeZone ?? null,
     };
   }
 
-  return getGoalDayCalendar({ details: goal.details, edition, goalDate, startedOn });
+  return getGoalDayCalendar({ booked, details: goal.details, edition, goalDate, startedOn });
 }
 
 /** The goal's own date, when no sitting of the notice or its estimate holds it. */
 function getGoalDayCalendar({
+  booked,
   details,
   edition,
   goalDate,
   startedOn,
 }: {
+  booked: boolean;
   details: unknown;
   edition: ExamEdition | null;
   goalDate: string | null;
@@ -135,7 +148,7 @@ function getGoalDayCalendar({
   }
 
   const isNamedMonth = goalDate === getNamedMonthStart({ details, from: startedOn });
-  const isExpected = !isNamedMonth && isExpectedDate({ edition, goalDate });
+  const isExpected = !isNamedMonth && !booked && isExpectedDate({ edition, goalDate });
 
   return {
     days: [{ date: goalDate, label: null, startTime: null }],
@@ -172,9 +185,16 @@ function getGoalStageDays({
  */
 export type GoalDateKind = { earlierNotice: boolean; estimated: boolean; namedMonth: boolean };
 
-function getNoticeYear(edition: ExamEdition | null): number | null {
-  const first = edition?.dates.find((day) => day.kind === "exam")?.date;
-  return edition?.year ?? (first ? Number(first.slice(0, YEAR_LENGTH)) : null);
+/** Neither the notice's year nor any of its exam days is the learner's year or later. */
+function isEarlierNotice({ edition, examYear }: { edition: ExamEdition | null; examYear: number }) {
+  const years = [
+    ...(edition?.year ? [edition.year] : []),
+    ...(edition?.dates ?? [])
+      .filter((day) => day.kind === "exam")
+      .map((day) => Number(day.date.slice(0, YEAR_LENGTH))),
+  ];
+
+  return years.length > 0 && years.every((year) => year < examYear);
 }
 
 export function getGoalDateKind(input: Parameters<typeof getExamCalendar>[0]): GoalDateKind {
@@ -187,11 +207,11 @@ export function getGoalDateKind(input: Parameters<typeof getExamCalendar>[0]): G
   const goalDate = toIsoDate(goal.targetDate);
   const calendar = getExamCalendar(input);
   const isPlanned = calendar.days.some((day) => day.date === goalDate);
-  const noticeYear = getNoticeYear(blueprint ? readBlueprintContent(blueprint).edition : null);
+  const edition = blueprint ? readBlueprintContent(blueprint).edition : null;
   const examYear = readExamYear(goal.details) ?? Number(goalDate.slice(0, YEAR_LENGTH));
 
   return {
-    earlierNotice: noticeYear !== null && noticeYear < examYear,
+    earlierNotice: isEarlierNotice({ edition, examYear }),
     estimated: calendar.estimated && isPlanned,
     namedMonth: calendar.namedMonth && isPlanned,
   };

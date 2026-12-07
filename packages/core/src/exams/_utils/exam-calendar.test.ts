@@ -281,6 +281,17 @@ describe(getExamCalendar, () => {
     });
   });
 
+  it("takes a booked day as the exam's, even where an older timetable projects the same day", () => {
+    const blueprint = examBlueprint({ days: ["2026-11-08"], year: 2026 });
+    const goal = goalOn("2027-11-14", { examDay: "booked", examYear: 2027 });
+
+    expect(getExamCalendar({ blueprint, goal })).toMatchObject({
+      days: [{ date: "2027-11-14" }],
+      estimated: false,
+      stageDays: [{ date: "2027-11-14" }],
+    });
+  });
+
   it("falls back to the goal's own date when the year the learner named has passed", () => {
     const blueprint = examBlueprint({ days: ["2026-11-08"], year: 2026 });
 
@@ -314,7 +325,11 @@ describe(getGoalDateKind, () => {
         blueprint: january,
         goal: goalOn("2027-03-01", { examMonth: 3, examYear: 2027 }),
       }),
-    ).toStrictEqual({ earlierNotice: true, estimated: true, namedMonth: true });
+    ).toStrictEqual({ earlierNotice: false, estimated: true, namedMonth: true });
+
+    expect(
+      getGoalDateKind({ blueprint: january, goal: goalOn("2027-01-10", { examYear: 2027 }) }),
+    ).toStrictEqual({ earlierNotice: false, estimated: false, namedMonth: false });
 
     expect(getGoalDateKind({ blueprint: notice, goal: goalOn("2026-11-08") })).toStrictEqual({
       earlierNotice: false,
