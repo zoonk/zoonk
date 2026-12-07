@@ -570,3 +570,39 @@ describe("a number the quote cuts short", () => {
     ]);
   });
 });
+
+describe("checks beyond the quote", () => {
+  it("rejects a count shared with a subject that has its own minimum", () => {
+    const passage = "24 questions covering Physics and Chemistry";
+
+    const exam = content({
+      parts: [{ ...scoredPart("Chemistry"), minimum: { unit: "points", value: 5 } }],
+      subjects: [
+        subject({ group: "P1", name: "Physics", otherGroups: ["P2"] }),
+        subject({ group: "P2", name: "Chemistry" }),
+      ],
+    });
+
+    const result = applyPartNumbers({
+      content: exam,
+      documents: [{ sourceId: "guide", text: `P2\n${passage}` }],
+      findings: [finding(2, { questions: stated(passage, 24) })],
+    });
+
+    expect(partNumbersOf(result).Physics).toBeNull();
+  });
+
+  it("asks a quote that stops before the entry's other number for its label", () => {
+    const exam = content({
+      subjects: [subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] })],
+    });
+
+    const result = applyPartNumbers({
+      content: exam,
+      documents: [{ sourceId: "guide", text: "Paper 2\nPhysics: 4 questions, 40 points" }],
+      findings: [finding(2, { maxPoints: stated("Physics: 4 questions", 4, "points") })],
+    });
+
+    expect(partNumbersOf(result).Physics).toBeNull();
+  });
+});

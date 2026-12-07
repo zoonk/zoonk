@@ -245,7 +245,13 @@ export function findQuotedEntries({
 }
 
 /** Positions are in the stretch's `page`; `lead` starts at `leadStart`. */
-export type QuotedEntry = PageName & { entry: string; lead: string; leadStart: number };
+export type QuotedEntry = PageName & {
+  entry: string;
+  lead: string;
+  leadStart: number;
+  /** Where the entry ends on the page past the quote: its next name or its line's end. */
+  rowEnd: number;
+};
 
 /**
  * The text before an entry on its own line, inside the stretch, when no other entry starts there:
@@ -310,6 +316,7 @@ export function findQuotedStretches({
         const previous = inside[index - 1];
         const isFirstOnLine = !previous || previous.start < leadStart;
         const end = Math.min(entry.end, span.end);
+        const lineEnd = page.indexOf("\n", end);
 
         return {
           ...entry,
@@ -317,6 +324,7 @@ export function findQuotedStretches({
           entry: page.slice(entry.start, end),
           lead: isFirstOnLine ? page.slice(leadStart, entry.start) : "",
           leadStart: isFirstOnLine ? leadStart : entry.start,
+          rowEnd: Math.min(entry.end, lineEnd === -1 ? page.length : lineEnd),
         };
       }),
     };

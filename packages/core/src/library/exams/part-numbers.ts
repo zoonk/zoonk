@@ -40,8 +40,10 @@ function isQualifyingPart({ part, structure }: { part: string; structure: Struct
  * named for an objective subject, such as its own minimum, doesn't make it one.
  */
 function isOwnTest({ structure, subject }: { structure: Structure; subject: Subject }): boolean {
+  const names = new Set(listSubjectNames(subject).map((name) => normalizeString(name)));
+
   return (
-    listScoredParts(structure).some((scored) => scored.name === subject.name) &&
+    listScoredParts(structure).some((scored) => names.has(normalizeString(scored.name))) &&
     isWrittenSubject({ structure, subject })
   );
 }
@@ -125,11 +127,14 @@ function findEntryPart({
   );
 }
 
-/** The text that may hold the entry's number: after its name, and before it on its own line. */
-function listNumberSpans(entry: QuotedEntry): Span[] {
+/**
+ * The text that may hold the entry's number: after its name, and before it on its own line. Up to
+ * the quote's end by default, or to `end`, such as the end of the entry's row.
+ */
+function listNumberSpans(entry: QuotedEntry, end = entry.end): Span[] {
   return [
     { end: entry.start, start: entry.leadStart },
-    { end: entry.end, start: entry.nameEnd },
+    { end, start: entry.nameEnd },
   ].filter((span) => span.end > span.start);
 }
 
@@ -155,7 +160,8 @@ function readsValue({ entry, entryPart, page, pair, reader, stated }: EntryRead)
 
   const spans = listNumberSpans(entry);
 
-  const counts = spans
+  // A quote that stops before the entry's other numbers still needs the label that sets it apart.
+  const counts = listNumberSpans(entry, entry.rowEnd)
     .flatMap((span) => listCounts({ page, span }))
     .filter((count) => isInPart(place(count)));
 
@@ -306,11 +312,7 @@ export function applyPartNumbers({
 
   const pairs = listPairs(structure);
 
-  const ownTests = new Set(listScoredParts(structure).map((part) => normalizeString(part.name)));
-
-  const sharers = structure.subjects.filter(
-    (subject) => !listSubjectNames(subject).some((name) => ownTests.has(normalizeString(name))),
-  );
+  const sharers = structure.subjects.filter((subject) => !isOwnTest({ structure, subject }));
 
   const memberships = sharers.flatMap((subject) =>
     listSubjectGroups(subject).map((part) => ({ part, subject })),
