@@ -1,4 +1,4 @@
-import { isInPart } from "@zoonk/utils/exam-groups";
+import { isInPart, listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { sumKnown } from "../../exams/_utils/sum-known";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
 import { type ExamStructure, type ScoredPart } from "./blueprint-contract";
@@ -69,7 +69,11 @@ function getTermMembers({
   return [...places.keys()].flatMap((subject) => {
     const own = coveredPlaces(subject);
     const parent = structure.subjects.find((member) => member.name === subject.partOf);
-    const nested = parent && coveredPlaces(parent).length > 0 ? (places.get(subject) ?? []) : [];
+    const inherits = listSubjectGroups(subject).length === 0;
+
+    const nested =
+      inherits && parent && coveredPlaces(parent).length > 0 ? (places.get(subject) ?? []) : [];
+
     const covered = own.length > 0 ? own : nested;
 
     return covered.length > 0 ? [{ places: covered, subject }] : [];

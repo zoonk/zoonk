@@ -137,6 +137,23 @@ describe(listPartPairs, () => {
 
     expect(listPartPairs(exam)).toStrictEqual([]);
   });
+
+  it("asks a subject whose own scored entry is only its minimum", () => {
+    const exam = content({
+      parts: [{ ...scoredPart("Physics"), minimum: { unit: "points", value: 5 }, questions: 10 }],
+      subjects: [
+        subject({ group: "P1", name: "Physics", otherGroups: ["P2"], questions: 10 }),
+        subject({ group: "P1", name: "Chemistry", otherGroups: ["P2"], questions: 10 }),
+      ],
+    });
+
+    expect(listPartPairs(exam)).toStrictEqual([
+      { part: "P1", subject: "Physics" },
+      { part: "P2", subject: "Physics" },
+      { part: "P1", subject: "Chemistry" },
+      { part: "P2", subject: "Chemistry" },
+    ]);
+  });
 });
 
 describe(applyPartNumbers, () => {

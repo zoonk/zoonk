@@ -1,6 +1,7 @@
 import { type PartNumbersFinding, type PartPair } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { normalizeString } from "@zoonk/utils/string";
+import { isWrittenSubject } from "../../exams/mocks/written-subject";
 import { type BlueprintContent, type Citation, type PartNumbers } from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
 import {
@@ -34,9 +35,15 @@ function isQualifyingPart({ part, structure }: { part: string; structure: Struct
   return listScoredParts(structure).some((scored) => scored.qualifying && scored.name === part);
 }
 
-/** A subject that is a scored test of its own, such as a redação, has its numbers on that test. */
+/**
+ * A written test scored on its own, such as a redação, has its numbers on that test. A scored entry
+ * named for an objective subject, such as its own minimum, doesn't make it one.
+ */
 function isOwnTest({ structure, subject }: { structure: Structure; subject: Subject }): boolean {
-  return listScoredParts(structure).some((scored) => scored.name === subject.name);
+  return (
+    listScoredParts(structure).some((scored) => scored.name === subject.name) &&
+    isWrittenSubject({ structure, subject })
+  );
 }
 
 function listPairs(structure: Structure): Pair[] {

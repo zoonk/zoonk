@@ -231,6 +231,21 @@ describe("subjects counted inside another", () => {
 
     expect(readShares(structure)).toStrictEqual(expectedShares([0.5, 0.5 * (5 / 45), 0.5]));
   });
+
+  it("keeps a nested subject out of a part its parent sits in but it doesn't", () => {
+    const structure = scored({
+      finalShares: [
+        { parts: ["P1"], share: 0.5 },
+        { parts: ["P2"], share: 0.5 },
+      ],
+      subjects: [
+        subject("Languages", { group: "P1", otherGroups: ["P2"], questions: 20 }),
+        subject("English", { group: "P1", partOf: "Languages", questions: 5 }),
+      ],
+    });
+
+    expect(readShares(structure).score).toStrictEqual([1, 0.125]);
+  });
 });
 
 const FIRST = "Prova de Conhecimentos Gerais";
