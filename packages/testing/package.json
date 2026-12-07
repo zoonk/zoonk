@@ -53,6 +53,7 @@
     "./fixtures/words": "./src/fixtures/words.ts",
     "./no-database": "./src/no-database.ts",
     "./once-per-run": "./src/once-per-run.ts",
+    "./one-connection-per-transaction": "./src/one-connection-per-transaction.ts",
     "./skip-after-timeout": "./src/skip-after-timeout.ts",
     "./stalled-run-reporter": "./src/stalled-run-reporter.ts",
     "./statement-counter": "./src/statement-counter.ts",

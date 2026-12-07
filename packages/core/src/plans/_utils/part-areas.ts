@@ -1,4 +1,5 @@
 import "server-only";
+import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { loadPartAreas } from "../../exams/choices/load-exam-choices";
 import { isLanguageAim, readLanguageAim } from "../../language/aims/language-aims";
@@ -16,12 +17,14 @@ import { readPlanSummary } from "./plan-summary";
 export function loadGraphPartAreas({
   examBlueprintId,
   graph,
+  tx,
 }: {
   examBlueprintId: string | null;
   graph: PlanGraph;
+  tx?: TransactionClient;
 }): Promise<Map<string, string>> {
   const areas = [...new Set(graph.skills.map((skill) => getSkillArea({ graph, skill })))];
-  return loadPartAreas({ areas, examBlueprintId });
+  return loadPartAreas({ areas, examBlueprintId, tx });
 }
 
 function withPartAreas({

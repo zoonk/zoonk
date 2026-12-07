@@ -1,5 +1,6 @@
 package com.zoonk.android.ui.components
 
+import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LongState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -175,12 +177,12 @@ fun rememberGenerationProgress(
     kind: GenerationKind,
     run: GenerationRun,
 ): Float {
-    val opened =
-        androidx.compose.runtime.saveable
-            .rememberSaveable { System.currentTimeMillis() }
     val progress = kind.progress(run)
     val following = run.status == GenerationRun.Status.Waiting || run.status == GenerationRun.Status.Following
     val now by ticking(following)
+    val opened =
+        androidx.compose.runtime.saveable
+            .rememberSaveable { now }
     return driftedShare(
         progress.share,
         progress.target,
@@ -477,7 +479,7 @@ private fun DetailLine(
     var tick by remember(phase.id) { mutableIntStateOf(0) }
     LaunchedEffect(phase.id) {
         while (true) {
-            delay(Random.nextLong(DETAIL_MIN_MILLIS, DETAIL_MAX_MILLIS))
+            delay(Random(tick).nextLong(DETAIL_MIN_MILLIS, DETAIL_MAX_MILLIS))
             tick++
         }
     }
@@ -522,17 +524,23 @@ private fun detailLine(
     return loop.takeIf { it.isNotEmpty() }?.let { it[(tick - sequence.size) % it.size] }
 }
 
-/** The device's clock each second while the run is followed, for the bar's drift and the running time. */
+/**
+ * The time each second while the run is followed, for the bar's drift and the running time: the device's clock when
+ * the wait opened plus the time since, so a clock corrected during the wait doesn't make them jump.
+ */
 @Composable
-private fun ticking(active: Boolean) =
-    remember { mutableLongStateOf(System.currentTimeMillis()) }.also { now ->
-        LaunchedEffect(active) {
-            while (active) {
-                now.longValue = System.currentTimeMillis()
-                delay(TICK_MILLIS)
-            }
+private fun ticking(active: Boolean): LongState {
+    val clock = LocalClock.current
+    val bootedAt = remember { clock.millis() - SystemClock.elapsedRealtime() }
+    val now = remember { mutableLongStateOf(bootedAt + SystemClock.elapsedRealtime()) }
+    LaunchedEffect(active) {
+        while (active) {
+            now.longValue = bootedAt + SystemClock.elapsedRealtime()
+            delay(TICK_MILLIS)
         }
     }
+    return now
+}
 
 /** Main's `useAnimatedProgress`: drifts from where the bar is when the work last moved, never backward unless the run restarted. */
 @Composable

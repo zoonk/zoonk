@@ -27,6 +27,7 @@ import com.zoonk.android.feature.player.COMPLETION
 import com.zoonk.android.feature.player.LessonEndSlot
 import com.zoonk.android.feature.player.LessonPlayerExits
 import com.zoonk.android.feature.player.OwnEndStory
+import com.zoonk.android.feature.player.RIGHT_OPTION
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.engine.HyperdriveStart
@@ -160,7 +161,7 @@ class ExplainScreenshots {
         return listOf(
             LessonAction.RunStarted("run", emptyList(), HyperdriveStart(emptySet(), 0), Instant.parse("2026-10-29T10:00:00Z")),
             LessonAction.SelectAnswer("quiz", LessonAnswer.Check("right")),
-            LessonAction.CheckResolved("quiz", checkResult(true).toStepResult("Right"), counts = true),
+            LessonAction.CheckResolved("quiz", checkResult(true).toStepResult(RIGHT_OPTION), counts = true),
             LessonAction.Continue,
             LessonAction.CompletionSaved(ApiJson.decodeFromString(LibraryLessonCompletion.serializer(), COMPLETION)),
         ).fold(LessonPlayerState.initial(LESSON_ID, steps, now = 0)) { state, action -> reduce(state, action, 0) }

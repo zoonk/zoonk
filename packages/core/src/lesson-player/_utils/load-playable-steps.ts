@@ -1,6 +1,7 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
+import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../../library/language/sentence-orders-constants";
 import { listTargetBankWords } from "../../player/contracts/build-word-bank-options";
 import { type PlayableLibraryStep, type PlayableWordHints } from "../playable-lesson";
@@ -52,16 +53,18 @@ function toWordData({
 async function loadTargetWords({
   targetLanguage,
   texts,
+  tx,
 }: {
   targetLanguage: string;
   texts: string[];
+  tx: TransactionClient;
 }) {
   if (texts.length === 0) {
     return [];
   }
 
   // Later rows win a tile's merged audio, so the oldest voiced spelling comes last.
-  return prisma.word.findMany({
+  return tx.word.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { audioUrl: true, id: true, romanization: true, word: true },
     where: { targetLanguage, word: { in: [...new Set(texts)], mode: "insensitive" } },
@@ -71,9 +74,11 @@ async function loadTargetWords({
 async function loadExerciseResources({
   lesson,
   rows,
+  tx,
 }: {
   lesson: ExerciseLesson;
   rows: PlayableStepRow[];
+  tx: TransactionClient;
 }): Promise<LessonPairResources> {
   const { targetLanguage } = lesson;
 
@@ -81,20 +86,23 @@ async function loadExerciseResources({
     return NO_RESOURCES;
   }
 
-  const [lessonWords, lessonSentences] = await Promise.all([
-    prisma.lessonWord.findMany({
-      include: {
-        word: { include: { pronunciations: { where: { userLanguage: lesson.language } } } },
-      },
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id },
-    }),
-    prisma.lessonSentence.findMany({
-      include: { sentence: true },
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id },
-    }),
-  ]);
+  const [lessonWords, lessonSentences] = await readDatabaseFacts(
+    tx,
+    () =>
+      tx.lessonWord.findMany({
+        include: {
+          word: { include: { pronunciations: { where: { userLanguage: lesson.language } } } },
+        },
+        orderBy: { position: "asc" },
+        where: { lessonId: lesson.id },
+      }),
+    () =>
+      tx.lessonSentence.findMany({
+        include: { sentence: true },
+        orderBy: { position: "asc" },
+        where: { lessonId: lesson.id },
+      }),
+  );
 
   const bankWords = listTargetBankWords({
     sentences: new Map(
@@ -109,6 +117,7 @@ async function loadExerciseResources({
   const targetWords = await loadTargetWords({
     targetLanguage,
     texts: [...lessonWords.flatMap((link) => link.distractors), ...bankWords],
+    tx,
   });
 
   const words = lessonWords.map((link) => toWordData(link));
@@ -144,11 +153,13 @@ async function loadExerciseResources({
 export async function loadPlayableSteps({
   lesson,
   rows,
+  tx = prisma,
 }: {
   lesson: ExerciseLesson;
   rows: PlayableStepRow[];
+  tx?: TransactionClient;
 }): Promise<PlayableLibraryStep[]> {
-  const resources = await loadExerciseResources({ lesson, rows });
+  const resources = await loadExerciseResources({ lesson, rows, tx });
 
   const sameLanguage = lesson.targetLanguage
     ? isSameLanguage({ learnerLanguage: lesson.language, targetLanguage: lesson.targetLanguage })

@@ -1,71 +1,70 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { loadSavedGoalPlanSource } from "../../learner/_utils/goal-plan-source";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedMindMaps } from "../../learner/facts/saved-mind-maps";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { isMapReview, readBlockPayload } from "../block-payload";
-import { type PlannedBlock } from "../session-builder";
+import { type StudyMapRef } from "../map-review-contract";
 import { type DayBlockInput } from "./day-block-view";
 import { getGoalDayMinutes } from "./day-minutes";
 import { isExamTomorrow } from "./exam-tomorrow";
 import { loadMapReview } from "./load-map-review";
-import { buildMapReviewBlock } from "./map-review-block";
 import { type StudySessionRow } from "./study-session-access";
 
-export async function planExtraMapReview({
-  minutes,
-  preview,
-  session,
-  timeZone,
-  tx,
-}: {
-  minutes: number;
-  preview: boolean;
-  session: Pick<StudySessionRow, "goal" | "localDate"> & { blocks: readonly DayBlockInput[] };
-  timeZone: string;
-  tx?: TransactionClient;
-}): Promise<PlannedBlock | null> {
-  const { goal, localDate } = session;
+type MapReviewDay = Pick<StudySessionRow, "goal" | "localDate"> & {
+  blocks: readonly DayBlockInput[];
+};
 
-  if (
-    !goal ||
-    !isExamTomorrow({ day: localDate, goal }) ||
-    session.blocks.length === 0 ||
-    session.blocks.some(
+/** The eve of the exam, once the day's work is done and no map review is among it. */
+export function hasRoomForMapReview({ blocks, goal, localDate }: MapReviewDay): boolean {
+  return (
+    goal !== null &&
+    isExamTomorrow({ day: localDate, goal }) &&
+    blocks.length > 0 &&
+    !blocks.some(
       (block) =>
         isMapReview(readBlockPayload(block)) ||
         block.status === "pending" ||
         block.status === "active",
     )
-  ) {
-    return null;
+  );
+}
+
+/** The maps more time could review, empty when it has none to offer. Load them before a transaction opens. */
+export async function loadExtraReviewMaps({
+  preview = false,
+  session,
+  timeZone,
+}: {
+  preview?: boolean;
+  session: MapReviewDay;
+  timeZone: string;
+}): Promise<StudyMapRef[]> {
+  const { goal, localDate } = session;
+
+  if (!goal || !hasRoomForMapReview(session)) {
+    return [];
   }
 
   const now = preview ? await getRequestInstant() : new Date();
 
   if (getDateInTimeZone({ date: now, timeZone }).getTime() !== localDate.getTime()) {
-    return null;
+    return [];
   }
 
   const source = preview
     ? await readSavedPlan(goal.userId, goal.id)
-    : await loadSavedGoalPlanSource(goal.id, tx);
+    : await loadSavedGoalPlanSource(goal.id);
 
-  const budget = getGoalDayMinutes({ date: localDate, goal, planSettings: source?.settings });
-
-  if (budget <= 0) {
-    return null;
+  if (getGoalDayMinutes({ date: localDate, goal, planSettings: source?.settings }) <= 0) {
+    return [];
   }
 
-  const maps = await loadMapReview({
+  return loadMapReview({
     goal,
     now,
     readSaves: preview ? readSavedMindMaps : undefined,
     source: source ?? undefined,
-    tx,
   });
-
-  return maps.length > 0 ? buildMapReviewBlock({ extra: true, maps, minutes }) : null;
 }

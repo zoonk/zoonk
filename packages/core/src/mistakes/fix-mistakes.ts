@@ -65,7 +65,7 @@ export async function fixMistakesAnsweredRight(
       ? candidates.filter((mistake) => !readMistakeReplay(mistake.snapshot))
       : [];
 
-  const restored = await loadMistakeReplays({ mistakes: legacyNumeric, userId });
+  const restored = await loadMistakeReplays({ mistakes: legacyNumeric, tx: transaction, userId });
 
   const exact = candidates.filter((mistake) => {
     const saved = readMistakeReplay(mistake.snapshot) ?? restored.get(mistake.id);

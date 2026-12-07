@@ -61,11 +61,12 @@ export async function fillCheckpointQuestions({
 
   const { itemIds } =
     checkpoint.kind === "weekly"
-      ? await loadMixedItems({ examBlueprintId, now, skillIds, target, userId })
+      ? await loadMixedItems({ examBlueprintId, now, skillIds, target, tx, userId })
       : await loadBossQuestions({
           examBlueprintId,
           listeningSkillIds: new Set(),
           skillIds,
+          tx,
           userId,
         });
 
