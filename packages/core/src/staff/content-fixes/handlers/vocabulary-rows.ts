@@ -3,7 +3,6 @@ import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
 import { type Resolution, changedFields, refuse } from "../_utils/resolved-change";
 import { readFixClip, vocabularyClipNeed } from "../_utils/vocabulary-voice";
-import { findLessonsWithWordTiles } from "../_utils/word-tile-lessons";
 import {
   type FieldChange,
   type FixContext,
@@ -28,62 +27,11 @@ import {
   romanizationSchema,
   toClipData,
 } from "./vocabulary-row";
-import { checkVocabularyText } from "./vocabulary-text";
+import { checkVocabularyText, textProblem } from "./vocabulary-text";
 
 /** Text saved by a writer never has outer spaces, and a composed and decomposed accent read alike. */
 function toStoredText(value: string): string {
   return value.trim().normalize("NFC");
-}
-
-async function findSameText(
-  db: TransactionClient,
-  {
-    id,
-    model,
-    row,
-    text,
-  }: { id: string; model: VocabularyModel; row: VocabularyRow; text: string },
-): Promise<string | null> {
-  const where = {
-    id: { not: id },
-    organizationId: row.organizationId,
-    targetLanguage: row.targetLanguage,
-  };
-
-  const found =
-    model === "Word"
-      ? await db.word.findFirst({ select: { id: true }, where: { ...where, word: text } })
-      : await db.sentence.findFirst({ select: { id: true }, where: { ...where, sentence: text } });
-
-  return found?.id ?? null;
-}
-
-/**
- * Tiles find their word's row by their own text, ignoring case, so other text leaves those lessons'
- * tiles without its clip and romanization.
- */
-async function tilesProblem(
-  db: TransactionClient,
-  { row, text }: { row: VocabularyRow; text: string },
-): Promise<string | null> {
-  if (text.toLowerCase() === row.text.toLowerCase()) {
-    return null;
-  }
-
-  const lessons = await findLessonsWithWordTiles(db, {
-    targetLanguage: row.targetLanguage,
-    word: row.text,
-  });
-
-  const count = new Set(lessons.map((lesson) => lesson.lessonId)).size;
-
-  if (count === 0) {
-    return null;
-  }
-
-  const finds = count === 1 ? "1 lesson finds" : `${count} lessons find`;
-
-  return `${finds} this word by its text in reading, fill-in-the-blank or distractor tiles, so only its case can change. Fix those lessons' tiles first. Its romanization and clip can change now.`;
 }
 
 const setValuesSchema = z.strictObject({
@@ -110,24 +58,6 @@ function valuesProblem({
   return text !== undefined && toStoredText(text).length === 0
     ? `${TEXT_FIELD[model]} must be text that isn't blank.`
     : null;
-}
-
-async function textProblem(
-  db: TransactionClient,
-  {
-    id,
-    model,
-    row,
-    text,
-  }: { id: string; model: VocabularyModel; row: VocabularyRow; text: string },
-): Promise<string | null> {
-  const existing = await findSameText(db, { id, model, row, text });
-
-  if (existing) {
-    return `${model} ${existing} already holds "${text}" in this language. Fix the lessons that show this one to use that row instead.`;
-  }
-
-  return model === "Word" ? tilesProblem(db, { row, text }) : null;
 }
 
 /**
