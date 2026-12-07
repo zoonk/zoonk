@@ -1,0 +1,19 @@
+{
+  "caseId": "en-diabetes-with-kidney-disease",
+  "challenger": {
+    "costUsd": 0.00039150000000000003,
+    "durationMs": 3893.322209,
+    "hash": "81f182c72dcf2c98804f39a1004a03311ca2a2a9b946d471890a7e3b87298ca6",
+    "systemPromptHash": "e2b4003750467bb56991cb3aeefde92f4f11351eb1a0a78bcc69ada8791ebeca",
+    "userPromptHash": "2ebb5a966885a89dc8dd3ac14da957d790dce2231fcf6cc999a75e9e56b20c5c"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.000405,
+    "durationMs": 4158.9857919999995,
+    "hash": "8d2228d3367818cf680608e2357f2a14c06fe55326c172b91fb6c66e735341f1",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "2ebb5a966885a89dc8dd3ac14da957d790dce2231fcf6cc999a75e9e56b20c5c"
+  },
+  "run": 2
+}

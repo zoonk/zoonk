@@ -6,7 +6,6 @@ private struct MockResultChoices {
   var showsDetails = false
   var opened: Set<String> = []
   var plan = MockPlanAnswers()
-  var speakingTask: MockSpeaking.Task?
   /// The question to review at the top of its list where the learner last left it, nil at the
   /// list's start: either layout opens the list there.
   var reviewPlace: String?
@@ -70,6 +69,37 @@ private struct ReviewList<Content: View>: View {
   }
 }
 
+/// Main's `ScoreStep`: the score and what it's made of; on a phone the questions to review follow
+/// them, and where the steps have a pane beside them, that pane holds the questions instead.
+private struct MockScoreStep<Score: View, Review: View>: View {
+  let items: [MockReviewItem]
+  @Binding var place: String?
+  @ViewBuilder let score: Score
+  @ViewBuilder let review: Review
+
+  @Environment(\.isPaneSplit) private var isSplit
+
+  init(
+    review items: [MockReviewItem], place: Binding<String?>, @ViewBuilder score: () -> Score,
+    @ViewBuilder review: () -> Review
+  ) {
+    self.items = items
+    _place = place
+    self.score = score()
+    self.review = review()
+  }
+
+  var body: some View {
+    ReviewList(review: items, place: $place) {
+      score
+
+      if !isSplit {
+        review
+      }
+    }
+  }
+}
+
 struct MockResultView: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
@@ -81,74 +111,101 @@ struct MockResultView: View {
     view.purpose == .placement ? nil : .mock(blockId: view.blockId)
   }
 
-  /// The report, then what the mock earned, one screen each; the way on is the last screen's.
+  /// A task's own result opens over the mock's, as main's link does, so its buddy can open over it.
+  private func openTask(_ task: MockSpeaking.Task) {
+    router.open(.conversation(conversationId: task.conversationId))
+  }
+
+  /// Main's steps, then what the mock earned, one screen each; the way on is the last screen's.
   var body: some View {
     ResultStory(
       earned: StoryBeat.earned(from: view.day, id: "mock:\(view.blockId)"), goalID: view.goalId
-    ) { next in
-      page(next: next)
+    ) { page in
+      ResultSteps(page: page, steps: steps, ask: ask, aside: aside) {
+        actions
+      }
+      .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
+      .navigationTitle(MockLabels.title(number: view.number))
+      .toolbar {
+        if hasDetails {
+          ToolbarItem(placement: .topBarTrailing) {
+            Button {
+              choices.showsDetails = true
+            } label: {
+              Text("Details", tableName: "Mock")
+            }
+          }
+        }
+      }
+      .sheet(isPresented: $choices.showsDetails) { details }
     } wayOn: {
       storyActions
     }
   }
 
-  private func page(next: (() -> Void)?) -> some View {
-    PaneSplit {
-      ZoonkList {
-        scoreSections
-        diagnosisSections
-        partSections
-      }
-    } secondary: {
+  /// Main's `getResultSteps`: the score with what supports it, each essay, the speaking paper, then
+  /// the plan, which sits beside the steps where there are two panes. On a phone the score's step
+  /// also holds the questions to review.
+  private var steps: [ResultStep] {
+    var steps: [ResultStep] = []
+
+    if showsScore {
+      steps.append(
+        ResultStep(id: "score", layout: .page) {
+          MockScoreStep(review: view.review, place: $choices.reviewPlace) {
+            scoreSections
+            diagnosisSections
+          } review: {
+            reviewSections
+          }
+        })
+    }
+
+    for (index, essay) in view.essays.enumerated() {
+      steps.append(
+        ResultStep(id: "essay-\(essay.itemId)") {
+          MockEssaySections(run: run, essay: essay, number: index + 1, total: view.essays.count)
+        })
+    }
+
+    if let speaking = view.speaking {
+      steps.append(
+        ResultStep(id: "speaking") {
+          MockSpeakingSection(paper: speaking, open: openTask)
+        })
+    }
+
+    if hasPlan {
+      steps.append(
+        ResultStep(
+          id: "plan", beside: true,
+          finalAction: choices.plan.isAsking(view.adapt)
+            ? AnyView(MockPlanAnswerButtons(run: run, inBar: true, answers: $choices.plan)) : nil
+        ) {
+          planSections(answersInBar: true)
+        })
+    }
+
+    return steps
+  }
+
+  /// Main's aside beside the steps: the plan, then the questions to review.
+  private var aside: AnyView? {
+    let review = showsScore && !view.review.isEmpty
+    guard review || hasPlan else { return nil }
+
+    return AnyView(
       ReviewList(review: view.review, place: $choices.reviewPlace) {
         planSections(answersInBar: false)
-        reviewSections
-      }
-      .bottomBar(ask: ask) {
-        if let next {
-          ResultContinueButton(action: next)
-        } else {
-          actions
+        if review {
+          reviewSections
         }
-      }
-    } single: {
-      // Main's steps in order: the score with what supports it and the questions to review, then
-      // each part, then the plan.
-      ReviewList(review: view.review, place: $choices.reviewPlace) {
-        scoreSections
-        diagnosisSections
-        reviewSections
-        partSections
-        planSections(answersInBar: true)
-      }
-      .bottomBar(ask: ask) {
-        if choices.plan.isAsking(view.adapt) {
-          MockPlanAnswerButtons(run: run, inBar: true, answers: $choices.plan)
-        } else if let next {
-          ResultContinueButton(action: next)
-        } else {
-          actions
-        }
-      }
-    }
-    .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
-    .navigationTitle(MockLabels.title(number: view.number))
-    .toolbar {
-      if hasDetails {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            choices.showsDetails = true
-          } label: {
-            Text("Details", tableName: "Mock")
-          }
-        }
-      }
-    }
-    .sheet(isPresented: $choices.showsDetails) { details }
-    .sheet(item: $choices.speakingTask) { task in
-      ConversationScreen(conversationId: task.conversationId)
-        .zoonkSheet()
-    }
+      })
+  }
+
+  private var hasPlan: Bool {
+    view.result?.preparation.map { $0.after != $0.before } == true
+      || view.adapt != nil || !(view.result?.movedTopics?.isEmpty ?? true)
   }
 
   private var gradesEssays: Bool {
@@ -175,10 +232,14 @@ struct MockResultView: View {
       MockAnswersSection(result: result)
 
       if result.areas.count > 1 {
-        MockAreaSection(result: result, opened: $choices.opened)
+        MockAreaSection(
+          result: result, inPoints: view.scoreNotes.counts != .rightAnswers, opened: $choices.opened
+        )
       } else if result.topics.count > 1 {
         Section {
-          MockTopicRows(topics: result.topics, opened: $choices.opened.contains("topics"))
+          MockTopicRows(
+            topics: result.topics, inPoints: view.scoreNotes.counts != .rightAnswers,
+            opened: $choices.opened.contains("topics"))
         } header: {
           SectionTitle(Text("By topic", tableName: "Mock", comment: "Each topic's result"))
         }
@@ -220,7 +281,7 @@ struct MockResultView: View {
     }
 
     if let speaking = view.speaking {
-      MockSpeakingSection(paper: speaking) { choices.speakingTask = $0 }
+      MockSpeakingSection(paper: speaking, open: openTask)
     }
   }
 
@@ -608,9 +669,16 @@ private struct MockScoreSections: View {
 
   /// A range leads on its own, so only the other scores take a line that names the number.
   private var score: (label: String, value: String) {
-    if let points = result.points {
+    if let points = result.points, view.scoreNotes.counts != .rightAnswers {
       return (
-        String(localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
+        view.scoreNotes.counts == .rawPoints
+          ? String(
+            localized: "Raw points", table: "Mock",
+            comment:
+              "Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score)."
+          )
+          : String(
+            localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
         MockLabels.points(points.earned, of: points.asked)
       )
     }
@@ -705,13 +773,27 @@ private struct MockScoreSections: View {
         String(
           localized: "The real exam ranks you against the other candidates.",
           table: "Mock", comment: "A relative exam score"))
-      lines.append(
-        String(
-          localized: "This mock exam shows how many you got right.", table: "Mock",
-          comment: "What a mock of a relative exam shows"))
+    }
+
+    if notes.noticeScoring != nil || notes.relative || notes.scale.map({ $0.score == nil }) == true
+    {
+      lines.append(countsLine(notes.counts))
     }
 
     return lines.isEmpty ? nil : lines.joinedSentences()
+  }
+
+  private func countsLine(_ counts: MockScoreNotes.Counts) -> String {
+    switch counts {
+    case .points:
+      String(localized: "This mock exam shows your points.", table: "Mock")
+    case .rawPoints:
+      String(
+        localized: "This mock exam shows your raw points, before the real exam converts them.",
+        table: "Mock")
+    case .rightAnswers:
+      String(localized: "This mock exam shows how many you got right.", table: "Mock")
+    }
   }
 }
 
@@ -719,6 +801,8 @@ private struct MockScoreSections: View {
 /// range, the widest first since that's the one the estimate is least sure of.
 private struct MockAreaSection: View {
   let result: MockResult
+  /// Rows count points where the headline does, so they add up to it.
+  let inPoints: Bool
   @Binding var opened: Set<String>
 
   @Environment(\.stacksContent) private var isStacked
@@ -733,7 +817,8 @@ private struct MockAreaSection: View {
           row(area)
         } else {
           DisclosureGroup(isExpanded: $opened.contains("area:\(area.name)")) {
-            MockTopicRows(topics: topics, opened: $opened.contains("topics:\(area.name)"))
+            MockTopicRows(
+              topics: topics, inPoints: inPoints, opened: $opened.contains("topics:\(area.name)"))
           } label: {
             row(area)
           }
@@ -796,6 +881,10 @@ private struct MockAreaSection: View {
         return Text(MockLabels.range(low: score.low, high: score.high))
       }
 
+      if inPoints, let points = area.points {
+        return Text(MockLabels.points(points.earned, of: points.asked))
+      }
+
       return Text(
         "\(MockLabels.number(area.correct)) of \(area.total)", tableName: "Mock",
         comment: "An area's right answers")
@@ -815,6 +904,7 @@ private struct MockTopicRows: View {
   private static let shown = 5
 
   let topics: [MockResult.Topic]
+  let inPoints: Bool
   @Binding var opened: Bool
 
   var body: some View {
@@ -843,10 +933,15 @@ private struct MockTopicRows: View {
 
   private func row(_ topic: MockResult.Topic) -> some View {
     LabeledContent {
-      Text(
-        "\(topic.correct) of \(topic.total)", tableName: "Mock",
-        comment: "A topic's right answers"
-      )
+      Group {
+        if inPoints, let points = topic.points {
+          Text(MockLabels.points(points.earned, of: points.asked))
+        } else {
+          Text(
+            "\(topic.correct) of \(topic.total)", tableName: "Mock",
+            comment: "A topic's right answers")
+        }
+      }
       .monospacedDigit()
     } label: {
       Text(topic.name)
@@ -1348,6 +1443,7 @@ private struct MockSkipRows: View {
           ButtonRow {
             MockPlanAnswerButtons(run: run, inBar: false, answers: $answers)
           }
+          .layoutCellControl("button")
         }
       }
 

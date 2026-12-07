@@ -165,7 +165,7 @@ export function useStepGrading({
       if (outcome?.status === "graded") {
         dispatch({
           counts: outcome.grade.checked !== false,
-          result: fromSpokenGrade({ grade: outcome.grade, step }),
+          result: fromSpokenGrade({ audio, grade: outcome.grade, step }),
           stepId,
           type: "checkResolved",
         });

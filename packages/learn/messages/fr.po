@@ -84,6 +84,7 @@ msgstr "Sauté"
 #: src/language/level-test/level-test-results.tsx
 #: src/language/pattern/language-pattern-screen.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
 #: src/placement-test/placement-test-flow.tsx
@@ -255,6 +256,17 @@ msgstr "Plus de temps"
 msgctxt "_BQlil"
 msgid "Daily study time"
 msgstr "Durée quotidienne"
+
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "Chiffres donnés à titre d’exemple, pas des données réelles"
+
+#: src/_components/data-note.tsx
+#: src/onboarding/understood/understood-source-link.tsx
+msgctxt "_gUYR-"
+msgid "Source: {source}"
+msgstr "Source : {source}"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
@@ -1254,6 +1266,12 @@ msgstr "Bien deviné !"
 msgctxt "--l7ni"
 msgid "Not quite"
 msgstr "Ce n’est pas ça"
+
+#. Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.
+#: src/_components/verdict-bar.tsx
+msgctxt "jL04fm"
+msgid "Not counted"
+msgstr "Non comptée"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "pWC3pf"
@@ -2288,9 +2306,11 @@ msgctxt "oTjSo7"
 msgid "What to get across"
 msgstr "Ce que tu dois exprimer"
 
+#. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #. A week's live voice call in the language being learned, a lesson with no pass mark.
 #. The name of a study step: the week's live voice call in the language being learned.
 #: src/challenge/challenge-call-intro.tsx
+#: src/language-aim/language-focus-words.ts
 #: src/language/conversation/conversation-labels.ts
 #: src/language/conversation/conversation-live.tsx
 #: src/session/use-block-copy.ts
@@ -3345,12 +3365,6 @@ msgctxt "4Ythsw"
 msgid "Search countries"
 msgstr "Rechercher un pays"
 
-#. {variety} is a language with its country, such as “Portuguese (Brazil)”. It always follows the colon, so it never needs an article or a case.
-#: src/country/use-country-lines.ts
-msgctxt "J3aEI6"
-msgid "Lesson language: {variety}"
-msgstr "Langue des leçons : {variety}"
-
 #: src/course/use-level-name.ts
 msgctxt "9uOFF3"
 msgid "Overview"
@@ -3519,6 +3533,7 @@ msgstr "{count, plural, other {# fois}}"
 
 #: src/exam/exam-map-section.tsx
 #: src/syllabus/subject-screen.tsx
+#: src/syllabus/subject-write-bar.tsx
 msgctxt "tLzh0I"
 msgid "{share} of the exam"
 msgstr "{share} de l’examen"
@@ -5062,6 +5077,7 @@ msgid ", up next"
 msgstr ", à suivre"
 
 #: src/journey/path-phase-row.tsx
+#: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
 #: src/session/session-queue.tsx
@@ -5437,11 +5453,49 @@ msgctxt "vzHrGX"
 msgid "Here's what to study next."
 msgstr "Voici ce que tu vas étudier ensuite."
 
+#: src/journey/unit-call-row.tsx
+#: src/today/today-block-row.tsx
+msgctxt "bUQLj8"
+msgid ", skipped"
+msgstr ", sautée"
+
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
 msgctxt "OIMmZ8"
 msgid "How far do you want to go?"
 msgstr "Jusqu’où veux-tu aller ?"
+
+#. A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "r0q_a1"
+msgid "Balanced"
+msgstr "Équilibré"
+
+#. Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.
+#: src/language-aim/language-focus-words.ts
+msgctxt "mUFo4P"
+msgid "More speaking: practice you say out loud. A short call after each unit needs a subscription."
+msgstr "Plus de conversation : des exercices à dire à voix haute. Un abonnement est nécessaire pour avoir un court appel après chaque unité."
+
+#. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
+#: src/language-aim/language-focus-words.ts
+msgctxt "P-v23D"
+msgid "More speaking: a short call after each unit and practice you say out loud"
+msgstr "Plus de conversation : un court appel après chaque unité et des exercices à dire à voix haute"
+
+#. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "8hQwmQ"
+msgid "What to practice most"
+msgstr "Que pratiquer en priorité"
+
+#: src/language-aim/language-focus.tsx
+#: src/onboarding/understood/understood-aim-picker.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/understood-row.tsx
+msgctxt "C9D4Tz"
+msgid "Edit {field}"
+msgstr "Modifier {field}"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "DV8li2"
@@ -5733,7 +5787,9 @@ msgctxt "l3VAtp"
 msgid "The call didn't start. Try again in a moment."
 msgstr "L’appel n’a pas démarré. Réessaie dans un instant."
 
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "7YNWfY"
 msgid "Call {name}"
 msgstr "Appeler {name}"
@@ -5943,7 +5999,9 @@ msgctxt "WPHuGO"
 msgid "Unit challenge"
 msgstr "Défi de l’unité"
 
+#. A short live voice call after a unit whose character and situation aren't written yet.
 #: src/language/conversation/conversation-labels.ts
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "waQKY7"
 msgid "Practice call"
 msgstr "Appel d’entraînement"
@@ -6541,7 +6599,7 @@ msgid "The rule"
 msgstr "La règle"
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-verdict.tsx
 #: src/session/question-block/question-feedback.tsx
 #: src/wait/wait-quiz.tsx
 msgctxt "HvLGEN"
@@ -6554,7 +6612,7 @@ msgid "You've got this rule."
 msgstr "Tu maîtrises cette règle."
 
 #: src/language/pattern/pattern-drill.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "Entraînement terminé"
@@ -6711,16 +6769,6 @@ msgid "Words that were hard to say come back here."
 msgstr "Les mots difficiles à prononcer reviennent ici."
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "kA_8QW"
-msgid "We heard “{heard}”"
-msgstr "Nous avons entendu « {heard} »"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "XYrbkk"
-msgid "Nothing said this time"
-msgstr "Aucun mot prononcé cette fois"
-
-#: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "qEUeVi"
 msgid "We couldn't hear the whole sentence. Try again."
 msgstr "On n’a pas entendu toute la phrase. Réessaie."
@@ -6737,19 +6785,25 @@ msgid "Say the sentence after “Speak now”"
 msgstr "Dis la phrase après « Parle maintenant »"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "uyl5ga"
-msgid "Continue studying"
-msgstr "Continuer à étudier"
+msgctxt "tEkD6s"
+msgid "Sentence {current, number} of {total, number}"
+msgstr "Phrase {current, number} sur {total, number}"
 
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"
 msgstr "Redis-le"
 
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "tEkD6s"
-msgid "Sentence {current, number} of {total, number}"
-msgstr "Phrase {current, number} sur {total, number}"
+#: src/language/pronunciation/pronunciation-round-end.tsx
+msgctxt "uyl5ga"
+msgid "Continue studying"
+msgstr "Continuer à étudier"
+
+#: src/language/pronunciation/pronunciation-verdict.tsx
+msgctxt "kA_8QW"
+msgid "We heard “{heard}”"
+msgstr "Nous avons entendu « {heard} »"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -6757,9 +6811,9 @@ msgid "Listen"
 msgstr "Écouter"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "bOkF-3"
-msgid "Listen slowly"
-msgstr "Écouter lentement"
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "Lentement"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ZuxJ26"
@@ -8131,10 +8185,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "L’épreuve pratique ne peut pas faire partie d’un examen blanc."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "Cet examen blanc était plus court et n’incluait donc pas {name}."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "{name} figure uniquement dans les examens blancs complets."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8157,6 +8212,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "Environ {score} sur l’échelle de l’examen, de {min} à {max}."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "Cet examen blanc affiche tes points."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "Cet examen blanc affiche tes points bruts, avant leur conversion par l’examen réel."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "Cet examen blanc indique ton nombre de bonnes réponses."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "Comment l’examen officiel est noté : {rule}"
@@ -8165,11 +8235,6 @@ msgstr "Comment l’examen officiel est noté : {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "Le vrai examen te classe parmi les autres candidats."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "Cet examen blanc indique ton nombre de bonnes réponses."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8538,6 +8603,12 @@ msgstr "En baisse par rapport à {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "En hausse par rapport à {before}"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Points bruts"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -10000,13 +10071,6 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "Matières que tu connais bien"
 
-#: src/onboarding/understood/understood-aim-picker.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/understood-row.tsx
-msgctxt "C9D4Tz"
-msgid "Edit {field}"
-msgstr "Modifier {field}"
-
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
 msgid "{year}, to be confirmed"
@@ -10117,12 +10181,6 @@ msgstr "Voici ce qu’on a compris"
 msgctxt "GFj9pN"
 msgid "These goals share your daily time."
 msgstr "Ces objectifs se partagent ton temps d’étude quotidien."
-
-#: src/onboarding/understood/understood-source-link.tsx
-#: src/visuals/chart-frame.tsx
-msgctxt "_gUYR-"
-msgid "Source: {source}"
-msgstr "Source : {source}"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"
@@ -11020,6 +11078,12 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "Déplacer la date de ton examen vers le {date} ?"
 
+#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
+#: src/plan/use-change-sentence.ts
+msgctxt "8CYih_"
+msgid "You skipped most of your calls lately."
+msgstr "Tu as sauté la plupart de tes appels dernièrement."
+
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11194,6 +11258,18 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "Étudier jusqu’au niveau {level} ?"
 
+#. Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.
+#: src/plan/use-operation-question.ts
+msgctxt "qzofsr"
+msgid "Practice conversation most?"
+msgstr "Pratiquer surtout la conversation ?"
+
+#. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
+#: src/plan/use-operation-question.ts
+msgctxt "e2b5Nz"
+msgid "Practice reading, listening, writing and speaking evenly?"
+msgstr "Pratiquer la lecture, l’écoute, l’expression écrite et l’expression orale de façon équilibrée ?"
+
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11361,6 +11437,16 @@ msgstr "Plus d’explications dès maintenant."
 msgctxt "0Ar6uy"
 msgid "You now study up to {level}."
 msgstr "Tu vises maintenant le niveau {level}."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "69u3lp"
+msgid "Your plan now practices conversation most."
+msgstr "Ton plan privilégie maintenant la conversation."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "64eyfz"
+msgid "Your plan now practices reading, listening, writing and speaking evenly."
+msgstr "Ton plan travaille maintenant la lecture, l’écoute, l’expression écrite et l’expression orale de façon équilibrée."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"
@@ -12792,6 +12878,12 @@ msgctxt "mTTGVX"
 msgid "Skip this review for today"
 msgstr "Sauter cette révision pour aujourd’hui"
 
+#. A menu item that skips the short live call after a unit. It doesn't come back another day.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "AsEGDY"
+msgid "Skip this call"
+msgstr "Sauter cet appel"
+
 #. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
 #: src/session/study-block-skip-menu.tsx
 msgctxt "QHZcVg"
@@ -13190,6 +13282,48 @@ msgctxt "VCI_Bp"
 msgid "Here's what it says:"
 msgstr "Voici ce qui est dit :"
 
+#. Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.
+#: src/speech/spoken-dispute.tsx
+msgctxt "CiCYxA"
+msgid "I said it right"
+msgstr "Je l’ai dit correctement"
+
+#. After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4ETOMK"
+msgid "We couldn't take this answer back. Wait a moment and try “{action}” again."
+msgstr "Nous n’avons pas pu annuler cette réponse. Attends un instant et réessaie « {action} »."
+
+#. After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake.
+#: src/speech/spoken-dispute.tsx
+msgctxt "c4Top6"
+msgid "This answer already counted as a mistake."
+msgstr "Cette réponse a déjà été comptée comme une erreur."
+
+#. After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Io44LE"
+msgid "Our team can listen to this recording and fix how we check speech."
+msgstr "Notre équipe peut écouter cet enregistrement et améliorer l’évaluation des réponses orales."
+
+#. Button that sends the learner's recording to our team again, after the first send failed.
+#: src/speech/spoken-dispute.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Réessayer l’envoi"
+
+#. Button that sends the recording of the learner's spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "4nDomF"
+msgid "Send recording"
+msgstr "Envoyer l’enregistrement"
+
+#. After the learner sent the recording of their spoken answer to our team.
+#: src/speech/spoken-dispute.tsx
+msgctxt "Dj9BIG"
+msgid "Recording sent"
+msgstr "Enregistrement envoyé"
+
 #. Marks a topic that comes up often in the exam.
 #: src/syllabus/frequency-chip.tsx
 msgctxt "tSwkMF"
@@ -13408,11 +13542,6 @@ msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# question} other {# questions}}"
 
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "dCMmZj"
-msgid "{share} of the score"
-msgstr "{share} du Score"
-
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Ycseyb"
 msgid "{count, plural, one {last answer} other {last # answers}}"
@@ -13607,20 +13736,9 @@ msgid "Keep learning"
 msgstr "Continuer à apprendre"
 
 #: src/today/today-block-row.tsx
-msgctxt "bUQLj8"
-msgid ", skipped"
-msgstr ", sautée"
-
-#: src/today/today-block-row.tsx
 msgctxt "3ojf5v"
 msgid ", locked until more free lessons come back"
 msgstr ", verrouillé jusqu’au retour des leçons gratuites"
-
-#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
-#: src/today/today-block-row.tsx
-msgctxt "pE58D7"
-msgid "Extra"
-msgstr "En plus"
 
 #: src/today/today-change-notice.tsx
 msgctxt "ZoDO4s"
@@ -13976,6 +14094,12 @@ msgctxt "0cmsKD"
 msgid "Your draft is saved"
 msgstr "Ton brouillon est enregistré"
 
+#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
+#: src/today/today-title-marks.tsx
+msgctxt "pE58D7"
+msgid "Extra"
+msgstr "En plus"
+
 #: src/today/today-up-next.tsx
 msgctxt "oAkgEE"
 msgid "Up next in your plan"
@@ -14281,6 +14405,57 @@ msgctxt "qigA3g"
 msgid "Keep this one"
 msgstr "Garder celle-ci"
 
+#: src/writing/writing-criteria.tsx
+msgctxt "G_D1yr"
+msgid "The exam notice doesn't say how many points each criterion is worth."
+msgstr "L’avis d’examen ne précise pas le nombre de points attribués à chaque critère."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "pU5Oul"
+msgid "Graded by level. A points estimate isn't available for this answer yet."
+msgstr "Évaluation par niveau. Aucune estimation en points n’est encore disponible pour cette réponse."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "JrF1rx"
+msgid "Criteria and points from the exam notice."
+msgstr "Critères et points indiqués dans l’avis d’examen."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "dMVJUV"
+msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
+msgstr "Critères et points indiqués dans l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner."
+
+#: src/writing/writing-criteria.tsx
+msgctxt "LLXwbj"
+msgid "{score} of {max}"
+msgstr "{score} sur {max}"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "xZdNA0"
+msgid "Criteria"
+msgstr "Critères"
+
+#. Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.
+#: src/writing/writing-criteria.tsx
+msgctxt "xJqhPm"
+msgid "not counted"
+msgstr "non pris en compte"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "H9233U"
+msgid "Score by criterion"
+msgstr "Score par critère"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "vtwv7b"
+msgid "See comments"
+msgstr "Voir les commentaires"
+
+#: src/writing/writing-criteria.tsx
+msgctxt "wCgTu5"
+msgid "Comments"
+msgstr "Commentaires"
+
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
 msgid "0 of {lines} lines"
@@ -14547,51 +14722,6 @@ msgctxt "8Fj-Q0"
 msgid "Still to work on: {criteria}"
 msgstr "À travailler encore : {criteria}"
 
-#: src/writing/writing-result.tsx
-msgctxt "G_D1yr"
-msgid "The exam notice doesn't say how many points each criterion is worth."
-msgstr "L’avis d’examen ne précise pas le nombre de points attribués à chaque critère."
-
-#: src/writing/writing-result.tsx
-msgctxt "pU5Oul"
-msgid "Graded by level. A points estimate isn't available for this answer yet."
-msgstr "Évaluation par niveau. Aucune estimation en points n’est encore disponible pour cette réponse."
-
-#: src/writing/writing-result.tsx
-msgctxt "JrF1rx"
-msgid "Criteria and points from the exam notice."
-msgstr "Critères et points indiqués dans l’avis d’examen."
-
-#: src/writing/writing-result.tsx
-msgctxt "dMVJUV"
-msgid "Criteria and points from the exam notice. The answer key is ours, for practice."
-msgstr "Critères et points indiqués dans l’avis d’examen. Nous avons préparé le corrigé pour t’entraîner."
-
-#: src/writing/writing-result.tsx
-msgctxt "LLXwbj"
-msgid "{score} of {max}"
-msgstr "{score} sur {max}"
-
-#: src/writing/writing-result.tsx
-msgctxt "xZdNA0"
-msgid "Criteria"
-msgstr "Critères"
-
-#: src/writing/writing-result.tsx
-msgctxt "H9233U"
-msgid "Score by criterion"
-msgstr "Score par critère"
-
-#: src/writing/writing-result.tsx
-msgctxt "vtwv7b"
-msgid "See comments"
-msgstr "Voir les commentaires"
-
-#: src/writing/writing-result.tsx
-msgctxt "wCgTu5"
-msgid "Comments"
-msgstr "Commentaires"
-
 #: src/writing/writing-screen.tsx
 msgctxt "scAuEr"
 msgid "Rewrite"
@@ -14709,35 +14839,15 @@ msgid "Rewrite what needs work"
 msgstr "Réécris ce qui peut être amélioré"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "7Q6f_R"
-msgid "Start with the points the question asks for."
-msgstr "Commence par les points demandés dans la question."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "QMI2b6"
 msgid "Write an answer"
 msgstr "Rédiger une réponse"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "ympxc-"
-msgid "Reread the question and write about what it asks."
-msgstr "Relis la question et réponds à ce qui est demandé."
-
-#: src/writing/writing-zero-step.ts
-msgctxt "uYf4Eh"
-msgid "Check what kind of text the question asks for, and write that."
-msgstr "Vérifie quel type de texte est demandé et rédige-le."
 
 #. The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked.
 #: src/writing/writing-zero-step.ts
 msgctxt "bzU48P"
 msgid "Write it in the form asked"
 msgstr "Rédige dans le format demandé"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "aIyijN"
-msgid "Develop each point the question asks for until you reach it."
-msgstr "Développe chaque point demandé jusqu’à atteindre la longueur minimale."
 
 #. The next step of a written answer zeroed for being shorter than the exam's minimum number of lines.
 #: src/writing/writing-zero-step.ts
@@ -14746,19 +14856,9 @@ msgid "Reach the minimum length"
 msgstr "Atteindre la longueur minimale"
 
 #: src/writing/writing-zero-step.ts
-msgctxt "taNC0x"
-msgid "Take the support text as a starting point, not as your answer."
-msgstr "Prends le texte fourni comme point de départ, pas comme réponse."
-
-#: src/writing/writing-zero-step.ts
 msgctxt "iQwWzc"
 msgid "Use your own words"
 msgstr "Utilise tes propres mots"
-
-#: src/writing/writing-zero-step.ts
-msgctxt "1L_DMq"
-msgid "Remove names, signatures and marks that aren't part of the answer."
-msgstr "Supprime les noms, signatures et marques qui ne font pas partie de la réponse."
 
 #: src/writing/writing-zero-step.ts
 msgctxt "DsBKHH"

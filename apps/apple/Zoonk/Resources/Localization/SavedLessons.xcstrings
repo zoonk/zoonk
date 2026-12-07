@@ -703,6 +703,7 @@
       }
     },
     "Show more" : {
+      "comment" : "A button under a list that loads more of its rows.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -26,34 +26,13 @@ export type Command =
   | { name: "login"; repair?: true }
   | { name: "logout" }
   | AuditClipsCommand
+  | { name: "disputedTakes" }
   | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
 type RequestCommand = Extract<Command, { name: "request" }>;
 
-type Options = {
-  after?: string;
-  apply?: boolean;
-  batch?: string;
-  breadth?: string;
-  by?: string;
-  check?: boolean;
-  choice?: string;
-  country?: string;
-  fields?: string;
-  "ids-file"?: string;
-  limit?: string;
-  offset?: string;
-  order?: string;
-  out?: string;
-  paper?: string;
-  reason?: string;
-  repair?: boolean;
-  resume?: string;
-  sum?: string;
-  "voiced-before"?: string;
-  where?: string[];
-};
+type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
 
 type CommandSpec = {
   arguments: number | "any" | "at least one";
@@ -111,11 +90,13 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
   ],
   ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
+  ["staff repair-language-start", goalRepair("/staff/language-start-repair")],
   ["staff repair-warm-up", goalRepair("/staff/warm-up-repair")],
   [
     "staff audit-clips",
     { arguments: 1, build: auditClipsCommand, options: ["out", "voiced-before"] },
   ],
+  ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
   [
     "staff lesson-activities",
     { arguments: "any", build: lessonActivitiesCommand, options: ["ids-file", "out", "resume"] },

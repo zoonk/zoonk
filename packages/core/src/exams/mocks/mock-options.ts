@@ -1,7 +1,6 @@
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPartQuestions } from "../../library/exams/part-questions";
-import { getPlannedSubjectQuestions } from "../../library/exams/subject-questions";
 import { namesMatch } from "../_utils/name-match";
 import { type MockOptionView, type MockShape } from "./mock-contract";
 import { listDayOptions } from "./mock-day-options";
@@ -9,9 +8,10 @@ import { estimateMockMinutes } from "./mock-estimate";
 import { type MockTypedPart, listMockLeftOut } from "./mock-left-out";
 import { type SubjectShare } from "./mock-subject-shares";
 import { type UnpickedChoice } from "./mock-unpicked";
+import { listObjectiveSubjectQuestions } from "./objective-subject-parts";
 import { countSubjectPaperQuestions, isPartOfAnother } from "./subject-paper-size";
 import { getSubjectPace } from "./subject-sections";
-import { getQuestionGroup, isQuestionSubject } from "./written-subject";
+import { isQuestionSubject, namesObjectiveSitting } from "./written-subject";
 
 export type MockOption = MockOptionView;
 
@@ -50,21 +50,35 @@ export function isOptionArea({
 }
 
 export function getSubjectShares(structure: ExamStructure | null): SubjectShare[] {
-  const objective = (structure?.subjects ?? []).filter(
-    (subject) => structure && isQuestionSubject({ structure, subject }),
+  if (!structure) {
+    return [];
+  }
+
+  const objective = structure.subjects.filter((subject) =>
+    isQuestionSubject({ structure, subject }),
   );
 
-  const shares = objective.map((subject) => {
-    const whole = objective.find((other) => other.name === subject.partOf);
-    const group = structure ? getQuestionGroup({ structure, subject }) : null;
+  const names = new Set(objective.map((subject) => subject.name));
 
-    return {
+  const placements = objective.map((subject) => ({
+    parts: listObjectiveSubjectQuestions({ structure, subject }),
+    subject,
+  }));
+
+  const hasSharedPapers = placements.some(({ parts }) => parts.length > 1);
+
+  const shares = placements.flatMap(({ parts, subject }): SubjectShare[] => {
+    const partOf = subject.partOf && names.has(subject.partOf) ? subject.partOf : null;
+
+    return parts.map(({ part, questions }) => ({
       group:
-        group && structure && getPartQuestions({ name: group, structure }) !== null ? group : null,
+        part && (hasSharedPapers || getPartQuestions({ name: part, structure }) !== null)
+          ? part
+          : null,
       name: subject.name,
-      partOf: whole ? whole.name : null,
-      questions: structure ? getPlannedSubjectQuestions({ structure, subject }) || null : null,
-    };
+      partOf,
+      questions: questions || null,
+    }));
   });
 
   const counted = shares.some((share) => share.questions !== null);
@@ -74,7 +88,10 @@ export function getSubjectShares(structure: ExamStructure | null): SubjectShare[
       return [share];
     }
 
-    return counted ? [] : [{ ...share, even: true, questions: 1 }];
+    const named =
+      hasSharedPapers && namesObjectiveSitting({ part: share.group ?? null, structure });
+
+    return counted && !named ? [] : [{ ...share, even: true, questions: 1 }];
   });
 }
 

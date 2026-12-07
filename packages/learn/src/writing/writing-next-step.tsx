@@ -29,7 +29,7 @@ export function NextStepCard({
 }: {
   example: string | null | undefined;
   quote: string | null | undefined;
-  text: string;
+  text?: string;
   title: string;
 }) {
   const t = useExtracted();
@@ -44,7 +44,7 @@ export function NextStepCard({
       {quote && (
         <blockquote className={cn(ESSAY_QUOTE_CLASS, "border-warning italic")}>{quote}</blockquote>
       )}
-      <p className="text-pretty">{text}</p>
+      {text && <p className="text-pretty">{text}</p>}
       {example && (
         <p className="text-muted-foreground text-sm text-pretty">
           {t("For example: {example}", { example })}

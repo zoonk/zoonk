@@ -1,19 +1,19 @@
 "use client";
 
-import { Badge } from "@zoonk/ui/components/badge";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Loader2Icon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { KindMark } from "../_components/kind-tile";
 import { TITLE_ROW_CLASS } from "../_components/title-row";
 import { useFormatDuration } from "../_utils/time-format";
+import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 import { isAlreadyFixed } from "../session/block-kind";
 import { type DayStep } from "../session/session-types";
 import { useBlockTitle } from "../session/use-block-copy";
 import { TodayBlockOptions } from "./today-block-options";
 import { useTodayScreen } from "./today-context";
 import { NEXT_TITLE_ID } from "./today-ids";
-import { NextLine } from "./today-next-line";
+import { NextConnection, NextLine } from "./today-next-line";
 import { getLessonAgainId, isFinished } from "./today-queue";
 import { ROW_MARK_CLASS, RowMark } from "./today-row-mark";
 import { LessonAgainLink, ROW_OPEN_CLASS, RowOpen } from "./today-row-open";
@@ -21,6 +21,7 @@ import {
   type BackAgain,
   BackAgainMark,
   DraftMark,
+  ExtraTag,
   useBackAgain,
   useDraftSaved,
 } from "./today-title-marks";
@@ -87,12 +88,14 @@ function RowName({
   block,
   isNext,
   reason,
+  situation,
   status,
   title,
 }: {
   block: DayStep;
   isNext: boolean;
   reason: BackAgain | null;
+  situation: string | null;
   status: string;
   title: string;
 }) {
@@ -108,6 +111,12 @@ function RowName({
       id={isNext ? NEXT_TITLE_ID : undefined}
     >
       {title}
+      {situation && (
+        <span className="text-muted-foreground font-normal">
+          {" · "}
+          {situation}
+        </span>
+      )}
       {reason && <BackAgainMark isNext={isNext} reason={reason} />}
       {block.hasWritingDraft && <DraftMark isNext={isNext} />}
       {status && <span className="sr-only">{status}</span>}
@@ -127,15 +136,24 @@ function RowTarget({
   opens: boolean;
 }) {
   const title = useBlockTitle()(block);
+  const unitCall = block.checkpoint?.unitCall;
+  const situation = useUnitCallName()(unitCall ?? {}).situation;
   const { capped } = useTodayScreen();
   const draftSaved = useDraftSaved()(block);
   const status = `${draftSaved}${useRowStatus(block, capped.has(block.position))}`;
   const reason = useBackAgain(block);
-  const label = `${title}${status}`;
+  const label = `${title}${situation ? ` · ${situation}` : ""}${status}`;
   const describedBy = reason?.id;
 
   const name = (
-    <RowName block={block} isNext={isNext} reason={reason} status={status} title={title} />
+    <RowName
+      block={block}
+      isNext={isNext}
+      reason={reason}
+      situation={situation}
+      status={status}
+      title={title}
+    />
   );
 
   if (lessonAgainId) {
@@ -162,21 +180,6 @@ function RowTarget({
     <RowOpen block={block} describedBy={describedBy} isNext={isNext} label={label}>
       {name}
     </RowOpen>
-  );
-}
-
-/** Work past the day's list: it never counts toward the day's progress. */
-function ExtraTag() {
-  const t = useExtracted();
-
-  return (
-    <Badge className="font-sans" variant="outline">
-      {t({
-        description:
-          "Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.",
-        message: "Extra",
-      })}
-    </Badge>
   );
 }
 
@@ -265,6 +268,7 @@ export function BlockRow({
         data-slot="today-next"
       >
         <div className="flex items-center gap-3">{line}</div>
+        <NextConnection block={block} />
         <NextLine block={block} showSubject={showSubject} />
       </li>
     );

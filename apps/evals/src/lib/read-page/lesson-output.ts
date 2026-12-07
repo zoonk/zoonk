@@ -1,4 +1,5 @@
 import { humanizeKey } from "@/lib/comparisons/words";
+import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import {
   type WrittenLesson,
@@ -7,6 +8,7 @@ import {
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
 import { evaluateFormula } from "@zoonk/core/library/activities/expression/evaluate-expression";
 import { withRecordedNumbers } from "@zoonk/core/library/items/item-math";
+import { drawScreen } from "@zoonk/core/library/quality/drawn-screens";
 import { repairWrittenLesson } from "@zoonk/core/library/quality/lesson-repairs";
 import {
   type StepContentByKind,
@@ -25,6 +27,7 @@ type ImageRequest = { alt: string; prompt: string };
 type LessonInput = {
   chapterTitle?: string;
   courseTitle?: string;
+  data?: ConfirmedDataTable[];
   language: string;
   level?: string;
   spec: LessonSpec | string;
@@ -272,22 +275,24 @@ function teaching({ content, kind }: { content: object; kind: StepKind }): Html 
 }
 
 function screenSection({
+  data,
   index,
   language,
   screen,
 }: {
+  data: ConfirmedDataTable[];
   index: number;
   language: string;
   screen: WrittenScreen;
 }): Section {
   const label = `Screen ${index + 1} · ${screen.kind === "activity" ? `Activity: ${humanizeKey(screen.template)}` : (KIND_LABELS[screen.kind] ?? humanizeKey(screen.kind))}`;
-  const converted = toStepContent(screen, { allowImage: true, language });
+  const drawn = drawScreen({ screen, tables: data });
+  const converted = toStepContent(drawn.screen, { allowImage: true, language });
+  const problems = [...drawn.problems, ...(converted.ok ? [] : converted.problems)];
 
-  if (!converted.ok) {
+  if (!converted.ok || problems.length > 0) {
     return {
-      body: html`<p class="rejected">
-          Production would reject this screen: ${converted.problems.join("; ")}
-        </p>
+      body: html`<p class="rejected">Production would reject this screen: ${problems.join("; ")}</p>
         ${genericValue(screen)}`,
       label,
     };
@@ -337,7 +342,7 @@ function sections({
   input: Record<string, unknown>;
   output: string;
 }): Section[] {
-  const { language, spec } = readInput(input);
+  const { data = [], language, spec } = readInput(input);
 
   const lesson = repairWrittenLesson({
     language,
@@ -346,7 +351,7 @@ function sections({
   });
 
   return [
-    ...lesson.screens.map((screen, index) => screenSection({ index, language, screen })),
+    ...lesson.screens.map((screen, index) => screenSection({ data, index, language, screen })),
     summarySection(lesson),
   ];
 }

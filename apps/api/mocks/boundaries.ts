@@ -1,4 +1,5 @@
 import { checkLikeTheKeys } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
+import { type extractExamBlueprint as ExtractExamBlueprint } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { vi } from "vitest";
 import { solveLikeTheKeys } from "../src/workflows/_test-utils/solved-items";
 
@@ -8,8 +9,26 @@ export const nextServer = { after: vi.fn() };
  * Test files share workers, so these are mocked once per worker and reset for each file. A new
  * model call a test reaches goes here: a file's own `vi.mock` gives it a worker of its own.
  */
+const extractExamBlueprint = vi.fn<typeof ExtractExamBlueprint>();
+
+/** A mocked reading lists each subject's topics, which its own read then copies back. */
+async function readMockedSubjectTopics({ subject }: { subject: number }) {
+  const [last] = extractExamBlueprint.mock.results.slice(-1);
+  const reading = last?.type === "return" ? await last.value : undefined;
+  const read = reading?.data.subjects[subject];
+
+  return {
+    data: {
+      matrix: read?.matrix ?? [],
+      topicHeadings: read?.topicHeadings ?? [],
+      topics: read?.topics ?? [],
+    },
+  };
+}
+
 export const boundaries = {
   "@vercel/blob": { del: vi.fn(), get: vi.fn(), head: vi.fn(), list: vi.fn(), put: vi.fn() },
+  "@zoonk/ai/tasks/audio/check-clip-ending": { checkClipEnding: vi.fn() },
   "@zoonk/ai/tasks/audio/generate-language-audio": { generateLanguageAudio: vi.fn() },
   "@zoonk/ai/tasks/challenge/challenge-fix": { fixChallengeCase: vi.fn() },
   "@zoonk/ai/tasks/challenge/challenge-plan": { generateChallengePlan: vi.fn() },
@@ -22,6 +41,7 @@ export const boundaries = {
     streamCourseOutline: vi.fn(),
   },
   "@zoonk/ai/tasks/curriculum/coverage-check": { checkCoverage: vi.fn() },
+  "@zoonk/ai/tasks/curriculum/goal-connections": { writeGoalConnections: vi.fn() },
   "@zoonk/ai/tasks/curriculum/goal-opening": { generateGoalOpening: vi.fn() },
   // A goal that names no complete list, unless a test says otherwise.
   "@zoonk/ai/tasks/curriculum/member-coverage": {
@@ -96,18 +116,22 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/check-cited-facts": { checkCitedFacts: vi.fn() },
   "@zoonk/ai/tasks/research/check-exam-reading": { checkExamReading: vi.fn() },
   "@zoonk/ai/tasks/research/exam-identity-decision": { decideExamIdentity: vi.fn() },
-  "@zoonk/ai/tasks/research/extract-exam-blueprint": { extractExamBlueprint: vi.fn() },
+  "@zoonk/ai/tasks/research/extract-exam-blueprint": { extractExamBlueprint },
   "@zoonk/ai/tasks/research/extract-question-formats": { extractQuestionFormats: vi.fn() },
   "@zoonk/ai/tasks/research/find-choice-options": { findChoiceOptions: vi.fn() },
   "@zoonk/ai/tasks/research/find-course-weights": { findCourseWeights: vi.fn() },
   "@zoonk/ai/tasks/research/find-domain-shares": { findDomainShares: vi.fn() },
   "@zoonk/ai/tasks/research/find-official-sources": { findOfficialSources: vi.fn() },
+  "@zoonk/ai/tasks/research/find-part-numbers": { findPartNumbers: vi.fn() },
   "@zoonk/ai/tasks/research/find-product-pages": { findProductPages: vi.fn() },
   "@zoonk/ai/tasks/research/find-subject-questions": { findSubjectQuestions: vi.fn() },
   "@zoonk/ai/tasks/research/find-target-cutoff": { findTargetCutoff: vi.fn() },
   "@zoonk/ai/tasks/research/find-topic-frequency": { findTopicFrequency: vi.fn() },
   "@zoonk/ai/tasks/research/find-written-task-subjects": { findWrittenTaskSubjects: vi.fn() },
   "@zoonk/ai/tasks/research/read-product-pages": { readProductPages: vi.fn() },
+  "@zoonk/ai/tasks/research/read-subject-topics": {
+    readSubjectTopics: vi.fn(readMockedSubjectTopics),
+  },
   "@zoonk/ai/tasks/research/read-written-grading": { readWrittenGrading: vi.fn() },
   "@zoonk/ai/tasks/research/research-plan": { generateExamResearchPlan: vi.fn() },
   "@zoonk/ai/tasks/research/source-change-notice": { generateSourceChangeNotice: vi.fn() },

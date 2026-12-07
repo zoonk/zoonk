@@ -13,6 +13,7 @@ const TARGET_WORDS = ["The", "electron", "is", "a", "cloud"];
 
 const GRADE = {
   attemptId: crypto.randomUUID(),
+  disputeId: null,
   explanation: null,
   isCorrect: false,
   score: 0.8,
@@ -100,4 +101,76 @@ test.describe("A spoken answer", () => {
       await context.close();
     }
   });
+
+  test("said right stops counting, and sends that same recording to the API with the learner's token", async ({
+    browser,
+    noProgressUser,
+  }) => {
+    const [{ lesson }, context] = await Promise.all([
+      playableLessonFixture({ steps: ["spokenAnswer", "summary"] }),
+      browser.newContext({
+        permissions: ["microphone"],
+        storageState: noProgressUser.storageState,
+      }),
+    ]);
+
+    const page = await context.newPage();
+    const takeId = crypto.randomUUID();
+    const takes: Request[] = [];
+    const sent: Request[] = [];
+
+    await page.route(SPOKEN_ANSWERS_URL, async (route) => {
+      takes.push(route.request());
+
+      await route.fulfill({
+        json: { ...GRADE, attemptId: takeId, disputeId: takeId },
+        status: 200,
+      });
+    });
+
+    await page.route(`**/v1/spoken-takes/${takeId}/dispute`, async (route) => {
+      sent.push(route.request());
+      await route.fulfill({ json: { recording: "wanted", status: "disputed" }, status: 200 });
+    });
+
+    await page.route(`**/v1/spoken-takes/${takeId}/recording`, async (route) => {
+      sent.push(route.request());
+      await route.fulfill({ json: { status: "stored" }, status: 200 });
+    });
+
+    try {
+      await page.goto(`/learn/${lesson.id}`);
+      await sayIt(page);
+
+      await page.getByRole("button", { name: "I said it right" }).click();
+
+      await expect(page.getByText("Not counted", { exact: true })).toBeVisible();
+      await expect(page.getByText("What we heard")).toBeHidden();
+
+      await page.getByRole("button", { name: "Send recording" }).click();
+
+      await expect(page.getByText("Recording sent")).toBeVisible();
+
+      const [dispute, recording] = sent;
+      const graded = takes[0]?.postDataBuffer();
+      const shared = recording?.postDataBuffer();
+
+      expect(sent).toHaveLength(2);
+      expect(dispute?.method()).toBe("POST");
+      expect(dispute?.headers().authorization).toMatch(/^Bearer /u);
+      expect(recording?.headers().authorization).toMatch(/^Bearer /u);
+      expect(recording?.postData()).toContain('name="audio"');
+      expect(graded && shared && audioPart(shared).equals(audioPart(graded))).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
 });
+
+/** A multipart body's `audio` file, byte for byte. */
+function audioPart(body: Buffer): Buffer {
+  const start = body.indexOf('name="audio"');
+  const contentStart = body.indexOf("\r\n\r\n", start) + 4;
+  const boundary = body.subarray(0, body.indexOf("\r\n"));
+  return body.subarray(contentStart, body.indexOf(boundary, contentStart) - 2);
+}

@@ -3,7 +3,7 @@
  * `data-slot`s the pieces carry; Android and Apple name the same parts and relationships.
  * Failures come only from these declarations; an inferred group is a discovery lead.
  */
-export const PART_NAMES = ["end", "label", "lead", "mark", "note", "value"] as const;
+export const PART_NAMES = ["band", "end", "label", "lead", "mark", "note", "value"] as const;
 
 export type Part = (typeof PART_NAMES)[number];
 
@@ -164,13 +164,15 @@ const PIECES: Piece[] = [
       words: true,
     },
   },
-  // A screen's main action: its note sits as far from its line as its buttons sit from the note.
+  // A screen's main action: its note sits as far from its line as its buttons sit from the note,
+  // or, over a verdict's band, as the band sits from the note.
   {
     name: "bottom-bar",
     relations: ["room"],
     web: {
       group: "[data-slot=bottom-bar]",
       groupParts: {
+        band: ":scope > [data-slot=bottom-bar-band] > *",
         end: ":scope > [data-slot=bottom-bar-row] > *",
         note: ":scope > [data-slot=bottom-bar-note] > div > div",
       },

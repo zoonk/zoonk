@@ -14,7 +14,8 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
   @State private var sendsStartup = true
 
   let grade: @MainActor (VoiceServices, VoiceRecording) async -> GradeOutcome<Grade>
-  let onGraded: @MainActor (Grade) -> Void
+  /// With the take it graded, whose audio a dispute may send.
+  let onGraded: @MainActor (Grade, VoiceRecording) -> Void
   var onCheckingChanged: ((Bool) -> Void)?
 
   private enum Issue: Equatable {
@@ -104,7 +105,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
 
     switch await grade(voice, recording) {
     case .graded(let value):
-      onGraded(value)
+      onGraded(value, recording)
     case .noSpeech:
       issue = .noSpeech
     case .missedStart:
@@ -125,12 +126,13 @@ extension VoiceServices {
     stepId: String,
     studySessionId: String?,
     recording: VoiceRecording,
-    mistake: SpokenMistakeTarget? = nil
+    mistake: SpokenMistakeTarget? = nil,
+    sayItBlockId: String? = nil
   ) async -> GradeOutcome<Components.Schemas.SpokenAnswerGrade> {
     await grade(invalidating: [.learnerModel, .userProgress, .userSession]) { [api] token in
       try await api.answerSpokenStep(
         stepId: stepId, studySessionId: studySessionId, recording: recording, token: token,
-        mistake: mistake)
+        mistake: mistake, sayItBlockId: sayItBlockId)
     }
   }
 }

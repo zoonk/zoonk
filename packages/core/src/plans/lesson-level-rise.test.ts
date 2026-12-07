@@ -199,24 +199,26 @@ describe("a language plan while lessons raise the learner's level", () => {
   it.each([
     {
       details: { level: "basic" },
+      firstSkill: 0,
       skills: ["reading"],
       startScore: 0,
       who: "who said they know the basics",
     },
     {
       details: { level: "A2", skillLevels: { listening: "A2", reading: "A2" } },
+      firstSkill: 3,
       skills: ["reading", "listening"],
       startScore: 1,
       who: "a level test placed at A2",
     },
   ] as const)(
     "keeps a learner $who at that level, not beyond",
-    async ({ details, skills, startScore }) => {
+    async ({ details, firstSkill, skills, startScore }) => {
       const { goal, library, pair, plan, user } = await setup(details);
       const before = await readPlan(plan.id);
-      const intermediate = library.skills.slice(3).map((skill) => skill.id);
+      const planned = library.skills.slice(firstSkill).map((skill) => skill.id);
 
-      expect(before.order).toStrictEqual(intermediate);
+      expect(before.order).toStrictEqual(planned);
 
       await Promise.all(
         skills.map((skill) =>
@@ -234,7 +236,7 @@ describe("a language plan while lessons raise the learner's level", () => {
 
       const after = await readPlan(plan.id);
 
-      expect(after.order).toStrictEqual(intermediate);
+      expect(after.order).toStrictEqual(planned);
       expect(after.lessons).toStrictEqual(before.lessons);
     },
   );

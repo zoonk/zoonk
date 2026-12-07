@@ -1,22 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "player_action_check": "b52f9a4b8eace82908135b14c2d25ae3878c60a6f5bc9ae3b6e471d9699653ef",
+  "player_action_check": "1390b7164e8d98989f9d1491b8ca41d4ac5473732ace13c4997c6919b795a90c",
   "player_action_confirm": "a64e1c1ce0ab78d904acc0ba2a3d53c39778b11553d2b9e308921defc5dbb314",
   "player_action_continue": "9b35fd102ff57bbb259335f1404fbfd3ccae6fab991d4d66a057ec7dfd7ce58d",
-  "player_action_next": "2d7cf572f91a31f127489c593fd79a55cfc899637b402095bf49886eda68d0b2",
   "player_action_next_step": "41c79f883b2dad359fbca6229ad4deec9147222979f1a710cb045cf4385e6f5e",
   "player_action_see_answer": "661274ab1fdacf3af0434aea195c32329bd9c9d03955a125431292c822b48bc1",
   "player_action_see_how_it_went": "21ec15c4e4b2d30f40deffb86a5f0f26ac37db1e19dd22c4b126148ce2b88ea8",
   "player_action_start": "e2c9701c7258a63bd5a61ac0139cdd61e391ba01568124b9ac04bbf6ef7c98f6",
   "player_action_try_again": "9e6a07cbe79b3c52a4508770809d7cfc872819a9312e03ee9b3f01e72979b1cb",
-  "player_activity_example_data": "dd723799ce152b28251c1420f1343a4e2fa415986c49e53562ffdfb29bce035b",
-  "player_activity_source": "a0694ea0103e19e0d81b5a56e32addc6f2bc81e053fbc25f3b58b6a90c469b91",
   "player_again": "708f56f3c14994bcbe661832cfa13d2370e71a35323e631745103ee10ed4d502",
   "player_ai_note": "dc7150bd60c7b94ef3b18c2d66de66bd56a554a1c7f55f241aebe46f699a8c34",
   "player_already_knew": "6be34cb2030e9c01a7aaa37eb6f8f3e60c12ea0194476f0f4631e361007c6e50",
   "player_also_correct_label": "324a336c160c877c6df95944528598464882cce6c8c484dd981541acd4a8c09e",
-  "player_answer_options": "0c52d033ad6a93023678019468b1f30ec8e240ebd3d2e9daa60348b6efd733b4",
+  "player_answer_options": "9834a4c6d1aaed3611967ceece152a8b1de263c0e6ac4dc4488851146daf0389",
   "player_ask_something_else": "47ef76d0d6cc3e57c8a3f0e3cdd66cb9bf9bd28c2ca273dd41ecaf064b42daf3",
   "player_back": "053cf74eb3f41d7260e590a8d750c0bac54e74da6b3b6239a89e9488a6c67b35",
   "player_back_to_chapter": "6b262dcf3a0d8ac1818bb6fe1c0cf3702faf3ad8fd2906eb1af04c04e6391c79",
@@ -31,7 +28,7 @@
   "player_challenge_bit_lower": "e1e0ba4f3d63d4cbbdf7cea345fb5fce02dfea22853f21b64727a44fd6c5b49b",
   "player_challenge_case": "9840d630ece8968066b45ef31a2912c31efa980a67912f982e37fddd0758e136",
   "player_challenge_complete": "c1bede4765b500a7d1708c0afbfc6d693b682b34ab281a3f033e30cf908c2353",
-  "player_challenge_good": "6cb40b500a6782c9f5fc0d1d5762f96d5ecfb2332b74212c525fb12ca6fde184",
+  "player_challenge_good": "52b46417c77ce6246567406336cbe88df3e4636bb231b9bcc17531d62f93b8db",
   "player_challenge_improve": "1d6505a4fdd3b013d57becc7bf2364bd1360b2c01e693733a15b186e6cd9552e",
   "player_challenge_meters": "e38c81169ae7f5a3566c6dc9d2c075054f89232e089abb9521cd701519dc3920",
   "player_challenge_mission": "52a4855e2dcfb4092094ee2703d9ecca4c1d8a04c38655a523e4c08e2553af7e",
@@ -56,10 +53,10 @@
   "player_challenge_team": "66045e2ccc4109010d055e25a7f79a9608ef36a8b0dada29a3c2e62f1fcd1d9f",
   "player_challenge_wait_stopped": "2160339d867ed7e469339b1d8b7f7e187d3124d6dedaf667bf16c8daed1ac87f",
   "player_challenge_what_happened": "5bcfcf5ec9c2e38938ca7860756ea33d3283f8f886daebc95d629ffb8b89502d",
-  "player_challenge_what_if": "9e6aa5329d00beddd3b0afba42ca636f92ec29d6b20964f19429ad00a88351a4",
+  "player_challenge_what_if": "fa5304d259752e0cecb5bf4526bbde27f9ace98fb051974ec3050ef2f75bfa5b",
   "player_challenge_you": "f000f89b92a15b65d89125aca53e245af7e3b95c769a542dd25c14b4076499ec",
   "player_challenge_your_options": "2b1762f71b15051f20e27d638d365471e65f2e85bc186a205a2d37ccdb70f2a6",
-  "player_citation_from_material": "108a1fde8b24f6841ff933d5575762d34b943986477f83a460d839506023df3b",
+  "player_citation_from_material": "d96ebc28cb1a9302c7cac48a5768120fe01a499cee08e7ce33e651b9c3b39e34",
   "player_citation_not_in_material": "fab9784325bca754b4f352062babb82149b465b4b5f69053dd15770933062cf8",
   "player_comes_back_at_end": "fe1143921ac73e6fb2773d05cd9efefac819858de98b28756cc8cfa707cebd3e",
   "player_correction_right": "ed2d539af519be44a4505fdc0a891eb15901fd138e6a819e0f98b543f7267e4b",
@@ -74,8 +71,8 @@
   "player_explain_answer": "ea0f33a2f681eed116f33e0053a20418d1066055b9c2638273adb7e3ce40ff5c",
   "player_explain_answer_failed": "516d5835d5a0946b92ebe538af40175dc2e9255987ab6cfba3744a57ce20a933",
   "player_explain_answer_title": "ddc809722a496e6200c40b71624c7e282834c840f18e3b954068d9462eae7c8b",
-  "player_explain_first": "49c5fb6810ea4f51f90a2af048e1e1eb4ab982500da7e52de7b7cc50ce214af9",
-  "player_finish": "0eb84a3e0c90061adce518b1af04d9115421c29fda41697d6f1a8d621a77b873",
+  "player_explain_first": "ab18d48bda79cec1ac244fec9ccc3771748ae88947c2be55f521e547a615dd2f",
+  "player_finish": "2e680db2743d078c664307ba8223147c57d7eccbab2efc303a32383fa0223f1e",
   "player_from_the_lesson": "f7ebfc3a79c53236843b8d7692359028aa89df52fd702c5d8f6e5aa6dd9f94bb",
   "player_get_it_ready": "c290bf4d4eb633a4f04fbc45178bd411e07c9ccfd31caa330a1bd7182463966d",
   "player_getting_challenge_ready": "d044e2dba5101b8dd3f8ffd2dffe6b03f5909a35d7c7a54ab2bd290d4935222b",
@@ -84,11 +81,9 @@
   "player_guest_limit_description": "9af8e7edadeef1be16d628ae684a6ca324e21dfadba55c5762e6bf294d0af55c",
   "player_guest_save_note": "ccd1dd6e5f132f148a0fd34736a425a5e5360be479520969b9e8891af86d8537",
   "player_how_to_say": "7cb6bc0412689f777ad23a6431b10c4eeebc2290251d138bc34c7a6fff93f686",
-  "player_idea_position": "63a5dd2b529e0ae9081559bd154f101cfcc7f53e0704fb4358fa5f0dc47ceaa6",
+  "player_idea_position": "db451d50c0547389429d4d38cf4f99eb085e300e909cd1f121dccc9e1e06ffd8",
   "player_in_your_own_words": "c30664fcfa24a2b51a5afe52427107df4c8c98726bcf5204852186a9cc68ea1c",
   "player_keep_writing": "7ceda197774c7298330b217aaf218ff9068180c1cb1cb1a9ab4ddb4e5d38d881",
-  "player_key_point_missing": "6951e86849299417961c6247abb692b740d7bb8a1c348fcc77a41237311d63f0",
-  "player_key_point_stated": "8cf0fec0ff0a9d11a872c1b27ac4251e45dfd5643f7fea4d9086b80d1e94bb6a",
   "player_key_points": "c049aca14b1cb2b4e3e61ae2f605374d98a7903f9eb3742b30920f84d4b4ff10",
   "player_know_this": "cc3868c56986bdfa8058b7bc385a000a44cfabc4ea4cf7334b00b168281cabc2",
   "player_leave_description": "d9d179bbf0c8eaea64227a9624556dd574b8236b51a78d7830bc37f198a6b124",
@@ -111,7 +106,7 @@
   "player_notice_picture_ready": "dc438a40dac0f3d4ab94dad36bd3beefe9632a7167116152665edc46b7a40a6c",
   "player_notice_speaking_skipped": "2f9abcb32b8a1ea5d097adc896551a4a585ae240af2325f561fe53331f76a83c",
   "player_notice_writing_skipped": "6d2363a80615d234d31d5f9eb9177a31cc5a0fc5529212690269d966b82f522a",
-  "player_offer_no_thanks": "1ed1b1f66e58da51a94ac0d4b52b20fe92072d554b059ffae9ffca51872fef52",
+  "player_offer_no_thanks": "0b0546595565ddb2fd9569567bbcc704b995fd53447b5c0f4b142c6d944fe1e6",
   "player_offer_taking_time": "cd288dfa3aaf597fba43ae6f9c84b54f575ff0537ff678212284a5e660d1e422",
   "player_open_failed": "e8610177db5bf9f53da2121140733dc789f92fe14676c8523932f9c8bda6ad62",
   "player_opening_lesson": "618017a49e2989cd25325d46e02b675a2825b32184dac3a73c4ce2f50f1b40b9",
@@ -133,13 +128,13 @@
   "player_phase_write_line": "5ee80bcbf8d1bd34e991856aee29284161d3542057eb8321b66eae1a3f5c0d5c",
   "player_previous_screen": "2ccf2b04389a5cb4c61e6f0cb1af6622bba753fdab4e58fc670055801bfff733",
   "player_progress": "bac3125f2a55619e825aa6576d49c005f1deb1d517979d7cdabd33ca5b784692",
-  "player_quick_check": "25207d6374ac2f52402778481bf6cb5a62d1fe6554e40ffdf40e25838ef9233c",
+  "player_quick_check": "49c547cbd5594aee3c9c9aaab1c428f34f01303000a0708f2769d4ea2a9d8954",
   "player_ready_now": "f6bfb3ff7c6efea7e4ef0b58f3ada3ca33b0902b6b9ba039307cea8354d44ba4",
   "player_review_ideas": "aa6c1037d8c827cab9204117f9f72f5b2aea492b0b09038a44e58715e67afd5a",
   "player_save_failed": "e5c107216d6612c32f167bd53bc9cce7aa93ba4fb5e227cbd7dd10a95f3ec43a",
   "player_saving_progress": "e0f0153d3008188529aa478cfb12799887e47643c9b0df520bc9dc9cd890e614",
   "player_screen_options": "83c1b103275fc5175d841f5494cbb41ac2e95263767b268e1c8ae3fb6092e016",
-  "player_set_aside_description": "d88a38905d2a7e46e65f9bb86c1aa06319eca39ac4bf6a9c538341be566deb96",
+  "player_set_aside_description": "dbdbeb9f44cc3855f56225a801b97a0a6c2ac9a2743010786479e7edaa57918e",
   "player_set_aside_title": "f4c345ce7c4e3e3edc833195a42cce1b9303ec7b4359c5ed80a70a316b6cc758",
   "player_slow_down_description": "221360a67c7a77803557ea0c21e94cf5a6399cbccbfc5565c61404308a770d06",
   "player_slow_down_title": "341f7acd510dddf982bc7bc3afb6a159ff0e6f21c9304b2e1dc73b977fcb1948",
@@ -152,6 +147,7 @@
   "player_start_the_lesson": "63f99718b0b8184a6f99b0434ff0e70b56a570a2fbfa2ecf17307ee7058e5c16",
   "player_start_this_challenge": "4b6c16270bebde1e554ac8786f96e0f5ee198b18151078ebdd42eebbcee65e2c",
   "player_start_this_lesson": "43b05f5c5c138940f459087f0194312170583b18a24670d128ab18179913a9e5",
+  "player_stated": "634959477b6b9367a99a96294529d6b0bb21004f8e7fb89fedb1a5953bf2b4a9",
   "player_stop_failed": "fc9bf7e47ed560aa2afff849c5285273f14a4fe44ee8fdc0c20d93b958bb80d4",
   "player_summary": "b1e7534e6d1b7cd9a4a00a7fd258d05d7d2ba318491faee45ec20ee2333c2ce9",
   "player_summary_ideas": "a6dc0d55f20dbdeca0d505f4f16fc49e09285343be58a38d9fd518ae3e9f93ca",
@@ -182,20 +178,20 @@
   "player_writing_lesson": "7e265e7c590bcfc2a1970cafa4ef7efdb5d20e507bdbf6fdbeaf225628360f7f",
   "player_writing_note": "d5a15c866bf35a37588bbd9bf39434f1cabd4c9d179d10d1d68c21b5cf261ee3",
   "player_your_answer": "453009f5c086dbe11ade9c97cb00ab21eceb6d7ac4ddc5cbd580ab01f463e082",
-  "player_your_example": "7ef76eadf639e079ecefddb83a9dec61c2afb5596f8e0dba2e7d106ddb35d1bf"
+  "player_your_example": "66be014977024cd37f08760688555093aafc9613a509fc5cc1b7d950e0d29a29"
 }
 -->
 <resources>
     <string name="player_screen_options">화면 옵션</string>
     <string name="player_ai_note">AI로 만든 내용이에요. 틀린 내용이 있을 수 있어요.</string>
     <string name="player_know_this">이미 알고 있어요</string>
-    <!-- Names a small diagram of this lesson's main ideas, drawn by the app: the lesson's last screen, a menu item and a sheet title. Not the chapter's mind map. -->
+    <!-- A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map. -->
     <string name="player_lesson_map">레슨 개념도</string>
     <!-- Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population. -->
     <string name="player_lesson_map_nested">각 단계는 다음 단계 안에 들어 있어요.</string>
-    <!-- Above a lesson's teaching screen or question: which of the lesson map's ideas it belongs to, with the idea's name under it. A position, not a count. -->
-    <string name="player_idea_position">개념 %1$s/%2$s</string>
-    <!-- Label set into the dashed frame around a teaching screen's example sentences, as a teacher marks the example on a board. -->
+    <!-- Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'. -->
+    <string name="player_idea_position">%1$s번째 개념 (총 %2$s개)</string>
+    <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">예시</string>
     <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
     <string name="player_opening_map_title">이 레슨에서 배울 내용</string>
@@ -205,37 +201,38 @@
     <string name="player_opening_map_idea">%1$s번째 개념</string>
     <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
     <string name="player_opening_map_show">다룰 내용 보기</string>
-    <!-- A quiet button under a lesson's explanation for a learner who didn't understand it; the buddy then explains it more simply. Casual and short, as the learner would say it (Portuguese: "Não entendi"). -->
+    <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
     <string name="player_didnt_get_it">이해가 안 돼요</string>
     <string name="player_progress">레슨 진도</string>
     <string name="player_leave_title">잠시 나갈까요?</string>
     <string name="player_leave_description">아직 답안을 확인하지 않아서 저장되지 않아요.</string>
     <string name="player_keep_writing">계속 쓰기</string>
-    <string name="player_action_check">정답 확인</string>
+    <string name="player_action_check">확인</string>
     <string name="player_action_confirm">확인</string>
     <string name="player_action_continue">계속하기</string>
-    <string name="player_action_next">다음</string>
     <string name="player_action_next_step">다음 단계</string>
     <string name="player_action_see_answer">정답 보기</string>
     <string name="player_action_see_how_it_went">결과 보기</string>
     <string name="player_action_start">시작하기</string>
-    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">다시 시도</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">다시</string>
     <string name="player_previous_screen">이전 화면</string>
-    <string name="player_quick_check">간단한 점검 · %1$s/%2$s</string>
+    <string name="player_quick_check">간단 확인 · %1$s/%2$s</string>
     <string name="player_notice_answer_not_saved">이 문제의 답안이 저장되지 않았어요. 레슨을 마치려면 다시 답해 주세요.</string>
     <string name="player_notice_picture_ready">그림이 준비되기를 기다리던 문제예요. 레슨을 마치려면 이 문제에 답해 주세요.</string>
     <string name="player_notice_writing_skipped">오늘은 쓰기 문제를 건너뛰어요.</string>
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">오늘은 말하기 문제를 건너뛰어요.</string>
     <string name="player_turn_back_on">다시 켜기</string>
+    <!-- Verdict on an answer that is almost right. -->
     <string name="player_verdict_almost">거의 맞았어요</string>
     <string name="player_verdict_correct">정답이에요!</string>
     <string name="player_verdict_guess">정답은 이거예요</string>
     <string name="player_verdict_guess_right">예상이 맞았어요!</string>
-    <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
+    <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
+Marks the learner's answer as wrong. -->
     <string name="player_verdict_incorrect">정답이 아니에요</string>
     <string name="player_verdict_sample_answer">이렇게 답하면 좋아요</string>
     <string name="player_verdict_typo">맞았어요, 철자만 확인해 보세요</string>
@@ -252,35 +249,33 @@
     <!-- Heading of the panel that recaps the lesson, not a button. -->
     <string name="player_from_the_lesson">레슨 내용</string>
     <string name="player_offer_taking_time">생각할 시간이 더 필요한가요? %1$s(이)가 다른 방식으로 설명해 줄 수 있어요.</string>
-    <string name="player_offer_no_thanks">아니요, 괜찮아요</string>
+    <string name="player_offer_no_thanks">괜찮아요</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">다른 질문하기</string>
-    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
     <string name="player_unchecked_already_checked">오늘 이미 이 문제를 몇 번 확인해서, 이번 답은 점수에 반영되지 않아요.</string>
     <plurals name="player_key_points">
         <item quantity="other">핵심 내용 %1$s/%2$s개</item>
     </plurals>
-    <string name="player_key_point_stated">언급한 내용: %1$s</string>
-    <string name="player_key_point_missing">빠진 내용: %1$s</string>
+    <string name="player_stated">포함한 내용:</string>
     <string name="player_correction_yours">내 답</string>
     <string name="player_correction_right">정답</string>
     <string name="player_comes_back_at_end">이 문제는 레슨 마지막에 다시 나와요</string>
     <!-- Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored. -->
     <string name="player_guess_chip">예상일 뿐, 점수에는 반영되지 않아요</string>
-    <string name="player_answer_options">답안 선택지</string>
+    <string name="player_answer_options">선택지</string>
     <string name="player_worked_example">풀이 예시</string>
     <string name="player_worked_example_steps">풀이 과정</string>
     <string name="player_worked_example_result">결과</string>
-    <!-- For TalkBack: names the line under an explanation that ties its idea to the learner\'s own life, written from what they shared. -->
-    <string name="player_your_example">내 생활 속 예시</string>
+    <string name="player_your_example">내 예시</string>
     <string name="player_summary">요약</string>
     <plurals name="player_summary_ideas">
         <item quantity="other">이 레슨에서 기억할 내용 %1$s개</item>
     </plurals>
     <string name="player_in_your_own_words">내 말로 설명하기</string>
     <string name="player_cant_write_now">오늘 쓰기 문제 건너뛰기</string>
-    <!-- Button asking Zoonk to show the explanation before the learner answers. It doesn't tell the learner to explain. -->
-    <string name="player_explain_first">먼저 설명 보기</string>
+    <!-- Button the learner taps to see the lesson's explanation before answering this question. -->
+    <string name="player_explain_first">설명 먼저 보기</string>
     <string name="player_enter_hint">Enter를 눌러 답을 확인하고, Shift+Enter를 눌러 줄을 바꾸세요.</string>
     <string name="player_your_answer">내 답</string>
     <string name="player_write_your_answer">답을 써 주세요</string>
@@ -299,6 +294,7 @@
     <string name="player_writing_lesson">레슨을 만들고 있어요</string>
     <string name="player_phase_plan">레슨을 계획하고 있어요</string>
     <string name="player_phase_plan_line_1">다룰 내용을 고르고 있어요…</string>
+    <!-- Zoonk at work on a lesson. "It" is the lesson's topic. -->
     <string name="player_phase_plan_line_2">주제를 가장 잘 설명할 방법을 고르고 있어요…</string>
     <string name="player_phase_write">레슨을 만들고 있어요</string>
     <string name="player_phase_write_line">%1$d번째 화면을 만들고 있어요…</string>
@@ -322,7 +318,6 @@
     <string name="player_challenge_phase_fix">검토 중 발견한 문제를 고치고 있어요</string>
     <string name="player_challenge_phase_fix_line_1">앞뒤가 맞지 않는 부분을 다시 만들고 있어요…</string>
     <string name="player_writing_note">준비하는 데 몇 분 정도 걸리고, 화면을 나가도 계속 진행돼요.</string>
-    <!-- Under the title of a lesson that isn't written yet, before the learner taps to get it ready. -->
     <string name="player_start_note">준비하는 데 몇 분 정도 걸려요.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">지금 시작할 수 있어요</string>
@@ -330,7 +325,7 @@
         <item quantity="other">내용 %1$s개 복습하기</item>
     </plurals>
     <string name="player_set_aside_title">이 레슨은 이용할 수 없어요</string>
-    <string name="player_set_aside_description">이 레슨 없이도 계획은 계속 진행돼요.</string>
+    <string name="player_set_aside_description">이 부분 없이도 계획은 계속 진행돼요.</string>
     <string name="player_opening_lesson">레슨을 열고 있어요</string>
     <string name="player_open_failed">레슨을 열지 못했어요. 다시 시도해 보거나 로그인해서 계속해 보세요.</string>
     <string name="player_try_again">다시 시도</string>
@@ -346,23 +341,17 @@
     <!-- Read by screen readers: %1$s is the word asked for, %2$s what the learner said instead. -->
     <string name="player_word_heard_as">%1$s (들린 말: %2$s)</string>
     <string name="player_how_to_say">%1$s 발음 방법</string>
-    <!-- %1$s spells how the word sounds, such as “AHM-breh”. -->
     <string name="player_sounds_like">%1$s처럼 들려요</string>
     <string name="player_listen">듣기</string>
     <string name="player_slowly">천천히 듣기</string>
-    <string name="player_activity_example_data">실제 데이터가 아닌 예시 수치예요</string>
-    <!-- %1$s names where an activity's data comes from, such as "World Bank (2023)". -->
-    <string name="player_activity_source">출처: %1$s</string>
     <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
     <string name="player_challenge_case">챌린지 · %1$s</string>
-    <!-- A what-if scenario's label: %1$s is where it happens. -->
-    <string name="player_challenge_what_if">만약에 · %1$s</string>
+    <string name="player_challenge_what_if">만약에 · %1$s</string>
     <string name="player_challenge_mission">내 미션</string>
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">시작 수치</string>
     <string name="player_challenge_team">내 팀</string>
     <string name="player_challenge_meters">현재 상황</string>
-    <!-- How a meter moved after the learner's decision. -->
     <string name="player_challenge_no_change">변화 없음</string>
     <string name="player_challenge_much_higher">훨씬 높아짐</string>
     <string name="player_challenge_bit_higher">조금 높아짐</string>
@@ -373,11 +362,10 @@
     <!-- A message read out by screen readers as it arrives in a challenge's conversation: who says it, then what they say, like "Bia: The customer is upset." -->
     <string name="player_challenge_said">%1$s: %2$s</string>
     <string name="player_challenge_what_happened">결과</string>
-    <!-- The name of the list of choices the learner picks from at a challenge's decision, for TalkBack. -->
     <string name="player_challenge_your_options">선택지</string>
     <string name="player_challenge_complete">챌린지 완료</string>
     <string name="player_challenge_scenario_complete">상황 연습 완료</string>
-    <string name="player_challenge_good">잘했어요</string>
+    <string name="player_challenge_good">잘한 점</string>
     <string name="player_challenge_improve">보완할 점</string>
     <string name="player_challenge_skills">연습한 내용</string>
     <string name="player_challenge_practice">직접 해 보기</string>
@@ -420,10 +408,8 @@
     <string name="player_create_account_to_save">무료 계정 만들기</string>
     <string name="player_nothing_left_title">더 답할 문제가 없어요</string>
     <string name="player_nothing_left_description">마치고 결과를 확인해 보세요.</string>
-    <string name="player_finish">끝내기</string>
-    <!-- For TalkBack, under a lesson screen: where it comes from in the learner\'s own material. %1$s is a document\'s title, maybe with its page or slide, like "Biology.pdf, page 12". -->
-    <string name="player_citation_from_material">내 자료에서 가져왔어요: %1$s</string>
-    <!-- Under a screen of a lesson built from the learner\'s own material, when no page of that material supports what the screen says. -->
+    <string name="player_finish">마치기</string>
+    <string name="player_citation_from_material">내 자료에서 가져온 내용: %1$s</string>
     <string name="player_citation_not_in_material">내 자료에 없는 내용</string>
     <string name="player_not_found_description">오래된 링크이거나 주소가 잘못 입력되었을 수 있어요.</string>
 </resources>

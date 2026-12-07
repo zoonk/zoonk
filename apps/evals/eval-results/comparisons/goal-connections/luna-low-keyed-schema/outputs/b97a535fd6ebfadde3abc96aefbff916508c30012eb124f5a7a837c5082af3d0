@@ -1,0 +1,39 @@
+{
+  "connections": [
+    {
+      "connection": "Knowing which antibiotics rely on kidney clearance shows when reduced kidney function could let a drug build up.",
+      "key": "s1",
+      "skill": "Identify antibiotics cleared by the kidneys"
+    },
+    {
+      "connection": "Estimated filtration gives a starting picture of kidney function, while its limits signal when another dosing estimate may be needed.",
+      "key": "s2",
+      "skill": "Interpret estimated kidney filtration"
+    },
+    {
+      "connection": "Creatinine clearance translates kidney measures into the estimate some dosing references use to guide antibiotic adjustments.",
+      "key": "s3",
+      "skill": "Estimate creatinine clearance for drug dosing"
+    },
+    {
+      "connection": "Changing kidney function warns when a single estimate may not reflect clearance during dosing, so later adjustments need caution.",
+      "key": "s4",
+      "skill": "Recognize unstable kidney function"
+    },
+    {
+      "connection": "Drug-specific adjustments turn kidney estimates into dose or interval changes, giving the patient plan a practical starting point.",
+      "key": "s5",
+      "skill": "Apply renal dose adjustments"
+    },
+    {
+      "connection": "Weighing treatment failure against drug buildup helps shape the regimen when kidney impairment makes dosing risks compete.",
+      "key": "s6",
+      "skill": "Balance underdosing and toxicity risks"
+    },
+    {
+      "connection": "Bringing together kidney estimates, antibiotic clearance, infection severity, and monitoring supports a tailored regimen for the patient.",
+      "key": "s7",
+      "skill": "Adjust an antibiotic regimen for a patient case"
+    }
+  ]
+}

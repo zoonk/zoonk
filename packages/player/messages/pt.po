@@ -57,16 +57,6 @@ msgctxt "82b3Fd"
 msgid "Turn it"
 msgstr "Gire"
 
-#: src/activities/_components/activity-data-note.tsx
-msgctxt "9we_u3"
-msgid "Example numbers, not real data"
-msgstr "Números de exemplo, não são dados reais"
-
-#: src/activities/_components/activity-data-note.tsx
-msgctxt "WFoGUE"
-msgid "Source:"
-msgstr "Fonte:"
-
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "iNWAkL"
 msgid "Your guess is close to the real value."
@@ -208,6 +198,11 @@ msgid "Running…"
 msgstr "Executando…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Começar de novo"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
@@ -228,11 +223,6 @@ msgstr "Executar de novo"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "Executar"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Começar de novo"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
@@ -3159,7 +3149,7 @@ msgid "Taking your time? {name} can explain it another way."
 msgstr "Precisa de mais tempo? {name} pode explicar de outra forma."
 
 #: src/lesson/controls/ask-buddy-offer.tsx
-#: src/questions/ask-tutor.tsx
+#: src/questions/ask-tutor-button.tsx
 #: src/questions/lesson-question-panel.tsx
 #: src/questions/lesson-question-thread.tsx
 #: src/questions/tutor-dock.tsx
@@ -3258,7 +3248,7 @@ msgstr "Como falar {word}"
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "zhvWvI"
 msgid "Listen"
-msgstr "Ouça"
+msgstr "Ouvir"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "BvZ66J"
@@ -3713,6 +3703,21 @@ msgctxt "WE1JdL"
 msgid "This map isn't available anymore."
 msgstr "Este mapa não está mais disponível."
 
+#: src/questions/ask-call-tutor-button.tsx
+msgctxt "CAiqzz"
+msgid "Ask {name} about this call"
+msgstr "Pergunte para {name} sobre esta conversa"
+
+#: src/questions/ask-call-tutor-button.tsx
+msgctxt "WGQBhH"
+msgid "Ask {name} about this speaking mock"
+msgstr "Pergunte para {name} sobre este simulado de Conversação"
+
+#: src/questions/ask-call-tutor-button.tsx
+msgctxt "l-k0h1"
+msgid "Ask {name} about this task"
+msgstr "Pergunte para {name} sobre esta tarefa"
+
 #: src/questions/ask-tutor.tsx
 msgctxt "H7C1B-"
 msgid "Ask {name} about this chapter"
@@ -3732,6 +3737,90 @@ msgstr "Pergunte para {name} sobre este módulo"
 msgctxt "dHV3p3"
 msgid "Ask {name} about this subject"
 msgstr "Pergunte para {name} sobre esta matéria"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "_gj3u_"
+msgid "How could I approach this situation?"
+msgstr "Como eu poderia lidar com esta situação?"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "q97C0S"
+msgid "Why did I get this estimate?"
+msgstr "Por que recebi essa estimativa?"
+
+#. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "4I1pjJ"
+msgid "Why didn't I get every goal across?"
+msgstr "Por que não consegui cumprir todos os objetivos?"
+
+#. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "ozep4E"
+msgid "How else could I say it?"
+msgstr "Como mais eu poderia dizer isso?"
+
+#: src/questions/call-tutor-drawer.tsx
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "nd7C7Y"
+msgid "What should I practice first?"
+msgstr "O que devo praticar primeiro?"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "QBLVHq"
+msgid "What should I practice next?"
+msgstr "O que devo praticar em seguida?"
+
+#. A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning.
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "8UgxAN"
+msgid "How do I say “{word}”?"
+msgstr "Como se diz “{word}”?"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "ZLGd76"
+msgid "Ask questions about this call"
+msgstr "Faça perguntas sobre esta conversa"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "Mos-5G"
+msgid "Questions about this call"
+msgstr "Perguntas sobre esta conversa"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "XuQ262"
+msgid "About this call"
+msgstr "Sobre esta conversa"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "lvM925"
+msgid "Ask questions about this speaking mock"
+msgstr "Faça perguntas sobre este simulado de Conversação"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "-dRyaY"
+msgid "Questions about this speaking mock"
+msgstr "Perguntas sobre este simulado de Conversação"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "x4cOvx"
+msgid "About this speaking mock"
+msgstr "Sobre este simulado de Conversação"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "0AnU41"
+msgid "Ask questions about this task"
+msgstr "Faça perguntas sobre esta tarefa"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "gbwlzK"
+msgid "Questions about this task"
+msgstr "Perguntas sobre esta tarefa"
+
+#: src/questions/call-tutor-drawer.tsx
+msgctxt "K1pQ_6"
+msgid "About this task"
+msgstr "Sobre esta tarefa"
 
 #: src/questions/item-tutor.tsx
 msgctxt "_DwRra"
@@ -4123,9 +4212,9 @@ msgid "What will I be able to do after this chapter?"
 msgstr "O que vou conseguir fazer depois deste capítulo?"
 
 #: src/questions/use-tutor-suggestions.ts
-msgctxt "nd7C7Y"
-msgid "What should I practice first?"
-msgstr "O que devo praticar primeiro?"
+msgctxt "R4-YWM"
+msgid "Why am I studying this?"
+msgstr "Por que estou estudando isso?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"

@@ -75,6 +75,37 @@ describe(checkCoverage, () => {
     vi.mocked(generateText).mockReset();
   });
 
+  it("writes a skill added to a country's own course in its variety, and a shared one in the language's", async () => {
+    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ missing: [] }));
+
+    const { instructions, prompt } = await sendCheck({
+      country: "CA",
+      courses: [
+        { countrySpecific: true, key: "tax", title: "Personal income tax" },
+        { countrySpecific: false, key: "statistics", title: "Statistics" },
+      ],
+    });
+
+    expect(prompt).toContain("VARIETY: English (Canada)");
+    expect(prompt).toContain("- tax: Personal income tax (country)");
+    expect(prompt).toContain("- statistics: Statistics\n");
+    expect(instructions).toContain("`VARIETY`");
+    expect(instructions).not.toContain("{{");
+  });
+
+  it("keeps the language's own variety without a country of its own", async () => {
+    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ missing: [] }));
+
+    const { instructions, prompt } = await sendCheck({
+      country: "US",
+      courses: [{ countrySpecific: true, key: "tax", title: "Personal income tax" }],
+    });
+
+    expect(prompt).not.toContain("VARIETY");
+    expect(prompt).not.toContain("(country)");
+    expect(instructions).not.toContain("`VARIETY`");
+  });
+
   it("checks a learn goal for missing skills alone, with no exam rules or fields", async () => {
     vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ missing: [MISSING] }));
 

@@ -34,9 +34,11 @@ import { extractExamBlueprintTask } from "./extract-exam-blueprint/task";
 import { extractQuestionFormatsTask } from "./extract-question-formats/task";
 import { findChoiceOptionsTask } from "./find-choice-options/task";
 import { findCourseWeightsTask } from "./find-course-weights/task";
+import { findDataTableTask } from "./find-data-table/task";
 import { findDomainSharesTask } from "./find-domain-shares/task";
 import { findExamDateTask } from "./find-exam-date/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
+import { findPartNumbersTask } from "./find-part-numbers/task";
 import { findProductPagesTask } from "./find-product-pages/task";
 import { findSubjectQuestionsTask } from "./find-subject-questions/task";
 import { findTargetCutoffTask } from "./find-target-cutoff/task";
@@ -44,6 +46,7 @@ import { findTopicFrequencyTask } from "./find-topic-frequency/task";
 import { findWrittenTaskSubjectsTask } from "./find-written-task-subjects/task";
 import { generateItemsTask } from "./generate-items/task";
 import { generateMockItemsTask } from "./generate-mock-items/task";
+import { goalConnectionsTask } from "./goal-connections/task";
 import { goalOpeningTask } from "./goal-opening/task";
 import { goalSpecificityTask } from "./goal-specificity/task";
 import { goalTutorNewGoalTask } from "./goal-tutor-new-goal/task";
@@ -86,6 +89,7 @@ import { memorySessionPatternsTask } from "./memory-session-patterns/task";
 import { mindMapImageTask } from "./mind-map-image/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
+import { nameDataTask } from "./name-data/task";
 import { pastQuestionsTask } from "./past-questions/task";
 import { pictureNeedTask } from "./picture-need/task";
 import { placementItemsTask } from "./placement-items/task";
@@ -93,7 +97,9 @@ import { planEditIntentTask } from "./plan-edit-intent/task";
 import { planRoutineFitTask } from "./plan-routine-fit/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
+import { readDataTableTask } from "./read-data-table/task";
 import { readProductPagesTask } from "./read-product-pages/task";
+import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
 import { setupLessonOutlineTask } from "./setup-lesson-outline/task";
@@ -132,6 +138,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       goalSpecificityTask,
       goalOpeningTask,
       skillGraphTask,
+      goalConnectionsTask,
       skillLevelsTask,
       coverageCheckTask,
       memberCoverageTask,
@@ -148,11 +155,13 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     tasks: [
       researchPlanTask,
       sourceResearchPlanTask,
+      readDataTableTask,
       findOfficialSourcesTask,
       findProductPagesTask,
       readProductPagesTask,
       compareReleaseLessonsTask,
       findExamDateTask,
+      findDataTableTask,
       findCourseWeightsTask,
       findSubjectQuestionsTask,
       findTargetCutoffTask,
@@ -160,8 +169,10 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       findChoiceOptionsTask,
       extractExamBlueprintTask,
       extractQuestionFormatsTask,
+      readSubjectTopicsTask,
       findWrittenTaskSubjectsTask,
       findDomainSharesTask,
+      findPartNumbersTask,
       readWrittenGradingTask,
       checkCitedFactsTask,
       checkExamReadingTask,
@@ -183,6 +194,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonSpecTask,
       pictureNeedTask,
       lessonWriterTask,
+      nameDataTask,
       lessonLawsTask,
       lessonMarksTask,
       lessonQualityCheckTask,

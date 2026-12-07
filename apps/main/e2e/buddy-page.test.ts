@@ -1,7 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { type Page } from "@playwright/test";
-import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
-import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { prisma } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -9,7 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
-import { fulfillTutorAnswer, proposeFutureRestDay, toProposal } from "./tutor-answer";
+import { proposeFutureRestDay, stubBuddy, toProposal } from "./tutor-answer";
 
 const REPRICED = "Your plan changed since you saw this. Here's what it does now.";
 
@@ -17,43 +14,6 @@ function readChangeStatus(changeId: string) {
   return prisma.planChange
     .findUniqueOrThrow({ where: { id: changeId } })
     .then((change) => change.status);
-}
-
-type BuddyAnswer = { answer: string; planChange?: PlanChangeView; toolOffer?: TutorToolOffer };
-
-/**
- * E2E has no model, so the answer is the one part stubbed: it saves what the model's run would have
- * and streams it. The question itself goes to the real API, which creates its conversation.
- */
-async function stubBuddy({ answers, page }: { answers: BuddyAnswer[]; page: Page }) {
-  const asked: { question: string }[] = [];
-  const queue = [...answers];
-
-  await page.route("**/v1/questions/*/answers", async (route) => {
-    const questionId = new URL(route.request().url()).pathname.split("/").at(-2);
-    const next = queue.shift() ?? { answer: "Okay." };
-
-    const saved = await prisma.lessonQuestion.update({
-      data: {
-        answer: next.answer,
-        planChangeId: next.planChange?.id,
-        status: "completed",
-        toolOffer: next.toolOffer,
-      },
-      where: { id: questionId },
-    });
-
-    asked.push({ question: saved.question });
-
-    const parts = [
-      next.planChange && { data: next.planChange, type: "data-plan-change" as const },
-      next.toolOffer && { data: next.toolOffer, type: "data-tool-offer" as const },
-    ].filter((part) => part !== undefined);
-
-    await fulfillTutorAnswer(route, next.answer, parts);
-  });
-
-  return asked;
 }
 
 const MS_PER_HOUR = 3_600_000;
@@ -421,7 +381,6 @@ test.describe("Buddy tab", () => {
               goalId: goal.id,
               kind: "contentCountry",
               languageFlag: "de",
-              lessonVariety: null,
             },
           },
         ],

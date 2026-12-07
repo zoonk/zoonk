@@ -37,6 +37,7 @@ export async function importPastQuestionsStep({
   const { data, provenance } = await extractPastQuestions({
     analytics: toContentAnalytics({ analytics, scope: { ownerId: null }, workflowRunId }),
     count: QUESTIONS_PER_PAPER,
+    country: target.country,
     exam: target.exam,
     format: target.format,
     language: target.language,

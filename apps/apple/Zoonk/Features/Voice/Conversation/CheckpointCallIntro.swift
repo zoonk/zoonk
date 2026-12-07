@@ -59,16 +59,14 @@ struct CheckpointCallIntro: View {
       } description: {
         Text(
           "A short voice call with an AI character, about this unit.",
-          tableName: "Voice", comment: "A language checkpoint's call that isn't written yet")
+          tableName: "Voice")
       } actions: {
         if isWriting {
           WritingWait(
             title: Text(
-              "Getting your call ready", tableName: "Voice",
-              comment: "A checkpoint's call is being written"),
+              "Getting your call ready", tableName: "Voice"),
             hint: Text(
-              "This takes about half a minute.", tableName: "Voice",
-              comment: "How long getting a checkpoint's call ready takes; it opens by itself"))
+              "This takes about half a minute.", tableName: "Voice"))
         } else {
           if let startFailure {
             FailureLine(message: startFailure)
@@ -128,8 +126,7 @@ struct CheckpointCallIntro: View {
   private var startFailure: LocalizedStringResource? {
     didFail
       ? LocalizedStringResource(
-        "The call didn't start. Try again in a moment.", table: "Voice",
-        comment: "Starting a checkpoint call failed")
+        "The call didn't start. Try again in a moment.", table: "Voice")
       : nil
   }
 

@@ -123,6 +123,7 @@ function toTopicResults(answers: readonly GradedMockAnswer[]): MockResult["topic
             area: first.area,
             correct: group.filter((answer) => answer.outcome === "right").length,
             name: first.skill.name,
+            points: sumAnswerPoints(group),
             skillId: first.skill.id,
             total: group.length,
           },

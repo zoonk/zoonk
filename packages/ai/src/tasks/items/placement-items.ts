@@ -4,9 +4,11 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { formatDataBlock } from "../_utils/data-tables-prompt";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
+import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { type ItemExamFormat } from "./generate-items";
 import { withItemRules } from "./item-rules";
 import { GENERATED_ITEM_SCHEMAS, type GeneratedItem, type ItemFormat } from "./item-schemas";
@@ -52,6 +54,7 @@ export type PlacementItemsParams = {
   /** A language goal's questions are written in it. */
   targetLanguage?: string | null;
   examFormat?: ItemExamFormat | null;
+  data?: readonly ConfirmedDataTable[];
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -156,8 +159,10 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
 
   return fillPromptLanguages({
     learnerLanguage: params.language,
+    learnerRegion: params.country,
     targetLanguage: params.targetLanguage ?? undefined,
     template: withItemRules(prompt, {
+      data: Boolean(params.data?.length),
       field: false,
       formats,
       language: params.language,
@@ -180,13 +185,13 @@ function buildUserPrompt(params: PlacementItemsParams): string {
     : "";
 
   return `${quickLines}
-    LANGUAGE: ${getPromptLanguageName({ language })}
+    LANGUAGE: ${getPromptLanguageName({ language, region: country })}
 ${formatItemSetting({ country, language, seed: getSituationSeed(skills), targetLanguage })}
     EXAM: ${examFormat?.name ?? "none"}
     EXAM_STYLE: ${examFormat?.style ?? "none"}
     SKILLS:
 ${formatSkills(skills)}
-  `;
+${formatDataBlock(params.data)}`;
 }
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the model names the skill before writing about it. */

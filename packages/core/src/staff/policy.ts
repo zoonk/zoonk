@@ -11,6 +11,9 @@ const excludedModels = [
   "DeviceCode",
   "Passkey",
   "ClipAudit",
+  // A learner's spoken takes and the recordings they chose to send: staff open them only through
+  // the disputed-recordings tools, which keep retention and log every read.
+  "SpokenTake",
 ];
 
 const strippedFields: Readonly<Record<string, readonly string[]>> = {
@@ -35,6 +38,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Certificate: ["key", "code"],
   Chapter: ["identityKey"],
   Course: ["uncomparableNotesHash"],
+  DataTable: ["requestKey", "sourceHash"],
   EvaluationRun: ["inputHash"],
   ExamBlueprint: ["identityKey"],
   ExamCourseWeights: ["targetKey"],

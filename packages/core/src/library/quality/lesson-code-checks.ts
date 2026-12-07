@@ -15,15 +15,19 @@ import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findOptionPositionReferences } from "../_utils/answer-options";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
 import { findArithmeticErrors } from "./_utils/arithmetic";
+import { listDrawnSources } from "./_utils/drawn-visuals";
 import { getLessonMapProblems } from "./_utils/lesson-map-checks";
 import { findLessonPhrases } from "./_utils/lesson-phrases";
 import { findLongSentences } from "./_utils/reading-level";
 import { type RepeatedExample, findRepeatedExamples } from "./_utils/repeated-examples";
 import { findRepeatedQuestions } from "./_utils/repeated-questions";
 import { findAnswerFlaws, findTextFlaws } from "./_utils/screen-flaws";
+import { getScreenSourceCredit } from "./_utils/screen-source-credit";
 import { getScreenTexts } from "./_utils/screen-texts";
 import { canHaveImage, getScreenVisualProblems } from "./_utils/screen-visuals";
+import { type DataTables } from "./_utils/table-cells";
 import { findTermsUsedBeforeExplained } from "./_utils/term-order";
+import { type DrawnScreen, drawLessonScreens } from "./drawn-screens";
 import { type LessonFlowCheckCode, checkLessonFlow } from "./lesson-flow-checks";
 
 type LessonCheckCode =
@@ -48,7 +52,8 @@ type LessonCheckCode =
   | "screenKind"
   | "summary"
   | "termOrder"
-  | "visual";
+  | "visual"
+  | "visualData";
 
 export type LessonCheckProblem = { code: LessonCheckCode; problem: string; screen: number | null };
 
@@ -57,7 +62,7 @@ type ScreenCheckInput = {
   index: number;
   language: string;
   level: CourseLevel;
-  screen: WrittenScreen;
+  screen: DrawnScreen;
   specScreen: LessonScreen;
   shortAnswers: boolean;
 };
@@ -98,7 +103,7 @@ function getTextProblems({
   language,
   level,
   screen,
-}: Pick<ScreenCheckInput, "language" | "level" | "screen">): Problem[] {
+}: Pick<ScreenCheckInput, "language" | "level"> & { screen: WrittenScreen }): Problem[] {
   const texts = getScreenTexts(screen);
 
   const textProblems = texts.flatMap((screenText) => {
@@ -237,6 +242,7 @@ export function toReviewedLesson({
 export function checkWrittenLesson({
   allowActivityFallback = false,
   chapterLessons,
+  data = [],
   language,
   lesson,
   level,
@@ -247,6 +253,7 @@ export function checkWrittenLesson({
 }: {
   allowActivityFallback?: boolean;
   chapterLessons?: Parameters<typeof findRepeatedExamples>[0]["chapterLessons"];
+  data?: DataTables;
   language: string;
   lesson: WrittenLesson;
   level: CourseLevel;
@@ -256,11 +263,18 @@ export function checkWrittenLesson({
   shortAnswers?: boolean;
 }): { problems: LessonCheckProblem[]; screens: ConvertedScreen[] } {
   const lessonInput = { allowActivityFallback, language, level, shortAnswers };
+  const { drawings, lesson: drawn } = drawLessonScreens({ lesson, tables: data });
 
-  const checked = lesson.screens.flatMap((screen, index) => {
+  const checked = drawn.screens.flatMap((screen, index) => {
     const specScreen = spec.screens[index];
     return specScreen ? [checkScreen({ ...lessonInput, index, screen, specScreen })] : [];
   });
+
+  const dataProblems = drawings.flatMap((drawing, index) =>
+    [...drawing.problems, getScreenSourceCredit(drawing.screen) ?? []]
+      .flat()
+      .map((problem) => ({ code: "visualData" as const, problem, screen: index })),
+  );
 
   const countProblem: LessonCheckProblem[] =
     lesson.screens.length === spec.screens.length
@@ -273,24 +287,39 @@ export function checkWrittenLesson({
           },
         ];
 
-  const screens = checked.map((result) => result.converted);
+  const screens = checked.map((result, index) =>
+    withDrawnSources({ converted: result.converted, tables: drawings[index]?.tables ?? [] }),
+  );
 
   return {
     problems: [
       ...countProblem,
+      ...dataProblems,
       ...checked.flatMap((result) => result.problems),
-      ...checkLessonFlow({ lesson, screens, spec }),
-      ...getTermOrderProblems(lesson),
+      ...checkLessonFlow({ lesson: drawn, screens, spec }),
+      ...getTermOrderProblems(drawn),
       ...getRepeatProblems({
         chapterLessons,
         documents: [material, sources].filter(Boolean).join("\n"),
         language,
-        screens: lesson.screens,
+        screens: drawn.screens,
         spec,
       }),
-      ...getRepeatedQuestionProblems(lesson.screens),
-      ...getLessonMapProblems({ language, map: lesson.summary }),
+      ...getRepeatedQuestionProblems(drawn.screens),
+      ...getLessonMapProblems({ language, map: drawn.summary }),
     ],
     screens,
   };
+}
+
+function withDrawnSources({
+  converted,
+  tables,
+}: {
+  converted: ConvertedScreen;
+  tables: Parameters<typeof listDrawnSources>[0];
+}): ConvertedScreen {
+  return converted.ok && tables.length > 0
+    ? { ...converted, sources: listDrawnSources(tables) }
+    : converted;
 }

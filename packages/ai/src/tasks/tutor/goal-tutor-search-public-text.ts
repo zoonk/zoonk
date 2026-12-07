@@ -75,8 +75,9 @@ function mockText(screen: MockScopeContext): (string | null)[] {
   ];
 }
 
+/** A call is the learner's own: its goals, review and quotes never leave in a search. */
 function screenText(screen: TutorScreenContext | undefined): (string | null)[] {
-  if (!screen) {
+  if (!screen || "call" in screen) {
     return [];
   }
 

@@ -30,6 +30,7 @@ import { loadDayRemediation } from "./load-day-remediation";
 import { loadDayPlanLessons } from "./load-plan-lessons";
 import { loadPlannedMapReview } from "./load-planned-map-review";
 import { loadReviewCapsules } from "./load-review-capsules";
+import { loadSayItWork } from "./load-say-it";
 import { getPlanTopics } from "./practice-blocks";
 import { loadPracticeClaims } from "./practice-claims";
 import { type SelectedDayPlan } from "./selected-day-plan";
@@ -188,6 +189,16 @@ export async function loadSessionBuildInput(
     repeatOnlyMissed: isReviewDay,
   };
 
+  const sayIt = loadSayItWork({
+    goal,
+    localDate,
+    now,
+    settings,
+    skillIds: plan.skills.flatMap((skill) => [skill.id, ...skill.memberSkillIds]),
+    until: review.horizon.until,
+    userId,
+  });
+
   const practiceQuery = toDayPracticeQuery({
     claims,
     context,
@@ -226,6 +237,7 @@ export async function loadSessionBuildInput(
     produces: writing.produces,
     reviewPlanItemId: reviewDay?.id ?? null,
     reviewPlanItemKey: reviewDay ? (reviewDay.key ?? getItemKey(reviewDay)) : null,
+    sayIt: await sayIt,
     topics: getPlanTopics({ goal, graph: plan.graph }),
     unwritten: getDayUnwrittenTime({ reservedItems, today: localDate }),
   };

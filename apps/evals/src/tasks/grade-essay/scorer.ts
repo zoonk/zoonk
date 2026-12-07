@@ -319,15 +319,11 @@ function zeroCheck({
   input: GradeWritingInput;
   output: GradeWritingOutput;
 }): Check[] {
-  if (!input.numeric) {
-    return [];
-  }
-
-  if (output.result.kind !== "points") {
+  if (input.numeric && output.result.kind !== "points") {
     return [{ detail: "The arithmetic returned levels.", name: "numeric-result", passed: false }];
   }
 
-  const reason = output.result.zeroReason;
+  const reason = output.result.zeroReason ?? null;
   const rule = input.basis.grading.zeroing.find(({ text }) => text === reason);
   const blank = rule?.kinds?.includes("blank") && input.text.trim() === "";
   const detected = rule?.kinds?.includes("tooFewLines") ? "tooFewLines" : output.evidence.zeroKind;

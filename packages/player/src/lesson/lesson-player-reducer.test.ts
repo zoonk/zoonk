@@ -1,3 +1,4 @@
+import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { describe, expect, it } from "vitest";
 import {
   challengeStep,
@@ -14,7 +15,7 @@ import {
 } from "./_test-utils/lesson-steps";
 import { showAttemptInView } from "./_utils/lesson-attempts";
 import { lessonPlayerReducer } from "./lesson-player-reducer";
-import { getLessonScreen } from "./lesson-player-screen";
+import { countLessonAnswers, getLessonScreen } from "./lesson-player-screen";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
@@ -108,7 +109,165 @@ function answerCheck(
   ];
 }
 
+/** The server's answer to "I said it right" on the spoken screen `say`. */
+function disputeAnswered(dispute: SpokenDispute): LessonPlayerAction {
+  return { dispute, stepId: "say", takeId: dispute.takeId, type: "disputeChanged" };
+}
+
 describe(lessonPlayerReducer, () => {
+  it("un-counts a spoken take the learner disputed, keeping its recording only while its verdict shows", () => {
+    const audio = new Blob(["take"]);
+    const steps = [checkStep("quiz"), spokenAnswerStep("say"), explanationStep("tip")];
+
+    const spoken: LessonPlayerAction = {
+      counts: true,
+      result: { ...stepResult(false), dispute: { audio, status: "open", takeId: "take" } },
+      stepId: "say",
+      type: "checkResolved",
+    };
+
+    const missed = play(steps, [...answerCheck("quiz", false), { type: "continue" }, spoken]);
+
+    expect(missed.firstVerdicts).toStrictEqual({ quiz: false, say: false });
+
+    const accepted: SpokenDispute = {
+      audio,
+      recording: "wanted",
+      status: "disputed",
+      takeId: "take",
+    };
+
+    const sending = playOn(missed, [
+      disputeAnswered({ audio, status: "sending", takeId: "take" }),
+      disputeAnswered({ ...accepted, takeId: "another take" }),
+    ]);
+
+    expect(sending.results.say?.dispute?.status).toBe("sending");
+    expect(sending.firstVerdicts).toStrictEqual({ quiz: false, say: false });
+
+    const disputed = lessonPlayerReducer(sending, disputeAnswered(accepted));
+
+    expect(disputed.firstVerdicts).toStrictEqual({ quiz: false });
+    expect(disputed.misses.map((miss) => miss.stepId)).toStrictEqual(["quiz"]);
+    expect(getLessonScreen(disputed).segments.slice(0, 2)).toStrictEqual(["wrong", "read"]);
+    expect(disputed.results.say?.dispute?.audio).toBe(audio);
+
+    const left = lessonPlayerReducer(disputed, { type: "continue" });
+
+    expect(left.results.say?.dispute).toMatchObject({ audio: null, status: "disputed" });
+  });
+
+  it("un-counts a dispute answered after the learner moved on, without offering its recording again", () => {
+    const audio = new Blob(["take"]);
+    const steps = [spokenAnswerStep("say"), explanationStep("tip")];
+
+    const left = play(steps, [
+      {
+        counts: true,
+        result: { ...stepResult(false), dispute: { audio, status: "open", takeId: "take" } },
+        stepId: "say",
+        type: "checkResolved",
+      },
+      disputeAnswered({ audio, status: "sending", takeId: "take" }),
+      { type: "continue" },
+    ]);
+
+    const disputed = lessonPlayerReducer(
+      left,
+      disputeAnswered({ audio, recording: "wanted", status: "disputed", takeId: "take" }),
+    );
+
+    expect(disputed.firstVerdicts).toStrictEqual({});
+    expect(disputed.results.say?.dispute).toMatchObject({ audio: null, status: "disputed" });
+
+    const failed = lessonPlayerReducer(
+      left,
+      disputeAnswered({ audio, status: "failed", takeId: "take" }),
+    );
+
+    expect(failed.results.say?.dispute).toStrictEqual({
+      audio: null,
+      left: true,
+      status: "open",
+      takeId: "take",
+    });
+  });
+
+  it("keeps a recording the learner left behind gone when they come back before its dispute answers", () => {
+    const audio = new Blob(["take"]);
+    const steps = [spokenAnswerStep("say"), explanationStep("tip")];
+
+    const back = play(steps, [
+      {
+        counts: true,
+        result: { ...stepResult(false), dispute: { audio, status: "open", takeId: "take" } },
+        stepId: "say",
+        type: "checkResolved",
+      },
+      disputeAnswered({ audio, status: "sending", takeId: "take" }),
+      { type: "continue" },
+      { direction: "prev", type: "navigate" },
+    ]);
+
+    const disputed = lessonPlayerReducer(
+      back,
+      disputeAnswered({ audio, recording: "wanted", status: "disputed", takeId: "take" }),
+    );
+
+    expect(disputed.results.say).toMatchObject({
+      dispute: { audio: null, status: "disputed" },
+      disputed: true,
+    });
+  });
+
+  it("restores a disputed spoken take as answered, counting neither way", () => {
+    const steps = [checkStep("quiz"), spokenAnswerStep("say"), explanationStep("tip")];
+
+    const disputed: LessonRunAnswers[number] = {
+      answer: null,
+      answeredAt: ANSWERED_AT,
+      isCorrect: false,
+      result: {
+        ...stepResult(false),
+        answerText: "The electron is a crowd",
+        checked: false,
+        correctAnswer: "The electron is a cloud",
+        disputed: true,
+      },
+      stepId: "say",
+    };
+
+    const resumed = play(steps, [
+      runStarted({ answers: [runAnswer("quiz", true), disputed], held: [] }),
+    ]);
+
+    expect(resumed.firstVerdicts).toStrictEqual({ quiz: true });
+    expect(getCurrentStep(resumed)?.id).toBe("tip");
+    expect(resumed.results.say).toMatchObject({ disputed: true, isCorrect: false });
+    expect(getLessonScreen(resumed).segments.slice(0, 2)).toStrictEqual(["right", "read"]);
+  });
+
+  it("keeps a spoken verdict the server already counted, saying so until it's dismissed", () => {
+    const steps = [spokenAnswerStep("say"), explanationStep("tip")];
+
+    const counted = play(steps, [
+      {
+        counts: true,
+        result: { ...stepResult(false), dispute: { audio: null, status: "open", takeId: "take" } },
+        stepId: "say",
+        type: "checkResolved",
+      },
+      disputeAnswered({ audio: null, status: "counted", takeId: "take" }),
+    ]);
+
+    expect(counted.results.say?.dispute?.status).toBe("counted");
+    expect(counted.firstVerdicts).toStrictEqual({ say: false });
+
+    const left = lessonPlayerReducer(counted, { type: "continue" });
+
+    expect(left.results.say?.dispute).toBeNull();
+  });
+
   it("shows the sample answer of an open answer the learner doesn't know, without a verdict", () => {
     const steps = [typedAnswerStep("first"), explanationStep("tip"), typedAnswerStep("last")];
     const shown = play(steps, [{ stepId: "first", type: "skipWriting" }]);
@@ -738,6 +897,24 @@ describe(lessonPlayerReducer, () => {
       secondTry: true,
       segments: ["wrong", "read", "current"],
       step: { id: "quiz" },
+    });
+  });
+
+  it("marks a part-right miss apart from a wrong one, and counts it as a miss", () => {
+    const partRight: LessonPlayerAction = {
+      counts: true,
+      result: { ...stepResult(false), score: 0.5 },
+      stepId: "write",
+      type: "checkResolved",
+    };
+
+    const state = play([typedAnswerStep("write"), summaryStep("end")], [partRight]);
+
+    expect(getLessonScreen(state).segments).toStrictEqual(["almost", "ahead"]);
+
+    expect(countLessonAnswers(getLessonScreen(state).segments)).toStrictEqual({
+      correctCount: 0,
+      incorrectCount: 1,
     });
   });
 

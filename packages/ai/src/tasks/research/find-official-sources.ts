@@ -23,7 +23,6 @@ const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 
-const MAX_STEPS = 8;
 const MAX_OTHER_DOCUMENTS = 6;
 
 const DOCUMENT_TYPES = [
@@ -150,7 +149,6 @@ export async function findOfficialSources({
     analytics,
     fallbackModels,
     libraryInput: true,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,

@@ -1229,69 +1229,70 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The English sentences are grammatical and natural in US English, the translations preserve their meanings, and the grammatical explanations are accurate in context. The supplied articulation instructions for the unvoiced 'th' and English 'r' are valid. No accuracy cap is triggered.",
-          "score": 10,
+          "reasoning": "The English questions and statements are natural in US English, and the Portuguese translations preserve their meanings. The explanation of “next of” is imprecise: it correctly rejects the phrase for this meaning but misleadingly describes the whole phrase as a literal translation of “ao lado de.”",
+          "score": 8,
           "label": "Accuracy",
           "weight": 30
         },
         {
           "categoryId": "pairAwareness",
-          "reasoning": "The result preserves 'th', avoids 'rr', and introduces no clear extra syllables, so the added-syllable cap does not apply. The bedroom tip usefully contrasts English 'r' with Brazilian 'rato'. However, the repeated article 'the' lacks guidance on its voiced 'th', and 'LI-ving' relies on English spelling conventions without explaining the final nasal sound. These gaps weaken the pronunciation support for this language pair.",
-          "score": 7,
+          "reasoning": "Each room-name pronunciation uses English “the” instead of the required Portuguese-readable “dâ,” triggering the cap of 5. By contrast, “BÉTH-rum” retains the voiceless “th” with an actionable tip, and the single “r” in “BÉD-rum” comes with a useful comparison to Brazilian “rato.”",
+          "score": 5,
           "label": "Written for this language pair",
           "weight": 20
         },
         {
           "categoryId": "situationAndLevel",
-          "reasoning": "The vocabulary and short sentences directly support asking about and locating rooms in a new home at A1. Known expressions are reused appropriately without being taught again as vocabulary entries. The word list is focused rather than padded.",
-          "score": 10,
+          "reasoning": "The room names and short questions fit an A1 learner in a new house. “Where is” and “the kitchen” are reused in context rather than retaught as vocabulary. Omitting “upstairs” limits the learner to understanding one kind of location answer.",
+          "score": 8,
           "label": "Situation and level",
           "weight": 20
         },
         {
           "categoryId": "practiceDesign",
-          "reasoning": "The tip, examples, and blank exercise consistently teach 'next to'. The blank has one correct answer, its distractors are plausible errors, and the writing answers include both the full and contracted question. Speaking prompts are relevant and in Portuguese; a brief situational setup would make them more authentic.",
-          "score": 8,
+          "reasoning": "The conversational situation has no dialogue, so the score is capped at 7. The speaking prompts also lack a real-world cue. The “next to” blank does have exactly one correct choice, its examples match the pattern, and the writing task accepts both the full and contracted questions.",
+          "score": 7,
           "label": "Practice design",
           "weight": 20
         },
         {
           "categoryId": "style",
-          "reasoning": "The Portuguese is natural and concise, language fields are appropriately separated, and sentence punctuation follows the tile requirements. However, the last summary line describes the meaning of 'next to' instead of stating a communicative ability the learner has gained.",
+          "reasoning": "The Brazilian Portuguese is generally concise, the language fields are kept separate, and the tile sentences handle final punctuation correctly. The last summary line defines “next to” rather than stating something the learner can now say, and it largely repeats the preceding line.",
           "score": 8,
           "label": "Language and style",
           "weight": 10
         }
       ],
       "judge": {
-        "modelId": "openai/gpt-6-astra",
+        "modelId": "openai/gpt-6.2-astra",
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 3043,
-          "outputTokens": 1040,
-          "reasoningTokens": 402
+          "inputTokens": 3209,
+          "outputTokens": 793,
+          "reasoningTokens": 74
         }
       },
+      "outputHash": "474be209491a72eb1bbfc613a54440c43ecd45e2f4d35f38ac9b185678ecb650",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "All three room-name respellings leave “the” unchanged. A Brazilian reader gets no cue to say “dâ” and may pronounce the initial sound as “t.” The lesson also omits a dialogue: it practices the location question and possible answers separately, but never asks the learner to respond to someone in the house.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "Pronunciation guidance is incomplete for Brazilian learners: every room expression includes 'the', but no tip explains its voiced 'th'; the bathroom tip explains only the unvoiced sound. 'LI-ving' also leaves the final 'ng' unexplained, potentially encouraging a separate 'g' sound. The final summary item defines an expression rather than stating something the learner can now say.",
+          "conclusion": "“Upstairs” is missing, so every location answer uses “next to.” The speaking prompts say what to translate rather than setting up a moment with a host or visitor. Calling “next of” a literal translation is also misleading: the useful warning concerns transferring Portuguese “de” into the English expression.",
           "kind": "minorErrors",
-          "score": 7
+          "score": 8
         },
         {
-          "conclusion": "Give the speaking prompts a brief real-life setup, such as arriving at a new home and asking the host for the bathroom. This would make otherwise useful speaking tasks more situational.",
+          "conclusion": "Change “the BÉTH-rum” to “dâ BÉTH-rum,” keeping the useful tongue-placement tip for the second, voiceless “th.” Add a short exchange ending with a visitor asking where the bathroom is; a simple house layout could make “It's upstairs” the only reply consistent with the scene.",
           "kind": "potentialImprovements",
-          "score": 9
+          "score": 8
         }
       ],
       "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Words with \"th\" (\"the bathroom\", \"the third floor\") keep \"th\" in their respelling (\"BÉTH-rum\"), never \"f\", \"d\" or \"t\" (\"BÉ-frum\" teaches the mistake), and their tips say how to make the sound. Every respelling agrees with its tip. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
+        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"dâ\", \"DÊS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
         "id": "pt-en-a1-th-sounds-1",
         "userInput": {
           "knownWords": [

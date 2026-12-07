@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.format.formatVisualValue
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import java.util.Locale
@@ -74,7 +75,7 @@ internal fun PlotVisual(
     // How much larger than 12 the reader's text size draws a 12 sp label.
     val textScale = with(density) { labelStyle.fontSize.toPx() } / (labelStyle.fontSize.value * density.density)
 
-    ChartCard(visual.title, visual.source, modifier) {
+    ChartCard(visual.title, modifier) {
         if (visual.series.size > 1) PlotLegend(visual, marks, surface)
 
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -110,6 +111,8 @@ internal fun PlotVisual(
                 if (drawing.layout.key.isNotEmpty()) PointKey(drawing.layout.key, Modifier.padding(top = 8.dp))
             }
         }
+
+        visual.source?.let { DataNote(it, url = visual.sourceUrl) }
     }
 }
 
@@ -196,10 +199,10 @@ private fun plotReading(
     return remember(visual, locale, resources) {
         val (x, y) = plotAxes(visual)
         val groupX = isLarge(visual.series.flatMap { series -> series.points.map { it.x } })
-        val xValue = { value: Double -> formatAmount(value, locale, visual.xUnit, grouping = groupX) }
-        val yValue = { value: Double -> formatAmount(value, locale, visual.yUnit) }
         val point = { shown: LessonVisual.Plot.Point ->
-            resources.getString(R.string.visual_plot_point, visual.xLabel, xValue(shown.x), visual.yLabel, yValue(shown.y))
+            val xValue = formatVisualValue(shown.x, locale, visual.xUnit, grouping = groupX)
+            val yValue = formatVisualValue(shown.y, locale, visual.yUnit)
+            resources.getString(R.string.visual_plot_point, visual.xLabel, xValue, visual.yLabel, yValue)
         }
         val named = { name: String, text: String -> resources.getString(R.string.visual_chart_point, name, text) }
 
@@ -213,7 +216,8 @@ private fun plotReading(
             }
         val references =
             visual.references.takeIf { it.isNotEmpty() }?.let { lines ->
-                resources.getString(R.string.visual_plot_references, lines.joinToString("; ") { named(it.label, yValue(it.y)) })
+                val spoken = lines.joinToString("; ") { named(it.label, formatVisualValue(it.y, locale, visual.yUnit)) }
+                named(resources.getString(R.string.visual_plot_reference_lines), spoken)
             }
 
         PlotReading(
@@ -222,14 +226,14 @@ private fun plotReading(
                     resources.getString(
                         R.string.visual_plot_horizontal_axis,
                         visual.xLabel,
-                        xValue(x.domain.start),
-                        xValue(x.domain.endInclusive),
+                        formatAmount(x.domain.start, locale, visual.xUnit, grouping = groupX),
+                        formatAmount(x.domain.endInclusive, locale, visual.xUnit, grouping = groupX),
                     ),
                     resources.getString(
                         R.string.visual_plot_vertical_axis,
                         visual.yLabel,
-                        yValue(y.domain.start),
-                        yValue(y.domain.endInclusive),
+                        formatAmount(y.domain.start, locale, visual.yUnit),
+                        formatAmount(y.domain.endInclusive, locale, visual.yUnit),
                     ),
                 ).joinToString(". "),
             parts = series + listOfNotNull(references),

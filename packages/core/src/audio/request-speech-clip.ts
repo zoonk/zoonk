@@ -71,6 +71,7 @@ export async function requestSpeechClip(input: SpeechClipInput): Promise<Request
     ownerId,
     reuseKey,
     text,
+    waitingLearnerId: session.user.id,
   });
 
   return created ? { clip: toSpeechClip(created), status: "ready" } : { status: "failed" };

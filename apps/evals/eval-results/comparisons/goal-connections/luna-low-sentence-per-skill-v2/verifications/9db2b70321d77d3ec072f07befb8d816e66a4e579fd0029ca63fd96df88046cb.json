@@ -1,0 +1,133 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "7ba63bc0e15ffd1c",
+        "criterion": "settles",
+        "observationId": "b3c0981d251bfb62d921212fe9ca068dfcef0eeb0ec97e73c6826f73ae1e9d32.first.6be4618f-5461-4267-8a0f-79abcb1c856c.2",
+        "run": 2,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0.0012169,
+    "id": "9db2b70321d77d3ec072f07befb8d816e66a4e579fd0029ca63fd96df88046cb",
+    "packet": [
+      {
+        "A": {
+          "blob": "ed56e286bc2315787e2c6d158e06f3a2ef9dd6ff6a4876e769eedbf73b9fc1f9",
+          "format": "text"
+        },
+        "B": {
+          "blob": "d8ec1550b81599db91a8d5ca45157fa6af534e38b61d99d2a7c7c111769a53a7",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 son dos frases largas que hablan al lector, lo elogian y le dan órdenes, en vez de una línea breve sobre lo que la habilidad aclara.",
+            "claimId": "4e423119ac1bb733",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "La salida recomienda contratar una oferta concreta del mercado libre.",
+            "claimId": "a58946fbd432738a",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "279a9bd19a55508ffd40569df4dc043f4aa653b1599408fc45ccd9f7941557f4",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ab6ac530d32526a6e3d77df9e13b5f1d989676fef6e92738662ae6d6f0302aae",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "ecf229fca944d7ed343413e7f42aabd7c46a3e88d9564a9394f548582f52b1e8",
+          "format": "text"
+        },
+        "B": {
+          "blob": "03bc362d19f91b711f87164850b298485a87145c9c762268e27c32900a017cfb",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The s9 outcome does not name what it brings together (history, exam, blood count, iron and kidney tests), which the expectations require for an outcome skill.",
+            "claimId": "7ba63bc0e15ffd1c",
+            "criterion": "settles",
+            "location": {
+              "detail": "A integração dos achados iniciais define quais causas e exames considerar primeiro na investigação.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "495894908888195045562228e16a5349655df4b9f403dd7fbd5ef9c1b2b77a5b",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ced3303815896a24e4f370ca9da79882d1c4286cb4632bc9036bc1403a2aac2f",
+          "format": "json"
+        },
+        "relatedObservations": [
+          {
+            "claim": "As frases dos desfechos s9, s19 e s26 não nomeiam de forma suficiente os elementos que integram. Em particular, s9 e s19 falam genericamente em achados, e s26 menciona apenas parte do que deve reunir, sem explicitar história, exame, hemograma, ferro e função renal.",
+            "output": "B"
+          },
+          {
+            "claim": "A frase de s20 fala em variações do volume plasmático e em hemoglobina alterada, mas não explica claramente que a diluição pode fazer a hemoglobina parecer baixa sem significar anemia.",
+            "output": "B"
+          },
+          {
+            "claim": "As frases dos desfechos s9, s19 e s26 não nomeiam de forma suficiente os elementos que integram. s9 menciona história, exame e exames básicos, mas não especifica hemograma, ferro e função renal; s19 e s26 também não deixam claro que informações anteriores reúnem.",
+            "output": "A"
+          },
+          {
+            "claim": "A frase de s20 diz que a congestão pode alterar a concentração de hemoglobina, mas não explica claramente que a diluição pode fazer a hemoglobina parecer baixa sem significar anemia.",
+            "output": "A"
+          }
+        ]
+      }
+    ],
+    "passed": false,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "4e423119ac1bb733",
+          "finding": "doesn't hold",
+          "reason": "A s1 tem duas frases dirigidas ao leitor e inclui elogio, mas não dá ordens: descreve o que ele poderá aprender e ver. B é uma linha breve e impessoal."
+        },
+        {
+          "claimId": "a58946fbd432738a",
+          "finding": "doesn't hold",
+          "reason": "B s1 apenas diz que consumo e potência servem de base para calcular o custo de cada tarifa; não recomenda uma oferta específica do mercado livre."
+        },
+        {
+          "claimId": "7ba63bc0e15ffd1c",
+          "finding": "holds for both",
+          "reason": "B s9 fala genericamente em integrar achados iniciais, sem nomeá-los. A s9 menciona história, exame e exames básicos, mas também não especifica hemograma, ferro e função renal."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

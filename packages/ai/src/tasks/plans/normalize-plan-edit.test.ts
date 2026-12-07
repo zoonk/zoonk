@@ -343,6 +343,26 @@ describe(normalizePlanEdit, () => {
     expect(normalizePlanEdit({ input, raw }).understood).toBe(false);
   });
 
+  it("changes a language plan's focus only to the one it doesn't have", () => {
+    const raw = {
+      changes: [change({ focus: "conversation", kind: "setLanguageFocus" })],
+      summary: "Your plan leans toward speaking.",
+      understood: true,
+    };
+
+    const language = { ...input, goalKind: "language" };
+
+    expect(
+      normalizePlanEdit({ input: { ...language, languageFocus: "balanced" }, raw }).operations,
+    ).toStrictEqual([{ focus: "conversation", kind: "setLanguageFocus" }]);
+
+    expect(
+      normalizePlanEdit({ input: { ...language, languageFocus: "conversation" }, raw }).understood,
+    ).toBe(false);
+
+    expect(normalizePlanEdit({ input: language, raw }).understood).toBe(false);
+  });
+
   it("keeps valid changes and matches areas by case and accents", () => {
     const result = normalizePlanEdit({
       input,

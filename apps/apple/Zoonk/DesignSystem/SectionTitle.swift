@@ -1,27 +1,30 @@
 import SwiftUI
 
 /// Main's `PageSectionTitle` as a `Section`'s header: names a block of the page in ink, with a
-/// quiet detail or a small action at its end that goes under it when content stacks.
+/// quiet detail or a small action at its end that goes under it when content stacks. A catalog
+/// page heads its blocks at main's `text-section`, the `.section` role.
 struct SectionTitle<Trailing: View>: View {
   let title: Text
   var alignment: VerticalAlignment = .firstTextBaseline
+  var role = TypeStyle.sectionTitle
   @ViewBuilder let trailing: Trailing
 
   @Environment(\.stacksContent) private var isStacked
 
   init(
     _ title: Text, alignment: VerticalAlignment = .firstTextBaseline,
-    @ViewBuilder trailing: () -> Trailing
+    role: TypeStyle = .sectionTitle, @ViewBuilder trailing: () -> Trailing
   ) {
     self.title = title
     self.alignment = alignment
+    self.role = role
     self.trailing = trailing()
   }
 
   var body: some View {
     AccessibilityStack(alignment: alignment) {
       title
-        .sectionTitleStyle()
+        .sectionTitleStyle(role)
         .frame(maxWidth: .infinity, alignment: .leading)
 
       trailing
@@ -36,8 +39,8 @@ struct SectionTitle<Trailing: View>: View {
 extension View {
   /// `SectionTitle`'s look for a header that isn't one text, such as a `Label` with its icon. It's
   /// a heading wherever it's drawn, as a `Section`'s header or as a title in a page's block grid.
-  func sectionTitleStyle() -> some View {
-    typeStyle(.sectionTitle)
+  func sectionTitleStyle(_ role: TypeStyle = .sectionTitle) -> some View {
+    typeStyle(role)
       .foregroundStyle(Color(.foreground))
       .textCase(nil)
       .accessibilityAddTraits(.isHeader)
@@ -64,8 +67,8 @@ struct SectionLabel: View {
 }
 
 extension SectionTitle where Trailing == EmptyView {
-  init(_ title: Text) {
-    self.init(title) { EmptyView() }
+  init(_ title: Text, role: TypeStyle = .sectionTitle) {
+    self.init(title, role: role) { EmptyView() }
   }
 }
 

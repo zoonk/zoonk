@@ -9,7 +9,7 @@ extension View {
   }
 }
 
-private let pageMargin: CGFloat = 16
+let pageMargin: CGFloat = 16
 
 private struct PageMargins: ViewModifier {
   func body(content: Content) -> some View {

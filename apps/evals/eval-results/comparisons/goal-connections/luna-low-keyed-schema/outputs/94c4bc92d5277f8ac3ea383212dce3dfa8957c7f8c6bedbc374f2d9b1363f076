@@ -1,0 +1,19 @@
+{
+  "connections": [
+    {
+      "connection": "Diese Fähigkeit ist ein wichtiger Teil, um das Thema besser zu verstehen.",
+      "key": "s1",
+      "skill": "Die ortsübliche Vergleichsmiete bestimmen"
+    },
+    {
+      "connection": "Diese Fähigkeit ist ein wichtiger Teil, um das Thema besser zu verstehen.",
+      "key": "s2",
+      "skill": "Form und Fristen einer Mieterhöhung prüfen"
+    },
+    {
+      "connection": "Vergleichsmiete, Kappungsgrenze, Form und Fristen zusammen klären, ob die Erhöhung wirksam ist.",
+      "key": "s3",
+      "skill": "Eine Mieterhöhung insgesamt beurteilen"
+    }
+  ]
+}

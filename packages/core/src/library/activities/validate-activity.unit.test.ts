@@ -19,6 +19,16 @@ import { validateActivity, validateExploreActivity } from "./validate-activity";
 
 const fixtures = activityContentFixtures satisfies Record<ActivityTemplateId, unknown>;
 
+/** Shared fixtures keep the cited sources stored activities have; a writer marks made-up data instead. */
+function asWritten<CONTENT extends object>(content: CONTENT): CONTENT {
+  return "data" in content &&
+    content.data &&
+    typeof content.data === "object" &&
+    "source" in content.data
+    ? { ...content, data: exampleData }
+    : content;
+}
+
 function issueCodes(content: unknown): string[] {
   const result = validateActivity(content);
   return result.ok ? [] : result.issues.map((item) => item.code);
@@ -39,7 +49,7 @@ function processOf(count: number) {
 
 describe(validateActivity, () => {
   it.each(activityTemplates.map((template) => template.id))("accepts the %s fixture", (id) => {
-    const result = validateActivity(fixtures[id]);
+    const result = validateActivity(asWritten(fixtures[id]));
 
     expect(result.ok ? [] : result.issues).toStrictEqual([]);
   });
@@ -49,7 +59,7 @@ describe(validateActivity, () => {
       Object.entries(modes).map(([mode, content]) => [`${template} (${mode})`, content] as const),
     ),
   )("accepts the %s mode fixture", (_name, content) => {
-    const result = validateActivity(content);
+    const result = validateActivity(asWritten(content));
 
     expect(result.ok ? [] : result.issues).toStrictEqual([]);
   });
@@ -234,6 +244,18 @@ describe(validateActivity, () => {
     expect(validateActivity({ ...fixtures.chartReader, data: exampleData }).ok).toBe(true);
   });
 
+  it("refuses a named source unless the data was drawn from a table the template can show", () => {
+    const cited = fixtures.chartReader;
+    const drawnFrom = { observations: ["a", "b", "c", "d"], sourceHash: "hash", table: "t1" };
+
+    expect(issueCodes(cited)).toStrictEqual(["unboundDataSource"]);
+    expect(validateActivity({ ...cited, data: { ...cited.data, drawnFrom } }).ok).toBe(true);
+
+    expect(
+      issueCodes({ ...fixtures.distributionExplorer, data: { ...cited.data, drawnFrom } }),
+    ).toStrictEqual(["unboundDataSource"]);
+  });
+
   it("drops a data label from an activity that shows no data, keeping it where data shows", () => {
     const sorting = validateActivity({ ...fixtures.categorize, data: exampleData });
     const chart = validateActivity({ ...fixtures.chartReader, data: exampleData });
@@ -315,7 +337,7 @@ describe(validateActivity, () => {
       label: `Place ${index + 1}`,
     }));
 
-    const result = validateActivity(manyPlaces);
+    const result = validateActivity(asWritten(manyPlaces));
 
     expect(result.ok ? [] : result.issues).toStrictEqual([]);
   });
@@ -610,7 +632,7 @@ function explored(id: ActivityTemplateId) {
     template: string;
   };
 
-  return { data, fields, template };
+  return asWritten({ data, fields, template });
 }
 
 const exploreIds = exploreActivitySchema.options.map((option) => option.shape.template.value);

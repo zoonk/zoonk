@@ -27,6 +27,9 @@ struct GoalChapter: Decodable, Equatable, Sendable {
       case notPlanned
     }
 
+    /// On a narrow goal: what the lesson's skill settles in the learner's question, set by the
+    /// server on the first lesson of a skill the learner hasn't finished.
+    let goalConnection: String?
     let lessonId: String
     let minutes: Int
     let plan: Plan

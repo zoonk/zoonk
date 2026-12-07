@@ -32,6 +32,84 @@ extension TutorSuggestion {
       return TutorSuggestion(id: id.rawValue, label: label, lessonSuggestionID: id.rawValue)
     }
   }
+
+  /// A lesson a narrow goal needs: sent as the learner's own question, so it's answered for their
+  /// goal and never shared.
+  static var whyStudying: TutorSuggestion {
+    TutorSuggestion(
+      id: "why", label: String(localized: "Why am I studying this?", table: "Tutor"))
+  }
+
+  static var walkThroughAnswer: TutorSuggestion {
+    TutorSuggestion(
+      id: "walk",
+      label: String(localized: "Walk me through this answer", table: "Tutor"))
+  }
+
+  static var practiceFirst: TutorSuggestion {
+    TutorSuggestion(
+      id: "first",
+      label: String(
+        localized: "What should I practice first?", table: "Tutor"))
+  }
+
+  /// Main's one-tap questions about a practice or checkpoint call, the first two that apply: a goal
+  /// not got across, a better way to say a line, a word to practice saying, then what's next. A
+  /// call without feedback asks only how to go about it.
+  static func call(hasFeedback: Bool, missedGoal: Bool, betterWay: Bool, word: String?)
+    -> [TutorSuggestion]
+  {
+    guard hasFeedback else {
+      return [
+        TutorSuggestion(
+          id: "approach",
+          label: String(localized: "How could I approach this situation?", table: "Tutor"))
+      ]
+    }
+
+    let applying: [TutorSuggestion?] = [
+      missedGoal
+        ? TutorSuggestion(
+          id: "goals",
+          label: String(
+            localized: "Why didn't I get every goal across?", table: "Tutor",
+            comment:
+              "A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for."
+          ))
+        : nil,
+      betterWay
+        ? TutorSuggestion(
+          id: "better",
+          label: String(
+            localized: "How else could I say it?", table: "Tutor",
+            comment:
+              "A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better."
+          ))
+        : nil,
+      word.map { word in
+        TutorSuggestion(
+          id: "word",
+          label: String(
+            localized: "How do I say “\(word)”?", table: "Tutor",
+            comment:
+              "A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning."
+          ))
+      },
+      TutorSuggestion(
+        id: "next", label: String(localized: "What should I practice next?", table: "Tutor")),
+    ]
+
+    return Array(applying.compactMap(\.self).prefix(2))
+  }
+
+  /// Main's one-tap questions about a speaking mock or an exam task: why the estimate came out as
+  /// it did, when there is one, then what to practice first.
+  static func speaking(graded: Bool) -> [TutorSuggestion] {
+    let estimate = TutorSuggestion(
+      id: "estimate", label: String(localized: "Why did I get this estimate?", table: "Tutor"))
+
+    return graded ? [estimate, .practiceFirst] : [.practiceFirst]
+  }
 }
 
 extension TutorScope {
@@ -39,38 +117,36 @@ extension TutorScope {
     switch self {
     case .plan:
       Text(
-        "Ask questions about your plan", tableName: "Tutor",
-        comment: "What the buddy's panel is about")
+        "Ask questions about your plan", tableName: "Tutor")
     case .subject(_, _, true):
       Text("Ask questions about this module", tableName: "Tutor")
     case .subject:
       Text(
-        "Ask questions about this subject", tableName: "Tutor",
-        comment: "What the buddy's panel is about: a subject of the learner's exam")
+        "Ask questions about this subject", tableName: "Tutor")
     case .chapter:
       Text(
-        "Ask questions about this chapter", tableName: "Tutor",
-        comment: "What the buddy's panel is about")
+        "Ask questions about this chapter", tableName: "Tutor")
     case .mock:
       Text(
-        "Ask questions about this mock exam", tableName: "Tutor",
-        comment: "What the buddy's panel is about")
+        "Ask questions about this mock exam", tableName: "Tutor")
     case .lesson:
       Text(
-        "Ask questions about this lesson", tableName: "Tutor",
-        comment: "What the buddy's panel is about")
+        "Ask questions about this lesson", tableName: "Tutor")
     case .step where isAboutCheckedAnswer, .item where isAboutCheckedAnswer:
       Text(
-        "Ask about your answer", tableName: "Tutor",
-        comment: "What the buddy's panel is about: a checked answer")
+        "Ask about your answer", tableName: "Tutor")
     case .step:
       Text(
-        "Ask about this screen", tableName: "Tutor",
-        comment: "What the buddy's panel is about: the lesson screen in view")
+        "Ask about this screen", tableName: "Tutor")
     case .item:
       Text(
-        "Ask about this question", tableName: "Tutor",
-        comment: "What the buddy's panel is about: a practice question")
+        "Ask about this question", tableName: "Tutor")
+    case .call(_, .call, _, _):
+      Text("Ask questions about this call", tableName: "Tutor")
+    case .call(_, .speakingMock, _, _):
+      Text("Ask questions about this speaking mock", tableName: "Tutor")
+    case .call(_, .task, _, _):
+      Text("Ask questions about this task", tableName: "Tutor")
     }
   }
 
@@ -84,134 +160,124 @@ extension TutorScope {
       String(localized: "Ask \(name) about this module", table: "Tutor")
     case .subject:
       String(
-        localized: "Ask \(name) about this subject", table: "Tutor",
-        comment:
-          "Ask button for VoiceOver; the argument is the buddy's name, and the subject is one of the learner's exam"
+        localized: "Ask \(name) about this subject", table: "Tutor"
       )
     case .chapter:
       String(
-        localized: "Ask \(name) about this chapter", table: "Tutor",
-        comment: "Ask button for VoiceOver; the argument is the buddy's name")
+        localized: "Ask \(name) about this chapter", table: "Tutor")
     case .mock:
       String(
-        localized: "Ask \(name) about this mock exam", table: "Tutor",
-        comment: "Ask button for VoiceOver; the argument is the buddy's name")
+        localized: "Ask \(name) about this mock exam", table: "Tutor")
     case .step where isAboutCheckedAnswer, .item where isAboutCheckedAnswer:
       String(
-        localized: "Ask \(name) about your answer", table: "Tutor",
-        comment: "Ask button for VoiceOver; the argument is the buddy's name")
+        localized: "Ask \(name) about your answer", table: "Tutor")
     case .lesson, .step:
       String(
-        localized: "Ask \(name) about this screen", table: "Tutor",
-        comment: "Ask button for VoiceOver; the argument is the buddy's name")
+        localized: "Ask \(name) about this screen", table: "Tutor")
     case .item:
       String(
-        localized: "Ask \(name) about this question", table: "Tutor",
-        comment: "Ask button for VoiceOver; the argument is the buddy's name")
+        localized: "Ask \(name) about this question", table: "Tutor")
+    case .call(_, .call, _, _):
+      String(localized: "Ask \(name) about this call", table: "Tutor")
+    case .call(_, .speakingMock, _, _):
+      String(localized: "Ask \(name) about this speaking mock", table: "Tutor")
+    case .call(_, .task, _, _):
+      String(localized: "Ask \(name) about this task", table: "Tutor")
     }
   }
 
   /// A few questions to start with, never a list.
   var suggestions: [TutorSuggestion] {
     switch self {
-    case .lesson(_, _, let suggestions), .step(_, _, _, _, let suggestions, _):
+    case .step(_, _, _, _?, let suggestions, _):
+      return [.walkThroughAnswer] + suggestions.filter { $0.lessonSuggestionID == "simpler" }
+    case .lesson(_, _, let suggestions), .step(_, _, _, _, let suggestions, _),
+      .call(_, _, _, let suggestions):
       return suggestions
     case .chapter:
       return [
         TutorSuggestion(
           id: "after",
           label: String(
-            localized: "What will I be able to do after this chapter?", table: "Tutor",
-            comment: "A question to the buddy, sent with one tap"))
+            localized: "What will I be able to do after this chapter?", table: "Tutor"))
       ]
     case .mock:
       return [
-        TutorSuggestion(
-          id: "first",
-          label: String(
-            localized: "What should I practice first?", table: "Tutor",
-            comment: "A question to the buddy about a mock exam, sent with one tap")),
+        .practiceFirst,
         TutorSuggestion(
           id: "missed",
           label: String(
-            localized: "Why did I miss these questions?", table: "Tutor",
-            comment: "A question to the buddy about a mock exam, sent with one tap")),
+            localized: "Why did I miss these questions?", table: "Tutor")),
       ]
     case .plan:
       return [
         TutorSuggestion(
           id: "today",
           label: String(
-            localized: "Why am I studying this today?", table: "Tutor",
-            comment: "A question to the buddy, sent with one tap")),
+            localized: "Why am I studying this today?", table: "Tutor")),
         TutorSuggestion(
           id: "next",
           label: String(
-            localized: "What comes next?", table: "Tutor",
-            comment: "A question to the buddy about the plan, sent with one tap")),
+            localized: "What comes next?", table: "Tutor")),
       ]
     case .subject:
       return [
         TutorSuggestion(
           id: "left",
           label: String(
-            localized: "What's left to study here?", table: "Tutor",
-            comment: "A question to the buddy about a subject, sent with one tap")),
+            localized: "What's left to study here?", table: "Tutor")),
         TutorSuggestion(
           id: "covered",
           label: String(
-            localized: "Does my plan cover all of it?", table: "Tutor",
-            comment: "A question to the buddy about a subject, sent with one tap")),
+            localized: "Does my plan cover all of it?", table: "Tutor")),
       ]
     case .item(_, _, let answered, _):
       return [
         answered
-          ? TutorSuggestion(
-            id: "walk",
-            label: String(
-              localized: "Walk me through this answer", table: "Tutor",
-              comment: "A question to the buddy about a checked answer, sent with one tap"))
+          ? .walkThroughAnswer
           : TutorSuggestion(
             id: "asking",
             label: String(
-              localized: "What is this question asking?", table: "Tutor",
-              comment: "A question to the buddy about a practice question, sent with one tap")),
+              localized: "What is this question asking?", table: "Tutor")),
         TutorSuggestion(
           id: "idea",
           label: String(
-            localized: "What idea is this question about?", table: "Tutor",
-            comment: "A question to the buddy about a practice question, sent with one tap")),
+            localized: "What idea is this question about?", table: "Tutor")),
       ]
     }
   }
 }
 
 extension TutorTurn.About {
-  /// `module` when the conversation is about a module, as `TutorScope.subject` says.
-  func label(module: Bool) -> Text {
+  /// Named as the conversation's scope names it: a module, or what kind of call it was.
+  func label(in scope: TutorScope) -> Text {
     switch self {
     case .answer:
-      Text("About your answer", tableName: "Tutor", comment: "Above a question to the buddy")
+      Text("About your answer", tableName: "Tutor")
+    case .call:
+      switch scope.callTopic {
+      case .speakingMock: Text("About this speaking mock", tableName: "Tutor")
+      case .task: Text("About this task", tableName: "Tutor")
+      case .call, nil: Text("About this call", tableName: "Tutor")
+      }
     case .chapter:
-      Text("About this chapter", tableName: "Tutor", comment: "Above a question to the buddy")
+      Text("About this chapter", tableName: "Tutor")
     case .item:
-      Text("About this question", tableName: "Tutor", comment: "Above a question to the buddy")
+      Text("About this question", tableName: "Tutor")
     case .lesson:
-      Text("About this lesson", tableName: "Tutor", comment: "Above a question to the buddy")
+      Text("About this lesson", tableName: "Tutor")
     case .mock:
-      Text("About this mock exam", tableName: "Tutor", comment: "Above a question to the buddy")
+      Text("About this mock exam", tableName: "Tutor")
     case .plan:
-      Text("About your plan", tableName: "Tutor", comment: "Above a question to the buddy")
+      Text("About your plan", tableName: "Tutor")
     case .step:
       Text(
-        "About this part", tableName: "Tutor",
-        comment: "Above a question to the buddy: one lesson screen")
-    case .subject where module:
+        "About this part", tableName: "Tutor")
+    case .subject where scope.isModule:
       Text("About this module", tableName: "Tutor")
     case .subject:
       Text(
-        "About this subject", tableName: "Tutor",
-        comment: "Above a question to the buddy about a subject of the learner's exam")
+        "About this subject", tableName: "Tutor")
     }
   }
 }
@@ -229,27 +295,23 @@ extension TutorFailure {
     case .plusRequired:
       return LimitWords(
         title: LocalizedStringResource(
-          "Asking questions needs a subscription", table: "Tutor",
-          comment: "A free learner's question to their buddy needs a subscription"))
+          "Asking questions needs a subscription", table: "Tutor"))
     case .gone:
       return LimitWords(
         line: LocalizedStringResource(
-          "This lesson is no longer available.", table: "Tutor",
-          comment: "What the question was about no longer exists"))
+          "This lesson is no longer available.", table: "Tutor"))
     case .invalid:
       return LimitWords(
         line: LocalizedStringResource(
-          "We couldn't send this question. Try again.", table: "Tutor",
-          comment: "The question wasn't accepted"))
+          "We couldn't send this question. Try again.", table: "Tutor"))
     case .signedOut:
       return LimitWords(
         line: LocalizedStringResource(
-          "You've been logged out.", table: "Tutor", comment: "The session ended while asking"))
+          "You've been logged out.", table: "Tutor"))
     case .conflict, .failed:
       return LimitWords(
         line: LocalizedStringResource(
-          "Something went wrong. Try again.", table: "Tutor",
-          comment: "A question or answer failed"))
+          "Something went wrong. Try again.", table: "Tutor"))
     }
   }
 
@@ -289,13 +351,13 @@ func tutorDayLabel(_ date: Date, now: Date = .now) -> Text {
   let calendar = Calendar.current
 
   if calendar.isDate(date, inSameDayAs: now) {
-    return Text("Today", tableName: "Tutor", comment: "The day of the messages below")
+    return Text("Today", tableName: "Tutor")
   }
 
   if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
     calendar.isDate(date, inSameDayAs: yesterday)
   {
-    return Text("Yesterday", tableName: "Tutor", comment: "The day of the messages below")
+    return Text("Yesterday", tableName: "Tutor")
   }
 
   return Text(

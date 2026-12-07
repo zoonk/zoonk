@@ -5,8 +5,10 @@ import { isSetupSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonCountry } from "../content-country";
+import { loadLessonDataTables } from "../data-tables/load-data-tables";
 import { loadChapterLessons } from "../lessons/_utils/chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "../lessons/_utils/lesson-exams";
+import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
 import { loadLessonDocuments } from "../lessons/_utils/lesson-sources";
 import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
 import { readLessonMapSentences } from "../lessons/lesson-map";
@@ -190,7 +192,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
   const lessonId = lesson.id;
   const chapter = lesson.homeChapter;
   const country = getLessonCountry({ course: chapter?.homeCourse, skill: lesson.skills[0]?.skill });
-  const skills = lesson.skills.map((entry) => entry.skill.name);
+  const prompt = toLessonPromptContext(lesson);
 
   const goalsOf = {
     chapterId: lesson.homeChapterId,
@@ -198,10 +200,10 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     lessonId,
   };
 
-  const [{ material, sources }, chapterLessons, exams, shortAnswers] = await Promise.all([
+  const [{ material, sources }, chapterLessons, exams, shortAnswers, data] = await Promise.all([
     loadLessonDocuments({
       ...goalsOf,
-      query: [lesson.title, lesson.description, lesson.canDo, ...skills].join(" "),
+      query: [lesson.title, lesson.description, lesson.canDo, ...prompt.skills].join(" "),
     }),
     loadChapterLessons({
       chapterId: getSiblingsChapterId(lesson),
@@ -210,29 +212,25 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     }),
     loadLessonExams(goalsOf),
     loadLessonShortAnswers(goalsOf),
+    loadLessonDataTables(lessonId),
   ]);
 
   return {
     homeChapterId: lesson.homeChapterId,
     prompt: {
+      ...prompt,
       activityTemplates: listPlannerTemplates(),
       chapterLessons,
-      chapterTitle: chapter?.title ?? lesson.title,
+      chapterTitle: prompt.chapterTitle ?? lesson.title,
       country,
-      courseTitle: chapter?.homeCourse?.title ?? chapter?.title ?? lesson.title,
+      data: data.length > 0 ? data : undefined,
       exams: material.length > 0 ? [] : exams,
-      isPrivate: lesson.visibility === "private",
-      language: lesson.language,
-      lessonCanDo: lesson.canDo ?? undefined,
-      lessonDescription: lesson.description,
-      lessonTitle: lesson.title,
       level: lesson.level,
       material: material.length > 0 ? formatMaterialPages(material) : undefined,
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       quick: isQuickLessonIdentityKey(lesson.identityKey),
       setup: lesson.skills.some(({ skill }) => isSetupSkillIdentityKey(skill.identityKey)),
       shortAnswers,
-      skills,
       sources: sources.length > 0 ? formatMaterialPages(sources) : undefined,
       targetLanguage: lesson.targetLanguage,
     },

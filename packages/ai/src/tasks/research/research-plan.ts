@@ -16,8 +16,8 @@ import systemPrompt from "./research-plan.prompt.md";
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 
-const MAX_DOMAINS = 5;
-const MAX_QUERIES = 4;
+export const MAX_RESEARCH_DOMAINS = 5;
+export const MAX_RESEARCH_QUERIES = 4;
 const MAX_TERMS = 5;
 
 const schema = z.object({
@@ -53,7 +53,7 @@ export type ExamResearchPlanParams = {
 };
 
 /** Models sometimes add a scheme or a path; the search tools take bare domains. */
-function toDomain(value: string): string {
+export function toDomain(value: string): string {
   return value
     .trim()
     .toLowerCase()
@@ -70,8 +70,8 @@ export function normalizeResearchPlan<TPlan extends ResearchSearchPlan>(plan: TP
     officialDomains: plan.officialDomains
       .map((domain) => toDomain(domain))
       .filter(Boolean)
-      .slice(0, MAX_DOMAINS),
-    queries: plan.queries.slice(0, MAX_QUERIES),
+      .slice(0, MAX_RESEARCH_DOMAINS),
+    queries: plan.queries.slice(0, MAX_RESEARCH_QUERIES),
     searchTerms: plan.searchTerms.slice(0, MAX_TERMS),
   };
 }

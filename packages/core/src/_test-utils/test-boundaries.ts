@@ -46,6 +46,8 @@ export const boundaries = {
     setTtl: vi.fn(),
   },
   "@vercel/oidc": { getVercelOidcToken: vi.fn() },
+  "@zoonk/ai/tasks/audio/check-clip-ending": { checkClipEnding: vi.fn() },
+  "@zoonk/ai/tasks/audio/check-clip-reading": { checkClipReading: vi.fn() },
   "@zoonk/ai/tasks/audio/generate-language-audio": { generateLanguageAudio: vi.fn() },
   "@zoonk/ai/tasks/audio/voice-listening-script": {
     joinListeningParts: vi.fn(),
@@ -57,6 +59,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/courses/course-icon": { generateCourseIcon: vi.fn() },
   "@zoonk/ai/tasks/courses/course-intent": { classifyCourseIntent: vi.fn() },
   "@zoonk/ai/tasks/curriculum/coverage-check": { checkCoverage: vi.fn() },
+  "@zoonk/ai/tasks/curriculum/goal-connections": { writeGoalConnections: vi.fn() },
   // A goal that names no complete list, unless a test says otherwise.
   "@zoonk/ai/tasks/curriculum/member-coverage": {
     checkMemberCoverage: vi.fn(async () => ({

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type PutBlobResult, put } from "@vercel/blob";
 import { vi } from "vitest";
 
-function storedAt({ pathname, url }: { pathname: string; url: string }): PutBlobResult {
+export function storedAt({ pathname, url }: { pathname: string; url: string }): PutBlobResult {
   return {
     contentDisposition: "inline",
     contentType: "",

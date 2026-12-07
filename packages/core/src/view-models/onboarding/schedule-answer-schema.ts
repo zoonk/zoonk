@@ -1,7 +1,7 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../../plans/daily-minutes";
-import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
 
 export const timeZoneSchema = z
   .string()

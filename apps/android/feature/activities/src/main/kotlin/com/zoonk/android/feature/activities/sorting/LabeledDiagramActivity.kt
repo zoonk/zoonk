@@ -31,7 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -68,6 +72,7 @@ import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.components.wrappedLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -363,11 +368,13 @@ private fun CheckedSlot(
         } else {
             listOf(
                 stringResource(R.string.activities_sorting_spot_named, slot.number, name.orEmpty()),
-                stringResource(R.string.activities_sorting_correct_answer, slot.label),
+                "${stringResource(R.string.activities_correct_answer)} ${slot.label}",
             ).joinToString(". ")
         }
 
     val tone = answerTone(picked = true, result = if (right) AnswerResult.Right else AnswerResult.Wrong)
+    val density = LocalDensity.current
+    val lines = remember { CorrectionLines() }
     Row(
         Modifier
             .fillMaxWidth()
@@ -375,6 +382,7 @@ private fun CheckedSlot(
             .clip(shape)
             .background(tone.container)
             .border(tone.border, shape)
+            .wrappedLine { with(density) { lines.added().toDp().value } }
             .clearAndSetSemantics { contentDescription = description }
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -400,12 +408,14 @@ private fun CheckedSlot(
                         WholeWordsText(
                             it,
                             MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.LineThrough),
+                            Modifier.onPlaced { placed -> lines.struck = placed.boundsInParent() },
                             color = colors.onSurfaceVariant,
                         )
                     }
                     WholeWordsText(
                         slot.label,
                         MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        Modifier.onPlaced { placed -> lines.right = placed.boundsInParent() },
                         color = colors.onTertiaryContainer,
                     )
                 }
@@ -423,7 +433,7 @@ private fun LabeledDiagramExplain(checked: ActivityChecked) {
             val description =
                 listOf(
                     stringResource(R.string.activities_sorting_spot_named, mixUp.slot.number, mixUp.placed),
-                    stringResource(R.string.activities_sorting_correct_answer, mixUp.slot.label),
+                    "${stringResource(R.string.activities_correct_answer)} ${mixUp.slot.label}",
                 ).joinToString(". ")
             ExplainLine(
                 Modifier.clearAndSetSemantics { contentDescription = "$description. ${mixUp.feedback}" },
@@ -514,3 +524,16 @@ private const val SOFT = 0.16f
 private val LEFT_OVER_PADDING = 23.dp
 private const val EMPTY_RING = 0.7f
 private val SPOT = 24.dp
+
+/** Where a wrong spot's struck name and its correction sit in their row, for [wrappedLine]. */
+private class CorrectionLines {
+    var struck: Rect? = null
+    var right: Rect? = null
+
+    /** The correction's line and the gap above it when it starts under the struck name, in pixels. */
+    fun added(): Float {
+        val struck = struck ?: return 0f
+        val right = right ?: return 0f
+        return if (right.top >= struck.bottom - 1f) right.bottom - struck.bottom else 0f
+    }
+}

@@ -52,6 +52,13 @@ Language bands repair
                                            no situations in. --apply rebuilds the plan so its graph
                                            covers every band; finished lessons stay.
 
+Language start repair
+  staff repair-language-start <goalId> [--apply]
+                                           Preview where an active language goal's plan starts and
+                                           what it aims for under today's rules, from a level test
+                                           cut short too. --apply saves that start and lays the
+                                           plan out again; finished lessons stay.
+
 Warm-up deck repair
   staff repair-warm-up <goalId> [--apply]
                                            Preview whether an active goal with a built plan lacks
@@ -64,6 +71,11 @@ Shared clip audit
                                            Start or rejoin an audit of shared recordings voiced before the cutoff:
                                            another word, another language's sounds, or speech around the text.
                                            Write revoice proposals and an audit report to <dir>.
+
+Disputed recordings
+  staff disputed-takes                     Every labeled disputed recording still kept, its audio as
+                                           base64, for eval:spoken-grading to hold in memory.
+                                           A learner's voice: never save the output.
 
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>

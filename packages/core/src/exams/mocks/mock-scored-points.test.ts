@@ -24,6 +24,38 @@ const AREAS = [
 
 const points = (value: number) => ({ unit: "points", value });
 
+function scaledStructure() {
+  return {
+    formats: [],
+    mock: {
+      adaptive: false,
+      citations: [],
+      order: null,
+      scoring: {
+        description: "Primary points convert to a 0–100 test score.",
+        marking: [
+          { citation, format: null, part: null, points: 1, questions: 8, wrongPoints: null },
+          { citation, format: null, part: null, points: 2, questions: 8, wrongPoints: null },
+        ],
+        method: "scaled",
+        scale: {
+          fromPercent: { base: 0, perPercent: 1 },
+          max: 100,
+          min: 0,
+          name: "Test score",
+          passScore: null,
+          step: null,
+        },
+      },
+      sections: [{ day: null, kind: "objective", minutes: 24, name: "Paper", questions: 16 }],
+      timeLimitMinutes: 24,
+      totalQuestions: 16,
+    },
+    rules: [],
+    subjects: AREAS.map((area) => ({ citation, ...area, questions: 8, topics: [], weight: null })),
+  };
+}
+
 function structure({ p2Points }: { p2Points: number }) {
   return {
     formats: [],
@@ -70,10 +102,10 @@ function structure({ p2Points }: { p2Points: number }) {
   };
 }
 
-async function setup() {
+async function setup(examStructure: object = structure({ p2Points: 2 })) {
   const [user, blueprint, skills] = await Promise.all([
     userFixture(),
-    examBlueprintFixture({ structure: structure({ p2Points: 2 }) }),
+    examBlueprintFixture({ structure: examStructure }),
     Promise.all(AREAS.map((area) => skillFixture({ name: `${area.name} ${crypto.randomUUID()}` }))),
   ]);
 
@@ -199,5 +231,59 @@ describe("a mock scored in the notice's points", () => {
       ],
       unjudged: [],
     });
+  });
+});
+
+describe("a mock of a scaled exam whose notice states each question's points", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SESSION_NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("counts raw points and converts the points, not the right answers, to the exam's scale", async () => {
+    const { goal } = await setup(scaledStructure());
+
+    const started = await startAnytimeMock({
+      goalId: goal.id,
+      input: { shape: { area: null, day: null, kind: "full" } },
+    });
+
+    const id = started.status === "started" ? started.id : "";
+    const row = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const items = mockConditionsSchema.parse(row.conditions).marking?.items ?? {};
+    const running = await readMock(id);
+
+    await Promise.all(
+      (running.current?.questions ?? []).map(async (question) =>
+        saveMockAnswer({
+          blockId: id,
+          input: {
+            answer: await pickItemInMock({
+              itemId: question.itemId,
+              mockId: id,
+              right: items[question.itemId]?.points === 2,
+            }),
+            durationMs: 30_000,
+            flagged: false,
+            itemId: question.itemId,
+          },
+        }),
+      ),
+    );
+
+    await finishMock({ blockId: id, input: { timeZone: UTC } });
+    const finished = await readMock(id);
+
+    expect(finished.result).toMatchObject({
+      correct: 8,
+      points: { asked: 24, earned: 16, max: 24 },
+      total: 16,
+    });
+
+    expect(finished.scoreNotes).toMatchObject({ counts: "rawPoints", scale: { score: 67 } });
   });
 });

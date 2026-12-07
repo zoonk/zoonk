@@ -47,6 +47,8 @@ export type ExtractPastQuestionsParams = {
   exam: string;
   format: PastQuestionFormat;
   language: string;
+  /** The exam's country, for the variety of `language` the added feedback is written in. */
+  country?: string | null;
   optionCount?: number | null;
   count?: number;
   /** Numbered from 1 in this order. */
@@ -67,7 +69,7 @@ function formatSkills(skills: ExtractPastQuestionsParams["skills"]): string {
 function buildUserPrompt(params: ExtractPastQuestionsParams): string {
   return `
     EXAM: ${params.exam}
-    LANGUAGE: ${getPromptLanguageName({ language: params.language })}
+    LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
     FORMAT: ${params.format}
     OPTION_COUNT: ${params.optionCount ?? DEFAULT_OPTION_COUNT}
     COUNT: ${Math.min(params.count ?? DEFAULT_COUNT, MAX_COUNT)}

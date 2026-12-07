@@ -137,8 +137,7 @@ struct ChallengeScreen: View {
           ProgressView()
           VStack(alignment: .leading) {
             Text(
-              "Getting your challenge ready", tableName: "Practice",
-              comment: "While a challenge's questions are written."
+              "Getting your challenge ready", tableName: "Practice"
             )
             .typeStyle(.body.weight(.semibold))
             Text(
@@ -312,7 +311,7 @@ struct ChallengeScreen: View {
     if isLocked(challenge) {
       PracticeMainButton(
         title: LocalizedStringResource(
-          "Subscribe", table: "Practice", comment: "Opens the subscription page.")
+          "Subscribe", table: "Practice")
       ) {
         hooks.navigate(.subscription)
       }
@@ -330,7 +329,7 @@ struct ChallengeScreen: View {
 
       PracticeMainButton(
         title: LocalizedStringResource(
-          "See result", table: "Practice", comment: "Opens a finished checkpoint's result.")
+          "See result", table: "Practice")
       ) {
         dismiss()
         hooks.navigate(
@@ -361,10 +360,9 @@ struct ChallengeScreen: View {
             PracticeMainButton(
               title: challenge.status == .started
                 ? LocalizedStringResource(
-                  "Continue", table: "Practice",
-                  comment: "Goes back into a challenge already started.")
+                  "Continue", table: "Practice")
                 : LocalizedStringResource(
-                  "Start", table: "Practice", comment: "Starts a challenge."),
+                  "Start", table: "Practice"),
               isBusy: isStarting || isWriting,
               isDisabled: isMoving
             ) { run { await start(afterWriting: false) } }
@@ -549,7 +547,7 @@ struct ChallengeScreen: View {
         ? LocalizedStringResource(
           "You beat the Trickster!", table: "Practice", comment: "A won phase challenge.")
         : LocalizedStringResource(
-          "Beat the Trickster", table: "Practice", comment: "Title of a Trickster duel's intro.")
+          "Beat the Trickster", table: "Practice")
     }
 
     switch challenge.kind {
@@ -693,28 +691,25 @@ struct ChallengeScreen: View {
   private func gateWords(_ challenge: Components.Schemas.Challenge) -> some View {
     VStack(alignment: .leading, spacing: 4) {
       if challenge.mock {
-        Text("Mock exams need a subscription", tableName: "Practice", comment: "A mock exam's gate")
+        Text("Mock exams need a subscription", tableName: "Practice")
           .typeStyle(.body.weight(.semibold))
       } else if challenge.call != nil {
         Text(
-          "This call needs a subscription", tableName: "Practice",
-          comment: "A challenge call's gate"
+          "This call needs a subscription", tableName: "Practice"
         )
         .typeStyle(.body.weight(.semibold))
         Text(
-          "Your plan goes on without it.", tableName: "Practice", comment: "A challenge call's gate"
+          "Your plan goes on without it.", tableName: "Practice"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
       } else {
         Text(
-          "You've used your free lessons", tableName: "Practice",
-          comment: "A Trickster duel's gate once the free plan's lessons are used"
+          "You've used your free lessons", tableName: "Practice"
         )
         .typeStyle(.body.weight(.semibold))
         Text(
-          "You can still review and practice your mistakes.", tableName: "Practice",
-          comment: "A Trickster duel's gate once the free plan's lessons are used"
+          "You can still review and practice your mistakes.", tableName: "Practice"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
@@ -954,7 +949,7 @@ private struct ChallengeGoalRows: View {
     VStack(alignment: .leading, spacing: 0) {
       SectionTitle(
         Text(
-          "What to get across", tableName: "Voice", comment: "The call's goals, before it starts"))
+          "What to get across", tableName: "Voice"))
 
       ForEach(goals.indices, id: \.self) { index in
         if index > 0 {

@@ -1,7 +1,9 @@
-import "server-only";
 import { type PlanItem, prisma } from "@zoonk/db";
+import "server-only";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isUuid } from "@zoonk/utils/uuid";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
+import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { changeGoalPlan } from "../../plans/change-goal-plan";
 import {
   addDays,
@@ -19,7 +21,6 @@ import { canMoveChallengeBlock } from "./movable-challenge-block";
 import { type ChallengeBlock, type OwnedChallenge } from "./owned-challenge";
 
 const MONDAY = 1;
-const DAYS_PER_WEEK = 7;
 
 export type ChallengeMove = {
   changeId: string | null;
@@ -52,7 +53,7 @@ export async function loadChallengeMoveRules(goalId: string): Promise<ChallengeM
       goal: { select: { dailyMinutes: true, targetDate: true } },
       graph: true,
       items: {
-        select: { scheduledFor: true },
+        select: { facts: true, scheduledFor: true },
         where: {
           kind: { in: ["checkpoint", "mock"] },
           scheduledFor: { not: null },
@@ -68,7 +69,7 @@ export async function loadChallengeMoveRules(goalId: string): Promise<ChallengeM
 
   return {
     heldDays: (plan?.items ?? []).flatMap((item) =>
-      item.scheduledFor ? [toIsoDate(item.scheduledFor)] : [],
+      item.scheduledFor && !readUnitCallFact(item.facts) ? [toIsoDate(item.scheduledFor)] : [],
     ),
     mondayOpen:
       getWeekdayMinutes({
@@ -95,7 +96,14 @@ export function getMovableDay({
   today: Date;
 }): Date | null {
   const day = item?.scheduledFor ?? null;
-  const waiting = rules.planned && item && isWeeklyChallengeItem(item) && item.status === "todo";
+
+  const waiting =
+    rules.planned &&
+    item &&
+    isWeeklyChallengeItem(item) &&
+    !readUnitCallFact(item.facts) &&
+    item.status === "todo";
+
   const moved = day !== null && rules.movedTo.includes(toIsoDate(day));
   const beforeDate = (date: Date) => !rules.targetDate || date < rules.targetDate;
 
@@ -125,6 +133,7 @@ export async function canMoveChallengeOnMonday({
 }): Promise<boolean> {
   if (
     !isWeeklyChallengeItem(challenge.item) ||
+    readUnitCallFact(challenge.item.facts) ||
     (todayBlock && !canMoveChallengeBlock(todayBlock))
   ) {
     return false;
@@ -135,10 +144,13 @@ export async function canMoveChallengeOnMonday({
   return canMoveToMonday({ item: challenge.item, rules, today: challenge.today });
 }
 
-export function findChallengeOn({ date, planId }: { date: Date; planId: string }) {
-  return prisma.planItem.findFirst({
+export async function findChallengeOn({ date, planId }: { date: Date; planId: string }) {
+  const items = await prisma.planItem.findMany({
+    orderBy: { position: "asc" },
     where: { kind: { in: ["checkpoint", "mock"] }, planId, scheduledFor: date, status: "todo" },
   });
+
+  return items.find((item) => !readUnitCallFact(item.facts)) ?? null;
 }
 
 export async function applyChallengeMove({

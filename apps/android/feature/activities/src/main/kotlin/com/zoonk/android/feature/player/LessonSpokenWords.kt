@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -34,7 +37,11 @@ import com.zoonk.android.feature.audio.SoundsLike
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.rememberSpokenAudio
+import com.zoonk.android.feature.player.engine.LessonPhase
+import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenHeard
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -44,6 +51,24 @@ import com.zoonk.api.models.SpokenWordResult
 
 /** The app's one speech player, for the lesson's listen buttons; none in previews and tests. */
 val LocalLessonSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
+
+/**
+ * A spoken screen's take as it was heard, under the screen once its verdict shows, in a lesson and in a notebook replay alike;
+ * nothing once the learner said they said it right, since the take no longer counts.
+ */
+@Composable
+fun HeardWords(
+    state: LessonPlayerState,
+    step: LessonStep,
+) {
+    val heard =
+        state.results[step.id]
+            ?.takeUnless { it.disputed }
+            ?.heard
+            ?.takeIf { state.phase == LessonPhase.Feedback } ?: return
+    val spoken = step.content as? StepContent.SpokenAnswer ?: return
+    SpokenWords(heard, spoken.content.language)
+}
 
 /**
  * Main's `LessonSpokenWords`: each word as it was heard, and the words to practice, which say
@@ -125,20 +150,24 @@ private fun PracticeWord(
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.sm)
 
-    Surface(
-        selected = selected,
-        onClick = onSelect,
-        color = if (selected) MaterialTheme.zoonk.destructive.copy(alpha = PICKED_FILL) else MaterialTheme.colorScheme.errorContainer,
-        shape = shape,
-        border = if (selected && LocalMoreContrast.current) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
-    ) {
-        HeardWord(
-            word.text,
-            word.status.heard(),
-            word.heard,
-            MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
-            Modifier.padding(horizontal = 4.dp, vertical = ROOM_FOR_WAVE),
-        )
+    // The chip's layout box is the chip it draws, so a short word keeps the sentence's gap to its neighbors; a tap
+    // anywhere in the 48dp target around it still picks it.
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        Surface(
+            selected = selected,
+            onClick = onSelect,
+            color = if (selected) MaterialTheme.zoonk.destructive.copy(alpha = PICKED_FILL) else MaterialTheme.colorScheme.errorContainer,
+            shape = shape,
+            border = if (selected && LocalMoreContrast.current) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
+        ) {
+            HeardWord(
+                word.text,
+                word.status.heard(),
+                word.heard,
+                MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
+                Modifier.padding(horizontal = 4.dp, vertical = ROOM_FOR_WAVE),
+            )
+        }
     }
 }
 

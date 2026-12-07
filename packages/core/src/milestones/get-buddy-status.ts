@@ -12,7 +12,7 @@ import {
   getBuddyStage,
   getNextBuddyStage,
 } from "@zoonk/utils/buddy";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getStartOfLocalDay } from "../learner/_utils/local-time";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
@@ -34,8 +34,6 @@ import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { loadMilestoneCounts } from "./award-milestones";
 import { type BuddyStatusInput } from "./contract";
 import { type GlassesProgress, getGlassesProgress } from "./milestone-rules";
-
-const DAYS_PER_WEEK = 7;
 
 /** goalId and localDate identify the mission day, which must match adjacent views. */
 type BuddyToday = {
@@ -143,10 +141,7 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
     loadMilestoneCounts(userId),
     loadBuddyDiet({
       from: getStartOfLocalDay({ localDate: weekStart, timeZone }),
-      to: getStartOfLocalDay({
-        localDate: new Date(weekStart.getTime() + DAYS_PER_WEEK * MS_PER_DAY),
-        timeZone,
-      }),
+      to: getStartOfLocalDay({ localDate: new Date(weekStart.getTime() + MS_PER_WEEK), timeZone }),
       userId,
     }),
     loadToday({

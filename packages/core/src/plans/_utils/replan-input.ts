@@ -20,7 +20,8 @@ import { loadExtraPlanGraph } from "./extra-plan-graph";
 import { listFinishedDays } from "./finished-days";
 import { keepPastBasicsBands } from "./level-bands";
 import { type PlanContext, getStateTargetDate } from "./plan-context";
-import { loadPlannerInputs } from "./planner-inputs";
+import { getGoalUpdate } from "./plan-unchanged";
+import { loadPlannerInputs, toPlannerGoal } from "./planner-inputs";
 import { loadQuickBaseLessons } from "./quick-bases";
 import { type ComputePlanRequest } from "./replan";
 
@@ -116,6 +117,7 @@ export async function loadReplanFacts({
       : source;
 
   const targetDate = getStateTargetDate(state);
+  const details = getGoalUpdate({ context, state })?.details ?? context.goal.details;
 
   const [
     {
@@ -135,8 +137,9 @@ export async function loadReplanFacts({
     loadPlannerInputs({
       difficultyBias: state.settings.difficultyBias,
       examPicks: state.settings,
-      goal: context.goal,
+      goal: { ...context.goal, details },
       graph: resolved,
+      languageFocus: state.goal.languageFocus ?? "balanced",
       mockReplan: state.settings.mockReplan,
       now,
       skippedAreas: state.settings.skippedAreas,
@@ -263,7 +266,7 @@ export async function readReplanInputs(request: ComputePlanRequest & { state: Pl
       previousSkillIds: new Set(extraSkills.keys()),
     },
     finishedOn: listFinishedDays({ items, timeZone: context.timeZone }),
-    goal: { dailyMinutes: state.goal.dailyMinutes, kind: context.goal.kind, targetDate },
+    goal: toPlannerGoal({ kind: context.goal.kind, state, targetDate }),
     goalId: context.goal.id,
     graph: { ...weighted, skills: [...weighted.skills, ...extras] },
     items,

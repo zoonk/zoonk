@@ -24,6 +24,7 @@ import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
+import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
@@ -80,6 +81,7 @@ function createAdapters({
     runCode: requestCodeRun,
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
     ...(learnerId && { saveSounds: setSoundsEnabledAction }),
+    spokenTakes: SPOKEN_TAKE_REQUESTS,
     startLesson: (input) =>
       startLibraryLesson({
         lessonId,
@@ -119,6 +121,8 @@ type LessonPlayerClientProps = {
   soundsEnabled: boolean;
   studySessionId: string | null;
   tutor: TutorViewer;
+  /** The learner's goal asks one narrow question and this lesson settles part of it. */
+  tutorAsksWhy?: boolean;
   tutorSuggestions?: readonly LessonTutorSuggestion[];
 };
 
@@ -138,6 +142,7 @@ function LessonPlayerVisit({
   soundsEnabled,
   studySessionId,
   tutor: tutorViewer,
+  tutorAsksWhy = false,
   tutorSuggestions,
 }: LessonPlayerClientProps) {
   const router = useRouter();
@@ -192,7 +197,13 @@ function LessonPlayerVisit({
   const { buddy, canAsk, goalId } = tutorViewer;
   const cards = useTutorCards(goalId, lesson.id);
 
-  const tutor = useTutorConfig({ buddy, canAsk, cards, suggestions: tutorSuggestions });
+  const tutor = useTutorConfig({
+    asksWhy: tutorAsksWhy,
+    buddy,
+    canAsk,
+    cards,
+    suggestions: tutorSuggestions,
+  });
 
   const storySlots = useLessonStorySlots({
     buddy,
