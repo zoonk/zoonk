@@ -820,6 +820,7 @@
     "./staff/repair-exam-goal": "./src/staff/repair-exam-goal.ts",
     "./staff/repair-goal-breadth": "./src/staff/repair-goal-breadth.ts",
     "./staff/repair-language-bands": "./src/staff/repair-language-bands.ts",
+    "./staff/repair-language-start": "./src/staff/repair-language-start.ts",
     "./staff/repair-warm-up": "./src/staff/repair-warm-up.ts",
     "./staff/repair-written-preparation": "./src/staff/repair-written-preparation.ts",
     "./staff/staff-write-approval": "./src/staff/staff-write-approval.ts",

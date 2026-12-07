@@ -2,6 +2,7 @@ import "server-only";
 import { type LanguageSkill, type LanguageSkillLevel, prisma } from "@zoonk/db";
 import { formatCefrScore, parseCefrScore } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
+import { readLanguageAim } from "../aims/language-aims";
 import {
   LANGUAGE_SKILLS,
   type LevelTrend,
@@ -76,6 +77,7 @@ export async function loadLanguageSkillLevels({
 export function getTargetLevel(
   details: Record<string, unknown>,
 ): { label: string; score: number } | null {
-  const score = parseCefrScore(details.targetScore) ?? parseCefrScore(details.targetLevel);
-  return score === null ? null : { label: formatCefrScore(score), score };
+  const label = readLanguageAim(details);
+  const score = parseCefrScore(label);
+  return label === null || score === null ? null : { label, score };
 }
