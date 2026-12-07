@@ -192,16 +192,29 @@ private fun CategorizeActivity(props: ActivityProps) {
     ActivityDragDrop(dragDrop) {
         ActivityCanvas {
             val right = expected?.let { pairs -> items.count { placements[it.id] == pairs[it.id] } }
-            Text(
-                if (right != null) {
-                    pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size)
-                } else {
-                    pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
-                },
-                Modifier.focusRequester(focus.statusLine).focusable(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-            )
+            val statusStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
+            // The count holds the room of the other one too, at its widest, so a check that takes more lines moves nothing.
+            Box {
+                Text(
+                    if (right != null) {
+                        pluralStringResource(R.plurals.activities_sorting_sorted_count, items.size, items.size, items.size)
+                    } else {
+                        pluralStringResource(R.plurals.activities_sorting_right_count, items.size, items.size, items.size)
+                    },
+                    Modifier.reservesRoom(),
+                    style = statusStyle,
+                )
+                Text(
+                    if (right != null) {
+                        pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size)
+                    } else {
+                        pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
+                    },
+                    Modifier.focusRequester(focus.statusLine).focusable(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = statusStyle,
+                )
+            }
             if (card == null || props.isChecked) {
                 groups.forEach { group ->
                     val others = groups.filter { it.id != group.id }

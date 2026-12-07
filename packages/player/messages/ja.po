@@ -208,6 +208,11 @@ msgid "Running…"
 msgstr "実行しています…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "最初からやり直す"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
@@ -228,11 +233,6 @@ msgstr "もう一度実行する"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "実行する"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "最初からやり直す"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"
