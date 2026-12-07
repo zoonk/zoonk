@@ -86,25 +86,25 @@ const voiceable = { audioFailures: { lt: AUDIO_FAILURES }, audioUrl: null };
  * Internal bridge for the daily sweep: the rows untouched longest first, leaving out those every
  * voice already failed, so they never hold voiceable rows out of the batch.
  */
-export async function listSilentAudio(): Promise<SilentRow[]> {
+export async function listSilentAudio(): Promise<SilentAudio[]> {
   const where = { ...(await getSilentAudioWhere()), ...voiceable };
 
+  const query = {
+    orderBy: { updatedAt: "asc" },
+    select: { id: true },
+    take: SILENT_AUDIO_PER_SWEEP,
+    where,
+  } as const;
+
   const [words, sentences] = await Promise.all([
-    prisma.word.findMany({
-      orderBy: { updatedAt: "asc" },
-      select: { ...select, word: true },
-      take: SILENT_AUDIO_PER_SWEEP,
-      where,
-    }),
-    prisma.sentence.findMany({
-      orderBy: { updatedAt: "asc" },
-      select: { ...select, sentence: true },
-      take: SILENT_AUDIO_PER_SWEEP,
-      where,
-    }),
+    prisma.word.findMany(query),
+    prisma.sentence.findMany(query),
   ]);
 
-  return [...words.map((row) => toWordRow(row)), ...sentences.map((row) => toSentenceRow(row))];
+  return [
+    ...words.map((word) => ({ id: word.id, kind: "word" as const })),
+    ...sentences.map((sentence) => ({ id: sentence.id, kind: "sentence" as const })),
+  ];
 }
 
 /** Internal bridge for a lesson's write: its words and sentences still to voice. */

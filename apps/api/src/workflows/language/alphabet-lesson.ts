@@ -37,7 +37,7 @@ export async function voiceAlphabetClips({
   );
 
   if (candidates.length < clips.length) {
-    await discardClipCandidatesStep(candidates);
+    await discardClipCandidatesStep(candidates.map(({ url }) => url));
     throw new Error("An alphabet card's clip couldn't be voiced");
   }
 

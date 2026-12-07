@@ -40,16 +40,8 @@ describe(listSilentAudio, () => {
 
     const silent = await listSilentAudio();
 
-    expect(silent).toContainEqual({
-      audioFailures: 0,
-      id: tile.id,
-      kind: "word",
-      language: "fr",
-      orgSlug: organization.slug,
-      text: tile.word,
-    });
-
-    expect(silent).toContainEqual(expect.objectContaining({ id: sentence.id, kind: "sentence" }));
+    expect(silent).toContainEqual({ id: tile.id, kind: "word" });
+    expect(silent).toContainEqual({ id: sentence.id, kind: "sentence" });
     expect(silent.map((item) => item.id)).not.toContain(ainu.id);
     expect(silent.map((item) => item.id)).not.toContain(recorded.id);
   });

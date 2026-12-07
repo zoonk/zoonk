@@ -47,16 +47,11 @@ async function voiceAgain({
       replacing: clip.url,
     });
 
-    if (replaced) {
-      return "replaced";
-    }
-
-    await discardClipCandidatesStep([voiced.candidate]);
-    return "missing";
+    return replaced ? "replaced" : "missing";
   }
 
   if (voiced.status === "voiced") {
-    await discardClipCandidatesStep([voiced.candidate]);
+    await discardClipCandidatesStep([voiced.candidate.url]);
   }
 
   await keepSpeechClipStep({ assetId, url: clip.url });

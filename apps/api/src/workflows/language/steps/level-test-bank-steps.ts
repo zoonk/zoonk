@@ -132,10 +132,9 @@ export async function findOwedLevelTestAudioStep(
   return findOwedLevelTestAudio(pair);
 }
 
-export async function settleLevelTestAudioStep(input: {
-  owed: OwedLevelTestAudio;
-  pair: LanguagePair;
-}): Promise<void> {
+export async function settleLevelTestAudioStep(
+  input: Parameters<typeof settleLevelTestAudio>[0],
+): Promise<void> {
   "use step";
 
   await settleLevelTestAudio(input);

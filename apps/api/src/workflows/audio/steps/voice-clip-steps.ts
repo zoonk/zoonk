@@ -1,5 +1,4 @@
 import {
-  type ClipCandidate,
   discardClipCandidates,
   hearCandidateEnding,
   hearCandidateReading,
@@ -31,10 +30,8 @@ export async function hearCandidateReadingStep(input: Parameters<typeof hearCand
   return hearCandidateReading(input);
 }
 
-export async function discardClipCandidatesStep(
-  candidates: readonly ClipCandidate[],
-): Promise<void> {
+export async function discardClipCandidatesStep(urls: readonly string[]): Promise<void> {
   "use step";
 
-  await discardClipCandidates({ urls: candidates.map(({ url }) => url) });
+  await discardClipCandidates({ urls });
 }

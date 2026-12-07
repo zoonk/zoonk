@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { del } from "@vercel/blob";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { prisma } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -126,19 +127,37 @@ describe(replaceSpeechClip, () => {
     });
   });
 
-  it("keeps a clip someone replaced after it was checked", async () => {
+  it("keeps a clip someone replaced after it was checked, deleting the new voicing", async () => {
     const clip = await storedClip();
     const fixed = `https://blob.test/${randomUUID()}.mp3`;
+    const late = candidate();
 
     await prisma.mediaAsset.update({ data: { url: fixed }, where: { id: clip.id } });
 
     await expect(
-      replaceSpeechClip({ assetId: clip.id, candidate: candidate(), replacing: clip.url }),
+      replaceSpeechClip({ assetId: clip.id, candidate: late, replacing: clip.url }),
     ).resolves.toBe(false);
 
     await expect(
       prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
     ).resolves.toMatchObject({ model: ADDED_BY, url: fixed });
+
+    expect(del).toHaveBeenCalledExactlyOnceWith(late.url);
+  });
+
+  it("keeps the new voicing when a replacement that went through runs again", async () => {
+    const clip = await storedClip();
+    const replacement = candidate();
+    const input = { assetId: clip.id, candidate: replacement, replacing: clip.url };
+
+    await expect(replaceSpeechClip(input)).resolves.toBe(true);
+    await expect(replaceSpeechClip(input)).resolves.toBe(true);
+
+    await expect(
+      prisma.mediaAsset.findUniqueOrThrow({ where: { id: clip.id } }),
+    ).resolves.toMatchObject({ url: replacement.url });
+
+    expect(del).not.toHaveBeenCalled();
   });
 });
 

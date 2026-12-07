@@ -1,4 +1,5 @@
 import {
+  type SilentAudio,
   type SilentRow,
   findSilentAudio,
   listSilentAudio,
@@ -6,7 +7,7 @@ import {
   saveSilentAudio,
 } from "@zoonk/core/library/language/silent-audio";
 
-export async function listSilentAudioStep(): Promise<SilentRow[]> {
+export async function listSilentAudioStep(): Promise<SilentAudio[]> {
   "use step";
 
   return listSilentAudio();

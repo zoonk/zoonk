@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
+import { deleteStoredFile } from "../files/delete-stored-file";
 import { readStoredFile } from "../files/read-stored-file";
 import { toProvenanceData } from "../library/_utils/library-rows";
 import {
@@ -76,7 +77,8 @@ export async function checkSpeechClipEnding({
 
 /**
  * Internal workflow bridge: shows a voicing that passed its check. False when the clip was deleted
- * or replaced since it was checked, which keeps what it has.
+ * or replaced since it was checked, which keeps what it has, and the voicing is deleted. A replay
+ * of a replacement that already went through finds its own voicing shown and keeps it.
  */
 export async function replaceSpeechClip({
   assetId,
@@ -97,7 +99,18 @@ export async function replaceSpeechClip({
     where: { id: assetId, url: replacing },
   });
 
-  return count > 0;
+  if (count > 0) {
+    return true;
+  }
+
+  const shown = await prisma.mediaAsset.count({ where: { id: assetId, url: candidate.url } });
+
+  if (shown > 0) {
+    return true;
+  }
+
+  await deleteStoredFile({ url: candidate.url });
+  return false;
 }
 
 /**

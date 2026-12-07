@@ -35,7 +35,8 @@ async function voicePassage({
 
 /**
  * Voices each silent listening passage of a bank that owes audio on its own, so a failed clip never
- * fails the test, then settles what the bank owes: a passage still silent counts the run.
+ * fails the test, then settles what the bank owes. A passage still silent counts the run as failed
+ * only when every voice answered for it: an outage leaves the bank owing, for the next run.
  */
 async function voiceLevelTestAudio({
   analytics,
@@ -52,11 +53,15 @@ async function voiceLevelTestAudio({
 
   const passages = await listLevelTestPassagesStep(pair);
 
-  await Promise.allSettled(
+  const voiced = await Promise.allSettled(
     passages.map((text) => voicePassage({ analytics, language: pair.targetLanguage, text })),
   );
 
-  await settleLevelTestAudioStep({ owed, pair });
+  await settleLevelTestAudioStep({
+    countFailure: voiced.every((result) => result.status === "fulfilled"),
+    owed,
+    pair,
+  });
 }
 
 /**

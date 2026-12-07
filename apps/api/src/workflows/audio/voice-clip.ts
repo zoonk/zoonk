@@ -42,7 +42,7 @@ async function keepOnly(voiced: readonly ClipCandidate[], kept: ClipCandidate | 
   const unused = voiced.filter((candidate) => candidate !== kept);
 
   if (unused.length > 0) {
-    await discardClipCandidatesStep(unused);
+    await discardClipCandidatesStep(unused.map(({ url }) => url));
   }
 }
 
@@ -128,17 +128,31 @@ async function walkModels(
   });
 }
 
+/**
+ * A clip whose only fault is saying more than its text still beats none, unless the caller already
+ * has a clip and needs a clean one: then a voice that couldn't be reached may still give it one, so
+ * the caller tries again later instead of settling.
+ */
+function keptClip(walk: Walk, strictEnding: boolean): ClipCandidate | null {
+  if (walk.kept) {
+    return walk.kept.candidate;
+  }
+
+  return strictEnding && walk.unreachable ? null : walk.firstAdded;
+}
+
 /** Deletes every clip but the one returned. */
-async function settle(walk: Walk): Promise<VoiceClipResult> {
-  await keepOnly(walk.voiced, walk.kept?.candidate ?? walk.firstAdded);
+async function settle(walk: Walk, strictEnding: boolean): Promise<VoiceClipResult> {
+  const kept = keptClip(walk, strictEnding);
+  await keepOnly(walk.voiced, kept);
 
   if (walk.kept) {
     const { candidate, ending } = walk.kept;
     return { candidate, ending: ending === "unchecked" ? "unchecked" : "clean", status: "voiced" };
   }
 
-  if (walk.firstAdded) {
-    return { candidate: walk.firstAdded, ending: "added", status: "voiced" };
+  if (kept) {
+    return { candidate: kept, ending: "added", status: "voiced" };
   }
 
   if (walk.unreachable) {
@@ -190,5 +204,5 @@ export async function voiceClip({
     },
   );
 
-  return settle(walk);
+  return settle(walk, strictEnding ?? false);
 }

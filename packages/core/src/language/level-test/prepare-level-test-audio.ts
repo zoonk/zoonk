@@ -75,17 +75,24 @@ export async function findOwedLevelTestAudio(
 
 /**
  * Internal workflow bridge, after a run voiced the bank's passages: clears what the bank owes once
- * every passage has a clip, or counts the run as failed. It changes only the debt the run read, so a
- * retry counts the failure once and passages a later write added stay owed.
+ * every passage has a clip, or counts the run as failed when `countFailure`, since a run cut short
+ * by an outage says nothing about the passages. It changes only the debt the run read, so a retry
+ * counts the failure once and passages a later write added stay owed.
  */
 export async function settleLevelTestAudio({
+  countFailure = true,
   owed,
   pair,
 }: {
+  countFailure?: boolean;
   owed: OwedLevelTestAudio;
   pair: LanguagePair;
 }): Promise<void> {
   const silent = await listLevelTestPassagesToVoice(pair);
+
+  if (silent.length > 0 && !countFailure) {
+    return;
+  }
 
   await prisma.languageLevelTest.updateMany({
     data: silent.length === 0 ? { audioOwedAt: null } : { audioFailures: owed.audioFailures + 1 },

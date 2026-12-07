@@ -104,6 +104,22 @@ describe(levelTestAudioWorkflow, () => {
     });
   });
 
+  it("leaves the bank owing without counting a run that no voice could be reached for", async () => {
+    const { pair } = await bankOwingAudio();
+
+    vi.mocked(voiceClipWithModel).mockResolvedValue({
+      reason: "Gateway down",
+      status: "unavailable" as const,
+    });
+
+    await levelTestAudioWorkflow({ pair });
+
+    await expect(findBank(pair)).resolves.toMatchObject({
+      audioFailures: 0,
+      audioOwedAt: expect.any(Date),
+    });
+  });
+
   it("keeps the clips that were voiced when another fails, and voices only the missing one next time", async () => {
     const { pair, passage } = await bankOwingAudio(["A1", "A2"]);
     const failing = `${passage} A2`;

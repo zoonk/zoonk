@@ -225,6 +225,20 @@ describe(voiceClip, () => {
     expect(del).toHaveBeenCalledExactlyOnceWith(uploads()[0]?.url);
   });
 
+  it("leaves a clip that must end cleanly owed when a voice that might have done it couldn't be reached", async () => {
+    vi.mocked(voiceClipWithModel)
+      .mockImplementationOnce(async ({ model }) => voiced(model))
+      .mockResolvedValue({ reason: "Gateway down", status: "unavailable" });
+
+    endings("speech");
+
+    await expect(voiceClip({ ...openPhrase, strictEnding: true })).rejects.toThrow(
+      "No voice could be reached",
+    );
+
+    expect(del).toHaveBeenCalledExactlyOnceWith(uploads()[0]?.url);
+  });
+
   it("names its run on every call it pays for, kept or not", async () => {
     listens(false, true, true, true);
     endings("none", "none");
