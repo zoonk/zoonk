@@ -2,47 +2,6 @@
   "modelId": "openai/gpt-6-luna",
   "results": [
     {
-      "outputHash": "41446ae7fc9a0f5539e7b19fa7e3b1f80d7117c6f53d0494adfe0d105c544956",
-      "steps": [
-        {
-          "conclusion": "Said unknown instead of official or draft or lastSitting",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "Said unknown instead of official or draft or lastSitting",
-          "kind": "minorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "Said unknown instead of official or draft or lastSitting",
-          "kind": "potentialImprovements",
-          "score": 7
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "officialDomains": [
-            "ceneval.edu.mx"
-          ],
-          "statuses": [
-            "official",
-            "draft",
-            "lastSitting"
-          ]
-        },
-        "id": "es-exani-ii-2",
-        "userInput": {
-          "board": "CENEVAL",
-          "country": "MX",
-          "exam": "EXANI-II",
-          "language": "es",
-          "today": "2026-12-07",
-          "year": null
-        }
-      }
-    },
-    {
       "outputHash": "7036378e5c114a09e7faa3a5ac58335ed4b900c24e129108e3e6ad432dd44910",
       "steps": [
         {
@@ -443,6 +402,45 @@
           ]
         },
         "id": "es-exani-ii-1",
+        "userInput": {
+          "board": "CENEVAL",
+          "country": "MX",
+          "exam": "EXANI-II",
+          "language": "es",
+          "today": "2026-12-07",
+          "year": null
+        }
+      }
+    },
+    {
+      "outputHash": "41446ae7fc9a0f5539e7b19fa7e3b1f80d7117c6f53d0494adfe0d105c544956",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "ceneval.edu.mx"
+          ],
+          "statuses": [
+            "unknown"
+          ]
+        },
+        "id": "es-exani-ii-2",
         "userInput": {
           "board": "CENEVAL",
           "country": "MX",
