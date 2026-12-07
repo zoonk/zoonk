@@ -65,14 +65,13 @@ function prose(node: Nodes): string {
 /**
  * Whether a PR body that describes work waiting for a release also names what starts it: the
  * one-shot scheduled task, a standing trigger, or "No trigger:" with why (zoonk-pull-request,
- * "Work that waits for a release"). Code is ignored, so a quoted schema mark doesn't count.
+ * "Work that waits for a release"). Code doesn't describe waiting work, so a quoted schema mark
+ * doesn't count, but a trigger named in code, such as a task id in backticks, does.
  */
 export function namesReleaseTrigger(body: string): boolean {
-  const words = prose(
-    fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] }),
-  );
+  const tree = fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
 
-  return !WAITS_FOR_RELEASE.test(words) || NAMES_TRIGGER.test(words);
+  return !WAITS_FOR_RELEASE.test(prose(tree)) || NAMES_TRIGGER.test(text(tree));
 }
 
 export function prProgress(facts: PrFacts): PrProgress {

@@ -167,3 +167,11 @@ test("release words inside code, or a release build, don't count as work that wa
 test("something that happens after every release isn't work this PR owes", () => {
   expect(namesReleaseTrigger("| Cold start of ~4.5 s after every release | Medium |")).toBe(true);
 });
+
+test("a task id written as inline code still names the trigger", () => {
+  expect(
+    namesReleaseTrigger(
+      "## After release\n\nOnce released, `scheduled-task:ea994af7-c122` starts the backfill.",
+    ),
+  ).toBe(true);
+});
