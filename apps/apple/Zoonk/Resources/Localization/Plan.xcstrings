@@ -369,61 +369,61 @@
         }
       }
     },
-    "**Today**" : {
-      "comment" : "The Plan's readout on the goal's own day",
+    "**~%lld** days left" : {
+      "comment" : "The days left to the exam's likely date on the Plan, the number drawn large",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Heute**"
+            "value" : "**~%lld** Tage übrig"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Hoy**"
+            "value" : "Quedan **~%lld** días"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Aujourd’hui**"
+            "value" : "**~%lld** jours restants"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Oggi**"
+            "value" : "**~%lld** giorni rimasti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**今日**"
+            "value" : "残り**約%lld**日"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**오늘**"
+            "value" : "**약 %lld일 남음**"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Dziś**"
+            "value" : "**~%lld** dni do egzaminu"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Hoje**"
+            "value" : "**~%lld** dias restantes"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Bugün**"
+            "value" : "**~%lld** gün kaldı"
           }
         }
       }
@@ -11041,183 +11041,6 @@
         }
       }
     },
-    "Content country: %@" : {
-      "comment" : "{country} is a country's name. It always follows the colon, so it never needs an article or a case.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Land für deine Inhalte: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "País del contenido: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pays du contenu : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paese di riferimento: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習内容の基準となる国：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "학습 기준 국가: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kraj, którego dotyczą lekcje: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "País do conteúdo: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İçerik ülkesi: %@"
-          }
-        }
-      }
-    },
-    "Exam day" : {
-      "comment" : "Spoken before the exam's date over the plan's meter of phases, where a flag marks it.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüfungstag"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día del examen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jour de l’examen"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giorno dell’esame"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "試験日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시험일"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dzień egzaminu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dia da prova"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sınav günü"
-          }
-        }
-      }
-    },
-    "Phase %lld of %lld: %@" : {
-      "comment" : "Over the plan's meter of phases: which phase the learner is in, of how many, and its name.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phase %1$lld von %2$lld: %3$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fase %1$lld de %2$lld: %3$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phase %1$lld sur %2$lld : %3$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fase %1$lld di %2$lld: %3$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フェーズ%1$lld/%2$lld：%3$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld단계 중 %1$lld단계: %3$@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etap %1$lld z %2$lld: %3$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fase %1$lld de %2$lld: %3$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aşama %1$lld / %2$lld: %3$@"
-          }
-        }
-      }
-    },
     "~%@" : {
       "comment" : "An estimated day or month, like '~Nov 20'",
       "localizations" : {
@@ -13775,6 +13598,65 @@
         }
       }
     },
+    "Balanced" : {
+      "comment" : "A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewogen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equilibrado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Équilibré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equilibrato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バランスよく"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "균형"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po równo"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equilibrado"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengeli"
+          }
+        }
+      }
+    },
     "Beginner" : {
       "comment" : "A course level",
       "localizations" : {
@@ -15694,6 +15576,65 @@
         }
       }
     },
+    "Content country: %@" : {
+      "comment" : "{country} is a country's name. It always follows the colon, so it never needs an article or a case.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Land für deine Inhalte: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "País del contenido: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pays du contenu : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paese di riferimento: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習内容の基準となる国：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "학습 기준 국가: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraj, którego dotyczą lekcje: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "País do conteúdo: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçerik ülkesi: %@"
+          }
+        }
+      }
+    },
     "Continue" : {
       "comment" : "Continues a written answer's saved draft\nOpens the chapter's next lesson\nOpens the goal's setup questions\nOpens the subject's next chapter\nOpens the unit's next lesson",
       "localizations" : {
@@ -15985,6 +15926,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugün devam ediyor"
+          }
+        }
+      }
+    },
+    "Conversation" : {
+      "comment" : "A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespräch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozmowa"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sohbet"
           }
         }
       }
@@ -16948,6 +16948,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedef tarih geçti"
+          }
+        }
+      }
+    },
+    "Day not set yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag steht noch nicht fest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día aún sin definir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour pas encore fixé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno ancora da definire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験日未定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 미정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzień jeszcze nieustalony"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia ainda não definido"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün henüz belli değil"
           }
         }
       }
@@ -19153,6 +19211,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav tarihi: %@."
+          }
+        }
+      }
+    },
+    "Exam day" : {
+      "comment" : "Spoken before the exam's date over the plan's meter of phases, where a flag marks it.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfungstag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día del examen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour de l’examen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno dell’esame"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험일"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzień egzaminu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia da prova"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınav günü"
           }
         }
       }
@@ -24107,6 +24224,124 @@
         }
       }
     },
+    "More speaking: a short call after each unit and practice you say out loud" : {
+      "comment" : "Under \"Conversation\": a short live call with a character after each unit, and practice sentences the learner says aloud.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Sprechen: ein kurzes Gespräch nach jeder Einheit und Übungen zum Lautsprechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más expresión oral: una llamada breve después de cada unidad y ejercicios para decir en voz alta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de conversation : un court appel après chaque unité et des exercices à dire à voix haute"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più pratica orale: una breve conversazione dopo ogni unità e frasi da dire ad alta voce"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スピーキング練習が充実：各モジュールの後に短い会話練習があり、声に出して練習できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말하기 연습을 더 많이 해요. 각 단원 후 짧은 대화와 소리 내어 말하는 연습을 해요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej mówienia: krótka rozmowa po każdym dziale i ćwiczenia na głos"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais prática de fala: uma conversa curta após cada unidade e exercícios para falar em voz alta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla konuşma: Her üniteden sonra kısa bir sohbet ve sesli söyleme pratiği"
+          }
+        }
+      }
+    },
+    "More speaking: practice you say out loud. A short call after each unit needs a subscription." : {
+      "comment" : "Under \"Conversation\", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Sprechen: Übungen zum Lautsprechen. Ein kurzes Gespräch nach jeder Einheit ist nur mit einem Abo möglich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más práctica de expresión oral: ejercicios para decir en voz alta. Para hacer una llamada breve después de cada unidad, necesitas una suscripción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de conversation : des exercices à dire à voix haute. Un abonnement est nécessaire pour avoir un court appel après chaque unité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più pratica orale: frasi da dire ad alta voce. Per fare una breve conversazione dopo ogni unità serve un abbonamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声に出して練習できます。各モジュールの後の短い会話練習にはサブスクリプションが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소리 내어 말하는 연습을 더 많이 해요. 각 단원 후 짧은 대화는 구독해야 이용할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej mówienia: ćwiczenia na głos. Krótka rozmowa po każdym dziale wymaga subskrypcji."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais prática de fala em voz alta. Para ter uma conversa curta após cada unidade, é preciso assinar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla konuşma: Sesli söyleme pratiği. Her üniteden sonraki kısa sohbet için abonelik gerekir."
+          }
+        }
+      }
+    },
     "More time" : {
       "comment" : "Raises the daily study time by one step",
       "localizations" : {
@@ -27563,6 +27798,65 @@
         }
       }
     },
+    "Phase %lld of %lld: %@" : {
+      "comment" : "Over the plan's meter of phases: which phase the learner is in, of how many, and its name.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase %1$lld von %2$lld: %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase %1$lld de %2$lld: %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase %1$lld sur %2$lld : %3$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase %1$lld di %2$lld: %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フェーズ%1$lld/%2$lld：%3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld단계 중 %1$lld단계: %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etap %1$lld z %2$lld: %3$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase %1$lld de %2$lld: %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aşama %1$lld / %2$lld: %3$@"
+          }
+        }
+      }
+    },
     "Phases" : {
       "comment" : "Header over a new plan's phases",
       "localizations" : {
@@ -28465,6 +28759,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İstediğin zaman pratik yap · %@"
+          }
+        }
+      }
+    },
+    "Practice conversation most?" : {
+      "comment" : "Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du vor allem Gespräche üben?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Practicar más la conversación?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratiquer surtout la conversation ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi esercitarti soprattutto nella conversazione?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話練習を中心にしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화를 가장 많이 연습할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ćwiczyć głównie rozmowę?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dar mais foco às conversas?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En çok konuşma pratiği yapılsın mı?"
+          }
+        }
+      }
+    },
+    "Practice reading, listening, writing and speaking evenly?" : {
+      "comment" : "Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du Lesen, Hören, Schreiben und Sprechen gleichmäßig üben?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Practicar por igual la lectura, la escucha, la expresión escrita y la expresión oral?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratiquer la lecture, l’écoute, l’expression écrite et l’expression orale de façon équilibrée ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi esercitarti allo stesso modo in lettura, ascolto, scrittura e parlato?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リーディング、リスニング、ライティング、スピーキングをバランスよく練習しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽기, 듣기, 쓰기, 말하기를 골고루 연습할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ćwiczyć po równo czytanie, słuchanie, pisanie i mówienie?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Praticar leitura, escuta, escrita e conversação por igual?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okuma, dinleme, yazma ve konuşma eşit ölçüde çalışılsın mı?"
           }
         }
       }
@@ -33641,6 +34053,65 @@
         }
       }
     },
+    "The day is here" : {
+      "comment" : "A goal whose target date is today",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Tag ist da"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy es el día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le jour est arrivé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il giorno è arrivato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標の日です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘이 바로 그날이에요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadszedł wielki dzień"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chegou o dia"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün o gün"
+          }
+        }
+      }
+    },
     "The exam's likely date is now %@." : {
       "comment" : "The exam's likely day while its notice isn't out; the argument is a date like 'May 5, 2027'",
       "localizations" : {
@@ -37196,6 +37667,65 @@
         }
       }
     },
+    "What to practice most" : {
+      "comment" : "Titles the choice of what a language plan practices most: conversation, or every skill evenly.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du am meisten üben möchtest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué practicar más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que pratiquer en priorité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su cosa esercitarti di più"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重点的に練習すること"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무엇을 가장 많이 연습할까요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co ćwiczyć najczęściej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que praticar mais"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En çok ne çalışılsın"
+          }
+        }
+      }
+    },
     "What you practice" : {
       "comment" : "Section of a language plan's activities",
       "localizations" : {
@@ -39022,6 +39552,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artık %@ seviyesine kadar çalışıyorsun."
+          }
+        }
+      }
+    },
+    "You skipped most of your calls lately." : {
+      "comment" : "Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast in letzter Zeit die meisten deiner Gespräche übersprungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimamente te saltaste la mayoría de tus llamadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as sauté la plupart de tes appels dernièrement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimamente hai saltato la maggior parte delle conversazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近、会話練習のほとんどをスキップしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근에 대화를 대부분 건너뛰었어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnio pomijasz większość rozmów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pulou a maioria das suas conversas ultimamente."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son zamanlarda sohbetlerinin çoğunu atladın."
           }
         }
       }
@@ -42586,6 +43175,122 @@
         }
       }
     },
+    "Your plan now practices conversation most." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan übt jetzt vor allem Gespräche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora tu plan se enfoca más en la conversación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton plan privilégie maintenant la conversation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora il tuo piano si concentra soprattutto sulla conversazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画では、会話練習を中心にするようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 계획에서 대화를 가장 많이 연습해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój plan skupia się teraz głównie na rozmowach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano agora dá mais foco às conversas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planında artık en çok konuşma pratiği yapılıyor."
+          }
+        }
+      }
+    },
+    "Your plan now practices reading, listening, writing and speaking evenly." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan übt jetzt Lesen, Hören, Schreiben und Sprechen gleichmäßig."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora tu plan practica por igual la lectura, la escucha, la expresión escrita y la expresión oral."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton plan travaille maintenant la lecture, l’écoute, l’expression écrite et l’expression orale de façon équilibrée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora il tuo piano dà lo stesso spazio a lettura, ascolto, scrittura e parlato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画では、リーディング、リスニング、ライティング、スピーキングをバランスよく練習するようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 계획에서 읽기, 듣기, 쓰기, 말하기를 골고루 연습해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój plan skupia się teraz w równym stopniu na czytaniu, słuchaniu, pisaniu i mówieniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano agora pratica leitura, escuta, escrita e conversação por igual."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planında artık okuma, dinleme, yazma ve konuşma eşit ölçüde çalışılıyor."
+          }
+        }
+      }
+    },
     "Your plan picks up from today, starting with the lessons planned for the days you paused." : {
       "comment" : "Explains how resuming the paused goal changes its plan",
       "localizations" : {
@@ -43594,594 +44299,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planındaki her şeyi %@ tarihine kadar tamamlayacak kadar zamanın var"
-          }
-        }
-      }
-    },
-    "Balanced" : {
-      "comment" : "A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgewogen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Equilibrado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Équilibré"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Equilibrato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "バランスよく"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "균형"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Po równo"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Equilibrado"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dengeli"
-          }
-        }
-      }
-    },
-    "Conversation" : {
-      "comment" : "A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gespräch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conversación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conversation"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conversazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "会話"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "대화"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozmowa"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conversa"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sohbet"
-          }
-        }
-      }
-    },
-    "More speaking: a short call after each unit and practice you say out loud" : {
-      "comment" : "Under \"Conversation\": a short live call with a character after each unit, and practice sentences the learner says aloud.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr Sprechen: ein kurzes Gespräch nach jeder Einheit und Übungen zum Lautsprechen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más expresión oral: una llamada breve después de cada unidad y ejercicios para decir en voz alta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus de conversation : un court appel après chaque unité et des exercices à dire à voix haute"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più pratica orale: una breve conversazione dopo ogni unità e frasi da dire ad alta voce"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スピーキング練習が充実：各モジュールの後に短い会話練習があり、声に出して練習できます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "말하기 연습을 더 많이 해요. 각 단원 후 짧은 대화와 소리 내어 말하는 연습을 해요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Więcej mówienia: krótka rozmowa po każdym dziale i ćwiczenia na głos"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais prática de fala: uma conversa curta após cada unidade e exercícios para falar em voz alta"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazla konuşma: Her üniteden sonra kısa bir sohbet ve sesli söyleme pratiği"
-          }
-        }
-      }
-    },
-    "More speaking: practice you say out loud. A short call after each unit needs a subscription." : {
-      "comment" : "Under \"Conversation\", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr Sprechen: Übungen zum Lautsprechen. Ein kurzes Gespräch nach jeder Einheit ist nur mit einem Abo möglich."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más práctica de expresión oral: ejercicios para decir en voz alta. Para hacer una llamada breve después de cada unidad, necesitas una suscripción."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus de conversation : des exercices à dire à voix haute. Un abonnement est nécessaire pour avoir un court appel après chaque unité."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più pratica orale: frasi da dire ad alta voce. Per fare una breve conversazione dopo ogni unità serve un abbonamento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "声に出して練習できます。各モジュールの後の短い会話練習にはサブスクリプションが必要です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "소리 내어 말하는 연습을 더 많이 해요. 각 단원 후 짧은 대화는 구독해야 이용할 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Więcej mówienia: ćwiczenia na głos. Krótka rozmowa po każdym dziale wymaga subskrypcji."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais prática de fala em voz alta. Para ter uma conversa curta após cada unidade, é preciso assinar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazla konuşma: Sesli söyleme pratiği. Her üniteden sonraki kısa sohbet için abonelik gerekir."
-          }
-        }
-      }
-    },
-    "Practice conversation most?" : {
-      "comment" : "Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Möchtest du vor allem Gespräche üben?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Practicar más la conversación?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pratiquer surtout la conversation ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vuoi esercitarti soprattutto nella conversazione?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "会話練習を中心にしますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "대화를 가장 많이 연습할까요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ćwiczyć głównie rozmowę?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dar mais foco às conversas?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En çok konuşma pratiği yapılsın mı?"
-          }
-        }
-      }
-    },
-    "Practice reading, listening, writing and speaking evenly?" : {
-      "comment" : "Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Möchtest du Lesen, Hören, Schreiben und Sprechen gleichmäßig üben?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Practicar por igual la lectura, la escucha, la expresión escrita y la expresión oral?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pratiquer la lecture, l’écoute, l’expression écrite et l’expression orale de façon équilibrée ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vuoi esercitarti allo stesso modo in lettura, ascolto, scrittura e parlato?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リーディング、リスニング、ライティング、スピーキングをバランスよく練習しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "읽기, 듣기, 쓰기, 말하기를 골고루 연습할까요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ćwiczyć po równo czytanie, słuchanie, pisanie i mówienie?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Praticar leitura, escuta, escrita e conversação por igual?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okuma, dinleme, yazma ve konuşma eşit ölçüde çalışılsın mı?"
-          }
-        }
-      }
-    },
-    "What to practice most" : {
-      "comment" : "Titles the choice of what a language plan practices most: conversation, or every skill evenly.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was du am meisten üben möchtest"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué practicar más"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Que pratiquer en priorité"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su cosa esercitarti di più"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重点的に練習すること"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "무엇을 가장 많이 연습할까요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co ćwiczyć najczęściej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que praticar mais"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En çok ne çalışılsın"
-          }
-        }
-      }
-    },
-    "You skipped most of your calls lately." : {
-      "comment" : "Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast in letzter Zeit die meisten deiner Gespräche übersprungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Últimamente te saltaste la mayoría de tus llamadas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as sauté la plupart de tes appels dernièrement."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ultimamente hai saltato la maggior parte delle conversazioni."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近、会話練習のほとんどをスキップしました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "최근에 대화를 대부분 건너뛰었어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ostatnio pomijasz większość rozmów."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você pulou a maioria das suas conversas ultimamente."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son zamanlarda sohbetlerinin çoğunu atladın."
-          }
-        }
-      }
-    },
-    "Your plan now practices conversation most." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan übt jetzt vor allem Gespräche."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora tu plan se enfoca más en la conversación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan privilégie maintenant la conversation."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ora il tuo piano si concentra soprattutto sulla conversazione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画では、会話練習を中心にするようになりました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이제 계획에서 대화를 가장 많이 연습해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój plan skupia się teraz głównie na rozmowach."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano agora dá mais foco às conversas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planında artık en çok konuşma pratiği yapılıyor."
-          }
-        }
-      }
-    },
-    "Your plan now practices reading, listening, writing and speaking evenly." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan übt jetzt Lesen, Hören, Schreiben und Sprechen gleichmäßig."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora tu plan practica por igual la lectura, la escucha, la expresión escrita y la expresión oral."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan travaille maintenant la lecture, l’écoute, l’expression écrite et l’expression orale de façon équilibrée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ora il tuo piano dà lo stesso spazio a lettura, ascolto, scrittura e parlato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画では、リーディング、リスニング、ライティング、スピーキングをバランスよく練習するようになりました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이제 계획에서 읽기, 듣기, 쓰기, 말하기를 골고루 연습해요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój plan skupia się teraz w równym stopniu na czytaniu, słuchaniu, pisaniu i mówieniu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano agora pratica leitura, escuta, escrita e conversação por igual."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planında artık okuma, dinleme, yazma ve konuşma eşit ölçüde çalışılıyor."
           }
         }
       }

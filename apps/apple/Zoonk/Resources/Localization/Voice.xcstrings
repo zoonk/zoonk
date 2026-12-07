@@ -2149,6 +2149,7 @@
       }
     },
     "Call %@" : {
+      "comment" : "Starts a live call with the character",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5958,6 +5959,7 @@
       }
     },
     "Practice call" : {
+      "comment" : "A practice call's title",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -5356,6 +5356,7 @@
       }
     },
     "Check" : {
+      "comment" : "Sends the answer to be graded.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5645,6 +5646,7 @@
       }
     },
     "Continue" : {
+      "comment" : "Moves on after a grade.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

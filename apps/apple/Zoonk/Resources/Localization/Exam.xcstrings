@@ -756,12 +756,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzamin próbny"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -772,6 +766,12 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Przed egzaminem zaplanowano jeszcze %lld egzaminów próbnych"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Przed egzaminem zaplanowano jeszcze %lld egzamin próbny"
                 }
               },
               "other" : {
@@ -1179,12 +1179,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld za tobą"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1192,6 +1186,12 @@
                 }
               },
               "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld za tobą"
+                }
+              },
+              "one" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld za tobą"
@@ -2891,65 +2891,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bundan sonra tekrar ve deneme sınavları."
-          }
-        }
-      }
-    },
-    "From past editions. We'll tell you when the official dates are out." : {
-      "comment" : "Opened from the Estimated dates tag",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anhand früherer Prüfungen geschätzt. Wir sagen dir Bescheid, sobald die offiziellen Termine feststehen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Según ediciones anteriores. Te avisaremos cuando se publiquen las fechas oficiales."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "D’après les éditions précédentes. On te préviendra quand les dates officielles seront publiées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In base alle edizioni passate. Ti avviseremo quando usciranno le date ufficiali."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "過去の日程をもとにしています。正式な日程が発表されたらお知らせします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지난 시험 일정을 기준으로 했어요. 공식 일정이 나오면 알려 드릴게요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na podstawie poprzednich edycji. Damy ci znać, gdy pojawią się oficjalne terminy."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com base nas edições anteriores. A gente avisa quando as datas oficiais saírem."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önceki sınavlara göre. Resmî tarihler açıklanınca haber vereceğiz."
           }
         }
       }
@@ -5015,6 +4956,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deneme sınavı başlamadı. Biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
+    "The official dates aren't out yet. We'll tell you when they are." : {
+      "comment" : "Opened from the Estimated dates tag",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die offiziellen Termine stehen noch nicht fest. Wir sagen dir Bescheid, sobald das der Fall ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se publican las fechas oficiales. Te avisaremos cuando estén disponibles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dates officielles ne sont pas encore connues. On te préviendra dès qu’elles le seront."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le date ufficiali non sono ancora state pubblicate. Ti faremo sapere quando usciranno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正式な日程はまだ発表されていません。発表されたらお知らせします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식 일정이 아직 발표되지 않았어요. 발표되면 알려 드릴게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oficjalne terminy nie zostały jeszcze ogłoszone. Damy ci znać, gdy się pojawią."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As datas oficiais ainda não foram divulgadas. A gente avisa quando forem."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resmî tarihler henüz açıklanmadı. Açıklandığında sana haber vereceğiz."
           }
         }
       }
