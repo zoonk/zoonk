@@ -55,12 +55,15 @@ export function RevealReadouts({ onAdjust }: { onAdjust: () => void }) {
       type="button"
     >
       <span className="sr-only">{t("Adjust plan")}</span>
-      <span className="flex w-full items-center gap-3">
+      <span className="flex w-full items-end gap-3">
         <span className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-3 gap-y-2">
           <TimeReadout />
           <PlanEndReadout />
         </span>
-        <RowChevron />
+        {/* As tall as the end date's line, so the chevron sits on its middle, as its flag does. */}
+        <span className="flex h-6 shrink-0 items-center">
+          <RowChevron />
+        </span>
       </span>
       <PlanMeter onOpen={null} />
     </button>
