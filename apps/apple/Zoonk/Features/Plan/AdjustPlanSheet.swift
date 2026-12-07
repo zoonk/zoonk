@@ -277,7 +277,7 @@ struct AdjustPlanSheet: View {
         if on {
           let label = Text("Weekend time", tableName: "Plan")
 
-          ListRow(label, valuePart: .glyphs) {
+          ListRow(label, valuePart: .declared) {
             EmptyView()
           } trailing: {
             Picker(
@@ -301,6 +301,7 @@ struct AdjustPlanSheet: View {
               label
             }
             .labelsHidden()
+            .layoutCellControl("picker")
           }
         }
       }

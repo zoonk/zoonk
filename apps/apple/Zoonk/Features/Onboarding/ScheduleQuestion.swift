@@ -461,7 +461,7 @@ struct ScheduleQuestion: View {
 
         let label = Text("Weekend time", tableName: "Onboarding")
 
-        ListRow(label, valuePart: .glyphs) {
+        ListRow(label, valuePart: .declared) {
           EmptyView()
         } trailing: {
           Picker(selection: Binding(get: { current }, set: { weekendPicked = $0 })) {
@@ -476,6 +476,7 @@ struct ScheduleQuestion: View {
           }
           .pickerStyle(.menu)
           .labelsHidden()
+          .layoutCellControl("picker")
         }
       }
     } header: {
