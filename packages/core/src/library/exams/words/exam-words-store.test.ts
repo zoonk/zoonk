@@ -62,6 +62,21 @@ describe(addExamWords, () => {
       },
     });
 
+    const running = await prisma.mockExam.create({
+      data: {
+        conditions: {
+          sections: [{ itemIds: [], name: "Часть 1", questions: 12 }],
+          shape: { area: "Алгебра", day: null, kind: "area" },
+          unpicked: ["Геометрия"],
+          writtenParts: [{ name: "Часть 1", tasks: [{ key: "essay", name: "Алгебра" }] }],
+        },
+        examBlueprintId,
+        goalId: goal.id,
+        sectionStartedAt: new Date(),
+        userId,
+      },
+    });
+
     // The first translation can also be preparing a reading that removed a subject.
     const incoming = {
       ...exam,
@@ -86,6 +101,16 @@ describe(addExamWords, () => {
 
     await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
       result: { areas: [{ name: "Algebra", score: 3 }] },
+    });
+
+    await expect(prisma.mockExam.findUnique({ where: { id: running.id } })).resolves.toMatchObject({
+      conditions: {
+        sections: [{ name: "Part 1" }],
+        shape: { area: "Algebra" },
+        unpicked: ["Geometry"],
+        writtenParts: [{ name: "Part 1", tasks: [{ key: "essay", name: "Algebra" }] }],
+      },
+      result: null,
     });
 
     await expect(prisma.examResult.findUnique({ where: { id: result.id } })).resolves.toMatchObject(

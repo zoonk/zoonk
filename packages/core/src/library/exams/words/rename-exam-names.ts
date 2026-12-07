@@ -16,6 +16,7 @@ import {
   examRenames,
   renameGraphNames,
   renameMockAreas,
+  renameMockConditions,
   renameSettingNames,
   renameWeightedSubjects,
   renameWritingNames,
@@ -177,14 +178,22 @@ async function renameHistories(
   tx: TransactionClient,
   { examBlueprintId, language, names }: RenameInput,
 ) {
+  // A running mock's writes hold its learner while they rewrite the mock's snapshot, so the learners
+  // lock first: a write can't put back the old names after this rename.
+  await tx.$queryRaw`
+    SELECT id FROM users WHERE id IN (
+      SELECT user_id FROM goals
+      WHERE exam_blueprint_id=${examBlueprintId}::uuid AND lower(split_part(replace(language,'_','-'),'-',1))=${language})
+    ORDER BY id FOR NO KEY UPDATE`;
+
   const goals = await tx.$queryRaw<{ id: string; details: unknown }[]>`
     SELECT id, details FROM goals
     WHERE exam_blueprint_id=${examBlueprintId}::uuid AND lower(split_part(replace(language,'_','-'),'-',1))=${language}
     ORDER BY id FOR UPDATE`;
 
-  const mocks = await tx.$queryRaw<{ id: string; result: unknown }[]>`
-    SELECT m.id, m.result FROM mock_exams m JOIN goals g ON g.id=m.goal_id
-    WHERE m.exam_blueprint_id=${examBlueprintId}::uuid AND m.result IS NOT NULL
+  const mocks = await tx.$queryRaw<{ id: string; conditions: unknown; result: unknown }[]>`
+    SELECT m.id, m.conditions, m.result FROM mock_exams m JOIN goals g ON g.id=m.goal_id
+    WHERE m.exam_blueprint_id=${examBlueprintId}::uuid
       AND lower(split_part(replace(g.language,'_','-'),'-',1))=${language}
     ORDER BY m.id FOR UPDATE OF m`;
 
@@ -203,15 +212,21 @@ async function renameHistories(
     }),
     ...mocks.flatMap((mock) => {
       const result = renameMockAreas(mock.result, names.names);
+      const conditions = renameMockConditions(mock.conditions, names.names);
+      const resultChanged = !isDeepStrictEqual(result, mock.result);
+      const conditionsChanged = !isDeepStrictEqual(conditions, mock.conditions);
 
-      return isDeepStrictEqual(result, mock.result)
-        ? []
-        : [
+      return resultChanged || conditionsChanged
+        ? [
             tx.mockExam.update({
-              data: { result: storedJson.parse(result) },
+              data: {
+                ...(resultChanged && { result: storedJson.parse(result) }),
+                ...(conditionsChanged && { conditions: storedJson.parse(conditions) }),
+              },
               where: { id: mock.id },
             }),
-          ];
+          ]
+        : [];
     }),
   ]);
 }

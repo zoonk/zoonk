@@ -293,3 +293,40 @@ function renameAreaRows(record: Json, key: string, names: Names) {
 export function renameMockAreas(result: unknown, names: Names): unknown {
   return renameRecord(result, (record) => renameAreaRows(record, "areas", names));
 }
+
+function renameName(record: Json, names: Names): Json {
+  return renameKeys({ change: (name) => renameText(name, names), keys: ["name"], record });
+}
+
+/** The names a mock fixed when it started: its sections, its subject, the subjects left out and its written parts. */
+export function renameMockConditions(conditions: unknown, names: Names): unknown {
+  return renameRecord(conditions, (record) => {
+    const sections = renameAreaRows(record, "sections", names);
+
+    const shaped = renameKeys({
+      change: (shape) =>
+        renameRecord(shape, (picked) =>
+          renameKeys({ change: (area) => renameText(area, names), keys: ["area"], record: picked }),
+        ),
+      keys: ["shape"],
+      record: renameKeys({
+        change: (subjects) => renameList(subjects, names),
+        keys: ["unpicked"],
+        record: sections,
+      }),
+    });
+
+    return renameKeys({
+      change: (parts) =>
+        renameEach(parts, (part) =>
+          renameKeys({
+            change: (tasks) => renameEach(tasks, (task) => renameName(task, names)),
+            keys: ["tasks"],
+            record: renameName(part, names),
+          }),
+        ),
+      keys: ["writtenParts"],
+      record: shaped,
+    });
+  });
+}
