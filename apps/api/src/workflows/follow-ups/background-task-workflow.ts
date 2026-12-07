@@ -3,7 +3,6 @@ import { getWorkflowMetadata } from "workflow";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
 import { prepareGoalWarmUp } from "../goals/goal-warm-up";
-import { findSilentAudioStep } from "../language/steps/silent-audio-steps";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
@@ -88,11 +87,7 @@ async function suggestProfileTools(
 }
 
 async function voiceWord({ userId, wordId }: { userId: string; wordId: string }): Promise<void> {
-  const row = await findSilentAudioStep({ id: wordId, kind: "word" });
-
-  if (row) {
-    await voiceSilentAudio({ analytics: { distinctId: userId }, row });
-  }
+  await voiceSilentAudio({ analytics: { distinctId: userId }, item: { id: wordId, kind: "word" } });
 }
 
 async function runTask(task: BackgroundTask): Promise<void> {

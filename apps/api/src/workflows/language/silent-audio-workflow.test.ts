@@ -5,6 +5,9 @@ import { prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { describe, expect, it, vi } from "vitest";
+import { sleep } from "workflow";
+import { getRun } from "workflow/api";
+import { mockHookConflict } from "../../../mocks/workflow";
 import { silentAudioWorkflow } from "./silent-audio-workflow";
 
 function voiced() {
@@ -86,6 +89,42 @@ describe(silentAudioWorkflow, () => {
     await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
       audioFailures: 0,
       audioUrl: null,
+    });
+  });
+
+  it("pays once for a word another run is voicing: it waits its turn and finds the word voiced", async () => {
+    const organization = await organizationFixture();
+    const word = await wordFixture({ organizationId: organization.id, targetLanguage: "fr" });
+    const silent = await listSilentAudio();
+    const item = silent.find((row) => row.id === word.id);
+
+    mockHookConflict(
+      { returnValue: Promise.resolve(null), runId: "other-run" },
+      { tokens: /^voice-silent-audio:/u },
+    );
+
+    vi.mocked(getRun).mockReturnValue({
+      cancel: vi.fn(),
+      exists: Promise.resolve(true),
+      status: Promise.resolve("running"),
+    } as unknown as ReturnType<typeof getRun>);
+
+    // The other run saves its clip while this one waits, then lets go of the word.
+    vi.mocked(sleep).mockImplementationOnce(async () => {
+      await prisma.word.update({
+        data: { audioUrl: "https://blob.test/audio/other-run.mp3" },
+        where: { id: word.id },
+      });
+
+      mockHookConflict(null);
+    });
+
+    await expect(silentAudioWorkflow({ items: item ? [item] : [] })).resolves.toBe(0);
+
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
+
+    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
+      audioUrl: "https://blob.test/audio/other-run.mp3",
     });
   });
 });
