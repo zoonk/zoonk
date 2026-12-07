@@ -1,6 +1,7 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
+import { blogPreviewProblem } from "./blog-preview.mts";
 import { type PrFacts, gh, readPrFacts, repositoryOf } from "./pr-facts.mts";
 import { type ReviewGrowth, readReviewGrowth } from "./review-growth.mts";
 import { titleProblem } from "./title.mts";
@@ -75,6 +76,7 @@ export function prProgress(facts: PrFacts): PrProgress {
     .map((check) => check.name);
 
   const title = titleProblem(facts.title);
+  const blogPreview = blogPreviewProblem(facts);
 
   const problems = [
     ...(facts.open ? [] : ["it is not open"]),
@@ -88,6 +90,7 @@ export function prProgress(facts: PrFacts): PrProgress {
           'it closes an issue, but its body doesn\'t open with an "## Outcome" section: the issue\'s case, what that learner gets once it\'s fixed and what this branch produced on that case (zoonk-address-issue, "Check it on the case")',
         ]
       : []),
+    ...(blogPreview === null ? [] : [blogPreview]),
     ...(facts.unresolvedThreads > 0
       ? [`${facts.unresolvedThreads} review thread(s) are unresolved`]
       : []),
