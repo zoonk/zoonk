@@ -1,9 +1,10 @@
 import { getSubjectShareFallback } from "../../exams/_utils/subject-share-fallback";
 import { type ExamStructure } from "./blueprint-contract";
+import { type SubjectPlace } from "./subject-places";
 
 type Subject = ExamStructure["subjects"][number];
 
-type TermMember = { points: (number | null)[]; subject: Subject };
+type TermMember = { places: SubjectPlace[]; subject: Subject };
 
 export type ShareTerm = { counted: TermMember[]; members: TermMember[]; share: number };
 
@@ -16,20 +17,21 @@ type ProposedWeight = {
 
 const SHARE_TOLERANCE = 0.01;
 
-function sumPoints(points: readonly (number | null)[], fallback: number): number {
-  return points.reduce<number>((sum, value) => sum + (value ?? fallback), 0);
+function sumPoints(places: readonly SubjectPlace[], fallback: number): number {
+  return places.reduce<number>((sum, place) => sum + (place.points ?? fallback), 0);
 }
 
 function getPointBasis(members: readonly TermMember[]) {
-  const points = members.flatMap((member) => member.points);
-  const fallback = getSubjectShareFallback(points);
-  return { fallback, total: sumPoints(points, fallback) };
+  const places = members.flatMap((member) => member.places);
+  const fallback = getSubjectShareFallback(places.map((place) => place.points));
+  return { fallback, total: sumPoints(places, fallback) };
 }
 
+/** Only the notice's own numbers fix a subject's part of a term; an even split must yield to a stated weight. */
 function fixesContributions(term: ShareTerm): boolean {
   return (
     term.counted.length === 1 ||
-    term.counted.every((member) => member.points.every((points) => points !== null))
+    term.counted.every((member) => member.places.every((place) => place.stated))
   );
 }
 
@@ -37,7 +39,7 @@ function getFixedShare({ subject, term }: { subject: Subject; term: ShareTerm })
   const member = term.members.find((entry) => entry.subject === subject);
   const { fallback, total } = getPointBasis(term.counted);
 
-  return member && total > 0 ? (term.share * sumPoints(member.points, fallback)) / total : 0;
+  return member && total > 0 ? (term.share * sumPoints(member.places, fallback)) / total : 0;
 }
 
 function proposeWeight({
@@ -163,10 +165,10 @@ export function splitTerm({
   const { fallback, total } = getPointBasis(byPoints);
 
   return new Map(
-    term.members.map(({ points, subject }) => [
+    term.members.map(({ places, subject }) => [
       subject,
       weights.get(subject) ??
-        (total > 0 ? (remainder * sumPoints(points, fallback)) / total : null),
+        (total > 0 ? (remainder * sumPoints(places, fallback)) / total : null),
     ]),
   );
 }

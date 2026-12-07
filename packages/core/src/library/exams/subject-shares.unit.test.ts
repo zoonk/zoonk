@@ -200,6 +200,22 @@ describe("subjects tested in multiple counted parts", () => {
 
     expect(readShares(structure)).toStrictEqual(expectedShares([0.5, 0.1, 0.4]));
   });
+
+  it("keeps a stated weight over each part's count split evenly between its subjects", () => {
+    const structure = scored({
+      finalShares: [
+        { parts: ["P1"], share: 0.5 },
+        { parts: ["P2"], share: 0.5 },
+      ],
+      parts: [part("P1", 100, 100), part("P2", 100, 100)],
+      subjects: [
+        subject("A", { group: "P1", otherGroups: ["P2"], weight: 0.4 }),
+        subject("B", { group: "P1", otherGroups: ["P2"] }),
+      ],
+    });
+
+    expect(readShares(structure)).toStrictEqual(expectedShares([0.4, 0.6]));
+  });
 });
 
 const FIRST = "Prova de Conhecimentos Gerais";

@@ -8,14 +8,24 @@ import {
   pickPartRows,
 } from "./part-points";
 import { listSubjectParts } from "./subject-membership";
-import { findQualifyingPlace, getPlannedSubjectQuestions } from "./subject-questions";
+import {
+  findQualifyingPlace,
+  getNoticeQuestions,
+  getPlannedSubjectQuestions,
+} from "./subject-questions";
 import { getStatedSubjectPoints } from "./subject-stated-points";
 
 type Subject = ExamStructure["subjects"][number];
 
 type SubjectPart = { part: string | null; structure: ExamStructure; subject: Subject };
 
-export type SubjectPlace = { part: string | null; questions: number | null; points: number | null };
+export type SubjectPlace = {
+  part: string | null;
+  points: number | null;
+  questions: number | null;
+  /** Whether the points come from the notice's own numbers rather than an even split or a past count. */
+  stated: boolean;
+};
 
 function getQuestionPoints({
   part,
@@ -86,14 +96,15 @@ export function listSubjectPlaces({
   return listSubjectParts(subject).map((part) => {
     const input = { part, structure, subject };
     const questions = getPlannedSubjectQuestions(input);
+    const statedPoints = getStatedSubjectPoints(input);
+    const fromQuestions = getQuestionPoints({ ...input, questions });
 
     return {
       part,
-      points:
-        getStatedSubjectPoints(input) ??
-        getQuestionPoints({ ...input, questions }) ??
-        getWrittenPoints(input),
+      points: statedPoints ?? fromQuestions ?? getWrittenPoints(input),
       questions,
+      stated:
+        statedPoints !== null || (fromQuestions !== null && getNoticeQuestions(input) !== null),
     };
   });
 }

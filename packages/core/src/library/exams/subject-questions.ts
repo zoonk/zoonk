@@ -104,7 +104,8 @@ export function getSubjectQuestions({
     : null;
 }
 
-function getNoticeQuestions(input: SubjectPart) {
+/** The subject's count in the part as the notice states it, never one split from the part's. */
+export function getNoticeQuestions(input: SubjectPart): number | null {
   const { part, structure, subject } = input;
 
   return (

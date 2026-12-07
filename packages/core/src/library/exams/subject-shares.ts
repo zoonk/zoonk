@@ -72,7 +72,7 @@ function getTermMembers({
     const nested = parent && coveredPlaces(parent).length > 0 ? (places.get(subject) ?? []) : [];
     const covered = own.length > 0 ? own : nested;
 
-    return covered.length > 0 ? [{ points: covered.map((place) => place.points), subject }] : [];
+    return covered.length > 0 ? [{ places: covered, subject }] : [];
   });
 }
 
