@@ -1,5 +1,7 @@
 import { apportion } from "@zoonk/utils/apportion";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import { getObjectiveSectionNames, getSittingShares } from "./exam-parts";
+import { getObjectiveSections } from "./mock-day-sections";
 import { type MockFormat, getAreaFormat } from "./mock-format-mix";
 import { toSubjectCandidates } from "./mock-option-plan";
 import { type MockOption, findAreaSubject, getSubjectShares } from "./mock-options";
@@ -165,6 +167,7 @@ function seatEverySubject({
  */
 function getSubjectQuotas({
   format,
+  option,
   plan,
   seated,
   size,
@@ -172,6 +175,7 @@ function getSubjectQuotas({
   subjects,
 }: {
   format: MockFormat;
+  option: Pick<MockOption, "questions"> & Partial<Pick<MockOption, "kind">>;
   plan: MockPlan;
   seated: boolean;
   size: number;
@@ -182,13 +186,25 @@ function getSubjectQuotas({
     return seatEverySubject({ format, plan, size, structure, subjects });
   }
 
-  const shares = getSubjectShares(structure);
+  const shares = getSittingShares({
+    allSections: option.kind === "area" ? [] : getObjectiveSectionNames(structure),
+    asked: getObjectiveSections(structure)
+      .filter(({ day }) => day === plan.day)
+      .map(({ name }) => name),
+    shares: getSubjectShares(structure),
+  });
+
+  const bySubject = Map.groupBy(shares, ({ name }) => name);
 
   const counts = apportion({
     total: size,
-    weights: subjects.map(
-      ({ name, skillIds }) => shares.find((own) => own.name === name)?.questions ?? skillIds.length,
-    ),
+    weights: subjects.map(({ name, skillIds }) => {
+      const questions = bySubject
+        .get(name)
+        ?.reduce((sum, share) => sum + (share.questions ?? 0), 0);
+
+      return questions && questions > 0 ? questions : skillIds.length;
+    }),
   });
 
   return new Map(subjects.map(({ name }, index) => [name, counts[index] ?? 0]));
@@ -247,6 +263,7 @@ export function getMockQuestionsShortfall({
 
     const quotas = getSubjectQuotas({
       format,
+      option,
       plan,
       seated: mix.length === 1 && option.kind !== "area" && !structure?.mock?.adaptive,
       size,

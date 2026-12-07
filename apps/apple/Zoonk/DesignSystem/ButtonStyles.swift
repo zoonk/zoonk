@@ -78,6 +78,13 @@ struct ZoonkButtonStyle: ButtonStyle {
     }
   }
 
+  /// Main's 16px icon, grown with the button's words: the room a labeled button keeps for its icon.
+  static func iconBox(_ typeStyle: TypeStyle = .button, at dynamicTypeSize: DynamicTypeSize)
+    -> CGFloat
+  {
+    16 * typeStyle.pointSize(dynamicTypeSize) / typeStyle.size
+  }
+
   /// Main's `gap-1`, `gap-1.5` and `gap-2`, between a button's icon and its words.
   static func iconGap(_ controlSize: ControlSize) -> CGFloat {
     switch controlSize {
@@ -180,7 +187,7 @@ private struct ZoonkButton: View {
   private var typeStyle: TypeStyle { isSmall ? .smallButton : .button }
 
   private var iconBox: CGFloat {
-    16 * typeStyle.pointSize(dynamicTypeSize) / typeStyle.size
+    ZoonkButtonStyle.iconBox(typeStyle, at: dynamicTypeSize)
   }
 
   private let verticalPadding: CGFloat = 6

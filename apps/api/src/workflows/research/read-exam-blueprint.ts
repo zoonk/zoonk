@@ -15,6 +15,7 @@ import { readDomainSharesStep } from "./steps/domain-shares-step";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
 import { refreshFollowerSummariesStep } from "./steps/link-goal-step";
+import { logPartNumbersFailureStep, readPartNumbersStep } from "./steps/part-numbers-step";
 import {
   saveBlueprintStep,
   setAsideReadingStep,
@@ -182,7 +183,16 @@ export async function readExamBlueprint({
   // Shares only refine the plan, so a reading whose share read fails is saved without them.
   const withShares = await readDomainSharesStep({ ...read, reading }).catch(() => reading);
 
-  const notice = await writeNoticeStep({ analytics, identity, reading: withShares });
+  // A subject's numbers per part only refine its share, so a reading whose read of them fails after
+  // its retries is saved without them, with the failure on record.
+  const withPartNumbers = await readPartNumbersStep({ ...read, reading: withShares }).catch(
+    async (error: unknown) => {
+      await logPartNumbersFailureStep({ error: String(error), exam: read.exam, sourceIds });
+      return withShares;
+    },
+  );
+
+  const notice = await writeNoticeStep({ analytics, identity, reading: withPartNumbers });
 
   const saved = await publishWithExamWords(
     (deferred) =>
@@ -193,7 +203,7 @@ export async function readExamBlueprint({
         identity,
         notDownloaded,
         notice,
-        reading: withShares,
+        reading: withPartNumbers,
         reread: force,
         sourceId: noticeId,
       }),

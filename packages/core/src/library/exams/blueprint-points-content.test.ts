@@ -50,7 +50,12 @@ function subject(name: string, group: string, passage: string) {
 
 type Scoring = NonNullable<ReturnType<typeof blueprintExtraction>["mock"]>["scoring"];
 
-function extractionWith(scoring: Partial<Scoring>, written = "Prova discursiva", total?: number) {
+function extractionWith(
+  scoring: Partial<Scoring>,
+  written = "Prova discursiva",
+  total?: number,
+  otherGroups: string[] = [],
+) {
   const base = blueprintExtraction();
 
   return {
@@ -62,7 +67,7 @@ function extractionWith(scoring: Partial<Scoring>, written = "Prova discursiva",
       totalQuestions: total ?? base.mock.totalQuestions,
     },
     subjects: [
-      subject("Língua Portuguesa", P1, LINES.p1Subject),
+      { ...subject("Língua Portuguesa", P1, LINES.p1Subject), otherGroups },
       subject("Auditoria", P2, LINES.p2Subject),
       subject(written, P3, LINES.p3Subject),
     ],
@@ -71,16 +76,18 @@ function extractionWith(scoring: Partial<Scoring>, written = "Prova discursiva",
 
 function readScoring({
   keep = () => true,
+  otherGroups,
   scoring,
   total,
   written,
 }: {
   keep?: (id: string) => boolean;
+  otherGroups?: string[];
   scoring: Partial<Scoring>;
   total?: number;
   written?: string;
 }) {
-  const extraction = extractionWith(scoring, written, total);
+  const extraction = extractionWith(scoring, written, total, otherGroups);
   const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction });
 
   return toBlueprintContent({
@@ -303,6 +310,20 @@ describe("the final score's formula", () => {
       { parts: [P1, P2], share: 0.5 },
       { parts: [P3], share: 0.5 },
     ]);
+  });
+
+  it("keeps two terms that test the same subject in different parts", () => {
+    const scoring = readScoring({
+      otherGroups: [P2],
+      scoring: {
+        finalShares: [
+          { ...SHARE_OBJECTIVE, parts: [P1] },
+          { ...SHARE_OBJECTIVE, parts: [P2] },
+        ],
+      },
+    });
+
+    expect(scoring?.finalShares?.map(({ parts }) => parts)).toStrictEqual([[P1], [P2]]);
   });
 
   it("drops a term its passages don't support or that names no kept group or subject", () => {

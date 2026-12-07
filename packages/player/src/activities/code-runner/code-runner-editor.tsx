@@ -1,6 +1,12 @@
 import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/programs/program-languages";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { CodeFrame, CodeLine, CodeTokens, codeIndent } from "@zoonk/learn/code/code-listing";
+import {
+  CodeFrame,
+  CodeLine,
+  CodeTokens,
+  codeIndent,
+  gluedTokens,
+} from "@zoonk/learn/code/code-listing";
 import { highlightCode } from "@zoonk/learn/code/highlight-code";
 import { useSpokenCode } from "@zoonk/learn/code/spoken-code";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
@@ -118,7 +124,15 @@ export function CodeRunnerEditor({
                   value={line}
                 />
               ) : (
-                <CodeTokens tokens={highlighted[index] ?? []} />
+                // A line that was a field keeps the field's rows once checked, so nothing under it moves.
+                <CodeTokens
+                  field={editable.has(number)}
+                  tokens={
+                    editable.has(number)
+                      ? gluedTokens(highlighted[index] ?? [])
+                      : (highlighted[index] ?? [])
+                  }
+                />
               )}
             </CodeLine>
           );

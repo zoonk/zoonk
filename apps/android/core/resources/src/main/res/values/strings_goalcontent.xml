@@ -166,7 +166,6 @@
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
     </plurals>
-    <string name="goalcontent_written_share">%1$s of the score</string>
     <string name="goalcontent_written_minimum_share">Minimum to pass: %1$s of the points</string>
     <string name="goalcontent_written_progress">Your progress</string>
     <string name="goalcontent_written_last_answer">last answer</string>

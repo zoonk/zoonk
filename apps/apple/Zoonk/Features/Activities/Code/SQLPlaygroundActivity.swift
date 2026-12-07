@@ -232,7 +232,7 @@ private struct SQLPlaygroundCanvas: View {
         status: runtime, hasRun: queryRun != nil,
         isExploring: context.phase == .explore, isRunning: activeRun != nil,
         canRun: !isChecked && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-        run: runQuery, retry: { runtimeAttempt += 1 })
+        run: runQuery, retry: { runtimeAttempt += 1 }, canRetry: !isChecked)
     }
   }
 

@@ -3515,6 +3515,7 @@ msgstr "{count, plural, other {# kez}}"
 
 #: src/exam/exam-map-section.tsx
 #: src/syllabus/subject-screen.tsx
+#: src/syllabus/subject-write-bar.tsx
 msgctxt "tLzh0I"
 msgid "{share} of the exam"
 msgstr "Sınavdaki payı: {share}"
@@ -13627,11 +13628,6 @@ msgstr "{total, plural, other {{done, number} / # konu çalışıldı}}"
 msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {# soru}}"
-
-#: src/syllabus/subject-write-bar.tsx
-msgctxt "dCMmZj"
-msgid "{share} of the score"
-msgstr "Puanın {share} kadarı"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Ycseyb"

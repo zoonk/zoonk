@@ -208,6 +208,11 @@ msgid "Running…"
 msgstr "Çalışıyor…"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+msgctxt "4prk89"
+msgid "Start over"
+msgstr "Baştan başla"
+
+#: src/activities/_sandbox/sandbox-run-bar.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
@@ -228,11 +233,6 @@ msgstr "Tekrar çalıştır"
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "Çalıştır"
-
-#: src/activities/_sandbox/sandbox-run-bar.tsx
-msgctxt "4prk89"
-msgid "Start over"
-msgstr "Baştan başla"
 
 #: src/activities/_utils/use-fretboard-labels.ts
 msgctxt "VMd2I3"

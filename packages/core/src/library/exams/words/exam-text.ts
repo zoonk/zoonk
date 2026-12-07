@@ -96,6 +96,8 @@ function mapSubject(subject: Subject, name: Namer): Subject {
     matrix: (lines) => lines.map((line) => topic(line)),
     name: name("subject"),
     otherGroups: (groups) => groups.map((group) => name("group")(group)),
+    partNumbers: (entries) =>
+      entries.map((entry) => ({ ...entry, part: name("group")(entry.part) })),
     partOf: name("subject"),
     shortName: name("shortName"),
     topicGroups: (groups) =>

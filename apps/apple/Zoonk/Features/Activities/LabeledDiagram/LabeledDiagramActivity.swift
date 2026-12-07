@@ -184,15 +184,31 @@ private struct LabeledDiagramCanvas: View {
 
         VStack(alignment: .leading, spacing: 2) {
           if isChecked {
-            // The right name beside the struck one, on the spot's own line.
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-              Text(placed ?? "—")
-                .strikethrough(mark == .wrong)
-              if mark == .wrong {
-                Text(slot.label)
-                  .typeWeight(.semibold)
-                  .foregroundStyle(Color.primary)
+            // The name keeps its weight, so it wraps as it did before the check.
+            let name = Text(placed ?? "—")
+              .typeWeight(.medium)
+              .strikethrough(mark == .wrong)
+
+            if mark == .wrong {
+              let correction = Text(slot.label)
+                .typeWeight(.semibold)
+                .foregroundStyle(Color.primary)
+
+              // The right name beside the struck one, or on its own line under it where the two
+              // don't fit on the spot's line: only then does the row grow.
+              ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                  name
+                  correction
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                  name
+                  correction
+                }
               }
+            } else {
+              name
             }
           } else if let placed {
             Text(placed)
