@@ -230,14 +230,14 @@ class MockResultScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
     fun phonePoints() {
-        show(finishedMock(result = result(scoring = "net", extra = "$NET,$FULL_POINTS")))
+        show(finishedMock(result = result(scoring = "net", extra = "$NET,$FULL_POINTS"), extra = POINTS_NOTES))
         capture("result-phone-points")
     }
 
     @Test
     @Config(qualifiers = "w411dp-h1600dp-night-xxhdpi")
     fun phonePointsDark() {
-        show(finishedMock(result = result(scoring = "net", extra = "$NET,$FULL_POINTS")), dark = true)
+        show(finishedMock(result = result(scoring = "net", extra = "$NET,$FULL_POINTS"), extra = POINTS_NOTES), dark = true)
         capture("result-phone-points-dark")
     }
 
@@ -274,8 +274,15 @@ class MockResultScreenshots {
     @Test
     @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
     fun phoneHalfPoints() {
-        show(finishedMock(result = result(extra = HALF_POINTS), extra = HALF_SHAPE))
+        show(finishedMock(result = result(extra = HALF_POINTS), extra = "$HALF_SHAPE,$POINTS_NOTES"))
         capture("result-phone-points-half")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun phoneRawPoints() {
+        show(finishedMock(result = result(extra = RAW_POINTS), extra = RAW_POINTS_NOTES))
+        capture("result-phone-raw-points")
     }
 
     @Test
@@ -527,7 +534,7 @@ class MockResultScreenshots {
         extra =
             """"mockId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a09","practiceAvailable":$practiceAvailable,""" +
                 """"review":[$MISSED,$BLANK_STATEMENT],"adapt":{"skip":{"lessons":2,"topics":["Addition","Fractions"]}},
-                "scoreNotes":{"noticeScoring":null,"relative":false,"scale":{"max":1000,"min":0,"name":"ENEM","passScore":null,"score":null}}""",
+                "scoreNotes":{"counts":"rightAnswers","noticeScoring":null,"relative":false,"scale":{"max":1000,"min":0,"name":"ENEM","passScore":null,"score":null}}""",
     )
 
     private fun cebraspe() =
@@ -549,7 +556,7 @@ class MockResultScreenshots {
         range: String,
         name: String,
     ) {
-        show(finishedMock(result = result(extra = writtenPoints(standing, range))))
+        show(finishedMock(result = result(extra = writtenPoints(standing, range)), extra = POINTS_NOTES))
         compose.onNodeWithText(appString(R.string.mock_result_details)).tapForRender()
         compose.waitForIdle()
         write(

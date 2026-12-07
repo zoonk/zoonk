@@ -1,0 +1,13 @@
+{
+  "caseId": "pt-termo-taxa-selic",
+  "challenger": {
+    "costUsd": 0.00134714,
+    "durationMs": 11139.545458,
+    "hash": "8b1422c08c234894d27fab1f1287926af6b89d3c8a65de109363dac1120ac141",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "3d600831bea66943df8aa15311ce3302cf4864c88ec5a59dfe50e4a33e91ea25"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 2
+}

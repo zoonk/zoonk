@@ -913,9 +913,9 @@ msgstr "No se pudo guardar. Inténtalo de nuevo."
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
-#: src/mind-maps/mind-map-viewer.tsx
 #: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
@@ -1407,6 +1407,26 @@ msgstr "Tiempo de estudio los fines de semana"
 msgctxt "f4Zmb7"
 msgid "Different time on weekends"
 msgstr "Tiempo de estudio diferente los fines de semana"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "Mxc7gH"
+msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
+msgstr "Junta o separa dos dedos, desplázate o usa + y - para acercar o alejar; arrastra o usa las flechas para mover el mapa."
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "_UnJ3S"
+msgid "Zoom out"
+msgstr "Alejar"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "5s6Fcu"
+msgid "Fit to screen"
+msgstr "Ajustar a la pantalla"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "xbi38c"
+msgid "Zoom in"
+msgstr "Acercar"
 
 #: src/_utils/count-of.ts
 #: src/journey/preparation/use-preparation-parts.ts
@@ -7343,26 +7363,6 @@ msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
 msgstr "{title}, guardado"
 
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "_UnJ3S"
-msgid "Zoom out"
-msgstr "Alejar"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "5s6Fcu"
-msgid "Fit to screen"
-msgstr "Ajustar a la pantalla"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "xbi38c"
-msgid "Zoom in"
-msgstr "Acercar"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "Mxc7gH"
-msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-msgstr "Junta o separa dos dedos, desplázate o usa + y - para acercar o alejar; arrastra o usa las flechas para mover el mapa."
-
 #. Button on the Mind maps page that starts studying its maps.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Ktc-vQ"
@@ -8193,10 +8193,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "La prueba práctica no puede formar parte de un simulacro."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "Este simulacro fue más corto, así que no incluyó {name}."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "{name} solo se incluye en los simulacros completos."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8219,6 +8220,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "Aproximadamente {score} en la escala del examen, de {min} a {max}."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "Este simulacro muestra tu puntaje."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "Este simulacro muestra tu puntaje bruto, antes de que el examen real lo convierta."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "Este simulacro muestra cuántas respondiste bien."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "Cómo se calcula el puntaje del examen real: {rule}"
@@ -8227,11 +8243,6 @@ msgstr "Cómo se calcula el puntaje del examen real: {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "El examen real determina tu lugar entre los demás aspirantes."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "Este simulacro muestra cuántas respondiste bien."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8600,6 +8611,12 @@ msgstr "Bajó de {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "Subió de {before}"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Puntaje bruto"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -10422,6 +10439,16 @@ msgid "Added to your plan"
 msgstr "Agregadas a tu plan"
 
 #: src/plan-diff/use-change-rows.ts
+msgctxt "HNBTD7"
+msgid "Fits at {time} a day"
+msgstr "Se ajusta con {time} de estudio al día"
+
+#: src/plan-diff/use-change-rows.ts
+msgctxt "WviXKR"
+msgid "Fits with an end date of {date}"
+msgstr "Se ajusta si la fecha de finalización es {date}"
+
+#: src/plan-diff/use-change-rows.ts
 msgctxt "Yv-EZa"
 msgid "Plan ends"
 msgstr "Fin del plan"
@@ -10662,6 +10689,31 @@ msgctxt "pt_Ckx"
 msgid "Study exam strategy too?"
 msgstr "¿Estudiar también estrategias para el examen?"
 
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "9zhrfm"
+msgid "Nothing changed. All {areas} lessons are already in your plan."
+msgstr "No hubo cambios. Todas las lecciones de {areas} ya están en tu plan."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "xA81r5"
+msgid "Nothing changed. To fit more of {areas}, move your end date."
+msgstr "No cambió nada. Para incluir más de {areas}, pospón tu fecha de finalización."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "G4PbI_"
+msgid "Nothing changed. To fit more of {areas}, study longer each day."
+msgstr "No hubo cambios. Para incluir más de {areas}, estudia más tiempo cada día."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "h-q-oq"
+msgid "Study {time} a day"
+msgstr "Estudiar {time} al día"
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "J1n0If"
+msgid "Move end date to {date}"
+msgstr "Cambiar la fecha de finalización a {date}"
+
 #. Link that opens the Focus test, for a learner who has not taken it.
 #: src/plan/plan-focus-test.tsx
 msgctxt "rSLsxO"
@@ -10685,16 +10737,6 @@ msgstr "Incluye {parts}"
 msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Solo {part}"
-
-#: src/plan/plan-focus.tsx
-msgctxt "9zhrfm"
-msgid "Nothing changed. All {areas} lessons are already in your plan."
-msgstr "No hubo cambios. Todas las lecciones de {areas} ya están en tu plan."
-
-#: src/plan/plan-focus.tsx
-msgctxt "G4PbI_"
-msgid "Nothing changed. To fit more of {areas}, study longer each day."
-msgstr "No hubo cambios. Para incluir más de {areas}, estudia más tiempo cada día."
 
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx
@@ -12109,6 +12151,11 @@ msgid "Question {position, number} of {count, number} on this case"
 msgstr "Pregunta {position, number} de {count, number} sobre este caso"
 
 #: src/questions/item-set-stimulus.tsx
+msgctxt "R6ohrT"
+msgid "Question {position, number} of {count, number} on this map"
+msgstr "Pregunta {position, number} de {count, number} en este mapa"
+
+#: src/questions/item-set-stimulus.tsx
 msgctxt "GN0N5F"
 msgid "Question {position, number} of {count, number} on this chart"
 msgstr "Pregunta {position, number} de {count, number} sobre esta gráfica"
@@ -12589,6 +12636,11 @@ msgstr "Caso"
 msgctxt "nFVuBO"
 msgid "Chart"
 msgstr "Gráfica"
+
+#: src/session/question-block/block-aside.tsx
+msgctxt "zuqMfZ"
+msgid "Map"
+msgstr "Mapa"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
@@ -14188,6 +14240,11 @@ msgstr "{dateKind, select, month {Empieza en {start}} other {Empieza el {start}}
 msgctxt "83fmM5"
 msgid "{dateKind, select, month {{count} · starts in {start}} other {{count} · starts {start}}}"
 msgstr "{dateKind, select, month {{count} · empieza en {start}} other {{count} · empieza el {start}}}"
+
+#: src/visuals/map-enlarged.tsx
+msgctxt "jCJVuW"
+msgid "Enlarge map"
+msgstr "Ampliar mapa"
 
 #: src/visuals/plot-visual.tsx
 msgctxt "VlX3Tz"

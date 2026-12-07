@@ -25,7 +25,8 @@ extension TutorScope {
   /// Mirrors main's lesson tutor context: the screen in view, its checked answer once the result
   /// shows, or the whole lesson when no screen is in view.
   init(_ scope: LessonTutorScope) {
-    let suggestions = scope.suggestions.map(TutorSuggestion.init)
+    let suggestions =
+      scope.suggestions.map(TutorSuggestion.init) + (scope.asksWhy ? [.whyStudying] : [])
 
     if let stepId = scope.stepId, let stepNumber = scope.stepNumber {
       self = .step(

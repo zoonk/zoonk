@@ -1,0 +1,11 @@
+{
+  "caseId": "de-schuldenbremse",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 10,
+  "problems": [],
+  "run": 1,
+  "side": "incumbent",
+  "total": 10
+}

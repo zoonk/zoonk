@@ -1,5 +1,6 @@
-import "server-only";
 import { type Goal, type TransactionClient, type UserLearningProfile, prisma } from "@zoonk/db";
+import "server-only";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { type findActiveSubscription } from "../../auth/subscription";
@@ -11,7 +12,7 @@ import {
 } from "../../language/reading-script/_utils/reader-script";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { getWeekdayMinutes, toIsoDate } from "../../plans/planner/plan-calendar";
-import { DAYS_PER_WEEK, parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
+import { parsePlanPhases, parsePlanSettings } from "../../plans/planner/plan-state";
 import { type GoalCountryFields } from "../country-contract";
 import { type GoalView } from "../goal-contract";
 import { type loadRecentCountries } from "./country-suggestions";

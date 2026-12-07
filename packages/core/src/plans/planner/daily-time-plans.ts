@@ -3,7 +3,7 @@ import { MINUTES_PER_DAY, getCandidateDailyMinutesLimit } from "../daily-minutes
 import { type BuildPlanInput, type BuiltPlan, buildPlan } from "./build-plan";
 import { scaleWeekdayMinutes } from "./plan-calendar";
 
-const MINUTES_STEP = 5;
+export const MINUTES_STEP = 5;
 
 /**
  * Past this, trying every time would plan a real-size exam about 290 times: half a minute of

@@ -8,12 +8,16 @@ vi.mock("server-only", () => ({}));
 
 vi.mock("./language-lesson.prompt.md", () => ({
   default:
-    "Respell words:\n{{READER_RESPELLING}}\n- Stress the accent.\n{{#romanize}}Romanize.{{/romanize}}{{#twoScripts}}The app romanizes.{{/twoScripts}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.",
+    "Respell words:\n{{RESPELLING_RULES}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.\n{{#romanize}}Romanize.{{/romanize}}{{#twoScripts}}The app romanizes.{{/twoScripts}}",
 }));
 
-vi.mock("./language-lesson-respelling-pt.prompt.md", () => ({
-  default: "- Portuguese readers.\n",
+vi.mock("./respelling.prompt.md", () => ({
+  default: "- Pick what a {{LEARNER_LANGUAGE}} reader says closest.\n",
 }));
+
+vi.mock("./respelling-pt.prompt.md", () => ({ default: "- Portuguese readers.\n" }));
+vi.mock("./respelling-es.prompt.md", () => ({ default: "- Spanish readers.\n" }));
+vi.mock("./respelling-en.prompt.md", () => ({ default: "- English readers.\n" }));
 
 vi.mock("./language-lesson-fix.prompt.md", () => ({
   default: "Fix the problems as a {{TARGET_LANGUAGE}} teacher.",
@@ -22,9 +26,6 @@ vi.mock("./language-lesson-fix.prompt.md", () => ({
 vi.mock("./language-lesson-activities.prompt.md", () => ({
   default: "Write only the table and the dialogue.",
 }));
-
-vi.mock("./language-lesson-respelling-es.prompt.md", () => ({ default: "- Spanish readers.\n" }));
-vi.mock("./language-lesson-respelling-en.prompt.md", () => ({ default: "- English readers.\n" }));
 
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
@@ -65,6 +66,17 @@ describe(generateLanguageLesson, () => {
       model: "openai/gpt-6.1-terra",
       providerOptions: { gateway: { speed: "fast" } },
     });
+  });
+
+  it("gives every reader the shared respelling rules, with their own language's when it has some", async () => {
+    const brazilian = await generateLanguageLesson(LESSON);
+    const polish = await generateLanguageLesson({ ...LESSON, learnerLanguage: "pl" });
+
+    expect(brazilian.systemPrompt).toContain(
+      "- Pick what a Português Brasileiro reader says closest.\n- Portuguese readers.\nReply in",
+    );
+
+    expect(polish.systemPrompt).toContain("- Pick what a Polski reader says closest.\nReply in");
   });
 });
 

@@ -5,7 +5,7 @@ import { getPlanTopics } from "@repo/packages/learn/src/journey/preparation/stud
 import { type ComponentProps, useEffect } from "react";
 import { actions } from "../learn/common";
 import { preparationAt } from "../learn/plan";
-import { story, type Lang } from "../story";
+import { areaColor, story, type Lang } from "../story";
 import { AppFrame, NOOP } from "./shell";
 
 type Props = ComponentProps<typeof JourneyScreen>;
@@ -83,6 +83,7 @@ export function examPlanView(lang: Lang): Props["plan"] {
   return {
     access: { mocksRequirePlus: false },
     areas: exam.subjects.map((subject) => ({
+      colorKey: areaColor(lang, subject.name),
       focusPart: null,
       focused: false,
       name: subject.name,

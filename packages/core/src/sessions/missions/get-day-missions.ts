@@ -36,7 +36,7 @@ export async function getDayMissions({
   const preparing =
     knownPreparing ??
     (document.picks.some((pick) => pick.kind === "mock")
-      ? await loadPreparingMockPositions({ ...storedSession, blocks })
+      ? await loadPreparingMockPositions({ ...storedSession, blocks, client })
       : new Set<number>());
 
   const missions = await loadMissionDayViews({

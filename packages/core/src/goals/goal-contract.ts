@@ -1,4 +1,5 @@
 import { GoalKind } from "@zoonk/db";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
@@ -9,7 +10,6 @@ import {
   readingScriptSchema,
 } from "../language/reading-script/reading-script-contract";
 import { MAX_PICKABLE_DAILY_MINUTES, MIN_DAILY_MINUTES } from "../plans/daily-minutes";
-import { DAYS_PER_WEEK } from "../plans/planner/plan-state";
 import { isDraftReadingScript, isDraftRegion, withTargetRegion } from "./_utils/draft-language";
 import { type GoalCountryFields, countryCodeSchema } from "./country-contract";
 import {

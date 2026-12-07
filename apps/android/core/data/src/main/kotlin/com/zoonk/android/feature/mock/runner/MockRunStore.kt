@@ -15,6 +15,8 @@ import com.zoonk.android.data.Written
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.performWritten
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.encodeWithKnownEnums
@@ -103,12 +105,13 @@ interface MockRunApi {
 
 class LiveMockRunApi(
     private val api: ApiClients,
+    private val maps: BaseMaps,
 ) : MockRunApi {
     override suspend fun mock(
         session: AuthenticatedSession,
         blockId: String,
     ) = try {
-        perform { api.clients(session).exams.getMock(UUID.fromString(blockId)) }
+        maps.prepareFor(perform { api.clients(session).exams.getMock(UUID.fromString(blockId)) })
     } catch (e: ApiException) {
         if (e.error == ApiError.NotFound) null else throw e
     }

@@ -6,6 +6,8 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.perform
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.toPlayableLesson
 import com.zoonk.api.models.Explanation
@@ -26,11 +28,12 @@ interface ExplainApi {
 
 class LiveExplainApi(
     private val api: ApiClients,
+    private val maps: BaseMaps,
 ) : ExplainApi {
     override suspend fun explanation(
         session: AuthenticatedSession,
         goalId: String,
-    ) = perform { api.clients(session).onboarding.getExplanation(UUID.fromString(goalId)) }
+    ) = maps.prepareFor(perform { api.clients(session).onboarding.getExplanation(UUID.fromString(goalId)) })
 
     override suspend fun writeAgain(
         session: AuthenticatedSession,

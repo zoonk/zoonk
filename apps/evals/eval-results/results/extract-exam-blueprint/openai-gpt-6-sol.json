@@ -304,102 +304,6 @@
     {
       "steps": [
         {
-          "conclusion": "Facts kept 12/13 (read 13). passages found 69/69. problems left 0. missing: {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}",
-          "kind": "majorErrors",
-          "score": 9.753846153846155
-        },
-        {
-          "conclusion": "Facts kept 12/13 (read 13). passages found 69/69. problems left 0. missing: {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}",
-          "kind": "minorErrors",
-          "score": 9.753846153846155
-        },
-        {
-          "conclusion": "Facts kept 12/13 (read 13). passages found 69/69. problems left 0. missing: {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}",
-          "kind": "potentialImprovements",
-          "score": 9.753846153846155
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "facts": [
-            {
-              "date": "2027-01-17",
-              "dateKind": "exam",
-              "kind": "date"
-            },
-            {
-              "format": "trueFalse",
-              "kind": "format"
-            },
-            {
-              "kind": "scoring",
-              "method": "wrongCancelsRight"
-            },
-            {
-              "kind": "section",
-              "minutes": 300,
-              "questions": 180
-            },
-            {
-              "kind": "subject",
-              "name": "Língua Portuguesa"
-            },
-            {
-              "kind": "subject",
-              "name": "Linguística"
-            },
-            {
-              "kind": "subject",
-              "name": "Ciência Política"
-            },
-            {
-              "group": "P1",
-              "kind": "group",
-              "subject": "Língua Portuguesa"
-            },
-            {
-              "group": "P2",
-              "kind": "group",
-              "subject": "Linguística"
-            },
-            {
-              "kind": "topic",
-              "subject": "Língua Portuguesa",
-              "topic": "5.7 Emprego do sinal indicativo de crase"
-            },
-            {
-              "kind": "topic",
-              "subject": "Língua Portuguesa",
-              "topic": "6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade"
-            },
-            {
-              "kind": "topic",
-              "subject": "Linguística",
-              "topic": "12 Noções básicas de lógica: conectivos, argumentos e notação"
-            },
-            {
-              "kind": "topic",
-              "subject": "Ciência Política",
-              "topic": "11 História do voto e dos partidos no Brasil"
-            }
-          ]
-        },
-        "id": "camara-2026-registro-redacao-1",
-        "language": "pt",
-        "userInput": {
-          "documents": [
-            {
-              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
-              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
-            }
-          ],
-          "exam": "Câmara dos Deputados, Analista Legislativo – Registro e Redação"
-        }
-      }
-    },
-    {
-      "steps": [
-        {
           "conclusion": "Facts kept 13/17 (read 13). passages found 53/53. problems left 0. missing: {\"kind\":\"sharedClock\"}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":30,\"points\":1000,\"total\":true}; {\"kind\":\"writtenTask\",\"points\":1000,\"scales\":[[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200],[0,40,80,120,160,200]]}; {\"kind\":\"writtenTask\",\"points\":1000,\"zeroKinds\":[\"blank\",\"offTopic\",\"tooFewLines\",\"wrongForm\"]}",
           "kind": "majorErrors",
           "score": 9.24705882352941
@@ -561,6 +465,127 @@
             }
           ],
           "exam": "ENEM"
+        }
+      }
+    },
+    {
+      "outputHash": "479320bfa028bb314a943020d0c3f87de4238f217b8053883e8463650d679b44",
+      "steps": [
+        {
+          "conclusion": "Facts kept 14/18 (read 16). passages found 69/69. problems left 0. missing: {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Ciência Política\"}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}",
+          "kind": "majorErrors",
+          "score": 9.288888888888888
+        },
+        {
+          "conclusion": "Facts kept 14/18 (read 16). passages found 69/69. problems left 0. missing: {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Ciência Política\"}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}",
+          "kind": "minorErrors",
+          "score": 9.288888888888888
+        },
+        {
+          "conclusion": "Facts kept 14/18 (read 16). passages found 69/69. problems left 0. missing: {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Ciência Política\"}; {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}",
+          "kind": "potentialImprovements",
+          "score": 9.288888888888888
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "facts": [
+            {
+              "date": "2027-01-17",
+              "dateKind": "exam",
+              "kind": "date"
+            },
+            {
+              "format": "trueFalse",
+              "kind": "format"
+            },
+            {
+              "kind": "scoring",
+              "method": "wrongCancelsRight"
+            },
+            {
+              "kind": "section",
+              "minutes": 300,
+              "questions": 180
+            },
+            {
+              "kind": "subject",
+              "name": "Língua Portuguesa"
+            },
+            {
+              "kind": "subject",
+              "name": "Linguística"
+            },
+            {
+              "kind": "subject",
+              "name": "Ciência Política"
+            },
+            {
+              "group": "P1",
+              "kind": "group",
+              "subject": "Língua Portuguesa"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Linguística"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Ciência Política"
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 20,
+              "points": 15
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 50,
+              "points": 30
+            },
+            {
+              "count": 3,
+              "kind": "writtenTasks"
+            },
+            {
+              "kind": "topic",
+              "subject": "Língua Portuguesa",
+              "topic": "5.7 Emprego do sinal indicativo de crase"
+            },
+            {
+              "kind": "topic",
+              "subject": "Língua Portuguesa",
+              "topic": "6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade"
+            },
+            {
+              "kind": "topic",
+              "subject": "Linguística",
+              "topic": "12 Noções básicas de lógica: conectivos, argumentos e notação"
+            },
+            {
+              "kind": "topic",
+              "subject": "Ciência Política",
+              "topic": "11 História do voto e dos partidos no Brasil"
+            }
+          ]
+        },
+        "id": "camara-2026-registro-redacao-1",
+        "language": "pt",
+        "userInput": {
+          "documents": [
+            {
+              "title": "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
+              "url": "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf"
+            }
+          ],
+          "exam": "Câmara dos Deputados, Analista Legislativo – Registro e Redação"
         }
       }
     }

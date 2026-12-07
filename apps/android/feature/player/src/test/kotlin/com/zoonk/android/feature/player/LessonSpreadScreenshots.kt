@@ -3,6 +3,8 @@ package com.zoonk.android.feature.player
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -86,6 +88,15 @@ class LessonSpreadScreenshots {
         writeRender(File(folder, "$name.png"), bitmap)
     }
 
+    /** The word plays as it opens, and its clip fails off the main thread: the picture is of the button after that. */
+    private fun soundEnds() =
+        rule.waitUntil(SOUND_ENDS_MILLIS) {
+            rule
+                .onAllNodes(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate), useUnmergedTree = true)
+                .fetchSemanticsNodes()
+                .isEmpty()
+        }
+
     private fun tap(text: String) =
         rule
             .onAllNodesWithText(text)
@@ -100,7 +111,7 @@ class LessonSpreadScreenshots {
     @Config(qualifiers = BOOK)
     fun bookCheckFeedback() =
         capture("book-check-feedback", checkStep("quiz")) {
-            tap("Wrong")
+            tap(WRONG_OPTION)
             tap(appString(R.string.player_action_check))
         }
 
@@ -170,19 +181,19 @@ class LessonSpreadScreenshots {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookVocabulary() = capture("book-vocabulary", vocabulary("word", SOUND))
+    fun bookVocabulary() = capture("book-vocabulary", vocabulary("word", SOUND), then = ::soundEnds)
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookLetter() = capture("book-letter", alphabet("letter", SOUND))
+    fun bookLetter() = capture("book-letter", alphabet("letter", SOUND), then = ::soundEnds)
 
     @Test
     @Config(qualifiers = PHONE)
-    fun phoneVocabulary() = capture("phone-vocabulary", vocabulary("word", SOUND), open = false)
+    fun phoneVocabulary() = capture("phone-vocabulary", vocabulary("word", SOUND), open = false, then = ::soundEnds)
 
     @Test
     @Config(qualifiers = PHONE)
-    fun phoneLetter() = capture("phone-letter", alphabet("letter", SOUND), open = false)
+    fun phoneLetter() = capture("phone-letter", alphabet("letter", SOUND), open = false, then = ::soundEnds)
 
     @Test
     @Config(qualifiers = BOOK, fontScale = 1.75f)
@@ -256,7 +267,7 @@ class LessonSpreadScreenshots {
 
     @Test
     @Config(qualifiers = TABLET)
-    fun tabletVocabulary() = capture("tablet-vocabulary", vocabulary("word", SOUND), open = false)
+    fun tabletVocabulary() = capture("tablet-vocabulary", vocabulary("word", SOUND), open = false, then = ::soundEnds)
 
     @Test
     @Config(qualifiers = TABLET)
@@ -331,6 +342,7 @@ class LessonSpreadScreenshots {
         )
 
     private companion object {
+        const val SOUND_ENDS_MILLIS = 10_000L
         const val SOUND = "https://cdn.zoonk.test/sound.mp3"
         const val BOOK = "w852dp-h883dp-xhdpi"
         const val PHONE = "w411dp-h891dp-xxhdpi"

@@ -1,0 +1,19 @@
+{
+  "caseId": "en-antibiotics-uti-pregnancy",
+  "challenger": {
+    "costUsd": 0.0004112,
+    "durationMs": 4476.619125000001,
+    "hash": "fdcfe987af863a02235358ddc90c829b126f09f9e763dc0aa716577c66990918",
+    "systemPromptHash": "f024cbadfa051521c92b40f3d342c25cf7030b38e88a163d68eb2b3814f84ab3",
+    "userPromptHash": "c732cfd2d53db4ce9a790e475c9a8015fc23231dddf8d040d218afcf9e819b57"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.0003346,
+    "durationMs": 3243.9005829999987,
+    "hash": "6d8a617508f4e7778983ceb59d194ae9f013d6635346a8388f6536e4aac1b0ff",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "c732cfd2d53db4ce9a790e475c9a8015fc23231dddf8d040d218afcf9e819b57"
+  },
+  "run": 1
+}

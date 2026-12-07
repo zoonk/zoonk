@@ -26,7 +26,10 @@ function SetPlace({ set }: { set: ItemSetView }) {
   const label = {
     audio: t("Question {position, number} of {count, number} on this recording", place),
     case: t("Question {position, number} of {count, number} on this case", place),
-    chart: t("Question {position, number} of {count, number} on this chart", place),
+    chart:
+      set.visual?.kind === "map"
+        ? t("Question {position, number} of {count, number} on this map", place)
+        : t("Question {position, number} of {count, number} on this chart", place),
     text: t("Question {position, number} of {count, number} on this text", place),
   }[set.kind];
 
@@ -77,7 +80,11 @@ function SetText({ continued, set }: { continued: boolean; set: ItemSetView }) {
   return (
     <section
       aria-label={set.title ?? t("Shared text")}
-      className="border-border with-aside:group-data-aside/task:border-l-0 with-aside:group-data-aside/task:pl-0 flex flex-col gap-3 border-l-2 pl-4"
+      className={cn(
+        "flex flex-col gap-3",
+        set.kind !== "chart" &&
+          "border-border with-aside:group-data-aside/task:border-l-0 with-aside:group-data-aside/task:pl-0 border-l-2 pl-4",
+      )}
     >
       <SetPlace set={set} />
       {set.title && <h3 className="font-semibold">{set.title}</h3>}
@@ -109,7 +116,7 @@ function SetText({ continued, set }: { continued: boolean; set: ItemSetView }) {
         </Button>
       )}
 
-      <LessonVisual visual={set.visual} />
+      <LessonVisual compact visual={set.visual} />
       {set.source && <p className="text-muted-foreground text-xs">{set.source}</p>}
     </section>
   );

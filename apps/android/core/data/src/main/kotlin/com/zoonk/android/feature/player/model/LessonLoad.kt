@@ -85,6 +85,11 @@ data class PlayableLesson(
     val readingScript: ReadingScript? = null,
     /** The scripts the learner can switch to from the lesson's menu; empty for a language written one way. */
     val scriptChoices: List<ScriptChoice> = emptyList(),
+    /**
+     * Set when the signed-up learner's goal asks one narrow question and this lesson settles part of it: its tutor then
+     * also offers to say why they're studying it. The lesson's screens never show it.
+     */
+    val goalConnection: String? = null,
 )
 
 fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
@@ -111,6 +116,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     saved = value.saved,
                     readingScript = lesson.readingScript,
                     scriptChoices = lesson.scriptChoices,
+                    goalConnection = value.goalConnection,
                 ),
             )
         }

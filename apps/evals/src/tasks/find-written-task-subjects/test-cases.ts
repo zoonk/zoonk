@@ -44,6 +44,34 @@ const TCDF_SUBJECTS: EvalSubject[] = [
   ...TCDF_SPECIALIZED.map((name) => ({ group: "Conhecimentos especializados (P3)", name })),
 ];
 
+const CAMARA_SHORT_PAPER = [
+  "Comunicação Social – Divulgação Institucional",
+  "Comunicação Social – Jornalismo",
+  "Comunicação Social – Relações Públicas",
+  "Documentação e Informação Legislativa – Arquivologia",
+  "Documentação e Informação Legislativa – Biblioteconomia",
+  "Museólogo",
+  "Registro e Redação",
+];
+
+const CAMARA_ENGINEERS = [
+  "Engenharia Civil",
+  "Engenharia Elétrica",
+  "Engenharia Eletrônica/Telecomunicações",
+  "Engenharia Mecânica",
+];
+
+const CAMARA_SUBJECTS: EvalSubject[] = [
+  { group: "Conhecimentos básicos (P1)", name: "Língua Portuguesa" },
+  { group: "Conhecimentos básicos (P1)", name: "Língua Inglesa" },
+  { group: "Conhecimentos básicos (P1)", name: "Tecnologia da Informação e Dados" },
+  ...[...CAMARA_SHORT_PAPER, ...CAMARA_ENGINEERS].map((name) => ({
+    choiceGroup: "Especialidade",
+    group: "Conhecimentos específicos (P2)",
+    name,
+  })),
+];
+
 /** An invented notice whose discursive topic is a theme, not one of its subjects. */
 const MUNICIPAL_NOTICE = `PREFEITURA MUNICIPAL DE VALE ALTO
 EDITAL Nº 3/2026 – CONCURSO PÚBLICO PARA O CARGO DE ASSISTENTE ADMINISTRATIVO
@@ -93,6 +121,40 @@ export const TEST_CASES: TaskSubjectsCase[] = [
             "uma questão envolvendo situação-problema, a ser respondida em até 60 linhas, no valor de 70,00 pontos",
           id: "2.2",
           section: "Prova discursiva (P4)",
+        },
+      ],
+    },
+  },
+  {
+    expected: { "3.1": CAMARA_SHORT_PAPER, "3.2": CAMARA_SHORT_PAPER, "3.3": CAMARA_ENGINEERS },
+    id: "camara-2026-paper-per-specialty",
+    language: "pt",
+    userInput: {
+      documents: [
+        {
+          title: "Edital nº 1 – Câmara dos Deputados, de 2 de outubro de 2026",
+          url: "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/BBE30D016054F40651E36AC7B302C3425BD148A39675CA840A5A0CCBFBB5F0F1.pdf",
+        },
+      ],
+      exam: "Câmara dos Deputados, Analista Legislativo",
+      subjects: CAMARA_SUBJECTS,
+      tasks: [
+        {
+          description:
+            "duas questões discursivas, relacionadas aos conhecimentos específicos, de até 20 linhas cada, valendo 15,00 pontos cada",
+          id: "3.1",
+          section: "Prova discursiva (P3)",
+        },
+        {
+          description: "redação de uma peça técnica, de até 50 linhas, valendo 30,00 pontos",
+          id: "3.2",
+          section: "Prova discursiva (P3)",
+        },
+        {
+          description:
+            "três questões discursivas, relacionadas aos conhecimentos específicos, de até 30 linhas cada, valendo 20,00 pontos cada",
+          id: "3.3",
+          section: "Prova discursiva (P3)",
         },
       ],
     },

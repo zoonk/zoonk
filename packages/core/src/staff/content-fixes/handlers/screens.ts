@@ -214,7 +214,7 @@ async function resolveStepContent(
   }
 
   const before = toJson(step.content);
-  const tables = await loadLessonDataTables(step.lessonId);
+  const tables = await loadLessonDataTables(step.lessonId, db);
 
   const resolved = resolveContent({
     after: set.content ?? null,
@@ -267,7 +267,7 @@ async function resolveVariantContent(
     id,
     model: "StepVariant",
     step: variant.step,
-    tables: await loadLessonDataTables(variant.step.lessonId),
+    tables: await loadLessonDataTables(variant.step.lessonId, db),
   });
 
   return withWrittenFromScreen(db, { resolved, stepId: variant.stepId });

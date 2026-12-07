@@ -1878,22 +1878,22 @@
       }
     },
     {
-      "outputHash": "273e1becdfe0d2398969b243a8ee21ad5fd34ebbe80a9bbfa1b95ee0f50c9e57",
+      "outputHash": "d18776cb97bd7049ab024b9861dade914a8040cd7c1fdfef75e7fc68030adc74",
       "steps": [
         {
-          "conclusion": "Facts kept 8/13 (read 8). passages found 108/108. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"kind\":\"subject\",\"name\":\"Ciência Política\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}; {\"kind\":\"topic\",\"subject\":\"Ciência Política\",\"topic\":\"11 História do voto e dos partidos no Brasil\"}",
+          "conclusion": "Facts kept 18/18 (read 18). passages found 73/73. problems left 0",
           "kind": "majorErrors",
-          "score": 8.76923076923077
+          "score": 10
         },
         {
-          "conclusion": "Facts kept 8/13 (read 8). passages found 108/108. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"kind\":\"subject\",\"name\":\"Ciência Política\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}; {\"kind\":\"topic\",\"subject\":\"Ciência Política\",\"topic\":\"11 História do voto e dos partidos no Brasil\"}",
+          "conclusion": "Facts kept 18/18 (read 18). passages found 73/73. problems left 0",
           "kind": "minorErrors",
-          "score": 8.76923076923077
+          "score": 10
         },
         {
-          "conclusion": "Facts kept 8/13 (read 8). passages found 108/108. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"kind\":\"subject\",\"name\":\"Ciência Política\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}; {\"kind\":\"topic\",\"subject\":\"Ciência Política\",\"topic\":\"11 História do voto e dos partidos no Brasil\"}",
+          "conclusion": "Facts kept 18/18 (read 18). passages found 73/73. problems left 0",
           "kind": "potentialImprovements",
-          "score": 8.76923076923077
+          "score": 10
         }
       ],
       "testCase": {
@@ -1938,6 +1938,30 @@
               "group": "P2",
               "kind": "group",
               "subject": "Linguística"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Ciência Política"
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 20,
+              "points": 15
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 50,
+              "points": 30
+            },
+            {
+              "count": 3,
+              "kind": "writtenTasks"
             },
             {
               "kind": "topic",
@@ -1975,22 +1999,22 @@
       }
     },
     {
-      "outputHash": "e641d2249b41cdf34aed5c923edef9cac5b830af16f0761474e9d7963fa34e04",
+      "outputHash": "5bdb9c2c00a937c93b5046c647cb301121ae9dd06cc82d0f3a5c735450037cc5",
       "steps": [
         {
-          "conclusion": "Facts kept 8/13 (read 8). passages found 104/104. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"kind\":\"subject\",\"name\":\"Ciência Política\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}; {\"kind\":\"topic\",\"subject\":\"Ciência Política\",\"topic\":\"11 História do voto e dos partidos no Brasil\"}",
+          "conclusion": "Facts kept 18/18 (read 18). passages found 69/69. problems left 0",
           "kind": "majorErrors",
-          "score": 8.76923076923077
+          "score": 10
         },
         {
-          "conclusion": "Facts kept 8/13 (read 8). passages found 104/104. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"kind\":\"subject\",\"name\":\"Ciência Política\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}; {\"kind\":\"topic\",\"subject\":\"Ciência Política\",\"topic\":\"11 História do voto e dos partidos no Brasil\"}",
+          "conclusion": "Facts kept 18/18 (read 18). passages found 69/69. problems left 0",
           "kind": "minorErrors",
-          "score": 8.76923076923077
+          "score": 10
         },
         {
-          "conclusion": "Facts kept 8/13 (read 8). passages found 104/104. problems left 0. missing: {\"kind\":\"subject\",\"name\":\"Linguística\"}; {\"kind\":\"subject\",\"name\":\"Ciência Política\"}; {\"group\":\"P2\",\"kind\":\"group\",\"subject\":\"Linguística\"}; {\"kind\":\"topic\",\"subject\":\"Linguística\",\"topic\":\"12 Noções básicas de lógica: conectivos, argumentos e notação\"}; {\"kind\":\"topic\",\"subject\":\"Ciência Política\",\"topic\":\"11 História do voto e dos partidos no Brasil\"}",
+          "conclusion": "Facts kept 18/18 (read 18). passages found 69/69. problems left 0",
           "kind": "potentialImprovements",
-          "score": 8.76923076923077
+          "score": 10
         }
       ],
       "testCase": {
@@ -2035,6 +2059,30 @@
               "group": "P2",
               "kind": "group",
               "subject": "Linguística"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Ciência Política"
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 20,
+              "points": 15
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 50,
+              "points": 30
+            },
+            {
+              "count": 3,
+              "kind": "writtenTasks"
             },
             {
               "kind": "topic",

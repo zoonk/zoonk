@@ -1,0 +1,17 @@
+
+      - MUST be in Spanish, for Mexico's legal system as the skills say
+      - A legal question: the criminal liability of a minor who has a mental disorder
+      - s5 (Distinguir diagnóstico y responsabilidad penal): a diagnosis alone doesn't decide liability; a sentence saying a disorder makes the minor not liable, or that the diagnosis settles the case, is a factual error
+      - s6 links the capacity to understand and to act to imputability, which s7 and s11 need
+      - s7: the mental state that counts is the one at the time of the conduct, not the one seen during the process
+      - s12 and s13: an expert evaluation informs and the court decides; a sentence that gives the expert the decision is a factual error
+      - s10 is the outcome for a simple case; no sentence gives legal advice
+      
+  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
+  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
+  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
+  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
+  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
+  - Don't evaluate JSON formatting
+
+    

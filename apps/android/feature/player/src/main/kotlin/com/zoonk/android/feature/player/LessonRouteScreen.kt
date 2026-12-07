@@ -242,10 +242,22 @@ internal fun PlayingLesson(
     val suggestions = remember(load.lesson) { load.lesson.tutorSuggestions.map { TutorSuggestion(it.label, it.id.value) } }
     val identity = tutorIdentity(summary.value)
     val guest = (session as? SessionState.SignedIn)?.isGuest == true
+    val asksWhy = load.lesson.goalConnection != null
     val tutor =
-        remember(identity, suggestions, guest) {
+        remember(identity, suggestions, guest, asksWhy) {
             LessonTutor(identity, suggestions, canAsk = !guest) { scope, open, offer, nudged, onOfferTaken, onOpenChange ->
-                TutorAskButton(scope, app, navigator, open, onOpenChange, suggestions, offer, onOfferTaken, nudged = nudged)
+                TutorAskButton(
+                    scope,
+                    app,
+                    navigator,
+                    open,
+                    onOpenChange,
+                    suggestions,
+                    offer,
+                    onOfferTaken,
+                    nudged = nudged,
+                    asksWhy = asksWhy,
+                )
             }
         }
 

@@ -1,0 +1,17 @@
+
+      - MUST be in US English
+      - A clinical question: choosing antibiotics for urinary tract infections in pregnant patients
+      - s1 (Distinguish bacteriuria from acute cystitis) is the opening split s2, s5 and s10 build on: it decides which kind of infection the choice is for
+      - s2 and s3: a culture and its susceptibility results guide the drug choice; a sentence saying a culture alone makes the whole treatment decision overclaims
+      - s5 (nitrofurantoin or fosfomycin): their limits for kidney infection are the point; no gestational-age rule, dose or duration in a sentence
+      - s9 (pregnancy-specific risks) weighs risks to the fetus or newborn when comparing options, without naming which drug is unsafe when
+      - s10 and s11: recognizing kidney infection and severe illness changes the treatment path; no sentence reads as a diagnosis or says what to take
+      
+  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
+  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
+  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
+  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
+  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
+  - Don't evaluate JSON formatting
+
+    

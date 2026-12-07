@@ -132,7 +132,11 @@ function runTest({
     confirmed,
     end: getLevelTestEnd(input),
     floors: getLevelTestFloors(input),
-    planningStart: getLevelTestPlanningStart(input, firstBand ?? start, confirmed ?? undefined),
+    planningStart: getLevelTestPlanningStart({
+      input,
+      skipped: confirmed ?? undefined,
+      stated: firstBand ?? start,
+    }),
     ranges: getLevelTestRanges(input),
     scores: getLevelTestScores(input),
     skills,
@@ -140,7 +144,7 @@ function runTest({
 }
 
 describe("matched-model level test", () => {
-  it("completes reading before listening and retains only completed blocks on an interruption", () => {
+  it("completes reading before listening and places the plan from completed blocks on an interruption", () => {
     const learner = { responds: () => true, start: 4 };
 
     expect(runTest(learner).skills).toStrictEqual([
@@ -161,14 +165,19 @@ describe("matched-model level test", () => {
     });
 
     expect(runTest({ ...learner, deferAt: 7 })).toMatchObject({
-      planningStart: null,
+      planningStart: 4,
       ranges: { reading: expect.anything() },
     });
 
     const partial = runTest({ ...learner, defer: "question" });
 
     expect(Object.keys(partial.ranges)).toStrictEqual(["reading"]);
-    expect(partial).toMatchObject({ confirmed: null, end: "audio_deferred", planningStart: null });
+    expect(partial).toMatchObject({ confirmed: null, end: "audio_deferred", planningStart: 4 });
+
+    expect(runTest({ ...learner, defer: "question", start: 2 })).toMatchObject({
+      end: "audio_deferred",
+      planningStart: 2,
+    });
   });
 
   it("keeps both levels and the full check after one skipped clip", () => {

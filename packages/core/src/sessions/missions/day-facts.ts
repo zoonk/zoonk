@@ -6,6 +6,7 @@ import {
   getUsageCounts,
   loadUsageTotals,
 } from "../../entitlements/_utils/usage-counts";
+import { type EntitlementTier } from "../../entitlements/contract";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { getLearnerTier } from "../../lookahead/learner-lookahead";
@@ -61,6 +62,7 @@ export type DayMissionFacts = {
   plannedMinutes: number;
   /** Most recent session first, restricted to this goal. */
   recentPicks: MissionKind[][];
+  tier: EntitlementTier;
 };
 
 type MissionContext = Pick<
@@ -169,6 +171,7 @@ export async function loadDayMissionFacts({
     localDate,
     plannedMinutes,
     recentPicks,
+    tier,
   };
 
   const items = plan?.items ?? [];

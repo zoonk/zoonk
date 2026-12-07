@@ -1,6 +1,7 @@
 "use client";
 
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { ArrowUpIcon, SearchCheckIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { GoalRing } from "../_components/goal-ring";
@@ -20,8 +21,6 @@ import { useFormatDuration } from "../_utils/time-format";
 import { getRowClass } from "../today/today-block-row";
 import { ROW_MARK_CLASS } from "../today/today-row-mark";
 import { useLogbook } from "./logbook-context";
-
-const DAYS_PER_WEEK = 7;
 
 export function WeekRings() {
   const t = useExtracted();

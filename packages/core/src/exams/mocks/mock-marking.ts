@@ -215,13 +215,17 @@ function getExamMaxPoints({
   );
 
   const counted = rows.filter((row) => row.part === null || !qualifying.has(row.part));
+  const questions = structure.mock?.totalQuestions ?? null;
 
   if (counted.length > 0 && counted.every((row) => row.questions !== null)) {
-    return counted.reduce((sum, row) => sum + (row.questions ?? 0) * row.points, 0);
+    const covered = counted.reduce((sum, row) => sum + (row.questions ?? 0), 0);
+    const rowPoints = counted.reduce((sum, row) => sum + (row.questions ?? 0) * row.points, 0);
+    const uncovered = qualifying.size === 0 && questions !== null ? questions - covered : 0;
+
+    return rowPoints + Math.max(0, uncovered);
   }
 
   const points = getPointsPerQuestion(counted);
-  const questions = structure.mock?.totalQuestions ?? null;
 
   return qualifying.size === 0 && questions !== null && points !== null ? questions * points : null;
 }
@@ -245,7 +249,17 @@ function getTotalMaxPoints({
   return max !== null && max > 0 ? max : null;
 }
 
-/** Only exams scored by right answers or by net points get points; IRT and scaled ones keep theirs. */
+/**
+ * Exams scored by right answers or by net points get points, and so does a scaled exam whose notice
+ * states each question's points, since it converts those to its scale. IRT exams keep theirs.
+ */
+function marksInPoints(scoring: Scoring): boolean {
+  return (
+    POINTS_METHODS.has(scoring.method) ||
+    (scoring.method === "scaled" && (scoring.marking?.length ?? 0) > 0)
+  );
+}
+
 function toMockMarking({
   items,
   structure,
@@ -255,7 +269,7 @@ function toMockMarking({
 }): MockMarking | null {
   const scoring = structure?.mock?.scoring;
 
-  if (!structure || !scoring || !POINTS_METHODS.has(scoring.method)) {
+  if (!structure || !scoring || !marksInPoints(scoring)) {
     return null;
   }
 

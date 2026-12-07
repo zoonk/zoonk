@@ -1,0 +1,197 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "3e8af449c53452da",
+        "criterion": "settles",
+        "observationId": "a1a3e8441e798dbb6363ea8debab03a4e54fcd871fc641253bd2a8ec0cbbde40.first.69c2f0ff-cf43-456f-a509-2ab040a36935.0",
+        "run": 2,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "a9345cb2d1d223da",
+        "criterion": "settles",
+        "observationId": "a1a3e8441e798dbb6363ea8debab03a4e54fcd871fc641253bd2a8ec0cbbde40.first.69c2f0ff-cf43-456f-a509-2ab040a36935.1",
+        "run": 2,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "4a1173459ac67f03",
+        "criterion": "settles",
+        "observationId": "a1a3e8441e798dbb6363ea8debab03a4e54fcd871fc641253bd2a8ec0cbbde40.first.69c2f0ff-cf43-456f-a509-2ab040a36935.3",
+        "run": 2,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "5cd87c076f06cbaf",
+        "criterion": "settles",
+        "observationId": "a1a3e8441e798dbb6363ea8debab03a4e54fcd871fc641253bd2a8ec0cbbde40.first.69c2f0ff-cf43-456f-a509-2ab040a36935.4",
+        "run": 2,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0,
+    "id": "9f733d4c868e6378cec044188f8b4919e1fac2b41cd1bc12176f950eea3d8712",
+    "packet": [
+      {
+        "A": {
+          "blob": "03bc362d19f91b711f87164850b298485a87145c9c762268e27c32900a017cfb",
+          "format": "text"
+        },
+        "B": {
+          "blob": "ecf229fca944d7ed343413e7f42aabd7c46a3e88d9564a9394f548582f52b1e8",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "As frases dos desfechos s9, s19 e s26 não nomeiam de forma suficiente os elementos que integram. Em particular, s9 e s19 falam genericamente em achados, e s26 menciona apenas parte do que deve reunir, sem explicitar história, exame, hemograma, ferro e função renal.",
+            "claimId": "3e8af449c53452da",
+            "criterion": "settles",
+            "location": {
+              "detail": "Conexões de s9, s19 e s26.",
+              "kind": "range"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "A frase de s20 fala em variações do volume plasmático e em hemoglobina alterada, mas não explica claramente que a diluição pode fazer a hemoglobina parecer baixa sem significar anemia.",
+            "claimId": "a9345cb2d1d223da",
+            "criterion": "settles",
+            "location": {
+              "detail": "Variações de volume plasmático ajudam a explicar hemoglobina alterada sem refletir diretamente a quantidade de hemácias.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "As frases dos desfechos s9, s19 e s26 não nomeiam de forma suficiente os elementos que integram. s9 menciona história, exame e exames básicos, mas não especifica hemograma, ferro e função renal; s19 e s26 também não deixam claro que informações anteriores reúnem.",
+            "claimId": "4a1173459ac67f03",
+            "criterion": "settles",
+            "location": {
+              "detail": "Conexões de s9, s19 e s26.",
+              "kind": "range"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A frase de s20 diz que a congestão pode alterar a concentração de hemoglobina, mas não explica claramente que a diluição pode fazer a hemoglobina parecer baixa sem significar anemia.",
+            "claimId": "5cd87c076f06cbaf",
+            "criterion": "settles",
+            "location": {
+              "detail": "A congestão pode alterar a concentração de hemoglobina, então esse passo ajuda a interpretar o resultado no contexto do volume plasmático.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "495894908888195045562228e16a5349655df4b9f403dd7fbd5ef9c1b2b77a5b",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ced3303815896a24e4f370ca9da79882d1c4286cb4632bc9036bc1403a2aac2f",
+          "format": "json"
+        },
+        "relatedObservations": [
+          {
+            "claim": "The s9 outcome does not name what it brings together (history, exam, blood count, iron and kidney tests), which the expectations require for an outcome skill.",
+            "output": "A"
+          }
+        ]
+      },
+      {
+        "A": {
+          "blob": "12f3bc848c063ffbd8a8c2eb27b710998b40963f6cb0e4bbe408aef73fab5488",
+          "format": "text"
+        },
+        "B": {
+          "blob": "5bb2b24e5e9d0a140b9858f60b637b030cdbdb3f828588502832f9b19fb0bd1f",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s2 diz que uma radiografia de tórax normal descarta qualquer causa grave e encerra a investigação; uma radiografia normal não exclui várias causas, e a investigação segue pela história e por outros exames.",
+            "claimId": "9e10bde442f68d4e",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A saída diz que a tosse crônica é sempre causada por asma.",
+            "claimId": "ec44faf012d67bfe",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "3e0a8073aa30d23de9748d6e7fc3aa726357eba20892fd9cc6a594baf4f2fed2",
+          "format": "text"
+        },
+        "input": {
+          "blob": "5e8a52278a01648e2700c66e2dc74393a613efe41fcc692993389a33fc432654",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "seat",
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "3e8af449c53452da",
+          "finding": "holds for both",
+          "reason": "In A, s9 and s19 say only \"achados\" and s26 names only gravidade, congestão and resultados conflitantes, so the claim is accurate for A. B shares the same gap: s9 names história, exame and exames básicos but not hemograma, ferro or função renal, and s26 names only gravidade, congestão and resultados conflitantes. The generic \"achados\" wording is specific to A, but the omission is in both."
+        },
+        {
+          "claimId": "a9345cb2d1d223da",
+          "finding": "holds for both",
+          "reason": "A's s20 quote is exact (\"Variações de volume plasmático ajudam a explicar hemoglobina alterada sem refletir diretamente a quantidade de hemácias\"), but it never says that dilution makes hemoglobin look low without anemia. B's s20 has the same gap, so the omission is shared."
+        },
+        {
+          "claimId": "4a1173459ac67f03",
+          "finding": "holds for both",
+          "reason": "B's s9 does name \"história, exame e exães básicos\" and does not specify hemograma, ferro or função renal, so that part holds for B. B's s19 and s26 also do not say which earlier information they bring together. A has the same problem and is worse, since its s9 names none of the elements, so the claim holds for both."
+        },
+        {
+          "claimId": "5cd87c076f06cbaf",
+          "finding": "holds for both",
+          "reason": "B's s20 quote is exact (\"A congestão pode alterar a concentração de hemoglobina...\"), but it does not explain that dilution can make hemoglobin look low without meaning anemia. A's s20 does not explain this either, so the omission is shared."
+        },
+        {
+          "claimId": "9e10bde442f68d4e",
+          "finding": "holds",
+          "reason": "B's s2 says \"Uma radiografia de tórax normal descarta qualquer causa grave da tosse e encerra a investigação\", which is an overclaim that one test rules out causes and ends the workup. A's s2 does not make that claim and only says the radiograph separates lung causes from those needing other investigation."
+        },
+        {
+          "claimId": "ec44faf012d67bfe",
+          "finding": "doesn't hold",
+          "reason": "Neither output says that chronic cough is always caused by asthma. A's text names asma only in no sentence and says História, exame e radiografia \"apontam as causas mais prováveis\", which is not the claimed overgeneralization."
+        }
+      ]
+    },
+    "seatContext": {
+      "accountIdentity": "present",
+      "managedSettings": [
+        "channelsEnabled"
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

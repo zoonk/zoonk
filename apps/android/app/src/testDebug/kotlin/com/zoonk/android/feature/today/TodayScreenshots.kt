@@ -165,12 +165,50 @@ class TodayScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun allSkippedWithChallenge() = captureDay("today-all-skipped-with-challenge", allSkippedDay())
 
+    /** A narrow goal's next lesson, with its subject and test on the line under it, and alone. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun narrowGoal() = captureDay("today-narrow-goal-phone", narrowGoalDay())
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xxhdpi")
+    fun narrowGoalNarrowestPhone() = captureDay("today-narrow-goal-phone-narrow", narrowGoalDay())
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun narrowGoalDarkMoreContrast() =
+        captureDay("today-narrow-goal-phone-dark-more-contrast", narrowGoalDay(), dark = true, moreContrast = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun narrowGoalAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureDay("today-narrow-goal-phone-font200", narrowGoalDay())
+    }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun narrowGoalMedium() = captureDay("today-narrow-goal-medium", narrowGoalDay())
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun narrowGoalAlone() = captureDay("today-narrow-goal-alone-phone", narrowGoalDay(alone = true))
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun narrowGoalAloneAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureDay("today-narrow-goal-alone-phone-font200", narrowGoalDay(alone = true))
+    }
+
     private fun captureDay(
         name: String,
         read: TodayRead.Day,
         signedIn: Boolean = false,
+        dark: Boolean = false,
+        moreContrast: Boolean = false,
     ) {
-        compose.setContent { ZoonkTheme { Screen(read, signedIn = signedIn) } }
+        compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) { Screen(read, signedIn = signedIn) } }
         compose.waitForIdle()
         write(name, compose.onRoot().captureRender(scenario = name).asAndroidBitmap())
     }
@@ -739,6 +777,53 @@ class TodayScreenshots {
                 "canDo" to (if (kind == "learn") "Explain how cells divide" else null),
                 *extra.toList().toTypedArray(),
             )
+
+        /**
+         * A narrow goal's day: the next lesson says what it settles in the learner's question. [alone] leaves it no
+         * subject or test, so the sentence is its only line under the title.
+         */
+        fun narrowGoalDay(alone: Boolean = false): TodayRead.Day {
+            val subject = if (alone) emptyMap() else mapOf("subject" to "Hematology")
+            return day(
+                blocks =
+                    listOf(
+                        block(
+                            0,
+                            title = "Suspect anemia in heart failure",
+                            status = "completed",
+                            minutes = 4,
+                            extra = if (alone) emptyMap() else mapOf("subject" to "Cardiology"),
+                        ),
+                        block(
+                            1,
+                            title = "What ferritin measures",
+                            minutes = 4,
+                            extra =
+                                subject +
+                                    mapOf(
+                                        "canDo" to "Read a ferritin result",
+                                        "goalConnection" to
+                                            "Ferritin is how you tell iron deficiency apart in heart failure, where inflammation raises it.",
+                                        "canTestOut" to !alone,
+                                        "chapterId" to "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2e01",
+                                    ),
+                        ),
+                        block(
+                            2,
+                            title = "Transferrin saturation",
+                            minutes = 4,
+                            extra =
+                                subject +
+                                    mapOf(
+                                        "goalConnection" to "It catches iron deficiency that a normal ferritin hides in heart failure.",
+                                    ),
+                        ),
+                        block(3, kind = "review", title = null, minutes = 3, extra = mapOf("capsules" to capsules(), "questions" to 6)),
+                    ),
+                next = 1,
+                dailyGoal = 12,
+            )
+        }
 
         fun lessons(
             count: Int,

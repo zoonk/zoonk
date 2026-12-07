@@ -62,6 +62,11 @@ fun workedExampleStep(id: String) =
         ),
     )
 
+/** [checkStep]'s options: a miss shows the right one as its heading, so they read as a real question's. */
+const val RIGHT_OPTION = "Tiny water droplets"
+const val WRONG_OPTION = "Water vapor"
+const val MISS_REASON = "Vapor is invisible. You see the droplets it turns into."
+
 fun checkStep(
     id: String,
     skillId: String? = null,
@@ -73,10 +78,10 @@ fun checkStep(
             basis = null,
             options =
                 listOf(
-                    CheckOption(id = "right", isCorrect = true, reason = "Because it is.", text = "Right"),
-                    CheckOption(id = "wrong", isCorrect = false, reason = "That's the trap.", text = "Wrong"),
+                    CheckOption(id = "right", isCorrect = true, reason = "They're light enough to stay up.", text = RIGHT_OPTION),
+                    CheckOption(id = "wrong", isCorrect = false, reason = MISS_REASON, text = WRONG_OPTION),
                 ),
-            question = "Question $id?",
+            question = "What is a cloud made of?",
         ),
     ),
 )
@@ -182,8 +187,8 @@ fun stepResult(
     attemptId: String? = null,
 ) = StepResult(
     isCorrect = isCorrect,
-    answerText = if (isCorrect) "Right" else "Wrong",
-    correctAnswer = if (isCorrect) null else "Right",
+    answerText = if (isCorrect) RIGHT_OPTION else WRONG_OPTION,
+    correctAnswer = if (isCorrect) null else RIGHT_OPTION,
     feedback = "Because.",
     attemptId = attemptId,
 )

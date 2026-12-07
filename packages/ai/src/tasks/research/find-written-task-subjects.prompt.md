@@ -15,6 +15,7 @@ For each task the documents tie to some of the exam's subjects, return its `task
 - When its questions are on a whole part of the exam, the part's name.
 - When they are on named disciplines, each discipline's name.
 - When they are on the candidate's own option of a choice, the choice's name, never one option: each candidate answers on the option they took.
+- When only the candidates of some options sit the task, such as a notice that gives one discursive test to some specialties and another to the rest, each of those options' names, so the other options' candidates never get it.
 
 `document` is the number of the document that ties them, and `passage` copies the sentence that does, exactly as written (same words, accents, numbers and punctuation, at most 300 characters). A later check drops a link its passage doesn't state.
 

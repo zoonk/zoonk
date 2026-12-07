@@ -2291,6 +2291,36 @@
     "piece": "page",
     "reason": "The same Android render leaves its column on main",
     "relation": "text-column",
+    "scenario": "today-narrow-goal-medium",
+    "words": "Today"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 7,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "today-narrow-goal-medium",
+    "words": "12 min left"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
+    "scenario": "today-narrow-goal-medium",
+    "words": "Practice anytime"
+  },
+  {
+    "configuration": "tablet touch en-US",
+    "issue": 3761,
+    "maxMeasured": 8,
+    "piece": "page",
+    "reason": "The same Android render leaves its column on main",
+    "relation": "text-column",
     "scenario": "TodayScreenshots.placementChangeTablet",
     "words": "Today"
   },

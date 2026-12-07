@@ -2,6 +2,11 @@ import "server-only";
 import { type Lesson, type PlanItem, prisma } from "@zoonk/db";
 import { readLessonMapSentences } from "../../../library/lessons/lesson-map";
 import { getDefaultLessonMinutes } from "../../../library/lessons/lesson-minutes";
+import {
+  type GoalConnections,
+  NO_CONNECTIONS,
+  findGoalConnection,
+} from "../../../plans/goal-connections";
 import { buildPlanLessonRows } from "../../_utils/plan-lesson-rows";
 import { type ChapterView } from "../chapter-contract";
 
@@ -43,9 +48,20 @@ export async function loadChapterLessons(chapterId: string): Promise<ChapterLess
   }));
 }
 
+/**
+ * A narrow goal's sentence sits on the one lesson the learner would open here: the chapter's next,
+ * or its first unfinished one. One sentence keeps the list quick to scan; the lesson's tutor says
+ * why for any other.
+ */
+function findExplainedLesson(states: readonly ChapterView["lessons"][number]["state"][]): number {
+  const next = states.indexOf("next");
+  return next === -1 ? states.findIndex((state) => state !== "done") : next;
+}
+
 /** Every lesson of the chapter, split as the Plan counts them, with next selection shared with Today. */
 export function buildChapterLessons({
   chapterId,
+  connections = NO_CONNECTIONS,
   deadline,
   finishedLessonIds,
   items,
@@ -54,6 +70,8 @@ export function buildChapterLessons({
   studied,
 }: {
   chapterId: string;
+  /** A narrow goal's sentences on what each skill settles in its question. */
+  connections?: GoalConnections;
   deadline: boolean;
   finishedLessonIds: ReadonlySet<string>;
   /** The plan's items, in its order. */
@@ -73,12 +91,17 @@ export function buildChapterLessons({
     studiedSkillIds: studied,
   });
 
+  const states = lessons.map((_lesson, index) => rows[index]?.state ?? "upcoming");
+  const explained = findExplainedLesson(states);
+
   return lessons.map((lesson, index) => ({
+    goalConnection:
+      index === explained ? findGoalConnection({ connections, skillIds: lesson.skillIds }) : null,
     lessonId: lesson.id,
     minutes: lesson.estimatedMinutes,
     plan: rows[index]?.plan ?? "planned",
     skillIds: lesson.skillIds,
-    state: rows[index]?.state ?? "upcoming",
+    state: states[index] ?? "upcoming",
     title: lesson.title,
     written: lesson.contentStatus === "completed",
   }));

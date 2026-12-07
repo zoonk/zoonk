@@ -9,6 +9,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toLessonLoad
@@ -138,11 +140,12 @@ interface LessonPlayerApi {
 
 class LiveLessonPlayerApi(
     private val api: ApiClients,
+    private val maps: BaseMaps,
 ) : LessonPlayerApi {
     override suspend fun lesson(
         session: AuthenticatedSession?,
         lessonId: String,
-    ) = perform { api.clients(session).libraryLessons.getLibraryLesson(UUID.fromString(lessonId)) }.toLessonLoad()
+    ) = maps.prepareFor(perform { api.clients(session).libraryLessons.getLibraryLesson(UUID.fromString(lessonId)) }).toLessonLoad()
 
     override suspend fun challengeTeam(
         session: AuthenticatedSession,

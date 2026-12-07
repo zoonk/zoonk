@@ -19,12 +19,14 @@ import {
   toBlockPayload,
 } from "../block-payload";
 import { type ExtraTime, type UpNextDay, isScheduledMock, listsUpNext } from "../extra-time";
+import { type StudyMapRef } from "../map-review-contract";
 import { type PlannedBlock } from "../session-builder";
 import { type DayBlockInput } from "./day-block-view";
 import { loadExamStructure } from "./exam-structure";
+import { hasRoomForMapReview, loadExtraReviewMaps } from "./extra-review-maps";
 import { loadPlanLessons } from "./load-plan-lessons";
 import { loadPracticeItems } from "./load-practice";
-import { planExtraMapReview } from "./plan-extra-map-review";
+import { buildMapReviewBlock } from "./map-review-block";
 import { getPlanTopics, getPracticeLabels } from "./practice-blocks";
 import { lockSessionQueue } from "./session-queue-lock";
 import { type StudySessionRow } from "./study-session-access";
@@ -214,26 +216,21 @@ export async function planExtraBlocks({
   minutes,
   readSkillIds,
   preview = false,
+  reviewMaps,
   session,
-  showsMapReview,
-  timeZone,
   tx,
   userId,
 }: {
   minutes: number;
   readSkillIds: () => Promise<string[]>;
   preview?: boolean;
+  reviewMaps: StudyMapRef[];
   session: ExtraDay & Pick<StudySessionRow, "localDate">;
-  showsMapReview?: boolean;
-  timeZone: string;
   tx?: TransactionClient;
   userId: string;
 }): Promise<ExtraBlocks | null> {
-  const map =
-    showsMapReview && (await planExtraMapReview({ minutes, preview, session, timeZone, tx }));
-
-  if (map) {
-    return [map];
+  if (reviewMaps.length > 0 && hasRoomForMapReview(session)) {
+    return [buildMapReviewBlock({ extra: true, maps: reviewMaps, minutes })];
   }
 
   const mockDay = session.blocks.some(isScheduledMock);
@@ -285,9 +282,10 @@ export async function withExtraStudyCheck({
     minutes: extraTime.minutes,
     preview: true,
     readSkillIds: readSkillIds ?? (async () => (goalId ? loadGoalSkillIds(goalId) : [])),
+    reviewMaps: showsMapReview
+      ? await loadExtraReviewMaps({ preview: true, session, timeZone })
+      : [],
     session,
-    showsMapReview,
-    timeZone,
     userId,
   });
 

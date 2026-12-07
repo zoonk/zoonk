@@ -1,0 +1,11 @@
+{
+  "caseId": "en-antibiotic-doses-kidney-function",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 7,
+  "problems": [],
+  "run": 1,
+  "side": "challenger",
+  "total": 7
+}

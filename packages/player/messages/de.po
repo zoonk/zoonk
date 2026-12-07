@@ -1641,6 +1641,11 @@ msgid "Map of Asia"
 msgstr "Karte von Asien"
 
 #: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "PPNVQb"
+msgid "Map of Brazil by region"
+msgstr "Karte von Brasilien nach Regionen"
+
+#: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "Msgbym"
 msgid "Map of Brazil by state"
 msgstr "Karte von Brasilien nach Bundesstaaten"
@@ -4216,6 +4221,11 @@ msgstr "Erkläre mir diese Antwort Schritt für Schritt"
 msgctxt "hE0dmj"
 msgid "What will I be able to do after this chapter?"
 msgstr "Was werde ich nach diesem Kapitel können?"
+
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "R4-YWM"
+msgid "Why am I studying this?"
+msgstr "Warum lerne ich das?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"

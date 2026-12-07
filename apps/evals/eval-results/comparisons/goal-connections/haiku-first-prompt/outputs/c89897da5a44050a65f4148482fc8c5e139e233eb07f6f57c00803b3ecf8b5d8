@@ -1,0 +1,54 @@
+{
+  "connections": [
+    {
+      "connection": "Klärt das häufige Missverständnis, dass die Schuldenbremse nur neue Kredite begrenzt und keine Schulden verbietet.",
+      "key": "s1",
+      "skill": "Die Schuldenbremse als Haushaltsregel einordnen"
+    },
+    {
+      "connection": "Trennt den bestehenden Schuldenstand vom Neukredit eines Jahres, auf den sich die Regel bezieht.",
+      "key": "s2",
+      "skill": "Schuldenstand und neue Kredite unterscheiden"
+    },
+    {
+      "connection": "Zeigt, dass die Regel die bereinigte Neuverschuldung misst, sodass Rückzahlungen die Grenze nicht verfälschen.",
+      "key": "s3",
+      "skill": "Die Nettokreditaufnahme erklären"
+    },
+    {
+      "connection": "Liefert die Obergrenze des Bundes, an der die Konjunktur-, Notlagen- und Sonderregeln jeweils ansetzen.",
+      "key": "s4",
+      "skill": "Die Kreditgrenze des Bundes beschreiben"
+    },
+    {
+      "connection": "Zeigt, dass für die Länder eigene Grenzen gelten, die nicht einfach der Bundesregel entsprechen.",
+      "key": "s5",
+      "skill": "Die Kreditregeln der Länder einordnen"
+    },
+    {
+      "connection": "Liefert den Konjunkturbezug, den der Haushaltsfall braucht, um die zulässige Kreditgrenze zu bestimmen.",
+      "key": "s6",
+      "skill": "Den Einfluss der Konjunktur erklären"
+    },
+    {
+      "connection": "Unterscheidet Notlagen als Ausnahme von der Grundregel und zeigt, wie ihre Kredite zurückgeführt werden.",
+      "key": "s7",
+      "skill": "Die Notlagenregel und Tilgung erklären"
+    },
+    {
+      "connection": "Zeigt, wann Sondervermögen und besondere Ausgabenregeln den Kreditspielraum erweitern und so eine Ausnahme bilden.",
+      "key": "s8",
+      "skill": "Sonderregeln und Sondervermögen einordnen"
+    },
+    {
+      "connection": "Stellt die Ziele begrenzter Verschuldung den möglichen Folgen für Investitionen gegenüber, also der Abwägung hinter der Regel.",
+      "key": "s9",
+      "skill": "Zielkonflikte der Schuldenbremse beschreiben"
+    },
+    {
+      "connection": "Fasst Grundregel, Konjunktur, Notlage und Sondervermögen zusammen und entscheidet, ob eine Ausnahme den Kreditspielraum verändert.",
+      "key": "s10",
+      "skill": "Einen einfachen Haushaltsfall anhand der Schuldenbremse erklären"
+    }
+  ]
+}

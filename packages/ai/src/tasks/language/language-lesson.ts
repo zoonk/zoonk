@@ -15,11 +15,9 @@ import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
+import { fillRespellingRules } from "./_utils/respelling-rules";
 import activitiesPrompt from "./language-lesson-activities.prompt.md";
 import fixPrompt from "./language-lesson-fix.prompt.md";
-import respellingForEnglish from "./language-lesson-respelling-en.prompt.md";
-import respellingForSpanish from "./language-lesson-respelling-es.prompt.md";
-import respellingForPortuguese from "./language-lesson-respelling-pt.prompt.md";
 import basePrompt from "./language-lesson.prompt.md";
 
 /**
@@ -31,12 +29,6 @@ import basePrompt from "./language-lesson.prompt.md";
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
-
-const RESPELLING_RULES: Partial<Record<string, string>> = {
-  en: respellingForEnglish,
-  es: respellingForSpanish,
-  pt: respellingForPortuguese,
-};
 
 /**
  * A learner who reads the app in the language they're learning gets definitions instead of
@@ -50,14 +42,16 @@ function getSystemPrompt({
 }: Pick<LanguageLessonParams, "learnerLanguage" | "targetLanguage"> & {
   addendum?: string;
 }): string {
-  const respelling = RESPELLING_RULES[learnerLanguage] ?? "";
   const sameLanguage = isSameLanguage({ learnerLanguage, targetLanguage });
   const twoScripts = getReadingScripts(targetLanguage).length > 0;
 
-  const writerPrompt = selectPromptVariants({
-    template: basePrompt,
-    variants: { bilingual: !sameLanguage, romanize: !twoScripts, sameLanguage, twoScripts },
-  }).replace("{{READER_RESPELLING}}\n", () => respelling);
+  const writerPrompt = fillRespellingRules({
+    learnerLanguage,
+    template: selectPromptVariants({
+      template: basePrompt,
+      variants: { bilingual: !sameLanguage, romanize: !twoScripts, sameLanguage, twoScripts },
+    }),
+  });
 
   return fillPromptLanguages({
     learnerLanguage,

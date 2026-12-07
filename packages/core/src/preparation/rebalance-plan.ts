@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { findLatestFinishedMock } from "../plans/_utils/mock-misses";
 import { getSkillArea } from "../plans/planner/graph-areas";
 import { parsePlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
@@ -9,8 +9,6 @@ import { loadPreparationInputs } from "./_utils/load-preparation-inputs";
 import { getAreaPreparations } from "./area-preparation";
 import { rebalanceFocusTest } from "./rebalance-focus-test";
 import { REBALANCE_SOURCE, pickRebalance } from "./rebalance-rule";
-
-const WEEK_DAYS = 7;
 
 /** For logs and admin only; the apps word a rebalance from its areas. */
 const REBALANCE_NOTE = "Moved time to the area that needs it most.";
@@ -51,7 +49,7 @@ export async function rebalancePlanAfterSession({
     return;
   }
 
-  const weekAgo = new Date(now.getTime() - WEEK_DAYS * MS_PER_DAY);
+  const weekAgo = new Date(now.getTime() - MS_PER_WEEK);
 
   // A mock that week already moved what it missed up the plan, from fresher evidence.
   if (await findLatestFinishedMock({ goalId, since: weekAgo })) {

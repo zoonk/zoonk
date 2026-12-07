@@ -1,7 +1,7 @@
 import { type GoalKind } from "@zoonk/db";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
-import { DAYS_PER_WEEK } from "../../plans/planner/plan-state";
 
 function getWeekdayMinutes({
   dailyMinutes,

@@ -1055,94 +1055,6 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The English sentences are grammatical and natural in US English, and the Brazilian Portuguese translations preserve their meanings. The explanations contain no identifiable false rule, and no accuracy cap is triggered.",
-          "score": 9,
-          "label": "Accuracy",
-          "weight": 30
-        },
-        {
-          "categoryId": "pairAwareness",
-          "reasoning": "The respellings retain 'th', use single 'r', and do not visibly add syllables, so the added-syllable cap does not apply. The tips usefully address intrusive vowels after 'd' and English 'r'. However, the repeated voiced 'th' in 'the' receives no articulation guidance or contrast with the unvoiced sound in 'bathroom'. 'LÍ-ving' also needs guidance to prevent a separately pronounced final 'g'.",
-          "score": 7,
-          "label": "Written for this language pair",
-          "weight": 20
-        },
-        {
-          "categoryId": "situationAndLevel",
-          "reasoning": "The vocabulary and short sentences directly support asking about rooms and understanding their locations at A1. Known vocabulary is reused in context rather than presented again as new words. The selection is compact and relevant to a new home.",
-          "score": 9,
-          "label": "Situation and level",
-          "weight": 20
-        },
-        {
-          "categoryId": "practiceDesign",
-          "reasoning": "The practice blank has one correct answer and plausible, clearly incorrect alternatives. Writing answers correctly include both full and contracted questions. However, the tip teaches both 'Where is' questions and 'next to' answers, while the blank tests only the latter. Speaking prompts are relevant but give bare instructions rather than establishing a real conversational moment.",
-          "score": 8,
-          "label": "Practice design",
-          "weight": 20
-        },
-        {
-          "categoryId": "style",
-          "reasoning": "The Portuguese is natural and concise, target-language fields stay in English, and sentence punctuation follows the tile requirements. Each summary line identifies a specific question or location statement the learner can now use.",
-          "score": 10,
-          "label": "Language and style",
-          "weight": 10
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 3042,
-          "outputTokens": 845,
-          "reasoningTokens": 209
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "Pronunciation guidance explains the 'th' in 'bathroom' but never explains the voiced 'th' in 'the', which appears in three respellings. 'LÍ-ving' also leaves Brazilian learners without guidance on avoiding a separate final /g/. The lesson tip combines question formation and answering with 'next to', while the sole practice blank tests only 'next to'.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Give speaking prompts a concrete setting, such as asking the person showing you your new home where the bathroom is. Add a brief instruction for the final nasal sound in 'living' and distinguish the two 'th' sounds explicitly.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Words with \"th\" (\"the bathroom\", \"the third floor\") keep \"th\" in their respelling (\"BÉTH-rum\"), never \"f\", \"d\" or \"t\" (\"BÉ-frum\" teaches the mistake), and their tips say how to make the sound. Every respelling agrees with its tip. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
-        "id": "pt-en-a1-th-sounds-1",
-        "userInput": {
-          "knownWords": [
-            "the house",
-            "the kitchen",
-            "Where is"
-          ],
-          "learnerLanguage": "pt",
-          "lessonCanDo": "Perguntar e dizer onde ficam os cômodos de uma casa",
-          "lessonDescription": "Pergunte onde fica o banheiro e entenda a resposta",
-          "lessonTitle": "Onde fica o banheiro?",
-          "level": "A1",
-          "targetLanguage": "en",
-          "unitCanDos": [
-            "Conhecer a casa nova",
-            "Perguntar onde ficam as coisas"
-          ],
-          "unitTitle": "Uma casa nova"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "accuracy",
           "reasoning": "The Italian sentences and supplied answers are grammatical, and their Portuguese translations preserve the intended meanings. The explanations correctly describe the weather expressions and the absence of a preposition before “la settimana scorsa”. No wrong-translation, ungrammatical-sentence or false-rule cap is triggered.",
           "score": 10,
           "label": "Accuracy",
@@ -2612,6 +2524,862 @@
             "Exchange greetings and farewells at an appropriate level of formality"
           ],
           "unitTitle": "Latin script and greetings"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The false instruction to voice the s in “this” triggers the cap of 5. The singular and plural agreement taught in the sentences and blanks is correct.",
+          "score": 5,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The d in “DIS” and “BRA-ders,” supported by the comparison to the d in “nada,” is well chosen for a Mexican reader. The respellings add no syllables. However, both “this” and “these” are written “DIS,” so the tips carry the burden of distinguishing them. The vowel-length cue helps, but the consonant cue incorrectly teaches voicing for both.",
+          "score": 7,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short introductions fit A1 and focus on immediate family without reteaching the known greetings. The main coverage gap is practical: “my brothers and sisters” works for a mixed group, but there is no modeled introduction for a single sibling.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "Both blanks test the stated agreement pattern and have exactly one correct choice. The dialogue ends on the other person’s question, and the prompt makes the reply about the learner’s mom uniquely appropriate. The writing answers cover both “mom” and “mother.” The speaking prompts are usable but mostly repeat the objective rather than setting up a moment to speak.",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Spanish instructions are concise and clear, the English fields stay in English, and the sentence tiles omit final periods as requested. Each summary line identifies one introduction. “Estos son mi mamá y mi papá” is understandable but less natural in Mexican Spanish than “Estos son mis papás.”",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3539,
+          "outputTokens": 721,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "3f4870b726f64345a41681aca9b0aac943961fa6508f99178347b47529599ac9",
+      "steps": [
+        {
+          "conclusion": "The tip for “this is” tells learners to voice the final s in both words. Only the s in “is” is voiced; “this” ends in a voiceless s. Following the tip also makes “this” sound more like “these,” undermining the lesson’s central contrast.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "“These are my mom and dad” is understandable but less idiomatic as a US English introduction than “These are my parents.” The lesson introduces siblings only as a group, so it does not model how to present one brother or sister. The speaking prompts name the task but give less situational support than the dialogue.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the useful soft-d cue and contrast “this” and “these” side by side: use a short vowel and unvoiced s in “this,” versus a longer vowel and voiced s in “these.” Add a singular introduction such as “This is my brother,” and give a speaking prompt a listener, such as a friend meeting the learner’s brother.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Latin American Spanish speaker learning US English, A1, introducing their family (\"This is my brother\", \"They're my parents\", \"my mother\"). Read each respelling aloud as a Mexican would: it comes out as close to the word as Spanish spelling allows. The voiced \"th\" of \"this\", \"they\" and \"mother\" is written \"d\" (\"DIS\", \"MA-der\"), never \"th\", which that reader says as \"t\", and a tip, when given, softens that \"d\" instead of forbidding it. An English \"h\" is written \"j\", and no \"e\" is added before \"s\" + consonant.",
+        "id": "es-en-a1-family-1",
+        "userInput": {
+          "knownWords": [
+            "Hello",
+            "my name is"
+          ],
+          "learnerLanguage": "es",
+          "lessonCanDo": "Presentar a tu mamá, a tu papá y a tus hermanos",
+          "lessonDescription": "Presenta a cada persona de tu familia con «this is» y «these are»",
+          "lessonTitle": "Presentar a tu familia",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Presentar a otras personas",
+            "Hablar de tu familia"
+          ],
+          "unitTitle": "La familia"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The English price questions and statements are natural in US English, and the singular/plural guidance is sound. However, “Qu'aimerais-vous savoir ?” pairs “vous” with the wrong verb ending. This ungrammatical sentence triggers the 5-point cap.",
+          "score": 5,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "“CHOUZ” uses French “ch” and “ou” effectively, and the tip makes the final voiced consonant explicit. The comparison of invariant “expensive” with French “chères” is useful. “DJÈ-kit” is less convincing for the first vowel, and the missing target cues leave two important French-reader difficulties untreated: “tch” versus “ch” in “cheap,” and voiced “th” in “this.”",
+          "score": 7,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short price questions about the jacket and shoes fit A1 shopping well. Coverage is incomplete: the learner can say that either item is expensive but is never taught to say it is cheap, and cannot practice the requested standalone question while pointing to an item.",
+          "score": 7,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "Both blanks have one grammatical answer and test the tip’s “is” versus “are” distinction. The writing task accepts two natural forms, and the dialogue ends on the clerk’s line. Its reply choices are weaker: giving a name is not a plausible shopping mistake here, while “I don't know” is conversationally possible even though it does not accomplish the price request.",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The French is generally concise, the word-tile sentences preserve question marks without decorative periods, and each summary line states one usable skill. The conspicuous conjugation error in “Qu'aimerais-vous savoir ?” detracts from otherwise readable learner-facing text.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3723,
+          "outputTokens": 883,
+          "reasoningTokens": 98
+        }
+      },
+      "outputHash": "73fce7a8c684cf569107f4ce3648e531c6bb69c138d7b915849cdcb249867cd8",
+      "steps": [
+        {
+          "conclusion": "Two explicit targets are not taught: “cheap” appears only as a wrong option, and “How much is this?” never appears as a complete question. The learner therefore gets neither an affirmative model for saying something is inexpensive nor a French-readable guide to the voiced “th” in “this.” The dialogue also models an ungrammatical French question: “Qu'aimerais-vous savoir ?” should be “Qu’aimeriez-vous savoir ?”",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "“DJÈ-kit” gets the initial consonant and stress right, but “è” steers a French reader toward /ɛ/ rather than the more open US vowel in “jacket.” The dialogue’s “My name is Emma” is so unrelated to the clerk’s question that it does little to test the learner’s understanding.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Teach “cheap” with the cue “TCHIP” and a usable statement such as “The shoes are cheap.” Add a pointing prompt for “How much is this?” with “DISS” as the cue for “this.” In the dialogue, a number-agreement distractor such as “How much is the shoes?” would test the distinction the lesson teaches.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "French speaker learning US English, A1, buying a jacket and shoes (\"How much is this?\", \"cheap\", \"the jacket\", \"shoes\"). Read each respelling aloud as a French person would: it comes out as close to the word as French spelling allows. French \"ch\" is the sound of \"shoes\", so \"cheap\" needs \"tch\"; \"j\" is the sound of \"measure\", so \"jacket\" needs \"dj\"; \"ou\" writes the vowel of \"shoes\", never \"u\" or \"oo\"; a final consonant that French leaves silent is written so it's said (\"DISS\", not \"DIS\"). The voiced \"th\" of \"this\" is written with the closest letters that reader says (\"d\" or \"z\"), never \"th\", which comes out as \"t\".",
+        "id": "fr-en-a1-clothes-shopping-1",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "fr",
+          "lessonCanDo": "Demander le prix d'une veste et de chaussures et dire si c'est cher",
+          "lessonDescription": "Demandez un prix dans un magasin et dites si c'est cher ou bon marché",
+          "lessonTitle": "Demander le prix d'un vêtement",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Acheter des vêtements",
+            "Demander une autre taille"
+          ],
+          "unitTitle": "Dans un magasin de vêtements"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The German translations preserve the meanings, and there is no clear grammatical error or false rule. The present-tense question can refer to a forecast, but the future-tense version already listed in the writing answers is a more natural standalone US English model.",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "“UORM” and “UIN-di” avoid the German w sound, and “UÄ-der” approximates the voiced consonant without inviting a German t. The tip for “week” explicitly contrasts English and German w. The remaining gap is articulation: telling the learner to keep the voice on for the “th” in “weather” would distinguish it from the voiceless sound made with the same tongue placement.",
+          "score": 8,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The four vocabulary entries cover the weather question, the time frame and the two requested descriptions without padding. The short forecast statements and questions let an A1 learner take either part in the exchange.",
+          "score": 10,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "Both blanks have one correct choice and test the tip's statement and question forms. The dialogue ends on the other speaker's question, and only one reply forecasts next week's weather. The writing key misses the common “going to be like” variant, and the speaking prompts specify what to say without establishing much of a real moment.",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The German is concise and idiomatic, quoted English is clearly identified, and the tile sentences and translations use question marks only where needed. Each summary line presents one usable question or forecast.",
+          "score": 10,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3662,
+          "outputTokens": 715,
+          "reasoningTokens": 78
+        }
+      },
+      "outputHash": "1ab4a7408aa37dd16955fe0750362ef65caf6837cbfd164e4c7110294b9bdd02",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "The lesson models “What's the weather like next week?” more prominently than the more idiomatic forecast question “What will the weather be like next week?” The present-tense question is understandable in a forecast context, but the future form would fit the lesson's own “will be” practice better. The “weather” tip explains tongue placement without saying that the “th” is voiced.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Add “What's the weather going to be like next week?” to the accepted writing answers. Give the speaking prompt a reason to ask, such as planning a walk with a friend, rather than simply telling the learner to ask about the weather.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "German speaker learning US English, A1, talking about weather and the week (\"What's the weather like?\", \"windy\", \"warm\", \"next week\"). Read each respelling aloud as a German would: it comes out as close to the word as German spelling allows. German \"w\" is an English \"v\", so the \"w\" of \"warm\" and \"windy\" is written \"u\" (\"UORM\"); \"z\" is \"ts\", so it never stands for the \"s\" of \"is\"; \"st\" and \"sp\" at the start of a syllable read as \"scht\" and \"schp\"; the voiced \"th\" of \"weather\" is written with the closest letters that reader says, never \"th\", which comes out as \"t\".",
+        "id": "de-en-a1-weather-1",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "de",
+          "lessonCanDo": "Fragen, wie das Wetter nächste Woche wird, und antworten",
+          "lessonDescription": "Frag nach dem Wetter und sag, ob es warm oder windig ist",
+          "lessonTitle": "Wie wird das Wetter?",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Über das Wetter sprechen",
+            "Pläne für die Woche machen"
+          ],
+          "unitTitle": "Wetter und Pläne"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The orders are grammatical and natural in US English, and their Italian translations preserve the requests. The serving explanation is important: it correctly accounts for “an orange juice” without implying that juice is always countable. The main sound-model issues concern how Italians read the respellings, not the accuracy of the English sentences or translations.",
+          "score": 10,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "“HAN-gri” retains the h with an actionable breathing tip, “CI-chen” naturally gives an Italian reader a soft c followed later by a hard c, and “GIUS” works well for “juice.” The weakness is at the ends of “O-ring” and “SAND-uic”: the tips identify the intended consonants correctly, but the spellings alone do not elicit them. Neither spelling adds a syllable.",
+          "score": 7,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short orders directly serve the A1 can-do, progressing from stating hunger to ordering both items together. “I'd like” earns its place as a reusable ordering phrase. The specific coverage gap is “a hot chocolate”; it is not taught or used anywhere.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The examples and blanks exercise parts of the ordering pattern, the writing answers cover contracted and full forms, and the dialogue ends on the server's question with one reply that fulfills the prompt. The less useful distractors test elimination rather than café language: verbs compete with articles, and two dialogue alternatives abandon the order altogether.",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Italian instructions are concise, and the tile sentences omit decorative periods while the dialogue question retains its question mark. The summary would sound more natural and state the learner's achievement more directly with wording such as “Puoi ordinare un panino al pollo con «I'd like a chicken sandwich»” rather than saying that the phrase itself “chiede un panino.”",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3736,
+          "outputTokens": 837,
+          "reasoningTokens": 48
+        }
+      },
+      "outputHash": "263072ceb5aea052d5d3ac9451a08db6f41a536a8c965639982a5ebaf4b7779b",
+      "steps": [
+        {
+          "conclusion": "The lesson omits “a hot chocolate,” one of the four expressions named in the expectations. Two pronunciation models also depend on the learner overriding the spelling: “O-ring” suggests an ending like English “ring,” not the final sound of “orange,” and “SAND-uic” does not naturally signal the final sound of “sandwich” to an Italian reader.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Some wrong options are too easy to dismiss. “Is” and “am” are weak alternatives to an article in “I'd like ___ orange juice,” and neither declining the order nor saying “I'm not hungry” closely resembles the requested dialogue reply. The Italian summaries are understandable but awkwardly make the quoted expression itself the subject of “chiede.”",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a hot chocolate as a second order with “a”: it would supply the missing item and test whether the learner chooses the article by the pronounced initial sound rather than treating English “h” as silent. In the dialogue, an order that gets the sandwich right but substitutes apple juice would test comprehension more effectively than a refusal.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Italian speaker learning US English, A1, ordering at a café (\"I'm hungry\", \"a chicken sandwich\", \"orange juice\", \"a hot chocolate\"). Read each respelling aloud as an Italian would: it comes out as close to the word as Italian spelling allows. Italian \"ch\" is \"k\", so the first sound of \"chicken\" is written \"c\" before \"i\" or \"e\" (\"CI-ken\"); \"ci\" and \"gi\" before \"a\", \"o\" or \"u\" write \"ch\" and \"j\" (\"GIUS\" for \"juice\"). Italian never says an \"h\" and has no letter for that sound, so \"hungry\" keeps the \"h\" with a tip on breathing out. No vowel is added after a final consonant.",
+        "id": "it-en-a1-cafe-1",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "it",
+          "lessonCanDo": "Dire che hai fame e ordinare un panino al pollo e un succo d'arancia",
+          "lessonDescription": "Ordina qualcosa da mangiare e da bere al bar",
+          "lessonTitle": "Ordinare al bar",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Ordinare da mangiare e da bere",
+            "Chiedere il conto"
+          ],
+          "unitTitle": "Al bar"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The German requests, quantity question, and farewell are grammatical, and the Turkish translations convey their meanings. The note that singular and plural `Brötchen` have the same form is correct. The wording of the pronunciation tips could distinguish the respelling from German orthography more clearly.",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "`FÜNF` and `İH MÖH-te` put Turkish `ü`, `ö`, and dotted `İ` to good use, and the word-order explanation directly compares the two languages. However, three expressly requested sound mappings are absent. In the added farewell, reading `AUF` with ordinary Turkish vowel values gives two syllables for German's one, triggering the added-syllable cap.",
+          "score": 5,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The learner can use the short A1 request to order five rolls and the polite farewell to leave. The setting and level fit well. `Sind das fünf Brötchen?` spends a sentence on verifying a count rather than on the specified ordering and farewell vocabulary.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The dialogue ends with the employee's question, and the five-roll goal makes exactly one reply best. The blank has one correct verb form and tests the request pattern from the tip. The writing key accepts digits and a short counter request, but misses the common placement of `bitte` before `fünf Brötchen`.",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Turkish prompts are concise, the target fields stay in German, and the sentence tiles omit decorative final punctuation while retaining question marks. The second summary line merely labels the phrase a shorter request instead of stating what the learner can now say. The dialogue feedback “Bu cevap ... ister” is also less natural than describing what the learner asks for with that reply.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3787,
+          "outputTokens": 916,
+          "reasoningTokens": 104
+        }
+      },
+      "outputHash": "59282930e3acb235552c13a1050555d00897e451c7ed8f16e28176c3d3629f26",
+      "steps": [
+        {
+          "conclusion": "Three of the six named pronunciation targets are missing: `schön`, `zwei`, and `tschüss`. `Auf Wiedersehen` is a valid bakery farewell, but substituting it for `tschüss` loses the German `tsch` → Turkish `ç` mapping. The learner also never gets to practise `sch` → `ş` or initial `z` → `ts`.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The `h` tips give useful tongue-placement advice, but “yazımdaki h” is ambiguous: the German spelling has `ch`; `h` is the approximation in the pronunciation guide. Also, `AUF` invites a Turkish reader to pronounce `a` and `u` as separate vowels rather than as one diphthong. The count-check question is less useful for the stated goal than practising the requested farewell.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use `zwei` as a contrasting quantity, introduce `schön` in a useful bakery expression such as `Danke schön`, and end the exchange with `Tschüss`. Give the Turkish-readable forms `TSVAY`, `ŞÖN`, and `ÇÜS`. Accept `Ich möchte bitte fünf Brötchen` in writing as well as the version with final `bitte`.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Turkish speaker learning German, A1, shopping at a bakery (\"fünf Brötchen\", \"schön\", \"zwei\", \"ich möchte\", \"tschüss\"). Read each respelling aloud as a Turk would: it comes out as close to the word as Turkish spelling allows. Turkish has \"ö\" and \"ü\" with the German sounds, \"ş\" for \"sch\", \"ç\" for \"tsch\" and \"y\" for a German \"j\", so it writes them (\"ŞÖN\", \"FÜNF\"), and \"ts\" for a German \"z\" (\"TSVAY\"). Turkish has no letter for the \"ch\" of \"ich\" and \"möchte\": it's written with the closest one (\"h\" or \"ş\"), never \"ch\", with a tip. Capital \"İ\" and \"I\" keep their two sounds.",
+        "id": "tr-de-a1-bakery-1",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "tr",
+          "lessonCanDo": "Fırında beş küçük ekmek istemek ve vedalaşmak",
+          "lessonDescription": "Fırında ne istediğini kibarca söyle ve vedalaş",
+          "lessonTitle": "Fırında alışveriş",
+          "level": "A1",
+          "targetLanguage": "de",
+          "unitCanDos": [
+            "Alışverişte istediğini söylemek",
+            "Fiyat sormak"
+          ],
+          "unitTitle": "Alışveriş"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The US English is grammatical and natural. The note correctly explains the practical intent of “Is this seat taken?”, but the displayed translation asks the opposite yes/no question. That changes which reply confirms an empty seat and triggers the wrong-translation cap.",
+          "score": 5,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The lesson uses スィ rather than シ, distinguishes the vowel lengths in “seat” and “sit,” and describes stress in “taken” without Latin letters. However, a Japanese reading of イズ and ディス adds a final vowel to each monosyllable, triggering the added-syllable cap. The tongue-placement tip for “this” also leaves out voicing.",
+          "score": 5,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short questions and replies serve both parts of the A1 can-do: checking availability and requesting permission. “Taken” is useful in this setting, but it substitutes for rather than covers the explicitly requested “free” and “Is anyone sitting here?”",
+          "score": 7,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The tip and blank consistently test “Can I” plus a base verb, with exactly one valid blank answer. The dialogue ends on the other person's line and has one best reply, though the conflicting Japanese question and answer undermine it as a comprehension exercise. The writing key also misses the common polite variant “Could I sit here?”",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Japanese instructions are concise, the English target fields stay in English, and the sentence tiles use appropriate punctuation. The last summary line explains what “This seat is taken” means instead of saying that the learner can tell someone a seat is occupied.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3829,
+          "outputTokens": 748,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "9a4f41d73152d7cf7c41c745024209eaf27636518004dd8a53505d056fbd6703",
+      "steps": [
+        {
+          "conclusion": "The dialogue reverses the polarity of its question in translation: “Is this seat taken?” asks whether the seat is occupied, but 「この席は空いていますか？」 asks whether it is free. The resulting Japanese exchange, 「この席は空いていますか？」「いいえ、空いています」, can teach a beginner to interpret the reply backwards. The lesson also omits the requested “free” and “Is anyone sitting here?”",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Some katakana spellings cue audible vowels after final consonants, particularly 「イズ ディス」. The advice to stop the final ト without a vowel helps with “seat” and “sit,” but does not address those final consonants. The last summary line defines an expression rather than stating what the learner can say.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the question and reply aligned, for example 「この席はどなたかお使いですか？」「いいえ、空いています」. Teach “free” in “Is this seat free?” with a brief cue for making the English f. For writing practice, accept “Could I sit here?” alongside the two existing answers.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Japanese speaker learning US English, A1, finding a seat on a train or in a café (\"this seat\", \"sit\", \"free\", \"Is anyone sitting here?\"). Respellings are in katakana, which is how Japanese readers read foreign sounds. Read each one aloud as a Japanese person would: it comes out as close to the word as katakana allows. \"seat\" and \"sit\" are written \"スィ\", never \"シ\", which says \"sheet\"; \"th\", \"v\" and \"f\" use the closest kana, with a tip on the rest. The respelling shows how the word is really said, not the loanword's spelling. Katakana has no capital letters, so the stress, when the word has more than one syllable, is shown or said another way. No Latin letters or IPA in the respelling.",
+        "id": "ja-en-a1-free-seat-1",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "ja",
+          "lessonCanDo": "席が空いているか尋ねて、座ってよいか確認する",
+          "lessonDescription": "電車やカフェで、隣の席が空いているか尋ねます",
+          "lessonTitle": "この席、空いていますか",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "お店や電車で短いやり取りをする"
+          ],
+          "unitTitle": "外出先での会話"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The core sentences and translations convey the intended meanings in natural US English. The main accuracy concern is pragmatic: uncontracted “Let us” is grammatical but is not a reliable conversational equivalent of “Let's” in a text to a friend.",
+          "score": 8,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The respellings use Hangul, the note distinguishes the two meanings of “free,” and the tips identify stress in “Friday” and “movie.” However, reading 프리 aloud produces two syllables for one-syllable “free,” triggering the added-syllable cap. The f placement tip does not address that extra vowel, and 무-비 has no tip distinguishing English v from Korean ㅂ.",
+          "score": 5,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short availability question and movie invitation directly serve the A1 can-do. However, omitting “very busy” and “coffee” leaves the learner without the requested vocabulary for a busy response or an alternative plan.",
+          "score": 7,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "Both blanks test the stated “Let's + base verb” pattern and have exactly one correct option. The dialogue ends on the friend's question and has one reply that meets the prompt. Its clock-time distractor is weak, and the writing answers favor a stiff uncontracted variant over the common “Let's watch a movie on Friday.”",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Korean prompts are concise, the summary lines each describe one usable skill, and the main sentence tiles keep question marks without decorative periods. The vocabulary entry “Are you free” should also carry a question mark, matching its Korean translation.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3692,
+          "outputTokens": 750,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "6d8c5e3d18908a5da3a621e82c42b5886854dd455e00fa767401b52e1c66d096",
+      "steps": [
+        {
+          "conclusion": "Two requested expressions, “very busy” and “coffee,” are missing. The pronunciation guidance also reinforces a Korean reading in places: 프리 starts with a separate 프 syllable even though “free” is one syllable, and the tip for 렛츠 says not to add a long vowel rather than to stop at the final /ts/. The guidance for “movie” marks stress but does not explain how to make the v sound.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The writing exercise omits the common answer “Let's watch a movie on Friday” but accepts “Let us see a movie on Friday,” which can sound like a request for permission rather than a casual suggestion. “It's five o'clock” is clearly wrong in the dialogue, but the friend's question gives the learner little reason to choose it. The vocabulary question “Are you free” lacks its question mark.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the missing expressions in a short alternative exchange: a friend says they're very busy, and the learner suggests coffee. Pair the existing f tip with an instruction to move straight into the r without an intervening vowel. For v, explain that the teeth and lip stay in the f position but the voice is on.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Korean speaker learning US English, A1, making plans for Friday (\"Friday\", \"free\", \"very busy\", \"movie\", \"coffee\"). Respellings are in hangul. Read each one aloud as a Korean would: it comes out as close to the word as hangul allows. Hangul has no \"f\" or \"v\", so \"ㅍ\" or \"ㅎ\" and \"ㅂ\" stand for them, with a tip on making the sound. The respelling shows how the word is really said, not only its loanword spelling. Hangul has no capital letters, so the stress, when the word has more than one syllable, is shown or said another way. No Latin letters or IPA in the respelling.",
+        "id": "ko-en-a1-friday-plans-1",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "ko",
+          "lessonCanDo": "금요일에 시간이 있는지 묻고 영화를 보자고 제안하기",
+          "lessonDescription": "친구에게 금요일에 바쁜지 묻고 약속을 잡아요",
+          "lessonTitle": "금요일 약속 잡기",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "약속 잡기",
+            "제안하고 답하기"
+          ],
+          "unitTitle": "친구와 약속"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The German requests are idiomatic, the quantities and translations match, and the note about `Brötchen` having the same singular and plural form is correct. `Ich hätte gern` and `Auf Wiedersehen` are valid German; using them instead of the requested expressions is a coverage issue, not a mistranslation.",
+          "score": 10,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "`FINF` plus the instruction to round the vowel in “fin” gives an American speaker a workable starting point for short `ü`. The respellings avoid unreadable German letter combinations, and the “hue” cue helps correct the `sh` approximation. However, `BRAYT` encourages a diphthong, and there is no comparable sound coaching for `schön`, `möchte`, or `tschüss`.",
+          "score": 6,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "A beginner can use the short requests to order five rolls and the farewell to leave politely. The lesson stays at the stall, but substitutes other expressions for several specifically named targets; practicing a second quantity does less for this can-do than teaching the requested order and farewell.",
+          "score": 7,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The tip, examples, and blank consistently practice `ich hätte gern`. The dialogue ends on the vendor’s question, and wanting five rolls makes the one-roll reply a meaningful near miss. However, “bread” occurs as both a correct tile and a distractor for the same sentence, and the open writing prompt does not accept the natural `Ich möchte` variant.",
+          "score": 6,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The English is concise and natural, the German fields stay in German, and the tile sentences omit final periods. Each summary line identifies one usable expression and what it accomplishes.",
+          "score": 10,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3589,
+          "outputTokens": 916,
+          "reasoningTokens": 109
+        }
+      },
+      "outputHash": "323de2f06218d5e926920f5888e2d63bf427600486b55457908e04afac9714d6",
+      "steps": [
+        {
+          "conclusion": "Of the five named targets, only `fünf` gets its own pronunciation entry. `schön` is missing, `ich möchte` and `tschüss` are not taught as usable phrases, and the entry for `das Brötchen` does not show how to say the requested plural with its article, `die Brötchen`. The alternatives let the learner complete the transaction, but not practice all the requested sounds. The first sentence also offers “bread” as a wrong tile even though “bread” is in its correct translation.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "`BRAYT-shen` cues an American to glide through the vowel in “bray”; the tip explains lip rounding but not how to keep the vowel steady. The writing key accepts `gern` and `gerne` but misses the common, equally correct request `Ich möchte fünf Brötchen, bitte`. Some wrong options, such as `seid` after `Ich`, are easy to reject without knowing how to make the request.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Teach `ich möchte` as the main ordering frame and use `schön` in a useful stall exchange such as `Danke schön`. Give each named target the same kind of help that works for `FINF`: a readable American approximation, followed by a specific adjustment to the sound the learner just made.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "US English speaker learning German, A1, ordering at a market (\"fünf\", \"schön\", \"ich möchte\", \"die Brötchen\", \"tschüss\"). Read each respelling aloud as an American would: it comes out as close to the word as English spelling allows. It never keeps German letters or combinations that reader can't read or reads as another sound: no \"ö\", \"ü\" or \"ß\", no \"ch\" for the sound of \"ich\" or \"möchte\" (an American says it as in \"church\"), no \"sch\". Sounds English lacks use the closest English spelling, and the tip starts from what the learner just said and changes it (round the lips on \"ee\").",
+        "id": "en-de-a1-market-1",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "en",
+          "lessonCanDo": "Ask for five rolls politely and say goodbye",
+          "lessonDescription": "Say what you'd like at a market stall, how many, and goodbye",
+          "lessonTitle": "At the market stall",
+          "level": "A1",
+          "targetLanguage": "de",
+          "unitCanDos": [
+            "Say what you'd like to buy",
+            "Ask for a price"
+          ],
+          "unitTitle": "Shopping for food"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The main Japanese phrases are grammatical and their Polish equivalents fit the shop setting. The instruction to pronounce the first “u” of すみません without clear voicing is nevertheless misleading as a pronunciation rule: it precedes voiced “m,” unlike the commonly devoiced final vowel of polite -masu.",
+          "score": 5,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "“Ła” in “kon-ni-czi-ła” is a useful Polish-specific choice that avoids a Polish “w” sound. But a Pole reading “ma-su” aloud produces a full final syllable; only the separate tip indicates that the vowel should be faint. Several other respellings do little beyond hyphenating Hepburn, and none uses the requested capitalized prominence cue.",
+          "score": 5,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The phrases are short and usable at A1, and すみません and ありがとうございます directly serve the can-do. However, recognizing はい in a seller’s line is not practice saying it, and seeing おはようございます as a wrong option does not teach the morning greeting. Requesting merchandise gets more practice than these specified expressions.",
+          "score": 6,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The politeness tip leads to a focused blank with one answer, and the writing answers correctly allow both inclusion and omission of を. The dialogue ends on the seller’s line and the prompt identifies one best reply. Option quality is uneven: both greetings can translate “dzień dobry,” while a bedtime farewell is scarcely tempting when the customer wants an item.",
+          "score": 7,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Polish is concise and understandable, sentence tiles avoid decorative final punctuation, and each summary line identifies one usable expression. “Zwracasz na siebie uwagę przez…” is slightly awkward Polish; the lesson’s own phrasing “zwrócić uwagę sprzedawcy” expresses the intended action more naturally.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3742,
+          "outputTokens": 906,
+          "reasoningTokens": 95
+        }
+      },
+      "outputHash": "7ad5aff47ff39213356cfe8fe2d6335ac78c6f46f1ecf3dea99c0dd5c322aaf2",
+      "steps": [
+        {
+          "conclusion": "Two requested expressions are not taught: おはようございます appears only as a distractor, and はい appears only inside the seller’s line. The lesson instead teaches an item request and makes it the goal of both the dialogue and the writing task. The pronunciation guidance also misleads: the respelling of ありがとうございます ends in an ordinary Polish “su,” while the tip for すみません encourages devoicing an initial vowel that is normally voiced before “m.”",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "おはようございます is not clearly wrong for the unqualified Polish cue “dzień dobry”: it fits a morning encounter. Conversely, “dobranoc” is too easy to reject in the item-request dialogue. The seller’s はい、どうぞ is also an awkward transition after a greeting alone; it would work better if the customer had first asked for attention.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Set the encounter explicitly in the morning, give はい a natural role as the customer’s response to a yes/no question, and end with a handover that calls for thanks. Give おはようございます a Polish-readable pronunciation showing “jo,” vowel length and a faint or omitted final “u” directly in the respelling.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Polish speaker learning Japanese, A1, greeting and thanking in a shop (\"はい\", \"ありがとうございます\", \"すみません\", \"おはようございます\"). Words are in Japanese script with Hepburn romanization, and the respelling isn't the romanization again. Read each respelling aloud as a Pole would: it comes out as close to the word as Polish spelling allows. Polish \"w\" is an English \"v\", \"j\" is the sound of \"yes\" (\"o-ha-jo\"), and \"sz\", \"ś\", \"dź\" and \"cz\" write the Japanese consonants. The \"u\" that Japanese speakers barely say in \"desu\" and \"-masu\" is dropped or marked as faint. Nothing copies English respelling habits (\"ah\", \"ee\", \"oh\").",
+        "id": "pl-ja-a1-shop-greetings-1",
+        "userInput": {
+          "knownWords": [],
+          "learnerLanguage": "pl",
+          "lessonCanDo": "Przywitać się i podziękować w sklepie",
+          "lessonDescription": "Przywitaj się, zwróć uwagę sprzedawcy i podziękuj",
+          "lessonTitle": "Grzecznie w sklepie",
+          "level": "A1",
+          "targetLanguage": "ja",
+          "unitCanDos": [
+            "Witać się i żegnać",
+            "Dziękować i przepraszać"
+          ],
+          "unitTitle": "Pierwsze zwroty"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The English questions and floor directions are natural in US English, and `fica no andar de cima/baixo` accurately conveys the location. The grammar tip correctly uses `is` with a singular room and `upstairs` or `downstairs` without a preposition in this construction.",
+          "score": 10,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "The respellings use `d` for voiced `th`, keep voiceless `th` in `BÉTH-rum` with an actionable tongue-placement tip, and avoid `rr` and extra syllables. However, repeated `da` misses the reduced vowel in `dâ`. The `st` tips also address the wrong site for the likely inserted vowel.",
+          "score": 7,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "The short questions, room names and floor directions fit A1 and put the known `Where is` to use without reteaching it as a vocabulary item. The meaningful coverage gap is the requested relative location `next to`: every location answer gives only a floor.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The blank has one grammatical answer and tests the taught location pattern. The dialogue ends on the other person's question, and only `It's downstairs` locates the bedroom; `I'm upstairs` is a particularly useful contrast. The writing task accepts both common question forms. The speaking prompts are less effective: they tell the learner what to translate rather than setting up a moment to speak.",
+          "score": 8,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Portuguese is concise and natural, and the tile sentences retain question marks without decorative final periods. A small consistency issue is that English terms are quoted in most explanations but left unmarked in several pronunciation tips.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3671,
+          "outputTokens": 791,
+          "reasoningTokens": 69
+        }
+      },
+      "outputHash": "ec3938cef33559bf21852ff45efffeecc79a3d47f28bf7bbbd88a4b71ccd786f",
+      "steps": [
+        {
+          "conclusion": "The lesson teaches how to name a floor but omits `next to`. A learner can understand that the bathroom is upstairs, but not that it is next to the bedroom. The article in all three room names is also respelled `da`: the `d` is appropriate, but a Brazilian reading gives it a more open vowel than the intended `dâ`.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The tips for `upstairs` and `downstairs` warn against a vowel between `s` and `t`, rather than addressing the more likely insertion before the `st` cluster. Some word tips leave English words such as `bathroom` and `room` unmarked in the Portuguese prose.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use a concrete cue for speaking, such as “Você acabou de chegar à casa nova e precisa usar o banheiro. O que pergunta?” Add a location answer such as `It's next to the bedroom` so the learner practices identifying a room, not just its floor.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"dâ\", \"DÊS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
+        "id": "pt-en-a1-th-sounds-1",
+        "userInput": {
+          "knownWords": [
+            "the house",
+            "the kitchen",
+            "Where is"
+          ],
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Perguntar e dizer onde ficam os cômodos de uma casa",
+          "lessonDescription": "Pergunte onde fica o banheiro e entenda a resposta",
+          "lessonTitle": "Onde fica o banheiro?",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Conhecer a casa nova",
+            "Perguntar onde ficam as coisas"
+          ],
+          "unitTitle": "Uma casa nova"
         }
       }
     },

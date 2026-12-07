@@ -1,3 +1,5 @@
+import { clamp } from "@zoonk/utils/clamp";
+
 export type SnapRange = { max: number; min: number; step: number };
 
 const MULTIPLE_SLACK = 1e-9;
@@ -10,10 +12,6 @@ const KEY_STEPS: Readonly<Record<string, number>> = {
   PageDown: -10,
   PageUp: 10,
 };
-
-export function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
 
 export function isMultiple(value: number, step: number): boolean {
   const ratio = value / step;

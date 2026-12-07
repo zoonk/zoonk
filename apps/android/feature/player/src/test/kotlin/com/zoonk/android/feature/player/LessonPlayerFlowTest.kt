@@ -191,7 +191,7 @@ class LessonPlayerFlowTest {
         harness.play(listOf(checkStep(quiz), ActivityFixtures.step("categorize", id = sort), lessonMapStep()), restoration = restoration) {
             grade = { id, _ -> checkResult(isCorrect = id == quiz) }
         }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         tap(appString(R.string.player_action_continue))
         rule.onRoot().performKeyInput { repeat(3) { pressKey(Key.Two) } }
@@ -238,7 +238,7 @@ class LessonPlayerFlowTest {
     fun aPickComesBackAfterAndroidClosesTheAppInTheBackground() {
         val restoration = StateRestorationTester(rule)
         harness.play(listOf(checkStep("quiz"), summaryStep("end")), restoration = restoration)
-        tap("Right")
+        tap(RIGHT_OPTION)
 
         harness.viewModel = openAgain()
         restoration.emulateSavedInstanceStateRestore()
@@ -280,7 +280,7 @@ class LessonPlayerFlowTest {
     fun aSavedAnswerMarksTheLessonStartedWithoutReadingItAgain() {
         play(listOf(checkStep("quiz"), summaryStep("end")))
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
         rule.waitForIdle()
@@ -297,7 +297,7 @@ class LessonPlayerFlowTest {
     fun anAnswerTheServerDidNotCheckLeavesTheLessonUnstarted() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { grade = { _, _ -> checkResult(isCorrect = true, checked = false) } }
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitUntil { api.checks.isNotEmpty() }
         rule.waitForIdle()
@@ -336,7 +336,7 @@ class LessonPlayerFlowTest {
     fun anAnswerThatDidNotSaveIsSentAgainUnderItsAttemptBeforeFinishing() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { checkFailures = 1 }
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
         tap(appString(R.string.player_action_continue))
@@ -360,7 +360,7 @@ class LessonPlayerFlowTest {
                 )
         }
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         tap(appString(R.string.player_action_continue))
         tap(appString(R.string.player_action_continue))
@@ -378,7 +378,7 @@ class LessonPlayerFlowTest {
     fun aFinishThatFailedTriesAgainWhenTheLessonComesBack() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { completeFailures = 1 }
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
         tap(appString(R.string.player_action_continue))
@@ -401,7 +401,7 @@ class LessonPlayerFlowTest {
     fun aLessonFinishedAfterAnotherLearnerSignedInIsNotSavedForThem() {
         play(listOf(checkStep("quiz"), summaryStep("end")))
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
         rule.waitForIdle()
@@ -417,7 +417,7 @@ class LessonPlayerFlowTest {
     @Test
     fun aHeldAnswerShowsAnsweredWhenTheLessonOpensAgain() {
         play(listOf(checkStep("quiz"), explanationStep("idea"), checkStep("next"))) { checkFailures = 2 }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
         rule.waitForIdle()
@@ -462,7 +462,7 @@ class LessonPlayerFlowTest {
     fun aRunStartsAfterAHeldAnswerEvenWhenItsResendFails() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { checkFailures = 2 }
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
         rule.waitForIdle()
@@ -483,7 +483,7 @@ class LessonPlayerFlowTest {
     @Test
     fun continueSendsHeldAnswersBeforeTheLessonFinishes() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { checkFailures = 1 }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitUntil { api.checks.size == 1 }
         rule.waitForIdle()
@@ -506,7 +506,7 @@ class LessonPlayerFlowTest {
                 checkResult(isCorrect = true)
             }
         }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         tap(appString(R.string.player_action_continue))
@@ -517,7 +517,7 @@ class LessonPlayerFlowTest {
         api.gate = CompletableDeferred()
         rule.runOnIdle { viewModel.resendUnsaved() }
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         tap(appString(R.string.player_action_continue))
@@ -542,7 +542,7 @@ class LessonPlayerFlowTest {
                 checkResult(isCorrect = true)
             }
         }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         firstOffline = false
@@ -550,7 +550,7 @@ class LessonPlayerFlowTest {
         api.gate = CompletableDeferred()
         tap(appString(R.string.player_action_continue))
         rule.waitForIdle()
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         tap(appString(R.string.player_action_continue))
@@ -573,14 +573,14 @@ class LessonPlayerFlowTest {
                 checkResult(isCorrect = true)
             }
         }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         tap(appString(R.string.player_action_continue))
         rule.waitForIdle()
         secondOffline = true
         api.gate = CompletableDeferred()
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         tap(appString(R.string.player_action_continue))
@@ -600,7 +600,7 @@ class LessonPlayerFlowTest {
         val idea = "00000000-0000-4000-8000-000000000102"
         val next = "00000000-0000-4000-8000-000000000103"
         play(listOf(checkStep(quiz), explanationStep(idea), checkStep(next))) { checkFailures = 1 }
-        tap("Wrong")
+        tap(WRONG_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
 
@@ -621,7 +621,7 @@ class LessonPlayerFlowTest {
                 checkResult(isCorrect = true)
             }
         }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         tap(appString(R.string.player_action_continue))
@@ -629,7 +629,7 @@ class LessonPlayerFlowTest {
         val attempts = api.checks.count { it.first == "first" }
         offline = false
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitUntil { api.checks.count { it.first == "first" } > attempts }
 
@@ -652,7 +652,7 @@ class LessonPlayerFlowTest {
                 checkResult(isCorrect = true)
             }
         }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         tap(appString(R.string.player_action_continue))
@@ -679,11 +679,11 @@ class LessonPlayerFlowTest {
         play(listOf(checkStep("first"), checkStep("second"), summaryStep("end"))) {
             grade = { _, _ -> throw ApiException(ApiError.Network) }
         }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         tap(appString(R.string.player_action_continue))
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         val sent = api.checks.size
@@ -715,13 +715,13 @@ class LessonPlayerFlowTest {
                 checkResult(isCorrect = true)
             }
         }
-        tap("Wrong")
+        tap(WRONG_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         val miss = api.checks.first().second
         tap(appString(R.string.player_action_continue))
         tap(appString(R.string.player_action_continue))
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
 
@@ -742,7 +742,7 @@ class LessonPlayerFlowTest {
     @Test
     fun anotherLearnersHeldAnswersAreNeitherPlacedNorSent() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { checkFailures = 1 }
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.waitForIdle()
         session.session = AuthenticatedSession("bia", "token-b", "local-b")
@@ -764,7 +764,7 @@ class LessonPlayerFlowTest {
     fun theChapterPageShowsTheChapterTheLessonsEndRead() {
         play(listOf(checkStep("quiz")))
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         tap(appString(R.string.player_action_continue))
         rule.onNodeWithText(appString(R.string.player_next_lesson)).assertIsDisplayed()
@@ -780,7 +780,7 @@ class LessonPlayerFlowTest {
         harness.chapterApi.gate = gate
         play(listOf(checkStep("quiz")))
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         tap(appString(R.string.player_action_continue))
         rule.waitUntil { harness.chapterApi.reads == 1 }
@@ -796,7 +796,7 @@ class LessonPlayerFlowTest {
         harness.chapterApi.gate = gate
         play(listOf(checkStep("quiz")))
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         tap(appString(R.string.player_action_continue))
         rule.waitForIdle()
@@ -821,7 +821,7 @@ class LessonPlayerFlowTest {
     fun anAnswerTheAppNeverSentGoesOutWhenTheLessonOpensAgain() {
         play(listOf(checkStep("quiz"), summaryStep("end"))) { checkFailures = 1 }
 
-        tap("Right")
+        tap(RIGHT_OPTION)
         tap(appString(R.string.player_action_check))
         rule.onNodeWithText(appString(R.string.player_verdict_correct)).assertIsDisplayed()
         rule.waitForIdle()
