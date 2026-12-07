@@ -410,6 +410,21 @@ final class TodayStore {
     answered?.value.rebuildSeen = true
   }
 
+  func followRebuild(goalID: String) async {
+    do {
+      while day?.goal.id == goalID, day?.rebuild == .preparing {
+        try await Task.sleep(for: .seconds(10))
+        await today.refresh()
+      }
+    } catch {
+      return
+    }
+
+    if day?.goal.id == goalID {
+      cache.invalidate([.goals])
+    }
+  }
+
   /// For the next suggestion, and for a new visit, which reads Today as it stands.
   func dropAnsweredPlanChange() {
     answered = nil

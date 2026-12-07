@@ -7,6 +7,33 @@ import XCTest
 /// request that failed after the learner left leaves its button working on return.
 @MainActor
 final class TodayVisitTests: XCTestCase {
+  func testTodayShowsAStoppedRebuildEvenWhenTheSummaryHasNotSeenIt() async throws {
+    var day = try todayDay(kind: .learn, title: "Biology", status: "onTrack", notice: .rebuild)
+    day.rebuild = .preparing
+    let api = StudyAPIStub(today: .day(day))
+    let store = TodayStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
+    await store.today.load()
+
+    let visit = try await PageVisit(in: self, goal: .learn) {
+      if let day = store.day {
+        TodayDayView(view: day)
+          .environment(store)
+      }
+    }
+    let preparing = String(localized: "Getting your new plan ready", table: "Plan")
+    try await waitForTestCondition("Today did not show the rebuild starting") {
+      spoken(in: visit.window).contains(preparing)
+    }
+
+    day.rebuild = .failed
+    await api.serve(.day(day))
+
+    let retry = String(localized: "Try again", table: "Plan")
+    try await waitForTestCondition("Today stayed on the rebuild wait", timeout: .seconds(15)) {
+      spoken(in: visit.window).contains(retry)
+    }
+  }
+
   func testReturningWhileARebuildRetryIsPendingLetsTheLearnerRetryAgain() async throws {
     let operation = "createGoalGeneration"
     var day = try todayDay(kind: .learn, title: "Biology", status: "onTrack", notice: .rebuild)

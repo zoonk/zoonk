@@ -6,7 +6,6 @@ struct TodayDayView: View {
   @Environment(AppRouter.self) private var router
   @Environment(TodayStore.self) private var store
   @Environment(PlanStore.self) private var plans
-  @Environment(LearnerSummaryStore.self) private var learner
 
   let view: TodayView
 
@@ -137,7 +136,7 @@ struct TodayDayView: View {
       store.sawRebuild(in: view)
 
       if view.rebuild == .preparing {
-        await learner.followRebuild(goalID: view.goal.id)
+        await store.followRebuild(goalID: view.goal.id)
       }
     }
     .onChange(of: view.rebuild != .failed && rebuildRetry.outcome != nil) { _, acknowledged in
