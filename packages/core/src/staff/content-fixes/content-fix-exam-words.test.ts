@@ -124,6 +124,13 @@ describe("fixing an exam's words", () => {
         where: { goalId: reader.id },
       });
 
+    const nativeVersion = () =>
+      prisma.plan.findUniqueOrThrow({
+        select: { sourceVersion: true },
+        where: { goalId: native.id },
+      });
+
+    const nativeBefore = await nativeVersion();
     const before = await versions();
     await signInProposer();
 
@@ -202,6 +209,37 @@ describe("fixing an exam's words", () => {
     expect(untouchedItem).toStrictEqual(otherItem);
     expect(parsePlanSettings(untouched.settings).focusAreas).toStrictEqual(["Algebra"]);
     await expect(versions()).resolves.not.toStrictEqual(before);
+    await expect(nativeVersion()).resolves.toStrictEqual(nativeBefore);
+  });
+
+  it("records the missing wording when staff approve an official exam fact", async () => {
+    const blueprint = await examBlueprintFixture({
+      language: "ru",
+      structure: { formats: [], mock: null, rules: [], subjects: [] },
+    });
+
+    const key = { examBlueprintId: blueprint.id, language: "en" };
+
+    await prisma.examBlueprintWords.create({
+      data: { ...key, wordedAt: new Date(), words: { [blueprint.name]: "Test exam" } },
+    });
+
+    await signInProposer();
+
+    const fix = await proposeFix({
+      changes: [{ id: blueprint.id, model: "ExamBlueprint", set: { name: "Название экзамена" } }],
+      reason: "Use the name in the notice",
+    });
+
+    const approver = await signInApprover();
+
+    await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
+
+    await expect(
+      prisma.examBlueprintWords.findUnique({ where: { blueprintLanguage: key } }),
+    ).resolves.toMatchObject({ wordingDue: true });
   });
 
   it("refuses a fix that removes a text's wording", async () => {

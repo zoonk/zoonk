@@ -93,6 +93,53 @@ describe(addExamWords, () => {
     );
   });
 
+  it("only changes the plans in the language of a stored name and leaves captions out of plan writes", async () => {
+    const { id: examBlueprintId } = await examBlueprintFixture(EGE_ROW);
+    const { id: userId } = await userFixture();
+
+    const plans = await Promise.all(
+      ["en", "pt"].map(async (language) => {
+        const goal = await goalFixture({ examBlueprintId, language, userId });
+        return planFixture({ goalId: goal.id });
+      }),
+    );
+
+    const versions = () =>
+      prisma.plan.findMany({
+        orderBy: { goal: { language: "asc" } },
+        select: { sourceVersion: true },
+        where: { id: { in: plans.map((plan) => plan.id) } },
+      });
+
+    const before = await versions();
+
+    await addExamWords({
+      exam: EGE,
+      examBlueprintId,
+      language: "en",
+      words: { Алгебра: "Algebra" },
+    });
+
+    const named = await versions();
+
+    expect(named[0]?.sourceVersion).toBeGreaterThan(before[0]?.sourceVersion ?? 0);
+    expect(named[1]).toStrictEqual(before[1]);
+
+    await prisma.examBlueprintWords.update({
+      data: { wordedAt: new Date() },
+      where: { blueprintLanguage: { examBlueprintId, language: "en" } },
+    });
+
+    await addExamWords({
+      exam: EGE,
+      examBlueprintId,
+      language: "en",
+      words: { [EGE_PASS_MARK]: "Minimum score: 27 out of 100." },
+    });
+
+    await expect(versions()).resolves.toStrictEqual(named);
+  });
+
   it.each([
     Object.fromEntries(Object.keys(EGE_WORDS).map((text) => [text, text])),
     { [EGE_PASS_MARK]: "Minimum score: 72 out of 100 (27 last year)" },

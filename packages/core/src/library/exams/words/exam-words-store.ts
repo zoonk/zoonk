@@ -2,11 +2,14 @@ import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { getContentLocale } from "@zoonk/utils/locale";
-import { lockPlanBlueprintWrite } from "../../_utils/plan-input-write";
+import { lockSourceBlueprint } from "../../../plans/_utils/plan-source-publication";
+import { PlanInputWriteConflictError } from "../../_utils/plan-input-write";
+import { changedExamNames } from "./changed-exam-names";
 import { readPublishedExamText } from "./exam-publication";
 import { type ExamText } from "./exam-text";
 import { changedWordingProblems } from "./exam-word-problems";
 import { type ExamWords, toExamWords } from "./exam-words";
+import { lockExamLanguagePlans } from "./lock-exam-language";
 import { renameExamNames } from "./rename-exam-names";
 
 /** Its message carries no exam text: a notice read from a learner's own files is private. */
@@ -41,7 +44,26 @@ export async function saveExamWords(
     throw new Error("Unsupported exam wording language");
   }
 
-  await lockPlanBlueprintWrite(tx, examBlueprintId);
+  const snapshot = await tx.examBlueprintWords.findUnique({
+    select: { wordedAt: true, words: true },
+    where: { blueprintLanguage: { examBlueprintId, language: code } },
+  });
+
+  const prior = toExamWords(snapshot?.words);
+  const published = await readPublishedExamText(tx, examBlueprintId);
+
+  const lockPlans = changedExamNames(
+    published,
+    prior,
+    { ...words, ...prior },
+    !snapshot?.wordedAt,
+  ).plans;
+
+  if (lockPlans) {
+    await lockExamLanguagePlans(tx, examBlueprintId, code);
+  } else {
+    await lockSourceBlueprint(tx, examBlueprintId);
+  }
 
   await tx.examBlueprintWords.createMany({
     data: [{ examBlueprintId, language: code }],
@@ -57,6 +79,13 @@ export async function saveExamWords(
   const merged = { ...words, ...before };
   const current = await readPublishedExamText(tx, examBlueprintId);
   const changes = { after: merged, before, language: code };
+  const first = !locked?.worded_at;
+
+  if (!lockPlans && changedExamNames(current, before, merged, first).plans) {
+    throw new PlanInputWriteConflictError(
+      "The exam changed while its plan names were being locked.",
+    );
+  }
 
   const problems = [
     ...changedWordingProblems({ ...changes, exam }),
@@ -74,9 +103,10 @@ export async function saveExamWords(
 
   await renameExamNames(tx, {
     after: merged,
-    before: locked?.worded_at ? before : {},
+    before: first ? {} : before,
     exam: current,
     examBlueprintId,
+    first,
     language: code,
   });
 

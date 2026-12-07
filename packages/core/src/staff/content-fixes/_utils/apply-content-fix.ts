@@ -18,6 +18,7 @@ import {
 } from "../../../library/_utils/plan-input-write";
 import { getChapterCacheTags } from "../../../library/chapters/chapter-cache-tags";
 import { type StoredChange } from "../contract";
+import { lockExamWordCorrections } from "../handlers/exam-words";
 import { type FixContext } from "../handlers/fix-handler";
 import { findStoredHandler } from "../handlers/registry";
 import { oweExamGraphPlanRepair } from "./exam-graph-unit";
@@ -123,6 +124,11 @@ export async function lockFixPlans(
 
   const [blueprintId] = blueprintIds;
 
+  if (blueprintId && changes.every((change) => change.model === "ExamBlueprintWords")) {
+    await lockExamWordCorrections(tx, blueprintId, changes);
+    return;
+  }
+
   if (blueprintId && changes.every((change) => change.model === "ExamSkillGraph")) {
     await lockPlanBlueprintWrite(tx, blueprintId);
     return;
@@ -161,6 +167,16 @@ export async function applyFixChanges(
 
   if (isVocabularyUnit(unit)) {
     await applyVocabularyUnit(tx, { changes, context, unit });
+  }
+
+  if (
+    unit.kind === "examBlueprint" &&
+    changes.some((change) => change.model !== "ExamBlueprintWords")
+  ) {
+    await tx.examBlueprintWords.updateMany({
+      data: { wordingDue: true },
+      where: { examBlueprintId: unit.id, registered: true },
+    });
   }
 
   if (unit.kind === "examSkillGraph") {

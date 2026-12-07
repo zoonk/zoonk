@@ -20,7 +20,6 @@ import { cacheUnits } from "./_utils/fix-cache-units";
 import { type FixUnit } from "./_utils/resolved-change";
 import { getStaffSessionUser } from "./_utils/staff-session";
 import { MAX_BATCH_FIXES } from "./batches";
-import { contentFixChangesSchema } from "./contract";
 
 export type ContentFixDecision =
   | Refused
@@ -306,23 +305,4 @@ export function resumeContentFixes(batchId: string): Promise<ContentFixDecision>
     batchId,
     run: (deciderId) => applyApproved({ batchId, deciderId }),
   });
-}
-
-/** Internal POST bridge for a batch the signed-in staff member just approved or resumed. */
-export async function readApprovedExamFactFixes(batchId: string) {
-  const fixes = await prisma.contentFix.findMany({
-    orderBy: { decidedAt: "asc" },
-    select: { changes: true, id: true },
-    where: { batchId, status: "applied", unit: "examBlueprint" },
-  });
-
-  return new Map(
-    fixes.flatMap(({ changes, id }) =>
-      contentFixChangesSchema
-        .parse(changes)
-        .flatMap((change) =>
-          change.op === "set" && change.model === "ExamBlueprint" ? [[change.id, id] as const] : [],
-        ),
-    ),
-  );
 }

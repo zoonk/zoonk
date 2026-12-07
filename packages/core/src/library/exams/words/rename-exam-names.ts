@@ -4,8 +4,10 @@ import { type TransactionClient } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
 import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
+import { changedExamNames } from "./changed-exam-names";
 import { type ExamText } from "./exam-text";
 import { type ExamWords, localizeExam } from "./exam-words";
+import { inLanguage } from "./lock-exam-language";
 import {
   type ExamRenames,
   examRenames,
@@ -25,14 +27,6 @@ type RenameInput = {
 };
 
 const storedJson = z.record(z.string(), z.json());
-
-function inLanguage(language: string) {
-  return [
-    { language: { equals: language, mode: "insensitive" as const } },
-    { language: { mode: "insensitive" as const, startsWith: `${language}-` } },
-    { language: { mode: "insensitive" as const, startsWith: `${language}\\_` } },
-  ];
-}
 
 async function renameSharedGraphs(
   tx: TransactionClient,
@@ -190,27 +184,35 @@ export async function renameExamNames(
   {
     after,
     before,
+    first = false,
     exam,
     examBlueprintId,
     language,
   }: {
     after: ExamWords;
     before: ExamWords;
+    first?: boolean;
     exam: ExamText;
     examBlueprintId: string;
     language: string;
   },
 ): Promise<void> {
+  const changed = changedExamNames(exam, before, after, first);
+
+  if (!Object.values(changed).some(Boolean)) {
+    return;
+  }
+
   const names = examRenames({ after, before, exam });
   const localized = localizeExam(exam, after);
   const outline = toExamOutline({ ...localized, officialRole: exam.role });
   const input = { examBlueprintId, language: getBaseLanguage(language), names, outline };
 
   await Promise.all([
-    renameSharedGraphs(tx, input),
-    renameWritingItems(tx, input),
-    renamePlans(tx, input),
-    renameResults(tx, input),
-    renameHistories(tx, input),
+    changed.plans && renameSharedGraphs(tx, input),
+    changed.writing && renameWritingItems(tx, input),
+    changed.plans && renamePlans(tx, input),
+    changed.results && renameResults(tx, input),
+    changed.histories && renameHistories(tx, input),
   ]);
 }
