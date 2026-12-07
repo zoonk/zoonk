@@ -8,7 +8,7 @@ import { getActiveLearnerTrend } from "@/data/stats/get-active-learner-trend";
 import { getDailySignups } from "@/data/stats/get-daily-signups";
 import { getLearningTimeTrend } from "@/data/stats/get-learning-time-trend";
 import { getRollingUtcDateWindowStarts } from "@/lib/rolling-date-windows";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { sumOf } from "@zoonk/utils/number";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Route } from "next";
@@ -96,8 +96,6 @@ export async function loadAttention() {
   };
 }
 
-export const WEEK_DAYS = 7;
-
 export type WeekNumber = {
   current: number;
   /** One value a day, the 7 days before first and then the last 7. */
@@ -115,7 +113,7 @@ function toDaily({
 }): number[] {
   const byDay = new Map(rows.map((row) => [row.date.toISOString().slice(0, 10), row.count]));
 
-  return Array.from({ length: WEEK_DAYS * 2 }, (_, index) => {
+  return Array.from({ length: DAYS_PER_WEEK * 2 }, (_, index) => {
     const day = new Date(start.getTime() + index * MS_PER_DAY);
     return byDay.get(day.toISOString().slice(0, 10)) ?? 0;
   });
@@ -123,9 +121,9 @@ function toDaily({
 
 function halves(daily: number[]): WeekNumber {
   return {
-    current: sumOf(daily.slice(WEEK_DAYS)),
+    current: sumOf(daily.slice(DAYS_PER_WEEK)),
     daily,
-    previous: sumOf(daily.slice(0, WEEK_DAYS)),
+    previous: sumOf(daily.slice(0, DAYS_PER_WEEK)),
   };
 }
 
@@ -140,7 +138,7 @@ export async function loadWeek(now: Date) {
   const end = new Date(lastLocalMidnight.getTime() - 1);
 
   const { currentPeriodStart, previousPeriodStart } = getRollingUtcDateWindowStarts({
-    days: WEEK_DAYS,
+    days: DAYS_PER_WEEK,
     now: end,
   });
 

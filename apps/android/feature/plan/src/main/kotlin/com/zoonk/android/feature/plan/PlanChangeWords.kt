@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -732,7 +733,7 @@ private fun phaseDatesQuestion(effect: PlanEffect?): ChangeWords {
                 weekdayName(
                     rest.before
                         .toJavaLocalDate()
-                        .dayOfWeek.value % 7,
+                        .dayOfWeek.value % DAYS_PER_WEEK,
                 )
             ChangeWords(
                 stringResource(R.string.plan_ask_phase_end_off_rest, rest.name, day),

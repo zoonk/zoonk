@@ -1,5 +1,6 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { daysBetween, fromIsoDate, getWeekdayMinutes } from "./plan-calendar";
-import { DAYS_PER_WEEK, type PlanState } from "./plan-state";
+import { type PlanState } from "./plan-state";
 
 type OperationResult = { error: "badMove" | "pastDate" } | { state: PlanState };
 

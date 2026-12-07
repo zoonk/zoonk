@@ -24,6 +24,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { WEEKDAYS_FROM_MONDAY } from "@zoonk/utils/calendar-day";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { formatMetricPercent, formatWholeNumber } from "@zoonk/utils/number";
 import { CalendarCheckIcon, CircleCheckIcon, CircleIcon, CrownIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
@@ -34,7 +35,6 @@ import { getScoreWeekdayShortLabel } from "../patterns/_utils/weekday";
 
 const PERCENT = 100;
 const DASH = "–";
-const WEEK_DAYS = 7;
 
 async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
   const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
@@ -94,7 +94,7 @@ async function DaysStudiedRow({
       title={t("Days studied")}
       value={learningDays > 0 ? formatWholeNumber({ format, value: learningDays }) : DASH}
     >
-      <StatRowDays classes={getActivityDayClasses(activity?.days ?? []).slice(-WEEK_DAYS)} />
+      <StatRowDays classes={getActivityDayClasses(activity?.days ?? []).slice(-DAYS_PER_WEEK)} />
     </StatRow>
   );
 }

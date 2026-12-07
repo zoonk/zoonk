@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type WeekDay } from "../../sessions/daily-goal";
 import { type PlanDayView, type PlanItemView, type PlanView } from "../plan-view-contract";
 import { type MockFunding, findMockFundingOn, getMockFundingStart } from "../planner/mock-funding";
@@ -10,7 +11,7 @@ import {
 } from "../planner/plan-calendar";
 import { type ExamDayRules, getPlannedMinutes } from "../planner/plan-days";
 import { LEARN_KINDS, isWritingItem } from "../planner/plan-item-rules";
-import { DAYS_PER_WEEK, type PlanSettings } from "../planner/plan-state";
+import { type PlanSettings } from "../planner/plan-state";
 import { projectItemOnDay } from "./item-day";
 import { type SkillAreas, getWritingTitle } from "./plan-phase-views";
 import { type PlanReadItem } from "./plan-read-projection";
