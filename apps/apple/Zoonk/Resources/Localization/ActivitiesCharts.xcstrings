@@ -6502,65 +6502,6 @@
         }
       }
     },
-    "Drag a corner to move it one grid step at a time." : {
-      "comment" : "How to use a geometry board",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziehe eine Ecke, um sie schrittweise auf dem Raster zu bewegen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra un vértice para moverlo una unidad a la vez en la cuadrícula."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fais glisser un sommet pour le déplacer d’un cran à la fois sur la grille."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina un vertice per spostarlo di una casella alla volta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "頂点をドラッグすると、1マスずつ動かせます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "꼭짓점을 드래그해 격자 한 칸씩 움직이세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przeciągnij wierzchołek, aby przesuwać go o jeden krok na siatce."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arraste um vértice para movê-lo uma posição por vez na grade."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir köşeyi sürükleyerek ızgarada birer adım hareket ettir."
-          }
-        }
-      }
-    },
     "Drag a line left or right by its handle." : {
       "localizations" : {
         "de" : {

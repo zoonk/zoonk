@@ -40,16 +40,6 @@ struct GeometryBoardCanvas: View {
     ChartsCanvas {
       board(reading: reading, summary: summary)
 
-      // Checked, the corners no longer move, so the hint goes, in room it keeps.
-      Text(
-        "Drag a corner to move it one grid step at a time.", tableName: "ActivitiesCharts",
-        comment: "How to use a geometry board"
-      )
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-      .opacity(isChecked ? 0 : 1)
-      .accessibilityHidden(isChecked)
-
       sumLine(reading)
         .accessibilityHidden(true)
 
