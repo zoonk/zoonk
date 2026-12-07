@@ -491,7 +491,7 @@ describe(normalizeGoalUnderstanding, () => {
       goals: [
         { subjectIsDiscipline: true },
         { subjectIsDiscipline: false },
-        { subjectIsDiscipline: undefined },
+        { subjectIsDiscipline: false },
       ],
     });
   });

@@ -125,7 +125,6 @@ export async function recordLessonWindowAnswer(
       livingPlanWindow: true,
       plan: { select: { id: true } },
       planRevealedAt: true,
-      subjectIsDiscipline: true,
       targetLanguage: true,
       timezone: true,
       updatedAt: true,

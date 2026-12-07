@@ -502,7 +502,7 @@ class StartGoalFlowTest {
 private fun twoGoals() =
     goalsUnderstanding().replace(
         "]}",
-        """,{"cutoff":null,"examDates":[],"draft":{"kind":"learn","language":"en","prompt":"learn statistics","title":"Learn statistics","details":{}}}]}""",
+        """,{"cutoff":null,"examDates":[],"subjectIsDiscipline":true,"draft":{"kind":"learn","language":"en","prompt":"learn statistics","title":"Learn statistics","details":{}}}]}""",
     )
 
 private fun activeGoalsLimit() =

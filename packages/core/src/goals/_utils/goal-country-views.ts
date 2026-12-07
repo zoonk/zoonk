@@ -12,7 +12,7 @@ import {
   getCountrySuggestions,
   loadRecentCountries,
 } from "./country-suggestions";
-import { AUDIENCE_GOALS, canChooseGoalAudience } from "./goal-audience-evidence";
+import { AUDIENCE_GOALS, supportsGoalAudience } from "./goal-audience-evidence";
 import { readExamCountries } from "./goal-content-country";
 
 function getSource(details: Goal["details"]): GoalContentCountry["source"] {
@@ -169,7 +169,7 @@ export async function loadGoalCountryViews({
 
     return {
       audience:
-        eligibleIds.has(goal.id) && canChooseGoalAudience(goal)
+        eligibleIds.has(goal.id) && supportsGoalAudience(goal)
           ? toGoalAudience({ goal, owedInput: owed?.input, rebuild })
           : null,
       countries: toGoalCountries({

@@ -18,6 +18,7 @@ function cellCycleCard({ draftId, prompt }: { draftId: string; prompt: string })
           title: "Pass the cell cycle test",
         },
         examDates: [],
+        subjectIsDiscipline: false,
       },
     ],
     schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },

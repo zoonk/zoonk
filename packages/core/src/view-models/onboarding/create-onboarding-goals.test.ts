@@ -191,7 +191,7 @@ describe(createOnboardingGoals, () => {
     );
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: unread } })).resolves.toMatchObject({
-      subjectIsDiscipline: null,
+      subjectIsDiscipline: false,
     });
   });
 

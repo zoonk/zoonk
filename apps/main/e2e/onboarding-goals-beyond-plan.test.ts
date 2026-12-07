@@ -48,8 +48,20 @@ async function typeCard({ page, userId }: { page: Page; userId: string }) {
       dailyMinutes: 30,
       followUps: [],
       goals: [
-        { ...ENGLISH, countryDependent: false, kind: "language", ownLevel: "basic" },
-        { ...STATISTICS, countryDependent: false, kind: "learn", ownLevel: "none" },
+        {
+          ...ENGLISH,
+          countryDependent: false,
+          kind: "language",
+          ownLevel: "basic",
+          subjectIsDiscipline: false,
+        },
+        {
+          ...STATISTICS,
+          countryDependent: false,
+          kind: "learn",
+          ownLevel: "none",
+          subjectIsDiscipline: true,
+        },
       ],
       route: "goals",
     },
@@ -82,6 +94,7 @@ async function createLearnerWithWaitingGoal() {
   const toCardGoal = ({ subject, ...goal }: typeof ENGLISH | typeof STATISTICS) => ({
     draft: { details: { onboardingId: draft.id, subject }, language: "en", prompt, ...goal },
     examDates: [],
+    subjectIsDiscipline: false,
   });
 
   await prisma.onboardingDraft.update({

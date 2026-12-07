@@ -1,20 +1,10 @@
-import { readFileSync } from "node:fs";
 import { prisma } from "@zoonk/db";
-import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { normalizeString } from "@zoonk/utils/string";
 
-type UnderstandingResult = Parameters<typeof prisma.goalUnderstanding.create>[0]["data"]["result"];
-
-/**
- * Onboarding reuses only readings the current prompt wrote. Read from the prompt itself, since the
- * task's module needs a server and a Markdown loader.
- */
-const PROMPT_VERSION = getPromptVersion({
-  systemPrompt: readFileSync(
-    new URL("../../../ai/src/tasks/goals/understand-goal.prompt.md", import.meta.url),
-    "utf8",
-  ),
-});
+type UnderstandingResult = Extract<
+  Parameters<typeof prisma.goalUnderstanding.create>[0]["data"]["result"],
+  Readonly<Record<string, unknown>>
+>;
 
 export async function goalUnderstandingFixture({
   goal,
@@ -28,7 +18,13 @@ export async function goalUnderstandingFixture({
   userId: string;
 }) {
   const normalizedPrompt = normalizeString(goal);
-  const data = { generatedAt: new Date(), model: "test", promptVersion: PROMPT_VERSION, result };
+
+  const data = {
+    generatedAt: new Date(),
+    model: "test",
+    promptVersion: "test",
+    result: { ...result, cacheVersion: 2 },
+  };
 
   return prisma.goalUnderstanding.upsert({
     create: { ...data, language, normalizedPrompt, userId },

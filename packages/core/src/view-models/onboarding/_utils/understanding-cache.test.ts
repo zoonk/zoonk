@@ -8,7 +8,15 @@ import { findCachedUnderstanding } from "./understanding-cache";
 
 const RESULT = {
   followUps: [],
-  goals: [{ countryDependent: false, kind: "exam", subject: "ENEM", title: "Pass the ENEM" }],
+  goals: [
+    {
+      countryDependent: false,
+      kind: "exam",
+      subject: "ENEM",
+      subjectIsDiscipline: false,
+      title: "Pass the ENEM",
+    },
+  ],
   route: "goals",
 } as const;
 
@@ -22,6 +30,33 @@ async function readCached({ goal, userId }: { goal: string; userId: string }) {
 }
 
 describe(findCachedUnderstanding, () => {
+  it("rereads words whose cached reading predates discipline classification", async () => {
+    const user = await userFixture();
+    const goal = `learn the basics of civil engineering ${randomUUID()}`;
+
+    await prisma.goalUnderstanding.create({
+      data: {
+        language: "en",
+        normalizedPrompt: normalizeString(goal),
+        result: {
+          followUps: [],
+          goals: [
+            {
+              countryDependent: false,
+              kind: "learn",
+              subject: "Civil engineering",
+              title: "Learn the basics of civil engineering",
+            },
+          ],
+          route: "goals",
+        },
+        userId: user.id,
+      },
+    });
+
+    await expect(readCached({ goal, userId: user.id })).resolves.toBeNull();
+  });
+
   it("never gives another learner a reading of the same words, and goes away with its learner", async () => {
     const [user, other] = await Promise.all([userFixture(), userFixture()]);
     const goal = `pass the enem for medicine at ufmg ${randomUUID()}`;

@@ -114,7 +114,7 @@ export type UnderstoodGoalView = {
    * goal keeps the stored card's reading, never one a client sends.
    */
   breadth?: GoalBreadth;
-  subjectIsDiscipline?: boolean;
+  subjectIsDiscipline: boolean;
   contentCountry?: GoalContentCountry | null;
   suggested?: SuggestedCountry[];
   countryDependent?: boolean;

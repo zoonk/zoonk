@@ -28,7 +28,12 @@ function withGoalOnboardingId({ goal, id }: { goal: unknown; id: string }): unkn
   }
 
   const details = isJsonObject(goal.draft.details) ? goal.draft.details : {};
-  return { ...goal, draft: { ...goal.draft, details: { ...details, onboardingId: id } } };
+
+  return {
+    subjectIsDiscipline: false,
+    ...goal,
+    draft: { ...goal.draft, details: { ...details, onboardingId: id } },
+  };
 }
 
 function withOnboardingId({ id, understanding }: { id: string; understanding: object }): object {

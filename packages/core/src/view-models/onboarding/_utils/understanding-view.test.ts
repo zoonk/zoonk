@@ -50,6 +50,7 @@ describe(toUnderstandingView, () => {
         examName: `Knowledge Test ${randomUUID()}`,
         kind: "exam",
         subject: "the driving test",
+        subjectIsDiscipline: false,
         title: "Pass the driving test",
       },
     });
@@ -79,6 +80,7 @@ describe(toUnderstandingView, () => {
           examYear: 2099,
           kind: "exam",
           subject: "Test Exam",
+          subjectIsDiscipline: false,
           title: "Pass it",
         },
       });
@@ -105,6 +107,7 @@ describe(toUnderstandingView, () => {
         examYear: 2025,
         kind: "exam",
         subject: "Test Exam",
+        subjectIsDiscipline: false,
         title: "Pass it",
       },
     });

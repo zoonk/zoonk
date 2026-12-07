@@ -11,14 +11,7 @@ const DEEPER_SCREENS = 2;
 
 type WindowGoal = Pick<
   Goal,
-  | "audience"
-  | "audienceChoice"
-  | "createdAt"
-  | "id"
-  | "planRevealedAt"
-  | "subjectIsDiscipline"
-  | "timezone"
-  | "userId"
+  "audience" | "audienceChoice" | "createdAt" | "id" | "planRevealedAt" | "timezone" | "userId"
 > & { plan: { id: string } | null };
 
 async function askedDeeper({
@@ -83,7 +76,7 @@ export async function offerAudienceFromWindow({
     return writeAudienceProposal({ ...offer, audience: "general", evidence: "hardWindow" });
   }
 
-  if (window.result !== "easy" || built !== "general" || goal.subjectIsDiscipline === false) {
+  if (window.result !== "easy" || built !== "general") {
     return null;
   }
 

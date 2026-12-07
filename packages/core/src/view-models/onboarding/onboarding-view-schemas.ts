@@ -88,6 +88,9 @@ const understoodGoalSchema = z
         description:
           "The countries a language goal can pick for `draft.targetRegion`, named in the learner's language; edit it with field targetRegion. Empty for other goals and languages without countries",
       }),
+    subjectIsDiscipline: z
+      .boolean()
+      .meta({ description: "Whether the goal is about a professional or academic discipline." }),
     suggested: suggestedCountriesSchema.default([]),
   })
   .meta({ id: "UnderstoodGoal" }) satisfies z.ZodType<UnderstoodGoalView>;

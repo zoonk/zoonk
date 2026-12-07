@@ -52,6 +52,44 @@ describe(prepareGoalUnderstandingRun, () => {
     ).resolves.toMatchObject({ status: "understanding" });
   });
 
+  it("reads a draft again when its stored reading cannot be used", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const draft = await prisma.onboardingDraft.create({
+      data: {
+        language: "en",
+        prompt: "Learn how to weld",
+        runId: "old-run",
+        status: "understood",
+        timeZone: "UTC",
+        understanding: {
+          goals: [
+            {
+              draft: {
+                kind: "learn",
+                language: "en",
+                prompt: "Learn how to weld",
+                title: "Learn how to weld",
+              },
+              examDates: [],
+            },
+          ],
+          schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },
+          status: "goals",
+        },
+        userId: user.id,
+      },
+    });
+
+    await expect(prepareGoalUnderstandingRun({ draftId: draft.id })).resolves.toMatchObject({
+      draft: { generationId: null, status: "understanding" },
+      status: "start",
+    });
+
+    await expect(countAssists(user.id)).resolves.toBe(1);
+  });
+
   it("counts a retry sent twice at once once, and the next retry after its run again", async () => {
     const user = await userFixture();
     mockSession(user.id);
@@ -162,6 +200,7 @@ describe(prepareGoalUnderstandingRun, () => {
             examName: "TOEFL",
             kind: "exam",
             subject: "English",
+            subjectIsDiscipline: false,
             title: "Pass the TOEFL",
           },
         ],

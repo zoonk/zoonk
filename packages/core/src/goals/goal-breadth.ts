@@ -19,7 +19,7 @@ export function readBreadth(value: unknown): GoalBreadth | undefined {
 export async function resolveNewGoalReading({
   courseStart,
   draft,
-  keptBreadth,
+  keptReading,
   tx,
   userId,
 }: {
@@ -27,29 +27,26 @@ export async function resolveNewGoalReading({
   courseStart?: { courseId: string };
   draft: GoalDraft;
   /** The reading a goal keeps from the goal it continues. */
-  keptBreadth?: GoalBreadth;
+  keptReading?: { breadth?: GoalBreadth; subjectIsDiscipline: boolean };
   tx: TransactionClient;
   userId: string;
-}): Promise<{ breadth?: GoalBreadth; subjectIsDiscipline?: boolean }> {
+}): Promise<{ breadth?: GoalBreadth; subjectIsDiscipline: boolean }> {
   if (courseStart || draft.kind !== "learn") {
-    return {};
+    return { subjectIsDiscipline: false };
   }
 
-  if (keptBreadth) {
-    return { breadth: keptBreadth };
+  if (keptReading) {
+    return keptReading;
   }
 
   const understood = await readStoredUnderstanding({ draft, tx, userId });
 
   if (!isJsonObject(understood)) {
-    return {};
+    return { subjectIsDiscipline: false };
   }
 
   return {
     breadth: readBreadth(understood.breadth),
-    subjectIsDiscipline:
-      typeof understood.subjectIsDiscipline === "boolean"
-        ? understood.subjectIsDiscipline
-        : undefined,
+    subjectIsDiscipline: understood.subjectIsDiscipline === true,
   };
 }

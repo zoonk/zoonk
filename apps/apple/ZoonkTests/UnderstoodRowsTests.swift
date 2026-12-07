@@ -71,7 +71,7 @@ final class UnderstoodRowsTests: XCTestCase {
   ) throws -> Components.Schemas.UnderstoodGoal {
     try decode([
       "contentCountry": contentCountry ?? NSNull(), "cutoff": NSNull(), "draft": draft,
-      "examDates": examDates, "regionChoices": [], "suggested": [],
+      "examDates": examDates, "regionChoices": [], "subjectIsDiscipline": false, "suggested": [],
     ])
   }
 

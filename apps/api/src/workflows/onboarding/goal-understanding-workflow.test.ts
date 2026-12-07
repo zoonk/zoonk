@@ -20,7 +20,15 @@ import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
 const LEARN: GoalUnderstanding = {
   dailyMinutes: 20,
   followUps: [],
-  goals: [{ countryDependent: false, kind: "learn", subject: "Welding", title: "Learn to weld" }],
+  goals: [
+    {
+      countryDependent: false,
+      kind: "learn",
+      subject: "Welding",
+      subjectIsDiscipline: true,
+      title: "Learn to weld",
+    },
+  ],
   route: "goals",
 };
 
@@ -139,6 +147,7 @@ describe(goalUnderstandingWorkflow, () => {
             examName: "IELTS",
             kind: "exam",
             subject: "English",
+            subjectIsDiscipline: false,
             targetDate: "2027-05-03",
             title: "Pass the IELTS",
           },
@@ -178,6 +187,7 @@ describe(goalUnderstandingWorkflow, () => {
               examYear: 2099,
               kind: "exam",
               subject: examName,
+              subjectIsDiscipline: false,
               title: "Pass it",
             },
           ],
@@ -244,6 +254,7 @@ describe(goalUnderstandingWorkflow, () => {
             countryDependent: false,
             kind: "language",
             subject: "Japanese",
+            subjectIsDiscipline: false,
             targetLanguage: "ja",
             title: "Speak Japanese",
           },
@@ -280,6 +291,7 @@ describe(goalUnderstandingWorkflow, () => {
             countryDependent: false,
             kind: "language",
             subject: "Korean",
+            subjectIsDiscipline: false,
             targetLanguage: "ko",
             title: "Learn Korean",
           },

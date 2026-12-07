@@ -64088,6 +64088,10 @@
               "$ref": "#/components/schemas/RegionChoice"
             }
           },
+          "subjectIsDiscipline": {
+            "type": "boolean",
+            "description": "Whether the goal is about a professional or academic discipline."
+          },
           "suggested": {
             "default": [],
             "maxItems": 8,
@@ -64124,6 +64128,7 @@
           "examDates",
           "languageAim",
           "regionChoices",
+          "subjectIsDiscipline",
           "suggested"
         ],
         "additionalProperties": false

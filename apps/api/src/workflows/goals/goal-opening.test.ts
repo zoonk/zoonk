@@ -481,7 +481,12 @@ describe("a learn goal's opening", () => {
   });
 
   it("keeps the old opening and graph playable until a late verdict's replacement is ready", async () => {
-    const { goal, user } = await newGoal({ planRevealedAt: null });
+    const { goal, user } = await newGoal({
+      audienceWaitUntil: new Date(0),
+      planRevealedAt: null,
+      subjectIsDiscipline: true,
+    });
+
     await goalContentWorkflow({ goalId: goal.id });
 
     const [earlier, oldPlan] = await Promise.all([

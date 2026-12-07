@@ -140,6 +140,7 @@ describe(goalUnderstandingWorkflow, () => {
               examName: `Unstored Exam ${randomUUID()}`,
               kind: "exam",
               subject: "Law",
+              subjectIsDiscipline: false,
               title: "Pass the bar",
             },
           ],
@@ -185,6 +186,7 @@ describe(goalUnderstandingWorkflow, () => {
             examName: "Biology unit test",
             kind: "exam",
             subject: "the cell cycle",
+            subjectIsDiscipline: false,
             title: "Pass the cell cycle test",
           },
         ],
@@ -228,7 +230,7 @@ describe(goalUnderstandingWorkflow, () => {
 
     await expect(
       prisma.goalUnderstanding.findMany({ select: { result: true }, where: { userId: user.id } }),
-    ).resolves.toStrictEqual([{ result: { route: "unclear" } }]);
+    ).resolves.toMatchObject([{ result: { route: "unclear" } }]);
 
     await expect(
       prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
@@ -349,6 +351,7 @@ describe(goalUnderstandingWorkflow, () => {
             examName: exam,
             kind: "exam",
             subject: "the ENEM",
+            subjectIsDiscipline: false,
             title: `Pass ${exam}`,
           },
         ],
@@ -458,6 +461,7 @@ describe(goalUnderstandingWorkflow, () => {
             examYear: 2027,
             kind: "exam",
             subject: "Law",
+            subjectIsDiscipline: false,
             title: "Pass the bar",
           },
         ],

@@ -114,7 +114,7 @@ describe(continueGoalAtNextLevel, () => {
       const { goal } = await setup({ statuses: [...FINISHED] });
 
       await prisma.goal.update({
-        data: { audience: "practitioner", audienceChoice },
+        data: { audience: "practitioner", audienceChoice, subjectIsDiscipline: true },
         where: { id: goal.id },
       });
 
@@ -130,7 +130,11 @@ describe(continueGoalAtNextLevel, () => {
 
       await expect(
         prisma.goal.findUniqueOrThrow({ where: { id: result.goal.id } }),
-      ).resolves.toMatchObject({ audience: "practitioner", audienceChoice });
+      ).resolves.toMatchObject({
+        audience: "practitioner",
+        audienceChoice,
+        subjectIsDiscipline: true,
+      });
     },
   );
 

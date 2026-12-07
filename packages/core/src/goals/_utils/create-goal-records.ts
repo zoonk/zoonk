@@ -101,7 +101,7 @@ export async function insertGoalWithPlan(
   }: GoalRecord & {
     /** The learner reaches this goal's plan without a reveal, so none is owed. */
     planShown?: boolean;
-    replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
+    replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id" | "subjectIsDiscipline">;
   },
 ): Promise<void> {
   const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
@@ -118,7 +118,10 @@ export async function insertGoalWithPlan(
   const { breadth, subjectIsDiscipline } = await resolveNewGoalReading({
     courseStart,
     draft,
-    keptBreadth,
+    keptReading: replacesGoal && {
+      breadth: keptBreadth,
+      subjectIsDiscipline: replacesGoal.subjectIsDiscipline,
+    },
     tx,
     userId,
   });

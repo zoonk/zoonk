@@ -4,7 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
-import { canChooseGoalAudience, findAudienceGoal } from "../goals/_utils/goal-audience-evidence";
+import { findAudienceGoal } from "../goals/_utils/goal-audience-evidence";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getOwnLevel } from "../learner/placement/placement-contract";
@@ -130,7 +130,7 @@ async function chooseAudience({
     async (tx) => {
       const current = await findAudienceGoal(tx, goal.id);
 
-      if (!current || current.userId !== goal.userId || !canChooseGoalAudience(current)) {
+      if (!current || current.userId !== goal.userId) {
         return unchanged("notFound" as const);
       }
 

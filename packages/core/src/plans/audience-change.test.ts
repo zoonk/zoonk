@@ -330,7 +330,7 @@ describe("audience changes", () => {
   it.each([true, false])(
     "reverting a pending switch keeps only the separately owed country work (%s)",
     async (changeCountry) => {
-      const { goal, user } = await setup({ subjectIsDiscipline: null });
+      const { goal, user } = await setup();
       const input = { timeZone: TIME_ZONE };
 
       await expect(getGoal(goal.id)).resolves.toMatchObject({
@@ -432,8 +432,8 @@ describe("audience changes", () => {
     await expect(offerFromWindow({ goal, planId: plan.id, result: "hard" })).resolves.toBeNull();
   });
 
-  it("offers a legacy goal lessons for the field after go-deeper taps on two screens", async () => {
-    const { goal, plan, user } = await setup({ subjectIsDiscipline: null });
+  it("offers lessons for the field after go-deeper taps on two screens of a discipline goal", async () => {
+    const { goal, plan, user } = await setup();
 
     const libraryStepId = await makeDeeperScreen();
 
@@ -453,8 +453,14 @@ describe("audience changes", () => {
     );
   });
 
-  it("makes no behavior offer on a subject that isn't a field someone works in", async () => {
+  it("hides the audience choice and makes no offer on a non-discipline subject", async () => {
     const { goal, plan, user } = await setup({ subjectIsDiscipline: false });
+
+    await expect(getGoal(goal.id)).resolves.toMatchObject({ goal: { audience: null } });
+
+    await expect(
+      changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: TIME_ZONE } }),
+    ).resolves.toMatchObject({ status: "notFound" });
 
     await askDeeper({ goalId: goal.id, userId: user.id });
     await askDeeper({ goalId: goal.id, userId: user.id });

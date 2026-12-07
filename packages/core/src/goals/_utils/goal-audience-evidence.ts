@@ -20,6 +20,7 @@ export const AUDIENCE_GOALS = {
   kind: "learn" as const,
   sourceCourseId: null,
   status: "active" as const,
+  subjectIsDiscipline: true,
 };
 
 export type AudienceEvidence = Omit<
@@ -29,16 +30,6 @@ export type AudienceEvidence = Omit<
 
 export function supportsGoalAudience(goal: Pick<Goal, "details">): boolean {
   return !(isJsonObject(goal.details) && readCourseStart(goal.details));
-}
-
-export function canChooseGoalAudience(goal: Goal): boolean {
-  return (
-    supportsGoalAudience(goal) &&
-    (goal.subjectIsDiscipline !== false ||
-      goal.audience === "practitioner" ||
-      goal.audienceChoice !== null ||
-      goal.audienceJudgedPractitioner === true)
-  );
 }
 
 export async function findAudienceGoal(tx: TransactionClient, goalId: string) {

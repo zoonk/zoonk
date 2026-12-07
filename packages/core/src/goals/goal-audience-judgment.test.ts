@@ -157,7 +157,12 @@ describe("waiting for audience evidence", () => {
 
   it("turning Memory off releases all the learner's waits and sends none of their background", async () => {
     const { goal, user } = await setupDoctorGoal();
-    const second = await goalFixture({ planRevealedAt: null, userId: user.id });
+
+    const second = await goalFixture({
+      planRevealedAt: null,
+      subjectIsDiscipline: true,
+      userId: user.id,
+    });
 
     await expect(readGoalAudienceWait(goal.id)).resolves.toBe("waiting");
     await expect(readGoalAudienceWait(second.id)).resolves.toBe("waiting");
@@ -194,6 +199,25 @@ describe("waiting for audience evidence", () => {
 });
 
 describe("judging the current evidence", () => {
+  it("keeps a non-discipline goal general even when the learner supplies work evidence", async () => {
+    const { goal, user } = await setupDoctorGoal({
+      audienceBuildStartedAt: new Date(),
+      planRevealedAt: new Date(),
+      prompt: "Bake a sourdough loaf at home",
+      subjectIsDiscipline: false,
+      title: "Bake a sourdough loaf",
+    });
+
+    await replyWithJob("Baker");
+
+    await expect(listOwed(user.id)).resolves.not.toContainEqual(
+      expect.objectContaining({ kind: "judgeGoalAudience" }),
+    );
+
+    await expect(judgeGoalAudience({ goalId: goal.id })).resolves.toBeNull();
+    expect(judgePractitionerAudience).not.toHaveBeenCalled();
+  });
+
   it("can build the general plan without sending background after the AI budget runs out", async () => {
     const { goal, user } = await setupDoctorGoal();
     await replyWithJob("Family doctor");
@@ -458,24 +482,6 @@ describe("judging the current evidence", () => {
     });
 
     expect(judgePractitionerAudience).toHaveBeenCalledOnce();
-  });
-
-  it("rechecking an unchanged About you answer recovers a legacy goal without rewriting the answer", async () => {
-    const { goal, user } = await setupDoctorGoal({ subjectIsDiscipline: null });
-    await replyWithJob("Family doctor");
-    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
-
-    await expect(listOwed(user.id)).resolves.not.toContainEqual(
-      expect.objectContaining({ kind: "judgeGoalAudience" }),
-    );
-
-    await expect(replyWithJob("Family doctor")).resolves.toMatchObject({ changed: false });
-
-    await expect(listOwed(user.id)).resolves.toContainEqual({
-      input: { goalId: goal.id },
-      key: goal.id,
-      kind: "judgeGoalAudience",
-    });
   });
 
   it("keeps the newest verdict even when an older call finishes last", async () => {

@@ -70,12 +70,7 @@ export function readGoalAudienceWait(goalId: string): Promise<AudienceWait> {
         (answer.question === "work" || answer.question === "studies"),
     );
 
-    if (
-      goal.subjectIsDiscipline === false ||
-      !hasAudienceQuestions({ goal, state }) ||
-      answered ||
-      hasBackground
-    ) {
+    if (!hasAudienceQuestions({ goal, state }) || answered || hasBackground) {
       return unchanged("ready");
     }
 

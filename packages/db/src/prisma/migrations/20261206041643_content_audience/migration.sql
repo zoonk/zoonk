@@ -19,7 +19,7 @@ ADD COLUMN     "audience_evidence_hash" TEXT,
 ADD COLUMN     "audience_judged_practitioner" BOOLEAN,
 ADD COLUMN     "audience_wait_released_at" TIMESTAMP(3),
 ADD COLUMN     "audience_wait_until" TIMESTAMP(3),
-ADD COLUMN     "subject_is_discipline" BOOLEAN;
+ADD COLUMN     "subject_is_discipline" BOOLEAN NOT NULL DEFAULT false;
 
 -- AlterTable
 ALTER TABLE "skills" ADD COLUMN     "audience" "ContentAudience";

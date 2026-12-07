@@ -107,7 +107,7 @@ export type UnderstoodGoal = {
   reason?: string;
   role?: string;
   subject: string;
-  subjectIsDiscipline?: boolean;
+  subjectIsDiscipline: boolean;
   targetCourse?: string;
   targetDate?: string;
   targetLanguage?: string;
