@@ -103,6 +103,13 @@ describe("questioning a diff", () => {
       "const daysInWeek: number = 7;",
       "private const val DAYS_IN_A_WEEK = 7",
       "  static let daysPerWeek = 7",
+      "const DAYS_A_WEEK = 7;",
+      "const WEEK_IN_DAYS = 7;",
+      "const WEEK_DAY_COUNT = 7;",
+      "const NUM_WEEKDAYS = 7;",
+      "const ONE_WEEK = 7;",
+      "private const val DAYS_PER_WEEK = 7L",
+      "  static readonly DAYS_PER_WEEK = 7;",
     ];
 
     const windows = [
@@ -111,9 +118,14 @@ describe("questioning a diff", () => {
       "const QUIET_AFTER_DAYS = 7;",
       "const STUDY_DAYS_PER_WEEK = 5;",
       "const WEEK_DAYS = 70;",
+      "const week = 7;",
     ];
 
-    assert.deepEqual(weekCopies("apps/main/e2e/week.test.ts", copies), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(
+      weekCopies("apps/main/e2e/week.test.ts", copies),
+      copies.map((_, index) => index + 1),
+    );
+
     assert.deepEqual(weekCopies("packages/core/src/week.ts", windows), []);
 
     assert.deepEqual(

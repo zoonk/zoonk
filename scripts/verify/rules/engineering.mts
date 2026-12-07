@@ -14,9 +14,11 @@ const IMPORT_WITHOUT_MODEL_CALLS = String.raw`(?:import|export)\s+(?:type\b|\{\s
 
 /** A product window, such as `EXAM_WEEK_DAYS`, says whose week it is and keeps its own constant. */
 const DAYS_IN_A_WEEK_NAME = [
-  String.raw`\w*(?:DAYS?_(?:PER|IN|OF)_(?:A_|THE_)?WEEK|[dD]ays?(?:Per|In|Of)(?:A|The)?Week)`,
-  String.raw`\w*(?:WEEKDAYS?_(?:COUNT|LENGTH|SIZE)|[wW]eekdays?(?:Count|Length|Size))`,
-  String.raw`(?:WEEK(?:DAYS|_DAYS?|_LENGTH|_SIZE)?|[wW]eek(?:days|Days?|Length|Size)?)`,
+  String.raw`\w*(?:DAYS?_(?:(?:PER|IN|OF)_)?(?:A_|THE_|ONE_)?WEEK|[dD]ays?(?:Per|In|Of)?(?:A|The|One)?Week)`,
+  String.raw`\w*(?:WEEK_?DAYS?_(?:COUNT|LENGTH|SIZE)|[wW]eek[dD]ays?(?:Count|Length|Size))`,
+  String.raw`(?:(?:ONE|NUM|NUMBER_OF|TOTAL)_)?WEEK(?:_?DAYS|_IN_DAYS|_LENGTH|_SIZE)`,
+  String.raw`(?:num|numberOf|total)?[wW]eek(?:[dD]ays|InDays|Length|Size)`,
+  "ONE_WEEK|oneWeek",
 ].join("|");
 
 export const ENGINEERING_RULES: Rule[] = [
@@ -51,7 +53,7 @@ export const ENGINEERING_RULES: Rule[] = [
     files:
       /^(?!packages\/utils\/src\/date\.ts$|.*\/ui\/format\/WeekdayNames\.kt$).*\.(?:[cm]?[jt]sx?|kt|swift)$/u,
     line: new RegExp(
-      String.raw`^\s*(?:[a-z]+\s+)*(?:const|let|va[lr])\s+(?:${DAYS_IN_A_WEEK_NAME})(?:\s*:\s*\w+)?\s*=\s*7\b`,
+      String.raw`^\s*(?:[a-z]+\s+)*(?:const|let|readonly|va[lr])\s+(?:${DAYS_IN_A_WEEK_NAME})(?:\s*:\s*\w+)?\s*=\s*7L?\b`,
       "u",
     ),
     name: "Days in a week defined again",

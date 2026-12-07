@@ -190,7 +190,7 @@ export function getExamMockDays({
 
   return getMockDays({
     ...input,
-    firstMockDay: addDays(firstDay, 7),
+    firstMockDay: addDays(firstDay, DAYS_PER_WEEK),
     mockMinutes: { finalStretch: fullMockMinutes, weekly: mockMinutes },
   });
 }
