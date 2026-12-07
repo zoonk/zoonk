@@ -259,9 +259,8 @@ export function getOnboardingSteps({
 }
 
 /**
- * Steps whose answer decides which goal or questions come next, so a client keeps the learner on the
- * screen until it's saved: a language goal's reason can move it to an exam goal, and an exam goal's
- * country decides which exam the later questions are about. Every other answer moves on at once.
+ * Steps a client keeps on screen until the answer saves because it can change the goal, the next
+ * question, or the subjects that question shows.
  */
 export function getStepsThatDecideWhatFollows({
   kind,
@@ -272,7 +271,8 @@ export function getStepsThatDecideWhatFollows({
 }): OnboardingStep[] {
   return steps.filter(
     (step) =>
-      (step === "reason" && kind === "language") || (step === "contentCountry" && kind === "exam"),
+      (step === "reason" && kind === "language") ||
+      (kind === "exam" && (step === "contentCountry" || step === "examChoice")),
   );
 }
 

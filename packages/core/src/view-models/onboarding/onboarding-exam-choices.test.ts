@@ -76,6 +76,7 @@ describe("onboarding an exam with a choice", () => {
     const onboarding = await loadOnboarding(goal.id);
 
     expect(onboarding.steps).toContain("examChoice");
+    expect(onboarding.decidesWhatFollows).toContain("examChoice");
 
     expect(onboarding.examChoices).toStrictEqual([
       {
