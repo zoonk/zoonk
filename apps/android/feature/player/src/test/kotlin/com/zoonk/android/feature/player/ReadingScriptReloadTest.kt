@@ -16,6 +16,7 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.ReadingScript
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -240,6 +241,73 @@ class ReadingScriptReloadTest {
             advanceUntilIdle()
 
             assertNull("The lesson still came back in Cyrillic, so the switch can be tapped again", vm.scriptAsked)
+        }
+
+    @Test fun aCheckWaitsForAPendingSwitch() =
+        runTest(dispatcher) {
+            val cache = AppCache(session, backgroundScope)
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            drafts.follow { DraftsChange("ana") }
+            val saving = CompletableDeferred<Unit>()
+            val saves =
+                object : ReadingScriptApi {
+                    override suspend fun set(
+                        session: AuthenticatedSession,
+                        language: String,
+                        script: ReadingScript,
+                    ) = saving.await()
+                }
+            val summary = cache.resource<LearnerSummary>(Audience.SignedIn, setOf(DataDomain.Goals)) { null }
+            val vm =
+                LessonPlayerViewModel(
+                    lessonId = LESSON_ID,
+                    studySessionId = null,
+                    firstAnswer = null,
+                    tapped = true,
+                    store = LessonPlayerStore(api, cache),
+                    cache = cache,
+                    sessions = session,
+                    choices = TodayChoices(drafts),
+                    drafts = drafts,
+                    saved = SavedStateHandle(),
+                    readingScripts = ReadingScriptStore(saves, cache, summary),
+                )
+            vm.open(cyrillic)
+            advanceUntilIdle()
+            vm.act()
+            vm.select(LessonAnswer.Check("right"))
+
+            vm.setReadingScript(ReadingScript.LATN)
+            advanceUntilIdle()
+            vm.check()
+            advanceUntilIdle()
+
+            assertEquals(
+                "Check waits while the alphabet switches",
+                null,
+                vm.state.value
+                    ?.results
+                    ?.get(ONE),
+            )
+            assertEquals(
+                LessonAnswer.Check("right"),
+                vm.state.value
+                    ?.answers
+                    ?.get(ONE),
+            )
+
+            saving.complete(Unit)
+            advanceTimeBy(60_000)
+            advanceUntilIdle()
+            vm.check()
+            advanceUntilIdle()
+
+            assertTrue(
+                vm.state.value!!
+                    .results
+                    .getValue(ONE)
+                    .isCorrect,
+            )
         }
 
     private companion object {

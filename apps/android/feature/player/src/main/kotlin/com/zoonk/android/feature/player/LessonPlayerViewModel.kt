@@ -858,7 +858,8 @@ class LessonPlayerViewModel(
         val step = state.currentStep ?: return
         val answer = state.answers[step.id] ?: return
 
-        if (state.phase != LessonPhase.Playing) return
+        // A switch resumes from the server's answers, which a check still grading isn't among yet.
+        if (state.phase != LessonPhase.Playing || scriptAsked != null) return
         firstAnswer()
 
         writeExampleLines()
