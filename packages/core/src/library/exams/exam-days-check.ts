@@ -95,10 +95,49 @@ const WORDS = String.raw`[^\d|;]{0,12}`;
 const OTHER_DAYS_BEFORE = String.raw`(?:(?<!\d)\d{1,2}(?!\d)[^\d|;]{1,6}){0,3}`;
 const OTHER_DAYS_AFTER = String.raw`(?:[^\d|;]{1,6}\d{1,2}(?!\d)){0,3}`;
 
+/** A year written right beside a date ("August 22, 2026", "2026年8月22日"), which must be its own. */
+const YEAR_AFTER = /^[^\d|;]{0,4}(?<year>\d{4})(?!\d)/u;
+const YEAR_BEFORE = /(?<!\d)(?<year>\d{4})[^\d|;]{0,3}$/u;
+
+/** Slashed dates follow the order the document's language writes dates in: "10/06" or "6/10". */
+function isMonthFirst(language: string): boolean {
+  const first = new Intl.DateTimeFormat(language, { day: "numeric", month: "numeric" })
+    .formatToParts(new Date("2027-06-10T12:00:00.000Z"))
+    .find((part) => part.type === "day" || part.type === "month");
+
+  return first?.type === "month";
+}
+
+function datePatterns({ date, language }: { date: string; language: string }): string[] {
+  const [yyyy = "", mm = "", dd = ""] = date.split("-");
+  const day = String.raw`(?<!\d)0?${Number(dd)}(?!\d)`;
+  const month = String.raw`(?<!\d)0?${Number(mm)}(?!\d)`;
+  const notInDate = String.raw`(?<!\d[-./])`;
+  const slashed = isMonthFirst(language) ? `${month}/${day}` : `${day}/${month}`;
+
+  const named = monthNames({ date, language }).flatMap((name) =>
+    name.length >= 3
+      ? [
+          `${day}${OTHER_DAYS_AFTER}${WORDS}${RegExp.escape(name)}`,
+          `${RegExp.escape(name)}${WORDS}${OTHER_DAYS_BEFORE}${day}`,
+        ]
+      : [],
+  );
+
+  return [
+    String.raw`(?<!\d)${yyyy}[-./]${month}[-./]${day}`,
+    String.raw`${notInDate}${day}[-.]${month}`,
+    `${notInDate}${slashed}`,
+    String.raw`${month}[月월]\s*${day}`,
+    ...named,
+  ];
+}
+
 /**
- * The quoted line states the day and its month together: in numbers, year first ("2027-06-10") or
- * else day first ("10.06", "10-6"), or "6/10", "6月10日", "6월 10일"; or as a day beside its month's
- * name. So numbers from two cells of a row never make a date the document doesn't state.
+ * The quoted line states the day and its month together: in numbers, year first ("2027-06-10"),
+ * else day first ("10.06", "10-6") or slashed in the language's order ("10/6", "6/10"), or "6月10日",
+ * "6월 10일"; or as a day beside its month's name. A year written beside that date must be the
+ * date's. So numbers from two cells of a row never make a date the document doesn't state.
  */
 function statesDate({
   date,
@@ -110,29 +149,17 @@ function statesDate({
   passage: string;
 }): boolean {
   const line = (passage.split("…").at(-1) ?? "").toLowerCase();
-  const [, mm = "", dd = ""] = date.split("-");
-  const day = String.raw`(?<!\d)0?${Number(dd)}(?!\d)`;
-  const month = String.raw`(?<!\d)0?${Number(mm)}(?!\d)`;
+  const year = date.slice(0, YEAR_LENGTH);
 
-  const notInDate = String.raw`(?<!\d[-./])`;
+  return datePatterns({ date, language }).some((pattern) =>
+    [...line.matchAll(new RegExp(pattern, "gu"))].some(({ 0: found, index }) => {
+      const beside =
+        YEAR_AFTER.exec(line.slice(index + found.length))?.groups?.year ??
+        YEAR_BEFORE.exec(line.slice(0, index))?.groups?.year;
 
-  const numeric = [
-    String.raw`(?<!\d)\d{4}[-./]${month}[-./]${day}`,
-    String.raw`${notInDate}${day}[-./]${month}`,
-    String.raw`${notInDate}${month}/${day}`,
-    String.raw`${month}[月월]\s*${day}`,
-  ];
-
-  const named = monthNames({ date, language }).flatMap((name) =>
-    name.length >= 3
-      ? [
-          `${day}${OTHER_DAYS_AFTER}${WORDS}${RegExp.escape(name)}`,
-          `${RegExp.escape(name)}${WORDS}${OTHER_DAYS_BEFORE}${day}`,
-        ]
-      : [],
+      return beside === undefined || beside === year;
+    }),
   );
-
-  return [...numeric, ...named].some((pattern) => new RegExp(pattern, "u").test(line));
 }
 
 function isDayStated({

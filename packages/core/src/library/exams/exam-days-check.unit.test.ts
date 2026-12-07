@@ -241,6 +241,23 @@ describe("what a looked-up day must prove", () => {
     expect(stated(real, row, "en")).toMatchObject({ days: [{ date: "2027-03-06" }] });
   });
 
+  it("never borrows a heading's year for a date that writes its own", () => {
+    const text = "August 2026–June 2027 Test Dates\nAugust 22, 2026\nJune 5, 2027";
+
+    const borrowed = found("official", {
+      date: "2027-08-22",
+      passage: "August 2026–June 2027 Test Dates … August 22, 2026",
+    });
+
+    const own = found("official", {
+      date: "2027-06-05",
+      passage: "August 2026–June 2027 Test Dates … June 5, 2027",
+    });
+
+    expect(stated(borrowed, text, "en")).toBeNull();
+    expect(stated(own, text, "en")).toMatchObject({ days: [{ date: "2027-06-05" }] });
+  });
+
   it("reads a dotted date with an unpadded month, and each day of a range", () => {
     const german = "Prüfungstermine 2027\nPrüfung am 10.6.2027";
     const day = found("official", { date: "2027-06-10", passage: "Prüfung am 10.6.2027" });
@@ -272,6 +289,24 @@ describe("what a looked-up day must prove", () => {
 
     expect(stated(isoDay, iso, "en")).toMatchObject({ days: [{ date: "2027-06-10" }] });
     expect(stated(isoSwapped, iso, "en")).toBeNull();
+
+    const slashed = "Prüfungstermine 2027\nPrüfung am 10/06/2027";
+    const slashedJune = found("official", { date: "2027-06-10", passage: "Prüfung am 10/06/2027" });
+
+    const slashedOctober = found("official", {
+      date: "2027-10-06",
+      passage: "Prüfung am 10/06/2027",
+    });
+
+    expect(stated(slashedJune, slashed, "de")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+    expect(stated(slashedOctober, slashed, "de")).toBeNull();
+
+    const american = "Test dates 2027\nTest on 6/10/2027";
+    const americanJune = found("official", { date: "2027-06-10", passage: "Test on 6/10/2027" });
+    const americanOctober = found("official", { date: "2027-10-06", passage: "Test on 6/10/2027" });
+
+    expect(stated(americanJune, american, "en")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+    expect(stated(americanOctober, american, "en")).toBeNull();
 
     const listed = "Prüfungstermine 2027\n10 und 11 Juni 2027";
     const firstListed = found("official", { date: "2027-06-10", passage: "10 und 11 Juni 2027" });
