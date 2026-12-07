@@ -34,7 +34,7 @@ A confirmed finding earns code only when it's worth its fix. The request sets th
 - **What does it cost them?** Lost learner data, unbounded spend, a leak or granted access is worth a fix on any path, and so is a wrong, stuck or confusing screen in ordinary use. A rare path with a harmless result isn't worth a guard, a branch or a setting: decline it in a sentence.
 - **What's the smallest fix?** Usually a condition, a narrower scope or doing less; reviewers often propose more machinery than the problem needs. When the fix needs machinery the request didn't ask for (a solver, a settings screen, state threaded through unrelated files, a second code path), or one mechanism draws new findings round after round, the design is wrong: reshape or narrow the feature so the case can't arise, and list that under **Judgment calls**.
 
-A finding the request's outcome doesn't need goes to its own thread ([scope](../../../AGENTS.md#scope-and-completion)), never into the branch.
+A finding the request's outcome doesn't need goes to its own thread ([scope](../../../AGENTS.md#scope-and-completion)), never into the branch. The same change on Apple and Android, and drift, stay part of the task ([one product](../../../AGENTS.md#architecture-shared-by-all-workspaces)): they never count as widening it.
 
 ## Follow the changed behavior
 
