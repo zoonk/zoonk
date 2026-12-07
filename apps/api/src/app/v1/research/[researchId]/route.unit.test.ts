@@ -5,7 +5,6 @@ import { GET as getResearch } from "./route";
 
 const RESEARCH_ID = "wrun_research";
 
-/** Past storage retention, Workflow still reports how the run ended but its result is gone. */
 function expiredResearch() {
   const returnValue = Promise.reject(new RunExpiredError("Run expired", RESEARCH_ID, "completed"));
   returnValue.catch(() => null);

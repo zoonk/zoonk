@@ -37,7 +37,6 @@ function cancelledRun() {
 const expiredTailIndex = () =>
   Promise.reject(new StreamExpiredError("Stream expired", RUN_ID, `strm_${RUN_ID}_user`));
 
-/** Past storage retention, Workflow still reports the run's status but its stream is gone. */
 function expiredRun(status: string) {
   vi.mocked(getRun).mockReturnValue({
     exists: Promise.resolve(true),
@@ -47,7 +46,6 @@ function expiredRun(status: string) {
   } as unknown as ReturnType<typeof getRun>);
 }
 
-/** The run's data expires between reading its first event and its second. */
 function expiringRun() {
   const first = WRITTEN[0] ?? "";
   const expired = new StreamExpiredError("Stream expired", RUN_ID, `strm_${RUN_ID}_user`);
