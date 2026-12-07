@@ -167,8 +167,8 @@ function toTask({
   };
 }
 
-function provisional(description: string): Task {
-  return { count: 1, description };
+function provisional(description: string, key?: string): Task {
+  return { count: 1, description, ...(key && { key }) };
 }
 
 export function sharesObjectiveClock({
@@ -195,13 +195,14 @@ export function listWrittenTasks({
 }): ReturnType<typeof toTask>[] {
   const sections = structure?.mock?.sections ?? [];
   const written = sections.filter((section) => section.kind === "written");
-  const essays = structure?.formats.filter((format) => format.kind === "essay") ?? [];
 
   if (written.length > 0) {
     return written
       .filter((section) => day === undefined || section.day === day)
       .flatMap((section) => {
-        const tasks = section.tasks?.length ? section.tasks : [provisional(section.name)];
+        const tasks = section.tasks?.length
+          ? section.tasks
+          : [provisional(section.name, section.taskKey)];
 
         const shared = sharesObjectiveClock({ section, sections });
 
@@ -211,10 +212,25 @@ export function listWrittenTasks({
       });
   }
 
+  const essay = findEssayFallback(structure);
+
+  if (!essay || (day !== undefined && (essay.shared?.day ?? null) !== day)) {
+    return [];
+  }
+
+  return [
+    toTask({ section: essay.section, task: provisional(essay.description, essay.format.taskKey) }),
+  ];
+}
+
+/** The one essay an exam with an essay format and no written section is practiced as. */
+function findEssayFallback(structure: ExamStructure | null) {
+  const sections = structure?.mock?.sections ?? [];
+  const essays = structure?.formats.filter((format) => format.kind === "essay") ?? [];
   const format = essays[0];
 
   if (!format) {
-    return [];
+    return null;
   }
 
   const named = essays.flatMap((essay) => essay.sections ?? []);
@@ -224,41 +240,59 @@ export function listWrittenTasks({
   );
 
   const shared = associated.length === 1 ? associated[0] : undefined;
-
-  if (day !== undefined && (shared?.day ?? null) !== day) {
-    return [];
-  }
-
   const description = format.description || shared?.name || "Essay";
 
-  return [
-    toTask({
-      section: { minutes: null, name: shared?.name ?? description, session: shared?.session },
-      task: provisional(description),
-    }),
-  ];
+  return {
+    description,
+    format,
+    section: { minutes: null, name: shared?.name ?? description, session: shared?.session },
+    shared,
+  };
 }
 
-export function preserveWrittenTaskKeys(structure: ExamStructure): ExamStructure {
-  if (!structure.mock) {
-    return structure;
+function keepSectionKeys(section: Section): Section {
+  if (section.kind !== "written") {
+    return section;
+  }
+
+  if (!section.tasks?.length) {
+    return {
+      ...section,
+      taskKey: section.taskKey ?? legacyKey(section, provisional(section.name)),
+    };
   }
 
   return {
+    ...section,
+    tasks: section.tasks.map((task) => ({ ...task, key: task.key ?? legacyKey(section, task) })),
+  };
+}
+
+function keepEssayKey(structure: ExamStructure): ExamStructure["formats"] {
+  const written = structure.mock?.sections.some((section) => section.kind === "written");
+  const essay = written ? null : findEssayFallback(structure);
+
+  if (!essay) {
+    return structure.formats;
+  }
+
+  const key = essay.format.taskKey ?? legacyKey(essay.section, provisional(essay.description));
+
+  return structure.formats.map((format) =>
+    format === essay.format ? { ...format, taskKey: key } : format,
+  );
+}
+
+/**
+ * Keys every written task by the official words before an exam is read in another language, so a
+ * task's key is the same in every language, a task the notice doesn't list included.
+ */
+export function preserveWrittenTaskKeys(structure: ExamStructure): ExamStructure {
+  return {
     ...structure,
-    mock: {
-      ...structure.mock,
-      sections: structure.mock.sections.map((section) =>
-        section.kind === "written" && section.tasks
-          ? {
-              ...section,
-              tasks: section.tasks.map((task) => ({
-                ...task,
-                key: task.key ?? legacyKey(section, task),
-              })),
-            }
-          : section,
-      ),
-    },
+    formats: keepEssayKey(structure),
+    ...(structure.mock && {
+      mock: { ...structure.mock, sections: structure.mock.sections.map(keepSectionKeys) },
+    }),
   };
 }
