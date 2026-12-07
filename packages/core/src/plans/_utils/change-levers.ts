@@ -8,6 +8,7 @@ const SINGLE_LEVERS = {
   fitPhaseDates: "phaseDates",
   followNotice: "notice",
   setAim: "aim",
+  setLanguageFocus: "languageFocus",
 } as const;
 
 type SingleLeverOperation = Extract<PlanOperation, { kind: keyof typeof SINGLE_LEVERS }>;

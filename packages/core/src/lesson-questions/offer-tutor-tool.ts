@@ -9,8 +9,8 @@ import {
   loadAnytimeMockSetup,
 } from "../exams/mocks/_utils/anytime-mock-setup";
 import { getSpeakingLevel } from "../language/conversations/_utils/conversation-goal";
-import { getScenarioRegion } from "../language/conversations/_utils/conversation-scenario";
 import { loadPracticeCall } from "../language/conversations/_utils/practice-call";
+import { getScenarioRegion } from "../language/conversations/_utils/unit-scenario";
 import { loadDoneUnitIds } from "../language/units/can-do-events";
 import { findCurrentUnit, loadLanguageUnits } from "../language/units/language-units";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";

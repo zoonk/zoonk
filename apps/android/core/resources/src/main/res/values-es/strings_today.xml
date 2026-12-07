@@ -13,6 +13,7 @@
   "study_block_skip_lesson": "745af496b2bc34e95a06d10d16e9a3fcc27a12b3f1c6095f75b00cd3d8579b92",
   "study_block_skip_practice": "76d72d5608e68689f0b2d1bf0976b72db85b598fee1f25dc2a3981d60964a2e6",
   "study_block_skip_review": "f69f6e2c15b5d6d7dc5c598f700e1788600b5d8d9e3d8e4809dcd7d362cd004d",
+  "study_block_skip_unit_call": "4e2bf0ee5bdc1de32b3b0dfce4796c775b7e05407a44b3079efaabb61e6c27fb",
   "study_block_skip_writing": "fe20f4f51aff3544639e88eb992644b9a6547b9d4f4b1a32a9c63ebb82ab082e",
   "today_add_to_today": "a924616cb0ffd60e5a5c84ac80b29b031f6e4d11f8f169420a7ed5918d299d77",
   "today_adjust_your_plan": "031dac4df8604d3c3a795e38f0eaaf7c2149d550ea3494e613956c536c49a762",
@@ -365,6 +366,8 @@
     <string name="study_block_skip_review">Saltar este repaso por hoy</string>
     <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
     <string name="study_block_skip_writing">Saltar esta actividad de expresión escrita por hoy</string>
+    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
+    <string name="study_block_skip_unit_call">Saltar esta llamada</string>
     <string name="study_block_put_back">Volver a incluir hoy</string>
     <string name="today_step_more_options">Más opciones para %1$s</string>
     <string name="today_nothing_left">Nada más por hoy</string>

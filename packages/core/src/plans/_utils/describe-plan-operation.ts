@@ -65,12 +65,13 @@ function describeWeekdays(operation: Extract<PlanOperation, { kind: "setWeekdayM
 
 type ChoiceOperation = Extract<
   PlanOperation,
-  { kind: "setAim" | "setBaseChoices" | "setFullCourse" }
+  { kind: "setAim" | "setBaseChoices" | "setFullCourse" | "setLanguageFocus" }
 >;
 
 function isChoiceOperation(operation: PlanOperation): operation is ChoiceOperation {
   return (
     operation.kind === "setAim" ||
+    operation.kind === "setLanguageFocus" ||
     operation.kind === "setBaseChoices" ||
     operation.kind === "setFullCourse"
   );
@@ -79,6 +80,12 @@ function isChoiceOperation(operation: PlanOperation): operation is ChoiceOperati
 function describeChoice(operation: ChoiceOperation): string {
   if (operation.kind === "setAim") {
     return `the course goes up to ${operation.aim}`;
+  }
+
+  if (operation.kind === "setLanguageFocus") {
+    return operation.focus === "conversation"
+      ? "the plan leans toward speaking with people"
+      : "the plan gives every skill alike";
   }
 
   if (operation.kind === "setBaseChoices") {

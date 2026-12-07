@@ -38,6 +38,7 @@ export const challengeReviewTask: Task<
   generate: async ({ written, language, level, field, writerModel, ...options }) => {
     const checked = checkWrittenChallenge({
       language,
+      tables: [],
       variant: written.deadline === null ? "whatIf" : "work",
       written,
     });

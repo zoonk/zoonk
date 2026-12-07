@@ -65,6 +65,7 @@ model Source {
   stepSources        StepSource[]
   lessons            LessonSource[]
   lawLookups         LawLookup[]
+  dataTables         DataTable[]
   uploads            SourceUpload[]
   releases           ProductRelease[]
   releasesOf         Product[]            @relation("ProductReleasesSource")

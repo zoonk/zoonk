@@ -9,6 +9,7 @@ import {
   retireUnaskedQuestions,
   startLessonVersion,
 } from "../../../../library/lessons/lesson-versions";
+import { reconcileLessonReviewFlags } from "../../../../library/sources/content-review-flags";
 import { toCheckQuestion } from "../../../../library/steps/_utils/check-question";
 import { type FixContext } from "../fix-handler";
 import { linkVocabularyMedia, resolvePublishedScreens } from "./link-media";
@@ -212,6 +213,8 @@ export async function applyLessonScreens(
     }),
     copyKeptAnswers(tx, change),
   ]);
+
+  await reconcileLessonReviewFlags(tx, lessonId);
 
   const removed = screenItemIds(before).filter((id) => !screenItemIds(after).includes(id));
 

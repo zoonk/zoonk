@@ -23,6 +23,7 @@ import com.zoonk.android.ui.components.markSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.api.models.StudyBlock
+import com.zoonk.api.models.StudyCheckpointMockUnitCall
 
 /** Main's `getBlockKind`: practice that only fixes mistakes is the notebook's kind. */
 val DayStep.learnKind: LearnKind
@@ -63,6 +64,14 @@ internal val DayStep.isCall: Boolean
 
 val DayStep.isWeeklyCall: Boolean
     get() = isCall && checkpointFacts?.kind == CheckpointFacts.Kind.Weekly
+
+/** The short call after a unit, which an older app plays as a weekly call. */
+val DayStep.unitCall: StudyCheckpointMockUnitCall?
+    get() = checkpointFacts?.unitCall
+
+/** A unit's call names its situation beside its title, once it's written. */
+@Composable
+fun blockSituation(step: DayStep): String? = step.unitCall?.let { unitCallName(it.characterName, it.scenarioTitle).situation }
 
 /** The day's own work on the learner's mistakes: their missed questions, or a pattern in them. */
 private val DayStep.fromMistakes: Boolean
@@ -108,6 +117,7 @@ fun blockTitle(step: DayStep): String {
         checkpoint != null -> {
             when {
                 checkpoint.kind == CheckpointFacts.Kind.Weekly && checkpoint.mock -> stringResource(R.string.session_block_mock_exam)
+                step.unitCall != null -> unitCallName(step.unitCall?.characterName, step.unitCall?.scenarioTitle).title
                 checkpoint.kind == CheckpointFacts.Kind.Weekly && checkpoint.call -> stringResource(R.string.session_block_conversation)
                 checkpoint.call -> stringResource(R.string.session_block_call)
                 checkpoint.rematch -> stringResource(R.string.session_block_rematch)
@@ -195,6 +205,10 @@ fun blockDetail(step: DayStep): String? {
 
         step.kind == StudyBlock.Kind.LEARN -> {
             if (step.reinforcement) stringResource(R.string.session_block_rematch_lesson) else step.canDo
+        }
+
+        step.unitCall != null -> {
+            blockSituation(step)
         }
 
         step.isWeeklyCall -> {

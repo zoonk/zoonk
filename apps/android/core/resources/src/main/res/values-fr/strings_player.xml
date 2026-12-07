@@ -4,14 +4,11 @@
   "player_action_check": "2e9881e6187f77a013a7ca4d8ffad7bb5e0100aaa495e0ce98599ce1a6e90f95",
   "player_action_confirm": "939da932ccaa319e93a22656e16d1c81b94122307846ffef0307ed2934b9d1f5",
   "player_action_continue": "bebfd4fddb4ccc820e89ab53cbe7513cb4e0e0a57f27127eee986a69ce3eb084",
-  "player_action_next": "0525c140324e16d979803ce24b80682d89077d60de12e2a0579801368069dca7",
   "player_action_next_step": "ffe7da3b5e8c7bc05a18e4e728dd6d9bdbd04e2cc7224b9513c885a5e91466c1",
   "player_action_see_answer": "474c75bc076eeb4b0c0d792801e56929f4ed9e93e56f0f1da8fabd0e1bc5d3cd",
   "player_action_see_how_it_went": "c879ef8146038c23ed7caca6ebbf98b9c8a4ebc2c941a5b723078815dd92c8e1",
   "player_action_start": "0064b61042693f9b668b0eb07222aea4cae9a514b2572b4a7986b7bc9f0df2dd",
   "player_action_try_again": "82531a005f4ad13fabc78a3bfd80348796fb7adbfe0945b11840ab5840168c35",
-  "player_activity_example_data": "4edef603f32717c8b895c4169850f1c05c5bf001ca3b13220cae99d265a9cf77",
-  "player_activity_source": "a275d08971fa4fdbcb7bde64ddf61c714c47d7bf7a54f0671647027534cb212e",
   "player_again": "303e56eaca2e7eff57af30559c8b98d93ce18883ff16b0653a980fbfe026cccb",
   "player_ai_note": "4b78fdeba5f176a73c2bcfa2753fbfae6f2641998bf65c5fb39b51ba9a709660",
   "player_already_knew": "cc358ba1285aaf0a82635bf9135f21f87f80775aa87ddaf4ed9da78d95b6da88",
@@ -213,7 +210,6 @@
     <string name="player_action_check">Vérifier</string>
     <string name="player_action_confirm">Confirmer</string>
     <string name="player_action_continue">Continuer</string>
-    <string name="player_action_next">Suivant</string>
     <string name="player_action_next_step">Prochaine étape</string>
     <string name="player_action_see_answer">Voir la réponse</string>
     <string name="player_action_see_how_it_went">Voir le résultat</string>
@@ -354,8 +350,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_sounds_like">se prononce comme %1$s</string>
     <string name="player_listen">Écouter</string>
     <string name="player_slowly">Lentement</string>
-    <string name="player_activity_example_data">Chiffres donnés à titre d’exemple, pas des données réelles</string>
-    <string name="player_activity_source">Source : %1$s</string>
     <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
     <string name="player_challenge_case">Défi · %1$s</string>
     <string name="player_challenge_what_if">Et si · %1$s</string>

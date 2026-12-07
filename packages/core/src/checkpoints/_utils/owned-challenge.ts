@@ -15,6 +15,7 @@ import {
   toLearnerBlueprint,
 } from "../../library/exams/words/learner-exam";
 import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
+import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { getSession } from "../../users/get-session";
 import { isWeeklyCall } from "./weekly-call";
 import { readSavedWeeklyFormat } from "./weekly-conversation";
@@ -114,6 +115,10 @@ export async function isChallengeCall({
   }
 
   if (!block) {
+    if (readUnitCallFact(item.facts)) {
+      return true;
+    }
+
     const activity = getWeeklyActivity(item);
     return activity ? activity === "conversation" : isWeeklyCall({ goal, userId });
   }

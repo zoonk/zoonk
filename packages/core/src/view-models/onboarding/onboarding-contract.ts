@@ -1,6 +1,6 @@
 import { type ProfileQuestion } from "@zoonk/db/enums";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
-import { getContentLocale } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -29,6 +29,7 @@ import { type PlanReadiness } from "../../plans/time-advice-contract";
 import { learningProfileUpdateSchema } from "../../profile/learning-profile-contract";
 import { profileOnboardingAnswerSchemas } from "../../profile/questions/profile-onboarding-contract";
 import { type ProfileQuestionsView } from "../../profile/questions/profile-question-contract";
+import { learnerLanguageSchema } from "./learner-language-schema";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 import { type OnboardingPlacement } from "./onboarding-placement-contract";
 import { scheduleAnswerSchema, timeZoneSchema } from "./schedule-answer-schema";
@@ -37,8 +38,6 @@ export { onboardingPlacementSchema } from "./onboarding-placement-contract";
 
 const MAX_KNOWN_SUBJECTS = 40;
 const MAX_EXAM_CHOICES = 5;
-const MIN_LANGUAGE_LENGTH = 2;
-const MAX_LANGUAGE_LENGTH = 10;
 
 export const MATERIAL_INTENTS = ["exam", "understand"] as const;
 
@@ -52,12 +51,9 @@ export const goalUnderstandingInputSchema = z
       .min(1)
       .max(MAX_GOAL_PROMPT_LENGTH)
       .meta({ description: "What the learner wants to achieve, in their own words" }),
-    language: z
-      .string()
-      .min(MIN_LANGUAGE_LENGTH)
-      .max(MAX_LANGUAGE_LENGTH)
-      .refine((language) => getContentLocale(language) !== null, "Choose a supported app language")
-      .meta({ description: "The learner's language, for titles and notes" }),
+    language: learnerLanguageSchema.meta({
+      description: "The learner's language, for titles and notes",
+    }),
     materialIntent: z
       .enum(MATERIAL_INTENTS)
       .optional()
@@ -130,6 +126,11 @@ export type UnderstoodGoalView = {
   /** Empty until research has stored notice dates. */
   examDates: OnboardingExamDate[];
   languageAim: LanguageAimView | null;
+  /**
+   * Language goals not studied for a certificate only: whether the plan leans toward speaking with
+   * people. The goal keeps the stored card's value, never one a client sends.
+   */
+  languageFocus?: LanguageFocus;
   /** The countries a language goal can pick, named in the learner's language; empty for other goals. */
   regionChoices: RegionChoice[];
 };

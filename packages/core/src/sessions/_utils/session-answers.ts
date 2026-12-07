@@ -94,6 +94,23 @@ export async function loadSessionAnswers({
   return classifyAnswers({ answers, dueItemIds: getDueItemIds(blocks), history });
 }
 
+export function countOpenedCapsules({
+  own,
+  payload,
+}: {
+  own: readonly SessionAnswer[];
+  payload: ReturnType<typeof readBlockPayload>;
+}): number {
+  const { sayIt } = payload;
+  const said = sayIt && own.some(({ id }) => id === sayIt.attemptId) ? sayIt.replacesItemIds : [];
+
+  return payload.capsules.filter(
+    ({ itemIds }) =>
+      own.some((answer) => answer.itemId && itemIds.includes(answer.itemId)) ||
+      itemIds.some((itemId) => said.includes(itemId)),
+  ).length;
+}
+
 export function getBlockAnswers({
   answers,
   block,
@@ -113,7 +130,11 @@ export function getBlockAnswers({
       ? answers.filter((answer) => answer.id === recordedAttemptId || ids.has(answer.id))
       : answers;
 
+  const sayItAttemptId = payload.sayIt?.attemptId;
+
   return restoreCheckpointAnswers({ answers: own, payload }).filter(
-    (answer) => answer.isBlockAnswer && answer.itemId !== null && itemIds.has(answer.itemId),
+    (answer) =>
+      answer.id === sayItAttemptId ||
+      (answer.isBlockAnswer && answer.itemId !== null && itemIds.has(answer.itemId)),
   );
 }

@@ -94,6 +94,7 @@ filter:
     - createStudyBlockStart
     - createStudyCatchUpBlocks
     - createStudyExtraBlock
+    - createStudySayItAnswer
     - createStudySessionStop
     - createStudySessionSummaryVisit
     - createSubjectQuestion

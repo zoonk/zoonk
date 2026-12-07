@@ -27,6 +27,7 @@ import {
   withoutReplacedAnswer,
 } from "./onboarding-answer-details";
 import { findOnboardingGoalIds } from "./onboarding-goals";
+import { loadReasonCardFocus } from "./reason-answer";
 import { saveAnswerGoal } from "./save-answer-goal";
 
 /** Goals typed together share the day's time: the main one gets the bigger share. */
@@ -245,7 +246,12 @@ export async function saveAnswerInputs({
 
         const answeredDetails = {
           ...withoutReplacedAnswer({ details, input }),
-          ...getDetailChanges({ details, input }),
+          ...getDetailChanges({
+            // oxlint-disable-next-line no-await-in-loop -- The card is read on the answer's transaction client.
+            cardFocus: own ? await loadReasonCardFocus({ goal: current, input, tx }) : undefined,
+            details,
+            input,
+          }),
           answered: [...new Set([...getAnsweredQuestions(details), input.question])],
         };
 

@@ -6,12 +6,13 @@ import { getSpeakingLevel } from "../../language/conversations/_utils/conversati
 import {
   findUnitScenario,
   getScenarioRegion,
-} from "../../language/conversations/_utils/conversation-scenario";
+} from "../../language/conversations/_utils/unit-scenario";
 import {
   type ConversationScenario,
   conversationScenarioSchema,
 } from "../../language/conversations/conversation-contract";
 import { getCheckpointMinutes } from "../../language/conversations/conversation-rules";
+import { type BlockCheckpoint } from "../../sessions/block-payload";
 import { type ChallengeCall } from "../challenge-contract";
 import { type OwnedChallenge } from "./owned-challenge";
 
@@ -41,6 +42,7 @@ async function findOpenedCall(blockId: string | null): Promise<ChallengeCall | n
   const scenario = conversationScenarioSchema.safeParse(opened.scenario);
 
   return {
+    ...(scenario.success && { characterName: scenario.data.character.name }),
     goals: toGoals(scenario.success ? scenario.data : null),
     level: opened.level,
     minutes: opened.minutes,
@@ -54,10 +56,12 @@ export async function loadChallengeCall({
   blockId,
   call,
   challenge,
+  checkpoint,
 }: {
   blockId: string | null;
   call: boolean;
   challenge: OwnedChallenge;
+  checkpoint?: BlockCheckpoint | null;
 }): Promise<ChallengeCall | null> {
   const { goal, item, userId } = challenge;
   const { targetLanguage } = goal;
@@ -72,23 +76,26 @@ export async function loadChallengeCall({
     return opened;
   }
 
+  const chapterId = checkpoint?.unitCall?.chapterId ?? checkpoint?.chapterId;
+
   const [unit, level] = await Promise.all([
-    findCheckpointUnit({ goal, planItemId: item.id }),
-    getSpeakingLevel({ goal, targetLanguage, userId }),
+    findCheckpointUnit({ chapterId, goal, planItemId: item.id }),
+    checkpoint?.callLevel ?? getSpeakingLevel({ goal, targetLanguage, userId }),
   ]);
 
   const scenario = unit
     ? await findUnitScenario({
         chapterId: unit.chapterId,
         level,
-        targetRegion: getScenarioRegion(goal),
+        targetRegion: checkpoint?.callRegion ?? getScenarioRegion(goal),
       })
     : null;
 
   return {
+    ...(chapterId && scenario && { characterName: scenario.character.name }),
     goals: toGoals(scenario),
     level,
-    minutes: getCheckpointMinutes(level),
+    minutes: checkpoint?.unitCall?.minutes ?? getCheckpointMinutes(level),
     targetLanguage,
     title: scenario?.title ?? null,
   };

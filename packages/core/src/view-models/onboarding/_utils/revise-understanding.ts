@@ -1,10 +1,12 @@
 import "server-only";
 import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { loadTargetCutoff } from "../../../exams/cutoffs/load-target-cutoff";
 import { toContentCountryView } from "../../../goals/_utils/content-country-view";
 import { isGoalRegion } from "../../../goals/_utils/goal-region";
 import { type GoalDraft } from "../../../goals/goal-contract";
 import { isLanguageAim } from "../../../language/aims/language-aims";
+import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
 import { type OnboardingDraftEdit } from "../onboarding-draft-edit-contract";
 import { getUnderstoodAim } from "./understanding-view";
@@ -70,7 +72,7 @@ function reviseGoal({
   edit,
   goal,
 }: {
-  edit: GoalEdit;
+  edit: Exclude<GoalEdit, { field: "languageFocus" }>;
   goal: UnderstoodGoalView;
 }): UnderstoodGoalView | null {
   switch (edit.field) {
@@ -110,6 +112,28 @@ function reviseGoal({
     default:
       return null;
   }
+}
+
+function getCardFocus(goal: UnderstoodGoalView): { languageFocus?: LanguageFocus } {
+  const { details = {}, kind } = goal.draft;
+
+  return canHaveLanguageFocus({ details, kind })
+    ? { languageFocus: goal.languageFocus ?? "balanced" }
+    : {};
+}
+
+function reviseAnyGoal({
+  edit,
+  goal,
+}: {
+  edit: GoalEdit;
+  goal: UnderstoodGoalView;
+}): UnderstoodGoalView | null {
+  if (edit.field !== "languageFocus") {
+    return reviseGoal({ edit, goal });
+  }
+
+  return goal.languageFocus ? { ...goal, languageFocus: edit.value } : null;
 }
 
 function setTextDetail({
@@ -158,7 +182,7 @@ export async function reviseUnderstanding({
   }
 
   const goal = understanding.goals[edit.goal];
-  const revised = goal ? reviseGoal({ edit, goal }) : null;
+  const revised = goal ? reviseAnyGoal({ edit, goal }) : null;
 
   if (!revised) {
     return null;
@@ -173,7 +197,8 @@ export async function reviseUnderstanding({
   return {
     ...understanding,
     goals: understanding.goals.with(edit.goal, {
-      ...revised,
+      ...withoutKey(revised, "languageFocus"),
+      ...getCardFocus(revised),
       cutoff,
       languageAim: getUnderstoodAim(revised.draft),
     }),

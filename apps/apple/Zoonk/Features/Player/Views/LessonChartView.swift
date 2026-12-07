@@ -2,9 +2,6 @@ import Accessibility
 import Charts
 import SwiftUI
 
-/// A chart in a lesson or a question, main's `ChartVisual`. A bar chart whose category names don't
-/// fit under its bars, or whose bars would thin to slivers, runs its bars sideways, each name in
-/// full above its bars.
 struct LessonChartView: View {
   let chart: LessonChart
 
@@ -23,9 +20,7 @@ struct LessonChartView: View {
 
       plot
 
-      if let source = chart.source {
-        LessonChartSource(source: source)
-      }
+      DataNote(source: chart.source, url: chart.sourceUrl.flatMap(URL.init(string:)))
     }
     .onGeometryChange(for: Double.self) {
       $0.size.width
@@ -51,7 +46,7 @@ struct LessonChartView: View {
     } else {
       UprightChart(
         chart: chart, format: format, scale: scale, nameRoom: nameRoom,
-        showsValues: nameRoom.map(format.valuesFit) == true)
+        showsValues: nameRoom != nil)
     }
   }
 
@@ -165,7 +160,7 @@ struct LessonSeriesMark {
 }
 
 /// What a chart's text says and how wide it draws, so a layout can tell what fits before drawing.
-private struct LessonChartFormat {
+struct LessonChartFormat {
   static let label = TypeStyle.meta
   static let value = TypeStyle.meta.weight(.medium)
   /// What Swift Charts adds beside the value axis's widest label: its tick and the gap after it.
@@ -201,11 +196,11 @@ private struct LessonChartFormat {
   }
 
   func value(_ value: Double) -> String {
-    ActivityNumberFormat.format(value, unit: numberUnit)
+    LessonVisualValue.format(value, unit: numberUnit)
   }
 
   func spoken(_ value: Double) -> String {
-    ActivityNumberFormat.format(value, unit: chart.unit)
+    LessonVisualValue.format(value, unit: chart.unit)
   }
 
   /// The width a name has under its upright bars: its band, as Swift Charts splits the plot left of
@@ -230,7 +225,7 @@ private struct LessonChartFormat {
 
   func barsFitUpright(_ nameRoom: Double) -> Bool {
     LessonChartNames.fitUnderBars(chart.categories, band: nameRoom) { self.width(Self.label, $0) }
-      && LessonChartBars.fitSideBySide(band: nameRoom + Self.nameGap, series: chart.series.count)
+      && valuesFit(nameRoom)
   }
 
   /// What VoiceOver reads for a category: each series' value, named when there are several.
@@ -551,16 +546,6 @@ struct LessonChartCaption: View {
   }
 }
 
-struct LessonChartSource: View {
-  let source: String
-
-  var body: some View {
-    Text("Source: \(source)", tableName: "Player")
-      .typeStyle(.meta)
-      .foregroundStyle(.mutedForeground)
-  }
-}
-
 /// Audio Graphs for sideways bars, which Swift Charts gives upright ones on its own. The values'
 /// axis is the descriptor's y axis whichever way the bars run.
 private struct SidewaysBarsDescriptor: AXChartDescriptorRepresentable {
@@ -568,7 +553,7 @@ private struct SidewaysBarsDescriptor: AXChartDescriptorRepresentable {
   let scale: LessonChartScale
 
   func makeChartDescriptor() -> AXChartDescriptor {
-    let spoken = { (value: Double) in ActivityNumberFormat.format(value, unit: chart.unit) }
+    let spoken = { (value: Double) in LessonVisualValue.format(value, unit: chart.unit) }
 
     return AXChartDescriptor(
       title: chart.title,

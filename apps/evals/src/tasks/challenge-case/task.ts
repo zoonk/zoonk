@@ -10,7 +10,10 @@ import {
 } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/challenge-script";
 import { checkWrittenChallenge } from "@zoonk/core/library/challenges/challenge-case-content";
-import { checkChallengePlan } from "@zoonk/core/library/challenges/challenge-plan-check";
+import {
+  checkChallengePlan,
+  drawChallengePlan,
+} from "@zoonk/core/library/challenges/challenge-plan-check";
 import { PLAIN_LANGUAGE_CRITERION, readCriteria } from "../plain-language-criterion";
 import { challengeAnswerKeys } from "./answer-keys";
 import { CHALLENGE_CASE_SCORE_CATEGORIES } from "./score-categories";
@@ -18,20 +21,26 @@ import { TEST_CASES } from "./test-cases";
 
 async function generateFirstChallengeDraft(params: ChallengeCaseParams) {
   const plan = await generateChallengePlan(params);
+  const tables = params.data ?? [];
+  const drawn = drawChallengePlan({ plan: plan.data, tables });
 
-  const problems = checkChallengePlan({
-    language: params.language,
-    plan: plan.data,
-    skills: params.skills,
-    variant: params.variant,
-  });
+  const problems = [
+    ...drawn.problems,
+    ...checkChallengePlan({
+      language: params.language,
+      plan: drawn.plan,
+      skills: params.skills,
+      tables,
+      variant: params.variant,
+    }),
+  ];
 
   if (problems.length > 0) {
     throw new Error(problems.join("\n"));
   }
 
-  const script = await generateChallengeScript({ ...params, plan: plan.data });
-  const { written, missing } = assembleChallengeCase({ plan: plan.data, script: script.data });
+  const script = await generateChallengeScript({ ...params, plan: drawn.plan });
+  const { written, missing } = assembleChallengeCase({ plan: drawn.plan, script: script.data });
 
   if (missing.length > 0) {
     throw new Error(`The script left out ${missing.join(", ")}`);
@@ -47,9 +56,9 @@ async function generateFirstChallengeDraft(params: ChallengeCaseParams) {
 }
 
 const checkOutput: TaskCodeChecks = ({ output, testCase }) => {
-  const { language, variant } = testCase.userInput as ChallengeCaseParams;
+  const { data = [], language, variant } = testCase.userInput as ChallengeCaseParams;
   const written = JSON.parse(output) as WrittenChallengeCase;
-  const { problems } = checkWrittenChallenge({ language, variant, written });
+  const { problems } = checkWrittenChallenge({ language, tables: data, variant, written });
 
   return {
     blockingProblems: problems,

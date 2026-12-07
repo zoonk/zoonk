@@ -15,6 +15,10 @@ export const CHECKPOINT_CALL_BLOCK_MINUTES = 6;
 
 const POINTS_PER_OBJECTIVE = 10;
 
+export function getUnitCallMinutes(level: CefrLevel): number {
+  return level === "A1" ? 1 : 2;
+}
+
 export function getCheckpointMinutes(level: CefrLevel): number {
   return CHECKPOINT_MINUTES[level];
 }

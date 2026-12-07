@@ -1080,7 +1080,6 @@ private fun PrimaryLabel.text(): Int =
         PrimaryLabel.Check -> R.string.player_action_check
         PrimaryLabel.Confirm -> R.string.player_action_confirm
         PrimaryLabel.Continue -> R.string.player_action_continue
-        PrimaryLabel.Next -> R.string.player_action_next
         PrimaryLabel.NextStep -> R.string.player_action_next_step
         PrimaryLabel.SeeAnswer -> R.string.player_action_see_answer
         PrimaryLabel.SeeHowItWent -> R.string.player_action_see_how_it_went

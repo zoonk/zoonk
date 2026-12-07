@@ -1,4 +1,5 @@
 export const DETECTOR_SCAN_PLOT = {
+  drawnFrom: null,
   kind: "plot" as const,
   references: [],
   series: [
@@ -15,6 +16,7 @@ export const DETECTOR_SCAN_PLOT = {
     },
   ],
   source: null,
+  sourceUrl: null,
   title: "Detector scan",
   xLabel: "Detector position",
   xUnit: "mm",
@@ -23,6 +25,7 @@ export const DETECTOR_SCAN_PLOT = {
 };
 
 export const FILL_WEIGHT_PLOT = {
+  drawnFrom: null,
   kind: "plot" as const,
   references: [
     { label: "Upper limit", y: 503 },
@@ -48,6 +51,7 @@ export const FILL_WEIGHT_PLOT = {
     },
   ],
   source: null,
+  sourceUrl: null,
   title: "Bottle fill weight, last 10 days",
   xLabel: "Day",
   xUnit: null,
@@ -56,6 +60,7 @@ export const FILL_WEIGHT_PLOT = {
 };
 
 export const FINE_SCAN_PLOT = {
+  drawnFrom: null,
   kind: "plot" as const,
   references: [{ label: "Needed tonight", y: 960 }],
   series: [
@@ -77,6 +82,7 @@ export const FINE_SCAN_PLOT = {
     },
   ],
   source: null,
+  sourceUrl: null,
   title: "Finer scan, B to D",
   xLabel: "Detector position",
   xUnit: "mm",
