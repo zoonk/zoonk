@@ -578,6 +578,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - The learner's first lesson already teaches FIRST_SKILL, which builds Compose screens in Kotlin: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the Kotlin basics its later lessons use (such as values, variables and functions), in phase 1 before it, so the plan never teaches those basics after the screens that use them
       - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite
     `,
+    expected: { firstSkillBuildsOn: [["kotlin"]] },
     id: "en-android-app-first-skill-needs-kotlin",
     userInput: {
       firstSkill: {
@@ -602,6 +603,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       - The learner's first lesson already teaches FIRST_SKILL, which works with vector components, lengths and dot products: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the algebra its later lessons use (such as equations, powers and roots), in phase 1 before it, so the plan never teaches that algebra after vector and cross product lessons
       - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite
     `,
+    expected: { firstSkillBuildsOn: [["algebra", "equation", "expression"]] },
     id: "en-multivariable-first-skill-needs-algebra",
     userInput: {
       firstSkill: {

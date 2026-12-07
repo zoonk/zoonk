@@ -360,9 +360,11 @@ function listBuiltOn(graph: SkillGraphOutput, key: string): Set<string> {
  * after only what it builds on.
  */
 function checkFirstSkill({
+  expected,
   graph,
   input,
 }: {
+  expected?: SkillGraphExpected;
   graph: SkillGraphOutput;
   input: SkillGraphCase;
 }): ExpectedCheck[] {
@@ -382,6 +384,18 @@ function checkFirstSkill({
     first.phase === 1 &&
     graph.skills.slice(0, index).every((skill) => builtOn.has(skill.key) && skill.phase === 1);
 
+  const needs = expected?.firstSkillBuildsOn;
+
+  const listsBase =
+    !needs ||
+    graph.skills.some(
+      (skill) =>
+        first?.prerequisites.includes(skill.key) &&
+        needs.every((terms) =>
+          terms.some((term) => skill.name.toLowerCase().includes(term.toLowerCase())),
+        ),
+    );
+
   return [
     {
       criterion: "orderAndPrerequisites",
@@ -389,6 +403,16 @@ function checkFirstSkill({
         ? null
         : "The graph doesn't start with FIRST_SKILL as given, after only what it builds on.",
     },
+    ...(needs
+      ? [
+          {
+            criterion: "orderAndPrerequisites",
+            problem: listsBase
+              ? null
+              : "FIRST_SKILL doesn't list the basics its later lessons use as a prerequisite.",
+          },
+        ]
+      : []),
   ];
 }
 
@@ -433,7 +457,7 @@ function checkExpected({
           ...checkNarrowShape({ expected, graph }),
         ]
       : []),
-    ...checkFirstSkill({ graph, input }),
+    ...checkFirstSkill({ expected, graph, input }),
     ...checkLanguageBands({ graph, input }),
     ...(outline && section ? checkWrittenOptions({ graph, outline, section }) : []),
     ...(outline ? checkDomainShares({ graph, outline }) : []),
