@@ -66,7 +66,6 @@ describe(keepOpeningFirst, () => {
         examWeight: null,
         key: "pathogens",
         level: "beginner",
-        libraryId: "skill-id",
         name: "Identify pathogens",
         outcome: false,
         phase: 1,
@@ -97,5 +96,37 @@ describe(keepOpeningFirst, () => {
     ]);
 
     expect(kept.graph.courses.map((course) => course.key)).toStrictEqual(["immunology", "biology"]);
+  });
+
+  it("teaches what the opening builds on before it, in the first phase", () => {
+    const graph: GoalSkillGraph = {
+      courses: [
+        { countrySpecific: false, key: "immunology", levels: ["beginner"], title: "Immunology" },
+      ],
+      estimatedHours: 10,
+      phases: [
+        { estimatedHours: 5, milestone: "", title: "First steps" },
+        { estimatedHours: 5, milestone: "", title: "Going further" },
+      ],
+      skills: [
+        skill({ key: "pathogens", name: "Spot pathogens", prerequisites: ["cells"] }),
+        skill({ key: "vaccines", name: "Explain vaccines", prerequisites: ["pathogens"] }),
+        skill({ key: "microscope", name: "Use a microscope", phase: 2 }),
+        skill({ key: "cells", name: "Describe a cell", phase: 2, prerequisites: ["microscope"] }),
+        skill({ key: "tissues", name: "Describe tissues", phase: 2, prerequisites: ["cells"] }),
+      ],
+    };
+
+    const kept = keepOpeningFirst({ graph, opening });
+
+    expect(
+      kept.graph.skills.map((item) => [item.key, item.phase, item.prerequisites]),
+    ).toStrictEqual([
+      ["microscope", 1, []],
+      ["cells", 1, ["microscope"]],
+      ["pathogens", 1, ["cells"]],
+      ["vaccines", 1, ["pathogens"]],
+      ["tissues", 2, ["cells"]],
+    ]);
   });
 });
