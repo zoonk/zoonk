@@ -2,6 +2,7 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 import { type PrFacts, readPrFacts } from "./pr-facts.mts";
+import { titleProblem } from "./title.mts";
 // oxlint-disable-next-line import/consistent-type-specifier-style -- `mdast` is types only: Node's type stripping keeps an import of inline type specifiers, which then fails to load.
 import type { Nodes } from "mdast";
 
@@ -71,8 +72,11 @@ export function prProgress(facts: PrFacts): PrProgress {
     .filter((check) => check.outcome === "failed")
     .map((check) => check.name);
 
+  const title = titleProblem(facts.title);
+
   const problems = [
     ...(facts.open ? [] : ["it is not open"]),
+    ...(title === null ? [] : [title.replace(/^The /u, "the ").replace(/\.$/u, "")]),
     ...(facts.isDraft ? ["it is still a draft"] : []),
     ...(facts.conflicts
       ? ["it conflicts with its base branch, so GitHub runs no CI on it: merge the base branch in"]
