@@ -7431,7 +7431,7 @@
       }
     },
     "Group" : {
-      "comment" : "[button] A noun on a palette of pattern parts: a group of characters.",
+      "comment" : "[noun] A noun on a palette of pattern parts: a group of characters.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7442,7 +7442,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agrupar"
+            "value" : "Grupo"
           }
         },
         "fr" : {
