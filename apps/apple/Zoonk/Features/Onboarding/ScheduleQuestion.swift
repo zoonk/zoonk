@@ -416,6 +416,7 @@ struct ScheduleQuestion: View {
     }
     .typeStyle(.body)
     .buttonStyle(.borderless)
+    .layoutCellControl("link")
   }
 
   private func dateLinkLabel(dated: Bool) -> Text {

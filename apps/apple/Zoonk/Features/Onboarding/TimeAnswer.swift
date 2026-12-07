@@ -27,7 +27,7 @@ struct TimeAnswer: View {
     let failed = line == .askFailed || line == .findFailed
     let offer = ScheduleTime.offer(line: line, minutes: minutes)
 
-    VStack(alignment: .leading, spacing: 8) {
+    let answer = VStack(alignment: .leading, spacing: 8) {
       if let lineWords {
         Text(lineWords)
           .foregroundStyle(.mutedForeground)
@@ -55,7 +55,14 @@ struct TimeAnswer: View {
     .typeStyle(.body)
     .buttonStyle(.outline)
     .controlSize(.small)
-    .layoutSectionText(lineWords.map { Text($0) })
+
+    Group {
+      if lineWords != nil || failed || offer != nil {
+        answer.layoutSectionText(lineWords.map { Text($0) })
+      } else {
+        answer
+      }
+    }
     .opacity(updating ? 0.5 : 1)
     .announcesStatus(line.isBusy || updating ? nil : lineWords)
   }

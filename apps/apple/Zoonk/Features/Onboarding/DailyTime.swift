@@ -167,5 +167,6 @@ struct DailyTimeRow<Time: View>: View {
         .accessibilityHidden(true)
       }
     }
+    .layoutBlock(.readout)
   }
 }
