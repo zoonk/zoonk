@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { goBackToApp } from "../shell/app-history";
 import {
   EMPTY_QUEUE,
   type FlowState,
@@ -21,6 +22,8 @@ import {
 } from "./_utils/answered-step";
 import { type OnboardingActions, type OnboardingNavigation } from "./onboarding-actions";
 
+type LeaveControl = "close" | "menu";
+
 /**
  * The steps' state with their answers on their way: an answer shows the next screen at once and goes
  * out behind it, one at a time and in order. A reply from before Start over is dropped.
@@ -31,7 +34,7 @@ export function useAnswerQueue({
   onboarding,
 }: {
   actions: Pick<OnboardingActions, "answer">;
-  navigation: Pick<OnboardingNavigation, "replaceSteps">;
+  navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
   onboarding: OnboardingView;
 }) {
   const [state, setState] = useState<FlowState>(() => ({
@@ -40,6 +43,9 @@ export function useAnswerQueue({
     queue: EMPTY_QUEUE,
     view: onboarding,
   }));
+
+  const [leaving, setLeaving] = useState<LeaveControl | null>(null);
+  const leaveRequested = useRef(false);
 
   // The answer out now, so a re-run effect never sends it twice; and the visit replies belong to.
   const out = useRef<number | null>(null);
@@ -61,7 +67,7 @@ export function useAnswerQueue({
 
       if (outcome?.status === "saved") {
         // "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal's page.
-        if (outcome.onboarding.goal.id !== goalId) {
+        if (outcome.onboarding.goal.id !== goalId && !leaveRequested.current) {
           navigation.replaceSteps(outcome.onboarding.goal.id);
         }
 
@@ -71,6 +77,9 @@ export function useAnswerQueue({
 
         return;
       }
+
+      leaveRequested.current = false;
+      setLeaving(null);
 
       if (outcome?.status === "dayTooShort" || outcome?.status === "refused") {
         const dayTooShort =
@@ -98,9 +107,29 @@ export function useAnswerQueue({
     void send({ answer, goalId: state.view.goal.id });
   }, [state.queue, state.view.goal.id]);
 
+  const leave = useEffectEvent(() => {
+    if (!goBackToApp()) {
+      navigation.toToday();
+    }
+  });
+
+  const drained = state.queue.answers.length === 0;
+
+  useEffect(() => {
+    if (leaving && drained) {
+      leave();
+    }
+  }, [drained, leaving]);
+
+  const canLeave = !leaving && !state.queue.failed && !state.queue.refused;
+
   return {
     /** Takes the answer for the screen shown; one that decides what follows keeps its screen until it's saved. */
     answer: (input: OnboardingAnswerInput) => {
+      if (leaveRequested.current) {
+        return;
+      }
+
       const step = state.current;
 
       setState((previous) =>
@@ -118,6 +147,19 @@ export function useAnswerQueue({
       out.current = null;
       setState((previous) => ({ ...previous, queue: EMPTY_QUEUE }));
     },
+    leaveControl: (control: LeaveControl, disabled: boolean) => ({
+      busy: leaving === control,
+      disabled: disabled || !canLeave,
+      onPress: () => {
+        if (disabled || !canLeave || leaveRequested.current) {
+          return;
+        }
+
+        leaveRequested.current = true;
+        setLeaving(control);
+      },
+    }),
+    leaving: leaving !== null,
     retry: () => setState(retryAnswers),
     setState,
     state,

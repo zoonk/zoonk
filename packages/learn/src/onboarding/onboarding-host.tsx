@@ -92,6 +92,7 @@ export type OnboardingBar = {
   /** While a request that moves the learner on is out, Back waits with it. */
   backDisabled?: boolean;
   end?: ReactNode;
+  leave?: { busy: boolean; disabled: boolean; onPress: () => void };
   middle?: ReactNode;
   onBack?: () => void;
   /** The learner pressed ✕, before the page changes. */

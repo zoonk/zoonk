@@ -235,8 +235,7 @@ export function StepsFlow({
   planActions,
   routes,
 }: StepsFlowProps) {
-  const queue = useAnswerQueue({ actions, navigation, onboarding });
-  const { setState, state } = queue;
+  const { setState, state, ...queue } = useAnswerQueue({ actions, navigation, onboarding });
   const [scheduleDraft, setScheduleDraft] = useState<ScheduleDraft | null>(null);
 
   const restart = useStartOver({
@@ -252,6 +251,8 @@ export function StepsFlow({
   // What the learner sees ahead: the steps whose answers are on their way are behind them.
   const shown: FlowState = { ...state, view: { ...state.view, steps: getStepsAhead(state) } };
   const waitingOnAnswer = state.queue.waitingOn !== null && !state.queue.failed;
+  const pending = waitingOnAnswer || restart.pending || queue.leaving;
+  const close = queue.leaveControl("close", restart.pending);
 
   /** The screen moves on with the answer; it always took, so callers that wait for it go on at once. */
   const answer = (input: OnboardingAnswerInput) => {
@@ -284,18 +285,24 @@ export function StepsFlow({
     <StepsFlowFrame actions={actions} generation={generation} setState={setState} state={state}>
       <OnboardingFrame
         bar={{
+          backDisabled: queue.leaving,
           end: isPlan ? null : (
             <StepsBarEnd
               canSkipAll={profile.progress?.canSkipAll ?? false}
-              disabled={restart.pending || waitingOnAnswer}
+              disabled={pending}
+              finishLater={queue.leaveControl("menu", restart.pending)}
               onSkipProfile={(forever) => void answer({ forever, question: "skipProfile" })}
               profile={isProfile}
               onStartOver={restart.startOver}
             />
           ),
+          leave: close,
           middle: stepBarProgress(shown),
           // Answers change in "Adjust" now, not by going back through the questions.
-          onBack: state.history.length > 0 && !isPlan && !waitingOnAnswer ? back : undefined,
+          onBack:
+            state.history.length > 0 && !isPlan && !waitingOnAnswer && !close.busy
+              ? back
+              : undefined,
         }}
         failure={
           restart.failed ? (
@@ -318,7 +325,7 @@ export function StepsFlow({
               onAnswer={answer}
               onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
               onViewChange={(view) => setState((previous) => ({ ...previous, view }))}
-              pending={waitingOnAnswer || restart.pending}
+              pending={pending}
               plan={{ buddy, initialPlan: pagePlan, planActions }}
               profile={profile}
               routes={routes}

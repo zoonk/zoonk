@@ -5,7 +5,7 @@ import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
-import { mapGoalSkills } from "./onboarding-fixtures";
+import { ANSWERED, createMappedGoal, mapGoalSkills } from "./onboarding-fixtures";
 
 const BEFORE_ABOUT_YOU = ["purpose", "targetDate", "level", "buddy"];
 
@@ -99,6 +99,62 @@ test("a second tap on the button that moved on answers nothing on the next quest
   await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 });
 
+test("Finish later waits for both answers and resumes after them", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await createGoalAtAboutYou(noProgressUser.id);
+  const release = Promise.withResolvers<null>();
+  let held = false;
+
+  await page.route(answersOf(goal.id), async (route) => {
+    if (!held) {
+      held = true;
+      await release.promise;
+    }
+
+    await route.continue();
+  });
+
+  await page.goto(`/start/${goal.id}`);
+
+  try {
+    const skip = page.getByRole("button", { exact: true, name: "Skip" });
+
+    await skip.click();
+
+    await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeFocused();
+    await expect.poll(() => held).toBe(true);
+
+    await skip.press("Enter");
+
+    await expect(page.getByRole("heading", { name: "What do you like to watch?" })).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "More" }).click();
+    await page.getByRole("menuitem", { name: "Finish later" }).click();
+
+    await expect(page.getByRole("button", { exact: true, name: "More" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+
+    await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));
+  } finally {
+    release.resolve(null);
+  }
+
+  await expect(page).toHaveURL(/\/today$/u);
+
+  await expect(readQuestions(noProgressUser.id)).resolves.toStrictEqual([
+    { outcome: "declined", question: "work" },
+    { outcome: "declined", question: "studies" },
+  ]);
+
+  await page.getByRole("link", { exact: true, name: "Continue" }).click();
+
+  await expect(page.getByRole("heading", { name: "What do you like to watch?" })).toBeVisible();
+});
+
 test("skipping the role opens the date question while the declined answer saves", async ({
   noProgressUser,
   userWithoutProgress: page,
@@ -143,6 +199,70 @@ test("skipping the role opens the date question while the declined answer saves"
 
   expect(saved.details).not.toHaveProperty("role");
   expect(saved.details).not.toHaveProperty("targetPosition");
+});
+
+test("closing setup waits for the save and stays on failure so it can be retried", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await createMappedGoal(noProgressUser.id);
+
+  await prisma.goal.update({
+    data: {
+      details: { answered: ANSWERED.filter((step) => step !== "schedule"), subject: "algebra" },
+    },
+    where: { id: goal.id },
+  });
+
+  const fail = Promise.withResolvers<null>();
+  let held = false;
+
+  await page.route(answersOf(goal.id), async (route) => {
+    if (!held) {
+      held = true;
+      await fail.promise;
+      await route.abort("failed");
+      return;
+    }
+
+    await route.continue();
+  });
+
+  await page.goto(`/start/${goal.id}`);
+  const leave = page.getByRole("button", { exact: true, name: "Leave" });
+  const setupURL = new RegExp(`/start/${goal.id}$`, "u");
+
+  try {
+    await page.getByLabel("Time a day", { exact: true }).selectOption("45");
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    await expect.poll(() => held).toBe(true);
+
+    await leave.click();
+
+    await expect(leave).toHaveAttribute("aria-busy", "true");
+    await expect(page).toHaveURL(setupURL);
+  } finally {
+    fail.resolve(null);
+  }
+
+  await expect(
+    page.getByRole("alert").filter({ hasText: "That didn't go through." }),
+  ).toBeVisible();
+
+  await expect(page).toHaveURL(setupURL);
+
+  await page.getByRole("button", { exact: true, name: "Try again" }).click();
+
+  await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+
+  await leave.click();
+
+  await expect(page).toHaveURL(/\/today$/u);
+
+  await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    dailyMinutes: 45,
+  });
 });
 
 test("an answer that doesn't reach the server says so where the learner is, and Try again sends it", async ({
