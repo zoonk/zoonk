@@ -982,6 +982,32 @@ describe("onboarding a new goal", () => {
     expect(saved.details).not.toHaveProperty("level");
   });
 
+  it("saves known subjects picked before the exam's first words under the names the exam now uses", async () => {
+    const user = await useLearner();
+    const blueprint = await examBlueprintFixture({ language: "en" });
+
+    await prisma.examBlueprintWords.create({
+      data: { examBlueprintId: blueprint.id, language: "en", words: { Математика: "Mathematics" } },
+    });
+
+    const goal = await goalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      language: "en",
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    await answerOnboardingQuestion({
+      goalId: goal.id,
+      input: { knownSubjects: ["Математика"], level: null, question: "level" },
+    });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      details: { knownSubjects: ["Mathematics"] },
+    });
+  });
+
   it("replaces the subjects the learner knows when they go back and answer again", async () => {
     await useLearner();
     const [goal] = await createGoal([draft({ kind: "exam", title: "Pass IELTS" })]);

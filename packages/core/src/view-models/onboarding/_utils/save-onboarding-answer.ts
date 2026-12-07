@@ -9,6 +9,7 @@ import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { refreshTestSummary } from "../../../learner/placement/_utils/test-sitting";
 import { ensureGoalExamWords } from "../../../library/exams/words/ensure-exam-words";
+import { loadSubmittedName } from "../../../library/exams/words/submitted-names";
 import { getPlanState } from "../../../plans/_utils/plan-context";
 import { type PlanOperation } from "../../../plans/plan-contract";
 import { fromIsoDate, toIsoDate } from "../../../plans/planner/plan-calendar";
@@ -147,6 +148,26 @@ function findStoppedAnswer({
   return onlyIfMissing && hasGoalAnswer({ current, input, picked }) ? "saved" : null;
 }
 
+/** Subjects picked on a level question shown before the exam's first words keep their old names. */
+async function wordSubmittedSubjects({
+  goal,
+  input,
+}: {
+  goal: Goal;
+  input: GoalAnswerInput;
+}): Promise<GoalAnswerInput> {
+  if (input.question !== "level" || !input.knownSubjects?.length || !goal.examBlueprintId) {
+    return input;
+  }
+
+  const word = await loadSubmittedName({
+    examBlueprintId: goal.examBlueprintId,
+    language: goal.language,
+  });
+
+  return { ...input, knownSubjects: input.knownSubjects.map((subject) => word(subject)) };
+}
+
 /** `onlyIfMissing` saves nothing when the goal already holds an answer to the question. */
 export async function saveAnswerInputs({
   goal,
@@ -183,6 +204,7 @@ export async function saveAnswerInputs({
       : null;
 
   await ensureGoalExamWords(goal);
+  const answer = await wordSubmittedSubjects({ goal, input });
   const changedGoalIds: string[] = [];
 
   const saved = await writeLearnerChange<OnboardingAnswerWrite>(
@@ -193,14 +215,19 @@ export async function saveAnswerInputs({
         where: { id: { in: goalIds }, userId: goal.userId },
       });
 
-      const stopped = findStoppedAnswer({ currentGoals, goalId: goal.id, input, onlyIfMissing });
+      const stopped = findStoppedAnswer({
+        currentGoals,
+        goalId: goal.id,
+        input: answer,
+        onlyIfMissing,
+      });
 
       if (stopped) {
         return unchanged({ status: stopped });
       }
 
       for (const current of currentGoals) {
-        if (isInvalidGoalAnswer({ current, input })) {
+        if (isInvalidGoalAnswer({ current, input: answer })) {
           return unchanged({ status: "invalid" });
         }
 
@@ -214,7 +241,7 @@ export async function saveAnswerInputs({
 
         const timeZone = getAnswerTimeZone({
           goal: current,
-          timeZone: input.question === "schedule" ? input.timeZone : undefined,
+          timeZone: answer.question === "schedule" ? answer.timeZone : undefined,
         });
 
         const today = getDateInTimeZone({ date: new Date(), timeZone });
@@ -222,7 +249,7 @@ export async function saveAnswerInputs({
         const schedule = getAnswerSchedule({
           currentId: current.id,
           goalId: goal.id,
-          input,
+          input: answer,
           shares,
           weekends,
         });
@@ -245,21 +272,23 @@ export async function saveAnswerInputs({
         });
 
         const answeredDetails = {
-          ...withoutReplacedAnswer({ details, input }),
+          ...withoutReplacedAnswer({ details, input: answer }),
           ...getDetailChanges({
-            // oxlint-disable-next-line no-await-in-loop -- The card is read on the answer's transaction client.
-            cardFocus: own ? await loadReasonCardFocus({ goal: current, input, tx }) : undefined,
+            cardFocus: own
+              ? // oxlint-disable-next-line no-await-in-loop -- The card is read on the answer's transaction client.
+                await loadReasonCardFocus({ goal: current, input: answer, tx })
+              : undefined,
             details,
-            input,
+            input: answer,
           }),
-          answered: [...new Set([...getAnsweredQuestions(details), input.question])],
+          answered: [...new Set([...getAnsweredQuestions(details), answer.question])],
         };
 
         // oxlint-disable-next-line no-await-in-loop -- Choices are validated on the answer's transaction client.
         const operations = await getAnswerOperations({
           current: { ...current, details: answeredDetails },
           goalId: goal.id,
-          input,
+          input: answer,
           schedule,
           state,
           tx,
@@ -276,22 +305,24 @@ export async function saveAnswerInputs({
         }
 
         const data = {
-          ...(own && getCountryAnswerData(input)),
+          ...(own && getCountryAnswerData(answer)),
           dailyMinutes: applied.state.goal.dailyMinutes,
           ...(own && { details: answeredDetails }),
           targetDate: applied.state.goal.targetDate
             ? fromIsoDate(applied.state.goal.targetDate)
             : null,
           timezone:
-            input.question === "schedule" ? (input.timeZone ?? current.timezone) : current.timezone,
+            answer.question === "schedule"
+              ? (answer.timeZone ?? current.timezone)
+              : current.timezone,
         };
 
         // oxlint-disable-next-line no-await-in-loop -- Answers and their owed work share the transaction.
-        const goalChanged = await saveAnswerGoal({ current, data, input, own, tx });
+        const goalChanged = await saveAnswerGoal({ current, data, input: answer, own, tx });
 
         // oxlint-disable-next-line no-await-in-loop -- Shared answers commit on one transaction client.
         const settingsChanged = await saveAnswerSettings(tx, {
-          input,
+          input: answer,
           plan: current.plan,
           previous: state.settings,
           settings: applied.state.settings,

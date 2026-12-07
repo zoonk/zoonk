@@ -3,7 +3,7 @@ import "server-only";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
-import { loadExamWords } from "../../library/exams/words/exam-words-store";
+import { loadSubmittedName } from "../../library/exams/words/submitted-names";
 import { type WritingNeedsChoice } from "../essays/writing-contract";
 import { getAnytimeMockAccess } from "./_utils/anytime-mock-access";
 import {
@@ -45,16 +45,12 @@ async function resolveChosenOption({
     return option;
   }
 
-  const words = await loadExamWords({
+  const word = await loadSubmittedName({
     examBlueprintId: goal.examBlueprintId,
     language: goal.language,
   });
 
-  const worded = Object.hasOwn(words, area) ? words[area] : null;
-
-  return worded
-    ? resolveAnytimeOption({ choice: { shape: { ...input.shape, area: worded } }, setup })
-    : null;
+  return resolveAnytimeOption({ choice: { shape: { ...input.shape, area: word(area) } }, setup });
 }
 
 export async function startAnytimeMock({

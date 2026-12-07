@@ -4,11 +4,11 @@ import "server-only";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
-import { loadExamWords } from "../../library/exams/words/exam-words-store";
 import {
   loadLearnerBlueprint,
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
+import { loadSubmittedName } from "../../library/exams/words/submitted-names";
 import { applyChangeNow } from "../../plans/_utils/apply-plan-change";
 import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { type PlanContext } from "../../plans/_utils/plan-context";
@@ -59,9 +59,11 @@ export async function findOfferedChoices({
   if (picked.every((choice) => choice !== null)) {
     return picked;
   }
-  // A form opened before the first wording still submits the names it showed.
-  const words = await loadExamWords({ examBlueprintId: blueprint.id, language: goal.language }, db);
-  const word = (text: string) => (Object.hasOwn(words, text) ? (words[text] ?? text) : text);
+
+  const word = await loadSubmittedName(
+    { examBlueprintId: blueprint.id, language: goal.language },
+    db,
+  );
 
   const offered = choices.flatMap(
     (choice, index) =>
