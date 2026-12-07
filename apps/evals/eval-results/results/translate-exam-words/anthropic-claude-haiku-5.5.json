@@ -7,90 +7,6 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 1289,
-          "outputTokens": 198,
-          "reasoningTokens": 35
-        }
-      },
-      "outputHash": "0818603feb8c937553b20076495ee966e0694813e999715caeaedb21a922e8cb",
-      "steps": [
-        {
-          "conclusion": "All 11 translations are present and distinct, but they are keyed by Russian source text rather than by line number. The required numbered correspondence is missing.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "“Mathematics (Advanced Level)” would be more immediately recognizable to English speakers than “Mathematics (Profile Level),” though the current wording correctly distinguishes it from Basic Level.",
-          "kind": "potentialImprovements",
-          "score": 9
-        }
-      ],
-      "testCase": {
-        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The exam's name is written in Latin letters as English speakers write it (\"EGE\", or \"Unified State Exam (EGE)\"), never left in Cyrillic.\n- The subjects read as an English speaker names them: Russian Language, Mathematics (the advanced/profile level kept apart from the basic level), Social Studies, History, Physics.\n- \"Часть 1\" and \"Часть 2\" are \"Part 1\" and \"Part 2\".",
-        "id": "en-ege-names-1",
-        "userInput": {
-          "exam": "ЕГЭ",
-          "language": "en",
-          "lines": [
-            {
-              "kind": "examName",
-              "text": "ЕГЭ"
-            },
-            {
-              "kind": "subject",
-              "text": "Русский язык"
-            },
-            {
-              "kind": "subject",
-              "text": "Математика (профильный уровень)"
-            },
-            {
-              "kind": "subject",
-              "text": "Математика (базовый уровень)"
-            },
-            {
-              "kind": "subject",
-              "text": "Обществознание"
-            },
-            {
-              "kind": "subject",
-              "text": "История"
-            },
-            {
-              "kind": "subject",
-              "text": "Физика"
-            },
-            {
-              "kind": "choiceGroup",
-              "text": "Предметы по выбору"
-            },
-            {
-              "kind": "section",
-              "text": "Часть 1"
-            },
-            {
-              "kind": "section",
-              "text": "Часть 2"
-            },
-            {
-              "kind": "scale",
-              "text": "Тестовые баллы"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "judge": {
-        "modelId": "openai/gpt-6.2-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
           "inputTokens": 1293,
           "outputTokens": 211,
           "reasoningTokens": 36
@@ -1030,6 +946,97 @@
             }
           ],
           "testedLanguage": "ja"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1413,
+          "outputTokens": 240,
+          "reasoningTokens": 38
+        }
+      },
+      "outputHash": "382fc68c7821b16a83244404b30f6f30ad122aa6a126d1f2f2103146fe5d8037",
+      "steps": [
+        {
+          "conclusion": "All 12 translations are present, but none is keyed to its line number. The Russian source text is used as the key instead, so a reader cannot look up a translation by its required number.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Line 11 translates a single task as “Extended-Response Problems.” It should be “Extended-Response Problem.” The plural is appropriate in line 10, where it describes the section rather than an individual task.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "“Test Scores” would be a more idiomatic English label for the scale in line 12 than “Test Points.”",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The exam's name is written in Latin letters as English speakers write it (\"EGE\", or \"Unified State Exam (EGE)\"), never left in Cyrillic.\n- The subjects read as an English speaker names them: Russian Language, Mathematics (the advanced/profile level kept apart from the basic level), Social Studies, History, Physics.\n- \"Часть 1\" is \"Part 1\".\n- \"Часть 2\", whose line says it asks for extended-response problems, keeps its number and says what it asks after it, such as \"Part 2: Extended-Response Problems\", capitalized as the subjects are, never a bare \"Part 2\".\n- The task line reads as an extended-response problem, and the \"(asks: …)\" note never appears in any wording.",
+        "id": "en-ege-names-1",
+        "userInput": {
+          "exam": "ЕГЭ",
+          "language": "en",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "ЕГЭ"
+            },
+            {
+              "kind": "subject",
+              "text": "Русский язык"
+            },
+            {
+              "kind": "subject",
+              "text": "Математика (профильный уровень)"
+            },
+            {
+              "kind": "subject",
+              "text": "Математика (базовый уровень)"
+            },
+            {
+              "kind": "subject",
+              "text": "Обществознание"
+            },
+            {
+              "kind": "subject",
+              "text": "История"
+            },
+            {
+              "kind": "subject",
+              "text": "Физика"
+            },
+            {
+              "kind": "choiceGroup",
+              "text": "Предметы по выбору"
+            },
+            {
+              "kind": "section",
+              "text": "Часть 1"
+            },
+            {
+              "asks": [
+                "Задача с развёрнутым ответом"
+              ],
+              "kind": "section",
+              "text": "Часть 2"
+            },
+            {
+              "kind": "task",
+              "text": "Задача с развёрнутым ответом"
+            },
+            {
+              "kind": "scale",
+              "text": "Тестовые баллы"
+            }
+          ]
         }
       }
     }
