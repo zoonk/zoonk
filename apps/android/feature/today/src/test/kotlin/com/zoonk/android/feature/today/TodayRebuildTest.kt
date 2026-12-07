@@ -3,16 +3,20 @@ package com.zoonk.android.feature.today
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.focustest.unusedFocusTests
 import com.zoonk.android.feature.plan.FakePlanApi
+import com.zoonk.android.feature.plan.PlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.FakeStudyApi
 import com.zoonk.android.feature.session.StudyOpener
@@ -22,12 +26,14 @@ import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Today
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 /** The new lessons' row follows Today's reads: a retry shows as preparing only until a read sees the new run. */
 @RunWith(AndroidJUnit4::class)
@@ -37,34 +43,83 @@ class TodayRebuildTest {
 
     @Test
     fun aRetriedRebuildThatStopsAgainOffersTryAgain() {
-        var rebuild by mutableStateOf(Today.Rebuild.FAILED)
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), scope)
-        val study = FakeStudyApi()
-        val viewModel =
-            TodayViewModel(
-                StudyOpener(study, study::writeLesson, cache, timeZone = { "UTC" }),
-                TodayStore(FakeTodayApi(emptyList()), cache, scope, timeZone = { "UTC" }),
-                PlanStore(FakePlanApi(), cache),
-                unusedFocusTests(cache),
-            )
-
-        rule.setContent {
-            val today = decodeFixture<Today>("today", "notice" to "rebuild", "rebuild" to rebuild.value)
-            val state = TodayNoticeState(TodayRead.Day(today, day()), settled = true, viewModel = viewModel, navigate = {})
-            ZoonkTheme { TodayNotice(state, SuggestionLayout.Line) }
-        }
+        var today by mutableStateOf(failedRebuild())
+        today { today }
 
         rule.onNodeWithText(appString(R.string.plan_try_again)).performClick()
         rule.waitForIdle()
         rule.onNodeWithText(appString(R.string.country_rebuild_title)).assertExists()
 
-        rebuild = Today.Rebuild.PREPARING
+        today = today.copy(rebuild = Today.Rebuild.PREPARING)
         rule.waitForIdle()
-        rebuild = Today.Rebuild.FAILED
+        today = today.copy(rebuild = Today.Rebuild.FAILED)
         rule.waitForIdle()
 
         rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertExists()
         rule.onNodeWithText(appString(R.string.plan_try_again)).assertExists()
     }
+
+    @Test
+    fun aRetryThatStartsAfterSwitchingGoalsLeavesTheOtherGoalsRetryVisible() {
+        val response = CompletableDeferred<String>()
+        var today by mutableStateOf(failedRebuild())
+        val viewModel = today(response) { today }
+
+        rule.onNodeWithText(appString(R.string.plan_try_again)).performClick()
+        rule.runOnIdle {
+            viewModel.endVisit()
+            today = today.copy(goal = today.goal.copy(id = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d01")))
+        }
+
+        rule.onNodeWithText(appString(R.string.plan_try_again)).assertIsEnabled()
+        rule.runOnIdle { response.complete("run") }
+        rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertExists()
+        rule.onNodeWithText(appString(R.string.plan_try_again)).assertIsEnabled()
+    }
+
+    @Test
+    fun aRetryThatFailsAfterLeavingTodaySaysNothingOnReturnToTheSameGoal() {
+        val response = CompletableDeferred<String>()
+        val viewModel = today(response) { failedRebuild() }
+
+        rule.onNodeWithText(appString(R.string.plan_try_again)).performClick()
+        rule.runOnIdle {
+            viewModel.endVisit()
+            response.completeExceptionally(ApiException(ApiError.Network))
+        }
+
+        rule.onNodeWithText(appString(R.string.country_rebuild_failed_body)).assertExists()
+    }
+
+    private fun today(
+        response: CompletableDeferred<String>? = null,
+        read: () -> Today,
+    ): TodayViewModel {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), scope)
+        val study = FakeStudyApi()
+        val planApi =
+            object : PlanApi by FakePlanApi() {
+                override suspend fun rebuild(
+                    session: AuthenticatedSession,
+                    goalId: UUID,
+                ): String = response?.await() ?: "run"
+            }
+        val viewModel =
+            TodayViewModel(
+                StudyOpener(study, study::writeLesson, cache, timeZone = { "UTC" }),
+                TodayStore(FakeTodayApi(emptyList()), cache, scope, timeZone = { "UTC" }),
+                PlanStore(planApi, cache),
+                unusedFocusTests(cache),
+            )
+
+        rule.setContent {
+            val state = TodayNoticeState(TodayRead.Day(read(), day()), settled = true, viewModel = viewModel, navigate = {})
+            ZoonkTheme { TodayNotice(state, SuggestionLayout.Line) }
+        }
+
+        return viewModel
+    }
+
+    private fun failedRebuild() = decodeFixture<Today>("today", "notice" to "rebuild", "rebuild" to "failed")
 }

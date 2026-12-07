@@ -43,10 +43,12 @@ internal fun TodayRebuildRow(
 ) {
     val viewModel = state.viewModel
     val saved = state.read.today.rebuild
+    val retry = viewModel.rebuildRetry(state.read)
+    val pending = retry == RebuildRetryPhase.Pending
     var seen by remember { mutableStateOf(false) }
     if (saved != null && !seen) seen = true
-    LaunchedEffect(saved, viewModel.rebuildRetried) { viewModel.rebuildRead(saved) }
-    val failed = saved == Today.Rebuild.FAILED && !viewModel.rebuildRetried
+    LaunchedEffect(state.read.noticeVisit(), saved, retry) { viewModel.rebuildRead(state.read) }
+    val failed = saved == Today.Rebuild.FAILED && retry != RebuildRetryPhase.Started
     val preparing = !failed && (saved != null || (asked && !seen))
 
     if (!failed && !preparing) return
@@ -63,7 +65,7 @@ internal fun TodayRebuildRow(
                 Text(
                     stringResource(
                         when {
-                            failed && viewModel.rebuildRetryFailed -> R.string.suggestion_save_failed
+                            failed && retry == RebuildRetryPhase.Failed -> R.string.suggestion_save_failed
                             failed -> R.string.country_rebuild_failed_body
                             else -> R.string.country_rebuild_body
                         },
@@ -72,8 +74,8 @@ internal fun TodayRebuildRow(
                 if (failed) {
                     OutlinedButton(
                         onClick = { viewModel.retryRebuild(state.read) },
-                        busy = viewModel.isRetryingRebuild,
-                        enabled = !viewModel.isRetryingRebuild,
+                        busy = pending,
+                        enabled = !pending,
                         size = ButtonSize.Small,
                         leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
                         modifier = Modifier.padding(top = 8.dp),
