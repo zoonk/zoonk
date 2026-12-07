@@ -193,4 +193,24 @@ describe(linkGoalSkillPrerequisites, () => {
 
     await expect(listPrerequisiteIds(other.id)).resolves.toStrictEqual([]);
   });
+
+  it("leaves plans on a reused skill alone when a graph adds no link to it", async () => {
+    const [reused, base, user] = await Promise.all([skillFixture(), skillFixture(), userFixture()]);
+
+    await prisma.skillPrerequisite.create({
+      data: { prerequisiteId: base.id, skillId: reused.id },
+    });
+
+    const goal = await goalFixture({ userId: user.id });
+    const plan = await planFixture({ goalId: goal.id, sourceSkillIds: [reused.id] });
+
+    await linkGoalSkillPrerequisites({
+      idsByKey: { base: base.id, reused: reused.id },
+      skills: [{ key: "reused", libraryId: reused.id, prerequisites: ["base"] }],
+    });
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      sourceVersion: plan.sourceVersion,
+    });
+  });
 });
