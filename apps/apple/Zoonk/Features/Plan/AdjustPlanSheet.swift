@@ -275,34 +275,28 @@ struct AdjustPlanSheet: View {
           systemImage: "sofa")
 
         if on {
-          let label = Text("Weekend time", tableName: "Plan")
+          // A row title, as the switch's above it.
+          Picker(
+            selection: Binding(
+              get: { current },
+              set: { minutes in
+                guard minutes != current else {
+                  return
+                }
 
-          ListRow(label, valuePart: .declared) {
-            EmptyView()
-          } trailing: {
-            Picker(
-              selection: Binding(
-                get: { current },
-                set: { minutes in
-                  guard minutes != current else {
-                    return
-                  }
-
-                  editor.run { await setWeekend(minutes) }
-                })
-            ) {
-              ForEach(ScheduleTime.dailyTimes(plan.schedule.dailyTimes, with: current), id: \.self)
-              {
-                minutes in
-                Text(planDurationText(minutes: Double(minutes)))
-                  .tag(minutes)
-              }
-            } label: {
-              label
+                editor.run { await setWeekend(minutes) }
+              })
+          ) {
+            ForEach(ScheduleTime.dailyTimes(plan.schedule.dailyTimes, with: current), id: \.self) {
+              minutes in
+              Text(planDurationText(minutes: Double(minutes)))
+                .tag(minutes)
             }
-            .labelsHidden()
-            .layoutCellControl("picker")
+          } label: {
+            Text("Weekend time", tableName: "Plan")
+              .typeStyle(.rowTitle)
           }
+          .layoutCellControl("picker")
         }
       }
     }
