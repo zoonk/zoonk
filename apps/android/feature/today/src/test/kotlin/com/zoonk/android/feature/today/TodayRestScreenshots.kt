@@ -114,12 +114,19 @@ class TodayRestScreenshots {
 
     /** A plan ready but not seen yet: its reveal, in Today's frame. */
     @Test
-    fun planReady() {
+    fun planReady() = planReadyReveal("today-plan-ready-phone")
+
+    /** Today has no side pane for the reveal's readouts, so they stay under its title on a wide window too. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
+    fun planReadyTablet() = planReadyReveal("today-plan-ready-tablet")
+
+    private fun planReadyReveal(name: String) {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         val plans = PlanStore(FakePlanApi().apply { shownPlan = learnPlanOf() }, cache)
         val store = OnboardingStore(FakeOnboardingApi().apply { revealDay = { revealTodayOf() } }, cache, session) { SignInResult.SignedIn }
-        render("today-plan-ready-phone") {
+        render(name) {
             val navigator = rememberAppNavigator()
             TodayPlanReveal(
                 plans,
