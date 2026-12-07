@@ -1,6 +1,6 @@
 import { roundForDisplay } from "@zoonk/learn/_utils/use-format-number";
+import { clamp } from "@zoonk/utils/clamp";
 import { niceTicks } from "@zoonk/utils/plot-scale";
-import { clamp } from "./snap-value";
 
 export const SCALE_POSITIONS = 200;
 

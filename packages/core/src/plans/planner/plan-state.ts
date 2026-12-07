@@ -1,4 +1,5 @@
 import { CourseLevel } from "@zoonk/db/enums";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { logError } from "@zoonk/utils/logger";
 import { z } from "zod";
@@ -35,8 +36,6 @@ export type DifficultyBias = (typeof DIFFICULTY_BIASES)[number];
 export type WrittenCadence = (typeof WRITTEN_CADENCES)[number];
 export type PaceSource = (typeof PACE_SOURCES)[number];
 
-export const DAYS_PER_WEEK = 7;
-
 const isoDateSchema = z.iso.date();
 
 const graphPhaseSchema = z.object({
@@ -54,6 +53,11 @@ const graphSkillSchema = z.object({
     .object({ estimate: z.int().positive(), name: z.string(), share: z.number().min(0).max(1) })
     .optional(),
   extra: z.boolean().optional(),
+  /**
+   * How this goal's own question needs the skill, for a goal that asks one bounded thing. It lives
+   * on the plan, never on the shared skill or its lessons, which every learner reads alike.
+   */
+  goalConnection: z.string().optional(),
   lessons: z.int().min(1),
   name: z.string(),
   outcome: z.boolean().optional(),

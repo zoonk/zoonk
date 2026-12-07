@@ -6,7 +6,8 @@ type FocusItem = Pick<PlannedItem, "kind" | "minutes" | "scheduledFor" | "skillI
 
 type DatedItem = Omit<FocusItem, "minutes">;
 
-const MIN_MINUTES_GAINED = 1;
+/** Less than a minute more is rounding, not more of an area. */
+export const MIN_MINUTES_GAINED = 1;
 
 function listAreaLessons<TItem extends DatedItem>({
   areaOf,

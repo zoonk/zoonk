@@ -1,0 +1,74 @@
+{
+  "connections": [
+    {
+      "connection": "A leitura contextualizada desses exames ajuda as etapas seguintes a separar alterações ligadas à anemia das influenciadas pela insuficiência cardíaca.",
+      "key": "s1",
+      "skill": "Interpretar exames de anemia na insuficiência cardíaca"
+    },
+    {
+      "connection": "Entender o transporte de oxigênio ajuda a relacionar sintomas à anemia e prepara a investigação dos exames.",
+      "key": "s2",
+      "skill": "Relacionar hemácias ao transporte de oxigênio"
+    },
+    {
+      "connection": "Relacionar o bombeamento cardíaco à falta de ar e ao cansaço prepara a distinção entre sintomas cardíacos e anêmicos.",
+      "key": "s3",
+      "skill": "Relacionar insuficiência cardíaca aos sintomas"
+    },
+    {
+      "connection": "Separar sintomas que podem ter origem cardíaca, anêmica ou mista evita atribuir a causa da queixa cedo demais.",
+      "key": "s4",
+      "skill": "Distinguir sintomas sobrepostos de anemia e insuficiência cardíaca"
+    },
+    {
+      "connection": "Os índices e as outras células do hemograma ajudam a orientar quais causas de anemia investigar a seguir.",
+      "key": "s5",
+      "skill": "Interpretar índices e células do hemograma"
+    },
+    {
+      "connection": "Reconhecer sinais de urgência ajuda a definir quando a investigação da anemia precisa de avaliação imediata.",
+      "key": "s6",
+      "skill": "Reconhecer sinais de urgência clínica"
+    },
+    {
+      "connection": "O contexto clínico ajuda a selecionar exames que investiguem causas plausíveis de anemia neste caso.",
+      "key": "s7",
+      "skill": "Levantar dados clínicos relevantes para anemia"
+    },
+    {
+      "connection": "Escolher exames iniciais prepara a integração dos resultados com sintomas e história para investigar a anemia.",
+      "key": "s8",
+      "skill": "Selecionar exames iniciais para anemia"
+    },
+    {
+      "connection": "A integração de sintomas, hemograma e exames de ferro permite propor próximos passos e reconhecer urgência em casos simples.",
+      "key": "s9",
+      "skill": "Investigar anemia em um caso simples"
+    },
+    {
+      "connection": "Entender como a inflamação limita o uso do ferro prepara a distinção entre estoques esgotados e ferro indisponível.",
+      "key": "s10",
+      "skill": "Relacionar inflamação à disponibilidade de ferro"
+    },
+    {
+      "connection": "Distinguir falta de ferro armazenado de baixa disponibilidade ajuda a interpretar exames e avaliar causas possíveis de anemia.",
+      "key": "s11",
+      "skill": "Distinguir estoques baixos de ferro indisponível"
+    },
+    {
+      "connection": "Considerar o efeito dos líquidos na concentração de hemoglobina prepara a interpretação dos resultados conforme o volume corporal.",
+      "key": "s12",
+      "skill": "Relacionar volume de líquido à hemoglobina"
+    },
+    {
+      "connection": "Levar em conta congestão, diurese e momento da coleta ajuda a comparar resultados sem confundir mudanças de concentração com anemia.",
+      "key": "s13",
+      "skill": "Interpretar hemoglobina conforme o estado volêmico"
+    },
+    {
+      "connection": "A integração das causas possíveis, do volume corporal e de exames inconclusivos ajuda a propor investigação e encaminhamentos proporcionais ao caso complexo.",
+      "key": "s14",
+      "skill": "Investigar anemia em um caso complexo"
+    }
+  ]
+}

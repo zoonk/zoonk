@@ -121,7 +121,7 @@ export function ItemSupport({
         <ItemText className={cn("text-reading leading-relaxed", className)} text={context} />
       )}
       {image && <ItemPicture image={image} />}
-      <LessonVisual visual={visual} />
+      <LessonVisual compact visual={visual} />
     </>
   );
 }

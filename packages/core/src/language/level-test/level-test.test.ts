@@ -200,7 +200,7 @@ describe("language level test", () => {
     expect(new Set(attempts).size).toBeGreaterThan(1);
   });
 
-  it("asks questions near the learner's level, checks only the current one, and sets levels", async () => {
+  it("asks questions near the learner's level, checks only the current one, and places the plan from the block it finished", async () => {
     const { goal, user } = await goalWithBank();
     mockSession(user.id);
 
@@ -290,14 +290,18 @@ describe("language level test", () => {
       prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
     ]);
 
-    expect(levels).toHaveLength(0);
+    expect(levels.map((level) => level.skill)).toStrictEqual(["reading"]);
 
     expect(saved.details).toMatchObject({
-      levelTest: { lastResult: { end: "stopped", ranges: { reading: expect.any(Object) } } },
+      levelTest: {
+        lastResult: { end: "stopped", ranges: { reading: expect.any(Object) } },
+        planningStart: CEFR_LEVELS.indexOf("B1"),
+      },
+      skillLevels: { reading: expect.any(String) },
     });
 
-    expect(saved.details).not.toHaveProperty("levelTest.planningStart");
     expect(saved.details).toHaveProperty("level", "A2");
+    expect(saved.details).not.toHaveProperty("skillLevels.listening");
     expect(saved.details).not.toHaveProperty("skillLevels.speaking");
     expect(saved.details).not.toHaveProperty("skillLevels.writing");
   });

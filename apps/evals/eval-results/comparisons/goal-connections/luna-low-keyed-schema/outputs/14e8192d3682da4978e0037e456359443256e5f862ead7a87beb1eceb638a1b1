@@ -1,0 +1,34 @@
+{
+  "connections": [
+    {
+      "connection": null,
+      "key": "s1",
+      "skill": "Escolher entre Tesouro IPCA+ e Prefixado num caso simples"
+    },
+    {
+      "connection": "Separar retorno nominal do ganho acima da inflação é necessário para estimar a inflação implícita e comparar os títulos.",
+      "key": "s2",
+      "skill": "Distinguir juros nominais e reais"
+    },
+    {
+      "connection": "Entender por que os preços oscilam prepara a avaliação do resultado quando o objetivo exige resgate antecipado.",
+      "key": "s3",
+      "skill": "Explicar a marcação a mercado"
+    },
+    {
+      "connection": "A inflação implícita ajuda a comparar as expectativas do mercado com a inflação relevante para o objetivo.",
+      "key": "s4",
+      "skill": "Calcular a inflação implícita"
+    },
+    {
+      "connection": "Avaliar o resgate antecipado mostra como o prazo e as oscilações de preço podem mudar a escolha entre os títulos.",
+      "key": "s5",
+      "skill": "Avaliar o risco de vender antes do vencimento"
+    },
+    {
+      "connection": "Ao reunir inflação esperada, prazo e risco de resgate, esta etapa chega à escolha mais adequada ao objetivo.",
+      "key": "s6",
+      "skill": "Decidir entre IPCA+ e Prefixado para um objetivo"
+    }
+  ]
+}

@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,13 +37,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -64,11 +63,23 @@ import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.maps.BaseMap
+import com.zoonk.android.feature.maps.BaseMapDrawing
+import com.zoonk.android.feature.maps.BaseMapLegendItem
+import com.zoonk.android.feature.maps.LocalBaseMaps
+import com.zoonk.android.feature.maps.MAP_MAX_ASPECT
+import com.zoonk.android.feature.maps.MapBox
+import com.zoonk.android.feature.maps.MapFit
+import com.zoonk.android.feature.maps.MapPoint
+import com.zoonk.android.feature.maps.RegionTone
+import com.zoonk.android.feature.maps.drawBaseMap
+import com.zoonk.android.feature.maps.fitViewport
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.ActivityBaseMapPlacesInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
 import kotlin.math.floor
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapExplorerContent
@@ -81,6 +92,7 @@ val mapExplorerRenderer =
     )
 
 private typealias Place = PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
+internal typealias ProjectedPlace = ActivityBaseMapPlacesInner
 
 @Composable
 private fun MapExplorerActivity(props: ActivityProps) {
@@ -101,9 +113,12 @@ private fun MapExplorerActivity(props: ActivityProps) {
             }
         }
     val references = mapLabelReferences(content)
-    val map = remember(props.baseMap) { props.baseMap?.toBaseMap() }
+    val maps = LocalBaseMaps.current
+    val baseMap = props.baseMap
+    val map = remember(maps, baseMap?.baseMapId) { baseMap?.let { maps?.drawn(it.baseMapId) } }
 
-    if (map == null) {
+    if (map == null || baseMap == null) {
+        if (maps != null && baseMap != null) LaunchedEffect(baseMap.baseMapId) { maps.prepare(listOf(baseMap.baseMapId)) }
         ActivityCanvas {
             Text(
                 stringResource(R.string.activities_reasoning_map_unavailable),
@@ -145,7 +160,18 @@ private fun MapExplorerActivity(props: ActivityProps) {
                 style = MaterialTheme.typography.labelMedium.withTabularFigures(),
             )
         }
-        MapView(map, places, name, selectedId, visited, references, question, enabled = !props.isLocked, onSelect = ::select)
+        MapView(
+            map,
+            baseMap.places,
+            places,
+            name,
+            selectedId,
+            visited,
+            references,
+            question,
+            enabled = !props.isLocked,
+            onSelect = ::select,
+        )
         if (map.drawing.legend.isNotEmpty() || note != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 map.drawing.legend.forEach { LegendItem(it) }
@@ -190,15 +216,16 @@ internal class MapLayout(
     val pins: List<PinSpot>,
 )
 
-/** Main's `layoutPins`, in dp: the part of the map to show, how tall, and where each place's pin goes. */
+/** Main's `layoutPins`, in dp: the part of the map to show, how tall, and where each place's pin goes ([spots] are the places projected on [drawing]). */
 internal fun layoutPins(
     drawing: BaseMapDrawing,
+    spots: List<ProjectedPlace>,
     places: List<Place>,
     width: Double,
 ): MapLayout {
     val projected =
         places.withIndex().mapNotNull { (index, place) ->
-            drawing.places.find { it.id == place.id }?.let { index to MapPoint(it.x, it.y) }
+            spots.find { it.id == place.id }?.let { index to MapPoint(it.x, it.y) }
         }
     val crop =
         fitViewport(
@@ -213,8 +240,8 @@ internal fun layoutPins(
         )
     val zoom = width / crop.width
     val height = floor(crop.height * zoom + 0.5)
-    val spots = projected.map { (_, point) -> MapPoint((point.x - crop.x) * zoom, (point.y - crop.y) * zoom) }
-    val shown = spreadPins(spots, PIN_SPACING, width, height)
+    val pinSpots = projected.map { (_, point) -> MapPoint((point.x - crop.x) * zoom, (point.y - crop.y) * zoom) }
+    val shown = spreadPins(pinSpots, PIN_SPACING, width, height)
     return MapLayout(
         width,
         crop,
@@ -223,7 +250,7 @@ internal fun layoutPins(
             at,
             (index, _),
             ->
-            PinSpot(index + 1, places[index], spots[at], shown[at])
+            PinSpot(index + 1, places[index], pinSpots[at], shown[at])
         },
     )
 }
@@ -231,6 +258,7 @@ internal fun layoutPins(
 @Composable
 private fun MapView(
     map: BaseMap,
+    spots: List<ProjectedPlace>,
     places: List<Place>,
     name: String,
     selectedId: String?,
@@ -243,7 +271,7 @@ private fun MapView(
     val description = pluralStringResource(R.plurals.activities_reasoning_map_description, places.size, name, places.size)
     BoxWithConstraints(Modifier.bleed(16.dp).fillMaxWidth()) {
         val width = maxWidth.value.toDouble()
-        val layout = remember(map, places, width) { layoutPins(map.drawing, places, width) }
+        val layout = remember(map, spots, places, width) { layoutPins(map.drawing, spots, places, width) }
         Box(
             Modifier
                 .fillMaxWidth()
@@ -290,30 +318,20 @@ private fun MapDrawing(
     val tones = regionTones()
     val sea = tones.getValue(RegionTone.GroupC)
     Canvas(modifier.clearAndSetSemantics {}) {
-        val crop = layout.crop
-        val zoom = (size.width / crop.width).toFloat()
+        val fit = MapFit(layout.crop, size)
         if (map.sphere == null) drawRect(sea)
-        withTransform({
-            translate((-crop.x * zoom).toFloat(), (-crop.y * zoom).toFloat())
-            scale(zoom, zoom, Offset.Zero)
-        }) {
-            map.sphere?.let { drawPath(it, sea) }
-            val hairline = Stroke(0.75.dp.toPx() / zoom, join = StrokeJoin.Round)
-            map.regions.forEach { (path, tone) ->
-                drawPath(path, tones.getValue(tone))
-                drawPath(path, guide, style = hairline)
-            }
-            val street = Stroke(STREET_WIDTH.toPx() / zoom, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            map.streets.forEach { drawPath(it, colors.surface, style = street) }
-            map.drawing.insets.forEach {
-                drawRect(
-                    guide,
-                    topLeft = Offset(it.x.toFloat(), it.y.toFloat()),
-                    size = Size(it.width.toFloat(), it.height.toFloat()),
-                    style = Stroke(1.dp.toPx() / zoom),
-                )
-            }
-        }
+        drawBaseMap(
+            map,
+            fit,
+            fill = { tones.getValue(it.tone) },
+            borderColor = guide,
+            insetColor = guide,
+            sea = sea,
+            over = { zoom ->
+                val street = Stroke(STREET_WIDTH.toPx() / zoom, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                map.streets.forEach { drawPath(it, colors.surface, style = street) }
+            },
+        )
 
         layout.pins.forEach { pin ->
             val spot =

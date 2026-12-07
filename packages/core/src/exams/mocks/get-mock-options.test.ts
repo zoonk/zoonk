@@ -1,6 +1,7 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { canReuseMockItems } from "./_utils/create-anytime-mock";
@@ -115,14 +116,16 @@ describe(getMockOptions, () => {
 
         if (args?.where?.goalId === goal.id && args.where.status === "finished") {
           try {
-            await prisma.mockExam.update({
-              data: {
-                finishedAt: secondDate,
-                result: { ...RESULT, correct: 2 },
-                status: "finished",
-              },
-              where: { id: pending.id },
-            });
+            await asAnotherRequest(() =>
+              prisma.mockExam.update({
+                data: {
+                  finishedAt: secondDate,
+                  result: { ...RESULT, correct: 2 },
+                  status: "finished",
+                },
+                where: { id: pending.id },
+              }),
+            );
           } finally {
             completed.resolve(null);
           }

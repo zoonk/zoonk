@@ -1,5 +1,5 @@
 import { prisma, sql } from "@zoonk/db";
-import { MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
 import { isJsonObject, mapJsonStrings } from "@zoonk/utils/json";
 import {
   type LearnerColumn,
@@ -14,7 +14,6 @@ const UUID = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/u;
 const ISO_DATE_LENGTH = 10;
-const DAYS_PER_WEEK = 7;
 const ROWS_PER_INSERT = 500;
 const COPY_TIMEOUT_MS = 120_000;
 

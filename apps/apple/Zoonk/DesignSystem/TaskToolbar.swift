@@ -2,16 +2,16 @@ import SwiftUI
 
 extension View {
   /// A task's title in its bar, on the screen's middle whatever the bar holds beside it, as the
-  /// system's own title is, and on up to two lines there, so an ordinary chapter or lesson title
-  /// shows whole. Like the system's, a title that doesn't fit on one line on the middle moves off
+  /// system's own title is, with `maximumLines` choosing how much room a long title takes. Like the
+  /// system's, a title that doesn't fit on one line on the middle moves off
   /// it, up to the whole room between the bar's buttons, so it wraps or shortens only when that
   /// room is too narrow too. The system still has it as the screen's title (VoiceOver, the window,
   /// Back's menu), and a vertical bar (iPhone Duo) has no room for it. A screen that shows the same
   /// title large in its body keeps it out of the bar (`isShown` false) and only names the screen.
   @ViewBuilder
-  func taskTitle(_ title: Text, isShown: Bool = true) -> some View {
+  func taskTitle(_ title: Text, isShown: Bool = true, maximumLines: Int = 1) -> some View {
     if isShown {
-      modifier(TaskTitleToolbar(title: title, name: title))
+      modifier(TaskTitleToolbar(title: title, name: title, maximumLines: maximumLines))
     } else {
       barName(title)
     }
@@ -78,6 +78,7 @@ private struct TaskTitleToolbar: ViewModifier {
   let title: Text?
   /// What the system calls the screen (VoiceOver, the window, Back's menu): the title when it shows.
   let name: Text
+  var maximumLines = 1
 
   /// Takes from the side nearer the screen's edge what the other side lacks, so the title's room is
   /// as wide on each side of the screen's middle, as main's: a long title is cut sooner rather
@@ -92,12 +93,16 @@ private struct TaskTitleToolbar: ViewModifier {
     return (max(0, trailing - leading), max(0, leading - trailing))
   }
 
+  @ViewBuilder
   private func styled(_ title: Text) -> some View {
-    title
-      // The bar's own title font, without the tracking main's body sets for app text, so a title
-      // that fits one line looks as the system draws it.
-      .font(.headline)
-      .tracking(0)
+    let text = title.font(.headline).tracking(0)
+    if maximumLines > 1 {
+      text.balancedLines(maximumLines: maximumLines)
+        .multilineTextAlignment(.center)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+    } else {
+      text.lineLimit(1)
+    }
   }
 
   func body(content: Content) -> some View {
@@ -111,12 +116,9 @@ private struct TaskTitleToolbar: ViewModifier {
       .navigationTitle(title ?? name)
       .toolbarTitleDisplayMode(.inline)
       .toolbar {
-        // Stands in for the bar's own title: one line, as main's, so a long topic never moves
-        // what's under the bar.
-        if let title {
-          ToolbarItem(placement: .title) {
+        if let title, maximumLines == 1 || !isToolbarVertical {
+          ToolbarItem(placement: maximumLines > 1 ? .principal : .title) {
             styled(title)
-              .lineLimit(1)
               .padding(.leading, inset.leading)
               .padding(.trailing, inset.trailing)
               // The bar sizes a title to its ideal width when it first lays it out, and then puts a

@@ -52,12 +52,13 @@ internal fun hasBreakdown(result: MockResult): Boolean = result.areas.size > 1 |
 @Composable
 internal fun Breakdown(
     result: MockResult,
+    inPoints: Boolean,
     opened: List<String>,
     onToggle: (String) -> Unit,
 ) {
     if (result.areas.size <= 1) {
         ResultSection(stringResource(R.string.mock_result_by_topic)) {
-            TopicRows(result.topics, more = MORE_TOPICS in opened) { onToggle(MORE_TOPICS) }
+            TopicRows(result.topics, inPoints, more = MORE_TOPICS in opened) { onToggle(MORE_TOPICS) }
         }
         return
     }
@@ -66,7 +67,7 @@ internal fun Breakdown(
         Column {
             result.areas.sortedWith(widestFirst).forEachIndexed { index, area ->
                 if (index > 0) HorizontalDivider()
-                AreaRow(area, result.topics.filter { it.area == area.name }, opened, onToggle)
+                AreaRow(area, result.topics.filter { it.area == area.name }, inPoints, opened, onToggle)
             }
         }
     }
@@ -87,10 +88,13 @@ internal fun ResultSection(
 private fun AreaRow(
     area: MockResultAreasInner,
     topics: List<MockResultTopicsInner>,
+    inPoints: Boolean,
     opened: List<String>,
     onToggle: (String) -> Unit,
 ) {
-    val score = area.score?.let { scoreRange(it.low, it.high) } ?: rightOf(area.correct, area.total)
+    val score =
+        area.score?.let { scoreRange(it.low, it.high) }
+            ?: tallyOf(area.correct, area.total, area.points?.earned, area.points?.asked, inPoints)
     val key = "$AREA${area.name}"
     val open = key in opened
     val folds = topics.isNotEmpty()
@@ -104,15 +108,32 @@ private fun AreaRow(
             meta = {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     area.score?.let { BandScale(it.low, it.high, it.scale.min, it.scale.max, Modifier.width(AREA_BAND_WIDTH)) }
-                    Text(score, style = MaterialTheme.zoonkType.data)
+                    Text(score, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.zoonkType.data)
                 }
             },
         )
         if (open) {
             Column(Modifier.padding(start = 16.dp, bottom = 8.dp)) {
-                TopicRows(topics, more = "$MORE_TOPICS${area.name}" in opened) { onToggle("$MORE_TOPICS${area.name}") }
+                TopicRows(topics, inPoints, more = "$MORE_TOPICS${area.name}" in opened) { onToggle("$MORE_TOPICS${area.name}") }
             }
         }
+    }
+}
+
+/** A subject's or a topic's tally in the headline's unit, so the rows add up to it. */
+@Composable
+private fun tallyOf(
+    correct: Double,
+    total: Long,
+    earned: Double?,
+    asked: Double?,
+    inPoints: Boolean,
+): String {
+    val locale = currentLocale()
+    return if (inPoints && earned != null && asked != null) {
+        stringResource(R.string.mock_result_points_of, formatNumber(earned, locale), formatNumber(asked, locale))
+    } else {
+        rightOf(correct, total)
     }
 }
 
@@ -125,13 +146,14 @@ private val worstFirst =
 @Composable
 private fun TopicRows(
     topics: List<MockResultTopicsInner>,
+    inPoints: Boolean,
     more: Boolean,
     onMore: () -> Unit,
 ) {
     val sorted = topics.sortedWith(worstFirst)
     val rest = sorted.drop(TOPICS_SHOWN)
 
-    TopicList(sorted.take(TOPICS_SHOWN))
+    TopicList(sorted.take(TOPICS_SHOWN), inPoints)
     if (rest.isNotEmpty()) {
         val state = stringResource(if (more) R.string.disclosure_expanded else R.string.disclosure_collapsed)
         TextButton(onClick = onMore, modifier = Modifier.semantics { stateDescription = state }) {
@@ -142,12 +164,15 @@ private fun TopicRows(
                 modifier = Modifier.padding(start = 4.dp).then(if (more) Modifier.rotate(HALF_TURN) else Modifier),
             )
         }
-        if (more) TopicList(rest)
+        if (more) TopicList(rest, inPoints)
     }
 }
 
 @Composable
-private fun TopicList(topics: List<MockResultTopicsInner>) {
+private fun TopicList(
+    topics: List<MockResultTopicsInner>,
+    inPoints: Boolean,
+) {
     Column {
         topics.forEachIndexed { index, topic ->
             if (index > 0) HorizontalDivider()
@@ -166,7 +191,10 @@ private fun TopicList(topics: List<MockResultTopicsInner>) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Text(rightOf(topic.correct.toDouble(), topic.total), style = MaterialTheme.typography.labelMedium.withTabularFigures())
+                Text(
+                    tallyOf(topic.correct.toDouble(), topic.total, topic.points?.earned, topic.points?.asked, inPoints),
+                    style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                )
             }
         }
     }

@@ -133,8 +133,9 @@ struct TestOutScreen: View {
         id: "testOut:\(chapterId)"),
       goalID: chapter?.goalId ?? goalId,
       openingSound: !resultWasRecorded
-    ) { next in
-      resultPage(result, next: next)
+    ) { page in
+      resultPage(result, next: page.next)
+        .taskProgressBar(page.dots)
     } wayOn: {
       continueButton
     }
@@ -275,8 +276,7 @@ struct TestOutScreen: View {
         if case .generating(let generationId) = start {
           isWriting = true
           try await practice.api.waitForQuestions(
-            token: identity.bearerToken, generationId: generationId,
-            readyStep: "testOutQuestionsReady")
+            token: identity.bearerToken, generationId: generationId)
         }
 
         return start

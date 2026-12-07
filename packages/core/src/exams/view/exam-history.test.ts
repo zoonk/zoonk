@@ -3,6 +3,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -237,10 +238,12 @@ describe("exam screen history", () => {
         const snapshots = await findMany(args);
 
         try {
-          await prisma.mockExam.update({
-            data: { finishedAt: SESSION_NOW, result: netResult(18), status: "finished" },
-            where: { id: pending.id },
-          });
+          await asAnotherRequest(() =>
+            prisma.mockExam.update({
+              data: { finishedAt: SESSION_NOW, result: netResult(18), status: "finished" },
+              where: { id: pending.id },
+            }),
+          );
 
           return snapshots;
         } finally {

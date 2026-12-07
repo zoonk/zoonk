@@ -1,96 +1,169 @@
 import SwiftUI
 
-/// An exam task's estimate on every criterion the task is rated on, saying which ones typed replies
-/// or a short answer left without one, and that it's never an official score.
-struct ExamSpeakingSections: View {
-  private typealias Grade = Components.Schemas.ExamSpeakingFeedback.CriteriaPayloadPayload
+/// Main's `ExamSpeakingResult`: the task's estimate on every criterion it's rated on, then the
+/// criterion to work on first; a task without an estimate says so.
+@MainActor
+struct ExamSpeakingSteps {
+  typealias Grade = Components.Schemas.ExamSpeakingFeedback.CriteriaPayloadPayload
 
-  private struct Row: Identifiable {
+  struct Row: Identifiable {
     let criterion: Components.Schemas.SpeakingCriterion
     let grade: Grade?
 
     var id: String { criterion.key }
   }
 
+  struct Graded: Identifiable {
+    let criterion: Components.Schemas.SpeakingCriterion
+    let grade: Grade
+
+    var id: String { criterion.key }
+  }
+
+  let conversation: LanguageConversation
   let task: Components.Schemas.ExamSpeakingTask
   let feedback: Components.Schemas.ExamSpeakingFeedback?
-  let language: String
 
-  var body: some View {
-    let criteria = task.criteria.map { criterion in
+  private var rows: [Row] {
+    task.criteria.map { criterion in
       Row(criterion: criterion, grade: feedback?.criteria.first { $0.criterion == criterion.key })
     }
+  }
 
-    if let feedback, criteria.contains(where: { $0.grade != nil }) {
-      Section {
-        VStack(alignment: .leading, spacing: 6) {
-          Text(task.task.name)
-            .typeStyle(.section)
-            .typesettingLanguage(.init(identifier: language))
-          ForEach(notes(feedback), id: \.self) { note in
-            Text(note)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
+  private var graded: [Graded] {
+    rows.compactMap { row in row.grade.map { Graded(criterion: row.criterion, grade: $0) } }
+  }
+
+  var isGraded: Bool { feedback != nil && !graded.isEmpty }
+
+  var steps: [ResultStep] {
+    guard let feedback, !graded.isEmpty else {
+      return [
+        ResultStep(id: "noGrade") {
+          Section {
+            PageHeader(
+              LocalizedStringResource(
+                "This task has no estimate", table: "Voice"))
           }
         }
-        .padding(.vertical, 4)
+      ]
+    }
 
-        ForEach(criteria) { item in
-          if let grade = item.grade {
-            DisclosureGroup {
-              SpeakingGradeDetails(evidence: grade.evidence, tip: grade.tip)
-            } label: {
-              row(item.criterion) {
-                estimate(grade, isFocus: item.criterion.key == feedback.focus)
-              }
-            }
-          } else {
-            row(item.criterion) {
-              Text("Not rated", tableName: "Voice")
-                .foregroundStyle(.mutedForeground)
-            }
-          }
-        }
-      } header: {
-        SectionTitle(
+    var steps = [
+      ResultStep(id: "criteria") {
+        ExamCriteriaStep(
+          conversation: conversation, task: task, feedback: feedback, rows: rows)
+      }
+    ]
+
+    if let focus = graded.first(where: { $0.criterion.key == feedback.focus }) {
+      steps.append(
+        ResultStep(id: "focus", title: SpeakingWords.workOnThisFirst) {
+          SpeakingFocusStep(
+            name: speakingCriterionName(focus.criterion.key, officialName: focus.criterion.name),
+            officialName: focus.criterion.name, language: conversation.targetLanguage,
+            evidence: focus.grade.evidence, tip: focus.grade.tip)
+        })
+    }
+
+    return steps
+  }
+
+  /// Main's `CriteriaDetails`: each criterion's estimate, evidence and tip.
+  var details: some View {
+    DetailsSheet(title: Text(SpeakingWords.byCriterion)) {
+      ForEach(graded) { item in
+        VStack(alignment: .leading, spacing: 4) {
           Text(
-            "\(task.title)\u{00A0}· Task \(task.number) of \(task.taskCount)", tableName: "Voice",
-            comment: "An exam task's place in its speaking paper"))
-      } footer: {
-        SectionFooter {
-          Text(
-            "An estimate, not an official score.", tableName: "Voice")
+            "\(speakingCriterionName(item.criterion.key, officialName: item.criterion.name)) · \(SpeakingEstimateText.text(item.grade.estimate)) · \(ExamCriteriaStep.standingText(item.grade.standing, level: task.level) ?? "")",
+            tableName: "Voice"
+          )
+          .typeWeight(.semibold)
+          Text(item.criterion.name)
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+            .typesettingLanguage(.init(identifier: conversation.targetLanguage))
+          Text(item.grade.evidence)
+            .foregroundStyle(.mutedForeground)
+          Text(item.grade.tip)
         }
       }
+    }
+  }
+}
 
-      if let focus = criteria.first(where: { $0.criterion.key == feedback.focus }),
-        let grade = focus.grade
-      {
-        Section {
-          VStack(alignment: .leading, spacing: 4) {
-            Text(speakingCriterionName(focus.criterion.key, officialName: focus.criterion.name))
-              .typeStyle(.body.weight(.semibold))
-            Text(focus.criterion.name)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-              .typesettingLanguage(.init(identifier: language))
-          }
-          SpeakingGradeDetails(evidence: grade.evidence, tip: grade.tip)
-        } header: {
-          SectionTitle(
+/// Main's exam task `CriteriaStep`: the task under its place in the paper, what its estimate
+/// leaves out, and each criterion's estimate against the level.
+private struct ExamCriteriaStep: View {
+  let conversation: LanguageConversation
+  let task: Components.Schemas.ExamSpeakingTask
+  let feedback: Components.Schemas.ExamSpeakingFeedback
+  let rows: [ExamSpeakingSteps.Row]
+
+  var body: some View {
+    let language = conversation.targetLanguage
+
+    Section {
+      VStack(alignment: .leading, spacing: 6) {
+        PageHeader(
+          Text(task.task.name).typesettingLanguage(.init(identifier: language)),
+          chip: Chip(
             Text(
-              "Work on this first", tableName: "Voice"))
+              "\(task.title)\u{00A0}· Task \(task.number) of \(task.taskCount)", tableName: "Voice",
+              comment: "An exam task's place in its speaking paper")))
+
+        ForEach(notes, id: \.self) { note in
+          Text(note)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
         }
       }
-    } else {
-      Section {
-        Text("This task has no estimate", tableName: "Voice")
-          .typeStyle(.body.weight(.semibold))
+    }
+
+    Section {
+      ForEach(rows) { row in
+        let name = Text(speakingCriterionName(row.criterion.key, officialName: row.criterion.name))
+
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+          VStack(alignment: .leading, spacing: 2) {
+            name
+              .typeWeight(.medium)
+              .layoutPart(.label, text: name)
+            if speakingCriterionName(row.criterion.key, officialName: row.criterion.name)
+              .lowercased() != row.criterion.name.lowercased()
+            {
+              Text(row.criterion.name)
+                .typeStyle(.meta)
+                .foregroundStyle(.mutedForeground)
+                .typesettingLanguage(.init(identifier: language))
+                .layoutPart(.note, text: Text(row.criterion.name))
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+
+          if let grade = row.grade {
+            estimate(grade, isFocus: row.criterion.key == feedback.focus)
+          } else {
+            let notRated = Text(
+              "Not rated", tableName: "Voice")
+
+            notRated
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+              .layoutPart(.value, text: notRated)
+          }
+        }
+        .layoutRow(.listGroup)
+      }
+    } footer: {
+      SectionFooter {
+        Text(
+          "An estimate, not an official score.", tableName: "Voice")
       }
     }
   }
 
-  private func notes(_ feedback: Components.Schemas.ExamSpeakingFeedback) -> [String] {
+  private var notes: [String] {
     var notes: [String] = []
 
     if let level = levelLine {
@@ -128,62 +201,53 @@ struct ExamSpeakingSections: View {
       localized: "On these scales, \(band) is the \(task.level.rawValue) level.", table: "Voice")
   }
 
-  private func row<Trailing: View>(
-    _ criterion: Components.Schemas.SpeakingCriterion, @ViewBuilder trailing: () -> Trailing
-  ) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(speakingCriterionName(criterion.key, officialName: criterion.name))
-          .typeWeight(.medium)
-        Text(criterion.name)
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-          .typesettingLanguage(.init(identifier: language))
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
+  private func estimate(_ grade: ExamSpeakingSteps.Grade, isFocus: Bool) -> some View {
+    let figure = Text(SpeakingEstimateText.text(grade.estimate))
 
-      trailing()
-    }
-  }
-
-  private func estimate(_ grade: Grade, isFocus: Bool) -> some View {
-    VStack(alignment: .trailing, spacing: 4) {
-      Text(SpeakingEstimateText.text(grade.estimate))
+    return VStack(alignment: .trailing, spacing: 4) {
+      figure
         .typeWeight(.medium)
         .monospacedDigit()
-      Group {
-        if task.level != .unrecognized {
-          switch grade.standing {
-          case .unrecognized: EmptyView()
-          case .at:
-            Text(
-              "At \(task.level.rawValue)", tableName: "Voice"
-            )
-            .foregroundStyle(.successText)
-          case .near:
-            Text(
-              "Near \(task.level.rawValue)", tableName: "Voice"
-            )
-            .foregroundStyle(.mutedForeground)
-          case .below:
-            Text(
-              "Below \(task.level.rawValue)", tableName: "Voice"
-            )
-            .foregroundStyle(.mutedForeground)
-          }
-        }
+        .layoutPart(.value, text: figure)
+      if let standing = Self.standingText(grade.standing, level: task.level) {
+        Text(standing)
+          .typeStyle(.meta)
+          .foregroundStyle(grade.standing == .at ? Color.successText : .mutedForeground)
       }
-      .typeStyle(.meta)
       if isFocus {
         Text("Focus", tableName: "Voice").chip()
       }
     }
   }
+
+  /// Main's `useStandingText`: where an estimate stands against the task's level.
+  static func standingText(
+    _ standing: ExamSpeakingSteps.Grade.StandingPayload,
+    level: Components.Schemas.ExamSpeakingTask.LevelPayload
+  ) -> String? {
+    guard level != .unrecognized else { return nil }
+
+    switch standing {
+    case .unrecognized:
+      return nil
+    case .at:
+      return String(
+        localized: "At \(level.rawValue)", table: "Voice")
+    case .near:
+      return String(
+        localized: "Near \(level.rawValue)", table: "Voice")
+    case .below:
+      return String(
+        localized: "Below \(level.rawValue)", table: "Voice")
+    }
+  }
 }
 
-/// An IELTS or TOEFL speaking mock's band, on every criterion its exam rates.
-struct SpeakingMockSections: View {
-  private struct Grade {
+/// Main's `SpeakingMockResult`: the estimated band, each criterion's band, then the criterion to
+/// work on first; a mock without a score says so.
+@MainActor
+struct SpeakingMockSteps {
+  struct Grade {
     let key: String
     let low: Double
     let high: Double
@@ -191,90 +255,73 @@ struct SpeakingMockSections: View {
     let tip: String
   }
 
+  let conversation: LanguageConversation
   let feedback: Components.Schemas.LanguageSpeakingMockFeedback?
 
-  var body: some View {
-    if let mock {
-      Section {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(band(low: mock.overall.low, high: mock.overall.high))
-            .typeStyle(.momentReadout)
-          Text(mock.scale)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
-        .padding(.vertical, 4)
-      } footer: {
-        SectionFooter {
-          Text(
-            "An estimate from one short mock, not an official score.", tableName: "Voice")
-        }
-      }
+  var hasDetails: Bool { !(mock?.grades.isEmpty ?? true) }
 
-      if !mock.grades.isEmpty {
-        Section {
-          ForEach(mock.expected, id: \.self) { key in
-            if let grade = mock.grades.first(where: { $0.key == key }) {
-              DisclosureGroup {
-                SpeakingGradeDetails(evidence: grade.evidence, tip: grade.tip)
-              } label: {
-                LabeledContent {
-                  Text(band(low: grade.low, high: grade.high))
-                    .typeWeight(.medium)
-                    .monospacedDigit()
-                } label: {
-                  name(key, isFocus: key == mock.focus)
-                }
-              }
-            } else {
-              LabeledContent {
-                Text("Not rated", tableName: "Voice")
-              } label: {
-                name(key, isFocus: key == mock.focus)
-              }
-            }
-          }
-        } header: {
-          SectionTitle(
-            Text("By criterion", tableName: "Voice"))
-        } footer: {
-          SectionFooter {
-            if mock.expected.contains(where: { key in !mock.grades.contains { $0.key == key } }) {
-              Text(
-                "You typed your replies, so this estimate leaves out how you sound.",
-                tableName: "Voice")
-            }
-          }
-        }
+  var isGraded: Bool { mock != nil }
 
-        if let focus = mock.grades.first(where: { $0.key == mock.focus }) {
+  var steps: [ResultStep] {
+    guard let mock else {
+      return [
+        ResultStep(id: "noScore") {
           Section {
-            Text(speakingCriterionName(focus.key, officialName: nil))
-              .typeStyle(.body.weight(.semibold))
-            SpeakingGradeDetails(evidence: focus.evidence, tip: focus.tip)
-          } header: {
-            SectionTitle(
-              Text(
-                "Work on this first", tableName: "Voice")
-            )
+            PageHeader(
+              LocalizedStringResource(
+                "This mock has no score", table: "Voice"),
+              supporting: Text(
+                "Try another one when you're ready.", tableName: "Voice"))
           }
         }
+      ]
+    }
+
+    var steps = [
+      ResultStep(id: "band") {
+        SpeakingMockBandStep(
+          conversation: conversation,
+          band: Self.band(low: mock.overall.low, high: mock.overall.high),
+          scale: mock.scale)
       }
-    } else {
-      Section {
+    ]
+
+    if !mock.grades.isEmpty {
+      steps.append(
+        ResultStep(id: "criteria", title: SpeakingWords.byCriterion) {
+          SpeakingMockCriteriaStep(
+            expected: mock.expected, grades: mock.grades, focus: mock.focus)
+        })
+    }
+
+    if let focus = mock.grades.first(where: { $0.key == mock.focus }) {
+      steps.append(
+        ResultStep(id: "focus", title: SpeakingWords.workOnThisFirst) {
+          SpeakingFocusStep(
+            name: speakingCriterionName(focus.key, officialName: nil), officialName: nil,
+            language: conversation.targetLanguage, evidence: focus.evidence, tip: focus.tip)
+        })
+    }
+
+    return steps
+  }
+
+  /// Main's `CriteriaDetails`: each criterion's evidence and tip.
+  var details: some View {
+    DetailsSheet(title: Text(SpeakingWords.byCriterion)) {
+      ForEach(mock?.grades ?? [], id: \.key) { grade in
         VStack(alignment: .leading, spacing: 4) {
-          Text("This mock has no score", tableName: "Voice")
-            .typeStyle(.body.weight(.semibold))
-          Text(
-            "Try another one when you're ready.", tableName: "Voice"
-          )
-          .foregroundStyle(.mutedForeground)
+          Text(speakingCriterionName(grade.key, officialName: nil))
+            .typeWeight(.semibold)
+          Text(grade.evidence)
+            .foregroundStyle(.mutedForeground)
+          Text(grade.tip)
         }
       }
     }
   }
 
-  private var mock:
+  fileprivate var mock:
     (
       overall: (low: Double, high: Double), scale: String, expected: [String], grades: [Grade],
       focus: String
@@ -314,17 +361,7 @@ struct SpeakingMockSections: View {
     }
   }
 
-  private func name(_ key: String, isFocus: Bool) -> some View {
-    HStack(spacing: 8) {
-      Text(speakingCriterionName(key, officialName: nil))
-        .typeWeight(.medium)
-      if isFocus {
-        Text("Focus", tableName: "Voice").chip()
-      }
-    }
-  }
-
-  private func band(low: Double, high: Double) -> String {
+  static func band(low: Double, high: Double) -> String {
     let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1)).locale(
       .appLanguage)
     return low == high
@@ -332,23 +369,144 @@ struct SpeakingMockSections: View {
   }
 }
 
-private struct SpeakingGradeDetails: View {
+/// Main's speaking mock `BandStep`: the mock's name over its estimated band, the band's scale, and
+/// that it's an estimate.
+private struct SpeakingMockBandStep: View {
+  let conversation: LanguageConversation
+  let band: String
+  let scale: String
+
+  var body: some View {
+    Section {
+      VStack(alignment: .leading, spacing: 4) {
+        Chip(ConversationTitle(conversation: conversation).text)
+          .accessibilityHidden(true)
+          .padding(.bottom, 8)
+        Text(band)
+          .typeStyle(.momentReadout)
+          .accessibilityLabel(
+            Text(
+              "\(ConversationTitle(conversation: conversation).text) \(band)", tableName: "Voice",
+              comment:
+                "Spoken as a speaking mock's result title: its name, then its estimated band, as “IELTS speaking mock 6.0–6.5”."
+            )
+          )
+          .resultStepTitle()
+        Text(scale)
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+      }
+      .layoutBlock(.readout)
+    } footer: {
+      SectionFooter {
+        Text(
+          "An estimate from one short mock, not an official score.", tableName: "Voice")
+      }
+    }
+  }
+}
+
+/// Main's speaking mock `CriteriaStep`: each criterion the exam rates with its band, the focus
+/// marked.
+private struct SpeakingMockCriteriaStep: View {
+  let expected: [String]
+  let grades: [SpeakingMockSteps.Grade]
+  let focus: String
+
+  var body: some View {
+    Section {
+      PageHeader(
+        SpeakingWords.byCriterion,
+        supporting: expected.contains(where: { key in !grades.contains { $0.key == key } })
+          ? Text(
+            "You typed your replies, so this estimate leaves out how you sound.",
+            tableName: "Voice") : nil)
+    }
+
+    Section {
+      ForEach(expected, id: \.self) { key in
+        let name = Text(speakingCriterionName(key, officialName: nil))
+
+        LabeledContent {
+          Group {
+            if let grade = grades.first(where: { $0.key == key }) {
+              Text(SpeakingMockSteps.band(low: grade.low, high: grade.high))
+                .typeWeight(.medium)
+                .monospacedDigit()
+            } else {
+              Text("Not rated", tableName: "Voice")
+            }
+          }
+          .layoutPart(.value)
+        } label: {
+          HStack(spacing: 8) {
+            name
+              .typeWeight(.medium)
+              .layoutPart(.label, text: name)
+            if key == focus {
+              let chip = Text(
+                "Focus", tableName: "Voice")
+
+              chip
+                .chip()
+                .layoutPart(.note, text: chip)
+            }
+          }
+        }
+        .layoutRow(.listGroup)
+      }
+    }
+  }
+}
+
+/// Main's `FocusStep`: the criterion to work on first under its chip, what showed it, and a tip.
+private struct SpeakingFocusStep: View {
+  let name: String
+  let officialName: String?
+  let language: String
   let evidence: String
   let tip: String
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      Text(evidence)
-        .typeStyle(.body)
-      Label {
-        Text(tip)
-      } icon: {
+    Section {
+      VStack(alignment: .leading, spacing: 6) {
+        PageHeader(name, chip: Chip(Text(SpeakingWords.workOnThisFirst)))
+
+        if let officialName, officialName.lowercased() != name.lowercased() {
+          Text(officialName)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+            .typesettingLanguage(.init(identifier: language))
+        }
+
+        Text(evidence)
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+      }
+    }
+
+    Section {
+      RowLayout {
         Image(systemName: "lightbulb")
+          .accessibilityHidden(true)
+      } words: {
+        Text(tip)
+          .layoutPart(.label, text: Text(tip))
+      } value: {
+        EmptyView()
       }
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
     }
   }
+}
+
+private enum SpeakingWords {
+  static let byCriterion = LocalizedStringResource(
+    "By criterion", table: "Voice")
+
+  static let workOnThisFirst = LocalizedStringResource(
+    "Work on this first", table: "Voice")
 }
 
 /// Main's `useEstimateText`: the API reads the grade on its scale; this only formats it.

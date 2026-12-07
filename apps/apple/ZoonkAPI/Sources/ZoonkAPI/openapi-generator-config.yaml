@@ -9,6 +9,7 @@ nameOverrides:
 # screen kind and activity template are index-named and far larger than what it reads.
 typeOverrides:
   schemas:
+    BaseMapGeometry: ZoonkAPI.BaseMapGeometry
     # A syntax profile with a field this build doesn't know still colors, and a language that
     # doesn't decode is skipped instead of failing the catalog.
     CodeLanguageCatalog: ZoonkAPI.CodeLanguageCatalog
@@ -67,6 +68,7 @@ filter:
     - createGoogleSession
     - createGuestSession
     - createItemQuestion
+    - createLanguageConversationQuestion
     - createLanguageLevelTestGeneration
     - createLessonQuestion
     - createLessonQuestionAnswer
@@ -117,6 +119,7 @@ filter:
     - finishLanguageLevelTest
     - finishLanguageLevelTestOut
     - finishMock
+    - getBaseMap
     - getBuddyConversationQuestionThread
     - getCatalogLesson
     - getChallenge
@@ -167,6 +170,7 @@ filter:
     - getItemQuestionThread
     - getLanguageCheckpointCall
     - getLanguageConversation
+    - getLanguageConversationQuestionThread
     - getLanguageLevelTest
     - getLanguageLevelTestOut
     - getLanguageProgress

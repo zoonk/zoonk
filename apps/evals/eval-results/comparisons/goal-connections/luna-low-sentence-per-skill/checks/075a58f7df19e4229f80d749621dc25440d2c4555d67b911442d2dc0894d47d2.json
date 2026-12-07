@@ -1,0 +1,11 @@
+{
+  "caseId": "de-begriff-reichsbuerger",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 12,
+  "problems": [],
+  "run": 1,
+  "side": "challenger",
+  "total": 12
+}

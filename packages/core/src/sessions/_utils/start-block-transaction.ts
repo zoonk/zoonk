@@ -163,8 +163,8 @@ export async function startBlockInTransaction({
   expectedLessonId,
   input,
   owe = oweFollowUps,
+  reviewMaps,
   session,
-  showsMapReview,
   snapshot,
   timeZone,
   tx,
@@ -174,8 +174,8 @@ export async function startBlockInTransaction({
   expectedLessonId?: string;
   input: StudyBlockStartInput;
   owe?: typeof oweFollowUps;
+  reviewMaps?: Parameters<typeof startBlockClock>[0]["reviewMaps"];
   session: StudySessionRow;
-  showsMapReview?: boolean;
   snapshot: SessionSnapshot | null;
   timeZone: string;
   tx: TransactionClient;
@@ -276,8 +276,8 @@ export async function startBlockInTransaction({
     lockedIds,
     now,
     owe,
+    reviewMaps,
     session: locked,
-    showsMapReview,
     snapshot,
     timeZone,
     tx,

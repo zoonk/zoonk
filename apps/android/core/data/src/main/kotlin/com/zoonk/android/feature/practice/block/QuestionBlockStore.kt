@@ -10,6 +10,8 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.CheckpointQuestionsInnerAnswered
 import com.zoonk.api.models.LessonStepAnswer
@@ -68,11 +70,12 @@ interface QuestionBlockApi {
 
 class LiveQuestionBlockApi(
     private val api: ApiClients,
+    private val maps: BaseMaps,
 ) : QuestionBlockApi {
     override suspend fun block(
         session: AuthenticatedSession,
         key: BlockKey,
-    ) = perform { api.clients(session).studySessions.getStudyBlock(key.sessionId, key.blockId) }
+    ) = maps.prepareFor(perform { api.clients(session).studySessions.getStudyBlock(key.sessionId, key.blockId) })
 
     override suspend fun answer(
         session: AuthenticatedSession,

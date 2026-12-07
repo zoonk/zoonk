@@ -126,6 +126,28 @@ describe(toGoalPlanGraph, () => {
     ]);
   });
 
+  it("keeps the goal's sentence on why it needs a skill, the first copy's when the Library merged two", () => {
+    const explained: PlannedSkillGraph = {
+      ...graph,
+      skills: [
+        graphSkill({ goalConnection: "Algebra solves the force equations.", key: "algebra" }),
+        graphSkill({ goalConnection: "A twin's sentence.", key: "algebra-twin" }),
+        graphSkill({ key: "vectors" }),
+      ],
+    };
+
+    const result = toGoalPlanGraph({
+      courseIdsByKey: { math: "course-math" },
+      graph: explained,
+      idsByKey: { algebra: "skill-a", "algebra-twin": "skill-a", vectors: "skill-v" },
+    });
+
+    expect(result.skills.map((skill) => [skill.skillId, skill.goalConnection])).toStrictEqual([
+      ["skill-a", "Algebra solves the force equations."],
+      ["skill-v", undefined],
+    ]);
+  });
+
   it("keeps a skill outlined only when every copy the Library merged into it is", () => {
     const outlined: PlannedSkillGraph = {
       ...graph,

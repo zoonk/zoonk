@@ -1,8 +1,15 @@
 import { type UsageKind, prisma } from "@zoonk/db";
+import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
+import { buildPedroNarrowGoal } from "@zoonk/db/prisma/seed/learners/personas/pedro-narrow";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getUsageRule } from "../entitlements/limits";
+import { parsePlanGraph } from "../plans/planner/plan-state";
 import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
 import { getAnsweredQuestions } from "../view-models/onboarding/onboarding-steps";
+
+function isSeedLanguage(language: string): language is SeedLanguage {
+  return SEED_LANGUAGES.some((seeded) => seeded === language);
+}
 
 /**
  * The named states a screen's scenario needs and no learner's day reaches by itself. Both
@@ -23,6 +30,7 @@ export const SCENARIO_STATES = [
   "call-result",
   "lessons-used-up",
   "maps-used-up",
+  "narrow-goal",
 ] as const;
 
 export type ScenarioState = (typeof SCENARIO_STATES)[number];
@@ -62,6 +70,51 @@ async function owePlacement(goalId: string) {
   });
 }
 
+/**
+ * Pedro's goal asked as one narrow question, its plan written with what each skill settles in it,
+ * as the writer a narrow goal's plan owes would leave it.
+ */
+async function makeGoalNarrow(goalId: string) {
+  const goal = await prisma.goal.findUniqueOrThrow({
+    select: { details: true, language: true, plan: { select: { graph: true, id: true } } },
+    where: { id: goalId },
+  });
+
+  if (!goal.plan || !isSeedLanguage(goal.language)) {
+    throw new Error("--state narrow-goal needs a persona with a study plan. Try Pedro.");
+  }
+
+  const narrow = buildPedroNarrowGoal(goal.language);
+  const graph = parsePlanGraph(goal.plan.graph);
+
+  const skills = graph.skills.map((skill) => {
+    const goalConnection = narrow.connections[skill.skillId];
+    return goalConnection ? { ...skill, goalConnection } : skill;
+  });
+
+  if (!skills.some((skill) => skill.goalConnection)) {
+    throw new Error("--state narrow-goal needs Pedro, whose plan teaches the stock market.");
+  }
+
+  const details = isJsonObject(goal.details) ? goal.details : {};
+
+  await prisma.$transaction([
+    prisma.goal.update({
+      data: {
+        details: { ...details, ...narrow.details },
+        displayName: narrow.title,
+        prompt: narrow.prompt,
+        title: narrow.title,
+      },
+      where: { id: goalId },
+    }),
+    prisma.plan.update({
+      data: { connectionsCheckedAt: new Date(), graph: { ...graph, skills } },
+      where: { id: goal.plan.id },
+    }),
+  ]);
+}
+
 /** The copy's newest finished call that met a goal, so its result has stars and what it earned. */
 export async function findSeededCallResult(goalId: string): Promise<string> {
   const call = await prisma.languageConversation.findFirst({
@@ -83,7 +136,7 @@ export async function writeScenarioState({
   userId,
 }: {
   goalId: string;
-  state: "reveal" | "placement" | "lessons-used-up" | "maps-used-up";
+  state: "reveal" | "placement" | "lessons-used-up" | "maps-used-up" | "narrow-goal";
   userId: string;
 }): Promise<void> {
   if (state === "reveal") {
@@ -94,6 +147,11 @@ export async function writeScenarioState({
 
   if (state === "placement") {
     await owePlacement(goalId);
+    return;
+  }
+
+  if (state === "narrow-goal") {
+    await makeGoalNarrow(goalId);
     return;
   }
 

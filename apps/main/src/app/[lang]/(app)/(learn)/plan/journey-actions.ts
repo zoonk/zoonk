@@ -38,7 +38,12 @@ export async function changePlanAction(
   }
 
   if (result.status === "unchanged") {
-    return { reason: result.reason, status: "unchanged" };
+    return {
+      date: result.date ?? null,
+      minutes: result.minutes ?? null,
+      reason: result.reason,
+      status: "unchanged",
+    };
   }
 
   if (result.status === "invalid") {

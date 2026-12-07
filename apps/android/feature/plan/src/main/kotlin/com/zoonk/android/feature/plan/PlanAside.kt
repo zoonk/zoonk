@@ -31,6 +31,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
@@ -153,7 +154,6 @@ fun studyDaysWords(
     return studyDaysText(weekdayMinutes, locale, everyDay) { first, last -> rangeFormat.format(first, last) }
 }
 
-private const val DAYS_PER_WEEK = 7
 private const val MIN_RANGE_DAYS = 3
 
 @Composable

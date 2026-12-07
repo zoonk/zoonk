@@ -20,6 +20,7 @@
     "./character-target": "./src/character-target.ts",
     "./chart": "./src/chart.ts",
     "./chunk": "./src/chunk.ts",
+    "./clamp": "./src/clamp.ts",
     "./code-fence": "./src/code-fence.ts",
     "./contribution-calendar": "./src/contribution-calendar.ts",
     "./cookies": "./src/cookies.ts",

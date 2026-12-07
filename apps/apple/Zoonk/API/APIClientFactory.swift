@@ -1,9 +1,11 @@
 import Foundation
+import HTTPTypes
 import OpenAPIRuntime
 import OpenAPIURLSession
 
 struct APIClientFactory {
   let serverURL: URL
+  let baseMaps = BaseMapRequests()
   private let streamingTransport: any ClientTransport
   private let transport: any ClientTransport
 
@@ -34,11 +36,15 @@ struct APIClientFactory {
         configuration: .init(session: URLSession(configuration: streamingConfiguration))))
   }
 
-  /// `sendingNull` keys go out as explicit `null`s; `body` replaces the generated client's body.
-  func makeClient(token: String? = nil, sendingNull keys: [String] = [], body: Data? = nil)
-    -> Client
-  {
-    makeClient(token: token, transport: transport, sendingNull: keys, body: body)
+  /// `sendingNull` keys go out as explicit `null`s; `body` replaces the generated client's body;
+  /// `headers` go out as written.
+  func makeClient(
+    token: String? = nil, sendingNull keys: [String] = [], body: Data? = nil,
+    headers: HTTPFields = [:]
+  ) -> Client {
+    makeClient(
+      token: token, transport: transport, sendingNull: keys, body: body,
+      extra: headers.isEmpty ? [] : [HeaderFieldsMiddleware(fields: headers)])
   }
 
   /// Also for a write slower than the one-minute cap, such as grading an essay. `serverClock` hears
@@ -59,7 +65,7 @@ struct APIClientFactory {
       serverURL: serverURL,
       configuration: .init(dateTranscoder: .iso8601WithFractionalSeconds),
       transport: transport,
-      middlewares: [APIRequestMiddleware(token: token)]
+      middlewares: [APIRequestMiddleware(token: token), BaseMapMiddleware(requests: baseMaps)]
         + (keys.isEmpty ? [] : [ExplicitNullMiddleware(keys: keys)])
         + (body.map { [JSONBodyMiddleware(body: $0)] } ?? []) + extra)
   }

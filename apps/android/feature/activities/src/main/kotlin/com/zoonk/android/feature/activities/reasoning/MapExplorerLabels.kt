@@ -20,6 +20,11 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.feature.maps.BaseMap
+import com.zoonk.android.feature.maps.BaseMapLabel
+import com.zoonk.android.feature.maps.LabelKind
+import com.zoonk.android.feature.maps.MapBox
+import com.zoonk.android.feature.maps.MapPoint
 import kotlin.math.min
 
 internal data class MapLabelsLayout(

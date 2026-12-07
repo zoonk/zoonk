@@ -330,6 +330,10 @@ export function checkDrawnVisual({
       : [];
   }
 
+  if (visual.kind === "map") {
+    return [unbackedSourceProblem({ kind: "map", source: visual.source ?? drawnFrom.table })];
+  }
+
   const redrawn = drawWrittenVisual({ tables, visual: toTableVisual({ drawnFrom, visual }) });
 
   if (!redrawn.visual) {

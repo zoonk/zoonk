@@ -6,7 +6,9 @@ import {
   type TutorScreenContext,
 } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { prisma } from "@zoonk/db";
+import { findLessonConnection } from "../../plans/load-goal-connections";
 import { type LessonQuestionContextInput, type LessonScopeContextInput } from "../contract";
+import { buildCallContextSnapshot } from "./call-context-snapshot";
 import { buildChapterContextSnapshot } from "./chapter-context-snapshot";
 import { buildItemContextSnapshot } from "./item-context-snapshot";
 import { buildLibraryQuestionContextSnapshot } from "./library-context-snapshot";
@@ -66,6 +68,8 @@ async function buildScreenSnapshot({
   }
 
   switch (subject.kind) {
+    case "call":
+      return toScreenSnapshot(buildCallContextSnapshot(subject));
     case "chapter":
       return toScreenSnapshot(
         await buildChapterContextSnapshot({ chapterId: subject.chapterId, userId }),
@@ -92,6 +96,8 @@ async function buildScreenSnapshot({
 
 async function isOwnScreen(subject: ScreenSubject): Promise<boolean> {
   switch (subject.kind) {
+    case "call":
+      return true;
     case "lesson": {
       const { lesson } = subject;
       const chapter = lesson.homeChapter;
@@ -128,11 +134,19 @@ async function buildScreenGoalSnapshot({
 }: {
   subject: ScreenSubject;
   userId: string;
-}): Promise<{ goalId: string; plan: PlanScopeContext } | null> {
+}): Promise<{ goalId: string; lessonConnection: string | null; plan: PlanScopeContext } | null> {
   const goal = await findSubjectGoal({ subject, userId });
-  const plan = goal ? await buildPlanContextSnapshot(goal) : null;
 
-  return goal && plan ? { goalId: goal.id, plan } : null;
+  if (!goal) {
+    return null;
+  }
+
+  const [plan, lessonConnection] = await Promise.all([
+    buildPlanContextSnapshot(goal),
+    subject.kind === "lesson" ? findLessonConnection({ goal, lessonId: subject.lesson.id }) : null,
+  ]);
+
+  return plan ? { goalId: goal.id, lessonConnection, plan } : null;
 }
 
 /** Returned goalId must be saved on the question; later answer tools may act on that goal only. */
@@ -175,6 +189,7 @@ export async function buildTutorContextSnapshot({
   if (goalPlan) {
     const contextSnapshot = {
       ...goalPlan.plan,
+      ...(goalPlan.lessonConnection && { lessonConnection: goalPlan.lessonConnection }),
       // Treat unmarked plans as private alongside the screen's own privacy mark.
       privateContent: ownScreen || goalPlan.plan.privateContent !== false,
       screen: screen.contextSnapshot,

@@ -2,6 +2,8 @@
 // App UI strings come from the repo catalogs; this file only holds the learner's own data
 // (goals, lesson titles, module names, sample answers), written per locale.
 
+import { type ExamAreaColorKey } from "@repo/packages/core/src/exams/exam-area-colors.ts";
+
 export type Lang = "en" | "pt";
 
 export const TODAY = "2026-11-03T12:00:00-03:00";
@@ -64,6 +66,8 @@ export const story = {
       minutesPerDay: 45,
       coverage: 0.52,
       preparation: 0.13,
+      // Copied from core's getExamAreaColor on these areas; recompute when they change.
+      areaColors: { "Reading and Writing": "general", Math: "languages" },
       subjects: [
         { name: "Reading and Writing", progress: 0.16, often: ["Words in context", "Transitions"] },
         { name: "Math", progress: 0.11, often: ["Linear equations", "Percentages"] },
@@ -200,6 +204,15 @@ export const story = {
       minutesPerDay: 45,
       coverage: 0.49,
       preparation: 0.13,
+      // Copied from core's getExamAreaColor on these areas and the mock's short names; recompute when they change.
+      areaColors: {
+        "Linguagens, Códigos e suas Tecnologias": "health",
+        "Ciências Humanas e suas Tecnologias": "languages",
+        "Ciências da Natureza e suas Tecnologias": "geography",
+        "Matemática e suas Tecnologias": "business",
+        "Ciências da Natureza": "geography",
+        Matemática: "business",
+      },
       subjects: [
         {
           name: "Linguagens, Códigos e suas Tecnologias",
@@ -304,3 +317,10 @@ export const story = {
     planEnds: ["Plano termina em 3 de maio de 2027", "Plano termina em 7 de maio de 2027"],
   },
 } as const;
+
+export function areaColor(lang: Lang, name: string): ExamAreaColorKey {
+  const colors: Record<string, ExamAreaColorKey> = story[lang].exam.areaColors;
+  const color = colors[name];
+  if (!color) throw new Error(`No area color for "${name}" in ${lang}`);
+  return color;
+}

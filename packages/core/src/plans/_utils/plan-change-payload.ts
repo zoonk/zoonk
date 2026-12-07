@@ -56,7 +56,14 @@ export const planEffectSchema = z.object({
   areaLessons: z.array(z.object({ after: z.int(), area: z.string(), before: z.int() })).optional(),
   areaStarts: z
     .array(
-      z.object({ after: z.string().nullable(), area: z.string(), before: z.string().nullable() }),
+      z.object({
+        after: z.string().nullable(),
+        area: z.string(),
+        before: z.string().nullable(),
+        date: z.string().optional(),
+        leftOut: z.literal(true).optional(),
+        minutes: z.int().optional(),
+      }),
     )
     .optional(),
   endDateAfter: z.string().nullable(),

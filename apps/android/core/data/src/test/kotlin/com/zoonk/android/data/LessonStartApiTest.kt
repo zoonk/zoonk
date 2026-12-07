@@ -1,5 +1,6 @@
 package com.zoonk.android.data
 
+import com.zoonk.android.feature.maps.UnreachableBaseMaps
 import com.zoonk.android.feature.player.LessonStart
 import com.zoonk.android.feature.player.LiveLessonPlayerApi
 import kotlinx.coroutines.test.runTest
@@ -15,7 +16,7 @@ class LessonStartApiTest {
         runTest {
             MockWebServer().use { server ->
                 server.startOnLoopback()
-                val api = LiveLessonPlayerApi(ApiClients(server.url("/v1/"), apiHttpClient()))
+                val api = LiveLessonPlayerApi(ApiClients(server.url("/v1/"), apiHttpClient()), UnreachableBaseMaps)
                 val session = AuthenticatedSession("ana", "token", "local")
                 val id = "00000000-0000-4000-8000-0000000000aa"
                 server.enqueue(

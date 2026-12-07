@@ -4,7 +4,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
 import {
-  type UnchangedFocusReason,
+  type UnchangedPlan,
   applyChangeNow,
   applySteeringNow,
   isPlanReady,
@@ -23,7 +23,7 @@ import { type PlanChangeRefusal } from "./planner/plan-operations";
 export type PlanChangeResult =
   | { change: PlanChangeView | null; status: "applied" }
   | PlanChangeRefusal
-  | { reason: UnchangedFocusReason; status: "unchanged" }
+  | UnchangedPlan
   | { status: "conflict" | "notFound" | "unauthorized" };
 
 /** For logs and admin only; the apps word a learner's change from its operations. */

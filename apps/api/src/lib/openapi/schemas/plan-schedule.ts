@@ -1,4 +1,5 @@
 import { noSittingSchema, noticeDaySchema } from "@zoonk/core/exams/notice-date-schemas";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 import { planMockScheduleSchema } from "./plan-mock-schedule";
 import { planWeekShapeSchema } from "./plan-week-shape";
@@ -32,7 +33,7 @@ export const planScheduleSchema = z.object({
   noSitting: noSittingSchema,
   noticeDay: noticeDaySchema,
   shape: planWeekShapeSchema,
-  studyDays: z.int().min(0).max(7),
+  studyDays: z.int().min(0).max(DAYS_PER_WEEK),
   targetDate: isoDateSchema.nullable(),
   targetDateEstimated: z
     .boolean()

@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.activities.ActivityFixtures
+import com.zoonk.android.feature.player.RIGHT_OPTION
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.explanationStep
 import com.zoonk.android.feature.player.fillBlankStep
@@ -571,7 +572,7 @@ class LessonPlayerReducerTest {
         val secondTry = firstTry.then(LessonAction.TryAgain).then(wrong)
         assertNull(secondTry.missedTry)
         assertEquals(LessonPhase.Feedback, secondTry.phase)
-        assertEquals("Right", secondTry.results["order"]?.correctAnswer)
+        assertEquals(RIGHT_OPTION, secondTry.results["order"]?.correctAnswer)
         assertEquals(mapOf("order" to false), secondTry.firstVerdicts)
     }
 
