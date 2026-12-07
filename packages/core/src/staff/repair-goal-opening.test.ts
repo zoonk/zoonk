@@ -110,14 +110,18 @@ describe(repairGoalOpening, () => {
     await expect(owedRebuilds(goal.id)).resolves.toBe(0);
   });
 
-  it("owes one rebuild for a plan that opens before what its first skill builds on, keeping finished lessons", async () => {
+  it("owes one rebuild without the saved opening for a plan that opens before what its first skill builds on, keeping finished lessons", async () => {
     await signInCli();
     const { algebra, finished, goal } = await openingGoal();
     const repair = () => repairGoalOpening({ apply: true, goalId: goal.id });
 
     await expect(repair()).resolves.toStrictEqual({ builtOn: [algebra.id], status: "applied" });
-    await expect(repair()).resolves.toStrictEqual({ builtOn: [algebra.id], status: "owed" });
+    await expect(repair()).resolves.toStrictEqual({ status: "notFound" });
     await expect(owedRebuilds(goal.id)).resolves.toBe(1);
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject(
+      { openingLessonId: null, openingSkill: null },
+    );
 
     await expect(
       prisma.planItem.findUniqueOrThrow({ where: { id: finished.id } }),

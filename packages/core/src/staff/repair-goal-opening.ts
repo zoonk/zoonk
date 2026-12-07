@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { DbNull, type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
@@ -53,9 +53,9 @@ function toStatus(found: { builtOn: readonly string[]; owed: boolean }): Repaira
 
 /**
  * Owes the rebuild of an active learn goal whose graph was built to open with its first skill
- * ahead of skills that skill builds on, for a release repair by a staff login, so the rebuilt plan
- * teaches those first. The rebuild keeps finished lessons. A preview writes nothing; applying needs
- * the repair scope.
+ * ahead of skills that skill builds on, for a release repair by a staff login. Applying clears the
+ * saved opening, so the rebuild writes the path without a forced start and teaches those first. The
+ * rebuild keeps finished lessons. A preview writes nothing; applying needs the repair scope.
  */
 export async function repairGoalOpening({
   apply,
@@ -97,6 +97,12 @@ export async function repairGoalOpening({
       if (!current || toStatus(current) !== "preview") {
         return unchanged(current && { builtOn: current.builtOn, status: toStatus(current) });
       }
+
+      // A rebuild otherwise starts again from the saved opening, so it would open the same way.
+      await tx.goal.update({
+        data: { openingLessonId: null, openingSkill: DbNull },
+        where: { id: goalId },
+      });
 
       await oweFollowUps({
         db: tx,
