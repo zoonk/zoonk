@@ -12,10 +12,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -24,7 +20,6 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ListRow
@@ -110,11 +105,10 @@ private fun MarkedLine(
 internal fun PlanAudienceChoice(
     audience: GoalAudience,
     edits: PlanEdits,
+    drafts: EditorDrafts,
     modifier: Modifier = Modifier,
 ) {
-    var asking by rememberSaveable { mutableStateOf<String?>(null) }
     val pending = edits.isPending(PlanPart.Audience)
-    ActOn(edits.outcomes.audienceSaved) { asking = null }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionLabel(stringResource(R.string.plan_audience_section))
@@ -123,31 +117,30 @@ internal fun PlanAudienceChoice(
                 label = audienceName(practitioner = choice.audience == PRACTITIONER),
                 description = null,
                 selected = choice.audience == audience.shown,
-                onSelect = { if (choice.audience != audience.shown) asking = choice.audience },
+                onSelect = { if (choice.audience != audience.shown) drafts.audienceAsked = AudienceAsked(choice.audience) },
                 enabled = !pending,
                 supporting = { AudienceLines(choice, audience, edits) },
             )
         }
     }
 
-    asking?.let { picked ->
-        var attempted by rememberSaveable(picked) { mutableStateOf(false) }
-        val practitioner = picked == PRACTITIONER
+    drafts.audienceAsked?.let { asked ->
+        val practitioner = asked.audience == PRACTITIONER
         PlanChangeDialog(
             title = audienceQuestion(practitioner),
             confirmLabel = stringResource(R.string.plan_apply),
             pending = pending,
             onConfirm = {
-                attempted = true
-                edits.setAudience(picked)
+                drafts.audienceAsked = asked.copy(sent = true)
+                edits.setAudience(asked.audience)
             },
-            onCancel = { asking = null },
+            onCancel = { drafts.audienceAsked = null },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(if (practitioner) R.string.plan_effect_audience_practitioner else R.string.plan_effect_audience_general),
                 )
-                if (attempted && edits.hasFailed(PlanPart.Audience)) SaveFailedText()
+                if (asked.sent && edits.hasFailed(PlanPart.Audience)) SaveFailedText()
             }
         }
     }

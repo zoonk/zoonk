@@ -169,6 +169,7 @@ internal class EditorDrafts(
     tool: ToolDraft? = null,
     picking: PlanPicker? = null,
     countryAsked: CountryAsked? = null,
+    audienceAsked: AudienceAsked? = null,
 ) {
     var datePicking by mutableStateOf(datePicking)
 
@@ -177,6 +178,8 @@ internal class EditorDrafts(
 
     /** The new content country while the learner is asked to confirm it. */
     var countryAsked by mutableStateOf(countryAsked)
+
+    var audienceAsked by mutableStateOf(audienceAsked)
 
     /** Null follows the plan: on while its weekend has its own time. */
     var weekendOn by mutableStateOf(weekendOn)
@@ -190,7 +193,7 @@ internal class EditorDrafts(
     companion object {
         val Saver =
             listSaver<EditorDrafts, Any?>(
-                save = { listOf(it.datePicking, it.weekendOn, it.bases, it.tool, it.picking, it.countryAsked) },
+                save = { listOf(it.datePicking, it.weekendOn, it.bases, it.tool, it.picking, it.countryAsked, it.audienceAsked) },
                 restore = {
                     EditorDrafts(
                         it[0] as Boolean,
@@ -199,6 +202,7 @@ internal class EditorDrafts(
                         it[3] as ToolDraft?,
                         it[4] as PlanPicker?,
                         it[5] as CountryAsked?,
+                        it.getOrNull(6) as AudienceAsked?,
                     )
                 },
             )
@@ -211,6 +215,11 @@ internal enum class PlanPicker { Variety, Country }
 internal data class CountryAsked(
     val code: String,
     val name: String,
+    val sent: Boolean = false,
+) : Serializable
+
+internal data class AudienceAsked(
+    val audience: String,
     val sent: Boolean = false,
 ) : Serializable
 
@@ -253,6 +262,7 @@ internal fun PlanEditor(
         drafts.countryAsked = null
         drafts.picking = null
     }
+    ActOn(edits.outcomes.audienceSaved) { drafts.audienceAsked = null }
 
     if (wide) {
         SidePanel(onDismiss) { PlanEditorBody(page, edits, section, onClose = onDismiss, drafts = drafts) }
@@ -352,7 +362,7 @@ internal fun ColumnScope.PlanEditorBody(
             )
         }
         CountryFacts(page.goal, Modifier.bleed(LIST_ITEM_INSET))
-        page.goal.audience?.let { audience -> PlanAudienceChoice(audience, edits, Modifier.section(PlanSection.Audience)) }
+        page.goal.audience?.let { audience -> PlanAudienceChoice(audience, edits, drafts, Modifier.section(PlanSection.Audience)) }
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
         PlanWrittenPractice(page, edits)
         PlanTools(page, edits, drafts)
