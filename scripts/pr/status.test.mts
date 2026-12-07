@@ -4,6 +4,7 @@ import { opensWithOutcome, prProgress, reviewGrowthNote } from "./status.mts";
 
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
+    baseRef: "main",
     body: "",
     checks: [
       { name: "code-quality", outcome: "passed", workflow: "Code Quality" },
@@ -11,12 +12,13 @@ function facts(overrides: Partial<PrFacts> = {}): PrFacts {
     ],
     closesIssues: false,
     conflicts: false,
+    headRef: "cw/plan-order",
     headSha: "abc",
     isDraft: false,
     number: 1,
     open: true,
+    readyAt: "2026-12-01T11:00:00Z",
     requiredChecks: ["code-quality", "vitest"],
-    reviewGrowth: null,
     reviewersNotStarted: [],
     reviewersWorking: [],
     runningWorkflows: [],
@@ -142,10 +144,11 @@ test("an Outcome section counts only as the body's first heading, with something
   expect(opensWithOutcome("Example:\n\n```md\n## Outcome\n\nText\n```")).toBe(false);
 });
 
-test("commits after the PR was marked ready that change half as many lines as the branch get a note, and small fixes don't", () => {
-  expect(reviewGrowthNote({ afterReady: 4600, branch: 5080 })).toContain("changed 4600 lines");
-  expect(reviewGrowthNote({ afterReady: 300, branch: 600 })).not.toBeNull();
-  expect(reviewGrowthNote({ afterReady: 250, branch: 1200 })).toBeNull();
-  expect(reviewGrowthNote({ afterReady: 150, branch: 160 })).toBeNull();
+test("a branch half again as big as the one reviewers were shown gets a note, and small fixes or cuts don't", () => {
+  expect(reviewGrowthNote({ atReady: 480, now: 5080 })).toContain("grew from 480 to 5080");
+  expect(reviewGrowthNote({ atReady: 400, now: 600 })).not.toBeNull();
+  expect(reviewGrowthNote({ atReady: 1200, now: 1450 })).toBeNull();
+  expect(reviewGrowthNote({ atReady: 40, now: 190 })).toBeNull();
+  expect(reviewGrowthNote({ atReady: 400, now: 100 })).toBeNull();
   expect(reviewGrowthNote(null)).toBeNull();
 });

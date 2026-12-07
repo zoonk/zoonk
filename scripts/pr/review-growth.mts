@@ -1,108 +1,89 @@
-import { readFileSync } from "node:fs";
-import { basename, join, matchesGlob } from "node:path";
-import { z } from "zod";
+import { execFile } from "node:child_process";
+import { resolve } from "node:path";
+import { promisify } from "node:util";
 
-export type ReviewGrowth = { afterReady: number; branch: number };
+export type ReviewGrowth = { atReady: number; now: number };
 
-type FileChange = { changes: number; filename: string };
+const execFileAsync = promisify(execFile);
 
-const fileSchema = z.object({ changes: z.number(), filename: z.string() });
+const ROOT = resolve(import.meta.dirname, "../..");
 
-const commitSchema = z.object({ committedDate: z.string(), merge: z.boolean(), oid: z.string() });
+async function git(args: string[]): Promise<string> {
+  const { stdout } = await execFileAsync("git", args, { cwd: ROOT, encoding: "utf8" });
 
-/** The patterns `.gitattributes` marks `linguist-generated`, so regenerated outputs don't count as review fixes. */
-export function generatedPatterns(gitattributes: string): string[] {
-  return gitattributes
-    .split("\n")
-    .map((line) => line.trim().split(/\s+/u))
-    .filter(
-      ([pattern, ...attributes]) =>
-        pattern && !pattern.startsWith("#") && attributes.includes("linguist-generated=true"),
-    )
-    .map(([pattern]) => pattern ?? "");
+  return stdout.trim();
 }
 
-function isGenerated(path: string, patterns: string[]): boolean {
-  return patterns.some((pattern) =>
-    pattern.includes("/") ? matchesGlob(path, pattern) : matchesGlob(basename(path), pattern),
+/** Lines `git diff --numstat` reports; binary files show `-` and count nothing. */
+export function numstatLines(numstat: string): number {
+  return numstat
+    .split("\n")
+    .flatMap((line) => line.split("\t").slice(0, 2))
+    .map(Number)
+    .filter((count) => Number.isInteger(count))
+    .reduce((total, count) => total + count, 0);
+}
+
+/** What the PR's diff would change at `sha`, leaving out what `.gitattributes` marks generated (eval results, lockfiles, catalogs). */
+async function changedLines(base: string, sha: string): Promise<number> {
+  const mergeBase = await git(["merge-base", base, sha]);
+
+  return numstatLines(
+    await git([
+      "diff",
+      "--numstat",
+      mergeBase,
+      sha,
+      "--",
+      ".",
+      ":(exclude,attr:linguist-generated=true)",
+    ]),
   );
 }
 
-export function changedLines(files: FileChange[], patterns: string[]): number {
-  return files
-    .filter((file) => !isGenerated(file.filename, patterns))
-    .reduce((total, file) => total + file.changes, 0);
-}
+// CI runs on every push, drafts included, so the last run started by the ready event names the head reviewers were shown; the minute after it covers a PR opened ready, whose first run starts just after it.
+const READY_SLACK_MS = 60_000;
 
-/** Merge commits bring the base branch in, so only the branch's own commits after `readyAt` count. */
-export function commitsAfter(commits: z.infer<typeof commitSchema>[], readyAt: string): string[] {
-  return commits
-    .filter((commit) => !commit.merge && Date.parse(commit.committedDate) > Date.parse(readyAt))
-    .map((commit) => commit.oid);
-}
-
-function parseLines<T>(output: string, schema: z.ZodType<T>): T[] {
-  return output
-    .split("\n")
-    .filter(Boolean)
-    .map((line): T => schema.parse(JSON.parse(line)));
-}
-
-const FILE_JQ = ".files[] | {filename, changes}";
-
+/** `readyAt` is the PR's latest move to ready, so work done after it went back to draft isn't counted as review fixes. */
 export async function readReviewGrowth(input: {
+  baseRef: string;
   gh: (args: string[]) => Promise<string>;
+  headRef: string;
+  headSha: string;
   number: number;
   readyAt: string;
   repository: string;
-}): Promise<ReviewGrowth> {
-  const { gh, number, repository } = input;
-  const [owner, name] = repository.split("/");
+}): Promise<ReviewGrowth | null> {
+  const before = new Date(Date.parse(input.readyAt) + READY_SLACK_MS).toISOString();
 
-  const [commitsOutput, branchOutput] = await Promise.all([
-    gh([
-      "api",
-      "graphql",
-      "-F",
-      `number=${number}`,
-      "-F",
-      `owner=${owner}`,
-      "-F",
-      `name=${name}`,
-      "-f",
-      "query=query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { commits(first: 100, after: $endCursor) { nodes { commit { oid committedDate parents { totalCount } } } pageInfo { hasNextPage endCursor } } } } }",
-      "--paginate",
-      "--jq",
-      ".data.repository.pullRequest.commits.nodes[].commit | {oid, committedDate, merge: (.parents.totalCount > 1)}",
-    ]),
-    gh([
-      "api",
-      `repos/${repository}/pulls/${number}/files`,
-      "--paginate",
-      "--jq",
-      ".[] | {filename, changes}",
-    ]),
+  const runOutput = await input.gh([
+    "api",
+    `repos/${input.repository}/actions/runs?branch=${encodeURIComponent(input.headRef)}&created=<=${before}&per_page=1`,
+    "--jq",
+    ".workflow_runs[0].head_sha // empty",
   ]);
 
-  const after = commitsAfter(parseLines(commitsOutput, commitSchema), input.readyAt);
+  const readyHead = runOutput.trim();
 
-  const afterOutputs = await Promise.all(
-    after.map((oid) =>
-      gh(["api", `repos/${repository}/commits/${oid}`, "--paginate", "--jq", FILE_JQ]),
-    ),
-  );
+  if (readyHead === "") {
+    return null;
+  }
 
-  const patterns = generatedPatterns(
-    readFileSync(join(import.meta.dirname, "../../.gitattributes"), "utf8"),
-  );
+  await git([
+    "fetch",
+    "--quiet",
+    "--no-write-fetch-head",
+    "origin",
+    input.baseRef,
+    `pull/${input.number}/head`,
+  ]);
 
-  const files = (output: string) => parseLines(output, fileSchema);
+  const base = `origin/${input.baseRef}`;
 
-  return {
-    afterReady: afterOutputs.reduce(
-      (total, output) => total + changedLines(files(output), patterns),
-      0,
-    ),
-    branch: changedLines(files(branchOutput), patterns),
-  };
+  const [atReady, now] = await Promise.all([
+    changedLines(base, readyHead),
+    changedLines(base, input.headSha),
+  ]);
+
+  return { atReady, now };
 }

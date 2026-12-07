@@ -1,7 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { z } from "zod";
-import { type ReviewGrowth, readReviewGrowth } from "./review-growth.mts";
 
 const statusContextSchema = z.object({ context: z.string(), state: z.string() });
 
@@ -23,6 +22,7 @@ const prSchema = z.object({
   body: z.string(),
   closingIssuesReferences: z.array(z.object({ number: z.number() })),
   createdAt: z.string(),
+  headRefName: z.string(),
   headRefOid: z.string(),
   isDraft: z.boolean(),
   mergeable: z.string(),
@@ -36,16 +36,18 @@ const prSchema = z.object({
 type Check = { name: string; outcome: "failed" | "passed" | "running"; workflow?: string };
 
 export type PrFacts = {
+  baseRef: string;
   body: string;
   checks: Check[];
   closesIssues: boolean;
   conflicts: boolean;
+  headRef: string;
   headSha: string;
   isDraft: boolean;
   number: number;
   open: boolean;
+  readyAt: string;
   requiredChecks: string[];
-  reviewGrowth: ReviewGrowth | null;
   reviewersNotStarted: string[];
   reviewersWorking: string[];
   runningWorkflows: string[];
@@ -184,12 +186,12 @@ export function codexReviewOf(
   };
 }
 
-async function gh(args: string[]): Promise<string> {
+export async function gh(args: string[]): Promise<string> {
   const { stdout } = await execFileAsync("gh", args, { encoding: "utf8" });
   return stdout;
 }
 
-function repositoryOf(url: string): string {
+export function repositoryOf(url: string): string {
   return new URL(url).pathname.split("/").slice(1, 3).join("/");
 }
 
@@ -222,7 +224,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         "view",
         ...(pr ? [pr] : []),
         "--json",
-        "baseRefName,body,closingIssuesReferences,createdAt,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,title,url",
+        "baseRefName,body,closingIssuesReferences,createdAt,headRefName,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,title,url",
       ]),
     ),
   );
@@ -308,28 +310,21 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
       ? ["Codex"]
       : [];
 
-  const reviewGrowth = view.isDraft
-    ? null
-    : await readReviewGrowth({
-        gh,
-        number: view.number,
-        readyAt: readyTimes.toSorted().at(0) ?? view.createdAt,
-        repository,
-      });
-
   const checks = latestChecks(view.statusCheckRollup).map((check) => checkOutcome(check));
 
   return {
+    baseRef: view.baseRefName,
     body: view.body,
     checks,
     closesIssues: view.closingIssuesReferences.length > 0,
     conflicts: view.mergeable === "CONFLICTING",
+    headRef: view.headRefName,
     headSha: view.headRefOid,
     isDraft: view.isDraft,
     number: view.number,
     open: view.state === "OPEN",
+    readyAt: readyTimes.toSorted().at(-1) ?? view.createdAt,
     requiredChecks,
-    reviewGrowth,
     reviewersNotStarted: codex.started || reviewersWorking.length > 0 ? [] : ["Codex"],
     reviewersWorking,
     runningWorkflows: runs.filter((run) => run.status !== "completed").map((run) => run.name),

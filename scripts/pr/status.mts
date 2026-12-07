@@ -1,8 +1,8 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
-import { type PrFacts, readPrFacts } from "./pr-facts.mts";
-import { type ReviewGrowth } from "./review-growth.mts";
+import { type PrFacts, gh, readPrFacts, repositoryOf } from "./pr-facts.mts";
+import { type ReviewGrowth, readReviewGrowth } from "./review-growth.mts";
 import { titleProblem } from "./title.mts";
 // oxlint-disable-next-line import/consistent-type-specifier-style -- `mdast` is types only: Node's type stripping keeps an import of inline type specifiers, which then fails to load.
 import type { Nodes } from "mdast";
@@ -97,20 +97,18 @@ export function prProgress(facts: PrFacts): PrProgress {
 }
 
 /**
- * Fixes made once review starts are small when each finding is weighed, so commits since then that
- * change half as many lines as the branch does are usually chasing reviewers' edge cases. It
- * informs and never holds the PR, since a fix the owner asked for can be big.
+ * Fixes made once review starts are small when each finding is weighed, so a branch half again as
+ * big as the one reviewers were shown is usually chasing their edge cases. It informs and never
+ * holds the PR, since a fix the owner asked for can be big.
  */
 export function reviewGrowthNote(growth: ReviewGrowth | null): string | null {
-  if (
-    growth === null ||
-    growth.afterReady < GROWTH_FLOOR_LINES ||
-    growth.afterReady * 2 < growth.branch
-  ) {
+  const grown = growth === null ? 0 : growth.now - growth.atReady;
+
+  if (growth === null || grown < GROWTH_FLOOR_LINES || grown * 2 < growth.atReady) {
     return null;
   }
 
-  return `Since it was marked ready, its commits changed ${growth.afterReady} lines, and the branch now changes ${growth.branch} (generated files left out). Review fixes that grow a branch this much usually chase edge cases the request didn't need: weigh each finding again (zoonk-code-review, "Weigh a finding"), cut what the request doesn't need, and say in your handoff what grew and why it stays.`;
+  return `Since it was marked ready, the branch grew from ${growth.atReady} to ${growth.now} changed lines (generated files left out). Review fixes that grow a branch this much usually chase edge cases the request didn't need: weigh each finding again (zoonk-code-review, "Weigh a finding"), cut what the request doesn't need, and say in your handoff what grew and why it stays.`;
 }
 
 export function summarize(names: string[]): string {
@@ -122,12 +120,12 @@ export function summarize(names: string[]): string {
   return names.length > SHOWN_NAMES ? `${shown} and ${names.length - SHOWN_NAMES} more` : shown;
 }
 
-function report(facts: PrFacts): { done: boolean; lines: string[] } {
+function report(facts: PrFacts, growth: ReviewGrowth | null): { done: boolean; lines: string[] } {
   const { failed, problems, running } = prProgress(facts);
   const head = facts.headSha.slice(0, 10);
   const done = failed.length === 0 && problems.length === 0 && running.length === 0;
-  const growth = reviewGrowthNote(facts.reviewGrowth);
-  const notes = growth === null ? [] : [growth];
+  const note = reviewGrowthNote(growth);
+  const notes = note === null ? [] : [note];
 
   if (done) {
     return {
@@ -157,7 +155,22 @@ function report(facts: PrFacts): { done: boolean; lines: string[] } {
 }
 
 if (import.meta.main) {
-  const { done, lines } = report(await readPrFacts(process.argv[2]));
+  const facts = await readPrFacts(process.argv[2]);
+
+  // The growth note is advice, so a failed read leaves it out instead of the PR's status.
+  const growth = facts.isDraft
+    ? null
+    : await readReviewGrowth({
+        baseRef: facts.baseRef,
+        gh,
+        headRef: facts.headRef,
+        headSha: facts.headSha,
+        number: facts.number,
+        readyAt: facts.readyAt,
+        repository: repositoryOf(facts.url),
+      }).catch(() => null);
+
+  const { done, lines } = report(facts, growth);
   process.stdout.write(`${lines.join("\n")}\n`);
   process.exitCode = done ? 0 : 1;
 }
