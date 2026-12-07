@@ -43,8 +43,14 @@ const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
   ),
 );
 
-const ORDERED_CALL_TESTS = [LIVE_CALL_POLICY_TEST, MISSION_COMPLETION_TEST];
-const ORDERED_TESTS = [...ORDERED_CALL_TESTS, ...TABLE_LOCK_TESTS];
+// The plan writer tests measure one source-version mark while sweeping all retired steps.
+const SERIAL_DATABASE_TESTS = [
+  MISSION_COMPLETION_TEST,
+  "src/library/plan-source-writers.test.ts",
+  ...TABLE_LOCK_TESTS,
+];
+
+const ORDERED_TESTS = [LIVE_CALL_POLICY_TEST, ...SERIAL_DATABASE_TESTS];
 
 const ISOLATED_MOCK_TESTS = OWN_MOCKS.filter((file) => !ORDERED_TESTS.includes(file));
 const MISSION_TEST_GROUP = 1;
@@ -87,7 +93,7 @@ export default defineConfig({
         test: {
           ...DATABASE,
           fileParallelism: false,
-          include: [MISSION_COMPLETION_TEST, ...TABLE_LOCK_TESTS],
+          include: SERIAL_DATABASE_TESTS,
           name: "mission-completion",
           sequence: { groupOrder: MISSION_TEST_GROUP },
         },
