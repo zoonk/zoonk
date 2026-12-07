@@ -4,19 +4,27 @@
   "audio_check_failed": "81d3989a239d90878db53b0cddc786977c2e81f8de1afd4128e144fbc322ef35",
   "audio_checking_slow": "fed9bc56ed22dc0f405c5f32df4f7d50510c867836ff0e7c7a18e9f41473e03e",
   "audio_did_not_play": "b212106f729e6f53f96f467be8f436d73019227340af37fdd495d40ee8c0d9b8",
+  "audio_dispute_counted": "ef785e44efbe6453edeb025f686df662625b57c1eb1e1189b3d9c2387d647f53",
+  "audio_dispute_failed": "cd9e595ce282184820fa8bb9f1a82a783575b14617d1b1c535669c1aa43796a5",
   "audio_getting_ready": "6a3cb635bc2c931d425df52230fac0f642a557532182b3fa61a3dc8c6556ccc6",
   "audio_here_is_what_it_says": "28b64a90050a314345a8c6bfeb9c3549ffb801cba0f54a4da588418d3e9f4363",
   "audio_microphone_ask_again": "88f8abc41bb261f1ec9e2260dcf75c6278455503556f1b1538a0d1d3c123b270",
   "audio_microphone_blocked": "2c3c48032952420f7f532b39b80a9b9998e23c0e7ac1a95a612ea6cf2b1cd5ca",
   "audio_microphone_getting_ready": "83427f739e4417b9531f570521ad7f5d28626e73fc4c3a341dea4df967a6d428",
   "audio_microphone_off_title": "8bbbfa02fa1e291c64c1536ad2b82d940365a279e298e90354db96aaab291f39",
-  "audio_microphone_unavailable": "a545f0548a4cf4f4b0efddec6a58cf25972d40ca9d76f3f4af8ccade2fef2738",
+  "audio_microphone_unavailable": "d9284deb7eb6a13347ea96ef0d318df9a5ce2afea0a1e902480c9794311d1d0d",
   "audio_missed_start": "e03856193f20ca92e8b149647640ed0abc90d3f799ba147eede5d7e4fa89f26d",
   "audio_no_speech": "0bd0f847da0e1aaca98415ed733588e8598fe58fd1c5da2c4b34acbfdf0555dc",
+  "audio_not_counted": "edc8d69297d1788167083773f2ea19ffae5e74592eb2c179db89f7139afa140c",
   "audio_open_settings": "eea75fb9dbe49ddac9b9946d4e166e152c92eba47c6cccb7f2af796986284eb4",
   "audio_record": "214eb82843e16b3b63e71183c9bff02c1f74065e254ded9bf87eed3f187df17f",
   "audio_record_stop": "efc0ddcbb14e1301f15acf5957f1510ca00513920407c79480dcf9df84e1c89e",
+  "audio_recording_ask": "a62e1aeee872209e49ad084a63890651d63134ae75c36b5c4449e05f715961c5",
+  "audio_recording_sent": "1d33e0124c41a3059ea507e9838f79d78cf59eedc2e9f145a9453eda41626086",
+  "audio_said_it_right": "e15e93afa297e31590f8191e53af9cb9df2f4d8511b56906f5a7cd0b5e4405d4",
   "audio_say_when_cue_appears": "02848e8b0e1f33db1dc54c6b31464c4c2bd3513659089b8220edb7aa25c86534",
+  "audio_send_recording": "6f5d146146d6e9c0e23ca1e6c6881304fa820420f8dd7611388bf645d0c69ea1",
+  "audio_send_recording_again": "c8dcd18e5154658df88dda4117b78fbf7683fb100b4588325d6d5c19b03356fd",
   "audio_speak_now": "8e1f8ce7525794f552b6b8ff0b24831026b333df246a1d99e2a0a800f4cf27e6",
   "audio_stop": "d67e514aa54485349fb0493c4e742ce3b00cca0802bb2348ff6214e790233ae5",
   "audio_try_again": "0b419a9817a96e139104926a23074817aed1c19ff485be6c0f7d1cebb28b2b60",
@@ -31,8 +39,9 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s 음성 내용은 다음과 같아요:</string>
     <string name="audio_try_again">다시 시도</string>
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">녹음</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">중지</string>
     <string name="audio_checking_slow">아직 확인하고 있어요. 평소보다 시간이 더 걸리고 있어요.</string>
     <string name="audio_no_speech">말소리가 들리지 않았어요. 다시 시도해 보세요.</string>
@@ -49,6 +58,22 @@
     <!-- The learner refused the microphone for the app. “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_blocked">설정에서 마이크를 허용한 다음 녹음을 누르세요.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
-    <string name="audio_microphone_unavailable">마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음을 누르세요.</string>
+    <string name="audio_microphone_unavailable">마이크를 사용할 수 없어요. 마이크를 확인한 다음 녹음 버튼을 눌러 보세요.</string>
     <string name="audio_open_settings">설정 열기</string>
+    <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
+    <string name="audio_said_it_right">맞게 말했어요</string>
+    <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->
+    <string name="audio_not_counted">점수에 반영되지 않음</string>
+    <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
+    <string name="audio_recording_ask">저희 팀에서 이 녹음을 듣고 음성 답변 확인 방식을 개선할 수 있어요.</string>
+    <!-- Button that sends the recording of the learner's spoken answer to our team. -->
+    <string name="audio_send_recording">녹음 보내기</string>
+    <!-- After the learner sent the recording of their spoken answer to our team. -->
+    <string name="audio_recording_sent">녹음을 보냈어요</string>
+    <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
+    <string name="audio_send_recording_again">다시 보내기</string>
+    <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
+    <string name="audio_dispute_failed">이 답변을 정정하지 못했어요. 잠시 기다렸다가 “%1$s”을(를) 다시 눌러 보세요.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->
+    <string name="audio_dispute_counted">이 답변은 이미 오답으로 처리됐어요.</string>
 </resources>

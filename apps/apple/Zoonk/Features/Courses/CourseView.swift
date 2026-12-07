@@ -164,7 +164,13 @@ private struct CourseHeroSection: View {
         }
 
         if let country = detail.course.contentCountry {
-          ContentCountryFacts(country: country)
+          Text(
+            "Content country: \(country.name)", tableName: "Courses",
+            comment:
+              "{country} is a country's name. It always follows the colon, so it never needs an article or a case."
+          )
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
         }
 
         PlanLine(start: detail.course.isExam ? .examCourse : .course)
@@ -181,23 +187,6 @@ private struct CourseHeroSection: View {
   private var promise: String? {
     catalogText(detail.course.landingPage?.valueProposition)
       ?? catalogText(detail.course.description)
-  }
-}
-
-/// "Content country: Portugal · Lesson language: Português (Brasil)" on one line when it fits, else
-/// one fact a line, so a value never wraps away from its label.
-private struct ContentCountryFacts: View {
-  let country: ContentCountry
-
-  var body: some View {
-    FactSegments(facts)
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-  }
-
-  private var facts: [String] {
-    [contentCountryLine(country.name)]
-      + [country.lessonVariety.map(lessonLanguageLine)].compactMap(\.self)
   }
 }
 

@@ -77,6 +77,11 @@ val LayoutNoWordsKey = SemanticsPropertyKey<Boolean>("ZoonkLayoutNoWords")
 
 fun Modifier.layoutNoWords(): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutNoWordsKey] = true } else this
 
+/** The margin a page keeps its words from each side of its room (`pageMargin`): the capture's column for the page's text. */
+val LayoutPageMarginKey = SemanticsPropertyKey<Dp>("ZoonkLayoutPageMargin") { parent, _ -> parent }
+
+fun Modifier.layoutPageMargin(margin: Dp): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutPageMarginKey] = margin } else this
+
 val ReservedRoomKey = SemanticsPropertyKey<Unit>("ZoonkReservedRoom") { parent, _ -> parent }
 
 /**

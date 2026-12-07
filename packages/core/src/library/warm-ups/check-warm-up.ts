@@ -30,6 +30,7 @@ export async function checkWarmUp({
   const checked = await checkWarmUpCards({
     analytics,
     cards: written.cards,
+    country: input.country,
     goal: input.goal,
     kind: input.kind,
     language: input.language,

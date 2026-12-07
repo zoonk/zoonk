@@ -121,7 +121,7 @@ export function useExplains({
   const { adapters, lesson } = useLessonPlayerConfig();
   const hasRecap = useHasRecap();
 
-  if (!shown || shown.fixing) {
+  if (!shown || shown.fixing || shown.result.disputed) {
     return false;
   }
 

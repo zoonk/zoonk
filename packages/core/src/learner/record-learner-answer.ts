@@ -10,6 +10,7 @@ import {
 import { type JsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { after } from "next/server";
+import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../cache/tags";
@@ -289,18 +290,23 @@ export async function persistLearnerAnswer({
   return { events, recorded: result };
 }
 
-/** Publish only after the enclosing transaction commits, so a rollback has no external effects. */
+/**
+ * Publish only after the enclosing transaction commits, so a rollback has no external effects.
+ * `platform` is null for an answer a sweep counts, which no app sent in this request.
+ */
 export function publishLearnerAnswer({
   events,
+  platform,
   userId,
 }: {
   events: ReturnType<typeof getAnswerEvents>;
+  platform?: AnalyticsPlatform | null;
   userId: string;
 }): void {
   revalidateCacheTags([getLearnerModelCacheTag(userId)]);
 
   if (events.length > 0) {
-    after(() => trackLearnerEvents({ events, userId }));
+    after(() => trackLearnerEvents({ events, platform, userId }));
   }
 }
 

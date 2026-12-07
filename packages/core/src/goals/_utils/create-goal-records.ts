@@ -55,6 +55,7 @@ function getCountryDetails(
     : {
         contentCountrySource: country.source,
         countryDependent: country.countryDependent,
+        ...(country.examCountries && { examCountries: country.examCountries }),
         ...(country.source !== "default" && {
           answered: [...new Set([...answered, "contentCountry"])],
         }),

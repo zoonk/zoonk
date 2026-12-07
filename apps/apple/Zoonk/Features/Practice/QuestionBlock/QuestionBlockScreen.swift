@@ -47,7 +47,9 @@ struct QuestionBlockScreen: View {
         }
       }
       .taskClose {
-        PracticeCloseButton { dismiss() }
+        PracticeCloseButton(
+          label: LocalizedStringResource("Leave. Your answers are saved.", table: "Practice")
+        ) { dismiss() }
       }
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
@@ -263,8 +265,7 @@ struct QuestionBlockView: View {
         )
         .typeStyle(.section)
         Text(
-          "Finish to see how it went.", tableName: "Practice",
-          comment: "Under the title of a block opened again with every answer in."
+          "Finish to see how it went.", tableName: "Practice"
         )
         .foregroundStyle(.mutedForeground)
       }
@@ -417,8 +418,7 @@ struct QuestionBlockView: View {
       if run.drill?.kind == .noGuessing {
         QuestionDontKnowButton(
           title: LocalizedStringResource(
-            "I'm not sure", table: "Practice",
-            comment: "Honest way out of a guess in a no-guessing drill."),
+            "I'm not sure", table: "Practice"),
           isBusy: phase.checking == .notSure,
           isDisabled: !accepts, action: notSure
         )
@@ -426,7 +426,7 @@ struct QuestionBlockView: View {
       } else if let question, run.detail.isNetScored(question), question.format != .trueFalse {
         QuestionDontKnowButton(
           title: LocalizedStringResource(
-            "Leave blank", table: "Practice", comment: "Leaves an exam question unanswered."),
+            "Leave blank", table: "Practice"),
           isBusy: phase.checking == .notSure,
           isDisabled: !accepts, action: notSure
         )
@@ -436,7 +436,7 @@ struct QuestionBlockView: View {
       {
         QuestionDontKnowButton(
           title: LocalizedStringResource(
-            "I don't know yet", table: "Practice", comment: "Answers a question as not known yet."),
+            "I don't know yet", table: "Practice"),
           isBusy: phase.checking == .notSure,
           isDisabled: !accepts, action: notSure
         )
@@ -450,7 +450,7 @@ struct QuestionBlockView: View {
       } else {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Check", table: "Practice", comment: "Sends the answer to be graded."),
+            "Check", table: "Practice"),
           isBusy: phase.checking == .check,
           isDisabled: !accepts || answer == nil
         ) {
@@ -511,17 +511,16 @@ struct QuestionBlockView: View {
 
   private static var alreadyAnswered: String {
     String(
-      localized: "You already answered this question.", table: "Practice",
-      comment: "Shown when an answer was saved before.")
+      localized: "You already answered this question.", table: "Practice")
   }
 
   private var continueTitle: LocalizedStringResource {
-    LocalizedStringResource("Continue", table: "Practice", comment: "Moves on after a grade.")
+    LocalizedStringResource("Continue", table: "Practice")
   }
 
   private var finishTitle: LocalizedStringResource {
     LocalizedStringResource(
-      "Finish", table: "Practice", comment: "Finishes a block opened with every answer in.")
+      "Finish", table: "Practice")
   }
 
   private func stop() async -> Bool? {
@@ -592,8 +591,7 @@ private struct NetScoreLine: View {
         .foregroundStyle(.mutedForeground)
 
       Text(
-        "A wrong answer cancels a right one. Not sure? Leave it blank.", tableName: "Practice",
-        comment: "Why a net-scored block offers 'Leave blank'."
+        "A wrong answer cancels a right one. Not sure? Leave it blank.", tableName: "Practice"
       )
       .typeStyle(.meta)
       .foregroundStyle(.mutedForeground)

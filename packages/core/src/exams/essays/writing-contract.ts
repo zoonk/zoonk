@@ -235,6 +235,12 @@ const feedback = z.object({
     })
     .nullable(),
   progress: z.object({ fixed: z.array(z.string()), persists: z.array(z.string()) }).nullable(),
+  zeroKind: writingZeroKindSchema.optional(),
+  zeroReason: z
+    .string()
+    .nullable()
+    .optional()
+    .describe("The exam's rule that gives this answer a zero, in the notice's words"),
 });
 
 export const writingResultSchema = z
@@ -256,8 +262,10 @@ export const writingResultSchema = z
         }),
       ),
       total: writingRangeSchema,
-      zeroKind: writingZeroKindSchema.optional(),
-      zeroReason: z.string().nullable(),
+      zeroReason: z
+        .string()
+        .nullable()
+        .describe("The exam's rule that gives this answer a zero, in the notice's words"),
     }),
   ])
   .meta({ id: "WritingResult" });

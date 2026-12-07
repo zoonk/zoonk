@@ -53,7 +53,6 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.conversation.PracticeCallSheet
 import com.zoonk.android.feature.conversation.rememberPracticeCallState
-import com.zoonk.android.feature.country.lessonLanguageLine
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.goalErrorMessage
 import com.zoonk.android.feature.plan.varietyNote
@@ -481,9 +480,7 @@ private fun CountryOffer(
     } else {
         SettingOffer(
             title = stringResource(R.string.tutor_offer_country_title, offer.countryName),
-            description =
-                listOfNotNull(stringResource(R.string.tutor_offer_country_new_plan), lessonLanguageLine(offer.lessonVariety))
-                    .joinToString("\n"),
+            description = stringResource(R.string.tutor_offer_country_new_plan),
             tile = { FlagTile(offer.languageFlag, R.drawable.ic_location_on) },
             save = save,
             button = stringResource(R.string.country_change_confirm),

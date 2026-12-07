@@ -196,7 +196,6 @@
       }
     },
     "%@ at %@: %@" : {
-      "comment" : "An output at a marked value, like Savings at 10 years: $1,600",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -213,13 +212,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ en %2$@: %3$@"
+            "value" : "%1$@ para %2$@: %3$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ à %2$@ : %3$@"
+            "value" : "%1$@ pour %2$@ : %3$@"
           }
         },
         "it" : {
@@ -237,7 +236,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@일 때: %3$@"
+            "value" : "%1$@(%2$@일 때): %3$@"
           }
         },
         "pl" : {
@@ -255,13 +254,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ için: %3$@"
+            "value" : "%1$@ (%2$@ için): %3$@"
           }
         }
       }
     },
     "%@ before" : {
-      "comment" : "An output's value before the what-ifs, like $1,200 before",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -290,7 +288,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@（変更前）"
+            "value" : "変更前は%@"
           }
         },
         "ko" : {
@@ -302,7 +300,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ przed zmianami"
+            "value" : "%@ przed zmianą"
           }
         },
         "pt" : {
@@ -314,13 +312,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önce %@"
+            "value" : "Önceki değer: %@"
           }
         }
       }
     },
     "%@ from %@ to %@" : {
-      "comment" : "The range between a distribution's two handles",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -385,12 +382,11 @@
       }
     },
     "%@ from the start" : {
-      "comment" : "How much an output changed, like +$300 from the start",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ seit Beginn"
+            "value" : "%@ seit dem Anfang"
           }
         },
         "es" : {
@@ -414,7 +410,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@（最初の値からの変化）"
+            "value" : "開始時との差：%@"
           }
         },
         "ko" : {
@@ -444,12 +440,11 @@
       }
     },
     "%@ has more bonds than it can make." : {
-      "comment" : "An atom with too many bonds",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hat mehr Bindungen, als möglich sind."
+            "value" : "%@ hat mehr Bindungen, als es eingehen kann."
           }
         },
         "es" : {
@@ -473,13 +468,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の結合数が上限を超えています。"
+            "value" : "%@の結合の数が上限を超えています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@의 결합 수가 가능한 개수보다 많아요."
+            "value" : "%@의 결합 수가 최대치를 넘었어요."
           }
         },
         "pl" : {
@@ -491,19 +486,18 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tem mais ligações do que pode fazer."
+            "value" : "%@ tem mais ligações do que pode formar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ atomunun yapabileceğinden fazla bağı var."
+            "value" : "%@ atomunda yapabileceğinden fazla bağ var."
           }
         }
       }
     },
     "%@ has no bonds." : {
-      "comment" : "An atom with no bonds, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -538,7 +532,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@에는 결합이 없어요."
+            "value" : "%@에 결합이 없어요."
           }
         },
         "pl" : {
@@ -562,12 +556,11 @@
       }
     },
     "%@ hasn't moved." : {
-      "comment" : "A line on a two-line chart that wasn't moved",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wurde nicht verschoben."
+            "value" : "%@ hat sich nicht verschoben."
           }
         },
         "es" : {
@@ -585,7 +578,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La linea %@ non si è spostata."
+            "value" : "%@ non si è spostata."
           }
         },
         "ja" : {
@@ -597,13 +590,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@(이)가 움직이지 않았어요."
+            "value" : "%@은(는) 이동하지 않았어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia „%@” nie zmieniła położenia."
+            "value" : "%@ pozostaje w tym samym miejscu."
           }
         },
         "pt" : {
@@ -620,72 +613,70 @@
         }
       }
     },
-    "%@ is selected. Tap another atom to bond them, or an element to add one bonded to it." : {
-      "comment" : "What to do with a selected atom",
+    "%@ is selected. Pick another atom to bond them, or an element to add one bonded to it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist ausgewählt. Tippe auf ein anderes Atom, um beide zu verbinden, oder auf ein Element, um ein damit verbundenes Atom hinzuzufügen."
+            "value" : "%@ ist ausgewählt. Wähl ein anderes Atom, um beide zu verbinden, oder ein Element, um ein neues Atom hinzuzufügen und mit dem ausgewählten zu verbinden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seleccionaste %@. Toca otro átomo para enlazarlos o un elemento para agregar uno enlazado al que seleccionaste."
+            "value" : "%@ está seleccionado. Elige otro átomo para enlazarlos o un elemento para agregar uno enlazado al seleccionado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ est sélectionné. Appuie sur un autre atome pour les lier, ou sur un élément pour lui ajouter un atome lié."
+            "value" : "%@ est sélectionné. Choisis un autre atome pour les lier, ou un élément pour ajouter un atome lié au premier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai selezionato %@. Tocca un altro atomo per legarli, oppure un elemento per aggiungerne uno legato all’atomo selezionato."
+            "value" : "Hai selezionato %@. Scegli un altro atomo per legarli, oppure un elemento per aggiungerne uno legato a quello selezionato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を選択しています。ほかの原子をタップすると結合できます。元素をタップすると、その元素の原子を結合して追加できます。"
+            "value" : "%@を選択中です。別の原子を選ぶと結合できます。元素を選ぶと、新しい原子が結合した状態で追加されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@(이)가 선택됐어요. 다른 원자를 탭해 두 원자를 결합하거나, 원소를 탭해 선택한 원자와 결합된 새 원자를 추가하세요."
+            "value" : "%@을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrany atom: %@. Stuknij inny atom, aby utworzyć między nimi wiązanie, lub pierwiastek, aby dodać atom połączony z wybranym."
+            "value" : "Wybrany atom: %@. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Átomo selecionado: %@. Toque em outro átomo para ligá-los ou em um elemento para adicionar um átomo ligado ao selecionado."
+            "value" : "Você selecionou %@. Escolha outro átomo para ligar os dois ou um elemento para adicionar um átomo ligado ao que você selecionou."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ seçili. Birbirine bağlamak için başka bir atoma, seçili atoma bağlı yeni bir atom eklemek için bir elemente dokun."
+            "value" : "%@ seçili. Bağ kurmak için başka bir atom, seçili atoma bağlı yeni bir atom eklemek için bir element seç."
           }
         }
       }
     },
     "%@ moved down." : {
-      "comment" : "A line moved down on a chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wurde nach unten verschoben."
+            "value" : "%@ hat sich nach unten verschoben."
           }
         },
         "es" : {
@@ -703,31 +694,31 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La linea %@ si è spostata verso il basso."
+            "value" : "%@ si è spostata verso il basso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が下に移動しました。"
+            "value" : "%@は下に移動しました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@(이)가 아래로 이동했어요."
+            "value" : "%@은(는) 아래로 이동했어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia „%@” przesunęła się w dół."
+            "value" : "%@ przesunięto w dół."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ desceu."
+            "value" : "%@ se moveu para baixo."
           }
         },
         "tr" : {
@@ -739,18 +730,17 @@
       }
     },
     "%@ moved left." : {
-      "comment" : "A line moved left on a chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wurde nach links verschoben."
+            "value" : "%@ hat sich nach links verschoben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ se movió hacia la izquierda."
+            "value" : "%@ se movió a la izquierda."
           }
         },
         "fr" : {
@@ -762,25 +752,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La linea %@ si è spostata a sinistra."
+            "value" : "%@ si è spostata a sinistra."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が左に移動しました。"
+            "value" : "%@は左に移動しました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@(이)가 왼쪽으로 이동했어요."
+            "value" : "%@은(는) 왼쪽으로 이동했어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia „%@” przesunęła się w lewo."
+            "value" : "%@ przesunięto w lewo."
           }
         },
         "pt" : {
@@ -798,18 +788,17 @@
       }
     },
     "%@ moved right." : {
-      "comment" : "A line moved right on a chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wurde nach rechts verschoben."
+            "value" : "%@ hat sich nach rechts verschoben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ se movió hacia la derecha."
+            "value" : "%@ se movió a la derecha."
           }
         },
         "fr" : {
@@ -821,25 +810,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La linea %@ si è spostata a destra."
+            "value" : "%@ si è spostata a destra."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が右に移動しました。"
+            "value" : "%@は右に移動しました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@(이)가 오른쪽으로 이동했어요."
+            "value" : "%@은(는) 오른쪽으로 이동했어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia „%@” przesunęła się w prawo."
+            "value" : "%@ przesunięto w prawo."
           }
         },
         "pt" : {
@@ -857,12 +846,11 @@
       }
     },
     "%@ moved up." : {
-      "comment" : "A line moved up on a chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wurde nach oben verschoben."
+            "value" : "%@ hat sich nach oben verschoben."
           }
         },
         "es" : {
@@ -880,31 +868,31 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La linea %@ si è spostata verso l’alto."
+            "value" : "%@ si è spostata verso l’alto."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が上に移動しました。"
+            "value" : "%@は上に移動しました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@(이)가 위로 이동했어요."
+            "value" : "%@은(는) 위로 이동했어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linia „%@” przesunęła się w górę."
+            "value" : "%@ przesunięto w górę."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ subiu."
+            "value" : "%@ se moveu para cima."
           }
         },
         "tr" : {
@@ -916,7 +904,6 @@
       }
     },
     "%@ of values fall between %@ and %@, %@ below and %@ above." : {
-      "comment" : "The shares around a distribution's handles, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -939,49 +926,48 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ des valeurs se trouvent entre %2$@ et %3$@, %4$@ en dessous et %5$@ au-dessus."
+            "value" : "%1$@ des valeurs se situent entre %2$@ et %3$@, %4$@ en dessous et %5$@ au-dessus."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ dei valori tra %2$@ e %3$@, %4$@ al di sotto e %5$@ al di sopra."
+            "value" : "Valori: %1$@ tra %2$@ e %3$@, %4$@ al di sotto e %5$@ al di sopra."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "値の%1$@が%2$@から%3$@の間にあり、下側が%4$@、上側が%5$@です。"
+            "value" : "全体の%1$@が%2$@から%3$@の間にあり、その範囲より下に%4$@、上に%5$@あります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체 값의 %1$@는 %2$@~%3$@ 사이에 있고, %4$@는 그 아래, %5$@는 그 위에 있어요."
+            "value" : "전체 값 중 %1$@는 %2$@~%3$@ 사이에, %4$@는 그 아래에, %5$@는 그 위에 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ wartości mieści się między %2$@ a %3$@, %4$@ poniżej i %5$@ powyżej."
+            "value" : "%1$@ wartości mieści się między %2$@ a %3$@, %4$@ poniżej, a %5$@ powyżej."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ dos valores ficam entre %2$@ e %3$@, %4$@ abaixo e %5$@ acima."
+            "value" : "%1$@ dos valores estão entre %2$@ e %3$@, %4$@ estão abaixo e %5$@ estão acima."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Değerlerin %1$@ kadarı %2$@ ile %3$@ arasında, %4$@ kadarı bu aralığın altında ve %5$@ kadarı üstünde."
+            "value" : "Değerlerin %1$@ oranındaki kısmı %2$@ ile %3$@ arasında, %4$@ oranındaki kısmı bu aralığın altında ve %5$@ oranındaki kısmı üstünde."
           }
         }
       }
     },
     "%@ per %@" : {
-      "comment" : "A rate on a chart, like +2.4 ppm per year",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1016,13 +1002,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@/%2$@"
+            "value" : "%1$@（%2$@あたり）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@/%2$@"
+            "value" : "%1$@ (%2$@당)"
           }
         },
         "pl" : {
@@ -1040,13 +1026,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ / %2$@"
+            "value" : "%1$@ (%2$@ başına)"
           }
         }
       }
     },
     "%@ rad" : {
-      "comment" : "An angle in radians, like 2.5 rad",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1075,7 +1060,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ラジアン"
+            "value" : "%@ rad"
           }
         },
         "ko" : {
@@ -1105,12 +1090,11 @@
       }
     },
     "%@ runs of %@" : {
-      "comment" : "How many times a random trial runs, like 1,000 runs of 10 flips",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ Durchläufe mit je %2$@"
+            "value" : "%1$@ Durchläufe: %2$@"
           }
         },
         "en" : {
@@ -1128,54 +1112,54 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ essais de %2$@"
+            "value" : "%1$@ simulations de %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ prove da %2$@"
+            "value" : "%1$@ prove di %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@回の試行（1回あたり%2$@）"
+            "value" : "%1$@回の試行（%2$@）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@회 시행(회당 %2$@)"
+            "value" : "%1$@회 반복한 %2$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powtórzenia: %1$@, w każdym: %2$@"
+            "value" : "Liczba powtórzeń: %1$@, próba: %2$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ tentativas de %2$@"
+            "value" : "%1$@ simulações de %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ deneme, her birinde %2$@"
+            "value" : "%1$@ deneme: %2$@"
           }
         }
       }
     },
     "%@ samples of %@" : {
-      "comment" : "A finished sampling run",
+      "comment" : "{size} is how many items each sample has.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ Stichproben mit je %2$@"
+            "value" : "%1$@ Stichproben mit je %2$@ Elementen"
           }
         },
         "en" : {
@@ -1205,19 +1189,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@組の標本（標本サイズ：%2$@）"
+            "value" : "%1$@組のサンプル（各%2$@）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@개 표본(표본 크기: %2$@)"
+            "value" : "표본 %1$@개, 각각 %2$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liczba prób: %1$@, liczebność każdej: %2$@"
+            "value" : "Liczba prób: %1$@, wielkość każdej: %2$@"
           }
         },
         "pt" : {
@@ -1229,7 +1213,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ örneklem, her birinde %2$@ değer"
+            "value" : "%1$@ örneklem, her birinin büyüklüğü %2$@"
           }
         }
       }
@@ -1300,7 +1284,6 @@
       }
     },
     "%@ selected." : {
-      "comment" : "Announced when an atom is selected",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1311,7 +1294,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se seleccionó %@."
+            "value" : "%@ seleccionado."
           }
         },
         "fr" : {
@@ -1323,7 +1306,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai selezionato %@."
+            "value" : "%@ selezionato."
           }
         },
         "ja" : {
@@ -1335,19 +1318,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@(이)가 선택됐어요."
+            "value" : "%@을(를) 선택했어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrany atom: %@."
+            "value" : "Wybrano atom: %@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Átomo selecionado: %@."
+            "value" : "%@ selecionado."
           }
         },
         "tr" : {
@@ -1424,12 +1407,11 @@
       }
     },
     "%@: %@ came up in %@ of them." : {
-      "comment" : "A finished simulation, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ trat in %3$@ der Durchläufe auf."
+            "value" : "%1$@: %2$@ trat bei %3$@ der Durchläufe ein."
           }
         },
         "en" : {
@@ -1441,49 +1423,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: se obtuvo %2$@ en %3$@ de las repeticiones."
+            "value" : "%1$@: salió %2$@ en el %3$@ de los casos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : %2$@ est apparu dans %3$@ des essais."
+            "value" : "%1$@ : %2$@ dans %3$@ des simulations."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ nel %3$@ dei casi."
+            "value" : "%1$@: %2$@, %3$@ delle prove."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：%2$@となった試行は%3$@でした。"
+            "value" : "%1$@：「%2$@」となった割合は%3$@でした。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ 결과가 전체 시행의 %3$@에서 나왔어요."
+            "value" : "%1$@: %2$@ 결과가 나온 비율은 %3$@예요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: wynik „%2$@” uzyskano w %3$@ prób."
+            "value" : "%1$@. Wynik „%2$@” wystąpił w %3$@ prób."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ apareceu em %3$@ das tentativas."
+            "value" : "%1$@: %2$@ ocorreu em %3$@ delas."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ çıkan denemeler: %3$@."
+            "value" : "%1$@: %2$@ sonucu %3$@ oranında görüldü."
           }
         }
       }
@@ -1554,12 +1536,11 @@
       }
     },
     "%@: %@, choose the ending" : {
-      "comment" : "A blank in a pattern table, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, wähle die Ergänzung"
+            "value" : "%1$@: %2$@, wähle die Endung"
           }
         },
         "en" : {
@@ -1571,49 +1552,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, elegir el final"
+            "value" : "%1$@: %2$@, elegir la terminación"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : %2$@, choisis la fin"
+            "value" : "%1$@ : %2$@, choisis la terminaison"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, scegli il valore finale"
+            "value" : "%1$@: %2$@, scegli la desinenza"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：%2$@、最後に入るものを選ぶ"
+            "value" : "%1$@：%2$@、語尾を選ぶ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, 끝에 올 값을 고르세요"
+            "value" : "%1$@: %2$@, 어미 고르기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, wybierz uzupełnienie"
+            "value" : "%1$@: %2$@, wybierz końcówkę"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, escolha o final"
+            "value" : "%1$@: %2$@, escolha a terminação"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@, sonucu seç"
+            "value" : "%1$@: %2$@, eki seç"
           }
         }
       }
@@ -1951,6 +1932,7 @@
       }
     },
     "%@: down" : {
+      "comment" : "How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2067,6 +2049,7 @@
       }
     },
     "%@: up" : {
+      "comment" : "How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2125,12 +2108,11 @@
       }
     },
     "%@. %@ between the handles." : {
-      "comment" : "A distribution handle's spoken value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. %2$@ zwischen den Griffen."
+            "value" : "%1$@. %2$@ zwischen den Ziehpunkten."
           }
         },
         "en" : {
@@ -2142,7 +2124,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. El %2$@ está entre los controles."
+            "value" : "%1$@. %2$@ entre los límites."
           }
         },
         "fr" : {
@@ -2160,31 +2142,31 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@。ハンドルの間に%2$@が含まれます。"
+            "value" : "%1$@です。つまみの間にある値の割合は%2$@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. 두 조절점 사이에 %2$@가 있어요."
+            "value" : "%1$@. 두 조절점 사이의 비율은 %2$@예요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. %2$@ między uchwytami."
+            "value" : "%1$@. %2$@ wartości między uchwytami."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. %2$@ entre os controles."
+            "value" : "%1$@. %2$@ entre os marcadores."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. İki tutamaç arasında %2$@."
+            "value" : "%1$@. İki sınır arasındaki oran: %2$@."
           }
         }
       }
@@ -3454,36 +3436,35 @@
       }
     },
     "95% of samples land within" : {
-      "comment" : "Above a sampling simulation's margin of error",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "95 % der Stichproben liegen innerhalb von"
+            "value" : "95 % der Stichproben liegen innerhalb von"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El 95% de las muestras está dentro de"
+            "value" : "El 95% de las muestras queda dentro de"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "95 % des échantillons se situent dans une marge de"
+            "value" : "95 % des échantillons donnent un résultat dans cette plage"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il 95% dei campioni rientra entro"
+            "value" : "Il 95% dei campioni rientra in"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "標本の95%が収まる範囲"
+            "value" : "サンプルの95%が収まる範囲"
           }
         },
         "ko" : {
@@ -3495,7 +3476,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "95% prób daje wynik w granicach"
+            "value" : "Wyniki 95% prób mieszczą się w granicach"
           }
         },
         "pt" : {
@@ -3507,18 +3488,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Örneklemlerin %95’i bu aralıkta"
+            "value" : "Örneklemlerin %95’i şu aralıkta"
           }
         }
       }
     },
     "A balance. Left pan: %@. Right pan: %@." : {
-      "comment" : "A balance, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Waage. Linke Schale: %1$@. Rechte Schale: %2$@."
+            "value" : "Eine Waage. Linke Waagschale: %1$@. Rechte Waagschale: %2$@."
           }
         },
         "en" : {
@@ -3530,7 +3510,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una balanza. Platillo izquierdo: %1$@. Platillo derecho: %2$@."
+            "value" : "Una balanza. Plato izquierdo: %1$@. Plato derecho: %2$@."
           }
         },
         "fr" : {
@@ -3548,7 +3528,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "てんびんです。左の皿：%1$@。右の皿：%2$@。"
+            "value" : "天びんです。左の皿：%1$@。右の皿：%2$@。"
           }
         },
         "ko" : {
@@ -3578,7 +3558,6 @@
       }
     },
     "A bell curve of %@, with an average of %@ and a standard deviation of %@." : {
-      "comment" : "A normal distribution, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3601,31 +3580,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une courbe en cloche pour %1$@, avec une moyenne de %2$@ et un écart-type de %3$@."
+            "value" : "Une courbe en cloche de %1$@, avec une moyenne de %2$@ et un écart-type de %3$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una curva a campana di %1$@, con una media di %2$@ e una deviazione standard di %3$@."
+            "value" : "Una curva a campana per %1$@, con media %2$@ e deviazione standard %3$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@の釣り鐘型の分布です。平均は%2$@、標準偏差は%3$@です。"
+            "value" : "%1$@は釣り鐘型に分布しています。平均は%2$@、標準偏差は%3$@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@의 종 모양 분포로, 평균이 %2$@, 표준편차가 %3$@인 그래프예요."
+            "value" : "%1$@의 종 모양 곡선이에요(평균 %2$@, 표준편차 %3$@)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: krzywa dzwonowa o średniej %2$@ i odchyleniu standardowym %3$@."
+            "value" : "Krzywa dzwonowa: %1$@. Średnia wynosi %2$@, a odchylenie standardowe %3$@."
           }
         },
         "pt" : {
@@ -3643,12 +3622,11 @@
       }
     },
     "A chart of two lines, %@ and %@, with %@ against %@." : {
-      "comment" : "A two-line chart, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Diagramm mit zwei Linien, %1$@ und %2$@, das %3$@ gegenüber %4$@ zeigt."
+            "value" : "Ein Diagramm mit zwei Linien, %1$@ und %2$@, in dem %3$@ gegen %4$@ aufgetragen ist."
           }
         },
         "en" : {
@@ -3666,13 +3644,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un graphique à deux courbes, %1$@ et %2$@, montrant %3$@ en fonction de %4$@."
+            "value" : "Un graphique avec deux lignes, %1$@ et %2$@, représentant %3$@ en fonction de %4$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un grafico con due linee, %1$@ e %2$@, che mostra %3$@ in funzione di %4$@."
+            "value" : "Un grafico con due linee, %1$@ e %2$@, con %3$@ in funzione di %4$@."
           }
         },
         "ja" : {
@@ -3684,36 +3662,35 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ 두 선이 있는 그래프예요. %3$@의 변화를 %4$@에 따라 보여 줘요."
+            "value" : "두 선 %1$@와(과) %2$@의 그래프로, 세로축에 %3$@, 가로축에 %4$@ 값이 표시돼요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykres dwóch linii: %1$@ i %2$@. Oś pionowa: %3$@, oś pozioma: %4$@."
+            "value" : "Wykres z dwiema liniami: %1$@ i %2$@. Oś pionowa: %3$@, oś pozioma: %4$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um gráfico de duas linhas, %1$@ e %2$@, com %3$@ em função de %4$@."
+            "value" : "Um gráfico com duas linhas, %1$@ e %2$@, mostrando %3$@ em função de %4$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ve %2$@ adlı iki çizgiden oluşan, %3$@ değerlerini %4$@ değerlerine göre gösteren bir grafik."
+            "value" : "%1$@ ve %2$@ çizgilerini gösteren, dikey ekseni %3$@, yatay ekseni %4$@ olan bir grafik."
           }
         }
       }
     },
     "A circle of radius 1 with a point at %@. Its height is the sine and its sideways distance from the center is the cosine: %@." : {
-      "comment" : "The unit circle, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Kreis mit dem Radius 1 und einem Punkt bei %1$@. Seine Höhe ist der Sinus und sein seitlicher Abstand vom Mittelpunkt ist der Kosinus: %2$@."
+            "value" : "Ein Kreis mit Radius 1 und einem Punkt bei %1$@. Seine Höhe entspricht dem Sinus und sein seitlicher Abstand vom Mittelpunkt dem Kosinus: %2$@."
           }
         },
         "en" : {
@@ -3725,13 +3702,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un círculo de radio 1 con un punto en %1$@. Su altura es el seno y su distancia horizontal al centro es el coseno: %2$@."
+            "value" : "Un círculo de radio 1 con un punto en %1$@. Su altura es el seno y su distancia horizontal desde el centro es el coseno: %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un cercle de rayon 1 avec un point à %1$@. Sa hauteur correspond au sinus et sa distance horizontale par rapport au centre correspond au cosinus : %2$@."
+            "value" : "Un cercle de rayon 1 avec un point à %1$@. Sa hauteur correspond au sinus et sa position horizontale par rapport au centre correspond au cosinus : %2$@."
           }
         },
         "it" : {
@@ -3743,42 +3720,41 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "半径1の円で、%1$@の位置に点があります。点の高さはサイン、中心からの横方向の距離はコサインを表します：%2$@。"
+            "value" : "半径1の円周上に点があり、角度は%1$@です。点の高さがサイン、中心からの横方向の距離がコサインです。値は%2$@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "반지름이 1인 원의 %1$@ 지점에 점이 있어요. 점의 높이는 사인이고, 중심에서 가로로 떨어진 거리는 코사인이에요: %2$@."
+            "value" : "반지름이 1인 원 위의 %1$@ 위치에 점이 있어요. 점의 높이는 사인 값이고, 중심에서 가로로 떨어진 거리는 코사인 값이에요: %2$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okrąg o promieniu 1 z punktem pod kątem %1$@. Wysokość punktu to sinus, a jego pozioma odległość od środka to cosinus: %2$@."
+            "value" : "Okrąg o promieniu 1 z punktem pod kątem %1$@. Wysokość punktu to sinus, a jego odległość od środka w poziomie to cosinus: %2$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um círculo de raio 1 com um ponto em %1$@. Sua altura é o seno e sua distância horizontal do centro é o cosseno: %2$@."
+            "value" : "Um círculo de raio 1 com um ponto no ângulo %1$@. A altura do ponto é o seno e sua distância horizontal em relação ao centro é o cosseno: %2$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yarıçapı 1 olan bir çemberde %1$@ açısında bir nokta var. Noktanın yüksekliği sinüs, merkezden yatay uzaklığı ise kosinüs değeridir: %2$@."
+            "value" : "Yarıçapı 1 olan bir çember üzerinde %1$@ açısında bir nokta var. Noktanın yüksekliği sinüsü, merkezden yatay uzaklığı ise kosinüsü verir: %2$@."
           }
         }
       }
     },
     "A flat distribution of %@, from %@ to %@." : {
-      "comment" : "A uniform distribution, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Gleichverteilung von %1$@, von %2$@ bis %3$@."
+            "value" : "Eine gleichmäßige Verteilung von %1$@, von %2$@ bis %3$@."
           }
         },
         "en" : {
@@ -3802,25 +3778,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una distribuzione uniforme di %1$@, da %2$@ a %3$@."
+            "value" : "Una distribuzione uniforme per %1$@, da %2$@ a %3$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@の一様分布で、範囲は%2$@から%3$@です。"
+            "value" : "%1$@の分布は%2$@から%3$@まで均一です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@의 값이 %2$@부터 %3$@까지 고르게 분포해요."
+            "value" : "%1$@의 균등 분포로, 범위는 %2$@부터 %3$@까지예요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: rozkład jednostajny od %2$@ do %3$@."
+            "value" : "Rozkład jednostajny: %1$@. Zakres od %2$@ do %3$@."
           }
         },
         "pt" : {
@@ -3832,18 +3808,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ için %2$@ ile %3$@ arasında düzgün dağılım."
+            "value" : "%1$@ için %2$@ ile %3$@ arasında eşit olasılıklı bir dağılım."
           }
         }
       }
     },
     "A formula that works" : {
-      "comment" : "Above a working formula after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine passende Formel"
+            "value" : "Eine Formel, die funktioniert"
           }
         },
         "es" : {
@@ -3867,19 +3842,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当てはまる式"
+            "value" : "条件を満たす数式"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "들어맞는 식"
+            "value" : "조건에 맞는 수식"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wzór, który działa"
+            "value" : "Działająca formuła"
           }
         },
         "pt" : {
@@ -3891,13 +3866,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doğru sonuç veren bir formül"
+            "value" : "Çalışan bir formül"
           }
         }
       }
     },
     "a full turn" : {
-      "comment" : "What a quadrilateral's angles fill",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3956,7 +3930,6 @@
       }
     },
     "A line chart of %@ by %@, from %@ at %@ to %@ at %@." : {
-      "comment" : "What a chart reader's line shows, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3973,13 +3946,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una gráfica de líneas de %1$@ por %2$@, de %3$@ en %4$@ a %5$@ en %6$@."
+            "value" : "Una gráfica de líneas de %1$@ en función de %2$@, desde %3$@ en %4$@ hasta %5$@ en %6$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un graphique montrant %1$@ en fonction de %2$@, allant de %3$@ à %4$@ jusqu’à %5$@ à %6$@."
+            "value" : "Un graphique en courbe de %1$@ en fonction de %2$@, de %3$@ pour %4$@ à %5$@ pour %6$@."
           }
         },
         "it" : {
@@ -3991,42 +3964,41 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@と%2$@の関係を示す折れ線グラフです。%3$@（%4$@のとき）から%5$@（%6$@のとき）へ変化しています。"
+            "value" : "%1$@と%2$@の関係を示す折れ線グラフです。%3$@（%4$@のとき）から%5$@（%6$@のとき）まで変化しています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@의 %2$@별 변화를 나타내는 꺾은선 그래프로, 값이 %3$@인 시작점은 %4$@에, 값이 %5$@인 끝점은 %6$@에 있어요."
+            "value" : "%1$@의 %2$@별 변화를 보여 주는 꺾은선 그래프로, %3$@인 %4$@ 지점부터 %5$@인 %6$@ 지점까지 이어져요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykres liniowy: %1$@, oś pozioma: %2$@, od %3$@ przy %4$@ do %5$@ przy %6$@."
+            "value" : "Wykres liniowy: %1$@ na osi pionowej i %2$@ na osi poziomej, od %3$@ przy %4$@ do %5$@ przy %6$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um gráfico de linha de %1$@ por %2$@, de %3$@ em %4$@ até %5$@ em %6$@."
+            "value" : "Gráfico de linhas de %1$@ em função de %2$@, de %3$@ em %4$@ até %5$@ em %6$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ değerinin %2$@ değerine göre değişimini gösteren çizgi grafiği; %3$@ değeriyle %4$@ noktasında başlar, %5$@ değeriyle %6$@ noktasında biter."
+            "value" : "%1$@ değerinin %2$@ ile değişimini gösteren çizgi grafik: %3$@ (%4$@ noktasında) ile başlar, %5$@ (%6$@ noktasında) ile biter."
           }
         }
       }
     },
     "A number line for %@ from %@ to %@. It starts at %@, and your dot is at %@." : {
-      "comment" : "A number line, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Zahlenstrahl für %1$@ von %2$@ bis %3$@. Er beginnt bei %4$@ und dein Punkt liegt bei %5$@."
+            "value" : "Eine Zahlengerade für %1$@ von %2$@ bis %3$@. Sie beginnt bei %4$@ und dein Punkt liegt bei %5$@."
           }
         },
         "en" : {
@@ -4038,37 +4010,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una recta numérica para %1$@, de %2$@ a %3$@. Empieza en %4$@ y tu punto está en %5$@."
+            "value" : "Una recta numérica para %1$@ de %2$@ a %3$@. Empieza en %4$@ y tu punto está en %5$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une droite graduée pour %1$@, de %2$@ à %3$@. Elle commence à %4$@, et ton point est à %5$@."
+            "value" : "Une droite graduée pour %1$@, de %2$@ à %3$@. Elle commence à %4$@ et ton point est à %5$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una retta numerica per %1$@ da %2$@ a %3$@. Parte da %4$@ e il tuo punto è a %5$@."
+            "value" : "Una retta numerica per %1$@ da %2$@ a %3$@. Si parte da %4$@ e il tuo punto si trova a %5$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@の数直線です。範囲は%2$@から%3$@までです。開始位置は%4$@で、現在の点の位置は%5$@です。"
+            "value" : "%1$@を表す数直線で、範囲は%2$@から%3$@です。開始位置は%4$@で、置いた点は%5$@にあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@의 값을 %2$@부터 %3$@까지 나타낸 수직선이에요. 시작점은 %4$@에 있고, 내 점은 %5$@에 있어요."
+            "value" : "%1$@의 수직선은 %2$@부터 %3$@까지예요. %4$@에서 시작하고, 내가 놓은 점은 %5$@에 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oś liczbowa: %1$@, od %2$@ do %3$@. Wartość początkowa: %4$@, twój punkt jest przy %5$@."
+            "value" : "Oś liczbowa: %1$@, od %2$@ do %3$@. Zaczyna się w punkcie %4$@, a twoja kropka jest w punkcie %5$@."
           }
         },
         "pt" : {
@@ -4080,18 +4052,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ için %2$@ ile %3$@ arasında bir sayı doğrusu. Başlangıcı %4$@, senin noktan ise %5$@ konumunda."
+            "value" : "%1$@ için %2$@ ile %3$@ arasında bir sayı doğrusu. Başlangıç noktası %4$@, senin noktan ise %5$@."
           }
         }
       }
     },
     "A pattern that works" : {
-      "comment" : "Above a working regex after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein passendes Muster"
+            "value" : "Ein Muster, das funktioniert"
           }
         },
         "es" : {
@@ -4115,13 +4086,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正しく動くパターン"
+            "value" : "条件を満たすパターン"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잘 작동하는 패턴"
+            "value" : "조건에 맞는 패턴"
           }
         },
         "pl" : {
@@ -4139,7 +4110,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çalışan bir ifade"
+            "value" : "Çalışan bir desen"
           }
         }
       }
@@ -4418,7 +4389,6 @@
       }
     },
     "a straight line" : {
-      "comment" : "What a triangle's angles fill",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4453,7 +4423,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "직선"
+            "value" : "일직선"
           }
         },
         "pl" : {
@@ -4651,7 +4621,6 @@
       }
     },
     "Add %@" : {
-      "comment" : "Adds an atom, like Add Oxygen",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4710,7 +4679,6 @@
       }
     },
     "Add %@ bonded to %@" : {
-      "comment" : "Adds an atom bonded to the selected one",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4727,7 +4695,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agregar %1$@ con un enlace a %2$@"
+            "value" : "Agregar %1$@ enlazado a %2$@"
           }
         },
         "fr" : {
@@ -4739,25 +4707,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi %1$@ con un legame a %2$@"
+            "value" : "Aggiungi %1$@ legato a %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@を%2$@と結合させて追加する"
+            "value" : "%1$@を追加し、%2$@と結合させる"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 원자를 %2$@에 결합해 추가하기"
+            "value" : "%1$@을(를) 추가해 %2$@에 결합하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj atom: %1$@, połączony z atomem: %2$@"
+            "value" : "Dodaj atom: %1$@ (wiązanie z: %2$@)"
           }
         },
         "pt" : {
@@ -4775,7 +4743,6 @@
       }
     },
     "Added %@, bonded to %@." : {
-      "comment" : "Announced after adding a bonded atom",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4792,37 +4759,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se agregó %1$@ con un enlace a %2$@."
+            "value" : "Se agregó %1$@, enlazado a %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajout de %1$@, lié à %2$@."
+            "value" : "%1$@ ajouté, lié à %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai aggiunto %1$@ con un legame a %2$@."
+            "value" : "Aggiunto %1$@, legato a %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@を追加し、%2$@と結合させました。"
+            "value" : "%1$@を追加し、%2$@と結合しました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 원자를 추가해 %2$@에 결합했어요."
+            "value" : "%1$@을(를) 추가해 %2$@에 결합했어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodano atom: %1$@, połączony z atomem: %2$@."
+            "value" : "Dodano atom: %1$@. Połączono go z: %2$@."
           }
         },
         "pt" : {
@@ -4834,13 +4801,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ eklendi ve %2$@ ile bağlandı."
+            "value" : "%1$@ eklendi ve %2$@ ile bağ oluşturuldu."
           }
         }
       }
     },
     "Added %@." : {
-      "comment" : "Announced after adding an atom",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4857,13 +4823,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajout de %@."
+            "value" : "%@ ajouté."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai aggiunto %@."
+            "value" : "Aggiunto %@."
           }
         },
         "ja" : {
@@ -4875,7 +4841,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 원자를 추가했어요."
+            "value" : "%@을(를) 추가했어요."
           }
         },
         "pl" : {
@@ -4899,7 +4865,6 @@
       }
     },
     "Angles: %@, adding up to %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4934,7 +4899,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "角度：%1$@、合計は%2$@です。"
+            "value" : "各角の大きさは%1$@で、合計は%2$@です。"
           }
         },
         "ko" : {
@@ -4946,25 +4911,24 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kąty: %1$@, łącznie %2$@."
+            "value" : "Kąty: %1$@, w sumie %2$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ângulos: %1$@, somando %2$@."
+            "value" : "Ângulos: %1$@, com soma de %2$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Açılar: %1$@, toplamları %2$@."
+            "value" : "Açılar: %1$@. Toplam: %2$@."
           }
         }
       }
     },
     "Angles: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4993,7 +4957,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "角度：%@。"
+            "value" : "各角の大きさは%@です。"
           }
         },
         "ko" : {
@@ -5023,7 +4987,6 @@
       }
     },
     "Any character" : {
-      "comment" : "The regex . button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5040,7 +5003,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "N’importe quel caractère"
+            "value" : "Un caractère quelconque"
           }
         },
         "it" : {
@@ -5058,7 +5021,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "임의의 문자"
+            "value" : "문자 하나"
           }
         },
         "pl" : {
@@ -5082,7 +5045,6 @@
       }
     },
     "Any digit" : {
-      "comment" : "The regex \\d button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5099,7 +5061,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "N’importe quel chiffre"
+            "value" : "Un chiffre quelconque"
           }
         },
         "it" : {
@@ -5117,7 +5079,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "임의의 숫자"
+            "value" : "숫자 한 자리"
           }
         },
         "pl" : {
@@ -5141,12 +5103,11 @@
       }
     },
     "Any letter, digit or underscore" : {
-      "comment" : "The regex \\w button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beliebiger Buchstabe, beliebige Ziffer oder Unterstrich"
+            "value" : "Beliebiger Buchstabe, Ziffer oder Unterstrich"
           }
         },
         "es" : {
@@ -5158,7 +5119,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "N’importe quelle lettre, chiffre ou caractère de soulignement"
+            "value" : "Une lettre, un chiffre ou un trait de soulignement"
           }
         },
         "it" : {
@@ -5170,13 +5131,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "任意の英字・数字・アンダースコア"
+            "value" : "英字・数字・アンダースコアのいずれか"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "임의의 글자, 숫자 또는 밑줄"
+            "value" : "영문자, 숫자 또는 밑줄"
           }
         },
         "pl" : {
@@ -5200,12 +5161,11 @@
       }
     },
     "Any space" : {
-      "comment" : "The regex \\s button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beliebiges Leerraumzeichen"
+            "value" : "Beliebiges Leerzeichen"
           }
         },
         "es" : {
@@ -5217,13 +5177,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "N’importe quel espace blanc"
+            "value" : "Un espace quelconque"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualsiasi carattere di spaziatura"
+            "value" : "Qualsiasi spazio"
           }
         },
         "ja" : {
@@ -5235,31 +5195,30 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "임의의 공백 문자"
+            "value" : "공백 문자"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dowolny biały znak"
+            "value" : "Dowolny odstęp"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualquer espaço em branco"
+            "value" : "Qualquer espaço"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herhangi bir boşluk karakteri"
+            "value" : "Herhangi bir boşluk"
           }
         }
       }
     },
     "Area" : {
-      "comment" : "Label of a shape's area",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5318,7 +5277,6 @@
       }
     },
     "Area: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5347,7 +5305,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "面積：%@。"
+            "value" : "面積は%@です。"
           }
         },
         "ko" : {
@@ -5377,18 +5335,17 @@
       }
     },
     "As the point turns" : {
-      "comment" : "Above the sine and cosine waves",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Während sich der Punkt dreht"
+            "value" : "Wenn sich der Punkt dreht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A medida que gira el punto"
+            "value" : "Mientras gira el punto"
           }
         },
         "fr" : {
@@ -5406,7 +5363,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点が回ると"
+            "value" : "点が回転すると"
           }
         },
         "ko" : {
@@ -5418,7 +5375,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy punkt się obraca"
+            "value" : "Gdy punkt porusza się po okręgu"
           }
         },
         "pt" : {
@@ -5436,7 +5393,6 @@
       }
     },
     "At %@, %@. %@" : {
-      "comment" : "Where a corner is and what the board measures",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5459,31 +5415,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À %1$@, %2$@. %3$@"
+            "value" : "En %1$@, %2$@. %3$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In %1$@, %2$@. %3$@"
+            "value" : "Alle coordinate %1$@, %2$@. %3$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "位置は%1$@で、%2$@です。%3$@"
+            "value" : "座標は%1$@、%2$@です。%3$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "위치: %1$@, %2$@. %3$@"
+            "value" : "좌표: %1$@, %2$@. %3$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W punkcie %1$@, %2$@. %3$@"
+            "value" : "Współrzędne: %1$@, %2$@. %3$@"
           }
         },
         "pt" : {
@@ -5495,13 +5451,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konum: %1$@, %2$@. %3$@"
+            "value" : "%1$@, %2$@ noktasında. %3$@"
           }
         }
       }
     },
     "At the start" : {
-      "comment" : "Legend of the dashed curve where sliders started",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5530,7 +5485,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "初期状態"
+            "value" : "開始時"
           }
         },
         "ko" : {
@@ -5554,13 +5509,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başlangıç"
+            "value" : "Başlangıçta"
           }
         }
       }
     },
     "Back to the start" : {
-      "comment" : "Puts a shape's corners back",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5583,7 +5537,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Torna all’inizio"
+            "value" : "Torna alla posizione iniziale"
           }
         },
         "ja" : {
@@ -5595,7 +5549,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "처음으로 되돌리기"
+            "value" : "처음 위치로 되돌리기"
           }
         },
         "pl" : {
@@ -5619,7 +5573,6 @@
       }
     },
     "Before" : {
-      "comment" : "Legend of the dashed curve before the what-ifs",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5660,7 +5613,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przed zmianami"
+            "value" : "Przed zmianą"
           }
         },
         "pt" : {
@@ -5672,13 +5625,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öncesi"
+            "value" : "Önce"
           }
         }
       }
     },
     "Boron" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5737,7 +5689,6 @@
       }
     },
     "Bromine" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5796,7 +5747,6 @@
       }
     },
     "Built: %@" : {
-      "comment" : "What the learner built so far, like Built: CO",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5807,7 +5757,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Construiste: %@"
+            "value" : "Construido: %@"
           }
         },
         "fr" : {
@@ -5819,19 +5769,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai costruito: %@"
+            "value" : "Costruita: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "組み立てた分子：%@"
+            "value" : "作った分子：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "만든 것: %@"
+            "value" : "만든 분자: %@"
           }
         },
         "pl" : {
@@ -5843,7 +5793,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montado: %@"
+            "value" : "Construído: %@"
           }
         },
         "tr" : {
@@ -5972,7 +5922,6 @@
       }
     },
     "Carbon" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6031,7 +5980,6 @@
       }
     },
     "Chlorine" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6148,7 +6096,6 @@
       }
     },
     "Corner %@" : {
-      "comment" : "A movable corner, like Corner A",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6206,8 +6153,65 @@
         }
       }
     },
+    "Correct answer:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtige Antwort:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta correcta:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonne réponse :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risposta corretta:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprawna odpowiedź:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resposta correta:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğru cevap:"
+          }
+        }
+      }
+    },
     "cos" : {
-      "comment" : "Short name of cosine",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6266,7 +6270,6 @@
       }
     },
     "Divided by" : {
-      "comment" : "The ÷ symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6289,13 +6292,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diviso per"
+            "value" : "Diviso"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "割る"
+            "value" : "わる"
           }
         },
         "ko" : {
@@ -6307,7 +6310,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podziel przez"
+            "value" : "Dzielone przez"
           }
         },
         "pt" : {
@@ -6325,7 +6328,6 @@
       }
     },
     "doesn't match" : {
-      "comment" : "A sample the regex doesn't match, as it should",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6354,13 +6356,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一致しません"
+            "value" : "不一致"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일치하지 않음"
+            "value" : "일치하지 않아요"
           }
         },
         "pl" : {
@@ -6734,18 +6736,17 @@
       }
     },
     "End of the text" : {
-      "comment" : "The regex $ button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ende des Textes"
+            "value" : "Textende"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Final del texto"
+            "value" : "Fin del texto"
           }
         },
         "fr" : {
@@ -6769,7 +6770,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "텍스트 끝"
+            "value" : "텍스트의 끝"
           }
         },
         "pl" : {
@@ -6793,7 +6794,6 @@
       }
     },
     "Endings for %@" : {
-      "comment" : "The group of endings to pick from",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6828,13 +6828,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@의 어미"
+            "value" : "%@에 맞는 어미"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Końcówki słowa: %@"
+            "value" : "Końcówki: %@"
           }
         },
         "pt" : {
@@ -6852,12 +6852,11 @@
       }
     },
     "Every atom has all its bonds." : {
-      "comment" : "A complete molecule",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jedes Atom hat alle seine Bindungen."
+            "value" : "Alle Atome haben ihre möglichen Bindungen."
           }
         },
         "es" : {
@@ -6875,19 +6874,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni atomo ha tutti i suoi legami."
+            "value" : "Ogni atomo ha formato tutti i suoi legami."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべての原子が必要な数の結合を持っています。"
+            "value" : "すべての原子が必要な数だけ結合しています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 원자의 결합이 완성됐어요."
+            "value" : "모든 원자의 결합 자리가 채워졌어요."
           }
         },
         "pl" : {
@@ -6905,13 +6904,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her atomun tüm bağları tamam."
+            "value" : "Tüm atomların bağları tamamlandı."
           }
         }
       }
     },
     "Examples for your formula" : {
-      "comment" : "The table of formula examples",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6940,13 +6938,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "式の使用例"
+            "value" : "数式を試すための例"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "수식 적용 예시"
+            "value" : "내 수식에 넣어 볼 예시"
           }
         },
         "pl" : {
@@ -7086,7 +7084,6 @@
       }
     },
     "Fluorine" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7145,12 +7142,11 @@
       }
     },
     "For comparison, at %@ it's %@." : {
-      "comment" : "A marked comparison on a model's chart, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Vergleich: Bei %1$@ sind es %2$@."
+            "value" : "Zum Vergleich: Bei %1$@ liegt der Wert bei %2$@."
           }
         },
         "en" : {
@@ -7162,7 +7158,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para comparar, en %1$@ el valor es %2$@."
+            "value" : "Para comparar, el valor en %1$@ es %2$@."
           }
         },
         "fr" : {
@@ -7180,42 +7176,41 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比較すると、%1$@では%2$@です。"
+            "value" : "参考として、%1$@のときは%2$@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비교해 보면, %1$@에서는 %2$@의 값이 나와요."
+            "value" : "비교해 보면, %1$@일 때는 %2$@의 값이 나와요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dla porównania: przy %1$@ jest to %2$@."
+            "value" : "Dla porównania: przy wartości %1$@ wynik to %2$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para comparar, em %1$@ é %2$@."
+            "value" : "Para comparar, em %1$@ o valor é %2$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Karşılaştırma için, %1$@ noktasındaki değer %2$@."
+            "value" : "Karşılaştırmak gerekirse, %1$@ için sonuç %2$@."
           }
         }
       }
     },
     "From %@ to %@, the margin shrinks to %@ of its size." : {
-      "comment" : "How much a margin of error shrinks as samples grow",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Von %1$@ bis %2$@ schrumpft die Fehlerspanne auf %3$@ ihrer Größe."
+            "value" : "Von %1$@ bis %2$@ schrumpft die Spanne auf %3$@ ihrer ursprünglichen Größe."
           }
         },
         "en" : {
@@ -7227,55 +7222,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De %1$@ a %2$@, el margen se reduce a %3$@ de su tamaño."
+            "value" : "Al pasar de %1$@ a %2$@, el margen se reduce al %3$@ de su tamaño inicial."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De %1$@ à %2$@, la marge se réduit à %3$@ de sa taille initiale."
+            "value" : "De %1$@ à %2$@, la marge diminue à %3$@ de sa taille initiale."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da %1$@ a %2$@, il margine si riduce a %3$@ della sua dimensione iniziale."
+            "value" : "Passando da %1$@ a %2$@, il margine si riduce al %3$@ di quello iniziale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@から%2$@に増えると、誤差の幅は元の%3$@まで縮まります。"
+            "value" : "サンプルサイズを%1$@から%2$@にすると、誤差の幅は元の%3$@になります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "표본 수가 %1$@에서 %2$@까지 늘어나면 오차 범위가 원래의 %3$@ 수준으로 줄어요."
+            "value" : "%1$@에서 %2$@까지 늘리면 오차 범위가 원래의 %3$@로 줄어들어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Między %1$@ a %2$@ margines błędu zmniejsza się do %3$@ początkowej wartości."
+            "value" : "Gdy próba rośnie z %1$@ do %2$@, margines błędu maleje do %3$@ początkowej wartości."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De %1$@ a %2$@, a margem diminui para %3$@ do tamanho original."
+            "value" : "De %1$@ para %2$@, a margem diminui para %3$@ do tamanho inicial."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ değerinden %2$@ değerine geçince hata payı küçülür; önceki büyüklüğüne oranı %3$@ olur."
+            "value" : "Örneklem büyüklüğü %1$@ yerine %2$@ olduğunda hata payı küçülür; ilk değerine oranı %3$@ olur."
           }
         }
       }
     },
     "Group" : {
-      "comment" : "The regex ( ) button",
+      "comment" : "A noun on a palette of pattern parts: a group of characters.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7298,7 +7293,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raggruppa"
+            "value" : "Gruppo"
           }
         },
         "ja" : {
@@ -7316,7 +7311,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grupuj"
+            "value" : "Grupa"
           }
         },
         "pt" : {
@@ -7334,7 +7329,6 @@
       }
     },
     "Heavier" : {
-      "comment" : "Over the heavier pan of a balance",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7345,7 +7339,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesa más"
+            "value" : "Más pesado"
           }
         },
         "fr" : {
@@ -7363,7 +7357,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重いほう"
+            "value" : "重い方"
           }
         },
         "ko" : {
@@ -7393,7 +7387,6 @@
       }
     },
     "Hydrogen" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7452,7 +7445,6 @@
       }
     },
     "Iodine" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7511,7 +7503,6 @@
       }
     },
     "Left side" : {
-      "comment" : "A balance's left pan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7540,7 +7531,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左の皿"
+            "value" : "左側"
           }
         },
         "ko" : {
@@ -7570,36 +7561,35 @@
       }
     },
     "Lower handle" : {
-      "comment" : "A distribution's left handle",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unterer Regler"
+            "value" : "Unterer Ziehpunkt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control del límite inferior"
+            "value" : "Límite inferior"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poignée inférieure"
+            "value" : "Curseur inférieur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cursore del limite inferiore"
+            "value" : "Cursore inferiore"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下限のハンドル"
+            "value" : "下限のつまみ"
           }
         },
         "ko" : {
@@ -7617,24 +7607,23 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controle inferior"
+            "value" : "Marcador inferior"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alt sınır tutamacı"
+            "value" : "Alt sınır"
           }
         }
       }
     },
     "matched" : {
-      "comment" : "A sample the regex shouldn't match but does",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "fälschlich erkannt"
+            "value" : "hat gepasst"
           }
         },
         "es" : {
@@ -7646,7 +7635,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "correspondance inattendue"
+            "value" : "correspond"
           }
         },
         "it" : {
@@ -7658,7 +7647,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一致しました"
+            "value" : "一致あり"
           }
         },
         "ko" : {
@@ -7688,12 +7677,11 @@
       }
     },
     "matches" : {
-      "comment" : "A sample the regex matches, as it should",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "erkannt"
+            "value" : "passt"
           }
         },
         "es" : {
@@ -7717,13 +7705,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一致します"
+            "value" : "一致"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일치함"
+            "value" : "일치해요"
           }
         },
         "pl" : {
@@ -7747,7 +7735,6 @@
       }
     },
     "Minus" : {
-      "comment" : "The − symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7983,12 +7970,11 @@
       }
     },
     "Move the line %@" : {
-      "comment" : "A line's handle on a two-line chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linie %@ bewegen"
+            "value" : "Verschiebe die Linie %@"
           }
         },
         "es" : {
@@ -8000,7 +7986,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacer la ligne %@"
+            "value" : "Déplace la ligne %@"
           }
         },
         "it" : {
@@ -8018,25 +8004,25 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 선 이동"
+            "value" : "%@ 선 이동하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesuń linię %@"
+            "value" : "Przesuń linię: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mover a linha %@"
+            "value" : "Mova a linha %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ çizgisini taşı"
+            "value" : "%@ çizgisini kaydır"
           }
         }
       }
@@ -8101,24 +8087,23 @@
       }
     },
     "Neither line has moved yet." : {
-      "comment" : "A two-line chart before a move, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch wurde keine der beiden Linien bewegt."
+            "value" : "Noch keine der beiden Linien wurde verschoben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no se movió ninguna de las dos líneas."
+            "value" : "Aún no se movió ninguna línea."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune des deux lignes n’a encore bougé."
+            "value" : "Aucune ligne n’a encore bougé."
           }
         },
         "it" : {
@@ -8142,25 +8127,24 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie przesunięto jeszcze żadnej z linii."
+            "value" : "Żadna linia nie została jeszcze przesunięta."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhuma das linhas foi movida ainda."
+            "value" : "Nenhuma linha se moveu ainda."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çizgilerin hiçbiri henüz taşınmadı."
+            "value" : "İki çizgi de henüz yer değiştirmedi."
           }
         }
       }
     },
     "Nitrogen" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8219,7 +8203,6 @@
       }
     },
     "No" : {
-      "comment" : "A run that missed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8248,13 +8231,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "外れ"
+            "value" : "いいえ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실패"
+            "value" : "아니요"
           }
         },
         "pl" : {
@@ -8337,12 +8320,11 @@
       }
     },
     "no match" : {
-      "comment" : "A sample the regex should match but doesn't",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nicht erkannt"
+            "value" : "passt nicht"
           }
         },
         "es" : {
@@ -8354,7 +8336,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "aucune correspondance"
+            "value" : "ne correspond pas"
           }
         },
         "it" : {
@@ -8366,7 +8348,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不一致"
+            "value" : "一致なし"
           }
         },
         "ko" : {
@@ -8384,7 +8366,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sem correspondência"
+            "value" : "não correspondeu"
           }
         },
         "tr" : {
@@ -8396,7 +8378,6 @@
       }
     },
     "No what ifs switched on." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8413,7 +8394,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun scénario hypothétique activé."
+            "value" : "Aucun scénario activé."
           }
         },
         "it" : {
@@ -8425,19 +8406,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "仮定条件はすべてオフです。"
+            "value" : "追加の条件はありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "적용 중인 가정이 없어요."
+            "value" : "적용한 가상 상황이 없어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie włączono żadnego scenariusza „co by było, gdyby”."
+            "value" : "Nie włączono żadnych scenariuszy."
           }
         },
         "pt" : {
@@ -8449,13 +8430,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiçbir senaryo etkin değil."
+            "value" : "Etkin senaryo yok."
           }
         }
       }
     },
     "Nothing selected." : {
-      "comment" : "Announced when no atom is selected",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8472,13 +8452,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n’est sélectionné."
+            "value" : "Rien de sélectionné."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun atomo selezionato."
+            "value" : "Nessuna selezione."
           }
         },
         "ja" : {
@@ -8490,7 +8470,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택한 원자가 없어요."
+            "value" : "선택한 항목이 없어요."
           }
         },
         "pl" : {
@@ -8508,13 +8488,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiçbir şey seçili değil."
+            "value" : "Seçili öğe yok."
           }
         }
       }
     },
     "Now" : {
-      "comment" : "Legend of the solid curve",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8549,7 +8528,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "현재"
+            "value" : "지금"
           }
         },
         "pl" : {
@@ -8567,18 +8546,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu an"
+            "value" : "Şimdi"
           }
         }
       }
     },
     "One correct build" : {
-      "comment" : "Above a complete molecule after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine richtige Lösung"
+            "value" : "Eine mögliche Lösung"
           }
         },
         "es" : {
@@ -8590,7 +8568,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un assemblage correct"
+            "value" : "Un exemple de construction correcte"
           }
         },
         "it" : {
@@ -8602,13 +8580,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正しい構造の一例"
+            "value" : "正解の一例"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "올바른 구조의 한 예"
+            "value" : "올바른 분자 구조 예시"
           }
         },
         "pl" : {
@@ -8626,13 +8604,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doğru bir yapı"
+            "value" : "Doğru bir yapı örneği"
           }
         }
       }
     },
     "One of these characters" : {
-      "comment" : "The regex [ ] button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8661,7 +8638,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "いずれか1文字"
+            "value" : "指定した文字のいずれか"
           }
         },
         "ko" : {
@@ -8691,7 +8668,6 @@
       }
     },
     "One or more" : {
-      "comment" : "The regex + button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8708,7 +8684,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un ou plusieurs"
+            "value" : "Une fois ou plus"
           }
         },
         "it" : {
@@ -8726,7 +8702,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 번 이상"
+            "value" : "1회 이상"
           }
         },
         "pl" : {
@@ -8750,7 +8726,6 @@
       }
     },
     "Optional" : {
-      "comment" : "The regex ? button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8779,7 +8754,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "省略可"
+            "value" : "省略可能"
           }
         },
         "ko" : {
@@ -8791,7 +8766,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcjonalnie"
+            "value" : "Opcjonalny element"
           }
         },
         "pt" : {
@@ -8809,7 +8784,6 @@
       }
     },
     "Or" : {
-      "comment" : "The regex | button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8868,7 +8842,6 @@
       }
     },
     "Oxygen" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8927,7 +8900,6 @@
       }
     },
     "Parentheses" : {
-      "comment" : "The ( ) symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8950,7 +8922,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parentesi tonde"
+            "value" : "Parentesi"
           }
         },
         "ja" : {
@@ -8962,7 +8934,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소괄호"
+            "value" : "괄호"
           }
         },
         "pl" : {
@@ -8980,7 +8952,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parantez"
+            "value" : "Parantezler"
           }
         }
       }
@@ -9044,7 +9016,6 @@
       }
     },
     "Phosphorus" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9102,8 +9073,123 @@
         }
       }
     },
+    "Pick a part of the chart to measure it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl einen Teil des Diagramms aus, um ihn zu messen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una parte de la gráfica para medirla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis une partie du graphique pour la mesurer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una parte del grafico per misurarla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グラフの測りたい部分を選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차트에서 측정할 부분을 고르세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz część wykresu, aby ją zmierzyć"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma parte do gráfico para medir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ölçmek için grafiğin bir bölümünü seç"
+          }
+        }
+      }
+    },
+    "Pick an element to start your molecule." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl ein Element aus, um dein Molekül zu starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un elemento para empezar a formar tu molécula."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis un élément pour commencer ta molécule."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un elemento per iniziare la tua molecola."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分子を作り始めるには、元素を選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분자를 만들려면 원소를 선택하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz pierwiastek, aby rozpocząć budowanie cząsteczki."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um elemento para começar sua molécula."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molekülünü oluşturmaya başlamak için bir element seç."
+          }
+        }
+      }
+    },
     "Pick the next move" : {
-      "comment" : "Group of next moves on a balance",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9120,7 +9206,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis la prochaine action"
+            "value" : "Choisis la prochaine opération"
           }
         },
         "it" : {
@@ -9138,72 +9224,71 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음 동작 선택하기"
+            "value" : "다음에 할 연산을 고르세요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz następny ruch"
+            "value" : "Wybierz kolejny krok"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha o próximo movimento"
+            "value" : "Escolha o próximo passo"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonraki hamleyi seç"
+            "value" : "Sıradaki hamleyi seç"
           }
         }
       }
     },
     "Pick your guess, then check it to run the simulation." : {
-      "comment" : "Before a simulation runs",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle deine Vermutung und prüfe sie, um die Simulation zu starten."
+            "value" : "Gib deine Schätzung ab und prüfe sie, um die Simulation zu starten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige una suposición y luego compruébala para ejecutar la simulación."
+            "value" : "Haz una suposición y luego compruébala para iniciar la simulación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis ta réponse, puis vérifie-la pour lancer la simulation."
+            "value" : "Choisis ton estimation, puis vérifie-la pour lancer la simulation."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli la tua ipotesi, poi controllala per avviare la simulazione."
+            "value" : "Scegli la tua stima, poi controllala per avviare la simulazione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "予想を選んで答え合わせをすると、シミュレーションが始まります。"
+            "value" : "予想を選んでから答え合わせをすると、シミュレーションが始まります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예상을 고른 뒤 확인을 눌러 시뮬레이션을 실행하세요."
+            "value" : "예상값을 고른 뒤 확인을 눌러 시뮬레이션을 실행하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz swój strzał, a potem go sprawdź, by uruchomić symulację."
+            "value" : "Zgadnij, a potem sprawdź swój strzał, aby uruchomić symulację."
           }
         },
         "pt" : {
@@ -9221,7 +9306,6 @@
       }
     },
     "Plus sign" : {
-      "comment" : "The + symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9280,7 +9364,6 @@
       }
     },
     "Point on the circle" : {
-      "comment" : "The unit circle's point, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9291,7 +9374,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Punto en la circunferencia"
+            "value" : "Punto en el círculo"
           }
         },
         "fr" : {
@@ -9339,7 +9422,7 @@
       }
     },
     "Remove" : {
-      "comment" : "Removes the selected atom",
+      "comment" : "Button that removes the atom the learner selected from the molecule.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9350,7 +9433,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar"
+            "value" : "Quitar"
           }
         },
         "fr" : {
@@ -9368,7 +9451,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除する"
+            "value" : "取り除く"
           }
         },
         "ko" : {
@@ -9398,7 +9481,6 @@
       }
     },
     "Remove %@" : {
-      "comment" : "Removes an atom, like Remove Oxygen 2",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9409,7 +9491,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar %@"
+            "value" : "Quitar %@"
           }
         },
         "fr" : {
@@ -9427,13 +9509,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を削除する"
+            "value" : "%@を取り除く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 제거"
+            "value" : "%@ 삭제하기"
           }
         },
         "pl" : {
@@ -9516,7 +9598,6 @@
       }
     },
     "Removed %@." : {
-      "comment" : "Announced after removing an atom",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9527,7 +9608,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se eliminó %@."
+            "value" : "Se quitó %@."
           }
         },
         "fr" : {
@@ -9545,13 +9626,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を削除しました。"
+            "value" : "%@を取り除きました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@을(를) 제거했어요."
+            "value" : "%@을(를) 삭제했어요."
           }
         },
         "pl" : {
@@ -9563,7 +9644,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ foi removido."
+            "value" : "Removido %@."
           }
         },
         "tr" : {
@@ -9575,18 +9656,17 @@
       }
     },
     "Repeat a number of times" : {
-      "comment" : "The regex { } button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bestimmte Anzahl an Wiederholungen"
+            "value" : "Bestimmte Anzahl von Wiederholungen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repetir un número determinado de veces"
+            "value" : "Repetir las veces indicadas"
           }
         },
         "fr" : {
@@ -9604,13 +9684,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "指定した回数繰り返す"
+            "value" : "指定した回数だけ繰り返す"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "횟수 지정 반복"
+            "value" : "정해진 횟수만큼 반복"
           }
         },
         "pl" : {
@@ -9691,67 +9771,7 @@
         }
       }
     },
-    "Right answer: %@" : {
-      "comment" : "The right form after a miss, for VoiceOver",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richtige Antwort: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respuesta correcta: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bonne réponse : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Risposta corretta: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正解：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poprawna odpowiedź: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resposta certa: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doğru cevap: %@"
-          }
-        }
-      }
-    },
     "Right side" : {
-      "comment" : "A balance's right pan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9780,7 +9800,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右の皿"
+            "value" : "右側"
           }
         },
         "ko" : {
@@ -9804,13 +9824,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sağ kefe"
+            "value" : "Sağ taraf"
           }
         }
       }
     },
     "Run again" : {
-      "comment" : "Runs a simulation with a new seed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9833,7 +9852,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ripeti la simulazione"
+            "value" : "Esegui di nuovo"
           }
         },
         "ja" : {
@@ -9869,12 +9888,11 @@
       }
     },
     "Running %@ of %@…" : {
-      "comment" : "A sampling run filling in",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir führen Durchlauf %1$@ von %2$@ aus…"
+            "value" : "Stichprobe %1$@ von %2$@ läuft…"
           }
         },
         "en" : {
@@ -9886,37 +9904,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ejecutando %1$@ de %2$@…"
+            "value" : "Generando %1$@ de %2$@…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simulation %1$@ sur %2$@ en cours…"
+            "value" : "Simulation de l’échantillon %1$@ sur %2$@…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiamo eseguendo la prova %1$@ di %2$@…"
+            "value" : "Stiamo estraendo %1$@ campioni su %2$@…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実行しています（%1$@／%2$@）…"
+            "value" : "実行しています（%1$@/%2$@）…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@/%2$@회 실행하고 있어요…"
+            "value" : "표본을 뽑고 있어요(%1$@/%2$@)…"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeprowadzamy próbę %1$@ z %2$@…"
+            "value" : "Losujemy próby: %1$@ z %2$@…"
           }
         },
         "pt" : {
@@ -9928,13 +9946,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çalıştırıyoruz: %1$@ / %2$@…"
+            "value" : "Örneklemleri oluşturuyoruz: %1$@/%2$@…"
           }
         }
       }
     },
     "Sample size" : {
-      "comment" : "A slider's label",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9963,7 +9980,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サンプル数"
+            "value" : "サンプルサイズ"
           }
         },
         "ko" : {
@@ -9993,12 +10010,11 @@
       }
     },
     "Should give" : {
-      "comment" : "Column of a formula example's expected output",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sollte ergeben"
+            "value" : "Soll ergeben"
           }
         },
         "es" : {
@@ -10016,13 +10032,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risultato atteso"
+            "value" : "Dovrebbe dare"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "想定される結果"
+            "value" : "正しい結果"
           }
         },
         "ko" : {
@@ -10052,7 +10068,6 @@
       }
     },
     "Should match" : {
-      "comment" : "Examples a regex should match",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10063,25 +10078,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debe coincidir"
+            "value" : "Deben coincidir"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doit correspondre"
+            "value" : "Doivent correspondre"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deve corrispondere"
+            "value" : "Devono corrispondere"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一致するはずの例"
+            "value" : "一致させる例"
           }
         },
         "ko" : {
@@ -10105,13 +10120,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eşleşmeli"
+            "value" : "Eşleşmesi gerekenler"
           }
         }
       }
     },
     "Should not match" : {
-      "comment" : "Examples a regex should not match",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10122,25 +10136,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No debe coincidir"
+            "value" : "No deben coincidir"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne doit pas correspondre"
+            "value" : "Ne doivent pas correspondre"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non deve corrispondere"
+            "value" : "Non devono corrispondere"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一致しないはずの例"
+            "value" : "一致させない例"
           }
         },
         "ko" : {
@@ -10164,13 +10178,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eşleşmemeli"
+            "value" : "Eşleşmemesi gerekenler"
           }
         }
       }
     },
     "Show a hint" : {
-      "comment" : "Reveals the first hint",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10229,7 +10242,6 @@
       }
     },
     "Show another hint" : {
-      "comment" : "Reveals one more hint",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10282,18 +10294,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başka bir ipucu göster"
+            "value" : "Bir ipucu daha göster"
           }
         }
       }
     },
     "Sides: %@, adding up to a perimeter of %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seitenlängen: %1$@, das ergibt einen Umfang von %2$@."
+            "value" : "Seiten: %1$@, zusammen ein Umfang von %2$@."
           }
         },
         "en" : {
@@ -10305,7 +10316,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lados: %1$@, con un perímetro total de %2$@."
+            "value" : "Lados: %1$@, que dan un perímetro de %2$@."
           }
         },
         "fr" : {
@@ -10317,13 +10328,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lati: %1$@, per un perimetro totale di %2$@."
+            "value" : "Lati: %1$@, per un perimetro di %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "各辺の長さは%1$@、周の長さは%2$@です。"
+            "value" : "各辺の長さは%1$@で、周りの長さは%2$@です。"
           }
         },
         "ko" : {
@@ -10335,25 +10346,24 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boki: %1$@, co daje obwód %2$@."
+            "value" : "Boki: %1$@, co daje obwód równy %2$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lados: %1$@, com perímetro total de %2$@."
+            "value" : "Lados: %1$@, com perímetro de %2$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kenarlar: %1$@, çevre uzunluğu: %2$@."
+            "value" : "Kenarlar: %1$@, toplam çevre uzunluğu %2$@."
           }
         }
       }
     },
     "Sides: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10412,12 +10422,11 @@
       }
     },
     "Silicon" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silizium"
+            "value" : "Silicium"
           }
         },
         "es" : {
@@ -10471,7 +10480,6 @@
       }
     },
     "sin" : {
-      "comment" : "Short name of sine (sen in Portuguese and Spanish)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10589,12 +10597,11 @@
       }
     },
     "Sliders and a chart of %@ across %@." : {
-      "comment" : "A formula model, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schieberegler und ein Diagramm von %1$@ über %2$@."
+            "value" : "Schieberegler und ein Diagramm, das %1$@ in Abhängigkeit von %2$@ zeigt."
           }
         },
         "en" : {
@@ -10612,31 +10619,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Curseurs et graphique de %1$@ en fonction de %2$@."
+            "value" : "Des curseurs et un graphique montrant %1$@ en fonction de %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cursori e un grafico di %1$@ in funzione di %2$@."
+            "value" : "Cursori e un grafico di %1$@ al variare di %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スライダーと、%1$@と%2$@の関係を示すグラフです。"
+            "value" : "%1$@が%2$@に応じてどう変わるかを示すグラフとスライダーです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "슬라이더와 %1$@ 값을 %2$@에 따라 보여 주는 그래프예요."
+            "value" : "%1$@ 값이 %2$@에 따라 어떻게 달라지는지 보여 주는 슬라이더와 그래프예요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suwaki i wykres zależności między wielkościami: %1$@ i %2$@."
+            "value" : "Suwaki i wykres: %1$@ w zależności od zmiennej %2$@."
           }
         },
         "pt" : {
@@ -10648,54 +10655,53 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydırıcılar ve %1$@ değerinin %2$@ boyunca değişimini gösteren bir grafik."
+            "value" : "Kaydırıcılar ve %1$@ değerinin %2$@ ile nasıl değiştiğini gösteren grafik."
           }
         }
       }
     },
     "Split across the height" : {
-      "comment" : "A split line across an area model's height",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teilung über die Höhe"
+            "value" : "In der Höhe teilen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "División a lo alto"
+            "value" : "Dividir a lo alto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Division sur la hauteur"
+            "value" : "Diviser dans le sens de la hauteur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Divisione lungo l’altezza"
+            "value" : "Dividi lungo l’altezza"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "高さ方向の分割線"
+            "value" : "縦方向に区切る"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "높이 나누기"
+            "value" : "세로로 나누기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podział wysokości"
+            "value" : "Podziel w pionie"
           }
         },
         "pt" : {
@@ -10707,54 +10713,53 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yüksekliği bölen çizgi"
+            "value" : "Boyuna böl"
           }
         }
       }
     },
     "Split across the width" : {
-      "comment" : "A split line across an area model's width",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teilung über die Breite"
+            "value" : "In der Breite teilen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "División a lo ancho"
+            "value" : "Dividir a lo ancho"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Division sur la largeur"
+            "value" : "Diviser dans le sens de la largeur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Divisione lungo la larghezza"
+            "value" : "Dividi lungo la larghezza"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "幅方向の分割線"
+            "value" : "横方向に区切る"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "너비 나누기"
+            "value" : "가로로 나누기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podział szerokości"
+            "value" : "Podziel w poziomie"
           }
         },
         "pt" : {
@@ -10766,7 +10771,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Genişliği bölen çizgi"
+            "value" : "Enine böl"
           }
         }
       }
@@ -11212,7 +11217,6 @@
       }
     },
     "Squares on the two shorter sides: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11241,7 +11245,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "短いほうの2辺に作った正方形：%@。"
+            "value" : "短い2辺をそれぞれ1辺とする正方形の面積は%@です。"
           }
         },
         "ko" : {
@@ -11253,7 +11257,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kwadraty zbudowane na dwóch krótszych bokach: %@."
+            "value" : "Kwadraty na dwóch krótszych bokach: %@."
           }
         },
         "pt" : {
@@ -11271,7 +11275,6 @@
       }
     },
     "Squares on the two shorter sides: %@. Square on the longest side: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11306,7 +11309,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "短いほうの2辺に作った正方形：%1$@。いちばん長い辺に作った正方形：%2$@。"
+            "value" : "短い2辺をそれぞれ1辺とする正方形の面積は%1$@です。最も長い辺を1辺とする正方形の面積は%2$@です。"
           }
         },
         "ko" : {
@@ -11318,7 +11321,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kwadraty zbudowane na dwóch krótszych bokach: %1$@. Kwadrat zbudowany na najdłuższym boku: %2$@."
+            "value" : "Kwadraty na dwóch krótszych bokach: %1$@. Kwadrat na najdłuższym boku: %2$@."
           }
         },
         "pt" : {
@@ -11336,7 +11339,6 @@
       }
     },
     "Start of the text" : {
-      "comment" : "The regex ^ button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11395,7 +11397,6 @@
       }
     },
     "Sulfur" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11454,7 +11455,6 @@
       }
     },
     "Symbols" : {
-      "comment" : "The row of symbol buttons",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11513,7 +11513,6 @@
       }
     },
     "Take off the left side: %@" : {
-      "comment" : "Takes one thing off a balance's left pan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11530,31 +11529,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer du plateau gauche : %@"
+            "value" : "Retirer du côté gauche : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Togli dal piatto sinistro: %@"
+            "value" : "Togli dal lato sinistro: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左の皿から取り除く：%@"
+            "value" : "左側から%@を取り除く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "왼쪽 접시에서 빼기: %@"
+            "value" : "왼쪽에서 빼기: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zdejmij z lewej szalki: %@"
+            "value" : "Zdejmij z lewej strony: %@"
           }
         },
         "pt" : {
@@ -11566,13 +11565,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sol kefeden çıkar: %@"
+            "value" : "Sol taraftan çıkar: %@"
           }
         }
       }
     },
     "Take off the right side: %@" : {
-      "comment" : "Takes one thing off a balance's right pan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11589,31 +11587,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer du plateau droit : %@"
+            "value" : "Retirer du côté droit : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Togli dal piatto destro: %@"
+            "value" : "Togli dal lato destro: %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右の皿から取り除く：%@"
+            "value" : "右側から%@を取り除く"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오른쪽 접시에서 빼기: %@"
+            "value" : "오른쪽에서 빼기: %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zdejmij z prawej szalki: %@"
+            "value" : "Zdejmij z prawej strony: %@"
           }
         },
         "pt" : {
@@ -11625,13 +11623,12 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sağ kefeden çıkar: %@"
+            "value" : "Sağ taraftan çıkar: %@"
           }
         }
       }
     },
     "tan" : {
-      "comment" : "Short name of tangent",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11685,65 +11682,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tan"
-          }
-        }
-      }
-    },
-    "Tap a part of the chart to measure it" : {
-      "comment" : "Above the buttons that measure parts of a chart",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tipp auf einen Teil des Diagramms, um ihn zu messen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca una parte de la gráfica para medirla"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur une partie du graphique pour la mesurer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca una parte del grafico per misurarla"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "グラフの測りたい部分をタップしてください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "차트에서 측정할 부분을 누르세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dotknij części wykresu, aby ją zmierzyć"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque na parte do gráfico que quer medir"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ölçmek için grafiğin bir bölümüne dokun"
           }
         }
       }
@@ -11803,65 +11741,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seçmek için bir atoma dokun."
-          }
-        }
-      }
-    },
-    "Tap an element to start your molecule." : {
-      "comment" : "An empty molecule build",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf ein Element, um dein Molekül zu starten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca un elemento para empezar tu molécula."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur un élément pour commencer ta molécule."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca un elemento per iniziare la tua molecola."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "元素をタップして分子を作り始める"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원소를 눌러 분자 만들기를 시작해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dotknij pierwiastka, aby zacząć budować cząsteczkę."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em um elemento para começar sua molécula."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Molekülünü oluşturmaya başlamak için bir elemente dokun."
           }
         }
       }
@@ -11926,7 +11805,6 @@
       }
     },
     "Tear off the corners and put them side by side" : {
-      "comment" : "Above a geometry board's corners laid side by side",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11937,7 +11815,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desprende las esquinas y colócalas una junto a otra"
+            "value" : "Desprende las esquinas y ponlas una junto a otra"
           }
         },
         "fr" : {
@@ -11955,13 +11833,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "角を切り離して横に並べます"
+            "value" : "角を切り取って横に並べる"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "꼭짓점 부분을 떼어 나란히 놓으세요"
+            "value" : "꼭짓점 부분을 떼어 나란히 놓아 보세요"
           }
         },
         "pl" : {
@@ -11973,7 +11851,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Destaque os cantos e coloque lado a lado"
+            "value" : "Recorte os cantos e coloque um ao lado do outro"
           }
         },
         "tr" : {
@@ -12043,12 +11921,11 @@
       }
     },
     "The jumps go %@ and land at %@." : {
-      "comment" : "A number line's jumps after the check, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Sprünge gehen %1$@ und landen bei %2$@."
+            "value" : "Die Sprünge betragen %1$@ und enden bei %2$@."
           }
         },
         "en" : {
@@ -12060,13 +11937,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los saltos van %1$@ y llegan a %2$@."
+            "value" : "Los saltos son de %1$@ y terminan en %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les sauts vont %1$@ et arrivent à %2$@."
+            "value" : "Les sauts sont de %1$@ et arrivent à %2$@."
           }
         },
         "it" : {
@@ -12078,37 +11955,36 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@とジャンプして、%2$@に着きます。"
+            "value" : "%1$@の順に移動し、%2$@に着きます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@만큼 이동해 %2$@에 도착해요."
+            "value" : "%1$@만큼 차례로 이동해 %2$@에 도착해요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skoki: %1$@. Punkt końcowy: %2$@."
+            "value" : "Kolejne skoki to %1$@, a punkt końcowy to %2$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os saltos vão %1$@ e chegam a %2$@."
+            "value" : "Os saltos são %1$@ e chegam a %2$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sıçramalar %1$@ şeklinde ilerleyip %2$@ noktasında bitiyor."
+            "value" : "Sırayla %1$@ kadar sıçrayarak %2$@ noktasına ulaşırsın."
           }
         }
       }
     },
     "The left pan is heavier." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12119,7 +11995,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El platillo izquierdo pesa más."
+            "value" : "El plato izquierdo pesa más."
           }
         },
         "fr" : {
@@ -12137,7 +12013,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左の皿のほうが重いです。"
+            "value" : "左の皿の方が重いです。"
           }
         },
         "ko" : {
@@ -12167,7 +12043,6 @@
       }
     },
     "The pans are level." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12178,13 +12053,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los platillos están equilibrados."
+            "value" : "Los platos están nivelados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les plateaux sont en équilibre."
+            "value" : "Les plateaux sont au même niveau."
           }
         },
         "it" : {
@@ -12202,13 +12077,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "양쪽 접시의 높이가 같아요."
+            "value" : "양쪽 접시가 수평이에요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szalki są na tej samej wysokości."
+            "value" : "Szalki są na tym samym poziomie."
           }
         },
         "pt" : {
@@ -12226,12 +12101,11 @@
       }
     },
     "The question asks about %@, where %@ = %@." : {
-      "comment" : "The checked angle on a unit circle, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Frage bezieht sich auf %1$@, wobei %2$@ = %3$@."
+            "value" : "Die Frage bezieht sich auf %1$@. Dort gilt %2$@ = %3$@."
           }
         },
         "en" : {
@@ -12243,7 +12117,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La pregunta es sobre %1$@, donde %2$@ = %3$@."
+            "value" : "La pregunta se refiere a %1$@, donde %2$@ = %3$@."
           }
         },
         "fr" : {
@@ -12261,13 +12135,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "問題の角度は%1$@で、%2$@ = %3$@です。"
+            "value" : "問題の角度は%1$@です。このとき、%2$@ = %3$@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@에 관한 문제예요. 이때 %2$@ = %3$@ 관계가 성립해요."
+            "value" : "문제에서 묻는 각도는 %1$@이고, 이때 %2$@ = %3$@ 관계가 성립해요."
           }
         },
         "pl" : {
@@ -12279,19 +12153,18 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A pergunta é sobre %1$@, onde %2$@ = %3$@."
+            "value" : "A pergunta é sobre %1$@, em que %2$@ = %3$@."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soru %1$@ ile ilgili; burada %2$@ = %3$@."
+            "value" : "Soru %1$@ açısıyla ilgili; bu açıda %2$@ = %3$@."
           }
         }
       }
     },
     "The right pan is heavier." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12302,7 +12175,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El platillo derecho pesa más."
+            "value" : "El plato derecho pesa más."
           }
         },
         "fr" : {
@@ -12320,7 +12193,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右の皿のほうが重いです。"
+            "value" : "右の皿の方が重いです。"
           }
         },
         "ko" : {
@@ -12415,7 +12288,6 @@
       }
     },
     "Times" : {
-      "comment" : "The × symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12432,7 +12304,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fois"
+            "value" : "Multiplié par"
           }
         },
         "it" : {
@@ -12474,7 +12346,6 @@
       }
     },
     "To the power of" : {
-      "comment" : "The ^ symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12503,7 +12374,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "累乗"
+            "value" : "べき乗"
           }
         },
         "ko" : {
@@ -12533,7 +12404,6 @@
       }
     },
     "Together they make %@." : {
-      "comment" : "An area or bar model's total, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12544,13 +12414,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En total suman %@."
+            "value" : "Juntas suman %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ensemble, ils forment %@."
+            "value" : "Ensemble, elles donnent %@."
           }
         },
         "it" : {
@@ -12562,13 +12432,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "合計は%@です。"
+            "value" : "合わせると%@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모두 합하면 %@만큼 돼요."
+            "value" : "모두 합한 값: %@."
           }
         },
         "pl" : {
@@ -12580,7 +12450,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Juntos, eles somam %@."
+            "value" : "Juntas, elas formam %@."
           }
         },
         "tr" : {
@@ -12651,12 +12521,11 @@
       }
     },
     "True value: %@" : {
-      "comment" : "The population's real value on a sampling chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wahrer Wert: %@"
+            "value" : "Tatsächlicher Wert: %@"
           }
         },
         "es" : {
@@ -12692,7 +12561,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wartość rzeczywista: %@"
+            "value" : "Rzeczywista wartość: %@"
           }
         },
         "pt" : {
@@ -12710,7 +12579,6 @@
       }
     },
     "undefined" : {
-      "comment" : "A tangent that doesn't exist, at 90°",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12721,19 +12589,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "no definida"
+            "value" : "no definido"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "non définie"
+            "value" : "non défini"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "non definita"
+            "value" : "non definito"
           }
         },
         "ja" : {
@@ -12751,13 +12619,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nie istnieje"
+            "value" : "nieokreślony"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "indefinida"
+            "value" : "indefinido"
           }
         },
         "tr" : {
@@ -12769,7 +12637,6 @@
       }
     },
     "Undo" : {
-      "comment" : "Undoes the last move",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12828,7 +12695,6 @@
       }
     },
     "Undone." : {
-      "comment" : "Announced after undo",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12839,7 +12705,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acción deshecha."
+            "value" : "Se deshizo la acción."
           }
         },
         "fr" : {
@@ -12863,7 +12729,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실행을 취소했어요."
+            "value" : "되돌렸어요."
           }
         },
         "pl" : {
@@ -12887,36 +12753,35 @@
       }
     },
     "Upper handle" : {
-      "comment" : "A distribution's right handle",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oberer Regler"
+            "value" : "Oberer Ziehpunkt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control del límite superior"
+            "value" : "Límite superior"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poignée supérieure"
+            "value" : "Curseur supérieur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cursore del limite superiore"
+            "value" : "Cursore superiore"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "上限のハンドル"
+            "value" : "上限のつまみ"
           }
         },
         "ko" : {
@@ -12934,13 +12799,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controle do limite superior"
+            "value" : "Marcador superior"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Üst sınır tutamacı"
+            "value" : "Üst sınır"
           }
         }
       }
@@ -13004,7 +12869,6 @@
       }
     },
     "What ifs switched on: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13015,7 +12879,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eventos hipotéticos activados: %@."
+            "value" : "Escenarios hipotéticos activados: %@."
           }
         },
         "fr" : {
@@ -13027,19 +12891,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eventi ipotetici attivi: %@."
+            "value" : "Scenari ipotetici attivi: %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有効な想定：%@。"
+            "value" : "次の条件を加えています：%@。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "적용 중인 가정: %@."
+            "value" : "적용한 가상 상황: %@."
           }
         },
         "pl" : {
@@ -13057,18 +12921,17 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etkin varsayımsal olaylar: %@."
+            "value" : "Etkin senaryolar: %@."
           }
         }
       }
     },
     "What the math says" : {
-      "comment" : "Title above the expected margins",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was die Mathematik sagt"
+            "value" : "Das sagt die Mathematik"
           }
         },
         "es" : {
@@ -13092,96 +12955,94 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計算による予測"
+            "value" : "計算でわかること"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "수학으로 계산한 결과"
+            "value" : "수학으로 보면"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co wynika z obliczeń"
+            "value" : "Co mówi matematyka"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que a matemática diz"
+            "value" : "O que diz a matemática"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matematiğe göre"
+            "value" : "Matematik ne diyor"
           }
         }
       }
     },
     "What-if events" : {
-      "comment" : "A group of what-if switches",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was-wäre-wenn-Ereignisse"
+            "value" : "Was-wäre-wenn-Szenarien"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eventos hipotéticos"
+            "value" : "Escenarios hipotéticos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scénarios hypothétiques"
+            "value" : "Événements hypothétiques"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eventi ipotetici"
+            "value" : "Scenari ipotetici"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "想定する出来事"
+            "value" : "条件を変えて試す"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가정할 상황"
+            "value" : "가상 상황"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Możliwe scenariusze"
+            "value" : "Scenariusze „co by było, gdyby”"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eventos hipotéticos"
+            "value" : "Cenários hipotéticos"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Varsayımsal olaylar"
+            "value" : "Olası senaryolar"
           }
         }
       }
     },
     "Which ending does %@ take?" : {
-      "comment" : "Above a pattern table's endings, like Which ending does nosotros take?",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13192,7 +13053,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué terminación corresponde a %@?"
+            "value" : "¿Qué terminación se usa con %@?"
           }
         },
         "fr" : {
@@ -13210,31 +13071,31 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@にはどの語尾を使いますか？"
+            "value" : "%@にはどの語尾が付きますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@에는 어떤 어미가 붙나요?"
+            "value" : "%@에는 어떤 어미가 맞을까요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jaką końcówkę przyjmuje %@?"
+            "value" : "Która końcówka pasuje do „%@”?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qual terminação %@ recebe?"
+            "value" : "Qual é a terminação para %@?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hangi eki alır?"
+            "value" : "%@ için hangi ek kullanılır?"
           }
         }
       }
@@ -13299,7 +13160,6 @@
       }
     },
     "Yes" : {
-      "comment" : "A run that hit",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13358,12 +13218,11 @@
       }
     },
     "Your answer on the number line" : {
-      "comment" : "The number line's dot, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Antwort auf dem Zahlenstrahl"
+            "value" : "Deine Antwort auf der Zahlengeraden"
           }
         },
         "es" : {
@@ -13417,7 +13276,6 @@
       }
     },
     "Your formula" : {
-      "comment" : "Label of a formula field",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13458,7 +13316,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój wzór"
+            "value" : "Twoja formuła"
           }
         },
         "pt" : {
@@ -13476,12 +13334,11 @@
       }
     },
     "Your guess: %@" : {
-      "comment" : "The learner's guess next to a simulation",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Vermutung: %@"
+            "value" : "Deine Schätzung: %@"
           }
         },
         "es" : {
@@ -13535,7 +13392,6 @@
       }
     },
     "Your pattern" : {
-      "comment" : "Label of a regex field",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13594,7 +13450,6 @@
       }
     },
     "Your result" : {
-      "comment" : "Column of the learner's formula result",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13623,7 +13478,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計算結果"
+            "value" : "実行結果"
           }
         },
         "ko" : {
@@ -13653,12 +13508,11 @@
       }
     },
     "Zero or more" : {
-      "comment" : "The regex * button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Null oder mehr"
+            "value" : "Keinmal oder öfter"
           }
         },
         "es" : {
@@ -13670,7 +13524,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zéro ou plus"
+            "value" : "Zéro fois ou plus"
           }
         },
         "it" : {
@@ -13688,13 +13542,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "0번 이상"
+            "value" : "0회 이상"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zero lub więcej"
+            "value" : "Zero lub więcej razy"
           }
         },
         "pt" : {

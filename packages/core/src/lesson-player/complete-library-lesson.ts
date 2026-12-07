@@ -5,6 +5,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { loadLessonPlanSkillIds } from "../learner/_utils/lesson-plan-skills";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
+import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findOptionalStepIds, loadCompletionSteps } from "./_utils/completion-steps";
 import { announceFinishedRun, finishLessonRun } from "./_utils/finish-lesson-run";
@@ -70,14 +71,20 @@ function readOffer(run: LearningEvent) {
 async function prepareCompletion({
   input,
   lessonId,
+  receivedAt,
   run,
   userId,
 }: {
   input: LibraryLessonCompletionInput;
   lessonId: string;
+  receivedAt: Date;
   run: LearningEvent;
   userId: string;
 }) {
+  // The last spoken take may still be held: finishing the lesson moves past it. A finished run's
+  // completion sent again replays it.
+  await countLessonTakesMovedPast({ lessonId, receivedAt, replayed: run.endedAt !== null, userId });
+
   if (input.dismissPlacementOffer) {
     if (!run.endedAt) {
       return { status: "invalid" as const };
@@ -119,6 +126,8 @@ export async function completeLibraryLesson({
   input: LibraryLessonCompletionInput;
   lessonId: string;
 }): Promise<LibraryLessonCompletionOutcome> {
+  // Capture arrival before authentication can reorder it against spoken takes said meanwhile.
+  const receivedAt = new Date();
   const session = await getSession();
 
   if (!session) {
@@ -137,7 +146,7 @@ export async function completeLibraryLesson({
     return { status: "notFound" };
   }
 
-  const ready = await prepareCompletion({ input, lessonId, run, userId });
+  const ready = await prepareCompletion({ input, lessonId, receivedAt, run, userId });
 
   if (ready.status !== "ready") {
     return ready;

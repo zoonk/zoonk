@@ -82,8 +82,8 @@ Each relationship, with its tolerance:
 - `type` (exact): Every part of one role uses one type token; values compare only where they hold figures.
 - `line` (0.5 px × text): One line of a row, as [E5](../../zoonk-design/references/craft.md#e5-an-icon-and-its-text-share-a-line) and [E6](../../zoonk-design/references/craft.md#e6-one-line-one-middle) place each part; a part read by its ink gets half a device pixel more.
 - `one-filled` (1): One enabled filled action per surface ([D4](../../zoonk-design/references/craft.md#d4-one-strongest-thing)); a composer's send and a disabled one aren't counted, and buttons with one `data-action-name` count once.
-- `column` (1 px): A box passes its column only as [E7](../../zoonk-design/references/craft.md#e7-bleeds-are-declared-equal-and-symmetric) allows; a top-level list, strip or row of marks reaches its column's end.
-- `room` (1 px): A bar's note sits as far from its line as its buttons sit from the note.
+- `column`, `text-column` (1 px): A box passes its column only as [E7](../../zoonk-design/references/craft.md#e7-bleeds-are-declared-equal-and-symmetric) allows; a top-level list, strip or row of marks reaches its column's end; text stays in it.
+- `room` (1 px): A bar's note sits as far from its line as its buttons from the note.
 - `pinned` (1 px): At the scroll's end, the last row ends above a pinned bottom bar.
 - `helper` (smaller): A row's helper is smaller than its title.
 

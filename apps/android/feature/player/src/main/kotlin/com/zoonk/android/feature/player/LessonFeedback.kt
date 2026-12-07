@@ -9,6 +9,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.zoonk.android.R
+import com.zoonk.android.feature.audio.DisputedVerdict
+import com.zoonk.android.feature.audio.SaidItRight
+import com.zoonk.android.feature.audio.TakeDispute
+import com.zoonk.android.feature.audio.disputeVerdictFocus
+import com.zoonk.android.feature.audio.rememberDisputeFocus
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.isLanguageStep
@@ -51,6 +56,7 @@ internal enum class Verdict(
     Guess(R.string.player_verdict_guess, FeedbackTone.Neutral),
     GuessRight(R.string.player_verdict_guess_right, FeedbackTone.Right),
     Incorrect(R.string.player_verdict_incorrect, FeedbackTone.Wrong),
+    NotCounted(R.string.audio_not_counted, FeedbackTone.Neutral),
     SampleAnswer(R.string.player_verdict_sample_answer, FeedbackTone.Neutral),
     Typo(R.string.player_verdict_typo, FeedbackTone.Right),
     Unchecked(R.string.player_verdict_unchecked, FeedbackTone.Neutral),
@@ -65,6 +71,7 @@ internal fun verdictOf(
     result: StepResult,
 ): Verdict =
     when {
+        result.disputed -> Verdict.NotCounted
         kind == StepKind.Hook -> if (result.isCorrect) Verdict.GuessRight else Verdict.Guess
         !result.checked -> if (result.answerText == null && result.correctAnswer != null) Verdict.SampleAnswer else Verdict.Unchecked
         result.isCorrect -> if (result.spelling != null) Verdict.Typo else Verdict.Correct
@@ -157,7 +164,7 @@ private fun ShownVerdict.missAnswer(): BarAnswer? {
  */
 fun ShownVerdict.barAnswer(): BarAnswer? =
     when {
-        fixing || step.kind == StepKind.MatchColumns -> null
+        fixing || step.kind == StepKind.MatchColumns || result.disputed -> null
         !result.checked -> result.correctAnswer?.takeIf { it.length <= ANSWER_LENGTH }?.let(BarAnswer::Text)
         result.isCorrect -> result.spelling?.let(BarAnswer::Text)
         else -> missAnswer()
@@ -200,7 +207,7 @@ private fun countArrangement(
  * key points, an arrangement's tiles, pairs or links). Null when it's all or nothing, or when every part was right.
  */
 fun ShownVerdict.verdictCount(): Pair<Int, Int>? {
-    if (fixing || result.isCorrect) return null
+    if (fixing || result.isCorrect || result.disputed) return null
     val points = result.keyPoints
     val expected = (result.expected as? ActivityExpected.ActivityExpectedInteractionValue)?.value?.answer
     val activity = (answer as? LessonAnswer.Activity)?.answer
@@ -249,7 +256,7 @@ fun ShownVerdict.explains(
     boardMisses: Boolean,
     recap: Boolean,
 ): Boolean {
-    if (fixing) return false
+    if (fixing || result.disputed) return false
     val answer = barAnswer()
     val more = verdictReason(result.feedback, language).more
     val longAnswer = result.correctAnswer != null && answer !is BarAnswer.Text
@@ -279,15 +286,16 @@ fun resultNext(
     result: StepResult,
 ): ResultNext =
     ResultNext(
-        save = VerdictSave.Saved.takeIf { result.savedMistake && !result.isCorrect },
-        willReturn = !result.isCorrect && state.queue.drop(state.position + 1).contains(stepId),
+        save = VerdictSave.Saved.takeIf { result.savedMistake && !result.isCorrect && !result.disputed },
+        willReturn = !result.isCorrect && !result.disputed && state.queue.drop(state.position + 1).contains(stepId),
     )
 
 /**
  * The lesson's verdict for the bottom bar's band (main's `LessonVerdict`): the small label, the right answer on a miss as its
  * heaviest line, one reason, and the row that opens Explain ([onExplain]) when Explain says more, which takes focus back when
  * Explain closes ([explainFocus]). With [whole], what Explain holds follows it on the same card, so it keeps only its line and
- * what Explain doesn't say.
+ * what Explain doesn't say. A wrong spoken take that can still be disputed ([dispute]) ends the label's line with "I said it
+ * right"; once disputed, the bar is "Not counted" and its ask for the recording.
  */
 @Composable
 fun LessonVerdict(
@@ -298,8 +306,16 @@ fun LessonVerdict(
     onExplain: (() -> Unit)?,
     explainFocus: FocusRequester? = null,
     whole: Boolean = false,
+    dispute: TakeDispute? = null,
+    onDispute: () -> Unit = {},
+    onSendRecording: () -> Unit = {},
 ) {
     val result = shown.result
+    val disputeFocus = rememberDisputeFocus(dispute)
+    if (result.disputed) {
+        DisputedVerdict(dispute, disputeFocus, onSendRecording)
+        return
+    }
     val answer = if (whole) null else shown.barAnswer()
     val unchecked =
         when {
@@ -315,7 +331,10 @@ fun LessonVerdict(
     VerdictBar(shown.tone) {
         VerdictHeader(
             word = stringResource(shown.verdict.label),
-            modifier = if (comesBack == null) Modifier else Modifier.semantics { stateDescription = comesBack },
+            modifier =
+                (if (comesBack == null) Modifier else Modifier.semantics { stateDescription = comesBack })
+                    .disputeVerdictFocus(dispute, disputeFocus),
+            action = { SaidItRight(dispute.takeIf { !shown.fixing }, disputeFocus, onDispute) },
         ) {
             when {
                 count != null || save != null -> {

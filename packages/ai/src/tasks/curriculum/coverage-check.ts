@@ -5,7 +5,7 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
-import { getPromptLanguageName } from "../_utils/prompt-language";
+import { getPromptLanguageName, getPromptVarietyName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getVerbForm } from "../_utils/verb-form";
 import { type COURSE_LEVELS } from "./_utils/course-levels";
@@ -116,12 +116,14 @@ type CoverageSkill = {
 
 export type CoverageCheckParams = {
   language: string;
+  /** The country the goal's content is written for; null is the language's own. */
+  country?: string | null;
   goal: string;
   goalKind: "exam" | "language" | "learn";
   /** A broad learn goal's one level band, the same one its graph was written up to. */
   courseLevel?: (typeof COURSE_LEVELS)[number];
   /** The graph's courses: a missing skill goes in the course of its own discipline. */
-  courses: { key: string; title: string }[];
+  courses: { key: string; title: string; countrySpecific?: boolean }[];
   skills: CoverageSkill[];
   references: CoverageReference[];
   /**
@@ -167,11 +169,25 @@ function getCourseLevel(params: CoverageCheckParams) {
   return params.goalKind === "learn" ? params.courseLevel : undefined;
 }
 
+/** How the goal's country writes its language, for the skills a country's own course gets. */
+function getVariety(params: CoverageCheckParams): string | null {
+  return getPromptVarietyName({ language: params.language, region: params.country });
+}
+
+function formatCourse(
+  course: CoverageCheckParams["courses"][number],
+  variety: string | null,
+): string {
+  const country = variety && course.countrySpecific ? " (country)" : "";
+  return `- ${course.key}: ${course.title}${country}`;
+}
+
 function toPromptVariants(params: CoverageCheckParams) {
   return {
     courseLevel: Boolean(getCourseLevel(params)),
     exam: params.goalKind === "exam",
     notice: Boolean(getNoticeOutline(params)),
+    variety: Boolean(getVariety(params)),
   };
 }
 
@@ -223,13 +239,14 @@ function buildUserPrompt(params: CoverageCheckParams): string {
   });
 
   const courseLevel = getCourseLevel(params);
+  const variety = getVariety(params);
 
   return `
-    LANGUAGE: ${getPromptLanguageName({ language: params.language })}
+    LANGUAGE: ${getPromptLanguageName({ language: params.language })}${variety ? `\n    VARIETY: ${variety}` : ""}
     VERB_FORM: ${getVerbForm(params.language)}
     GOAL_KIND: ${params.goalKind}${courseLevel ? `\n    COURSE_LEVEL: ${courseLevel}` : ""}
     COURSES:
-${params.courses.map((course) => `- ${course.key}: ${course.title}`).join("\n")}
+${params.courses.map((course) => formatCourse(course, variety)).join("\n")}
     SKILLS:
 ${params.skills.map((skill) => formatSkill({ outline, skill })).join("\n")}
 ${formatUncovered(params)}

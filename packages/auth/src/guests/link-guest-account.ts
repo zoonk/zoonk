@@ -1,4 +1,9 @@
-import { isPrismaTransactionConflictError, isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
+import {
+  AnyNull,
+  isPrismaTransactionConflictError,
+  isPrismaUniqueConstraintError,
+  prisma,
+} from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { lockLearner, markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { safeAsync } from "@zoonk/utils/error";
@@ -79,6 +84,11 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
     transaction.evaluationRun.updateMany({ data: toAccount, where: fromGuest }),
     transaction.languageConversation.updateMany({ data: toAccount, where: fromGuest }),
     transaction.mistakePattern.updateMany({ data: toAccount, where: fromGuest }),
+    transaction.spokenTake.updateMany({ data: toAccount, where: fromGuest }),
+    transaction.modelGrade.updateMany({
+      data: toAccount,
+      where: { ...fromGuest, result: { not: AnyNull, path: ["lessonRecordingKey"] } },
+    }),
     transaction.mockExam.updateMany({ data: toAccount, where: fromGuest }),
     transaction.examResult.updateMany({ data: toAccount, where: fromGuest }),
     transaction.sourceRedirect.updateMany({ data: toAccount, where: fromGuest }),

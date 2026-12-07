@@ -32,6 +32,8 @@ struct LessonStepResult: Hashable, Sendable {
   var attemptId: String?
   /// "I don't know yet": the screen's good answer, shown without a verdict.
   var isSampleAnswer = false
+  /// "I said it right" took a wrong spoken take back: it counts neither way.
+  var isDisputed = false
 
   init(_ grade: LocalGrade, attemptId: String? = nil) {
     isCorrect = grade.isCorrect
@@ -50,6 +52,17 @@ struct LessonStepResult: Hashable, Sendable {
 }
 
 extension LessonStepResult {
+  /// "I said it right" took the take back: the screen stays answered, counting neither way, with
+  /// nothing left to correct.
+  mutating func countNeitherWay() {
+    isDisputed = true
+    checked = false
+    isCorrect = false
+    correctAnswer = nil
+    feedback = nil
+    score = nil
+  }
+
   /// It counts neither way.
   static func sampleAnswer(_ text: String) -> LessonStepResult {
     var result = LessonStepResult(
@@ -78,6 +91,8 @@ struct LessonRunAnswer: Hashable, Sendable {
   let result: LessonStepResult
 
   var isCorrect: Bool { result.isCorrect }
+  /// False for a take "I said it right" took back.
+  var counts: Bool { !result.isDisputed }
 }
 
 enum LessonRunRefusal: Hashable, Sendable, Error {

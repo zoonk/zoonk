@@ -455,7 +455,7 @@ private struct CodeRunnerCanvas: View {
               tokens: colored.indices.contains(index) ? colored[index] : [],
               label: String(
                 localized: "Line \(number), yours to edit", table: "ActivitiesCode",
-                locale: .appLanguage, comment: "VoiceOver: a line of a program the learner edits"),
+                locale: .appLanguage),
               deepest: deepest,
               onSubmit: startRun, onCheck: checkRun
             )
@@ -646,8 +646,7 @@ private struct CodeRunnerOutput: View {
         ActivityCaption(
           Text(
             "You changed the code. Run it again to see the new output.",
-            tableName: "ActivitiesCode",
-            comment: "Under the output of a program the learner edited since running it"))
+            tableName: "ActivitiesCode"))
       }
 
       problem
@@ -692,7 +691,7 @@ private struct CodeRunnerOutput: View {
 
       cell {
         Text(
-          "Expected", tableName: "ActivitiesCode", comment: "The output a program should print")
+          "Expected", tableName: "ActivitiesCode")
       } content: {
         ProgramOutputText(
           text: displayOutput(expectedOutput), underlineScalars: difference?.expected)
@@ -763,8 +762,7 @@ private struct CodeRunnerOutput: View {
       }
     } else {
       Text(
-        "Run the code to see it", tableName: "ActivitiesCode",
-        comment: "Before a program's first run"
+        "Run the code to see it", tableName: "ActivitiesCode"
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
@@ -776,7 +774,7 @@ private struct CodeRunnerOutput: View {
   }
 
   private static let nothingPrinted = LocalizedStringResource(
-    "Nothing printed", table: "ActivitiesCode", comment: "A program ran without printing")
+    "Nothing printed", table: "ActivitiesCode")
 
   @ViewBuilder
   private func stopNotice(_ run: CodeProgramRun) -> some View {
@@ -823,7 +821,7 @@ private struct CodeRunnerOutput: View {
     case .tooMuchOutput:
       return AttributedString(
         localized: "Stopped because it printed too much. Is there a loop that never ends?",
-        table: "ActivitiesCode", comment: "A program printed past the output limit")
+        table: "ActivitiesCode")
     case .done, .unavailable:
       return nil
     }

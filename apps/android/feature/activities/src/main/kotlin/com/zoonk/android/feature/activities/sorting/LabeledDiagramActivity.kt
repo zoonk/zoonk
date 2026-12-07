@@ -368,7 +368,7 @@ private fun CheckedSlot(
         } else {
             listOf(
                 stringResource(R.string.activities_sorting_spot_named, slot.number, name.orEmpty()),
-                stringResource(R.string.activities_sorting_correct_answer, slot.label),
+                "${stringResource(R.string.activities_correct_answer)} ${slot.label}",
             ).joinToString(". ")
         }
 
@@ -433,7 +433,7 @@ private fun LabeledDiagramExplain(checked: ActivityChecked) {
             val description =
                 listOf(
                     stringResource(R.string.activities_sorting_spot_named, mixUp.slot.number, mixUp.placed),
-                    stringResource(R.string.activities_sorting_correct_answer, mixUp.slot.label),
+                    "${stringResource(R.string.activities_correct_answer)} ${mixUp.slot.label}",
                 ).joinToString(". ")
             ExplainLine(
                 Modifier.clearAndSetSemantics { contentDescription = "$description. ${mixUp.feedback}" },

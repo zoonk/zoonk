@@ -89,20 +89,22 @@ function toHistory(samples: readonly WrittenSample[]) {
     const { grade, conditions } = first.answer;
     const { grading, lines, taskKey, title, unit } = first.prompt;
     const points = first.numericEligible && grade.kind === "points" ? grade : null;
+    const zero = !points && grade.zeroReason ? { high: 0, low: 0 } : null;
 
     return {
       attemptId: first.id,
-      ...(!points && {
-        criteria: {
-          complete: grade.criteria.filter(({ level }) => level === "complete").length,
-          total: grade.criteria.length,
-        },
-      }),
+      ...(!points &&
+        !zero && {
+          criteria: {
+            complete: grade.criteria.filter(({ level }) => level === "complete").length,
+            total: grade.criteria.length,
+          },
+        }),
       date: toIsoDate(first.localDate),
       ...(points && { decimals: getWritingDecimals(points.max, [grading]) }),
       estimatedLines: conditions.estimatedLines,
       lines,
-      range: points?.total ?? null,
+      range: points?.total ?? zero,
       taskKey,
       title,
       unit,

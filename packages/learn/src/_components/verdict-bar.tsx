@@ -4,7 +4,9 @@ import { type BottomBarTone } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, MinusIcon, NotebookPenIcon, XIcon, ZapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { createContext, use } from "react";
+import { createContext, use, useRef } from "react";
+import { findNextBarControl, useFocusOnRemovedControl } from "./suggestion-focus";
+import { VERDICT_END_CLASS } from "./verdict-bar-end";
 
 export type VerdictTone = BottomBarTone;
 
@@ -15,6 +17,7 @@ export type Verdict =
   | "guess"
   | "guessRight"
   | "incorrect"
+  | "notCounted"
   | "notSure"
   | "sampleAnswer"
   | "typo"
@@ -27,6 +30,7 @@ export const VERDICT_TONE: Readonly<Record<Verdict, VerdictTone>> = {
   guess: "neutral",
   guessRight: "right",
   incorrect: "wrong",
+  notCounted: "neutral",
   notSure: "neutral",
   sampleAnswer: "neutral",
   typo: "right",
@@ -49,6 +53,11 @@ function useVerdictWord(verdict: Verdict): string {
       description:
         "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.",
       message: "Not quite",
+    }),
+    notCounted: t({
+      description:
+        "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.",
+      message: "Not counted",
     }),
     notSure: t("I don't know yet"),
     sampleAnswer: t("Here's a good answer"),
@@ -92,13 +101,17 @@ export function VerdictBar({
   className,
   tone,
   ...props
-}: React.ComponentProps<"section"> & { tone: VerdictTone }) {
+}: Omit<React.ComponentProps<"section">, "ref"> & { tone: VerdictTone }) {
+  const bar = useRef<HTMLElement>(null);
+  useFocusOnRemovedControl(bar, (removed) => findNextBarControl(bar.current, removed));
+
   return (
     <ToneContext value={tone}>
       <section
         className={cn("group/verdict flex flex-col", className)}
         data-slot="verdict-bar"
         data-tone={tone}
+        ref={bar}
         {...props}
       />
     </ToneContext>
@@ -138,13 +151,16 @@ function VerdictMark() {
 }
 
 /**
- * The verdict's line: its mark, the word, and what ends it (a count, a streak, the notebook's
- * mark).
+ * The verdict's line: its mark, the word, and what ends it (`VerdictBarEnd`). Beside an action the
+ * word keeps its line, and an end too wide for what's left takes the next one, at its end.
  */
 export function VerdictBarHeader({ children, className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn("flex min-h-5 min-w-0 items-center gap-2", className)}
+      className={cn(
+        "flex min-h-5 min-w-0 items-center gap-2 has-data-[slot=verdict-action]:flex-wrap has-data-[slot=verdict-action]:*:data-[slot=verdict-word]:shrink-0",
+        className,
+      )}
       data-slot="verdict-header"
       {...props}
     >
@@ -167,7 +183,10 @@ export function VerdictBarWord({
 
   return (
     <h2
-      className={cn("min-w-0 text-sm leading-5 font-medium wrap-break-word", WORD_CLASS[tone])}
+      className={cn(
+        "min-w-0 text-sm leading-5 font-medium wrap-break-word outline-none",
+        WORD_CLASS[tone],
+      )}
       data-slot="verdict-word"
       {...props}
     >
@@ -177,18 +196,18 @@ export function VerdictBarWord({
 }
 
 /** The word for one of the checks' verdicts, as the line's small label; its tone is `VERDICT_TONE`'s. */
-export function VerdictBarVerdict({ verdict }: { verdict: Verdict }) {
-  return <VerdictBarWord>{useVerdictWord(verdict)}</VerdictBarWord>;
+export function VerdictBarVerdict({
+  verdict,
+  ...props
+}: Omit<React.ComponentProps<"h2">, "children" | "className"> & { verdict: Verdict }) {
+  return <VerdictBarWord {...props}>{useVerdictWord(verdict)}</VerdictBarWord>;
 }
-
-/** What ends the verdict's line. A second one (a count, then the notebook's mark) follows the first. */
-const END_CLASS = "text-muted-foreground ms-auto text-xs font-medium [[data-verdict-end]~&]:ms-1";
 
 /** A count at the row's end ("2 of 3"), in the data face. */
 export function VerdictBarCount({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
-      className={cn(END_CLASS, "shrink-0 font-mono tabular-nums", className)}
+      className={cn(VERDICT_END_CLASS, "shrink-0 font-mono tabular-nums", className)}
       data-slot="verdict-count"
       data-verdict-end=""
       {...props}
@@ -202,7 +221,7 @@ export function VerdictBarStreak({ count }: { count: number }) {
 
   return (
     <p
-      className={cn(END_CLASS, "flex shrink-0 items-center gap-1.5 font-mono tabular-nums")}
+      className={cn(VERDICT_END_CLASS, "flex shrink-0 items-center gap-1.5 font-mono tabular-nums")}
       data-slot="verdict-streak"
       data-verdict-end=""
     >
@@ -253,7 +272,7 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
     <p
       aria-live="off"
       className={cn(
-        END_CLASS,
+        VERDICT_END_CLASS,
         "flex h-4 min-w-4 flex-[0_1000_auto] flex-wrap justify-end gap-x-1.5 gap-y-4 overflow-hidden leading-4",
         save === "pending" && "invisible",
       )}

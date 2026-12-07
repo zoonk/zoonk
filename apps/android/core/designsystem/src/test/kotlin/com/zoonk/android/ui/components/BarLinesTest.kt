@@ -44,6 +44,23 @@ class BarLinesTest {
     }
 
     @Test
+    fun aWrappingActionWhoseLabelFitsSharesTheLineAndLetsTheMainActionJoinIt() {
+        val slots = listOf(BarSlot(48, glyph = true), BarSlot(170, wrapWidth = 70), BarSlot(130, main = true))
+
+        assertEquals(listOf(listOf(0 to 48, 1 to 170, 2 to 177)), barLines(slots, width = 411, gap = 8, roomy = false))
+    }
+
+    @Test
+    fun aWrappingActionWhoseLabelDoesntFitTakesALineOfItsOwnBeforeItWraps() {
+        val slots = listOf(BarSlot(96, glyph = true), BarSlot(300, wrapWidth = 120), BarSlot(260, main = true))
+
+        assertEquals(
+            listOf(listOf(0 to 96), listOf(1 to 272), listOf(2 to 272)),
+            barLines(slots, width = 272, gap = 8, roomy = false),
+        )
+    }
+
+    @Test
     fun aRoomyBarKeepsEachButtonAtItsOwnWidthOnOneLine() {
         val slots = listOf(BarSlot(110), BarSlot(160, main = true, ownLine = true))
 

@@ -1,3 +1,4 @@
+import { ClipPlayer } from "@/components/clip-player";
 import { textOf } from "@/components/content-words";
 import { StateMark } from "@/components/state-mark";
 import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
@@ -14,14 +15,6 @@ export type MediaItem = ContentFixDetail["media"][number];
 export const PICTURE_HEIGHT = 360;
 export const PICTURE_WIDTH = 480;
 const ICON_SIZE = 40;
-
-export function ClipPlayer({ url }: { url: string }) {
-  return (
-    <audio className="w-full max-w-md" controls preload="none" src={url}>
-      <track kind="captions" />
-    </audio>
-  );
-}
 
 export function ReviewClip({
   audioUrl,

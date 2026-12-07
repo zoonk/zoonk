@@ -60,8 +60,7 @@ struct GeometryBoardCanvas: View {
         } label: {
           Label {
             Text(
-              "Back to the start", tableName: "ActivitiesCharts",
-              comment: "Puts a shape's corners back")
+              "Back to the start", tableName: "ActivitiesCharts")
           } icon: {
             Image(systemName: "arrow.counterclockwise")
           }
@@ -135,14 +134,12 @@ struct GeometryBoardCanvas: View {
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
         Text(
-          "Corner \(cornerName(index))", tableName: "ActivitiesCharts",
-          comment: "A movable corner, like Corner A")
+          "Corner \(cornerName(index))", tableName: "ActivitiesCharts")
       )
       .accessibilityValue(
         Text(
           "At \(ActivityNumberFormat.format(point.x)), \(ActivityNumberFormat.format(point.y)). \(summary)",
-          tableName: "ActivitiesCharts",
-          comment: "Where a corner is and what the board measures")
+          tableName: "ActivitiesCharts")
       )
       .accessibilityActions {
         ForEach(Array(moves.enumerated()), id: \.offset) { _, move in
@@ -351,7 +348,7 @@ struct GeometryBoardCanvas: View {
 
     if fields.measure == .area {
       HStack(alignment: .firstTextBaseline) {
-        Text("Area", tableName: "ActivitiesCharts", comment: "Label of a shape's area")
+        Text("Area", tableName: "ActivitiesCharts")
           .foregroundStyle(.mutedForeground)
         ChartsAskedTotal(
           total: total, style: isAnswer ? .successText : .primary, hides: hidesTotal)
@@ -391,29 +388,27 @@ struct GeometryBoardCanvas: View {
     case .angleSum:
       return hidesTotal
         ? String(
-          localized: "Angles: \(parts).", table: "ActivitiesCharts", comment: "For VoiceOver")
+          localized: "Angles: \(parts).", table: "ActivitiesCharts")
         : String(
-          localized: "Angles: \(parts), adding up to \(total).", table: "ActivitiesCharts",
-          comment: "For VoiceOver")
+          localized: "Angles: \(parts), adding up to \(total).", table: "ActivitiesCharts")
     case .perimeter:
       return hidesTotal
-        ? String(localized: "Sides: \(parts).", table: "ActivitiesCharts", comment: "For VoiceOver")
+        ? String(localized: "Sides: \(parts).", table: "ActivitiesCharts")
         : String(
           localized: "Sides: \(parts), adding up to a perimeter of \(total).",
-          table: "ActivitiesCharts", comment: "For VoiceOver")
+          table: "ActivitiesCharts")
     case .area:
       return hidesTotal
         ? ""
-        : String(localized: "Area: \(total).", table: "ActivitiesCharts", comment: "For VoiceOver")
+        : String(localized: "Area: \(total).", table: "ActivitiesCharts")
     case .pythagoras:
       return hidesTotal
         ? String(
-          localized: "Squares on the two shorter sides: \(parts).", table: "ActivitiesCharts",
-          comment: "For VoiceOver")
+          localized: "Squares on the two shorter sides: \(parts).", table: "ActivitiesCharts")
         : String(
           localized:
             "Squares on the two shorter sides: \(parts). Square on the longest side: \(total).",
-          table: "ActivitiesCharts", comment: "For VoiceOver")
+          table: "ActivitiesCharts")
     }
   }
 }
@@ -460,8 +455,7 @@ private struct AngleFan: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       Text(
-        "Tear off the corners and put them side by side", tableName: "ActivitiesCharts",
-        comment: "Above a geometry board's corners laid side by side"
+        "Tear off the corners and put them side by side", tableName: "ActivitiesCharts"
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
@@ -504,12 +498,10 @@ private struct AngleFan: View {
         Group {
           if isTriangle {
             Text(
-              "a straight line", tableName: "ActivitiesCharts",
-              comment: "What a triangle's angles fill")
+              "a straight line", tableName: "ActivitiesCharts")
           } else {
             Text(
-              "a full turn", tableName: "ActivitiesCharts",
-              comment: "What a quadrilateral's angles fill")
+              "a full turn", tableName: "ActivitiesCharts")
           }
         }
         .typeStyle(.note)

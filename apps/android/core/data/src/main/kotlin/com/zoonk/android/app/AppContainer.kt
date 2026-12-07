@@ -46,8 +46,10 @@ import com.zoonk.android.feature.activities.code.CodeSandbox
 import com.zoonk.android.feature.activities.code.LiveCodeLanguageApi
 import com.zoonk.android.feature.activities.code.LiveCodeRuns
 import com.zoonk.android.feature.audio.ExoAudioOutput
+import com.zoonk.android.feature.audio.LiveSpokenTakeApi
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.audio.SpeechPlayer
+import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.buddy.BuddyStore
 import com.zoonk.android.feature.buddy.LiveBuddyApi
@@ -329,6 +331,9 @@ class AppContainer private constructor(
 
     // Pronunciation reviews (L8).
     val pronunciation = PronunciationStore(LivePronunciationApi(api), cache, timeZone)
+
+    /** "I said it right" on a wrong spoken verdict, wherever a take is graded. */
+    val spokenTakes = SpokenTakes(LiveSpokenTakeApi(api), cache)
 
     // Live calls and speaking (L9).
     val conversations = ConversationStore(LiveConversationApi(api), cache, writingWaits)

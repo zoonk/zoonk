@@ -15,7 +15,7 @@ export type AlignmentException = {
   maxMeasured: number | null;
   piece: string;
   reason: string;
-  relation: Relation | "column" | "one-filled" | (typeof PAGE_RULES)[number];
+  relation: Relation | "column" | "one-filled" | "text-column" | (typeof PAGE_RULES)[number];
   /** The capture's scenario, or its screen when it declares none (an Android test, a web URL). */
   scenario: string;
   /** Words of the failure's detail, so a categorical entry covers only that text on its screen. */
@@ -29,6 +29,7 @@ function androidExceptions(): AlignmentException[] {
       case "end-edge":
       case "lone-word":
       case "one-height":
+      case "text-column":
         return { ...entry, relation };
       default:
         throw new Error(`Invalid Android alignment exception rule: ${relation}`);
@@ -228,6 +229,16 @@ export const EXCEPTIONS: AlignmentException[] = [
     relation: "cut",
     scenario: "/preview",
     words: "Saved Saved to your mistakes",
+  },
+  {
+    configuration: "phone touch pt text ×2",
+    issue: 2331,
+    maxMeasured: 36,
+    piece: "page",
+    reason:
+      "At twice the text size the lesson bar's Continuar wraps and outgrows the buddy button, on main too",
+    relation: "one-height",
+    scenario: "/pt/learn/01a24649-c995-7002-a010-245b2e770dd6",
   },
   ...androidExceptions(),
 ];

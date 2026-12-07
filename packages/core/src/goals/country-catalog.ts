@@ -1,7 +1,6 @@
 import { getCountryChoices } from "@zoonk/utils/countries";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
-import { getLessonVariety } from "./_utils/content-country-view";
 import { countryPickerChoiceSchema } from "./country-contract";
 
 export const countryLanguageQuerySchema = z
@@ -12,10 +11,5 @@ export const countryCatalogSchema = z
   .meta({ id: "CountryCatalog" });
 
 export function getCountryCatalog(language: string) {
-  return {
-    countries: getCountryChoices({ userLanguage: language }).map((choice) => ({
-      ...choice,
-      lessonVariety: getLessonVariety({ code: choice.code, language }),
-    })),
-  };
+  return { countries: getCountryChoices({ userLanguage: language }) };
 }

@@ -445,7 +445,7 @@ private fun CheckedBlank(
 ) {
     val right = chosen != null && chosen == expected
     val colors = MaterialTheme.colorScheme
-    val correction = stringResource(R.string.activities_pattern_correct, stem + expected.orEmpty())
+    val correction = "${stringResource(R.string.activities_correct_answer)} $stem${expected.orEmpty()}"
     Text(
         buildAnnotatedString {
             withStyle(
