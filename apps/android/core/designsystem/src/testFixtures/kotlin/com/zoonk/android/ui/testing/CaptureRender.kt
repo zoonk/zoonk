@@ -39,6 +39,7 @@ fun SemanticsNodeInteraction.captureRender(
     scenario: String? = null,
     anchors: Map<String, SemanticsMatcher> = emptyMap(),
 ): ImageBitmap {
+    if (LayoutCapture.enabled) RenderWatchdog.rendered()
     val view = (fetchSemanticsNode().root as ViewRootForTest).view
     val committed = view.commitRenderFrame { fetchSemanticsNode() }
     val dialog = if (committed) view.dialogWindow()?.dialogWindowPicture(this) else null
@@ -47,6 +48,7 @@ fun SemanticsNodeInteraction.captureRender(
 
 /** The entire screen, including a sheet or popup drawn in another Compose root. */
 fun SemanticsNodeInteractionsProvider.captureScreenRender(): ImageBitmap {
+    if (LayoutCapture.enabled) RenderWatchdog.rendered()
     val roots = onAllNodes(isRoot())
     val nodes = roots.fetchSemanticsNodes()
     val drawn = nodes.withIndex().filter { !it.value.boundsInWindow.isEmpty }
