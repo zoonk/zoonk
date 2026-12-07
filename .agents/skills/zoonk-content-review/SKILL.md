@@ -7,7 +7,7 @@ description: Use for the weekly content review, or when asked to audit the plans
 
 Generated content can be wrong while every check passes: a fact check drops a true fact, a planner falls back to a default, a field stays null, and no error fires. Learners see it before we do. This review reads what production made, finds what's wrong or missing, fixes that content, and fixes the code so it stops happening.
 
-Read [zoonk-staff-data](../zoonk-staff-data/SKILL.md) first: it's how you read production and propose fixes, and its rules on learner data and on running one staff command at a time hold for every step here.
+Read [zoonk-staff-data](../zoonk-staff-data/SKILL.md) first: it's how you read production and propose fixes, and its rules hold for every step here.
 
 ## Window
 
