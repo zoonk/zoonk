@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
@@ -17,6 +17,7 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { serveStoredFiles } from "../_test-utils/stored-files";
 import {
   TEST_IMAGE,
   imageProvenance,
@@ -95,6 +96,8 @@ function mediaTask({ fixId, userId }: { fixId: string; userId: string }) {
 }
 
 function storeUploads() {
+  serveStoredFiles();
+
   vi.mocked(put).mockImplementation(async (pathname) => ({
     contentDisposition: "inline",
     contentType: "application/octet-stream",
@@ -139,19 +142,19 @@ describe("preparing media for a proposed content fix", () => {
 
     storeUploads();
 
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: {
+    vi.mocked(voiceClipWithModel).mockResolvedValue({
+      clip: {
         audio: new Uint8Array([1, 2, 3]),
         durationMs: 900,
         format: "mp3",
         provenance: SPEECH_PROVENANCE,
       },
-      error: null,
+      status: "voiced",
     });
 
     await mediaTask({ fixId: fix.id, userId: proposer.id });
 
-    expect(vi.mocked(generateLanguageAudio)).toHaveBeenCalledExactlyOnceWith(
+    expect(vi.mocked(voiceClipWithModel)).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ language: "en", text: "rental" }),
     );
 
@@ -172,12 +175,12 @@ describe("preparing media for a proposed content fix", () => {
     });
   });
 
-  it("records a voice that failed every retry, so the fix can't be approved", async () => {
+  it("records a clip no voice could make, so the fix can't be approved", async () => {
     const { fix, proposer } = await owedWordFix();
 
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: null,
-      error: new Error("Text-to-speech is unavailable"),
+    vi.mocked(voiceClipWithModel).mockResolvedValue({
+      reason: "The voice returned silent audio",
+      status: "rejected",
     });
 
     await mediaTask({ fixId: fix.id, userId: proposer.id });

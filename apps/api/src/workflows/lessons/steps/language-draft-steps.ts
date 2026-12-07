@@ -11,9 +11,12 @@ import {
   holdBackLanguageLessonDraft,
   reviewLanguageLessonDraft,
 } from "@zoonk/core/library/language/review-language-lesson";
+import { type SilentRow } from "@zoonk/core/library/language/silent-audio";
 import {
   type LanguageLessonDraft,
-  publishLanguageLessonDraft,
+  type LanguageLessonRows,
+  publishLanguageLessonRows,
+  storeLanguageLessonDraft,
 } from "@zoonk/core/library/language/write-language-lesson-content";
 import { type LessonStreamStep } from "./lesson-progress-step";
 import {
@@ -54,12 +57,33 @@ export async function fixLanguageDraftStep({
   return fixLanguageLessonDraft({ ...toReviewContext(stage), problems, speed: stage.speed });
 }
 
-export async function publishLanguageDraftStep({
+/**
+ * Saves the draft's shared words and sentences once, before their audio is voiced. Null when this
+ * run already saved the lesson: the runtime runs a step's body again when its result was lost.
+ */
+export async function storeLanguageDraftStep({
   draft,
   input,
 }: {
   draft: LanguageLessonDraft;
   input: WriteInput;
+}): Promise<{ rows: LanguageLessonRows; silent: SilentRow[] } | null> {
+  "use step";
+
+  if (await isLessonSavedByRun(input)) {
+    return null;
+  }
+
+  return storeLanguageLessonDraft({ draft, lessonId: input.lessonId });
+}
+
+/** Saves the lesson's version once its audio is voiced. */
+export async function saveLanguageDraftStep({
+  input,
+  rows,
+}: {
+  input: WriteInput;
+  rows: LanguageLessonRows | null;
 }): Promise<LessonWriteOutcome> {
   "use step";
 
@@ -69,7 +93,7 @@ export async function publishLanguageDraftStep({
   }
 
   const { lessonId, workflowRunId } = input;
-  const saved = await publishLanguageLessonDraft({ draft, lessonId, workflowRunId });
+  const saved = rows ? await publishLanguageLessonRows({ rows, workflowRunId }) : false;
   await using stream = createStepStream<LessonStreamStep>();
   await stream.status({ entityId: lessonId, status: "completed", step: "writeLesson" });
   return saved ? PUBLISHED : { status: "notWritten" };

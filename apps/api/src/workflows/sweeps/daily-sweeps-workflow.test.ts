@@ -398,8 +398,8 @@ describe(dailySweepsWorkflow, () => {
     const [, args, options] = run;
     const [{ items }] = args as [{ items: { id: string; kind: string }[] }];
 
-    expect(items).toContainEqual({ id: tile.id, kind: "word" });
-    expect(items).toContainEqual({ id: sentence.id, kind: "sentence" });
+    expect(items).toContainEqual(expect.objectContaining({ id: tile.id, kind: "word" }));
+    expect(items).toContainEqual(expect.objectContaining({ id: sentence.id, kind: "sentence" }));
     expect(result.silentAudio).toBe(items.length);
     expect(options).toStrictEqual({ hook: { token: SILENT_AUDIO_TOKEN } });
   });

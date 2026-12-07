@@ -1,18 +1,19 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
 import { LEVEL_TEST_BANK_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { prisma } from "@zoonk/db";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { start } from "workflow/api";
 import { readStreamToEnd } from "../_test-utils/read-run-stream";
+import { serveStoredFiles } from "../_test-utils/stored-files";
 import { levelTestBankWorkflow } from "./level-test-bank-workflow";
 
-vi.mock("@zoonk/ai/tasks/audio/generate-language-audio", async (importOriginal) => ({
+vi.mock("@zoonk/ai/tasks/audio/voice-clip-with-model", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  generateLanguageAudio: vi.fn(),
+  voiceClipWithModel: vi.fn(),
 }));
 
 vi.mock("@zoonk/ai/tasks/language/check-level-test-questions", async (importOriginal) => {
@@ -37,15 +38,15 @@ function mockWriter(passage: string) {
   );
 }
 
-function voiced(): Awaited<ReturnType<typeof generateLanguageAudio>> {
+function voiced(): Awaited<ReturnType<typeof voiceClipWithModel>> {
   return {
-    data: {
+    clip: {
       audio: new Uint8Array([1, 2, 3]),
       durationMs: 2400,
       format: "mp3",
       provenance: writtenLevel({ level: "A1", passage: "voice" }).provenance,
     },
-    error: null,
+    status: "voiced" as const,
   };
 }
 
@@ -70,6 +71,10 @@ function audioSettled(pair: ReturnType<typeof uniquePair>, audioFailures: number
 }
 
 describe(levelTestBankWorkflow, () => {
+  beforeEach(() => {
+    serveStoredFiles();
+  });
+
   it("retries only the failed writing call and ends the stream once the bank is ready", async () => {
     const passage = crypto.randomUUID();
     const attempts = new Map<string, number>();
@@ -90,7 +95,7 @@ describe(levelTestBankWorkflow, () => {
       return writtenPart({ level, part, passage });
     });
 
-    vi.mocked(generateLanguageAudio).mockResolvedValue(voiced());
+    vi.mocked(voiceClipWithModel).mockResolvedValue(voiced());
 
     const pair = uniquePair();
     const run = await start(levelTestBankWorkflow, [{ pair }]);
@@ -119,17 +124,17 @@ describe(levelTestBankWorkflow, () => {
     );
   });
 
-  it("retries a failed clip alone and counts the bank's audio run as failed when one never voices", async () => {
+  it("tries a failed clip once with each other voice, never paying a voice twice, and counts the bank's audio run as failed when one never voices", async () => {
     const passage = crypto.randomUUID();
     const pair = { language: `x${passage.slice(0, 8)}`, targetLanguage: "ja" };
     const flaky = `${passage} A2`;
     const broken = `${passage} B1`;
-    const failed = { data: null, error: new Error("Voice unavailable") };
+    const failed = { reason: "Voice unavailable", status: "rejected" as const };
     const tries = new Map<string, number>();
 
     mockWriter(passage);
 
-    vi.mocked(generateLanguageAudio).mockImplementation(async ({ text }) => {
+    vi.mocked(voiceClipWithModel).mockImplementation(async ({ text }) => {
       const attempt = (tries.get(text) ?? 0) + 1;
       tries.set(text, attempt);
 
@@ -147,7 +152,7 @@ describe(levelTestBankWorkflow, () => {
     expect(Object.fromEntries(tries)).toStrictEqual({
       [`${passage} A1`]: 1,
       [`${passage} A2`]: 2,
-      [`${passage} B1`]: 4,
+      [`${passage} B1`]: 2,
       [`${passage} B2`]: 1,
       [`${passage} C1`]: 1,
       [`${passage} C2`]: 1,

@@ -1,33 +1,19 @@
 import "server-only";
-import { isBlockedTestCall } from "@zoonk/utils/blocked-test-call";
-import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
-import {
-  type TTSVoice,
-  getBaseLanguage,
-  hasLatinLetter,
-  isWrittenInLatin,
-} from "@zoonk/utils/languages";
+import { type TTSVoice } from "@zoonk/utils/languages";
 import { logError } from "@zoonk/utils/logger";
-import { segmentWords } from "@zoonk/utils/string";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
-import { getIpaSimilarity } from "../language/_utils/ipa-similarity";
-import { checkWordPronunciation } from "../language/check-word-pronunciation";
-import { type WordIpa, writeWordIpa } from "../language/word-ipa";
-import { convertWavToMp3 } from "./convert-wav-to-mp3";
-import { type ClipAddition, findClipAddition } from "./find-clip-addition";
-import alphabetSymbolPrompt from "./generate-language-audio-alphabet-symbol.prompt.md";
-import { DEFAULT_LANGUAGE_AUDIO_VOICE, getLanguageAudioPrompt } from "./language-audio-prompt";
-import { generateRecordedSpeech } from "./recorded-speech";
-import { assertExpectedAudioSize, getMaxSeconds } from "./speech-limits";
-import { type SpeechModelName, getSpeakingModels, speechModels } from "./speech-models";
-
-const TASK = "language-audio";
-
-/** Flash Lite checks a clip in 1.5 s p95; one MiMo check took 186 s in its eval (8 Nov 2026). */
-const PRONUNCIATION_CHECK_TIMEOUT_MS = 15_000;
-const PRONUNCIATION_LISTENS = 2;
+import { type ClipAddition, hearClipEnding } from "./hear-clip-ending";
+import { hearClipReading } from "./hear-clip-reading";
+import { PRONUNCIATION_LISTENS, isClipAddition, judgeClip } from "./judge-clip";
+import { type ClipVoicingPlan, planClipVoicing } from "./plan-clip-voicing";
+import { type SpeechModelName } from "./speech-models";
+import {
+  type LanguageAudioUsage,
+  type VoicedClip,
+  voiceClipWithModel,
+} from "./voice-clip-with-model";
 
 /** `promptVersion` covers the voice and the instructions it was read with. */
 export type SpeechProvenance = Pick<
@@ -35,344 +21,169 @@ export type SpeechProvenance = Pick<
   "generatedAt" | "model" | "promptVersion" | "runId"
 >;
 
-type VoicedAudio = {
-  audio: Uint8Array;
-  durationSeconds: number;
-  format: "mp3";
-  provenance: TaskProvenance;
-};
-
-export type AudioResult = {
-  audio: Uint8Array;
-  durationMs: number;
-  format: "mp3";
-  provenance: TaskProvenance;
-};
-
-export type LanguageAudioUsage = "alphabetSymbol";
-
-const usagePrompts = { alphabetSymbol: alphabetSymbolPrompt } satisfies Record<
-  LanguageAudioUsage,
-  string
->;
-
-type LookAlike = { [Key in keyof WordIpa]: NonNullable<WordIpa[Key]> };
-
-/**
- * Each automatic model is tried once: the next one is the retry. An explicit model gets a second
- * attempt, since transport retries can't see silent or malformed audio. A word English spells the
- * same only goes to Gemini Flash: in the 8 Nov 2026 eval Flash Lite misread two such words and
- * MAI-Voice read three the English way.
- */
-function chooseSpeechModels({
-  lookAlike,
-  language,
-  model,
-}: {
-  lookAlike: LookAlike | null;
-  language: string;
-  model?: SpeechModelName;
-}): readonly SpeechModelName[] {
-  if (model) {
-    return [model, model];
-  }
-
-  if (lookAlike) {
-    return [speechModels.geminiFlash, speechModels.geminiFlash, speechModels.geminiFlash];
-  }
-
-  return getSpeakingModels({
-    candidates: [
-      speechModels.geminiFlash,
-      speechModels.geminiFlashLite,
-      speechModels.maiVoiceFlash,
-    ],
-    language,
-  });
+function vetoReason(model: string): string {
+  return `${model} didn't read the word with its language's sounds`;
 }
 
-/** A clip voiced again skips the models that added to it, unless no other model can voice it. */
-function getSpeechModels({
-  skipModels = [],
-  ...input
-}: Parameters<typeof chooseSpeechModels>[0] & { skipModels?: readonly string[] }) {
-  const models = chooseSpeechModels(input);
-  const others = models.filter((model) => !skipModels.includes(model));
-  return others.length > 0 ? others : models;
+function addedReason({ added, model }: { added: ClipAddition; model: string }): string {
+  return `${model} added ${added} to the clip`;
 }
 
-/**
- * Only a word alone gets read the English way: in a sentence the other words give the language
- * away. Null when the IPA couldn't be written, so the clip is still voiced, and when English says
- * the same sounds (Finnish "än"), since no clip could sound closer to one reading than the other.
- */
-async function findLookAlike({
+type Outcome =
+  | { clip: VoicedClip; status: "kept" }
+  | { added: ClipAddition; clip: VoicedClip; status: "added" }
+  | { reason: string; status: "failed" };
+
+async function voiceAndHear({
   analytics,
   language,
-  text,
-  usage,
-}: {
-  analytics?: AiGenerationContext;
-  language: string;
-  text: string;
-  usage?: LanguageAudioUsage;
-}): Promise<LookAlike | null> {
-  const canLookEnglish =
-    !usage &&
-    getBaseLanguage(language) !== "en" &&
-    hasLatinLetter(text) &&
-    isWrittenInLatin(text) &&
-    segmentWords(text).length === 1;
-
-  if (!canLookEnglish) {
-    return null;
-  }
-
-  const { data, error } = await safeAsync(() => writeWordIpa({ analytics, language, word: text }));
-
-  if (error) {
-    logError("Writing a word's IPA failed; voicing it without:", error.name);
-    return null;
-  }
-
-  const { englishIpa, ipa } = data.data;
-
-  if (!englishIpa || !ipa || getIpaSimilarity(ipa, englishIpa) === 1) {
-    return null;
-  }
-
-  return { englishIpa, ipa };
-}
-
-/**
- * Two listens, since one let a half-English "time" through that another caught (11 Oct 2026). With
- * no answer at all the clip is kept: the IPA already steers it, and no audio is worse.
- */
-async function assertNativeReading({
-  analytics,
-  audio,
-  language,
-  lookAlike,
   model,
-  text,
-}: {
-  analytics?: AiGenerationContext;
-  audio: Uint8Array;
-  language: string;
-  lookAlike: LookAlike;
-  model: SpeechModelName;
-  text: string;
-}) {
-  const listen = () =>
-    safeAsync(() =>
-      checkWordPronunciation({
-        abortSignal: AbortSignal.timeout(PRONUNCIATION_CHECK_TIMEOUT_MS),
-        analytics,
-        audio,
-        englishIpa: lookAlike.englishIpa,
-        ipa: lookAlike.ipa,
-        language,
-        mediaType: "audio/mpeg",
-        word: text,
-      }),
-    );
-
-  const listens = await Promise.all(Array.from({ length: PRONUNCIATION_LISTENS }, listen));
-  const checks = listens.flatMap(({ data }) => (data ? [data.data] : []));
-
-  for (const { error } of listens) {
-    if (error) {
-      logError("Checking a word's pronunciation failed:", error.name);
-    }
-  }
-
-  if (checks.some((check) => !check.soundsNative)) {
-    throw new Error(`${model} didn't read the word with its language's sounds`);
-  }
-}
-
-/** Carries the clip, so it can still be kept when every model adds to theirs. */
-class AddedToClipError extends Error {
-  readonly added: ClipAddition;
-  readonly voiced: VoicedAudio;
-
-  constructor({ added, voiced }: { added: ClipAddition; voiced: VoicedAudio }) {
-    super(`${voiced.provenance.model} added ${added} to the clip`);
-    this.name = "AddedToClipError";
-    this.added = added;
-    this.voiced = voiced;
-  }
-}
-
-type VoiceInput = {
-  analytics?: AiGenerationContext;
-  checkEnding: boolean;
-  language: string;
-  lookAlike: LookAlike | null;
-  requestedModel: SpeechModelName;
-  text: string;
-  usage?: LanguageAudioUsage;
-  voice: TTSVoice;
-};
-
-/**
- * Inside the retry boundary, so malformed, silent or overlong audio, a word read the English way or
- * a clip that says more than its text falls back like a transport failure.
- */
-async function generateWithModel({
-  analytics,
-  checkEnding,
-  language,
-  lookAlike,
-  model,
-  requestedModel,
+  plan,
   text,
   usage,
   voice,
-}: VoiceInput & { model: SpeechModelName }): Promise<VoicedAudio> {
-  const maxSeconds = getMaxSeconds(text);
+}: {
+  analytics?: AiGenerationContext;
+  language: string;
+  model: SpeechModelName;
+  plan: ClipVoicingPlan;
+  text: string;
+  usage?: LanguageAudioUsage;
+  voice?: TTSVoice;
+}): Promise<Outcome> {
+  const [requestedModel = model] = plan.models;
 
-  const { instructions, promptVersion } = getLanguageAudioPrompt({
-    ...(lookAlike ? { ipa: lookAlike.ipa } : {}),
-    language,
-    model,
-    usagePrompt: usage ? usagePrompts[usage] : "",
-    voice,
-  });
-
-  const { audio: wavAudio, provenance } = await generateRecordedSpeech({
+  const voicing = await voiceClipWithModel({
     analytics,
-    instructions,
     language,
+    lookAlike: plan.lookAlike,
     model,
-    promptVersion,
     requestedModel,
-    task: TASK,
     text,
-    voice,
+    ...(usage ? { usage } : {}),
+    ...(voice ? { voice } : {}),
   });
 
-  assertExpectedAudioSize({ audio: wavAudio, maxSeconds, model });
-
-  const { audio, durationSeconds } = await convertWavToMp3({ audio: wavAudio, maxSeconds, model });
-
-  const [added] = await Promise.all([
-    checkEnding ? findClipAddition({ analytics, audio, language, text }) : null,
-    lookAlike
-      ? assertNativeReading({ analytics, audio, language, lookAlike, model, text })
-      : undefined,
-  ]);
-
-  const voiced: VoicedAudio = { audio, durationSeconds, format: "mp3", provenance };
-
-  if (added) {
-    throw new AddedToClipError({ added, voiced });
+  if (voicing.status !== "voiced") {
+    return { reason: voicing.reason, status: "failed" };
   }
 
-  return voiced;
+  const { audio } = voicing.clip;
+  const { lookAlike } = plan;
+
+  const [ending, ...readings] = await Promise.all([
+    plan.owesEndingCheck
+      ? hearClipEnding({ analytics, audio, language, text })
+      : ("clean" as const),
+    ...(lookAlike
+      ? Array.from({ length: PRONUNCIATION_LISTENS }, () =>
+          hearClipReading({ analytics, audio, language, lookAlike, text }),
+        )
+      : []),
+  ]);
+
+  const verdict = judgeClip({ ending, readings });
+
+  if (verdict === "veto") {
+    return { reason: vetoReason(model), status: "failed" };
+  }
+
+  if (verdict === "added" && isClipAddition(ending)) {
+    return { added: ending, clip: voicing.clip, status: "added" };
+  }
+
+  return { clip: voicing.clip, status: "kept" };
 }
 
 /**
- * Each adapter owns transient request retries; this layer owns cross-model and quality retries.
- * When every model adds to its clip, the first such clip is kept, so a checker's false alarm never
- * leaves a word silent. When none voices it, the log names each model's failure, since the last
- * one alone reads like that model's fault.
+ * Walks the models in order. When every model adds to its clip, the first such clip is kept, so a
+ * checker's false alarm never leaves a word silent. When none voices it, the log names each
+ * model's failure, since the last one alone reads like that model's fault.
  */
-async function generateWithFallback({
+async function voiceWithFallback({
   failures = [],
   firstAdded,
   models,
   ...input
-}: VoiceInput & {
+}: Omit<Parameters<typeof voiceAndHear>[0], "model"> & {
   failures?: readonly string[];
-  firstAdded?: AddedToClipError;
+  firstAdded?: Extract<Outcome, { status: "added" }>;
   models: readonly SpeechModelName[];
-}): Promise<VoicedAudio> {
+}): Promise<VoicedClip> {
   const [model, ...remainingModels] = models;
 
   if (!model) {
-    throw new Error("No speech model configured");
+    if (firstAdded) {
+      logError(
+        "Every speech model added to its clip; keeping the first:",
+        addedReason({ added: firstAdded.added, model: firstAdded.clip.provenance.model }),
+      );
+
+      return firstAdded.clip;
+    }
+
+    logError("All TTS providers failed after retries:", failures.join("; "));
+    throw new Error(failures.at(-1)?.split(": ").slice(1).join(": ") ?? "No speech model");
   }
 
-  try {
-    return await generateWithModel({ ...input, model });
-  } catch (error) {
-    if (isBlockedTestCall(error)) {
-      throw error;
-    }
+  const outcome = await voiceAndHear({ ...input, model });
 
-    const added = firstAdded ?? (error instanceof AddedToClipError ? error : undefined);
-    const lastError = error instanceof Error ? error : new Error(String(error));
-    const allFailures = [...failures, `${model}: ${lastError.message}`];
-
-    if (remainingModels.length > 0) {
-      return generateWithFallback({
-        ...input,
-        failures: allFailures,
-        firstAdded: added,
-        models: remainingModels,
-      });
-    }
-
-    if (added) {
-      logError(`Every speech model added to its clip; keeping the first: ${added.message}`);
-      return added.voiced;
-    }
-
-    logError("All TTS providers failed after retries:", allFailures.join("; "));
-    throw lastError;
+  if (outcome.status === "kept") {
+    return outcome.clip;
   }
+
+  return voiceWithFallback({
+    ...input,
+    failures: [
+      ...failures,
+      `${model}: ${outcome.status === "added" ? addedReason({ added: outcome.added, model }) : outcome.reason}`,
+    ],
+    firstAdded: firstAdded ?? (outcome.status === "added" ? outcome : undefined),
+    models: remainingModels,
+  });
 }
 
 /**
- * The result names the model that actually voiced it, after any fallback; every voicing it paid
- * for, kept or not, is recorded once. A caller whose learner is waiting passes `checkEnding: false`
- * and owes the clip its ending check (`isOpenPhrase`), which can take seconds. `skipModels` names
- * the models whose clips are being replaced.
+ * The whole voicing in one call, for a learner waiting on one clip (`/v1/speech-clips`) and for
+ * evals. Background work runs the same pieces one workflow step each (`voiceClip` in the API), so a
+ * retry never pays again for what already finished. The result names the model that actually
+ * voiced it; every voicing it paid for, kept or not, is recorded once.
  */
 export async function generateLanguageAudio({
   analytics,
-  checkEnding = true,
+  checkEnding,
   language,
   model,
-  skipModels,
   text,
   usage,
-  voice = DEFAULT_LANGUAGE_AUDIO_VOICE,
+  voice,
 }: {
   analytics?: AiGenerationContext;
   checkEnding?: boolean;
   language: string;
   model?: SpeechModelName;
-  skipModels?: readonly string[];
   text: string;
   usage?: LanguageAudioUsage;
   voice?: TTSVoice;
-}): Promise<SafeReturn<AudioResult>> {
-  const lookAlike = await findLookAlike({ analytics, language, text, usage });
-
-  const models = getSpeechModels({ language, lookAlike, skipModels, ...(model ? { model } : {}) });
-
-  const [requestedModel = speechModels.geminiFlash] = models;
-
+}): Promise<SafeReturn<VoicedClip>> {
   return safeAsync(async () => {
-    const voiced = await generateWithFallback({
+    const plan = await planClipVoicing({
       analytics,
-      checkEnding,
+      ...(checkEnding === undefined ? {} : { checkEnding }),
       language,
-      lookAlike,
-      models,
-      requestedModel,
+      ...(model ? { model } : {}),
       text,
       ...(usage ? { usage } : {}),
-      voice,
     });
 
-    return {
-      audio: voiced.audio,
-      durationMs: Math.round(voiced.durationSeconds * MS_PER_SECOND),
-      format: voiced.format,
-      provenance: voiced.provenance,
-    };
+    return voiceWithFallback({
+      analytics,
+      language,
+      models: plan.models,
+      plan,
+      text,
+      ...(usage ? { usage } : {}),
+      ...(voice ? { voice } : {}),
+    });
   });
 }

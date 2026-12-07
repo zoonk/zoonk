@@ -1,7 +1,7 @@
 import { format } from "node:util";
 import { NoObjectGeneratedError } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { findClipAddition } from "./find-clip-addition";
+import { hearClipEnding } from "./hear-clip-ending";
 
 const { checkClipEndingMock, logErrorMock } = vi.hoisted(() => ({
   checkClipEndingMock: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock("@zoonk/utils/logger", () => ({ logError: logErrorMock }));
 
 const audio = new Uint8Array([1, 2, 3]);
 
-describe(findClipAddition, () => {
+describe(hearClipEnding, () => {
   beforeEach(() => {
     vi.clearAllMocks();
     checkClipEndingMock.mockResolvedValue({ data: { added: "speech", heard: "vivo in ca" } });
@@ -25,7 +25,7 @@ describe(findClipAddition, () => {
     ["a phrase trailing off with an ellipsis", "Vivo in…"],
     ["a phrase trailing off with three dots", "Vivo in..."],
   ])("checks %s", async (_, text) => {
-    await expect(findClipAddition({ audio, language: "it", text })).resolves.toBe("speech");
+    await expect(hearClipEnding({ audio, language: "it", text })).resolves.toBe("speech");
   });
 
   it.each([
@@ -34,7 +34,7 @@ describe(findClipAddition, () => {
     ["a sentence in Japanese quotes", "「ありがとう。」"],
     ["a sentence in French quotes", "« Fin. »"],
   ])("never checks %s", async (_, text) => {
-    await expect(findClipAddition({ audio, language: "it", text })).resolves.toBeNull();
+    await expect(hearClipEnding({ audio, language: "it", text })).resolves.toBe("clean");
     expect(checkClipEndingMock).not.toHaveBeenCalled();
   });
 
@@ -58,7 +58,9 @@ describe(findClipAddition, () => {
       }),
     );
 
-    await expect(findClipAddition({ audio, language: "it", text: "vivo in" })).resolves.toBeNull();
+    await expect(hearClipEnding({ audio, language: "it", text: "vivo in" })).resolves.toBe(
+      "unchecked",
+    );
 
     expect(logErrorMock).toHaveBeenCalledOnce();
 

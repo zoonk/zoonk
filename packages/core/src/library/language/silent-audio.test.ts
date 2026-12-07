@@ -1,31 +1,27 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { del } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
-import { describe, expect, it, vi } from "vitest";
-import { storeBlobUploads } from "../../_test-utils/blob-uploads";
-import { listSilentAudio, voiceSilentAudio } from "./silent-audio";
+import { describe, expect, it } from "vitest";
+import {
+  findSilentAudio,
+  listSilentAudio,
+  recordUnvoiceableAudio,
+  saveSilentAudio,
+} from "./silent-audio";
 
-function voiced() {
+function candidate(url = "https://blob.test/clip.mp3") {
   return {
-    data: {
-      audio: new Uint8Array([1]),
-      durationMs: 900,
-      format: "mp3",
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: "openai/gpt-voice",
-        promptVersion: "test",
-        provider: "openai",
-        requestedModel: "openai/gpt-voice",
-        runId: "speech-run",
-        usage: {},
-      },
+    durationMs: 900,
+    provenance: {
+      generatedAt: new Date().toISOString(),
+      model: "openai/gpt-voice",
+      promptVersion: "test",
+      runId: "speech-run",
     },
-    error: null,
-  } as const;
+    url,
+  };
 }
 
 describe(listSilentAudio, () => {
@@ -44,14 +40,37 @@ describe(listSilentAudio, () => {
 
     const silent = await listSilentAudio();
 
-    expect(silent).toContainEqual({ id: tile.id, kind: "word" });
-    expect(silent).toContainEqual({ id: sentence.id, kind: "sentence" });
+    expect(silent).toContainEqual({
+      audioFailures: 0,
+      id: tile.id,
+      kind: "word",
+      language: "fr",
+      orgSlug: organization.slug,
+      text: tile.word,
+    });
+
+    expect(silent).toContainEqual(expect.objectContaining({ id: sentence.id, kind: "sentence" }));
     expect(silent.map((item) => item.id)).not.toContain(ainu.id);
     expect(silent.map((item) => item.id)).not.toContain(recorded.id);
   });
+
+  it("stops listing a word every voice failed, so the sweep stops paying for it", async () => {
+    const organization = await organizationFixture();
+
+    const word = await wordFixture({
+      audioFailures: 3,
+      organizationId: organization.id,
+      targetLanguage: "fr",
+    });
+
+    const silent = await listSilentAudio();
+
+    expect(silent.map((item) => item.id)).not.toContain(word.id);
+    await expect(findSilentAudio({ id: word.id, kind: "word" })).resolves.toBeNull();
+  });
 });
 
-describe(voiceSilentAudio, () => {
+describe(saveSilentAudio, () => {
   it("saves the recording for a silent sentence", async () => {
     const organization = await organizationFixture();
 
@@ -60,55 +79,64 @@ describe(voiceSilentAudio, () => {
       targetLanguage: "es",
     });
 
-    storeBlobUploads();
-    vi.mocked(generateLanguageAudio).mockResolvedValue(voiced());
+    const row = await findSilentAudio({ id: sentence.id, kind: "sentence" });
 
-    await voiceSilentAudio({ id: sentence.id, kind: "sentence" });
+    if (!row) {
+      throw new Error("Expected a silent sentence");
+    }
+
+    await saveSilentAudio({ candidate: candidate(), row });
 
     const saved = await prisma.sentence.findUniqueOrThrow({ where: { id: sentence.id } });
 
-    expect(saved.audioUrl).toMatch(/^https:\/\/blob\.test\//u);
+    expect(saved.audioUrl).toBe("https://blob.test/clip.mp3");
     expect(saved.audioRunId).toBe("speech-run");
   });
 
-  it("throws when the voice fails, so the step tries again, and moves the silent word to the back", async () => {
+  it("deletes a clip voiced for text the word no longer has, and keeps one a replay already saved", async () => {
     const organization = await organizationFixture();
-    const organizationId = organization.id;
-    const now = Date.now();
+    const word = await wordFixture({ organizationId: organization.id, targetLanguage: "fr" });
+    const row = await findSilentAudio({ id: word.id, kind: "word" });
 
-    const [word, waiting] = await Promise.all([
-      wordFixture({ organizationId, targetLanguage: "fr", updatedAt: new Date(now - 120_000) }),
-      wordFixture({ organizationId, targetLanguage: "fr", updatedAt: new Date(now - 60_000) }),
-    ]);
+    if (!row) {
+      throw new Error("Expected a silent word");
+    }
 
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: null,
-      error: new Error("voice outage"),
+    await saveSilentAudio({ candidate: candidate("https://blob.test/kept.mp3"), row });
+    await saveSilentAudio({ candidate: candidate("https://blob.test/kept.mp3"), row });
+
+    expect(del).not.toHaveBeenCalled();
+
+    await prisma.word.update({
+      data: { audioUrl: null, word: `${word.word}-new` },
+      where: { id: word.id },
     });
 
-    await expect(voiceSilentAudio({ id: word.id, kind: "word" })).rejects.toThrow("voice outage");
-
-    const after = await prisma.word.findUniqueOrThrow({ where: { id: word.id } });
-
-    expect(after.audioUrl).toBeNull();
-    expect(after.updatedAt.getTime()).toBeGreaterThan(waiting.updatedAt.getTime());
-  });
-
-  it("leaves a word without the clip voiced for text it no longer has", async () => {
-    const organization = await organizationFixture();
-    const word = await wordFixture({ organizationId: organization.id, targetLanguage: "en" });
-    storeBlobUploads();
-
-    vi.mocked(generateLanguageAudio).mockImplementation(async () => {
-      await prisma.word.update({ data: { word: "rental" }, where: { id: word.id } });
-      return voiced();
-    });
-
-    await voiceSilentAudio({ id: word.id, kind: "word" });
+    await saveSilentAudio({ candidate: candidate("https://blob.test/stale.mp3"), row });
 
     await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
       audioUrl: null,
-      word: "rental",
+    });
+
+    expect(del).toHaveBeenCalledExactlyOnceWith("https://blob.test/stale.mp3");
+  });
+});
+
+describe(recordUnvoiceableAudio, () => {
+  it("counts a run once, even when its write runs again", async () => {
+    const organization = await organizationFixture();
+    const word = await wordFixture({ organizationId: organization.id, targetLanguage: "fr" });
+    const row = await findSilentAudio({ id: word.id, kind: "word" });
+
+    if (!row) {
+      throw new Error("Expected a silent word");
+    }
+
+    await recordUnvoiceableAudio(row);
+    await recordUnvoiceableAudio(row);
+
+    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
+      audioFailures: 1,
     });
   });
 });

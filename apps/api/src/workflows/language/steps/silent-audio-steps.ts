@@ -1,17 +1,33 @@
 import {
-  type SilentAudio,
+  type SilentRow,
+  findSilentAudio,
   listSilentAudio,
-  voiceSilentAudio,
+  recordUnvoiceableAudio,
+  saveSilentAudio,
 } from "@zoonk/core/library/language/silent-audio";
 
-export async function listSilentAudioStep(): Promise<SilentAudio[]> {
+export async function listSilentAudioStep(): Promise<SilentRow[]> {
   "use step";
 
   return listSilentAudio();
 }
 
-export async function voiceSilentAudioStep(item: SilentAudio): Promise<void> {
+export async function findSilentAudioStep(
+  input: Parameters<typeof findSilentAudio>[0],
+): Promise<SilentRow | null> {
   "use step";
 
-  await voiceSilentAudio(item);
+  return findSilentAudio(input);
+}
+
+export async function saveSilentAudioStep(input: Parameters<typeof saveSilentAudio>[0]) {
+  "use step";
+
+  await saveSilentAudio(input);
+}
+
+export async function recordUnvoiceableAudioStep(row: SilentRow): Promise<void> {
+  "use step";
+
+  await recordUnvoiceableAudio(row);
 }

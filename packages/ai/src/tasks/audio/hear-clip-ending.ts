@@ -16,11 +16,15 @@ export function isOpenPhrase(text: string): boolean {
   return !SENTENCE_END.test(text);
 }
 
+/** `unchecked` when the check couldn't answer. */
+export type ClipEnding = ClipAddition | "clean" | "unchecked";
+
 /**
- * Null when nothing was added, and when the check can't answer: no audio is worse. Nobody waits on
- * it: a clip a learner asks for is checked after it plays (`checkSpeechClipEnding` in core).
+ * One paid call. When the check can't answer, the clip is kept, since no audio is worse, so its
+ * failure is logged here instead of retried. A clip whose replacement must be heard first calls
+ * `checkClipEnding` itself.
  */
-export async function findClipAddition({
+export async function hearClipEnding({
   analytics,
   audio,
   language,
@@ -30,9 +34,9 @@ export async function findClipAddition({
   audio: Uint8Array;
   language: string;
   text: string;
-}): Promise<ClipAddition | null> {
+}): Promise<ClipEnding> {
   if (!isOpenPhrase(text)) {
-    return null;
+    return "clean";
   }
 
   const { data, error } = await safeAsync(() =>
@@ -41,8 +45,8 @@ export async function findClipAddition({
 
   if (error) {
     logError("Checking a clip's ending failed:", error.name);
-    return null;
+    return "unchecked";
   }
 
-  return data.data.added === "none" ? null : data.data.added;
+  return data.data.added === "none" ? "clean" : data.data.added;
 }
