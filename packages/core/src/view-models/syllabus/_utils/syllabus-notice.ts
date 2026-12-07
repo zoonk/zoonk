@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import { loadChosenExamNotice } from "../../../exams/_utils/load-chosen-exam-notice";
 import { getWrittenTasks } from "../../../exams/_utils/written-tasks";
 import { type ExamPicks } from "../../../exams/choices/exam-choices";
@@ -9,23 +9,42 @@ import { getSubjectQuestions } from "../../../library/exams/subject-questions";
 import { listPlanShares } from "../../../library/exams/subject-shares";
 import { getTopicFrequencySource, listTopicLevels } from "../../../library/exams/topic-frequency";
 import { getTopicHeadings } from "../../../library/exams/topic-groups";
-import { type LearnerExamBlueprint } from "../../../library/exams/words/learner-exam";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerExamCaptionReader,
+} from "../../../library/exams/words/learner-exam";
 import { readCourseWeights } from "../../../plans/planner/course-weights";
 import { type SyllabusView } from "../syllabus-contract";
 import { type NoticeSubject, type SyllabusInput } from "./syllabus-input";
 
-function toCourseWeights(details: Goal["details"] | undefined): SyllabusView["courseWeights"] {
+/** The course weights' edition and source title come from the source as written, like a cutoff's. */
+async function toCourseWeights({
+  blueprint,
+  details,
+  language,
+}: {
+  blueprint: Pick<ExamBlueprint, "id" | "language">;
+  details: Goal["details"] | undefined;
+  language: string;
+}): Promise<SyllabusView["courseWeights"]> {
   const weights = readCourseWeights(details);
 
-  return weights
-    ? {
-        course: weights.course,
-        edition: weights.edition,
-        institution: weights.institution,
-        source: weights.source,
-        subjects: weights.subjects,
-      }
-    : null;
+  if (!weights) {
+    return null;
+  }
+
+  const say = await loadLearnerExamCaptionReader({ blueprint, language });
+
+  const caption = (value: string | null) =>
+    value ? say({ kind: "cutoffCaption", text: value }) : null;
+
+  return {
+    course: weights.course,
+    edition: caption(weights.edition),
+    institution: weights.institution,
+    source: weights.source && { title: caption(weights.source.title), url: weights.source.url },
+    subjects: weights.subjects,
+  };
 }
 
 /** Restricts the notice to the learner's picks; GET callers should share the already-read blueprint and picks. */
@@ -40,7 +59,7 @@ export async function loadNotice(
     return null;
   }
 
-  const { edition, fromMaterial, questionsSource, structure, topicFrequency } = notice;
+  const { blueprint, edition, fromMaterial, questionsSource, structure, topicFrequency } = notice;
   const levels = listTopicLevels({ structure, topicFrequency });
   const shares = listPlanShares(structure);
 
@@ -64,7 +83,11 @@ export async function loadNotice(
   }));
 
   return {
-    courseWeights: toCourseWeights(goal.details),
+    courseWeights: await toCourseWeights({
+      blueprint,
+      details: goal.details,
+      language: goal.language,
+    }),
     fromMaterial,
     passMarks: getPassMarks({ language: goal.language, structure }),
     questionsSource,

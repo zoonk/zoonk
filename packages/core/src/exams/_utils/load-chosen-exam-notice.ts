@@ -40,6 +40,7 @@ export async function loadChosenExamNotice({
 
   return {
     ...content,
+    blueprint: { id: blueprint.id, language: blueprint.language },
     fromMaterial: blueprint.ownerId !== null,
     name,
     questionsSource: getPastQuestionsSource({ examName: name, structure }),
