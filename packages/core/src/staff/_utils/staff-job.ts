@@ -78,7 +78,6 @@ export function admitStaffJob({
 }) {
   const lock = {
     clipAudit: "staff_jobs:clip_audit",
-    examWording: "staff_jobs:exam_wording",
     lessonActivities: "staff_jobs:lesson_activities",
   }[kind];
 

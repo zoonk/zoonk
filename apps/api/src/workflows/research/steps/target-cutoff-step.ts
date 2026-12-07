@@ -45,6 +45,10 @@ export async function lookUpTargetCutoffStep(request: Parameters<typeof findTarg
   const finding = await findTargetCutoffStep(request);
 
   if (finding) {
-    await publishWithExamWords(() => saveTargetCutoffStep(finding), request.analytics, "later");
+    await publishWithExamWords(
+      (deferred) => saveTargetCutoffStep({ ...finding, deferred }),
+      request.analytics,
+      "later",
+    );
   }
 }

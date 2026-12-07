@@ -197,11 +197,13 @@ export async function copyStoredCourseWeights({
  * first answer.
  */
 export async function recordCourseWeights({
+  deferred,
   finding,
   goalId,
   lookup,
   provenance,
 }: {
+  deferred?: string[];
   finding: CourseWeightsFinding;
   goalId: string;
   lookup: CourseWeightsLookup;
@@ -222,6 +224,7 @@ export async function recordCourseWeights({
         captions: [finding.edition, finding.source.title].flatMap((text) =>
           text ? [{ kind: "cutoffCaption", text }] : [],
         ),
+        deferred,
       });
     }
 

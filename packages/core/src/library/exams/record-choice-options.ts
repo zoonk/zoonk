@@ -48,6 +48,7 @@ export async function findChoiceOptionsLookup({
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */
 export async function recordChoiceOptions({
+  deferred,
   board,
   edition,
   examBlueprintId,
@@ -55,6 +56,7 @@ export async function recordChoiceOptions({
   options,
   source,
 }: {
+  deferred?: string[];
   board: string | null;
   edition: string | null;
   examBlueprintId: string;
@@ -72,7 +74,12 @@ export async function recordChoiceOptions({
 
   await prisma.$transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
-    await requireExamWording(tx, examBlueprintId, { structure: { pastOptions } });
+
+    await requireExamWording(tx, examBlueprintId, {
+      deferred,
+      publishedAt: now,
+      structure: { pastOptions },
+    });
 
     await tx.$executeRaw`
     UPDATE exam_blueprints

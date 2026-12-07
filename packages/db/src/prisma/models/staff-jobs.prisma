@@ -2,7 +2,6 @@ enum StaffJobKind {
   /// Drafting the activities older lessons lack, as content fixes.
   lessonActivities @map("lesson_activities")
   clipAudit        @map("clip_audit")
-  examWording      @map("exam_wording")
 }
 
 enum StaffJobItemStatus {

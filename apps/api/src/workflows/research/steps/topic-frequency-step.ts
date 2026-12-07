@@ -47,9 +47,10 @@ export async function lookUpTopicFrequencyStep({
   const failed = results.find((result) => result.status === "rejected");
 
   await publishWithExamWords(
-    () =>
+    (deferred) =>
       saveTopicFrequencyStep({
         complete: !failed,
+        deferred,
         examBlueprintId,
         subjects: results.flatMap((result) => (result.status === "fulfilled" ? result.value : [])),
       }),

@@ -791,7 +791,6 @@
     "./staff/content-fixes/update-lessons-showing": "./src/staff/content-fixes/update-lessons-showing.ts",
     "./staff/content-fixes/withdraw-content-fix": "./src/staff/content-fixes/withdraw-content-fix.ts",
     "./staff/decide-cli-login": "./src/staff/decide-cli-login.ts",
-    "./staff/exam-wording-job": "./src/staff/exam-wording-job.ts",
     "./staff/get-staff-actor": "./src/staff/get-staff-actor.ts",
     "./staff/get-staff-me": "./src/staff/get-staff-me.ts",
     "./staff/input": "./src/staff/input.ts",

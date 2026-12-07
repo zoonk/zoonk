@@ -43,6 +43,8 @@ export async function requireExamWording(
   tx: TransactionClient,
   examBlueprintId: string,
   update: {
+    deferred?: readonly string[];
+    publishedAt?: Date;
     incoming?: ExamText;
     structure?: Partial<ExamStructure>;
     captions?: readonly ExamWord[];
@@ -50,7 +52,7 @@ export async function requireExamWording(
 ) {
   const registered = await tx.examBlueprintWords.findMany({
     select: { language: true, words: true },
-    where: { examBlueprintId },
+    where: { examBlueprintId, registered: true },
   });
 
   if (registered.length === 0) {
@@ -75,8 +77,30 @@ export async function requireExamWording(
     .filter((row) => missingExamWords({ list, words: toExamWords(row.words) }).length > 0)
     .map((row) => row.language);
 
+  const outstanding = languages.filter((language) => !update.deferred?.includes(language));
+
+  if (outstanding.length > 0) {
+    throw new PendingExamWordsError({ examBlueprintId, incoming, languages: outstanding });
+  }
+
+  if (update.publishedAt) {
+    await tx.examBlueprintWords.updateMany({
+      data: { wordedAt: update.publishedAt },
+      where: {
+        examBlueprintId,
+        language: { notIn: languages },
+        registered: true,
+        wordedAt: { lt: update.publishedAt },
+        wordingDue: false,
+      },
+    });
+  }
+
   if (languages.length > 0) {
-    throw new PendingExamWordsError({ examBlueprintId, incoming, languages });
+    await tx.examBlueprintWords.updateMany({
+      data: { wordingDue: true },
+      where: { examBlueprintId, language: { in: languages } },
+    });
   }
 }
 

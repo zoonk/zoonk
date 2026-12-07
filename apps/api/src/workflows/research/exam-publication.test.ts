@@ -1,10 +1,19 @@
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { recordChoiceOptions } from "@zoonk/core/library/exams/record-choice-options";
-import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
+import {
+  ensureGoalExamWords,
+  listOwedExamWords,
+} from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
 import { prisma } from "@zoonk/db";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  examBlueprintFixture,
+  sourceChangeNoticeFixture,
+  sourceFixture,
+} from "@zoonk/testing/fixtures/sources";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import {
   EGE_ROW,
@@ -88,6 +97,40 @@ describe(publishWithExamWords, () => {
     expect(batches[1]).toStrictEqual(["Основной период"]);
   });
 
+  it("leaves a pooled connection free while ten independent translations are at the model", async () => {
+    const exams = await Promise.all(
+      Array.from({ length: 10 }, () => examBlueprintFixture(EGE_ROW)),
+    );
+
+    const allStarted = Promise.withResolvers<null>();
+    const release = Promise.withResolvers<null>();
+    let calls = 0;
+
+    vi.mocked(translateExamWords).mockImplementation(async () => {
+      calls += 1;
+
+      if (calls === exams.length) {
+        allStarted.resolve(null);
+      }
+
+      await release.promise;
+      return taskResult({ words: EGE_WORDS });
+    });
+
+    const runs = exams.map(({ id }) =>
+      ensureGoalExamWords({ examBlueprintId: id, language: "en" }),
+    );
+
+    try {
+      await allStarted.promise;
+
+      await expect(prisma.user.count()).resolves.toStrictEqual(expect.any(Number));
+    } finally {
+      release.resolve(null);
+      await Promise.all(runs);
+    }
+  }, 30_000);
+
   it("fills a word added by a previous release after the language was marked ready", async () => {
     const { id: examBlueprintId } = await examBlueprintFixture({
       ...EGE_ROW,
@@ -109,6 +152,137 @@ describe(publishWithExamWords, () => {
     ).resolves.toMatchObject({ name: "New exam" });
 
     expect(translateExamWords).toHaveBeenCalledOnce();
+  });
+
+  it("publishes for English and keeps Japanese wording owed when its translation fails", async () => {
+    const exam = await examBlueprintFixture(EGE_ROW);
+    const user = await userFixture();
+
+    await Promise.all(
+      ["en", "ja"].map(async (language) => {
+        await goalFixture({ examBlueprintId: exam.id, kind: "exam", language, userId: user.id });
+
+        await prisma.examBlueprintWords.create({
+          data: { examBlueprintId: exam.id, language, wordedAt: new Date(), words: EGE_WORDS },
+        });
+      }),
+    );
+
+    vi.mocked(translateExamWords).mockImplementation(async ({ language }) => {
+      if (language === "ja") {
+        throw new Error("Provider unavailable");
+      }
+
+      return taskResult({ words: { "Новая дата": "New date" } });
+    });
+
+    await publishWithExamWords(
+      (deferred) =>
+        checkedExamPublication(() =>
+          recordChoiceOptions({
+            board: null,
+            deferred,
+            edition: "Новая дата",
+            examBlueprintId: exam.id,
+            options: 4,
+            source: null,
+          }),
+        ),
+      { contentScope: "shared" },
+      "later",
+    );
+
+    await expect(
+      loadLearnerBlueprint({ examBlueprintId: exam.id, language: "en", wording: "store" }),
+    ).resolves.toMatchObject({ structure: { pastOptions: { edition: "New date" } } });
+
+    await expect(listOwedExamWords(null)).resolves.not.toContainEqual({
+      examBlueprintId: exam.id,
+      language: "en",
+    });
+
+    await expect(listOwedExamWords(null)).resolves.toContainEqual({
+      examBlueprintId: exam.id,
+      language: "ja",
+    });
+  });
+
+  it("owes an official text change that arrived outside research", async () => {
+    const exam = await examBlueprintFixture(EGE_ROW);
+    const { id: userId } = await userFixture();
+    await goalFixture({ examBlueprintId: exam.id, kind: "exam", language: "en", userId });
+
+    await prisma.examBlueprintWords.create({
+      data: { examBlueprintId: exam.id, language: "en", wordedAt: new Date(), words: EGE_WORDS },
+    });
+
+    await prisma.examBlueprint.update({ data: { name: "Новый экзамен" }, where: { id: exam.id } });
+
+    await expect(listOwedExamWords(null)).resolves.toContainEqual({
+      examBlueprintId: exam.id,
+      language: "en",
+    });
+  });
+
+  it("leaves a legacy language cached until a learner uses it", async () => {
+    const exam = await examBlueprintFixture(EGE_ROW);
+
+    await prisma.examBlueprintWords.create({
+      data: { examBlueprintId: exam.id, language: "en", registered: false, words: { ЕГЭ: "EGE" } },
+    });
+
+    await publishWithExamWords(
+      (deferred) =>
+        checkedExamPublication(() =>
+          recordChoiceOptions({
+            board: null,
+            deferred,
+            edition: "Основной период",
+            examBlueprintId: exam.id,
+            options: 4,
+            source: null,
+          }),
+        ),
+      { contentScope: "shared" },
+      "later",
+    );
+
+    expect(translateExamWords).not.toHaveBeenCalled();
+
+    vi.mocked(translateExamWords).mockResolvedValue(
+      taskResult({ words: { ...EGE_WORDS, "Основной период": "Main sitting" } }),
+    );
+
+    await ensureGoalExamWords({ examBlueprintId: exam.id, language: "en" });
+
+    expect(
+      vi.mocked(translateExamWords).mock.calls[0]?.[0].lines.map((line) => line.text),
+    ).not.toContain("ЕГЭ");
+
+    await expect(
+      prisma.examBlueprintWords.findFirst({ where: { examBlueprintId: exam.id, language: "en" } }),
+    ).resolves.toMatchObject({ registered: true, words: { ЕГЭ: "EGE" } });
+  });
+
+  it("owes a notice caption added independently of the exam revision", async () => {
+    const exam = await examBlueprintFixture(EGE_ROW);
+    const [{ id: userId }, source] = await Promise.all([userFixture(), sourceFixture()]);
+    await goalFixture({ examBlueprintId: exam.id, language: "en", userId });
+
+    await prisma.examBlueprintWords.create({
+      data: { examBlueprintId: exam.id, language: "en", wordedAt: new Date(), words: EGE_WORDS },
+    });
+
+    await sourceChangeNoticeFixture({
+      examBlueprintId: exam.id,
+      message: "Новая дата экзамена",
+      sourceId: source.id,
+    });
+
+    await expect(listOwedExamWords(null)).resolves.toContainEqual({
+      examBlueprintId: exam.id,
+      language: "en",
+    });
   });
 
   it("refuses a translation into a language the app cannot display", async () => {

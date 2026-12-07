@@ -1,4 +1,3 @@
-import { finishExamWordingJob } from "@zoonk/core/staff/exam-wording-job";
 import { startOnce } from "../_shared/run-token";
 import { listOwedExamWordsStep } from "../research/steps/exam-words-steps";
 import { wordExamWorkflow } from "../research/word-exam-workflow";
@@ -20,12 +19,7 @@ export async function startOwedExamWords(): Promise<void> {
   } while (after);
 }
 
-async function finishExamWordingJobStep(jobId: string) {
-  "use step";
-  await finishExamWordingJob(jobId);
-}
-export async function examWordingSweepWorkflow(jobId: string) {
+export async function examWordingSweepWorkflow() {
   "use workflow";
   await startOwedExamWords();
-  await finishExamWordingJobStep(jobId);
 }

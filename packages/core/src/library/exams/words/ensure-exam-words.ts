@@ -13,9 +13,11 @@ import {
   getLearnerModelCacheTag,
 } from "../../../cache/tags";
 import { formatExamName } from "../../../exams/exam-name";
+import { writePlanInputs } from "../../_utils/plan-input-write";
 import { readTestedLanguage } from "../blueprint-language";
 import { dateSourceWords } from "./exam-publication";
 import { type ExamText, type ExamWordKind } from "./exam-text";
+import { withExamWordingClaim } from "./exam-wording-claim";
 import { listExamWords, missingExamWords, needsExamWords, toExamWords } from "./exam-words";
 import { saveExamWords } from "./exam-words-store";
 import { toExamText } from "./learner-exam";
@@ -60,7 +62,7 @@ async function loadMissing(
       where: { examBlueprintId, status: "found" },
     }),
     db.examBlueprintWords.findUnique({
-      select: { wordedAt: true, words: true },
+      select: { registered: true, wordedAt: true, wordingDue: true, words: true },
       where: { blueprintLanguage: { examBlueprintId, language } },
     }),
   ]);
@@ -94,8 +96,8 @@ async function loadMissing(
     exam,
     list,
     missing: missingExamWords({ list, words }),
-    registered: Boolean(row),
-    wordedAt: row?.wordedAt,
+    registered: row?.registered ?? false,
+    wordingDue: !row?.wordedAt || row.wordingDue || row.wordedAt < blueprint.updatedAt,
     words,
   };
 }
@@ -104,7 +106,7 @@ async function loadMissing(
 export async function listExamWordLanguages(examBlueprintId: string): Promise<string[]> {
   const rows = await prisma.examBlueprintWords.findMany({
     select: { language: true },
-    where: { examBlueprintId },
+    where: { examBlueprintId, registered: true, wordingDue: false },
   });
 
   return rows.map((row) => row.language);
@@ -115,7 +117,58 @@ type WordingRequest = ExamLanguage & {
   serviceTier?: ServiceTier;
 };
 
-const MODEL_TRANSACTION_MS = 180_000;
+type WordingState = NonNullable<Awaited<ReturnType<typeof loadMissing>>>;
+
+function isReady(state: WordingState) {
+  return state.registered && !state.wordingDue && state.missing.length === 0;
+}
+
+async function wordClaimedExam(request: WordingRequest, latest: WordingState, owner: string) {
+  const { examBlueprintId, language, analytics, serviceTier } = request;
+  const { blueprint, exam, list, missing, words } = latest;
+
+  const known = list.flatMap(({ kind, text }) => {
+    const translation = words[text];
+    return NAME_KINDS.has(kind) && translation ? [{ text, translation }] : [];
+  });
+
+  const generated =
+    missing.length > 0
+      ? await translateExamWords({
+          analytics: blueprint.ownerId ? { ...analytics, contentScope: "personal" } : analytics,
+          exam: formatExamName(blueprint),
+          known,
+          language,
+          lines: missing,
+          serviceTier,
+          testedLanguage: readTestedLanguage(exam.structure),
+        })
+      : null;
+
+  await writePlanInputs(async (tx) => {
+    await saveExamWords(tx, {
+      exam,
+      examBlueprintId,
+      language,
+      words: generated?.data.words ?? {},
+    });
+
+    const current = await loadMissing({ examBlueprintId, language }, tx);
+
+    const saved = await tx.examBlueprintWords.updateMany({
+      data: {
+        wordedAt: new Date(),
+        wordingDue: Boolean(current?.missing.length),
+        wordingOwner: null,
+      },
+      where: { examBlueprintId, language, wordingOwner: owner },
+    });
+
+    if (!saved.count) {
+      throw new Error("The exam wording claim changed before its words were saved.");
+    }
+  });
+}
 
 /** A POST and a workflow step take the same database claim before either calls the model. */
 export async function ensureStoredExamWords({
@@ -137,7 +190,7 @@ export async function ensureStoredExamWords({
     return false;
   }
 
-  if (initial.missing.length === 0 && initial.wordedAt) {
+  if (isReady(initial)) {
     return false;
   }
 
@@ -145,56 +198,28 @@ export async function ensureStoredExamWords({
     await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM exam_blueprints WHERE id=${examBlueprintId}::uuid FOR SHARE`;
 
-      await tx.examBlueprintWords.createMany({
-        data: { examBlueprintId, language },
-        skipDuplicates: true,
+      await tx.examBlueprintWords.upsert({
+        create: { examBlueprintId, language },
+        update: { registered: true },
+        where: { blueprintLanguage: { examBlueprintId, language } },
       });
     });
   }
 
-  await prisma.$transaction(
-    async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`exam-words:${examBlueprintId}:${language}`}, 0))`;
-      const latest = await loadMissing(key, tx);
+  const wrote = await withExamWordingClaim({ examBlueprintId, language }, async (owner) => {
+    const latest = await loadMissing(key, prisma);
 
-      if (!latest || (latest.missing.length === 0 && latest.wordedAt)) {
-        return;
-      }
+    if (!latest || isReady(latest)) {
+      return false;
+    }
 
-      const { blueprint, exam, list, missing, words } = latest;
+    await wordClaimedExam({ ...key, analytics, serviceTier }, latest, owner);
+    return true;
+  });
 
-      const known = list.flatMap(({ kind, text }) => {
-        const translation = words[text];
-        return NAME_KINDS.has(kind) && translation ? [{ text, translation }] : [];
-      });
-
-      const generated =
-        missing.length > 0
-          ? await translateExamWords({
-              analytics: blueprint.ownerId ? { ...analytics, contentScope: "personal" } : analytics,
-              exam: formatExamName(blueprint),
-              known,
-              language,
-              lines: missing,
-              serviceTier,
-              testedLanguage: readTestedLanguage(exam.structure),
-            })
-          : null;
-
-      await saveExamWords(tx, {
-        exam,
-        examBlueprintId,
-        language,
-        words: generated?.data.words ?? {},
-      });
-
-      await tx.examBlueprintWords.update({
-        data: { wordedAt: new Date() },
-        where: { blueprintLanguage: { examBlueprintId, language } },
-      });
-    },
-    { maxWait: MODEL_TRANSACTION_MS, timeout: MODEL_TRANSACTION_MS },
-  );
+  if (!wrote) {
+    return false;
+  }
 
   const goals = await prisma.goal.findMany({
     select: { language: true, userId: true },
@@ -237,11 +262,19 @@ export async function ensureGoalExamWordsById(goalId: string, userId?: string) {
 export async function listOwedExamWords(after: string | null) {
   return prisma.$queryRaw<{ examBlueprintId: string; language: string }[]>`
     WITH pending AS (
-      SELECT DISTINCT b.id, lower(split_part(g.language,'-',1)) AS language
+      SELECT DISTINCT b.id, lower(split_part(replace(g.language,'_','-'),'-',1)) AS language
       FROM goals g JOIN exam_blueprints b ON b.id=g.exam_blueprint_id
-      LEFT JOIN exam_blueprint_words w ON w.exam_blueprint_id=b.id AND w.language=lower(split_part(g.language,'-',1))
-      WHERE w.worded_at IS NULL AND lower(split_part(g.language,'-',1)) <> lower(split_part(b.language,'-',1))
-        AND lower(split_part(g.language,'-',1)) = ANY(${[...SUPPORTED_LOCALES]}::text[])
+      LEFT JOIN exam_blueprint_words w ON w.exam_blueprint_id=b.id AND w.language=lower(split_part(replace(g.language,'_','-'),'-',1))
+      WHERE (w.worded_at IS NULL OR w.wording_due OR NOT w.registered OR w.worded_at < b.updated_at
+        OR EXISTS (SELECT 1 FROM source_change_notices n WHERE n.exam_blueprint_id=b.id AND n.message<>'' AND NOT (w.words ? n.message))
+        OR EXISTS (SELECT 1 FROM target_cutoffs c WHERE c.exam_blueprint_id=b.id AND c.status='found'
+          AND EXISTS (SELECT 1 FROM unnest(ARRAY[c.edition,c.quota,c.source_title]) caption WHERE caption<>'' AND NOT (w.words ? caption)))
+        OR EXISTS (SELECT 1 FROM exam_course_weights c WHERE c.exam_blueprint_id=b.id AND c.status='found'
+          AND EXISTS (SELECT 1 FROM unnest(ARRAY[c.edition,c.source_title]) caption WHERE caption<>'' AND NOT (w.words ? caption)))
+        OR EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(b.edition->'dates')='array' THEN b.edition->'dates' ELSE '[]' END) d
+          JOIN sources s ON s.id::text=d #>> '{citation,sourceId}' WHERE s.visibility='public' AND s.title<>'' AND NOT (w.words ? s.title))
+      ) AND lower(split_part(replace(g.language,'_','-'),'-',1)) <> lower(split_part(replace(b.language,'_','-'),'-',1))
+        AND lower(split_part(replace(g.language,'_','-'),'-',1)) = ANY(${[...SUPPORTED_LOCALES]}::text[])
         AND (${after}::uuid IS NULL OR b.id > ${after}::uuid)
     )
     SELECT id AS "examBlueprintId", language FROM pending

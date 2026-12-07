@@ -75,6 +75,7 @@ function withCheck({
 }
 
 export async function saveBlueprintStep({
+  deferred,
   board,
   check,
   identity,
@@ -84,6 +85,7 @@ export async function saveBlueprintStep({
   reread,
   sourceId,
 }: {
+  deferred?: string[];
   board: string | null;
   check: ReadingCheckInput | null;
   identity: ExamIdentity;
@@ -101,6 +103,7 @@ export async function saveBlueprintStep({
     const saved = await saveExamBlueprint({
       board,
       content: reading.content,
+      deferred,
       identity,
       notDownloaded,
       notice,

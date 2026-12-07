@@ -1,8 +1,8 @@
 import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
-import { start } from "workflow/api";
+import { describe, expect, it, vi } from "vitest";
+import { getRun, start } from "workflow/api";
+import { HookConflictError } from "workflow/errors";
 import { cliTokenFixture } from "../../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { sendStaffAuthorization } from "../_test-utils/staff-authorization";
 import { POST as post } from "./route";
@@ -25,18 +25,29 @@ describe(post, () => {
 
     await token([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
     const first = await post();
+
+    vi.mocked(start).mockRejectedValueOnce(
+      new HookConflictError("staff-exam-wording", "started-run"),
+    );
+
+    vi.mocked(getRun).mockReturnValue({
+      exists: Promise.resolve(true),
+      status: Promise.resolve("running"),
+    } as ReturnType<typeof getRun>);
+
     const repeated = await post();
 
-    const job = await prisma.staffJob.findFirstOrThrow({
-      where: { kind: "examWording", proposerId: user.id },
+    expect(first.status).toBe(202);
+    await expect(first.json()).resolves.toStrictEqual({ runId: "started-run" });
+    await expect(repeated.json()).resolves.toStrictEqual({ runId: "started-run" });
+    expect(start).toHaveBeenCalledTimes(2);
+
+    expect(start).toHaveBeenNthCalledWith(1, expect.any(Function), [], {
+      hook: { token: "staff-exam-wording" },
     });
 
-    expect(first.status).toBe(202);
-    await expect(first.json()).resolves.toMatchObject({ jobId: job.id, status: "started" });
-    await expect(repeated.json()).resolves.toMatchObject({ jobId: job.id, status: "joined" });
-
-    expect(start).toHaveBeenCalledWith(expect.any(Function), [job.id], {
-      hook: { token: `staff-exam-wording:${job.id}` },
+    expect(start).toHaveBeenNthCalledWith(2, expect.any(Function), [], {
+      hook: { token: "staff-exam-wording" },
     });
   });
 });

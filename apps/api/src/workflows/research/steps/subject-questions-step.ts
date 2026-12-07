@@ -49,6 +49,10 @@ export async function lookUpSubjectQuestionsStep(
   const finding = await findSubjectQuestionsStep(request);
 
   if (finding) {
-    await publishWithExamWords(() => saveSubjectQuestionsStep(finding), request.analytics, "later");
+    await publishWithExamWords(
+      (deferred) => saveSubjectQuestionsStep({ ...finding, deferred }),
+      request.analytics,
+      "later",
+    );
   }
 }

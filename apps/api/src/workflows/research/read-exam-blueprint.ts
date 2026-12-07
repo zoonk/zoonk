@@ -185,10 +185,11 @@ export async function readExamBlueprint({
   const notice = await writeNoticeStep({ analytics, identity, reading: withShares });
 
   const saved = await publishWithExamWords(
-    () =>
+    (deferred) =>
       saveBlueprintStep({
         board,
         check: shared && reading.problems ? { problems: reading.problems } : null,
+        deferred,
         identity,
         notDownloaded,
         notice,

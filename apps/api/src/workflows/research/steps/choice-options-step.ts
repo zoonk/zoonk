@@ -48,6 +48,10 @@ export async function lookUpChoiceOptionsStep(
   const finding = await findChoiceOptionsStep(request);
 
   if (finding) {
-    await publishWithExamWords(() => saveChoiceOptionsStep(finding), request.analytics, "later");
+    await publishWithExamWords(
+      (deferred) => saveChoiceOptionsStep({ ...finding, deferred }),
+      request.analytics,
+      "later",
+    );
   }
 }

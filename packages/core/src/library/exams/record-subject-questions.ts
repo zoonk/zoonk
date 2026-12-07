@@ -46,6 +46,7 @@ export async function findSubjectQuestionsLookup({
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */
 export async function recordSubjectQuestions({
+  deferred,
   board,
   edition,
   examBlueprintId,
@@ -53,6 +54,7 @@ export async function recordSubjectQuestions({
   source,
   subjects,
 }: {
+  deferred?: string[];
   board: string | null;
   edition: string | null;
   examBlueprintId: string;
@@ -85,7 +87,11 @@ export async function recordSubjectQuestions({
   await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, examBlueprintId);
 
-    await requireExamWording(tx, examBlueprintId, { structure: { pastQuestions } });
+    await requireExamWording(tx, examBlueprintId, {
+      deferred,
+      publishedAt: now,
+      structure: { pastQuestions },
+    });
 
     await tx.$executeRaw`
       UPDATE exam_blueprints

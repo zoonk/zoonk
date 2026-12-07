@@ -14,5 +14,5 @@ type ExamWordsRun = {
 /** After a reading or a lookup adds text, in every language the exam already has words in. */
 export async function keepExamWordsWhole(run: ExamWordsRun): Promise<void> {
   const languages = await listExamWordLanguagesStep(run.examBlueprintId);
-  await Promise.all(languages.map((language) => ensureExamWords({ ...run, language })));
+  await Promise.allSettled(languages.map((language) => ensureExamWords({ ...run, language })));
 }

@@ -47,6 +47,10 @@ export async function lookUpCourseWeightsStep(
   const finding = await findCourseWeightsStep(request);
 
   if (finding) {
-    await publishWithExamWords(() => saveCourseWeightsStep(finding), request.analytics, "later");
+    await publishWithExamWords(
+      (deferred) => saveCourseWeightsStep({ ...finding, deferred }),
+      request.analytics,
+      "later",
+    );
   }
 }

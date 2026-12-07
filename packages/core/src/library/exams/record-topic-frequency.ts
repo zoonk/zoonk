@@ -46,10 +46,12 @@ export async function findTopicFrequencyLookup({
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */
 export async function recordTopicFrequency({
+  deferred,
   complete = true,
   examBlueprintId,
   subjects,
 }: {
+  deferred?: string[];
   complete?: boolean;
   examBlueprintId: string;
   subjects: PastTopicFrequency["subjects"];
@@ -74,7 +76,11 @@ export async function recordTopicFrequency({
       ],
     };
 
-    await requireExamWording(tx, examBlueprintId, { structure: { pastTopicFrequency } });
+    await requireExamWording(tx, examBlueprintId, {
+      deferred,
+      publishedAt: now,
+      structure: { pastTopicFrequency },
+    });
 
     await tx.$executeRaw`
       UPDATE exam_blueprints

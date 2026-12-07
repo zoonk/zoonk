@@ -6,6 +6,7 @@ import { joinOptionSkills } from "../../plans/planner/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/planner/plan-state";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { toGoalCandidateExams } from "../exams/candidate-exams";
+import { MissingExamWordsError } from "../exams/words/exam-words";
 import {
   type LearnerExamBlueprint,
   readLearnerExamStructure,
@@ -150,8 +151,20 @@ export async function loadNoticeSubjects(
     return null;
   }
 
-  const blueprint = await toLearnerBlueprint({ blueprint: official, language }, db);
-  return noticeSubjects(readLearnerExamStructure(blueprint));
+  try {
+    const blueprint = await toLearnerBlueprint(
+      { blueprint: official, language, wording: "store" },
+      db,
+    );
+
+    return noticeSubjects(readLearnerExamStructure(blueprint));
+  } catch (error) {
+    if (error instanceof MissingExamWordsError) {
+      return null;
+    }
+
+    throw error;
+  }
 }
 
 /** Drops what the notice no longer asks from the shared graph in `language`, for a plan in it. */

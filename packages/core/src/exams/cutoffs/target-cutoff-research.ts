@@ -53,10 +53,12 @@ export async function findTargetCutoffLookup({
 
 /** Internal workflow bridge: the lookup must come from `findTargetCutoffLookup`. */
 export async function recordTargetCutoff({
+  deferred,
   finding,
   lookup,
   provenance,
 }: {
+  deferred?: string[];
   finding: TargetCutoffFinding;
   lookup: TargetCutoffLookup;
   provenance: { model: string; promptVersion: string; runId: string };
@@ -69,6 +71,7 @@ export async function recordTargetCutoff({
         captions: [finding.edition, finding.quota, finding.source?.title].flatMap((text) =>
           text ? [{ kind: "cutoffCaption", text }] : [],
         ),
+        deferred,
       });
     }
 
