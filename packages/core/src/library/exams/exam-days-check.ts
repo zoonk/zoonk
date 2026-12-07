@@ -1,6 +1,6 @@
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { type ExamDate, type ExamEdition } from "./blueprint-contract";
-import { findExactPassage } from "./passage-check";
+import { isPassageExactlyInDocument, normalizeText } from "./passage-check";
 
 type FoundDays = Exclude<ExamDaysFinding, { status: "unknown" }>;
 
@@ -28,12 +28,18 @@ function isQuoted({ passage, text }: { passage: string; text: string }): boolean
     .map((part) => part.trim())
     .filter((part) => part.length > 0);
 
+  const document = normalizeText(text);
+
   const end = parts.reduce<number | null>((after, part) => {
-    const at = after === null ? -1 : findExactPassage({ after, passage: part, text });
+    const at = after === null ? -1 : document.indexOf(normalizeText(part), after);
     return at < 0 ? null : at + 1;
   }, 0);
 
-  return parts.length > 0 && end !== null;
+  return (
+    parts.length > 0 &&
+    end !== null &&
+    parts.every((part) => isPassageExactlyInDocument({ passage: part, text }))
+  );
 }
 
 /** The quoted line itself states the day of the month, so a real line can't carry another day. */
@@ -57,8 +63,7 @@ function toHost(url: string | null): string | null {
 
 function toSite(host: string): string {
   const labels = host.split(".");
-  const tld = labels.at(-1) ?? "";
-  const second = labels.at(-2) ?? "";
+  const [tld = "", second = ""] = labels.toReversed();
 
   const keeps =
     labels.length > 2 && tld.length === COUNTRY_CODE_LENGTH && second.length <= SHORT_SECOND_LEVEL
@@ -69,13 +74,8 @@ function toSite(host: string): string {
 }
 
 function isGovernmentHost(host: string): boolean {
-  const labels = host.split(".");
-  const tld = labels.at(-1) ?? "";
-
-  return (
-    tld === "gov" ||
-    (tld.length === COUNTRY_CODE_LENGTH && GOVERNMENT_LABELS.has(labels.at(-2) ?? ""))
-  );
+  const [tld = "", second = ""] = host.split(".").toReversed();
+  return tld === "gov" || (tld.length === COUNTRY_CODE_LENGTH && GOVERNMENT_LABELS.has(second));
 }
 
 /** A timetable counts only from the exam's own sites (its notice's and sources') or a government's. */

@@ -23,7 +23,7 @@ function normalizeLines(text: string): string {
     .trim();
 }
 
-function normalizeText(text: string): string {
+export function normalizeText(text: string): string {
   return normalizeLines(text).replaceAll("\n", " ");
 }
 
@@ -371,23 +371,6 @@ export function isPassageExactlyInDocument({
   return (
     isLongEnough(normalizedPassage) && checkedDocument(text).normalized.includes(normalizedPassage)
   );
-}
-
-/** Where the normalized document holds the passage word for word from `after` on, else -1. */
-export function findExactPassage({
-  after = 0,
-  passage,
-  text,
-}: {
-  after?: number;
-  passage: string;
-  text: string;
-}): number {
-  const normalizedPassage = normalizeText(passage);
-
-  return isLongEnough(normalizedPassage)
-    ? checkedDocument(text).normalized.indexOf(normalizedPassage, after)
-    : -1;
 }
 
 /**
