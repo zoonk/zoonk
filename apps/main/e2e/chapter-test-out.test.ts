@@ -23,6 +23,7 @@ import {
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { type Page, expect, test } from "./fixtures";
+import { followRun } from "./generation-run";
 import { sortSteps } from "./onboarding-fixtures";
 import { openAs, pressThrough } from "./study-day";
 
@@ -131,7 +132,12 @@ async function createTestOutLearner() {
     }),
   ]);
 
-  return { chapterId: chapters[0]?.id ?? "", goal, user };
+  return {
+    chapterId: chapters[0]?.id ?? "",
+    goal,
+    unwrittenChapterId: chapters[1]?.id ?? "",
+    user,
+  };
 }
 
 /** Each kind of question takes its own answer: a pick, picks, an order or pairs. */
@@ -167,6 +173,21 @@ async function answerRight(page: Page) {
 }
 
 test.describe("A chapter's test", () => {
+  test("reopened from an old link whose run ended without its questions, says writing them failed and offers Try again", async ({
+    browser,
+  }) => {
+    const { unwrittenChapterId, user } = await createTestOutLearner();
+    const page = await openAs(browser, user);
+    const runId = `wrun_${crypto.randomUUID()}`;
+
+    // Days after a run ends, its events are gone and only its status is left.
+    await followRun({ events: [], page, runId, status: "completed" });
+    await page.goto(`/test-out/${unwrittenChapterId}?run=${runId}`);
+
+    await expect(page.getByText("Something went wrong on our side")).toBeVisible();
+    await expect(page.getByRole("button", { exact: true, name: "Try again" })).toBeVisible();
+  });
+
   test("passes with every kind of question answered right, tells it on its own page, then what it earned, and Enter goes back to the chapter", async ({
     browser,
   }) => {
