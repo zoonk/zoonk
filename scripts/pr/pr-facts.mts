@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { z } from "zod";
+import { type ReviewGrowth, readReviewGrowth } from "./review-growth.mts";
 
 const statusContextSchema = z.object({ context: z.string(), state: z.string() });
 
@@ -44,6 +45,7 @@ export type PrFacts = {
   number: number;
   open: boolean;
   requiredChecks: string[];
+  reviewGrowth: ReviewGrowth | null;
   reviewersNotStarted: string[];
   reviewersWorking: string[];
   runningWorkflows: string[];
@@ -277,6 +279,8 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     .filter(Boolean)
     .map((line) => issueCommentSchema.parse(JSON.parse(line)));
 
+  const readyTimes = readyOutput.split("\n").filter(Boolean);
+
   const codexRequested = codexRequestedAt({
     comments,
     openedAt: view.createdAt,
@@ -284,7 +288,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
       .map((run) => run.createdAt)
       .toSorted()
       .at(0),
-    readyTimes: readyOutput.split("\n").filter(Boolean),
+    readyTimes,
   });
 
   const codex = codexReviewOf(comments, codexRequested);
@@ -304,6 +308,15 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
       ? ["Codex"]
       : [];
 
+  const reviewGrowth = view.isDraft
+    ? null
+    : await readReviewGrowth({
+        gh,
+        number: view.number,
+        readyAt: readyTimes.toSorted().at(0) ?? view.createdAt,
+        repository,
+      });
+
   const checks = latestChecks(view.statusCheckRollup).map((check) => checkOutcome(check));
 
   return {
@@ -316,6 +329,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     number: view.number,
     open: view.state === "OPEN",
     requiredChecks,
+    reviewGrowth,
     reviewersNotStarted: codex.started || reviewersWorking.length > 0 ? [] : ["Codex"],
     reviewersWorking,
     runningWorkflows: runs.filter((run) => run.status !== "completed").map((run) => run.name),

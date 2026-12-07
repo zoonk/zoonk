@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { type PrFacts } from "./pr-facts.mts";
-import { opensWithOutcome, prProgress } from "./status.mts";
+import { opensWithOutcome, prProgress, reviewGrowthNote } from "./status.mts";
 
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
@@ -16,6 +16,7 @@ function facts(overrides: Partial<PrFacts> = {}): PrFacts {
     number: 1,
     open: true,
     requiredChecks: ["code-quality", "vitest"],
+    reviewGrowth: null,
     reviewersNotStarted: [],
     reviewersWorking: [],
     runningWorkflows: [],
@@ -139,4 +140,12 @@ test("an Outcome section counts only as the body's first heading, with something
   expect(opensWithOutcome("## Outcome\n\n<!-- to do -->\n\n## What changes")).toBe(false);
   expect(opensWithOutcome("## What changes\n\nA check.\n\n## Outcome\n\nLater.")).toBe(false);
   expect(opensWithOutcome("Example:\n\n```md\n## Outcome\n\nText\n```")).toBe(false);
+});
+
+test("commits after the PR was marked ready that change half as many lines as the branch get a note, and small fixes don't", () => {
+  expect(reviewGrowthNote({ afterReady: 4600, branch: 5080 })).toContain("changed 4600 lines");
+  expect(reviewGrowthNote({ afterReady: 300, branch: 600 })).not.toBeNull();
+  expect(reviewGrowthNote({ afterReady: 250, branch: 1200 })).toBeNull();
+  expect(reviewGrowthNote({ afterReady: 150, branch: 160 })).toBeNull();
+  expect(reviewGrowthNote(null)).toBeNull();
 });
