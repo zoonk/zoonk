@@ -443,18 +443,16 @@ struct ScheduleQuestion: View {
       }
 
       if studiesOnWeekends {
-        Toggle(
+        SettingToggle(
           isOn: Binding(
             get: { weekendOn },
             set: { on in
               weekendOn = on
               weekendPicked = nil
-            })
-        ) {
-          Text(
+            }),
+          title: Text(
             "Different time on weekends", tableName: "Onboarding",
-            comment: "Switch giving Saturday and Sunday their own study time")
-        }
+            comment: "Switch giving Saturday and Sunday their own study time"))
       }
 
       if studiesOnWeekends, weekendOn {
@@ -470,6 +468,7 @@ struct ScheduleQuestion: View {
           Text("Weekend time", tableName: "Onboarding")
         }
         .pickerStyle(.menu)
+        .layoutCellControl("picker")
       }
     } header: {
       SectionTitle(
