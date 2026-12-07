@@ -45,7 +45,8 @@ const OWNERS: Record<string, string> = {
     "The mind-map reader is its own task screen with no split; closing it is leaving the review.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
-  "Features/Onboarding/GoalSetupScreen.swift: startingOver": "Goal setup's steps have no split.",
+  "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":
+    "GoalSteps owns the pending dismissal and restart above the step screens that can relayout.",
   "Features/Onboarding/GoalStartScreen.swift: creation":
     "The draft's visit (DraftCreation): leaving it is the end its create waits for.",
   "Features/Onboarding/GoalStartScreen.swift: materialDraft, sending":

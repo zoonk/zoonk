@@ -47,22 +47,56 @@ final class GoalSetupFlowTests: XCTestCase {
     }
   }
 
-  func testAFailedSaveStaysOnTheScreenShownAndTryAgainSendsItAgain() async throws {
+  func testFinishLaterWaitsForTheLastQueuedAnswerToSave() async throws {
     let server = HeldAnswers()
     let steps: [Step] = [.level, .studies, .watch]
     let flow = flow(steps, server: server)
+    var didClose = false
+
+    flow.answer(level, for: .level, steps: steps, waits: false)
+    flow.answer(skip, for: .studies, steps: steps, waits: false)
+    try await waitForTestCondition("The first answer never went out") { server.isHolding }
+
+    flow.leave(from: .finishLater) { didClose = true }
+    XCTAssertEqual(flow.leavingFrom, .finishLater)
+    XCTAssertFalse(didClose)
+
+    server.reply([.studies, .watch])
+    try await waitForTestCondition("The second answer never went out") {
+      server.sentQuestions == ["level", "skipProfile"]
+    }
+    XCTAssertEqual(flow.leavingFrom, .finishLater)
+    XCTAssertFalse(didClose)
+
+    server.reply([.plan])
+    try await waitForTestCondition("Setup never closed after saving both answers") { didClose }
+    XCTAssertNil(flow.leavingFrom)
+  }
+
+  func testAFailedSaveKeepsSetupOpenAndTryAgainSendsItAgain() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+    var didClose = false
 
     flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
     try await waitForTestCondition("The answer never went out") { server.isHolding }
+    flow.leave(from: .close) { didClose = true }
+    XCTAssertEqual(flow.leavingFrom, .close)
     server.fail(OnboardingError.failed(.network))
     try await waitForTestCondition("The failure never showed") { flow.answers.queue.failed }
 
     XCTAssertEqual(flow.answers.current, .studies)
     XCTAssertFalse(server.isHolding)
+    XCTAssertFalse(didClose)
+    XCTAssertNil(flow.leavingFrom)
 
     flow.retry()
     try await waitForTestCondition("Try again sent nothing") { server.isHolding }
     XCTAssertEqual(server.sentQuestions, ["level", "level"])
+    server.reply([.studies, .watch])
+    try await waitForTestCondition("The retry never saved") { flow.answers.queue.answers.isEmpty }
+    XCTAssertFalse(didClose)
   }
 
   func testAnAnswerPastItsDeadlineFailsWithoutWaitingForItsReply() async throws {

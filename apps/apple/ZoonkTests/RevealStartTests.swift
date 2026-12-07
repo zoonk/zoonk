@@ -5,6 +5,26 @@ import XCTest
 /// The plan's reveal, in setup or on Today, has one way in: it names lesson 1 and opens it.
 @MainActor
 final class RevealStartTests: XCTestCase {
+  func testOnlySetupRepeatsTheGoalNameBelowTheRevealTitle() {
+    let goalName = "Understand the stock market"
+
+    XCTAssertEqual(RevealHeading(goalName: goalName, placement: .setup).goalLine, goalName)
+    XCTAssertNil(RevealHeading(goalName: goalName, placement: .today).goalLine)
+  }
+
+  func testRevealKeepsItsPlanPaneBesideTheColumnWithTheSidebarOpen() {
+    let compactWindow: CGFloat = 1_032
+    let wideWindow: CGFloat = 1_040
+    let content = PaneSpace(width: wideWindow - 280)
+
+    XCTAssertEqual(
+      content.pages(primaryShare: 0.55, stacked: false, breakpointWidth: wideWindow),
+      .init(primary: 400, gap: 0))
+    XCTAssertNotNil(PaneSpace(width: wideWindow).pages(primaryShare: 0.55, stacked: false))
+    XCTAssertNil(content.pages(primaryShare: 0.55, stacked: false, breakpointWidth: compactWindow))
+    XCTAssertNil(content.pages(primaryShare: 0.55, stacked: true, breakpointWidth: wideWindow))
+  }
+
   func testStartLessonOneEndsTheRevealThenOpensTheLesson() async throws {
     let router = AppRouter()
     var done: [String] = []
