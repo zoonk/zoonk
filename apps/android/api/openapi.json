@@ -68232,7 +68232,7 @@
           },
           "result": {
             "nullable": true,
-            "description": "Set once the run completed",
+            "description": "Set once the run completed; null again once the run's data passes storage retention (days after it ended)",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ResearchResultMissing"

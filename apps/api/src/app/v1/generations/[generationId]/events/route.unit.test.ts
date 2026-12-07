@@ -47,6 +47,27 @@ function expiredRun(status: string) {
   } as unknown as ReturnType<typeof getRun>);
 }
 
+/** The run's data expires between reading its first event and its second. */
+function expiringRun() {
+  const first = WRITTEN[0] ?? "";
+  const expired = new StreamExpiredError("Stream expired", RUN_ID, `strm_${RUN_ID}_user`);
+
+  const getReadable = () =>
+    Object.assign(
+      new ReadableStream<string>({
+        pull: (controller) => controller.error(expired),
+        start: (controller) => controller.enqueue(first),
+      }),
+      { getTailIndex: () => Promise.resolve(WRITTEN.length - 1) },
+    );
+
+  vi.mocked(getRun).mockReturnValue({
+    exists: Promise.resolve(true),
+    getReadable,
+    status: Promise.resolve("completed"),
+  } as unknown as ReturnType<typeof getRun>);
+}
+
 /** What the stream sent, or null when it was still open a second later. */
 async function readEvents(startIndex?: number, namespace?: string): Promise<string | null> {
   const query = new URLSearchParams();
@@ -97,6 +118,12 @@ describe("GET /v1/generations/{generationId}/events", () => {
       await expect(readEvents()).resolves.toBe("");
     },
   );
+
+  it("ends after what it sent when the run's events expire while it reads them", async () => {
+    expiringRun();
+
+    await expect(readEvents()).resolves.toBe(WRITTEN[0]);
+  });
 
   it("resumes the requested mock paper stream even after its run ended", async () => {
     const getReadable = cancelledRun();

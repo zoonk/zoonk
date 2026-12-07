@@ -3,30 +3,13 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { generationPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { workflowEventsQuerySchema } from "@/lib/openapi/schemas/workflows";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
-import { hasRunEnded, readRunState } from "@/workflows/_shared/run-activity";
-import { StreamExpiredError } from "@workflow/errors";
-import { safeAsync } from "@zoonk/utils/error";
+import { hasRunEnded, readRunState, readUnlessExpired } from "@/workflows/_shared/run-activity";
 import { getRun } from "workflow/api";
 
 const SSE_HEADERS = {
   "Cache-Control": "no-cache, no-transform",
   "Content-Type": "text/event-stream",
 };
-
-/** Workflow drops an ended run's events once it passes storage retention, but keeps its status. */
-async function readTailIndex(readable: { getTailIndex: () => Promise<number> }) {
-  const { data, error } = await safeAsync(() => readable.getTailIndex());
-
-  if (StreamExpiredError.is(error)) {
-    return null;
-  }
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
-}
 
 /**
  * What an ended run wrote, then the end. Workflow can leave a cancelled run's stream open
@@ -37,7 +20,7 @@ async function writtenEvents(
   { namespace, startIndex = 0 }: { namespace?: string; startIndex?: number },
 ): Promise<ReadableStream<string> | string> {
   const readable = getRun(runId).getReadable<string>({ namespace, startIndex });
-  const tailIndex = await readTailIndex(readable);
+  const tailIndex = await readUnlessExpired(() => readable.getTailIndex());
 
   if (tailIndex === null) {
     return "";
@@ -49,11 +32,11 @@ async function writtenEvents(
   return new ReadableStream<string>({
     cancel: (reason) => reader.cancel(reason),
     async pull(controller) {
-      const next = left > 0 ? await reader.read() : null;
+      const next = left > 0 ? await readUnlessExpired(() => reader.read()) : null;
 
       if (!next || next.done) {
         controller.close();
-        await reader.cancel();
+        await readUnlessExpired(() => reader.cancel());
         return;
       }
 
