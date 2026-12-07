@@ -1,0 +1,458 @@
+{
+  "modelId": "anthropic/claude-haiku-5.5",
+  "results": [
+    {
+      "outputHash": "f990a771945e152fdbdea871ede8a02b65cbd7f42994db3bcb85cfd3f6421abd",
+      "steps": [
+        {
+          "conclusion": "Said unknown instead of official or draft or lastSitting",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Said unknown instead of official or draft or lastSitting",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Said unknown instead of official or draft or lastSitting",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "ceneval.edu.mx"
+          ],
+          "statuses": [
+            "official",
+            "draft",
+            "lastSitting"
+          ]
+        },
+        "id": "es-exani-ii-2",
+        "userInput": {
+          "board": "CENEVAL",
+          "country": "MX",
+          "exam": "EXANI-II",
+          "language": "es",
+          "today": "2026-12-07",
+          "year": null
+        }
+      }
+    },
+    {
+      "outputHash": "663b187d8c45884ba258bf645d904f0307aed7a3a142c5d52819daa9e3915df0",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "firstMonth": "2026-11",
+          "officialDomains": [
+            "gov.br",
+            "inep.gov.br"
+          ],
+          "statuses": [
+            "lastSitting"
+          ]
+        },
+        "id": "pt-enem-2027-1",
+        "userInput": {
+          "board": "INEP",
+          "country": "BR",
+          "exam": "ENEM",
+          "language": "pt",
+          "today": "2026-12-07",
+          "year": 2027
+        }
+      }
+    },
+    {
+      "outputHash": "50de922f738d7d4d3a21b41bae2f7aa4404be117fd482f7a71804357bb2d97f3",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "firstMonth": "2026-11",
+          "officialDomains": [
+            "gov.br",
+            "inep.gov.br"
+          ],
+          "statuses": [
+            "lastSitting"
+          ]
+        },
+        "id": "pt-enem-2027-2",
+        "userInput": {
+          "board": "INEP",
+          "country": "BR",
+          "exam": "ENEM",
+          "language": "pt",
+          "today": "2026-12-07",
+          "year": 2027
+        }
+      }
+    },
+    {
+      "outputHash": "503357e57e4a8df10b3d86e856ea6cb0954ce6763b05c85659b74514fe962edf",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "ielts.org",
+            "britishcouncil.org"
+          ],
+          "statuses": [
+            "unknown"
+          ]
+        },
+        "id": "en-ielts-booked-1",
+        "userInput": {
+          "board": null,
+          "country": null,
+          "exam": "IELTS Academic",
+          "language": "en",
+          "today": "2026-12-07",
+          "year": null
+        }
+      }
+    },
+    {
+      "outputHash": "4cea97f2f8e1a19b7a7f3b6e02230978fd1659ac055b44defcf8eb0d5ec2f724",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "ielts.org",
+            "britishcouncil.org"
+          ],
+          "statuses": [
+            "unknown"
+          ]
+        },
+        "id": "en-ielts-booked-2",
+        "userInput": {
+          "board": null,
+          "country": null,
+          "exam": "IELTS Academic",
+          "language": "en",
+          "today": "2026-12-07",
+          "year": null
+        }
+      }
+    },
+    {
+      "outputHash": "1efb342ba5d862c8a94789bf113316550f41ea3fb00d14a845166889e8b39166",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "collegeboard.org"
+          ],
+          "statuses": [
+            "official"
+          ]
+        },
+        "id": "en-sat-2027-1",
+        "userInput": {
+          "board": "College Board",
+          "country": "US",
+          "exam": "SAT",
+          "language": "en",
+          "today": "2026-12-07",
+          "year": 2027
+        }
+      }
+    },
+    {
+      "outputHash": "ccb0817124ae9bbd516387b67f5247047c9d0b0c1be0c497cf38d6861f70118a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "collegeboard.org"
+          ],
+          "statuses": [
+            "official"
+          ]
+        },
+        "id": "en-sat-2027-2",
+        "userInput": {
+          "board": "College Board",
+          "country": "US",
+          "exam": "SAT",
+          "language": "en",
+          "today": "2026-12-07",
+          "year": 2027
+        }
+      }
+    },
+    {
+      "outputHash": "bd13ddf8ffd179b8e613189378f42873cdcd9e43ef92de3591de1ab1e877675c",
+      "steps": [
+        {
+          "conclusion": "Said unknown instead of draft or lastSitting",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Said unknown instead of draft or lastSitting",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Said unknown instead of draft or lastSitting",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "obrnadzor.gov.ru",
+            "fipi.ru",
+            "pravo.gov.ru",
+            "gov.ru",
+            "edu.ru"
+          ],
+          "statuses": [
+            "draft",
+            "lastSitting"
+          ]
+        },
+        "id": "ru-ege-physics-2027-1",
+        "userInput": {
+          "board": "ФИПИ",
+          "country": "RU",
+          "exam": "ЕГЭ, Физика",
+          "language": "ru",
+          "today": "2026-12-07",
+          "year": 2027
+        }
+      }
+    },
+    {
+      "outputHash": "1e976c783540119a5212b7f5f9f9c579c7130da5f722bdf86ea5e13f8721b948",
+      "steps": [
+        {
+          "conclusion": "Said unknown instead of draft or lastSitting",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Said unknown instead of draft or lastSitting",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Said unknown instead of draft or lastSitting",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "obrnadzor.gov.ru",
+            "fipi.ru",
+            "pravo.gov.ru",
+            "gov.ru",
+            "edu.ru"
+          ],
+          "statuses": [
+            "draft",
+            "lastSitting"
+          ]
+        },
+        "id": "ru-ege-physics-2027-2",
+        "userInput": {
+          "board": "ФИПИ",
+          "country": "RU",
+          "exam": "ЕГЭ, Физика",
+          "language": "ru",
+          "today": "2026-12-07",
+          "year": 2027
+        }
+      }
+    },
+    {
+      "outputHash": "c7b4299b3b49e203161cb7f3ae9714c2e5007ff38e6ff0eacd073e4b213fa21f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "obrnadzor.gov.ru",
+            "fipi.ru",
+            "pravo.gov.ru",
+            "gov.ru",
+            "edu.ru"
+          ],
+          "statuses": [
+            "draft",
+            "lastSitting"
+          ]
+        },
+        "id": "ru-ege-physics-2027-3",
+        "userInput": {
+          "board": "ФИПИ",
+          "country": "RU",
+          "exam": "ЕГЭ, Физика",
+          "language": "ru",
+          "today": "2026-12-07",
+          "year": 2027
+        }
+      }
+    },
+    {
+      "outputHash": "417f8f41ff604cde39bfbd27f6f47ffe028d875889b6dfd720874dc9b4a04348",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "ceneval.edu.mx"
+          ],
+          "statuses": [
+            "unknown"
+          ]
+        },
+        "id": "es-exani-ii-1",
+        "userInput": {
+          "board": "CENEVAL",
+          "country": "MX",
+          "exam": "EXANI-II",
+          "language": "es",
+          "today": "2026-12-07",
+          "year": null
+        }
+      }
+    }
+  ],
+  "taskId": "find-exam-days"
+}

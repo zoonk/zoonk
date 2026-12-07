@@ -269,14 +269,19 @@ msgid "Source: {source}"
 msgstr "Fuente: {source}"
 
 #: src/_components/days-left.tsx
+msgctxt "daysLeft.8PP61v"
+msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
+msgstr "{days, plural, =0 {Llegó el día} one {Queda # día} other {Quedan # días}}"
+
+#: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
 msgstr "{days, plural, one {Queda ~# día} other {Quedan ~# días}}"
 
 #: src/_components/days-left.tsx
-msgctxt "daysLeft.8PP61v"
-msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {Llegó el día} one {Queda # día} other {Quedan # días}}"
+msgctxt "daysLeft.1L3MIn"
+msgid "Day not set yet"
+msgstr "Día aún sin definir"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.qYeHQe"
@@ -1416,6 +1421,7 @@ msgstr "{done, number} de {total, number}"
 
 #: src/_utils/iso-date.ts
 #: src/exam/exam-labels.tsx
+#: src/plan/plan-date.tsx
 msgctxt "7KwTGn"
 msgid "~{date}"
 msgstr "~{date}"
@@ -3478,10 +3484,11 @@ msgctxt "sUmQE0"
 msgid "Estimated dates"
 msgstr "Fechas estimadas"
 
+#. Opened from the Estimated dates tag
 #: src/exam/exam-hero.tsx
-msgctxt "TEnkdT"
-msgid "From past editions. We'll tell you when the official dates are out."
-msgstr "Basadas en ediciones anteriores. Te avisaremos cuando se publiquen las fechas oficiales."
+msgctxt "MUf1_y"
+msgid "The official dates aren't out yet. We'll tell you when they are."
+msgstr "Aún no se publican las fechas oficiales. Te avisaremos cuando estén disponibles."
 
 #: src/exam/exam-hero.tsx
 #: src/mock/mock-intro.tsx
@@ -5169,11 +5176,6 @@ msgstr "En pausa"
 msgctxt "53oGbg"
 msgid "Your schedule"
 msgstr "Tu calendario"
-
-#: src/journey/plan-top.tsx
-msgctxt "khrHGq"
-msgid "{days, plural, =0 {Today} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {Hoy} one {Queda # día} other {Quedan # días}}"
 
 #: src/journey/plan-top.tsx
 msgctxt "VnP0TP"
@@ -9453,6 +9455,7 @@ msgstr "Fecha de finalización"
 
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/understood-date-row.ts
+#: src/plan/plan-date.tsx
 msgctxt "bpAaId"
 msgid "To be confirmed"
 msgstr "Por confirmar"
@@ -13864,6 +13867,11 @@ msgstr "Ajustemos tu plan al tiempo que queda."
 msgctxt "v5e5kt"
 msgid "Adjust your plan"
 msgstr "Ajustar tu plan"
+
+#: src/today/today-heading.tsx
+msgctxt "jgcSVI"
+msgid "{exam} in {days, plural, one {~# day} other {~# days}}"
+msgstr "{exam} en {days, plural, one {~# día} other {~# días}}"
 
 #: src/today/today-heading.tsx
 msgctxt "Viq1rs"

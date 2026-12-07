@@ -77,6 +77,62 @@ async function plannedExam({
   return { blueprint, goal, library, user };
 }
 
+function toDate(date: string) {
+  return { citation, date, kind: "exam", label: "Exam", startTime: null };
+}
+
+/** An exam on the organizer's days, planned before anyone knew them. */
+async function plannedOfficialExam() {
+  const [user, blueprint, library] = await Promise.all([
+    userFixture(),
+    examBlueprint({ days: [], year: 2020 }),
+    planLibraryFixture({ skills: [{ lessons: 1 }, { lessons: 1 }] }),
+  ]);
+
+  const { goal } = await unplannedGoalFixture({
+    details: { examDay: "official", examName: "Test Exam", examYear: 2020 },
+    examBlueprintId: blueprint.id,
+    kind: "exam",
+    settings: { startDate: TODAY },
+    userId: user.id,
+  });
+
+  mockSession(user.id);
+  await createGoalPlan({ goalId: goal.id, graph: library.graph });
+
+  return { blueprint, goal };
+}
+
+function setEdition({
+  blueprintId,
+  days,
+  expectedFrom,
+}: {
+  blueprintId: string;
+  days: string[];
+  expectedFrom: string[];
+}) {
+  return prisma.examBlueprint.update({
+    data: {
+      edition: {
+        check: null,
+        citations: [],
+        dates: days.map((date) => toDate(date)),
+        expectedFrom: {
+          checkedAt: NOW.toISOString(),
+          dates: expectedFrom.map((date) => toDate(date)),
+        },
+        noticeUrl: null,
+        questionCount: null,
+        sourceHash: null,
+        timeZone: null,
+        year: 2020,
+      },
+    },
+    where: { id: blueprintId },
+  });
+}
+
 async function readTargetDate(goalId: string): Promise<string | null> {
   const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
   return goal.targetDate?.toISOString().slice(0, 10) ?? null;
@@ -176,7 +232,7 @@ describe(proposeNoticeChange, () => {
     await expect(proposeNoticeChange({ goalId: sameDay.goal.id })).resolves.toBe("none");
   });
 
-  it("proposes a better estimate for a date the plan took from the notice, never for the learner's own", async () => {
+  it("moves a date the plan took from the notice to a better estimate of its sitting without asking", async () => {
     const { blueprint, goal, library } = await plannedExam({
       days: ["2019-11-03"],
       targetDate: null,
@@ -205,17 +261,63 @@ describe(proposeNoticeChange, () => {
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-01");
 
+    await expect(proposeNoticeChange({ goalId: goal.id })).resolves.toBe("none");
+    await expect(findProposals(goal.id)).resolves.toHaveLength(0);
+    await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-08");
+  });
+
+  it("offers a seen plan with no date its expected day, then takes the official day of that sitting without asking", async () => {
+    const { blueprint, goal } = await plannedOfficialExam();
+
+    await expect(readTargetDate(goal.id)).resolves.toBeNull();
+
+    await setEdition({ blueprintId: blueprint.id, days: [], expectedFrom: ["2019-11-07"] });
+
     await expect(proposeNoticeChange({ goalId: goal.id })).resolves.toBe("proposed");
 
     const [proposal] = await findProposals(goal.id);
 
     expect(proposal?.payload).toMatchObject({
-      operations: [{ estimated: true, kind: "setNoticeDate", targetDate: "2020-11-08" }],
+      operations: [{ estimated: true, kind: "setNoticeDate", targetDate: "2020-11-05" }],
     });
 
     await decide({ changeId: proposal?.id ?? "", goalId: goal.id, status: "applied" });
 
-    await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-08");
+    await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-05");
+
+    await setEdition({
+      blueprintId: blueprint.id,
+      days: ["2020-11-10"],
+      expectedFrom: ["2019-11-07"],
+    });
+
+    await expect(proposeNoticeChange({ goalId: goal.id })).resolves.toBe("none");
+    await expect(findProposals(goal.id)).resolves.toHaveLength(0);
+    await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-10");
+  });
+
+  it("asks before moving an expected day to an official one weeks away", async () => {
+    const { blueprint, goal } = await plannedOfficialExam();
+
+    await setEdition({ blueprintId: blueprint.id, days: [], expectedFrom: ["2019-11-07"] });
+    await proposeNoticeChange({ goalId: goal.id });
+    const [first] = await findProposals(goal.id);
+    await decide({ changeId: first?.id ?? "", goalId: goal.id, status: "applied" });
+
+    await setEdition({
+      blueprintId: blueprint.id,
+      days: ["2020-12-03"],
+      expectedFrom: ["2019-11-07"],
+    });
+
+    await expect(proposeNoticeChange({ goalId: goal.id })).resolves.toBe("proposed");
+    await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-05");
+
+    const [proposal] = await findProposals(goal.id);
+
+    expect(proposal?.payload).toMatchObject({
+      operations: [{ estimated: false, kind: "setNoticeDate", targetDate: "2020-12-03" }],
+    });
   });
 
   it("follows the notice's day without asking when it's read before the learner saw the plan", async () => {

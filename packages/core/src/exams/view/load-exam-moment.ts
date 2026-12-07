@@ -11,7 +11,7 @@ import {
 } from "../../plans/_utils/load-short-plan-day";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { parsePlanPhases } from "../../plans/planner/plan-state";
-import { getExamCalendar, toExamDates } from "../_utils/exam-calendar";
+import { getExamCalendar, toStageDates } from "../_utils/exam-calendar";
 import { getExamName } from "../exam-name";
 import {
   getExamDayChecklist,
@@ -69,7 +69,7 @@ export async function loadExamMoment({
   ]);
 
   const calendar = getExamCalendar({ blueprint, goal });
-  const stage = getExamStage({ examDays: toExamDates(calendar), finalStretchStart, today });
+  const stage = getExamStage({ examDays: toStageDates(calendar), finalStretchStart, today });
 
   if (stage === "preparing") {
     return null;

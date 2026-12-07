@@ -2,13 +2,9 @@ import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { isContradiction } from "@zoonk/core/library/exams/reading-check";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
-import {
-  listNoticeGoalsStep,
-  logNoticeRepairFailureStep,
-  prepareNoticeGraphRepairStep,
-  repairNoticePlanStep,
-} from "../goals/steps/notice-steps";
+import { prepareNoticeGraphRepairStep, repairNoticePlanStep } from "../goals/steps/notice-steps";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
+import { forEachNoticeGoal } from "./notice-goals";
 import { readDomainSharesStep } from "./steps/domain-shares-step";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
@@ -70,34 +66,18 @@ export async function updateExamNoticePlans({
     return;
   }
 
-  let after: string | null = null;
-
-  do {
-    // oxlint-disable-next-line no-await-in-loop -- Each page starts after the last one's goal.
-    const page = await listNoticeGoalsStep({ after, examBlueprintId, exceptGoalId });
-
-    for (const goalId of page.goalIds) {
-      try {
-        // oxlint-disable-next-line no-await-in-loop -- One replan per blueprint at a time.
-        await repairNoticePlanStep({
-          blueprintId: examBlueprintId,
-          droppedSkillIds,
-          goalId,
-          movesExamDays,
-          noticeId,
-        });
-      } catch (error) {
-        // oxlint-disable-next-line no-await-in-loop -- Report a failed goal before continuing.
-        await logNoticeRepairFailureStep({
-          blueprintId: examBlueprintId,
-          error: String(error),
-          goalId,
-        });
-      }
-    }
-
-    after = page.next;
-  } while (after);
+  await forEachNoticeGoal({
+    examBlueprintId,
+    exceptGoalId,
+    update: (goalId) =>
+      repairNoticePlanStep({
+        blueprintId: examBlueprintId,
+        droppedSkillIds,
+        goalId,
+        movesExamDays,
+        noticeId,
+      }),
+  });
 }
 
 async function extractBlueprintWithCorrections(input: Parameters<typeof extractBlueprint>[0]) {

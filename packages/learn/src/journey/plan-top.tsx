@@ -6,6 +6,7 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { DaysLeft, useDaysLeftText } from "../_components/days-left";
 import { MonthYear } from "../_components/finish-readout";
 import { type PhasePart, PhasesMeter } from "../_components/phases-meter";
 import { useFormatIsoDate } from "../_utils/iso-date";
@@ -24,6 +25,7 @@ const END_READOUT_CLASS = "text-readout text-2xl leading-none";
 /** Until when: the days left to a date the learner or the exam set, else the month the plan finishes. */
 export function PlanEndReadout() {
   const t = useExtracted();
+  const daysLeftText = useDaysLeftText();
   const { goal, paused = false, plan, today } = usePlanScreen();
   const finish = useRoadmapFinish();
   const { targetDate, targetDateEstimated } = plan.schedule;
@@ -33,9 +35,12 @@ export function PlanEndReadout() {
   if (days !== null && (exam || !targetDateEstimated)) {
     return (
       <span className={cn(END_READOUT_CLASS, "shrink-0")} data-slot="plan-end-readout">
-        <BigQuantity>
-          {t("{days, plural, =0 {Today} one {# day left} other {# days left}}", { days })}
-        </BigQuantity>
+        <span aria-hidden="true">
+          <BigQuantity>{daysLeftText(days, { estimated: targetDateEstimated })}</BigQuantity>
+        </span>
+        <span className="sr-only">
+          <DaysLeft days={days} estimated={targetDateEstimated} />
+        </span>
       </span>
     );
   }

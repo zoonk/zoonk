@@ -1,0 +1,53 @@
+import { type ExamDaysChange } from "@zoonk/core/library/exams/record-exam-days";
+import { proposeNoticeChangeStep } from "../goals/steps/notice-steps";
+import { type ResearchAnalytics } from "./_utils/research-analytics";
+import { forEachNoticeGoal } from "./notice-goals";
+import {
+  claimExamDaysLookupStep,
+  findExamDaysStep,
+  recordExamDaysStep,
+  storeExamDaysSourceStep,
+} from "./steps/exam-days-step";
+
+/**
+ * Looks up the days the organizer set for a shared exam whose notice has none ahead, and moves the
+ * plans following it. The goal whose research runs it is left out: its plan is built after.
+ */
+export async function lookUpExamDays({
+  analytics,
+  examBlueprintId,
+  exceptGoalId = null,
+  weekly,
+}: {
+  analytics: ResearchAnalytics;
+  examBlueprintId: string;
+  exceptGoalId?: string | null;
+  weekly: boolean;
+}): Promise<ExamDaysChange> {
+  const lookup = await claimExamDaysLookupStep({ examBlueprintId, weekly });
+
+  if (!lookup) {
+    return null;
+  }
+
+  const finding = await findExamDaysStep({ analytics, lookup, weekly });
+
+  // A document the store couldn't download after its retries can't vouch for the days.
+  const sourceId = finding.source
+    ? await storeExamDaysSourceStep({ language: lookup.language, source: finding.source }).catch(
+        () => null,
+      )
+    : null;
+
+  const change = await recordExamDaysStep({ examBlueprintId, finding, sourceId });
+
+  if (change) {
+    await forEachNoticeGoal({
+      examBlueprintId,
+      exceptGoalId,
+      update: (goalId) => proposeNoticeChangeStep({ goalId }),
+    });
+  }
+
+  return change;
+}

@@ -200,6 +200,7 @@ export async function getOnboarding({
   const plannedSteps = getOnboardingSteps({
     goal: {
       dateProblem: dateProblem?.kind ?? null,
+      daysUnknown: notice.daysUnknown,
       details,
       hasUnpickedChoice: notice.hasUnpickedChoice,
       hasUnpickedRequiredChoice: notice.hasUnpickedRequiredChoice,

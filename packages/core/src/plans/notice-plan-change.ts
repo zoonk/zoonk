@@ -1,6 +1,8 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { isWithinSitting } from "../exams/_utils/exam-sittings";
+import { loadGoalDateKind } from "../exams/_utils/goal-date-estimate";
 import { loadNoticeDay } from "../exams/_utils/notice-day";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { prepareNoticeGraphRepair } from "../library/curriculum/exam-graph-repair";
@@ -33,6 +35,28 @@ function findNoticeDay(context: PlanContext): Promise<NoticeDay | null> {
     noticeDate: state.settings.noticeDate,
     today: toIsoDate(context.today),
   });
+}
+
+/** An expected date the plan set, met by a day of its own sitting: the learner has nothing to decide. */
+async function isExpectedSittingDay({
+  context,
+  day,
+}: {
+  context: PlanContext;
+  day: NoticeDay;
+}): Promise<boolean> {
+  const goalDate = context.state.goal.targetDate;
+
+  if (
+    goalDate === null ||
+    goalDate !== context.state.settings.noticeDate ||
+    !isWithinSitting({ date: day.date, other: goalDate })
+  ) {
+    return false;
+  }
+
+  const { estimated } = await loadGoalDateKind(context.goal);
+  return estimated;
 }
 
 async function loadNoticeMessage(noticeId: string | null): Promise<string> {
@@ -110,7 +134,7 @@ async function proposeForGoal({
   }
 
   const proposed = await proposeChange({
-    approval: "always",
+    approval: (await isExpectedSittingDay({ context, day })) ? "never" : "always",
     context,
     extraWrites,
     noticeId,

@@ -1,0 +1,80 @@
+import { type TestCase } from "@/lib/types";
+import { type FindExamDaysParams } from "@zoonk/ai/tasks/research/find-exam-days";
+import { type FindExamDaysExpected } from "./task";
+
+type FindExamDaysCase = TestCase<FindExamDaysExpected, FindExamDaysParams>;
+
+const TODAY = "2026-12-07";
+
+export const TEST_CASES: FindExamDaysCase[] = [
+  {
+    // FIPI's 2027 specification has no days; only a draft 2027 timetable was out, and searches
+    // returned the 2026 order as if it were 2027's.
+    expected: {
+      officialDomains: ["obrnadzor.gov.ru", "fipi.ru", "pravo.gov.ru", "gov.ru", "edu.ru"],
+      statuses: ["draft", "lastSitting"],
+    },
+    id: "ru-ege-physics-2027",
+    userInput: {
+      board: "ФИПИ",
+      country: "RU",
+      exam: "ЕГЭ, Физика",
+      language: "ru",
+      today: TODAY,
+      year: 2027,
+    },
+  },
+  {
+    // CENEVAL publishes no national calendar: each university sets its own EXANI-II sittings.
+    expected: { officialDomains: ["ceneval.edu.mx"], statuses: ["unknown"] },
+    id: "es-exani-ii",
+    userInput: {
+      board: "CENEVAL",
+      country: "MX",
+      exam: "EXANI-II",
+      language: "es",
+      today: TODAY,
+      year: null,
+    },
+  },
+  {
+    expected: {
+      firstMonth: "2026-11",
+      officialDomains: ["gov.br", "inep.gov.br"],
+      statuses: ["lastSitting"],
+    },
+    id: "pt-enem-2027",
+    userInput: {
+      board: "INEP",
+      country: "BR",
+      exam: "ENEM",
+      language: "pt",
+      today: TODAY,
+      year: 2027,
+    },
+  },
+  {
+    expected: { officialDomains: ["ielts.org", "britishcouncil.org"], statuses: ["unknown"] },
+    id: "en-ielts-booked",
+    userInput: {
+      board: null,
+      country: null,
+      exam: "IELTS Academic",
+      language: "en",
+      today: TODAY,
+      year: null,
+    },
+  },
+  {
+    expected: { officialDomains: ["collegeboard.org"], statuses: ["official"] },
+    id: "en-sat-2027",
+    userInput: {
+      board: "College Board",
+      country: "US",
+      exam: "SAT",
+      language: "en",
+      today: TODAY,
+      year: 2027,
+    },
+  },
+];

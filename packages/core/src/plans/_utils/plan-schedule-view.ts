@@ -45,6 +45,7 @@ export function buildScheduleView({
     shape: getWeekShape({ dailyMinutes: goal.dailyMinutes, weekdayMinutes }),
     studyDays: countStudyDays(calendar),
     targetDate: goal.targetDate ? toIsoDate(goal.targetDate) : null,
+    targetDateEarlierNotice: dateKind.earlierNotice,
     targetDateEstimated: dateKind.estimated,
     targetDateNamedMonth: dateKind.namedMonth,
     weekdayMinutes,

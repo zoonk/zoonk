@@ -59,6 +59,27 @@ function examBlueprint({
   };
 }
 
+function withBasis(blueprint: ExamBlueprint, days: string[]): ExamBlueprint {
+  const edition = blueprint.edition as Record<string, unknown>;
+
+  return {
+    ...blueprint,
+    edition: {
+      ...edition,
+      expectedFrom: {
+        checkedAt: "2026-09-01T00:00:00.000Z",
+        dates: days.map((date) => ({
+          citation,
+          date,
+          kind: "exam",
+          label: "Physics",
+          startTime: null,
+        })),
+      },
+    },
+  };
+}
+
 const STARTED = new Date("2026-09-27T15:00:00Z");
 const GOAL = { createdAt: STARTED, details: {}, targetDate: null, timezone: "America/Sao_Paulo" };
 
@@ -73,6 +94,10 @@ describe(getExamCalendar, () => {
       ],
       estimated: false,
       namedMonth: false,
+      stageDays: [
+        { date: "2026-11-08", label: "Day 1", startTime: "13:30" },
+        { date: "2026-11-15", label: "Day 2", startTime: "13:30" },
+      ],
       timeZone: "America/Sao_Paulo",
     });
 
@@ -92,6 +117,7 @@ describe(getExamCalendar, () => {
       ],
       estimated: true,
       namedMonth: false,
+      stageDays: [],
       timeZone: "America/Sao_Paulo",
     });
 
@@ -115,6 +141,7 @@ describe(getExamCalendar, () => {
       ],
       estimated: true,
       namedMonth: false,
+      stageDays: [],
       timeZone: "America/Sao_Paulo",
     });
 
@@ -134,6 +161,7 @@ describe(getExamCalendar, () => {
       days: [{ date: "2027-03-14", label: null, startTime: null }],
       estimated: false,
       namedMonth: false,
+      stageDays: [{ date: "2027-03-14", label: null, startTime: null }],
       timeZone: null,
     });
   });
@@ -151,6 +179,7 @@ describe(getExamCalendar, () => {
       days: [{ date: "2027-03-01", label: null, startTime: null }],
       estimated: true,
       namedMonth: true,
+      stageDays: [],
       timeZone: null,
     });
   });
@@ -173,6 +202,7 @@ describe(getExamCalendar, () => {
       days: [{ date: "2026-10-09", label: null, startTime: null }],
       estimated: false,
       namedMonth: false,
+      stageDays: [{ date: "2026-10-09", label: null, startTime: null }],
       timeZone: null,
     });
 
@@ -189,10 +219,42 @@ describe(getExamCalendar, () => {
       days: [{ date: "2027-03-14", label: null, startTime: null }],
       estimated: false,
       namedMonth: false,
+      stageDays: [{ date: "2027-03-14", label: null, startTime: null }],
       timeZone: null,
     });
 
     expect(getExamCalendar({ blueprint: null, goal: GOAL }).days).toStrictEqual([]);
+  });
+
+  it("estimates an official exam's day from its last sitting, never making that day the exam's", () => {
+    const ege = withBasis(examBlueprint({ days: [], year: 2027 }), ["2026-06-04"]);
+    const goal = goalOn("2027-06-03", { examDay: "official", examYear: 2027 });
+
+    expect(getExamCalendar({ blueprint: ege, goal })).toStrictEqual({
+      days: [{ date: "2027-06-03", label: "Physics", startTime: null }],
+      estimated: true,
+      namedMonth: false,
+      stageDays: [],
+      timeZone: "America/Sao_Paulo",
+    });
+  });
+
+  it("keeps the expected day estimated while the official one waits, and takes the official one for the exam's day", () => {
+    const ege = withBasis(examBlueprint({ days: ["2027-05-14"], year: 2027 }), ["2026-06-04"]);
+    const goal = goalOn("2027-06-03", { examDay: "official", examYear: 2027 });
+
+    expect(getExamCalendar({ blueprint: ege, goal })).toStrictEqual({
+      days: [{ date: "2027-06-03", label: null, startTime: null }],
+      estimated: true,
+      namedMonth: false,
+      stageDays: [{ date: "2027-05-14", label: "Day 1", startTime: "13:30" }],
+      timeZone: null,
+    });
+
+    expect(getExamCalendar({ blueprint: ege, goal: goalOn("2027-09-10") })).toMatchObject({
+      estimated: false,
+      stageDays: [{ date: "2027-09-10" }],
+    });
   });
 
   it("falls back to the goal's own date when the year the learner named has passed", () => {
@@ -221,21 +283,23 @@ describe(getGoalDateKind, () => {
 
     expect(
       getGoalDateKind({ blueprint: notice, goal: goalOn("2028-11-12", { examYear: 2028 }) }),
-    ).toStrictEqual({ estimated: true, namedMonth: false });
+    ).toStrictEqual({ earlierNotice: true, estimated: true, namedMonth: false });
 
     expect(
       getGoalDateKind({
         blueprint: january,
         goal: goalOn("2027-03-01", { examMonth: 3, examYear: 2027 }),
       }),
-    ).toStrictEqual({ estimated: true, namedMonth: true });
+    ).toStrictEqual({ earlierNotice: true, estimated: true, namedMonth: true });
 
     expect(getGoalDateKind({ blueprint: notice, goal: goalOn("2026-11-08") })).toStrictEqual({
+      earlierNotice: false,
       estimated: false,
       namedMonth: false,
     });
 
     expect(getGoalDateKind({ blueprint: notice, goal: goalOn("2026-12-20") })).toStrictEqual({
+      earlierNotice: false,
       estimated: false,
       namedMonth: false,
     });

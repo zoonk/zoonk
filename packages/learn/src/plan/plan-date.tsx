@@ -148,17 +148,28 @@ function DateForm({ onSaved }: { onSaved: () => void }) {
   );
 }
 
-/** The row's value: the day the learner or the exam set, else the month the plan finishes. */
+/**
+ * The row's value: the day the learner or the exam set, "~" when it's the exam's likely day. An
+ * exam without one never shows the month its plan finishes, which isn't the exam's date.
+ */
 function FinishValue() {
+  const t = useExtracted();
   const formatDate = useFormatIsoDate();
-  const { paused, plan, today } = usePlanScreen();
+  const { goal, paused, plan, today } = usePlanScreen();
   const { targetDate, targetDateEstimated, targetDateNamedMonth } = plan.schedule;
   const { endDate } = plan.estimate;
 
-  if (targetDate && !targetDateEstimated) {
-    return targetDateNamedMonth
-      ? formatDate(targetDate, "rowMonth", { year: "always" })
-      : formatDate(targetDate, "row", { year: "always" });
+  if (targetDate && targetDateNamedMonth) {
+    return formatDate(targetDate, "rowMonth", { year: "always" });
+  }
+
+  if (targetDate) {
+    const date = formatDate(targetDate, "row", { year: "always" });
+    return targetDateEstimated ? t("~{date}", { date }) : date;
+  }
+
+  if (goal.kind === "exam") {
+    return t("To be confirmed");
   }
 
   if (paused || plan.end || !endDate || endDate < today) {

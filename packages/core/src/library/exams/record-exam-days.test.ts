@@ -1,0 +1,172 @@
+import { prisma } from "@zoonk/db";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it } from "vitest";
+import { examEditionSchema } from "./blueprint-contract";
+import { findExamDaysLookup, recordExamDays } from "./record-exam-days";
+
+const ORDER_2026 = [
+  "Единое расписание проведения ЕГЭ в 2026 году",
+  "4 июня 2026 года (четверг) – физика, литература",
+].join("\n");
+
+const ORDER_2027 = [
+  "Единое расписание проведения ЕГЭ в 2027 году",
+  "3 июня 2027 года (четверг) – физика, литература",
+].join("\n");
+
+const SOURCE = { title: "Расписание ЕГЭ", url: "https://obrnadzor.gov.ru/order.pdf" };
+
+function edition(days: string[]) {
+  return {
+    check: null,
+    citations: [],
+    dates: days.map((date) => ({
+      citation: { passage: "", sourceId: "notice" },
+      date,
+      kind: "exam",
+      label: "Физика",
+      startTime: null,
+    })),
+    noticeUrl: null,
+    questionCount: null,
+    sourceHash: null,
+    timeZone: null,
+    year: 2027,
+  };
+}
+
+async function undatedExam({ examDay = "official", days = [] as string[] } = {}) {
+  const [user, blueprint] = await Promise.all([
+    userFixture(),
+    examBlueprintFixture({ edition: edition(days), language: "ru", name: "ЕГЭ" }),
+  ]);
+
+  await goalFixture({
+    details: { examDay, examYear: 2027 },
+    examBlueprintId: blueprint.id,
+    kind: "exam",
+    userId: user.id,
+  });
+
+  return blueprint;
+}
+
+async function readEdition(examBlueprintId: string) {
+  const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } });
+  return { edition: examEditionSchema.parse(stored.edition), examDate: stored.examDate };
+}
+
+describe(findExamDaysLookup, () => {
+  it("claims one lookup a week for an exam on the organizer's days that has none ahead", async () => {
+    const blueprint = await undatedExam();
+
+    await expect(findExamDaysLookup({ examBlueprintId: blueprint.id })).resolves.toStrictEqual({
+      board: null,
+      country: "BR",
+      exam: "ЕГЭ",
+      language: "ru",
+      year: 2027,
+    });
+
+    await expect(findExamDaysLookup({ examBlueprintId: blueprint.id })).resolves.toBeNull();
+
+    await expect(
+      findExamDaysLookup({ examBlueprintId: blueprint.id, weekly: true }),
+    ).resolves.toBeNull();
+  });
+
+  it("never looks up an exam with a day ahead, or one its learners book themselves", async () => {
+    const [dated, booked] = await Promise.all([
+      undatedExam({ days: ["2099-06-03"] }),
+      undatedExam({ examDay: "booked" }),
+    ]);
+
+    await expect(findExamDaysLookup({ examBlueprintId: dated.id })).resolves.toBeNull();
+    await expect(findExamDaysLookup({ examBlueprintId: booked.id })).resolves.toBeNull();
+  });
+});
+
+describe(recordExamDays, () => {
+  it("keeps last year's days as the basis, then the edition's own order as its days", async () => {
+    const [blueprint, lastOrder, order] = await Promise.all([
+      undatedExam(),
+      sourceFixture({ extractedText: ORDER_2026 }),
+      sourceFixture({ extractedText: ORDER_2027 }),
+    ]);
+
+    const lastSitting = {
+      date: "2026-06-04",
+      label: "Физика",
+      passage: "ЕГЭ в 2026 году … 4 июня 2026 года (четверг) – физика, литература",
+    };
+
+    await expect(
+      recordExamDays({
+        examBlueprintId: blueprint.id,
+        finding: { dates: [lastSitting], source: SOURCE, status: "lastSitting" },
+        sourceId: lastOrder.id,
+      }),
+    ).resolves.toBe("basis");
+
+    const withBasis = await readEdition(blueprint.id);
+
+    expect(withBasis.edition.expectedFrom?.dates.map((day) => day.date)).toStrictEqual([
+      "2026-06-04",
+    ]);
+
+    expect(withBasis.edition.dates).toStrictEqual([]);
+
+    const official = {
+      date: "2027-06-03",
+      label: "Физика",
+      passage: "3 июня 2027 года (четверг) – физика, литература",
+    };
+
+    await expect(
+      recordExamDays({
+        examBlueprintId: blueprint.id,
+        finding: { dates: [official], source: SOURCE, status: "official" },
+        sourceId: order.id,
+      }),
+    ).resolves.toBe("days");
+
+    const confirmed = await readEdition(blueprint.id);
+
+    expect(confirmed.edition.dates).toMatchObject([
+      { citation: { sourceId: order.id }, date: "2027-06-03", kind: "exam" },
+    ]);
+
+    expect(confirmed.edition.sourceIds).toContain(order.id);
+    expect(confirmed.edition.expectedFrom?.dates).toHaveLength(1);
+    expect(confirmed.examDate).toStrictEqual(new Date("2027-06-03T00:00:00.000Z"));
+  });
+
+  it("records only the check when the document doesn't state the days or names last year's", async () => {
+    const [blueprint, lastOrder] = await Promise.all([
+      undatedExam(),
+      sourceFixture({ extractedText: ORDER_2026 }),
+    ]);
+
+    const asThisYears = {
+      date: "2027-06-04",
+      label: "Физика",
+      passage: "4 июня 2026 года (четверг) – физика, литература",
+    };
+
+    await expect(
+      recordExamDays({
+        examBlueprintId: blueprint.id,
+        finding: { dates: [asThisYears], source: SOURCE, status: "official" },
+        sourceId: lastOrder.id,
+      }),
+    ).resolves.toBeNull();
+
+    const stored = await readEdition(blueprint.id);
+
+    expect(stored.edition.dates).toStrictEqual([]);
+    expect(stored.edition.expectedFrom).toMatchObject({ dates: [] });
+    expect(stored.examDate).toBeNull();
+  });
+});

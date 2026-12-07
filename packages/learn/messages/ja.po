@@ -269,14 +269,19 @@ msgid "Source: {source}"
 msgstr "出典：{source}"
 
 #: src/_components/days-left.tsx
+msgctxt "daysLeft.8PP61v"
+msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
+msgstr "{days, plural, =0 {目標の日が来ました} other {あと#日}}"
+
+#: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
 msgstr "{days, plural, other {あと約#日}}"
 
 #: src/_components/days-left.tsx
-msgctxt "daysLeft.8PP61v"
-msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {目標の日が来ました} other {あと#日}}"
+msgctxt "daysLeft.1L3MIn"
+msgid "Day not set yet"
+msgstr "試験日未定"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.qYeHQe"
@@ -1416,6 +1421,7 @@ msgstr "{done, number}/{total, number}"
 
 #: src/_utils/iso-date.ts
 #: src/exam/exam-labels.tsx
+#: src/plan/plan-date.tsx
 msgctxt "7KwTGn"
 msgid "~{date}"
 msgstr "{date}ごろ"
@@ -3478,10 +3484,11 @@ msgctxt "sUmQE0"
 msgid "Estimated dates"
 msgstr "予想日程"
 
+#. Opened from the Estimated dates tag
 #: src/exam/exam-hero.tsx
-msgctxt "TEnkdT"
-msgid "From past editions. We'll tell you when the official dates are out."
-msgstr "過去の実施日程からの予想です。正式な日程が発表されたらお知らせします。"
+msgctxt "MUf1_y"
+msgid "The official dates aren't out yet. We'll tell you when they are."
+msgstr "正式な日程はまだ発表されていません。発表されたらお知らせします。"
 
 #: src/exam/exam-hero.tsx
 #: src/mock/mock-intro.tsx
@@ -5169,11 +5176,6 @@ msgstr "一時停止中"
 msgctxt "53oGbg"
 msgid "Your schedule"
 msgstr "学習スケジュール"
-
-#: src/journey/plan-top.tsx
-msgctxt "khrHGq"
-msgid "{days, plural, =0 {Today} one {# day left} other {# days left}}"
-msgstr "{days, plural, =0 {今日} =1 {残り1日} other {残り#日}}"
 
 #: src/journey/plan-top.tsx
 msgctxt "VnP0TP"
@@ -9453,6 +9455,7 @@ msgstr "終了日"
 
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/understood-date-row.ts
+#: src/plan/plan-date.tsx
 msgctxt "bpAaId"
 msgid "To be confirmed"
 msgstr "未確定"
@@ -13864,6 +13867,11 @@ msgstr "残り時間に合わせて学習計画を調整しましょう。"
 msgctxt "v5e5kt"
 msgid "Adjust your plan"
 msgstr "学習計画の調整"
+
+#: src/today/today-heading.tsx
+msgctxt "jgcSVI"
+msgid "{exam} in {days, plural, one {~# day} other {~# days}}"
+msgstr "{exam}まであと{days, plural, other {約#日}}"
 
 #: src/today/today-heading.tsx
 msgctxt "Viq1rs"

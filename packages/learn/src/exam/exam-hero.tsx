@@ -52,7 +52,10 @@ function useDateTag(): { label: string; text: string } | null {
   return exam.daysEstimated
     ? {
         label: t("Estimated dates"),
-        text: t("From past editions. We'll tell you when the official dates are out."),
+        text: t({
+          description: "Opened from the Estimated dates tag",
+          message: "The official dates aren't out yet. We'll tell you when they are.",
+        }),
       }
     : null;
 }

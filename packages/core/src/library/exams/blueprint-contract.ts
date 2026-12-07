@@ -248,6 +248,11 @@ export const examEditionSchema = z.object({
   check: readingCheckSchema.nullable(),
   citations: z.array(citationSchema),
   dates: z.array(examDateSchema),
+  /** A draft or an earlier sitting's official days: only ever a basis for an estimate. */
+  expectedFrom: z
+    .object({ checkedAt: z.iso.datetime(), dates: z.array(examDateSchema) })
+    .nullable()
+    .optional(),
   noticeUrl: z.string().nullable(),
   questionCount: z.number().int().nullable(),
   setAside: setAsideReadingSchema.nullable().optional(),
