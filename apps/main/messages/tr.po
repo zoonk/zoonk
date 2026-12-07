@@ -2198,10 +2198,27 @@ msgctxt "IpYj6L"
 msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
 msgstr "Kurs içerikleri için düzeltme önerebilir. Her öneri, bir kişi Admin’de geçiş anahtarıyla onaylayana kadar bekler."
 
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "ngUvxA"
-msgid "It can't change anything by itself."
-msgstr "Kendi başına hiçbir şeyi değiştiremez."
+msgctxt "KWweZc"
+msgid "Repair plans"
+msgstr "Planları düzelt"
+
+#. At the end of the Repair plans row on the CLI login page: the CLI repairs a plan only to carry a new release's fix to plans made before it.
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "vA7UyT"
+msgid "after a release"
+msgstr "bir sürüm yayımlandıktan sonra"
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "AoORDp"
+msgid "When a release fixes how plans are made, the CLI can bring that fix to plans made earlier. Finished lessons stay, and each repair is logged."
+msgstr "Bir sürüm planların hazırlanma şeklini düzelttiğinde, CLI bu düzeltmeyi daha önce hazırlanmış planlara da uygulayabilir. Tamamlanmış dersler korunur ve yapılan her düzeltme kaydedilir."
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "z06lTS"
+msgid "It can't change course content by itself."
+msgstr "Tek başına ders içeriğini değiştiremez."
 
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx

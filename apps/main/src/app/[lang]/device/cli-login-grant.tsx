@@ -39,7 +39,7 @@ function GrantRowParts({
   );
 }
 
-/** What the CLI may do, marked: two things it can (each opens its detail), one it can't, how long it stays. */
+/** What the CLI may do, marked: three things it can (each opens its detail), one it can't, how long it stays. */
 export function Grant({ email }: { email: string }) {
   const t = useExtracted();
   const id = useId();
@@ -92,11 +92,31 @@ export function Grant({ email }: { email: string }) {
           </p>
         </SheetRow>
 
+        <SheetRow
+          icon={allowed}
+          title={t({
+            description:
+              "A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.",
+            message: "Repair plans",
+          })}
+          trailing={t({
+            description:
+              "At the end of the Repair plans row on the CLI login page: the CLI repairs a plan only to carry a new release's fix to plans made before it.",
+            message: "after a release",
+          })}
+        >
+          <p className="text-muted-foreground">
+            {t(
+              "When a release fixes how plans are made, the CLI can bring that fix to plans made earlier. Finished lessons stay, and each repair is logged.",
+            )}
+          </p>
+        </SheetRow>
+
         <ListRow>
           <GrantRowParts
             icon={<XIcon aria-hidden="true" />}
             muted
-            title={t("It can't change anything by itself.")}
+            title={t("It can't change course content by itself.")}
           />
         </ListRow>
 

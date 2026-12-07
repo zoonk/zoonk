@@ -23,7 +23,7 @@ export type ApiRequest =
 
 export type Command =
   | { name: "help" }
-  | { name: "login"; repair?: true }
+  | { name: "login" }
   | { name: "logout" }
   | AuditClipsCommand
   | { name: "disputedTakes" }
@@ -61,17 +61,7 @@ function goalRepair(path: string): CommandSpec {
 }
 
 const COMMANDS = new Map<string, CommandSpec>([
-  [
-    "login",
-    {
-      arguments: 0,
-      build: (_args, options) => ({
-        name: "login",
-        ...(options.repair && { repair: true as const }),
-      }),
-      options: ["repair"],
-    },
-  ],
+  ["login", { arguments: 0, build: () => ({ name: "login" }), options: [] }],
   ["logout", { arguments: 0, build: () => ({ name: "logout" }), options: [] }],
   [
     "whoami",
@@ -282,7 +272,6 @@ function parseCommandLine(argv: string[]) {
         out: { type: "string" },
         paper: { type: "string" },
         reason: { type: "string" },
-        repair: { type: "boolean" },
         resume: { type: "string" },
         sum: { type: "string" },
         "voiced-before": { type: "string" },

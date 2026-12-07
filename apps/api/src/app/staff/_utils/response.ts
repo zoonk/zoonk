@@ -29,3 +29,13 @@ export function staffResponse<T extends object>(result: StaffResult<T>) {
       return errors.internal();
   }
 }
+
+/** A login approved before every staff login carried repair access; logging in again adds it. */
+export function repairScopeRequired() {
+  return createErrorResponse({
+    code: "REPAIR_SCOPE_REQUIRED",
+    message:
+      "This login was approved before staff logins could apply repairs. Run `pnpm zoonk login` again.",
+    status: httpStatus.forbidden,
+  });
+}

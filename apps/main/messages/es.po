@@ -2198,10 +2198,27 @@ msgctxt "IpYj6L"
 msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
 msgstr "Puede proponer correcciones al contenido de los cursos. Cada una queda pendiente hasta que una persona la apruebe en Admin con una llave de acceso."
 
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "ngUvxA"
-msgid "It can't change anything by itself."
-msgstr "No puede cambiar nada por su cuenta."
+msgctxt "KWweZc"
+msgid "Repair plans"
+msgstr "Reparar planes"
+
+#. At the end of the Repair plans row on the CLI login page: the CLI repairs a plan only to carry a new release's fix to plans made before it.
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "vA7UyT"
+msgid "after a release"
+msgstr "después de una actualización"
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "AoORDp"
+msgid "When a release fixes how plans are made, the CLI can bring that fix to plans made earlier. Finished lessons stay, and each repair is logged."
+msgstr "Cuando una versión corrige la forma en que se crean los planes, la CLI puede aplicar esa corrección a los planes creados anteriormente. Las lecciones completadas se conservan y cada reparación queda registrada."
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "z06lTS"
+msgid "It can't change course content by itself."
+msgstr "No puede cambiar por sí sola el contenido del curso."
 
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx

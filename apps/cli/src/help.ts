@@ -1,7 +1,7 @@
 export const HELP = `Usage: pnpm zoonk <command> [--api <url>]
 
 Account
-  login [--repair]                         Log in through your browser. Request permission to apply repairs with --repair.
+  login                                    Log in through your browser
   logout                                   End this machine's login
   whoami                                   Show who is logged in
 
