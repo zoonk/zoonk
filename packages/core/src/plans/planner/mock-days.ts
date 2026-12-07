@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import {
   type StudyCalendar,
   addDays,
@@ -17,8 +18,6 @@ export type MockDays = {
   ownMockDays: readonly Date[];
   targetDate: Date;
 };
-
-const DAYS_PER_WEEK = 7;
 
 export function getMockWeeks({
   calendar,

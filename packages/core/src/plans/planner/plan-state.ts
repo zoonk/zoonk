@@ -1,4 +1,5 @@
 import { CourseLevel } from "@zoonk/db/enums";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { logError } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { examChoicePickSchema } from "../../exams/choices/exam-choice-contract";
@@ -33,8 +34,6 @@ export type PracticeBias = (typeof PRACTICE_BIASES)[number];
 export type DifficultyBias = (typeof DIFFICULTY_BIASES)[number];
 export type WrittenCadence = (typeof WRITTEN_CADENCES)[number];
 export type PaceSource = (typeof PACE_SOURCES)[number];
-
-export const DAYS_PER_WEEK = 7;
 
 const isoDateSchema = z.iso.date();
 

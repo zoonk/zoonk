@@ -1,7 +1,7 @@
 import { type PlanEditInput } from "@zoonk/ai/tasks/plans/plan-edit-intent";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getSkillArea, getWrittenTestAreas } from "../planner/graph-areas";
 import { getWeekdayMinutes, toIsoDate } from "../planner/plan-calendar";
-import { DAYS_PER_WEEK } from "../planner/plan-state";
 import { keptWritingArea } from "../planner/plan-writing-scope";
 import { type OpenDeepening, type PlanEditLesson } from "./deepen-request";
 import { type PlanContext } from "./plan-context";

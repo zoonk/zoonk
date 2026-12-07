@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import {
   FIRST_STEP_KINDS,
   type FirstStepKind,
@@ -17,8 +18,6 @@ const ROTATION: readonly MissionKind[] = [
   "askBuddy",
   "weakSpot",
 ];
-
-const WEEK_DAYS = 7;
 
 function getFirstStepKind(kind: MissionKind): FirstStepKind | null {
   return kind === "finishChapter"
@@ -47,8 +46,11 @@ function withFirstStep({
 }
 
 function rotationAge({ facts, kind }: { facts: DayMissionFacts; kind: MissionKind }): number {
-  const index = facts.recentPicks.slice(0, WEEK_DAYS).findIndex((picks) => picks.includes(kind));
-  return index === -1 ? WEEK_DAYS : index;
+  const index = facts.recentPicks
+    .slice(0, DAYS_PER_WEEK)
+    .findIndex((picks) => picks.includes(kind));
+
+  return index === -1 ? DAYS_PER_WEEK : index;
 }
 
 function rankUseCandidates(facts: DayMissionFacts): MissionPick[] {

@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { lowercaseUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 import { examChoicePickSchema } from "../exams/choices/exam-choice-contract";
@@ -9,7 +10,6 @@ import { deepenTopicOperationSchema } from "./deepen-operation-contract";
 import {
   AREA_STARTS,
   BASE_CHOICES,
-  DAYS_PER_WEEK,
   DIFFICULTY_BIASES,
   PRACTICE_BIASES,
   WRITTEN_CADENCES,

@@ -1,7 +1,7 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 
 const SCORE_DAYPART_COUNT = 4;
-const SCORE_WEEKDAY_COUNT = 7;
 
 const logicalDateSchema = z.iso
   .date()
@@ -200,7 +200,7 @@ export const currentUserScorePatternsResponseSchema = z
             description:
               "The lowest and highest score of the days that count; null while fewer than two count",
           }),
-        weekdays: z.array(weekdayScorePatternSchema).length(SCORE_WEEKDAY_COUNT),
+        weekdays: z.array(weekdayScorePatternSchema).length(DAYS_PER_WEEK),
       })
       .nullable(),
   })

@@ -1,7 +1,6 @@
-import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getStartOfWeek } from "../plans/planner/plan-calendar";
 
-const DAYS_PER_WEEK = 7;
 const SECONDS_PER_MINUTE = 60;
 
 const MAX_BLOCK_TIME_FACTOR = 2;
