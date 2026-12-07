@@ -15,7 +15,11 @@ import {
 import { withCatalogLock } from "./lock.ts";
 import { applySpreads, fillsOf, needsFill, spreadBranches, spreadFrom } from "./spread.ts";
 
-type Snapshot = Map<string, Partial<Record<string, string>>>;
+/** Each copy's translations before Eloqnt runs, and the locales Apple asked it to translate again (`needs_review`). */
+type Snapshot = Map<
+  string,
+  { translations: Partial<Record<string, string>>; retranslate: readonly string[] }
+>;
 
 function snapshotOf({
   catalogs,
@@ -28,7 +32,13 @@ function snapshotOf({
     groupsOf(catalogs)
       .flatMap((group) => group.occurrences)
       .filter((occurrence) => occurrence.catalog.packageName === packageName)
-      .map((occurrence) => [addressOf(occurrence), { ...occurrence.message.translations }]),
+      .map((occurrence) => [
+        addressOf(occurrence),
+        {
+          retranslate: occurrence.message.retranslate ?? [],
+          translations: { ...occurrence.message.translations },
+        },
+      ]),
   );
 }
 
@@ -44,12 +54,13 @@ function isFresh({
   locale: string;
   run: Run;
 }) {
-  const before = run.snapshot.get(addressOf(occurrence))?.[locale];
+  const before = run.snapshot.get(addressOf(occurrence));
 
   const isRequested =
-    run.retranslated.has(occurrence.message.id) && (run.locales?.has(locale) ?? true);
+    (run.retranslated.has(occurrence.message.id) && (run.locales?.has(locale) ?? true)) ||
+    (before?.retranslate.includes(locale) ?? false);
 
-  const isChanged = occurrence.message.translations[locale] !== before;
+  const isChanged = occurrence.message.translations[locale] !== before?.translations[locale];
   return hasTranslation(occurrence, locale) && (isChanged || isRequested);
 }
 
