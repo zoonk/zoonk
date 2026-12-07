@@ -56,11 +56,20 @@ test.describe("Refreshing mid-onboarding", () => {
 
     const purpose = page.getByRole("radio", { name: /Understand it well/u });
     await purpose.click();
+
+    // The next question shows at once; the refresh comes once the answer has saved behind it.
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname === `/v1/goals/${goal.id}/onboarding/answers`,
+    );
+
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     const level = page.getByRole("heading", { name: "How much do you already know?" });
 
     await expect(level).toBeVisible();
+    await saved;
 
     await page.reload();
 
