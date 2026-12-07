@@ -113,7 +113,10 @@ function fixesDescription({
   mine: number;
 }): string | undefined {
   const { approvable, waiting } = waitingFixes(fixes);
-  const preparing = waiting.length - approvable.length;
+
+  const failed = waiting.filter((fix) => fix.media.some((item) => item.result === "failed")).length;
+
+  const preparing = waiting.length - approvable.length - failed;
 
   return (
     [
@@ -121,6 +124,9 @@ function fixesDescription({
         "Each fix applies on its own. Reject the ones you don't want, then approve the rest.",
       preparing === 1 && "1 can be approved once its media is ready.",
       preparing > 1 && `${String(preparing)} can be approved once their media is ready.`,
+      failed === 1 && "1 couldn't get its media made. Try again on it, or reject it.",
+      failed > 1 &&
+        `${String(failed)} couldn't get their media made. Try again on each, or reject them.`,
       fixes.some((fix) => contentFixState(fix) === "applied") &&
         "To undo an applied fix, open it and propose undoing it.",
       mine > 0 &&

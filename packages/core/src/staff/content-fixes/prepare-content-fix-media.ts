@@ -159,7 +159,7 @@ export async function saveFixClip({
   }
 }
 
-function iconRunId({ fixId, key }: { fixId: string; key: string }): string {
+export function iconRunId({ fixId, key }: { fixId: string; key: string }): string {
   return `content-fix:${fixId}:${key}`;
 }
 

@@ -46,7 +46,16 @@ export type ContentFixView = ReturnType<typeof toContentFixView>;
 
 /** One line per proposal or decision: who, which fix and what happened, never the content itself. */
 export function logContentFix(entry: {
-  action: "apply" | "approve" | "check" | "propose" | "reject" | "resume" | "revert" | "withdraw";
+  action:
+    | "apply"
+    | "approve"
+    | "check"
+    | "propose"
+    | "reject"
+    | "resume"
+    | "retryMedia"
+    | "revert"
+    | "withdraw";
   actorUserId: string | null;
   batchId?: string | null;
   clientId?: string | null;

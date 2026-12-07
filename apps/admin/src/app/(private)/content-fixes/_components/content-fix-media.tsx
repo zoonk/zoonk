@@ -6,6 +6,7 @@ import { stepMarksKey } from "@zoonk/core/staff/content-fixes/media-schema";
 import Image from "next/image";
 import { CheckAgainButton } from "./check-again-button";
 import { type MediaItem, PICTURE_HEIGHT, PICTURE_WIDTH } from "./content-fix-media-item";
+import { RetryMediaForm } from "./retry-media-form";
 
 function restoredClipOf(change: StoredChange) {
   if (change.op === "restoreClip") {
@@ -105,24 +106,34 @@ function shownInPlace(changes: ContentFixDetail["changes"]): Set<string> {
   );
 }
 
-export function ContentFixMedia({ fix }: { fix: Pick<ContentFixDetail, "changes" | "media"> }) {
+/** Failed media is made again only once nothing else is still being made. */
+function canRetryMedia(media: readonly MediaItem[]): boolean {
+  return (
+    media.some((item) => item.result === "failed") && media.every((item) => item.result !== null)
+  );
+}
+
+export function ContentFixMedia({
+  fix,
+}: {
+  fix: Pick<ContentFixDetail, "changes" | "id" | "media">;
+}) {
   const inPlace = shownInPlace(fix.changes);
   const media = fix.media.filter((item) => !inPlace.has(item.need.key));
+  const pending = media.some((item) => item.result === null);
+  const retry = canRetryMedia(fix.media);
 
-  if (media.length === 0) {
+  if (media.length === 0 && !retry) {
     return null;
   }
 
-  const pending = media.some((item) => item.result === null);
-  const failed = media.some((item) => item.result === "failed");
-
   return (
-    <div className="flex flex-col gap-2 text-sm">
+    <div className="flex flex-col items-start gap-2 text-sm">
       {media.map((item) => (
         <MediaPreview item={item} key={item.need.key} />
       ))}
-      {failed && <p>Reject this fix and propose it again to prepare its media.</p>}
       {pending && <CheckAgainButton />}
+      {retry && <RetryMediaForm fixId={fix.id} />}
     </div>
   );
 }
@@ -166,9 +177,9 @@ const HANGING_LINE_CLASS = "ps-[calc(1em+0.375rem)] -indent-[calc(1em+0.375rem)]
 
 /**
  * Why approving waits, said above the bar while a fix's media is made at proposal time, or
- * what to do when making it failed.
+ * the way to make it again when making it failed.
  */
-export function MediaWaitingNote({ media }: { media: readonly MediaItem[] }) {
+export function MediaWaitingNote({ fixId, media }: { fixId: string; media: readonly MediaItem[] }) {
   const failed = media.filter((item) => item.result === "failed");
   const pending = media.filter((item) => item.result === null);
 
@@ -176,7 +187,12 @@ export function MediaWaitingNote({ media }: { media: readonly MediaItem[] }) {
     return (
       <p className={HANGING_LINE_CLASS}>
         <StateMark state="failed">{mediaInWords(failed, (verb) => `couldn't ${verb}`)}</StateMark>
-        <span className="text-muted-foreground">. Reject this fix and propose it again.</span>
+        <span className="text-muted-foreground">.</span>{" "}
+        {canRetryMedia(media) ? (
+          <RetryMediaForm fixId={fixId} look="link" />
+        ) : (
+          <span className="text-muted-foreground">You can try again once the rest is ready.</span>
+        )}
       </p>
     );
   }

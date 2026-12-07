@@ -813,6 +813,7 @@
     "./staff/content-fixes/prepare-content-fix-media": "./src/staff/content-fixes/prepare-content-fix-media.ts",
     "./staff/content-fixes/propose-content-fix": "./src/staff/content-fixes/propose-content-fix.ts",
     "./staff/content-fixes/reject-content-fix": "./src/staff/content-fixes/reject-content-fix.ts",
+    "./staff/content-fixes/retry-content-fix-media": "./src/staff/content-fixes/retry-content-fix-media.ts",
     "./staff/content-fixes/screen-content-rules": "./src/staff/content-fixes/screen-content-rules.ts",
     "./staff/content-fixes/status-labels": "./src/staff/content-fixes/status-labels.ts",
     "./staff/content-fixes/update-lessons-showing": "./src/staff/content-fixes/update-lessons-showing.ts",

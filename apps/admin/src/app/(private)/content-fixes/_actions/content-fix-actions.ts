@@ -13,6 +13,7 @@ import {
   rejectContentFix,
   rejectContentFixBatch,
 } from "@zoonk/core/staff/content-fixes/reject-content-fix";
+import { retryContentFixMedia } from "@zoonk/core/staff/content-fixes/retry-content-fix-media";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";
@@ -149,6 +150,22 @@ export async function rejectContentFixBatchAction(
 
   showDecision();
   return { error: null, rejected: result.rejected, submissionId };
+}
+
+export async function retryContentFixMediaAction(
+  previousState: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  await assertAdmin();
+  const submissionId = previousState.submissionId + 1;
+  const result = await retryContentFixMedia(parseFormField(formData, "fixId") ?? "");
+
+  if (result.status !== "retried") {
+    return { error: "Couldn't try again. Reload the page and try again.", submissionId };
+  }
+
+  showDecision();
+  return { error: null, submissionId };
 }
 
 export async function revertContentFixAction(
