@@ -7,7 +7,10 @@ import { type EnergyData } from "@zoonk/core/progress/energy";
 import { type BeltLevelDetails } from "@zoonk/core/progress/get-belt-level";
 import { getCurrentUserProgress } from "@zoonk/core/progress/get-current-user-progress";
 import { getEnergyData } from "@zoonk/core/progress/get-energy-data";
-import { getLearningActivity } from "@zoonk/core/progress/get-learning-activity";
+import {
+  type LearningActivityData,
+  getLearningActivity,
+} from "@zoonk/core/progress/get-learning-activity";
 import {
   type ScorePatternsData,
   getCurrentUserScorePatterns,
@@ -21,14 +24,13 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { WEEKDAYS_FROM_MONDAY } from "@zoonk/utils/calendar-day";
-import { formatMetricPercent } from "@zoonk/utils/number";
-import { CircleCheckIcon, CircleIcon, CrownIcon } from "lucide-react";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { formatMetricPercent, formatWholeNumber } from "@zoonk/utils/number";
+import { CalendarCheckIcon, CircleCheckIcon, CircleIcon, CrownIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { ProgressContent } from "../_components/progress-content";
-import { StatRow, StatRowBars, StatRowMeter } from "../_components/stat-row";
-import { StatsCalendarSkeleton } from "../_components/stats-calendar";
-import { ActivityChart } from "../activity/activity-chart";
-import { DaysStudied } from "../activity/activity-stats";
+import { StatRow, StatRowBars, StatRowDays, StatRowMeter } from "../_components/stat-row";
+import { getActivityDayClasses } from "../activity/activity-chart";
 import { getScoreWeekdayShortLabel } from "../patterns/_utils/weekday";
 
 const PERCENT = 100;
@@ -74,6 +76,26 @@ async function EnergyRow({ energy }: { energy: Pick<EnergyData, "currentEnergy">
       title={t("Energy")}
       value={value}
     />
+  );
+}
+
+async function DaysStudiedRow({
+  activity,
+}: {
+  activity: Pick<LearningActivityData, "days" | "learningDays"> | null;
+}) {
+  const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
+  const learningDays = activity?.learningDays ?? 0;
+
+  return (
+    <StatRow
+      href={getMenu("activity").url}
+      mark={<CalendarCheckIcon aria-hidden="true" className="text-success" />}
+      title={t("Days studied")}
+      value={learningDays > 0 ? formatWholeNumber({ format, value: learningDays }) : DASH}
+    >
+      <StatRowDays classes={getActivityDayClasses(activity?.days ?? []).slice(-DAYS_PER_WEEK)} />
+    </StatRow>
   );
 }
 
@@ -159,14 +181,10 @@ export async function StatsOverview() {
 
   return (
     <ProgressContent>
-      <div className="flex flex-col gap-4">
-        <DaysStudied days={activity?.learningDays ?? 0} />
-        {activity && <ActivityChart days={activity.days} />}
-      </div>
-
       <ListGroup>
         <LevelRow level={progress?.level ?? null} />
         <EnergyRow energy={studied ? energy : null} />
+        <DaysStudiedRow activity={activity} />
         <RightAnswersRow score={progress?.score ?? null} />
         <BestDayRow patterns={patterns?.patterns ?? null} />
       </ListGroup>
@@ -185,11 +203,7 @@ export async function StatsOverview() {
 export function StatsOverviewSkeleton() {
   return (
     <ProgressContent aria-hidden="true">
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-10 w-48" />
-        <StatsCalendarSkeleton />
-      </div>
-      <Skeleton className="h-48 w-full rounded-lg" />
+      <Skeleton className="h-60 w-full rounded-lg" />
     </ProgressContent>
   );
 }

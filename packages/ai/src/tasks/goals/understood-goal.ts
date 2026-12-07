@@ -1,3 +1,5 @@
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
+
 type GoalUnderstandingRoute = "explain" | "goals" | "instrument" | "unclear" | "unsafe";
 export type UnderstoodGoalKind = "exam" | "language" | "learn";
 type UnderstoodOwnLevel = "advanced" | "basic" | "intermediate" | "none";
@@ -20,6 +22,7 @@ export type RawUnderstoodGoal = {
   contentCountry: string | null;
   countryDependent: boolean;
   displayName?: string;
+  examCountries: string[] | null;
   examDay: UnderstoodExamDay | null;
   examMonth: number | null;
   examName: string | null;
@@ -31,6 +34,7 @@ export type RawUnderstoodGoal = {
   followUps: string[];
   institution: string | null;
   kind: UnderstoodGoalKind;
+  languageFocus: LanguageFocus | null;
   level: string | null;
   nativeLanguage: string | null;
   ownLevel: UnderstoodOwnLevel | null;
@@ -63,8 +67,8 @@ export type UnderstoodGoal = {
   breadth?: UnderstoodBreadth;
   /**
    * A learn goal's country, only when the learner's words named it or a place in it. An exam's, only
-   * when their words name the country whose exam it is, or a body that implies it; never a place
-   * they only sit it.
+   * when their words name the country whose exam it is, a body that implies it, or an exam only that
+   * country runs; never a place they only sit it.
    */
   contentCountry?: string;
   /**
@@ -76,6 +80,11 @@ export type UnderstoodGoal = {
   /** A test the learner's own teacher or course sets: no public notice, name or day comes with it. */
   classTest?: true;
   displayName?: string;
+  /**
+   * An exam the app asks whose it is: the countries whose exam its name could be, most likely
+   * first, so the question offers them first.
+   */
+  examCountries?: string[];
   examDay?: UnderstoodExamDay;
   /** 1 to 12, for an exam named without its day ("in March"). */
   examMonth?: number;
@@ -93,6 +102,7 @@ export type UnderstoodGoal = {
   examYear?: number;
   institution?: string;
   kind: UnderstoodGoalKind;
+  languageFocus?: LanguageFocus;
   level?: string;
   nativeLanguage?: string;
   ownLevel?: UnderstoodOwnLevel;

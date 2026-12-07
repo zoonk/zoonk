@@ -82,8 +82,8 @@ Each relationship, with its tolerance:
 - `type` (exact): Every part of one role uses one type token; values compare only where they hold figures.
 - `line` (0.5 px × text): One line of a row, as [E5](../../zoonk-design/references/craft.md#e5-an-icon-and-its-text-share-a-line) and [E6](../../zoonk-design/references/craft.md#e6-one-line-one-middle) place each part; a part read by its ink gets half a device pixel more.
 - `one-filled` (1): One enabled filled action per surface ([D4](../../zoonk-design/references/craft.md#d4-one-strongest-thing)); a composer's send and a disabled one aren't counted, and buttons with one `data-action-name` count once.
-- `column` (1 px): A box passes its column only as [E7](../../zoonk-design/references/craft.md#e7-bleeds-are-declared-equal-and-symmetric) allows; a top-level list, strip or row of marks reaches its column's end.
-- `room` (1 px): A bar's note sits as far from its line as its buttons sit from the note.
+- `column`, `text-column` (1 px): A box passes its column only as [E7](../../zoonk-design/references/craft.md#e7-bleeds-are-declared-equal-and-symmetric) allows; a top-level list, strip or row of marks reaches its column's end; text stays in it.
+- `room` (1 px): A bar's note sits as far from its line as its buttons from the note.
 - `pinned` (1 px): At the scroll's end, the last row ends above a pinned bottom bar.
 - `helper` (smaller): A row's helper is smaller than its title.
 
@@ -114,6 +114,7 @@ These hold on every capture, declared pieces or not, and fail like a relationshi
 
 - **Whether the change does what it should.** It loads pages; it doesn't use them. Section 3 of the skill does.
 - **Responsiveness to a real tap (INP), re-renders and Suspense boundaries.** Drive the interaction, then use `agent-browser` (`vitals`, `react renders start|stop`, `react suspense`) or a DevTools performance trace.
+- **Where one request's server time goes,** on a page or an API route. On `pnpm dev`, load it twice (the first load compiles), then from the app's folder run `TURBOPACK=1 pnpm exec next experimental-request-insights list --route /plan` and `get <id>` (Next 16.5's CLI reads the config as webpack's without it), or call `get_request_insights` on `/_next/mcp`. It times the proxy, loading, metadata, rendering and each `fetch`, but no database read: a gap before the shell is data, which `--queries` names. Judge the fix with this report on `pnpm start`.
 - **What a press that saves would show,** and **screens behind a tap** (a lesson's end, a result after an answer): walk them on your own persona copy, or reach them with a [scenario](#scenarios).
 - **Taste.** It measures some of craft at load in the first color scheme, plus X3's walk; you look at every screenshot, and an agent that didn't build the screen does the [craft read](../../zoonk-design/references/checks.md#the-craft-read).
 - **Field data.** These are lab numbers on this machine: compare before and after on the same setup.

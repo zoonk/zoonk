@@ -109,8 +109,7 @@ struct PracticeQuestionView: View {
     if question.quoted, let citation = question.citation {
       QuestionNote(systemImage: "scroll") {
         Text(
-          "Past exam question\u{00A0}· \(citation.text)", tableName: "Practice",
-          comment: "Source of a real past exam question shown with it.")
+          "Past exam question · \(citation.text)", tableName: "Practice")
       }
     }
 
@@ -224,24 +223,15 @@ private struct PlacementNote: View {
   private func noteEndingInNotToday(_ note: String, _ skipToday: SkipTestQuestionsAction)
     -> some View
   {
-    let action = String(
-      localized: "Not today", table: "FocusTest",
-      comment: "Takes today's Focus test questions out of the session")
-    var link = AttributedString(action)
-    link.link = URL(string: "zoonk-session:not-today")
-    link.foregroundColor = isSkipping ? Color(.mutedForeground) : Color(.foreground)
-    link.underlineStyle = .single
-
-    return Text(AttributedString("\(note) ") + link)
-      .tint(Color(.foreground))
-      .environment(
-        \.openURL,
-        OpenURLAction { _ in
-          skip(skipToday)
-          return .handled
-        }
-      )
-      .accessibilityAction(named: Text(action)) { skip(skipToday) }
+    SentenceWithAction(
+      AttributedString(note),
+      action: String(
+        localized: "Not today", table: "FocusTest",
+        comment: "Takes today's Focus test questions out of the session"),
+      isBusy: isSkipping
+    ) {
+      skip(skipToday)
+    }
   }
 
   private func skip(_ skipToday: SkipTestQuestionsAction) {
@@ -317,19 +307,19 @@ enum PracticeVerdict: Equatable {
     switch self {
     case .right:
       LocalizedStringResource(
-        "Correct!", table: "Practice", comment: "Verdict after a right answer.")
+        "Correct!", table: "Practice")
     case .wrong:
       LocalizedStringResource(
         "Not quite", table: "Practice",
-        comment: "Gentle verdict after a wrong answer, without saying it was almost right.")
+        comment:
+          "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.\nMarks the learner's answer as wrong."
+      )
     case .blank:
       LocalizedStringResource(
-        "Left blank", table: "Practice",
-        comment: "Verdict after leaving a net-scored statement blank.")
+        "Left blank", table: "Practice")
     case .notSure:
       LocalizedStringResource(
-        "I don't know yet", table: "Practice",
-        comment: "Verdict after the learner said they don't know.")
+        "I don't know yet", table: "Practice")
     }
   }
 
@@ -367,8 +357,7 @@ struct WorkedStepsView: View {
     .accessibilityElement(children: .combine)
     .accessibilityLabel(
       Text(
-        "How to solve it", tableName: "Practice",
-        comment: "VoiceOver name of a math problem's worked steps."))
+        "How to solve it", tableName: "Practice"))
   }
 }
 

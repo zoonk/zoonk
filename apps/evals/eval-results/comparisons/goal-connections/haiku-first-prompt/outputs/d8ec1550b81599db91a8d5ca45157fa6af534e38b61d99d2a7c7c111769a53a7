@@ -1,0 +1,19 @@
+{
+  "connections": [
+    {
+      "connection": "El consumo y la potencia del hogar son la base para calcular lo que costaría cada tarifa.",
+      "key": "s1",
+      "skill": "Leer el consumo en la factura de la luz"
+    },
+    {
+      "connection": "Separar el precio por horas del precio fijo muestra qué riesgo y qué ahorro trae cada opción.",
+      "key": "s2",
+      "skill": "Distinguir tarifa regulada y mercado libre"
+    },
+    {
+      "connection": "Consumo, potencia y tipo de tarifa juntos muestran qué oferta sale más barata para ese hogar.",
+      "key": "s3",
+      "skill": "Comparar tarifas para un hogar"
+    }
+  ]
+}

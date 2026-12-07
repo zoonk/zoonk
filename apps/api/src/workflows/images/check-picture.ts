@@ -1,11 +1,14 @@
 import { type PictureRedraw } from "@zoonk/core/library/media/check-image-asset";
+import {
+  discardUnshownFileStep,
+  findOwedMediaCheckStep,
+  recordFailedMediaCheckStep,
+} from "../_shared/media-check-steps";
 import { claimRunToken } from "../_shared/run-token";
 import {
   type PictureAnalytics,
   checkPictureStep,
-  findOwedPictureCheckStep,
   planPictureAgainStep,
-  recordFailedPictureCheckStep,
   redrawPictureStep,
   removePictureStep,
   replacePictureStep,
@@ -21,12 +24,9 @@ async function redrawPicture({
   analytics?: PictureAnalytics;
   assetId: string;
   findings: string[];
-}): Promise<PictureRedraw | null> {
+}): Promise<PictureRedraw> {
   const scene = await planPictureAgainStep({ analytics, assetId, findings });
-  const redraw = await redrawPictureStep({ analytics, assetId, findings, scene });
-  const recheck = await checkPictureStep({ analytics, assetId, redraw });
-
-  return recheck.status === "passed" ? redraw : null;
+  return redrawPictureStep({ analytics, assetId, findings, scene });
 }
 
 /**
@@ -55,8 +55,19 @@ async function checkOwedPicture({
     return "removed";
   }
 
-  await replacePictureStep({ assetId, redraw });
-  return "replaced";
+  try {
+    const recheck = await checkPictureStep({ analytics, assetId, redraw }).catch(() => null);
+
+    if (recheck?.status !== "passed") {
+      await removePictureStep(assetId);
+      return "removed";
+    }
+
+    await replacePictureStep({ assetId, redraw });
+    return "replaced";
+  } finally {
+    await discardUnshownFileStep({ url: redraw.url });
+  }
 }
 
 /**
@@ -68,7 +79,10 @@ export async function checkPicture(input: {
   assetId: string;
 }): Promise<PictureCheckStatus> {
   using claim = await claimRunToken(`picture-check:${input.assetId}`);
-  const owed = claim.conflict ? null : await findOwedPictureCheckStep(input.assetId);
+
+  const owed = claim.conflict
+    ? null
+    : await findOwedMediaCheckStep({ assetId: input.assetId, kind: "image" });
 
   if (!owed) {
     return "skipped";
@@ -77,7 +91,7 @@ export async function checkPicture(input: {
   try {
     return await checkOwedPicture(input);
   } catch (error) {
-    await recordFailedPictureCheckStep({ ...owed, assetId: input.assetId });
+    await recordFailedMediaCheckStep({ ...owed, assetId: input.assetId });
     throw error;
   }
 }

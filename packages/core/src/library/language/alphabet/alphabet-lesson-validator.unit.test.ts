@@ -49,13 +49,6 @@ describe(checkAlphabetLesson, () => {
     expect(checkRussian(CYRILLIC)).toStrictEqual([]);
   });
 
-  it("fails a romanization of only spaces, which would lose its card", () => {
-    expect(checkRussian(withLetter(CYRILLIC, 1, { readingAid: "  " }))).toStrictEqual([
-      "A letter's romanization has no Latin letters.",
-      "A screen was lost when the lesson's steps were built.",
-    ]);
-  });
-
   it("fails a repeated or Latin symbol, a missing audio text and a syllable the cue never shows", () => {
     expect(
       checkRussian({

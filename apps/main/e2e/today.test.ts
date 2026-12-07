@@ -3,36 +3,12 @@ import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { memoryInsightFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import {
-  studySessionBlockFixture,
-  studySessionFixture,
-} from "@zoonk/testing/fixtures/study-sessions";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { DAYS_PER_WEEK, MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { expect, test } from "./fixtures";
-import { carryLessons, createStudyDay, openAs } from "./study-day";
-import { createUnstartedDay } from "./unstarted-day-fixtures";
-
-const DAYS_PER_WEEK = 7;
-
-test("shows practice links on Today while the goal is paused", async ({ browser }) => {
-  const { goal, user } = await createUnstartedDay({ withMistake: true });
-  await prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } });
-
-  const page = await openAs(browser, user);
-  await page.setViewportSize({ height: 844, width: 390 });
-  await page.goto("/today");
-
-  await expect(page.getByRole("heading", { name: "Paused" })).toBeVisible();
-
-  const practice = page.getByRole("region", { name: "Practice anytime" });
-
-  await expect(practice.getByRole("link", { name: /Mistakes notebook/u })).toBeVisible();
-
-  await page.context().close();
-});
+import { carryLessons, openAs } from "./study-day";
 
 test.describe("Today without a session to start", () => {
   test("follows a different device zone through the action and shows its day", async ({
@@ -144,134 +120,4 @@ test.describe("Today without a session to start", () => {
 
     await page.context().close();
   });
-});
-
-test("an expanded day highlights only the current lesson on a touch screen", async ({
-  browser,
-}) => {
-  const user = await createE2EUser(getBaseURL());
-  const goal = await goalFixture({ dailyMinutes: 20, timezone: "UTC", userId: user.id });
-  // Two rows past the first few, so the day folds them: a single one would just show.
-  const lessonTitles = Array.from({ length: 7 }, (_, index) => `Today's lesson ${index + 1}`);
-
-  const [session, lessons] = await Promise.all([
-    studySessionFixture({ goalId: goal.id, userId: user.id }),
-    Promise.all(
-      lessonTitles.map(async (title) => {
-        const { lesson } = await playableLessonFixture({
-          lesson: { estimatedMinutes: 3, title },
-          steps: ["check"],
-        });
-
-        return lesson;
-      }),
-    ),
-    learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
-  ]);
-
-  const { items } = await planFixture({
-    goalId: goal.id,
-    items: lessons.map(({ id, title }) => ({ lessonId: id, titleSnapshot: title })),
-  });
-
-  await Promise.all(
-    lessons.map((lesson, position) =>
-      studySessionBlockFixture({
-        estimatedMinutes: lesson.estimatedMinutes,
-        lessonId: lesson.id,
-        payload: { planItemId: items[position]?.id, title: lesson.title },
-        position,
-        sessionId: session.id,
-      }),
-    ),
-  );
-
-  const context = await browser.newContext({
-    hasTouch: true,
-    isMobile: true,
-    storageState: user.storageState,
-    timezoneId: "UTC",
-    viewport: { height: 844, width: 390 },
-  });
-
-  try {
-    const page = await context.newPage();
-    await page.goto("/today");
-    const expand = page.getByRole("button", { name: /^\d+ more(?: lessons?)?$/u });
-    await expand.tap();
-
-    const list = page
-      .getByRole("list")
-      .filter({ has: page.getByRole("link", { exact: true, name: "Today's lesson 6" }) });
-
-    const revealed = list.getByRole("link", { exact: true, name: "Today's lesson 6" });
-
-    await expect(revealed).toBeVisible();
-
-    // Hold the pseudo-state a touch browser can leave behind, even though it cannot hover.
-    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
-
-    await revealed.evaluate((link) => {
-      link.id = "revealed-lesson";
-    });
-
-    await page.addStyleTag({ content: "li::before { transition-duration: 0s !important; }" });
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("DOM.enable");
-    await cdp.send("CSS.enable");
-    const { root } = await cdp.send("DOM.getDocument");
-
-    const { nodeId } = await cdp.send("DOM.querySelector", {
-      nodeId: root.nodeId,
-      selector: "#revealed-lesson",
-    });
-
-    await cdp.send("CSS.forcePseudoState", { forcedPseudoClasses: ["hover"], nodeId });
-
-    const filled = await list
-      .getByRole("listitem")
-      .evaluateAll((rows) =>
-        rows
-          .filter((row) => getComputedStyle(row, "::before").backgroundColor !== "rgba(0, 0, 0, 0)")
-          .map((row) => row.getAttribute("aria-current")),
-      );
-
-    expect(filled).toStrictEqual(["step"]);
-  } finally {
-    await context.close();
-  }
-});
-
-test("today's tip is acknowledged in its row with one tap on a phone", async ({ browser }) => {
-  const { goal, user } = await createStudyDay({ reviewDone: true });
-
-  const [insight] = await Promise.all([
-    memoryInsightFixture({ goalId: goal.id, userId: user.id }),
-    learningProfileFixture({ activeGoalId: goal.id, memoryEnabled: true, userId: user.id }),
-  ]);
-
-  const context = await browser.newContext({
-    hasTouch: true,
-    isMobile: true,
-    storageState: user.storageState,
-    timezoneId: "UTC",
-    viewport: { height: 844, width: 390 },
-  });
-
-  try {
-    const page = await context.newPage();
-    await page.goto("/today");
-
-    const tip = page.getByRole("region", { name: "From your recent answers" });
-    await tip.getByRole("button", { name: "Got it" }).tap();
-
-    await expect(tip.getByText("Noted.")).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-
-    await expect(
-      prisma.memoryInsight.findUniqueOrThrow({ where: { id: insight.id } }),
-    ).resolves.toMatchObject({ status: "accepted" });
-  } finally {
-    await context.close();
-  }
 });

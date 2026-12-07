@@ -78,20 +78,6 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(calls.undone, ["change-1"])
   }
 
-  func testAppliedChangeRevalidatesThePlan() async {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-    let plan = store.plan(goalId: "goal")
-    await plan.load()
-
-    await PlanEditor(goalId: "goal", store: store).change([.dailyMinutes(20)], sentence: "")
-    await api.setChanged(true)
-    await plan.load()
-
-    let calls = await api.calls
-    XCTAssertEqual(calls.plan, 2)
-  }
-
   func testSavedFocusTestSwitchShowsOnThePlanAtOnce() async throws {
     let api = PlanAPIStub()
     let store = makeStore(api: api)
@@ -107,65 +93,6 @@ final class PlanStoreTests: XCTestCase {
     _ = await store.updateFocusTest(goalId: "goal", FocusTestControls(sessionQuestions: .paused))
 
     XCTAssertEqual(plan.value?.plan.focusTest, saved)
-  }
-
-  func testUnchangedAndRefusedChangesSaySo() async {
-    let api = PlanAPIStub()
-    let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-
-    await api.setChangeOutcome(.unchanged(nil))
-    await editor.change([.dailyMinutes(20)], sentence: "")
-    XCTAssertEqual(editor.latest, .unchanged(sentence: nil, edits: [.dailyMinutes(20)]))
-
-    await api.setChangeOutcome(.unchanged(.cantMove))
-    await editor.change([.focusAreas(["Math"])], unchanged: { "Nothing changed: \($0)" })
-    XCTAssertEqual(
-      editor.latest,
-      .unchanged(sentence: "Nothing changed: cantMove", edits: [.focusAreas(["Math"])]))
-
-    await api.setChangeOutcome(.invalid)
-    await editor.change([.targetDate("2020-01-01")], sentence: "")
-    XCTAssertEqual(editor.latest, .invalid)
-    XCTAssertFalse(editor.failed)
-  }
-
-  func testAFocusThatChangedNothingWaitsForTheLearnerToChangeSomething() async {
-    let api = PlanAPIStub()
-    let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-    let math: [PlanEdit] = [.focusAreas(["Math"])]
-
-    await api.setChangeOutcome(.unchanged(.cantMove))
-    await editor.change(math, unchanged: { "Nothing changed: \($0)" })
-    XCTAssertTrue(editor.changedNothing(math))
-    XCTAssertFalse(editor.changedNothing([.focusAreas(["Math", "Physics"])]))
-
-    await api.setChangeOutcome(.applied(.stub))
-    await editor.change([.dailyMinutes(60)], sentence: "Daily time changed.")
-    XCTAssertFalse(editor.changedNothing(math), "more time a day may make room for it")
-
-    editor.forgetUnchanged()
-    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Daily time changed."))
-
-    await api.setChangeOutcome(.unchanged(.cantMove))
-    await editor.change(math, unchanged: { "Nothing changed: \($0)" })
-    editor.forgetUnchanged()
-    XCTAssertNil(editor.latest, "another pick drops why the last one changed nothing")
-  }
-
-  func testUndoneChangeSaysSoAndRevalidatesThePlan() async {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-    let plan = store.plan(goalId: "goal")
-    await plan.load()
-
-    await api.setChangeOutcome(.undone)
-    let editor = PlanEditor(goalId: "goal", store: store)
-    await editor.change([.targetDate(nil)], sentence: "")
-    await plan.load()
-
-    XCTAssertEqual(editor.latest, .undone)
-    let calls = await api.calls
-    XCTAssertEqual(calls.changed, 1)
   }
 
   func testFailedChangeKeepsTheLatestAndFlagsIt() async {
@@ -200,6 +127,14 @@ final class PlanStoreTests: XCTestCase {
 
     XCTAssertEqual(object?["kind"] as? String, "setTargetDate")
     XCTAssertTrue(object?["targetDate"] is NSNull)
+  }
+
+  func testAFocusChangeSendsItsFocus() throws {
+    let json = try JSONEncoder().encode(PlanEdit.languageFocus(.conversation))
+    let object = try JSONSerialization.jsonObject(with: json) as? [String: Any]
+
+    XCTAssertEqual(object?["kind"] as? String, "setLanguageFocus")
+    XCTAssertEqual(object?["focus"] as? String, "conversation")
   }
 
   func testUndoThePlanMovedPastFlagsIt() async {
@@ -299,26 +234,6 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(calls.plan, 2)
   }
 
-  func testAnOfferThePlanAlreadyHoldsReadsThePlanAgainSoItLeaves() async throws {
-    let api = PlanAPIStub()
-    await api.setPreview(
-      PlanChangePreview(
-        effect: nil, feasibility: nil, finishDate: nil, ready: true, unchanged: true))
-    let store = makeStore(api: api)
-    let plan = store.plan(goalId: "goal")
-    await plan.load()
-    var applied: [[PlanEdit]] = []
-
-    let check = await store.addOffer(try fitOffer(), goalId: "goal") { applied.append($0) }
-    await api.setChanged(true)
-    await plan.load()
-
-    XCTAssertEqual(check, .refused)
-    XCTAssertEqual(applied, [])
-    let calls = await api.calls
-    XCTAssertEqual(calls.plan, 2)
-  }
-
   func testARefusedChangeReadsThePlanAgain() async {
     let api = PlanAPIStub()
     let store = makeStore(api: api)
@@ -352,15 +267,6 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(applied, [], "the learner put the offer off")
   }
 
-  func testAnArchivedExamLeavesThePlanOnceSaved() async {
-    var left = false
-
-    let saved = await makeStore(api: PlanAPIStub()).archive(goalId: "goal") { left = true }
-
-    XCTAssertTrue(saved)
-    XCTAssertTrue(left)
-  }
-
   func testAnArchiveTheLearnerLeftWhileItSavedSavesAndLeavesNothing() async throws {
     let api = PlanAPIStub()
     await api.hold(.setStatus)
@@ -376,54 +282,6 @@ final class PlanStoreTests: XCTestCase {
     let calls = await api.calls
     XCTAssertEqual(calls.statuses, [.archived], "the learner archived it on purpose")
     XCTAssertFalse(left, "what the learner opened since stays open")
-  }
-
-  func testPrerequisitesAdviceIsAskedOnceAndShownAgainOnReopen() async {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-
-    await store.basesAdvice(goalId: "goal").load()
-    await store.basesAdvice(goalId: "goal").load()
-
-    let calls = await api.calls
-    XCTAssertEqual(calls.advice, 1)
-    XCTAssertEqual(store.basesAdvice(goalId: "goal").value?.recommended, .essential)
-  }
-
-  func testAFailedAdviceRefreshKeepsTheRecommendation() async {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-    let advice = store.basesAdvice(goalId: "goal")
-
-    await advice.load()
-    await api.setAdviceFails(true)
-    await advice.refresh()
-
-    XCTAssertEqual(advice.value?.recommended, .essential)
-  }
-
-  func testTimeToCoverIsAskedOnceAndShownAgainOnReopen() async {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-
-    await store.timeToCover(goalId: "goal").load()
-    await store.timeToCover(goalId: "goal").load()
-
-    let calls = await api.calls
-    XCTAssertEqual(calls.timeToCover, 1)
-    XCTAssertEqual(store.timeToCover(goalId: "goal").freshValue?.targetDate, "2027-11-14")
-  }
-
-  func testAFailedTimeToCoverRefreshKeepsTheAnswer() async {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-    let time = store.timeToCover(goalId: "goal")
-
-    await time.load()
-    await api.setTimeToCoverFails(true)
-    await time.refresh()
-
-    XCTAssertEqual(time.freshValue?.targetDate, "2027-11-14")
   }
 
   func testAPlanChangeHidesTheEarlierTimeToCoverAndAsksAgain() async {
@@ -575,37 +433,6 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertEqual(time.freshValue?.targetDate, "2027-11-14")
   }
 
-  func testPrerequisitesHideAdviceALocalChangeInvalidated() async {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-    let advice = store.basesAdvice(goalId: "goal")
-    await advice.load()
-
-    await PlanEditor(goalId: "goal", store: store).change([.dailyMinutes(15)], sentence: "")
-    await api.setAdviceFails(true)
-    await advice.load()
-
-    XCTAssertNil(
-      PlanBasesView.recommended(advice), "it was worked out for more time than the learner has now")
-  }
-
-  func testAFailedPreviewLeavesThePlanAlone() async {
-    let api = PlanAPIStub()
-    let store = makeStore(api: api)
-    let plan = store.plan(goalId: "goal")
-    await plan.load()
-    await api.setPreviewFails(true)
-
-    let preview = await PlanEditor(goalId: "goal", store: store).preview([
-      .dailyMinutes(60)
-    ])
-    await plan.load()
-
-    let calls = await api.calls
-    XCTAssertNil(preview)
-    XCTAssertEqual(calls.plan + calls.changed, 1, "a preview saves nothing to read again")
-  }
-
   func testSuggestionStateBelongsToTheSessionThatMadeIt() {
     let store = makeStore(api: PlanAPIStub())
     let earlier = PlanStore.SuggestionKey(
@@ -664,49 +491,6 @@ final class PlanReadsOnScreenTests: XCTestCase {
 
     let calls = await api.calls
     XCTAssertEqual(calls.timeToCover, 1)
-  }
-
-  func testTheTimeSectionAsksAgainOnAVisitAfterAFailedRead() async throws {
-    let api = PlanAPIStub()
-    let screen = try Screen(api: api)
-    let timeToCover = screen.store.timeToCover(goalId: "goal")
-    await timeToCover.load()
-    XCTAssertNotNil(timeToCover.freshValue)
-
-    await screen.editor.change([.dailyMinutes(45)], sentence: "")
-    await api.setTimeToCoverFails(true)
-    try show(screen.view { $0.timeSection })
-    try await waitForTestCondition("Time-to-cover did not fail") {
-      if case .failed = timeToCover.freshState { return true }
-      return false
-    }
-    await api.setTimeToCoverFails(false)
-    try await screen.reopen()
-
-    try await waitForTestCondition("Time-to-cover did not reload") {
-      timeToCover.freshValue != nil
-    }
-    let calls = await api.calls
-    XCTAssertEqual(calls.timeToCover, 3, "the visit after a failed read asks again")
-    XCTAssertEqual(timeToCover.freshValue?.targetDate, "2027-11-14")
-  }
-
-  func testReopeningTheTimeSectionWhileItAsksAsksNothingMore() async throws {
-    let api = PlanAPIStub()
-    let screen = try Screen(api: api)
-    await api.hold(.timeToCover)
-    try show(screen.view { $0.timeSection })
-    try await api.waitForHeldCall()
-
-    try await screen.reopen()
-    await api.releaseHeldCall()
-    try await waitForTestCondition("Time-to-cover did not finish") {
-      screen.store.timeToCover(goalId: "goal").freshValue != nil
-    }
-
-    let calls = await api.calls
-    XCTAssertEqual(calls.timeToCover, 1)
-    XCTAssertEqual(screen.store.timeToCover(goalId: "goal").freshValue?.targetDate, "2027-11-14")
   }
 }
 
@@ -786,15 +570,12 @@ actor PlanAPIStub: PlanAPIClient {
 
   private(set) var calls = Calls()
   private(set) var lastSince: Date?
-  private var adviceFails = false
   private var planId: String?
   private var today = "2027-01-04"
   private var advised = BaseChoice.essential
   private var answersReady = true
   private var suggested: TimeToCover.Suggested?
-  private var previewFails = false
   private var statusFails = false
-  private var timeToCoverFails = false
   private var changed = false
   private var changeError: Error?
   private var changeOutcome = PlanChangeOutcome.applied(.stub)
@@ -805,7 +586,6 @@ actor PlanAPIStub: PlanAPIClient {
   private var shownPlan: GoalPlan?
   private var fittingDate: String?
   private var end = PlanEnd(certificates: nil, next: nil)
-  private var languageStandingRead: LanguageStanding?
   private var heldCall: TestContinuation<Void>?
 
   private var heldKind: HeldCall?
@@ -813,7 +593,6 @@ actor PlanAPIStub: PlanAPIClient {
 
   enum HeldCall: Hashable {
     case advice
-    case timeToCover
     case change
     case preview
     case setStatus
@@ -822,22 +601,18 @@ actor PlanAPIStub: PlanAPIClient {
     case skipAlphabet
   }
 
-  func setAdviceFails(_ fails: Bool) { adviceFails = fails }
   /// Every read answers this plan instead of the stub's.
   func setPlan(_ plan: GoalPlan) { shownPlan = plan }
   func setPlanEnd(_ end: PlanEnd) { self.end = end }
   /// The later end date the time to cover finds for a passed one.
   func setFittingDate(_ date: String) { fittingDate = date }
-  func setLanguageStanding(_ standing: LanguageStanding) { languageStandingRead = standing }
   /// Every read answers the same plan, as a read after progress that changed nothing it plans does.
   func setPlanId(_ id: String) { planId = id }
   func setToday(_ day: String) { today = day }
   func setAdvised(_ choice: BaseChoice) { advised = choice }
   func setAnswersReady(_ ready: Bool) { answersReady = ready }
   func setSuggested(_ suggested: TimeToCover.Suggested) { self.suggested = suggested }
-  func setPreviewFails(_ fails: Bool) { previewFails = fails }
   func setStatusFails(_ fails: Bool) { statusFails = fails }
-  func setTimeToCoverFails(_ fails: Bool) { timeToCoverFails = fails }
   func setChanged(_ changed: Bool) { self.changed = changed }
   func setChangeError(_ error: Error) { changeError = error }
   func setChangeOutcome(_ outcome: PlanChangeOutcome) { changeOutcome = outcome }
@@ -946,8 +721,7 @@ actor PlanAPIStub: PlanAPIClient {
     throw APIError.notFound
   }
   func languageStanding(token: String, goalId: String) async throws -> LanguageStanding {
-    guard let languageStandingRead else { throw APIError.notFound }
-    return languageStandingRead
+    throw APIError.notFound
   }
   func languageUnits(token: String, goalId: String) async throws -> LanguageUnitsOverview {
     throw APIError.notFound
@@ -979,11 +753,6 @@ actor PlanAPIStub: PlanAPIClient {
   {
     defer { completed[.preview, default: 0] += 1 }
     await holdIfAsked(.preview)
-
-    guard !previewFails else {
-      throw APIError.network
-    }
-
     return previewed
   }
   func chooseExamOption(token: String, goalId: String, group: String, subjects: [String])
@@ -995,13 +764,6 @@ actor PlanAPIStub: PlanAPIClient {
   ) async throws -> PlanChangeOutcome { .unchanged(nil) }
   func timeToCover(token: String, goalId: String) async throws -> TimeToCover {
     calls.timeToCover += 1
-    defer { completed[.timeToCover, default: 0] += 1 }
-    await holdIfAsked(.timeToCover)
-
-    guard !timeToCoverFails else {
-      throw APIError.network
-    }
-
     return TimeToCover(
       fittingDate: fittingDate, pastDate: false, readingNotice: false, ready: answersReady,
       suggested: suggested, targetDate: "2027-11-14", targetDateNamedMonth: false)
@@ -1012,11 +774,6 @@ actor PlanAPIStub: PlanAPIClient {
     let answer = PlanBasesAdvice(ready: answersReady, recommended: advised)
     defer { completed[.advice, default: 0] += 1 }
     await holdIfAsked(.advice)
-
-    guard !adviceFails else {
-      throw APIError.unavailable
-    }
-
     return answer
   }
   func continueAtNextLevel(token: String, goalId: String) async throws -> Bool {

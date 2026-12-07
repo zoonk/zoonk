@@ -14,6 +14,7 @@ enum LessonQuestionContextKind {
   mock
   subject
   item
+  call
 }
 
 enum TutorThreadKind {
@@ -23,6 +24,7 @@ enum TutorThreadKind {
   mock
   subject
   item
+  call
 }
 
 enum LessonQuestionStatus {

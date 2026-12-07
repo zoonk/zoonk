@@ -4,6 +4,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import promptTemplate from "./find-official-sources.prompt.md";
+import { type ReadPage, createReadPageTool } from "./read-page-tool";
 import {
   type ExamResearchPlan,
   type ResearchSearchPlan,
@@ -22,7 +23,6 @@ const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 
-const MAX_STEPS = 8;
 const MAX_OTHER_DOCUMENTS = 6;
 
 const DOCUMENT_TYPES = [
@@ -80,6 +80,7 @@ type SearchedPlan = Pick<ResearchSearchPlan, "country" | "name" | "officialDomai
 
 export type FindOfficialSourcesParams = {
   plan: SearchedPlan;
+  readPage: ReadPage;
   /** Left out when confirming an upload, whose topic isn't known. */
   topic?: ResearchTopic;
   /** Documents that couldn't be downloaded, which the search looks for on other sites. */
@@ -125,6 +126,7 @@ export async function findOfficialSources({
   analytics,
   model = defaultModel,
   plan,
+  readPage,
   reasoning,
   serviceTier,
   searchTool = defaultSearchTool,
@@ -147,7 +149,6 @@ export async function findOfficialSources({
     analytics,
     fallbackModels,
     libraryInput: true,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
@@ -155,6 +156,7 @@ export async function findOfficialSources({
     serviceTier,
     systemPrompt,
     task: "find-official-sources",
+    tools: { read_page: createReadPageTool(readPage) },
     useFallback,
     userPrompt,
   });

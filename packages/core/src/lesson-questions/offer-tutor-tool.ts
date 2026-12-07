@@ -9,8 +9,8 @@ import {
   loadAnytimeMockSetup,
 } from "../exams/mocks/_utils/anytime-mock-setup";
 import { getSpeakingLevel } from "../language/conversations/_utils/conversation-goal";
-import { getScenarioRegion } from "../language/conversations/_utils/conversation-scenario";
 import { loadPracticeCall } from "../language/conversations/_utils/practice-call";
+import { getScenarioRegion } from "../language/conversations/_utils/unit-scenario";
 import { loadDoneUnitIds } from "../language/units/can-do-events";
 import { findCurrentUnit, loadLanguageUnits } from "../language/units/language-units";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
@@ -22,7 +22,7 @@ import { getGoalPlan } from "../plans/get-goal-plan";
 import { getSkillArea } from "../plans/planner/graph-areas";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { getSession } from "../users/get-session";
-import { findAnsweringGoal } from "./_utils/answering-question";
+import { findAnsweringQuestion } from "./_utils/answering-question";
 import {
   offerCountry,
   offerEssay,
@@ -211,7 +211,7 @@ type OfferRequest = {
   area: string | null;
   /** For a variety: the country the learner asked for. */
   country: string | null;
-  /** For a new goal: what the learner wants, in their words. */
+  /** For a new goal: what the learner wants, in their words; null for their whole message. */
   goalWords: string | null;
   tool: TutorTool;
   /** For a new goal: its subject in a few words, to look for a catalog course. */
@@ -220,15 +220,16 @@ type OfferRequest = {
 
 function resolveOffer({
   area,
+  asked,
   country,
   goal,
   goalWords,
   tool,
   topic,
-}: OfferRequest & { goal: Goal }): Promise<TutorToolResult> {
+}: OfferRequest & { asked: string; goal: Goal }): Promise<TutorToolResult> {
   switch (tool) {
     case "startGoal":
-      return offerStartGoal({ goal, topic, words: goalWords });
+      return offerStartGoal({ asked, goal, topic, words: goalWords });
     case "chapterTest":
       return offerChapterTest({ area, goal });
     case "chooseFocus":
@@ -283,16 +284,17 @@ export async function offerTutorTool({
     return { status: "notFound" };
   }
 
-  const goal = await findAnsweringGoal({ questionId, revision, userId: session.user.id });
+  const asked = await findAnsweringQuestion({ questionId, revision, userId: session.user.id });
 
-  if (!goal) {
+  if (!asked) {
     return { status: "notFound" };
   }
 
   const result = await resolveOffer({
     area: area?.trim() || null,
+    asked: asked.question.question,
     country,
-    goal,
+    goal: asked.goal,
     goalWords,
     tool,
     topic,

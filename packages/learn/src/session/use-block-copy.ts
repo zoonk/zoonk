@@ -1,6 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 import { useShortList } from "../plan/use-short-list";
 import { useWritingLine, useWritingTaskTitle } from "../writing/writing-header";
 import { isAlreadyFixed } from "./block-kind";
@@ -50,10 +51,15 @@ function useWeeklyCallLine(): string {
 /** A challenge's row has one name, from what the learner does in it. */
 function useCheckpointTitle() {
   const t = useExtracted();
+  const unitCallName = useUnitCallName();
 
   return ({ checkpoint }: Pick<BlockCopyInput, "checkpoint">): string => {
     if (checkpoint?.mock) {
       return t("Mock exam");
+    }
+
+    if (checkpoint?.unitCall) {
+      return unitCallName(checkpoint.unitCall).title;
     }
 
     if (checkpoint?.kind === "weekly" && checkpoint.call) {
@@ -256,6 +262,7 @@ export function useBlockDetail() {
   const remedialLine = useRemedialLine();
   const shortList = useShortList();
   const writingLine = useWritingLine();
+  const unitCallName = useUnitCallName();
 
   /**
    * A written task's row says when it waits for tomorrow, or that its draft is kept. A drill says
@@ -265,7 +272,9 @@ export function useBlockDetail() {
     return writingLine(block) ?? block.subject ?? block.canDo;
   }
 
-  function describe(block: BlockCopyInput & Pick<StudyBlock, "canDo" | "subject">): string | null {
+  function describe(
+    block: BlockCopyInput & Pick<StudyBlock, "canDo" | "goalConnection" | "subject">,
+  ): string | null {
     const remedial = remedialLine(block);
 
     if (remedial) {
@@ -294,11 +303,19 @@ export function useBlockDetail() {
     }
 
     if (block.kind === "learn") {
-      return block.reinforcement ? t("Short lesson before the rematch") : block.canDo;
+      // A narrow goal's lesson says what it settles in the learner's question, which its shared
+      // "can do" line can't.
+      return block.reinforcement
+        ? t("Short lesson before the rematch")
+        : (block.goalConnection ?? block.canDo);
     }
 
     if (block.kind === "produce") {
       return writingDetail(block);
+    }
+
+    if (block.checkpoint?.unitCall) {
+      return unitCallName(block.checkpoint.unitCall).situation;
     }
 
     if (isWeeklyCall(block)) {

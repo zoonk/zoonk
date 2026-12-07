@@ -50,6 +50,7 @@ export function writtenChallengeCaseFixture() {
 
 export function challengePlotFixture() {
   return {
+    drawnFrom: null,
     kind: "plot" as const,
     references: [{ label: "Control limit", y: 40 }],
     series: [
@@ -64,6 +65,7 @@ export function challengePlotFixture() {
       },
     ],
     source: null,
+    sourceUrl: null,
     title: "Pressure over time",
     xLabel: "Time",
     xUnit: "s",

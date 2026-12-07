@@ -14,11 +14,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ensureQuickLessons } from "../library/quick-lessons/quick-lessons";
-import { buildPlan } from "../plans/planner/build-plan";
-import { daysBetween } from "../plans/planner/plan-calendar";
-import { type PlanGraph, parsePlanSettings } from "../plans/planner/plan-state";
-import { loadCourseEstimateData } from "./_utils/course-estimate-data";
-import { summarizeCourseEstimate } from "./_utils/summarize-course-estimate";
+import { type PlanGraph } from "../plans/planner/plan-state";
 import { estimateCoursePlan } from "./course-estimate";
 
 const TODAY = "2020-09-28";
@@ -223,73 +219,5 @@ describe("course estimate chapter work", () => {
       week: null,
       workKinds: [],
     });
-  });
-
-  it("keeps calendar weeks and exposes a chapter continuing through a week with no chapter start", async () => {
-    const { base, chapters, course } = await examOutline();
-    const data = await loadCourseEstimateData(course.id, TODAY);
-
-    if (!data) {
-      throw new Error("Expected public planner data");
-    }
-
-    const built = buildPlan({
-      goal: { dailyMinutes: 10, kind: "learn", targetDate: null },
-      graph: data.graph,
-      items: [],
-      lessons: data.lessons,
-      mockMinutes: data.facts.mockMinutes,
-      mode: "forced",
-      paceFactor: data.pace.factor,
-      prerequisites: data.prerequisites,
-      readiness: new Map(),
-      settings: parsePlanSettings({
-        baseChoices: [{ choice: "deep", skillId: base.id }],
-        startDate: TODAY,
-        weekdayMinutes: [0, 10, 10, 10, 10, 10, 0],
-      }),
-      today: new Date(TODAY),
-    });
-
-    const original = built.items.filter(
-      (item) =>
-        item.kind === "lesson" &&
-        item.lessonId &&
-        data.chapters[0]!.lessonIds.includes(item.lessonId),
-    );
-
-    const first = Math.min(
-      ...original.map(
-        (item) => Math.floor(daysBetween(new Date(TODAY), item.scheduledFor!) / 7) + 1,
-      ),
-    );
-
-    const last = Math.max(
-      ...original.map(
-        (item) => Math.floor(daysBetween(new Date(TODAY), item.scheduledFor!) / 7) + 1,
-      ),
-    );
-
-    expect(last).toBeGreaterThan(first);
-
-    const summary = summarizeCourseEstimate({ built, data, today: new Date(TODAY) });
-
-    expect(summary.chapters.some((row) => row.week === first + 1)).toBe(false);
-
-    expect(
-      original.some(
-        (item) =>
-          Math.floor(daysBetween(new Date(TODAY), item.scheduledFor!) / 7) + 1 === first + 1,
-      ),
-    ).toBe(true);
-
-    expect(summary.chapters.find((row) => row.chapterId === chapters[0]!.id)).toMatchObject({
-      endWeek: last,
-      lessonsInPlan: 12,
-      week: first,
-      workKinds: ["original"],
-    });
-
-    expect(summary.fittingLessons).toBe(24);
   });
 });

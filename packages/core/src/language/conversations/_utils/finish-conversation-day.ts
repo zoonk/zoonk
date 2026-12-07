@@ -12,8 +12,7 @@ import { settleMissions } from "../../../sessions/missions/settle-missions";
 import { NOTHING_REACHED } from "../../../sessions/reached";
 import { type LanguageConversationCompletionInput } from "../conversation-contract";
 import { findOwnedConversation } from "../get-language-conversation";
-import { withConversationAccess } from "./conversation-access";
-import { toConversationView } from "./conversation-view";
+import { deliverConversationView } from "./conversation-access";
 
 /** The call commits before mission or session rewards; retrying can repair those rewards. */
 export async function finishConversationDay({
@@ -73,10 +72,7 @@ export async function finishConversationDay({
       userId,
     });
 
-    const conversation = await withConversationAccess(
-      toConversationView(finished),
-      finished.row.studyBlockId,
-    );
+    const conversation = await deliverConversationView({ owned: finished, userId });
 
     revalidateCacheTags([getUserProgressCacheTag(userId)]);
 
@@ -90,10 +86,7 @@ export async function finishConversationDay({
       : { status: "notFound" as const };
   }
 
-  const conversation = await withConversationAccess(
-    toConversationView(finished),
-    finished.row.studyBlockId,
-  );
+  const conversation = await deliverConversationView({ owned: finished, userId });
 
   return conversation
     ? {

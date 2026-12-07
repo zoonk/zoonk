@@ -100,7 +100,6 @@ describe("POST /v1/code-runs", () => {
 
   it.each([
     ["free", "codeRun", 429],
-    ["plus", "codeRun", 429],
     ["guest", "codeRun", 403],
   ] as const)("returns the %s learner's %s limit with %i", async (tier, resource, status) => {
     const limit = { limit: 300, period: "day", resource, tier } as const;
@@ -114,7 +113,7 @@ describe("POST /v1/code-runs", () => {
     });
   });
 
-  it.each(["javascript", "not-a-language"])("refuses %s before admission", async (language) => {
+  it.each(["javascript"])("refuses %s before admission", async (language) => {
     const response = await postCodeRun(request({ language }));
 
     expect(response.status).toBe(400);

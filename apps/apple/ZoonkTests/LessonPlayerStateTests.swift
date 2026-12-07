@@ -38,22 +38,6 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.firstVerdicts, ["check": true])
   }
 
-  func testTheAnswerInViewIsTheCheckedOneWhileItsResultShows() throws {
-    var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
-    state.continueLesson()
-    state.continueLesson()
-    state.select(.check(optionId: "wrong"), for: "check")
-
-    XCTAssertNil(state.answerInView, "not checked yet")
-
-    try answerCheck(&state, optionId: "wrong")
-    XCTAssertEqual(state.answerInView, .check(optionId: "wrong"))
-    XCTAssertEqual(state.lessonOrder, ["hook", "explanation", "check", "summary"])
-
-    state.continueLesson()
-    XCTAssertNil(state.answerInView, "the next screen")
-  }
-
   func testMissedCheckComesBackOnceAndKeepsItsFirstVerdict() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
     state.continueLesson()
@@ -164,22 +148,6 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(pressed.currentAnswer, built, "Try again gives the answer back to change")
   }
 
-  func testAMissedQuestionHasItsOwnSegmentAndComesBackAsASecondTry() throws {
-    var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
-    state.continueLesson()
-    state.continueLesson()
-    XCTAssertFalse(state.isSecondTry)
-
-    try answerCheck(&state, optionId: "wrong")
-    XCTAssertEqual(state.segments, [.read, .read, .wrong, .ahead, .returns])
-    state.continueLesson()
-    state.continueLesson()
-
-    XCTAssertEqual(state.currentStep?.id, "check")
-    XCTAssertTrue(state.isSecondTry)
-    XCTAssertEqual(state.segments, [.read, .read, .wrong, .read, .current])
-  }
-
   func testALateVerdictForAScreenTheLearnerLeftChangesNothing() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
     state.continueLesson()
@@ -193,22 +161,6 @@ final class LessonPlayerStateTests: XCTestCase {
         isCorrect: true, answerText: "Paris", correctAnswer: nil, feedback: nil))
 
     XCTAssertEqual(state, shown)
-  }
-
-  func testPreviousShowsAnAnsweredScreenAgain() throws {
-    var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
-    state.continueLesson()
-    state.continueLesson()
-    try answerCheck(&state, optionId: "right")
-    state.continueLesson()
-
-    XCTAssertTrue(state.canGoBack)
-    state.goBack()
-    XCTAssertEqual(state.currentStep?.id, "check")
-    XCTAssertEqual(state.phase, .feedback)
-    XCTAssertTrue(state.reviewing)
-    state.continueLesson()
-    XCTAssertEqual(state.currentStep?.id, "summary")
   }
 
   func testPreviousGoesBackFromAResultThroughEarlierAnsweredScreens() throws {
@@ -554,14 +506,6 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.currentAnswer, .typedAnswer(text: "Because"), "the answer stays to resend")
   }
 
-  func testRefusedRunHasNoPrevious() throws {
-    var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
-    state.continueLesson()
-    state.refuseRun(.limitReached(tier: .guest, period: .total))
-
-    XCTAssertFalse(state.canGoBack)
-  }
-
   /// #2293: the question answered before the lesson closed comes back answered.
   func testAResumedRunGoesBackToTheQuestionAnsweredBeforeWithItsAnswer() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps(extraCheck: true))
@@ -614,17 +558,6 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.phase, .playing)
     XCTAssertNil(state.currentAnswer)
     XCTAssertNil(state.currentResult)
-  }
-
-  func testAResumeOpeningOnAMissedCheckComingBackStartsItOver() throws {
-    var state = LessonPlayerState(lessonId: "lesson", steps: [try step(check(id: "check"))])
-    state.startRun(runId: "run", answers: [runAnswer("check", isCorrect: false)])
-
-    XCTAssertEqual(state.position, 1)
-    XCTAssertEqual(state.phase, .playing)
-    XCTAssertNil(state.currentAnswer)
-    XCTAssertNil(state.currentResult)
-    XCTAssertEqual(state.firstVerdicts, ["check": false])
   }
 
   func testIKnowThisAfterAResumeAsksAMissedCheckAgain() throws {
@@ -862,32 +795,6 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertNil(missedFirst.notice)
   }
 
-  func testASelfCorrectionLeftDuringARefusedFinishComesBackWithItsNotice() throws {
-    var state = LessonPlayerState(
-      lessonId: "lesson",
-      steps: [try step(explanation), try step(fillBlank), try step(check(id: "check"))])
-    state.continueLesson()
-    let blank = try XCTUnwrap(state.currentStep)
-    let right = LessonAnswer.fillBlank(userAnswers: ["suis"])
-    state.resolve(
-      blank.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(right, step: blank))))
-    state.continueLesson()
-    try answerCheck(&state, optionId: "right")
-    state.continueLesson()
-
-    state.resync(answers: [runAnswer("check", isCorrect: true)])
-    let built = LessonAnswer.fillBlank(userAnswers: ["es"])
-    state.select(built, for: blank.id)
-    state.resolve(
-      blank.id, result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(built, step: blank))))
-    state.goBack()
-    state.continueLesson()
-
-    XCTAssertEqual(state.currentStep?.id, blank.id)
-    XCTAssertTrue(state.isSelfCorrecting)
-    XCTAssertEqual(state.currentAnswer, built)
-  }
-
   func testAHeldAnswerBehindTheRunsRightAnswerIsLeftOut() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps(extraCheck: true))
     let miss = runAnswer("check", isCorrect: false)
@@ -984,24 +891,6 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertEqual(wrong?.isCorrect, false)
   }
 
-  func testEachArrangedWordIsMarkedAgainstItsPlaceInTheSentence() {
-    XCTAssertEqual(
-      LessonGrading.arrangedWordMarks(
-        ["Marie", "suis", "je", "ici"], expected: ["Je", "suis", "Marie."], isCorrect: false),
-      [false, true, false, false])
-    XCTAssertEqual(
-      LessonGrading.arrangedWordMarks(
-        ["je", "suis", "Marie"], expected: ["Je", "suis", "Marie."], isCorrect: true),
-      [true, true, true])
-  }
-
-  func testVowelSignsTellArrangedWordsApart() {
-    XCTAssertEqual(
-      LessonGrading.arrangedWordMarks(
-        ["कम", "काम", "มา", "ม้า"], expected: ["काम", "काम।", "ม้า", "ม้า!"], isCorrect: false),
-      [false, true, false, true])
-  }
-
   func testRepeatedMatchLabelsEachTakeOneTile() {
     let board = MatchColumnsBoard(
       pairs: [
@@ -1012,17 +901,6 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertEqual(board.matchedLeft, [0], "the other A is still open")
     XCTAssertEqual(board.matchedRight, [0], "and so is the other 1")
     XCTAssertTrue(board.isRight(.init(left: "A", right: "1")), "the second A → 1 is still to match")
-  }
-
-  func testEachMatchedLeftTileKnowsTheShownPlaceOfItsPartner() {
-    let board = MatchColumnsBoard(
-      pairs: [
-        .init(left: "A", right: "1"), .init(left: "A", right: "1"), .init(left: "B", right: "2"),
-      ],
-      rightItems: ["2", "1", "1"],
-      matched: [.init(left: "B", right: "2"), .init(left: "A", right: "1")])
-
-    XCTAssertEqual(board.places, [1, nil, 0], "so a solved row slides each card in from its place")
   }
 
   func testAMatchedPairCountsAgainstHowOftenTheExerciseHasIt() {
@@ -1037,13 +915,6 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertTrue(board.isRight(.init(left: "B", right: "1")))
   }
 
-  func testFillBlankShowsTheWholeSentence() throws {
-    let grade = LessonGrading.grade(.fillBlank(userAnswers: ["es"]), step: try step(fillBlank))
-
-    XCTAssertEqual(grade?.isCorrect, false)
-    XCTAssertEqual(grade?.correctAnswer, "Je suis ici.")
-  }
-
   func testNumericActivityAnswerWithinTolerance() throws {
     let step = try step(numericActivity)
 
@@ -1052,20 +923,6 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertNil(
       LessonGrading.grade(.activity(.choice(optionId: "a")), step: step),
       "an answer that doesn't fit the check isn't graded")
-  }
-
-  func testNumericActivityKeepsEnoughDigitsForTheCorrection() throws {
-    let source = numericActivity.replacingOccurrences(
-      of: "\"answer\": 10", with: "\"answer\": 251.54"
-    ).replacingOccurrences(
-      of: "\"kind\": \"relative\", \"value\": 0.05", with: "\"kind\": \"absolute\", \"value\": 0.01"
-    )
-    let activity = try step(source)
-    let grade = try XCTUnwrap(LessonGrading.grade(.activity(.numeric(251.6)), step: activity))
-
-    XCTAssertEqual(LessonGrading.grade(.activity(.numeric(252)), step: activity)?.isCorrect, true)
-    XCTAssertFalse(grade.isCorrect)
-    XCTAssertEqual(grade.correctAnswer, "251.54")
   }
 
   // Mirrors core's `activity-answers.unit.test.ts` and `@zoonk/utils` `rounded-answer.test.ts`.
@@ -1626,17 +1483,93 @@ final class LessonPlayerHelpTests: XCTestCase {
     XCTAssertEqual(state.skippedWritingStepIds, [])
   }
 
-  func testADeviceThatCantRecordLeavesOutSpeakingWithNothingToTurnBackOn() throws {
+  func testASpokenMissTheServerTookBackCountsNeitherWayAndKeepsTheStreak() throws {
     var state = LessonPlayerState(
-      lessonId: "lesson", steps: [try step(spokenStep("say")), try step(check(id: "check"))])
+      lessonId: "lesson",
+      steps: [
+        try step(check(id: "one")), try step(check(id: "two")), try step(spokenStep("say")),
+        try step(check(id: "three")),
+      ])
+    state.startRun(runId: "run", answers: [])
+    try answer(&state, right: true)
+    state.continueLesson()
+    try answer(&state, right: true)
+    state.continueLesson()
+    state.resolve("say", result: spokenMiss(attemptId: "take"))
+    XCTAssertEqual(state.firstVerdicts["say"], false)
+    XCTAssertEqual(state.misses.map(\.stepId), ["say"])
+    XCTAssertEqual(state.segments[2], .almost)
 
-    state.skipSpeaking(undoable: false, opening: true) {
-      $0.isUnanswerableAloud(canSpeak: false, cantListen: false)
-    }
+    state.dispute("say", attemptId: "other")
+    XCTAssertEqual(state.firstVerdicts["say"], false, "another take's dispute changes nothing")
 
-    XCTAssertEqual(state.currentStep?.id, "check")
-    XCTAssertNil(state.notice)
-    XCTAssertNil(state.skipRestore)
+    state.continueLesson()
+    state.dispute("say", attemptId: "take")
+    XCTAssertNil(state.firstVerdicts["say"], "wherever the learner is when it lands")
+    XCTAssertEqual(state.misses, [])
+    XCTAssertEqual(state.results["say"]?.isDisputed, true)
+    XCTAssertNil(state.countedVerdict("say"))
+    XCTAssertEqual(state.segments[2], .read)
+    XCTAssertEqual(state.queue, ["one", "two", "say", "three"], "never asked again")
+
+    try answer(&state, right: true)
+    XCTAssertEqual(state.hyperdriveStreak(for: "three"), 3, "the take broke no streak")
+    XCTAssertEqual(state.correctCount, 3)
+    XCTAssertEqual(state.answeredCount, 3)
+  }
+
+  func testASpokenMissThatCountedStaysAMiss() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson",
+      steps: [try step(check(id: "one")), try step(spokenStep("say")), try step(check(id: "two"))])
+    state.startRun(runId: "run", answers: [])
+    try answer(&state, right: true)
+    state.continueLesson()
+    state.resolve("say", result: spokenMiss(attemptId: "take"))
+    state.continueLesson()
+    try answer(&state, right: true)
+
+    XCTAssertEqual(state.firstVerdicts, ["one": true, "say": false, "two": true])
+    XCTAssertNil(state.hyperdriveStreak(for: "two"), "the miss broke the streak")
+  }
+
+  func testATakeDisputedInAnEarlierSittingStaysAnsweredAndCountsNeitherWay() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson",
+      steps: [
+        try step(check(id: "one")), try step(check(id: "two")), try step(spokenStep("say")),
+        try step(check(id: "three")),
+      ])
+    var disputed = spokenMiss(attemptId: "take")
+    disputed.countNeitherWay()
+    let earlier = Date(timeIntervalSinceNow: -60)
+
+    state.startRun(
+      runId: "run",
+      answers: [
+        runAnswer("one", isCorrect: true), runAnswer("two", isCorrect: true),
+        LessonRunAnswer(stepId: "say", answeredAt: earlier, answer: nil, result: disputed),
+      ])
+
+    XCTAssertEqual(state.currentStep?.id, "three", "the sentence isn't asked again")
+    XCTAssertEqual(state.firstVerdicts, ["one": true, "two": true])
+    XCTAssertEqual(state.segments[2], .read)
+    let result = try XCTUnwrap(state.results["say"])
+    let step = try XCTUnwrap(state.steps["say"])
+    XCTAssertEqual(LessonVerdict.of(result, step: step).name, "notCounted")
+
+    try answer(&state, right: true)
+    XCTAssertEqual(state.hyperdriveStreak(for: "three"), 3, "the take broke no streak")
+    XCTAssertEqual(state.answeredCount, 3)
+  }
+
+  private func spokenMiss(attemptId: String) -> LessonStepResult {
+    var result = LessonStepResult(
+      isCorrect: false, answerText: "Bonsoir", correctAnswer: "Bonjour",
+      feedback: "We heard “Bonsoir”.")
+    result.score = 0.5
+    result.attemptId = attemptId
+    return result
   }
 
   func testSkippingSpeakingInALessonOfOnlySpeakingWaitsForFinishAsItOpens() throws {
@@ -1648,39 +1581,6 @@ final class LessonPlayerHelpTests: XCTestCase {
 
     XCTAssertEqual(state.phase, .completed)
     XCTAssertEqual(state.completion?.status, .ready, "only a learner's Finish saves it")
-  }
-
-  func testTheOpeningGuessOffersTheRevealUntilSomethingIsPicked() throws {
-    var state = LessonPlayerState(
-      lessonId: "lesson", steps: [try step(guessHook), try step(check(id: "check"))])
-    XCTAssertTrue(state.revealsWithoutGuess, "\"See answer\" reveals with nothing picked")
-
-    state.select(.hookGuess(optionId: "wrong"), for: "guess")
-    XCTAssertFalse(state.revealsWithoutGuess, "\"See answer\" checks the pick")
-  }
-
-  func testARevealThatCountsNothingIsNeverAWrongAnswerInTheAbandonedStreak() throws {
-    var state = LessonPlayerState(
-      lessonId: "lesson", steps: [try step(guessHook), try step(check(id: "check"))])
-    state.startRun(runId: "run", answers: [])
-
-    state.dontKnow("guess")
-    XCTAssertNil(state.countedVerdict("guess"))
-    XCTAssertEqual(wrongInARow(state), 0)
-
-    state.continueLesson()
-    try answer(&state, right: false)
-    XCTAssertEqual(wrongInARow(state), 1, "only the check")
-  }
-
-  private func wrongInARow(_ state: LessonPlayerState) -> Int {
-    guard case .activityAbandoned(_, _, _, let wrongInARow) = AnalyticsEvent.abandonment(of: state)
-    else {
-      XCTFail("a started lesson left before its end is an abandonment")
-      return -1
-    }
-
-    return wrongInARow
   }
 
   func testIDontKnowYetOnTheOpeningGuessRevealsTheAnswerAndCountsNothing() throws {

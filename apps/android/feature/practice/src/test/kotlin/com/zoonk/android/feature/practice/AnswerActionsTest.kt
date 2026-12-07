@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -103,22 +102,6 @@ class AnswerActionsTest {
         assertEquals(emptyList<AnswerSender>(), sent)
     }
 
-    @Test
-    fun notSureKeepsFocusAndOnlyCheckSpinsWhileChecksAnswerIsChecked() {
-        show()
-        rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).requestFocus().assertIsFocused()
-
-        checking(AnswerSender.Check)
-
-        rule
-            .onNodeWithText(appString(R.string.questions_dont_know_yet))
-            .assertIsFocused()
-            .assertIsNotEnabled()
-            .performClick()
-        rule.assertOnlySpinnerOver(appString(R.string.practice_check))
-        assertEquals(emptyList<AnswerSender>(), sent)
-    }
-
     private fun question(): Question {
         val cache =
             AppCache(
@@ -126,7 +109,9 @@ class AnswerActionsTest {
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             )
         val detail = blockDetail(listOf(blockQuestion(ITEM, "question" to "Which is a planet?", "options" to strings("Mars", "Moon"))))
-        return practiceViewModel(cache, detail).questions(detail).questions.single()
+        val viewModel = practiceViewModel(cache, detail)
+        viewModel.begin(detail)
+        return requireNotNull(viewModel.read.value).questions.single()
     }
 
     private companion object {

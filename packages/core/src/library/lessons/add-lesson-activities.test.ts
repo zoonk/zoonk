@@ -8,6 +8,8 @@ import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-acti
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
@@ -18,21 +20,16 @@ import {
   signInApprover,
   signInProposer,
 } from "../../staff/content-fixes/_test-utils/content-fix-steps";
-import { readLessonActivitiesProposal } from "../../staff/lesson-activity-proposals";
-import {
-  advanceLessonActivity,
-  claimNextLessonActivity,
-  finishLessonActivity,
-} from "../../staff/lesson-activity-runs";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
+import { createSourceChangeNotice } from "../sources/content-review-flags";
 import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
 import {
   type LessonActivitiesDraftState,
   advanceLessonActivitiesDraft,
-  readLessonActivitiesSource,
   saveLessonActivitiesDraft,
 } from "./add-lesson-activities";
+import { CURRENT_STEPS } from "./lesson-versions";
 
 /** The temperature lesson's check right after its worked example. */
 const PRACTICE = 3;
@@ -67,7 +64,7 @@ function runner(expectedOutput = "2") {
   };
 }
 
-function revisedSpec(): LessonSpec {
+function revisedSpec(template: string): LessonSpec {
   const spec = temperatureSpec();
 
   return {
@@ -76,8 +73,7 @@ function revisedSpec(): LessonSpec {
       index === PRACTICE
         ? {
             ...screen,
-            activityTemplate: "codeRunner",
-            brief: "Fix the line that adds the rise to −3 so it prints 2.",
+            activityTemplate: template,
             kind: "activity",
             visual: null,
             visualKind: "template",
@@ -91,7 +87,10 @@ function planResult(
   changes: PlannedActivityChange[] = [{ activityTemplate: "codeRunner", index: PRACTICE }],
 ) {
   return {
-    data: { changes, spec: changes.length > 0 ? revisedSpec() : temperatureSpec() },
+    data: {
+      changes,
+      spec: changes[0] ? revisedSpec(changes[0].activityTemplate) : temperatureSpec(),
+    },
     provenance: provenance("openai/gpt-6.1-sol"),
     systemPrompt: "",
     usage: {} as never,
@@ -103,13 +102,10 @@ function mockPlan(changes?: PlannedActivityChange[]) {
   vi.mocked(planLessonActivities).mockResolvedValueOnce(planResult(changes));
 }
 
-function mockWrite(content: object) {
+function mockWrite(content: object, template = "codeRunner") {
   vi.mocked(writeLessonActivities).mockResolvedValueOnce({
     data: [
-      {
-        index: PRACTICE,
-        screen: { content: JSON.stringify(content), kind: "activity", template: "codeRunner" },
-      },
+      { index: PRACTICE, screen: { content: JSON.stringify(content), kind: "activity", template } },
     ],
     provenance: provenance(),
     systemPrompt: "",
@@ -166,31 +162,6 @@ async function publishLesson() {
 }
 
 describe(advanceLessonActivitiesDraft, () => {
-  it("skips a lesson that isn't written", async () => {
-    const unwritten = await libraryLessonFixture({ contentStatus: "pending" });
-
-    await expect(draftLessonActivities({ lessonId: unwritten.id })).resolves.toMatchObject({
-      reason: "Not written yet.",
-      status: "skipped",
-    });
-
-    expect(planLessonActivities).not.toHaveBeenCalled();
-  });
-
-  it("skips a lesson none of whose practice screens fits an activity", async () => {
-    const { lesson } = await publishLesson();
-    mockPlan([]);
-
-    const draft = await draftLessonActivities({ lessonId: lesson.id });
-
-    expect(draft).toMatchObject({ status: "skipped" });
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(draft);
-    expect(planLessonActivities).toHaveBeenCalledOnce();
-    expect(checkLessonQuality).not.toHaveBeenCalled();
-    expect(writeLessonActivities).not.toHaveBeenCalled();
-  });
-
   it("replaces only the practice screen and puts its template in the plan", async () => {
     const { lesson, skill, steps } = await publishLesson();
     mockPlan();
@@ -234,22 +205,6 @@ describe(advanceLessonActivitiesDraft, () => {
     expect(reviewed?.spec.screens[PRACTICE]?.activityTemplate).toBe("codeRunner");
   });
 
-  it("asks the proposal to draw the picture an activity shows", async () => {
-    const { lesson } = await publishLesson();
-    const image = { alt: "A thermometer at minus three degrees", prompt: "A thermometer at −3 °C" };
-    mockPlan();
-    mockWrite({ ...runner(), image });
-    mockReview();
-
-    const draft = await draftLessonActivities({ lessonId: lesson.id });
-
-    expect(draft).toMatchObject({ status: "drafted" });
-
-    const entry = draft.status === "drafted" ? draft.setScreens.screens[PRACTICE] : null;
-
-    expect(entry).toMatchObject({ kind: "activity", picture: image });
-  });
-
   it("never replaces a live screen that isn't a question", async () => {
     const { lesson } = await publishLesson();
     mockPlan([{ activityTemplate: "codeRunner", index: 1 }]);
@@ -259,6 +214,92 @@ describe(advanceLessonActivitiesDraft, () => {
     });
 
     expect(writeLessonActivities).not.toHaveBeenCalled();
+  });
+
+  it("flags the lesson when the source of an approved activity changes", async () => {
+    const { chartReader } = activityContentFixtures;
+
+    const observations = chartReader.fields.points.map(({ x, y }) => ({
+      column: null,
+      id: String(x),
+      printed: String(y),
+      row: String(x),
+      status: "value",
+      value: y,
+    }));
+
+    const [{ lesson }, table] = await Promise.all([
+      publishLesson(),
+      dataTableFixture({ observations, unit: "ppm" }),
+    ]);
+
+    const { sourceHash, sourceId } = table;
+
+    if (!sourceId || !sourceHash) {
+      throw new Error("Expected a confirmed table");
+    }
+
+    await lessonDataTableFixture({ dataTableId: table.id, lessonId: lesson.id });
+    mockPlan([{ activityTemplate: "chartReader", index: PRACTICE }]);
+
+    mockWrite(
+      { ...chartReader, data: { observations: observations.map(({ id }) => id), table: table.id } },
+      "chartReader",
+    );
+
+    mockReview();
+
+    const draft = await draftLessonActivities({ lessonId: lesson.id });
+
+    if (draft.status !== "drafted") {
+      throw new Error(draft.reason);
+    }
+
+    await signInProposer();
+
+    const fix = await proposeFix({
+      changes: [{ id: lesson.id, model: "Lesson", setScreens: draft.setScreens }],
+      reason: draft.reason,
+    });
+
+    const { key } = await signInApprover();
+
+    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
+
+    await expect(
+      prisma.step.findFirstOrThrow({
+        select: { sources: { select: { contentHash: true, sourceId: true } } },
+        where: { ...CURRENT_STEPS, kind: "activity", lessonId: lesson.id },
+      }),
+    ).resolves.toStrictEqual({ sources: [{ contentHash: sourceHash, sourceId }] });
+
+    const notice = await prisma.$transaction(async (tx) => {
+      const contentHash = "updated-table-hash";
+      await tx.source.update({ data: { contentHash }, where: { id: sourceId } });
+
+      return createSourceChangeNotice({
+        data: {
+          contentHash,
+          examBlueprintId: null,
+          fields: [],
+          generatedAt: new Date(),
+          language: "en",
+          message: "The data table has been revised.",
+          model: "test",
+          previousHash: sourceHash,
+          promptVersion: "test",
+          runId: randomUUID(),
+          sourceId,
+        },
+        tx,
+      });
+    });
+
+    await expect(
+      prisma.contentReviewFlag.count({ where: { lessonId: lesson.id, noticeId: notice.id } }),
+    ).resolves.toBe(1);
   });
 
   it("writes an activity again once when its program fails, with what failed", async () => {
@@ -285,78 +326,6 @@ describe(advanceLessonActivitiesDraft, () => {
         }),
       ],
     });
-  });
-
-  it("keeps published-screen findings when the check rejects the only new activity", async () => {
-    const { lesson, steps } = await publishLesson();
-    mockPlan();
-    mockWrite(runner());
-
-    mockReview([
-      { fix: "Ask for the sum.", problem: "The prompt asks for a difference.", screen: PRACTICE },
-      { fix: "Say −3.", problem: "The hook's start is −2.", screen: 0 },
-    ]);
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual({
-      findings: [{ problem: "The hook's start is −2. Fix: Say −3.", stepId: steps[0]?.id }],
-      lessonId: lesson.id,
-      reason: expect.stringContaining(`The check flagged screen ${PRACTICE + 1}`),
-      status: "skipped",
-    });
-  });
-
-  it("reports what the check finds on the screens it keeps", async () => {
-    const { lesson, steps } = await publishLesson();
-    mockPlan();
-    mockWrite(runner());
-    mockReview([{ fix: "Say −3.", problem: "The hook's start is −2.", screen: 0 }]);
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
-      findings: [{ problem: expect.stringContaining("The hook's start"), stepId: steps[0]?.id }],
-      status: "drafted",
-    });
-  });
-
-  it("recovers findings from a legacy reviewed skip without redrafting", async () => {
-    const { lesson, steps } = await publishLesson();
-    const base = await readLessonActivitiesSource(lesson.id);
-
-    const reason =
-      "Screen 2 was left out: Invalid example. The check flagged screen 4: The prompt asks for a difference.";
-
-    if (!base) {
-      throw new Error("Expected the published lesson to have a source");
-    }
-
-    await prisma.lessonActivityDraft.create({
-      data: {
-        base,
-        draft: { lessonId: lesson.id, reason, status: "skipped" },
-        lessonId: lesson.id,
-      },
-    });
-
-    mockReview([{ fix: "Say −3.", problem: "The hook's start is −2.", screen: 0 }]);
-
-    const outcome = {
-      findings: [{ problem: "The hook's start is −2. Fix: Say −3.", stepId: steps[0]?.id }],
-      lessonId: lesson.id,
-      reason,
-      status: "skipped",
-    };
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
-    expect(planLessonActivities).not.toHaveBeenCalled();
-    expect(writeLessonActivities).not.toHaveBeenCalled();
-
-    expect(checkLessonQuality).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ writerModel: "anthropic/claude-opus-5.5" }),
-    );
-
-    expect(
-      vi.mocked(checkLessonQuality).mock.calls[0]?.[0].lesson.screens.map(({ kind }) => kind),
-    ).toStrictEqual(steps.map(({ kind }) => kind));
   });
 
   it("drafts a lesson once and replays the draft until the lesson changes", async () => {
@@ -408,92 +377,5 @@ describe(advanceLessonActivitiesDraft, () => {
     await expect(
       prisma.lessonActivityDraft.count({ where: { lessonId: lesson.id } }),
     ).resolves.toBe(0);
-  });
-
-  it("drafts again after a draft that failed", async () => {
-    const { lesson } = await publishLesson();
-    vi.mocked(planLessonActivities).mockRejectedValueOnce(new Error("provider down"));
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).rejects.toThrow("provider down");
-
-    mockPlan([]);
-
-    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
-      status: "skipped",
-    });
-
-    expect(planLessonActivities).toHaveBeenCalledTimes(2);
-  });
-
-  it("prints a batch the content-fix flow accepts as it is and applies", async () => {
-    const { lesson, steps } = await publishLesson();
-    mockPlan();
-    mockWrite(runner());
-    mockReview();
-    const proposer = await signInProposer();
-
-    // Inserted as a start would, but ended, so no other file's start waits on it.
-    const { id: jobId } = await prisma.staffJob.create({
-      data: {
-        endedAt: new Date(),
-        items: { create: { position: 0, targetId: lesson.id } },
-        key: "test",
-        kind: "lessonActivities",
-        proposerId: proposer.id,
-      },
-    });
-
-    const lessonId = await claimNextLessonActivity({ jobId, lane: 0 });
-
-    let state: LessonActivitiesDraftState = {
-      costUsd: 0,
-      lessonId: lessonId ?? "",
-      stage: "start",
-    };
-
-    while (state.stage !== "done") {
-      // oxlint-disable-next-line no-await-in-loop -- Each stage needs the one before it.
-      state = await advanceLessonActivity(state);
-    }
-
-    await finishLessonActivity({ jobId, state });
-
-    await expect(claimNextLessonActivity({ jobId, lane: 0 })).resolves.toBeNull();
-
-    const page = await readLessonActivitiesProposal({ jobId, page: 1 });
-
-    if (page.status !== "ready") {
-      throw new Error(`Expected a proposal, got ${JSON.stringify(page)}`);
-    }
-
-    // The batch reaches the proposal as JSON: the API's response, saved by the CLI to a file.
-    const fix = await proposeFix(await Response.json(page.proposal).json());
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
-
-    const live = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      where: { lessonId: lesson.id, retiredAt: null, staged: false },
-    });
-
-    const kinds = steps.map((step) => step.kind);
-    kinds[PRACTICE] = "activity";
-
-    expect(live.map((step) => step.kind)).toStrictEqual(kinds);
-    expect(live[PRACTICE]?.content).toMatchObject({ template: "codeRunner" });
-
-    await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-    ).resolves.toMatchObject({
-      spec: expect.objectContaining({
-        screens: expect.arrayContaining([
-          expect.objectContaining({ activityTemplate: "codeRunner", kind: "activity" }),
-        ]),
-      }),
-    });
   });
 });

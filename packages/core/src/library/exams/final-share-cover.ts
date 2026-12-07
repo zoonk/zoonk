@@ -1,19 +1,24 @@
+import { listSubjectGroups } from "@zoonk/utils/exam-groups";
 import { type ExamStructure } from "./blueprint-contract";
 
-type CoveredSubject = Pick<ExamStructure["subjects"][number], "group" | "name" | "partOf">;
+type CoveredSubject = Pick<
+  ExamStructure["subjects"][number],
+  "group" | "name" | "otherGroups" | "partOf"
+>;
 
-/**
- * A final-score term covers each subject it names, the subjects of each group it names, and their
- * parts.
- */
-export function coversSubject({
+export function coversPlace({
+  part,
   parts,
   subject,
 }: {
+  part: string | null;
   parts: readonly string[];
   subject: CoveredSubject;
 }): boolean {
-  return [subject.name, subject.group, subject.partOf].some(
-    (name) => typeof name === "string" && parts.includes(name),
+  const home = listSubjectGroups(subject)[0] ?? null;
+
+  return (
+    (part !== null && parts.includes(part)) ||
+    (part === home && (parts.includes(subject.name) || parts.includes(subject.partOf ?? "")))
   );
 }

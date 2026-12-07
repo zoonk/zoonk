@@ -179,6 +179,57 @@ describe(createOnboardingGoals, () => {
     await expect(findDetails(unread)).resolves.not.toHaveProperty("breadth");
   });
 
+  it("keeps the card's countries for a shared exam name through an edit, never ones a client sends", async () => {
+    const user = await userFixture();
+    const title = "Prepare for the Matura";
+    mockSession(user.id);
+
+    const card = await onboardingDraftFixture({
+      understanding: {
+        goals: [
+          {
+            contentCountry: null,
+            countryDependent: true,
+            draft: {
+              details: { examName: "Matura" },
+              kind: "exam",
+              language: "en",
+              prompt: "I want to pass the Matura",
+              title,
+            },
+            examCountries: ["PL", "AT"],
+            examDates: [],
+          },
+        ],
+        schedule: { dailyMinutes: 15, studyDays: null, studyTime: null, studyTimeNote: null },
+        status: "goals",
+      },
+      userId: user.id,
+    });
+
+    await expect(
+      reviseOnboardingDraft({
+        draftId: card.id,
+        edit: { field: "displayName", goal: 0, value: "Matura" },
+      }),
+    ).resolves.toMatchObject({ status: "revised" });
+
+    const [goalId] = await confirm([
+      {
+        details: { examCountries: ["US"], examName: "Matura", onboardingId: card.id },
+        kind: "exam",
+        language: "en",
+        prompt: "I want to pass the Matura",
+        title,
+      },
+    ]);
+
+    await expect(findDetails(goalId)).resolves.toMatchObject({
+      countryDependent: true,
+      examCountries: ["PL", "AT"],
+    });
+  });
+
   describe("confirming a card again", () => {
     it("returns the goal it made instead of making and charging another", async () => {
       const user = await userFixture();
@@ -460,27 +511,6 @@ describe(createOnboardingGoals, () => {
       const [goalId] = await confirm([cardGoal(card.id)]);
 
       await expect(readMaterialIds(goalId)).resolves.toStrictEqual([shared.id]);
-    });
-
-    it("still links the material a client sends with a card that kept none", async () => {
-      const user = await userFixture();
-      const notes = await uploadFixture(user.id);
-      const card = await onboardingDraftFixture({ userId: user.id });
-      mockSession(user.id);
-
-      const created = await createOnboardingGoals({
-        dailyMinutes: 30,
-        goals: [
-          { ...cardGoal(card.id), details: { materialIntent: "exam", onboardingId: card.id } },
-        ],
-        sourceIds: [notes],
-        timeZone: "UTC",
-      });
-
-      const goalId = created.status === "created" ? created.goals[0]?.id : undefined;
-
-      await expect(findDetails(goalId)).resolves.toMatchObject({ materialIntent: "exam" });
-      await expect(findLinkedGoalIds([notes])).resolves.toStrictEqual([[goalId]]);
     });
   });
 

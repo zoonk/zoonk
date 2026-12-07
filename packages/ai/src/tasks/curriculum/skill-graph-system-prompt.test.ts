@@ -30,21 +30,39 @@ describe(buildSkillGraphSystemPrompt, () => {
     expect(prompt).not.toContain("{{");
   });
 
-  it("names the learner's language and the one a language goal learns", () => {
-    const prompt = buildSkillGraphSystemPrompt({
-      goalKind: "language",
+  it("tells an exam graph about LIBRARY_COURSES only when other exams' courses are listed", () => {
+    const listed = buildSkillGraphSystemPrompt({
+      goalKind: "exam",
       language: "pt",
-      targetLanguage: "en",
+      libraryCourses: [{ skills: [], title: "Direito Constitucional" }],
     });
 
-    expect(prompt).toContain("The learner's language: Português Brasileiro.");
-    expect(prompt).toContain("The language being learned: US English.");
+    const unlisted = buildSkillGraphSystemPrompt({ goalKind: "exam", language: "pt" });
+
+    expect(listed).toContain("`LIBRARY_COURSES`");
+    expect(unlisted).not.toContain("LIBRARY_COURSES");
   });
 
-  it("points a language goal without a known language at the goal", () => {
-    const prompt = buildSkillGraphSystemPrompt({ goalKind: "language", language: "en" });
+  it("writes only a country's own courses in its variety, so shared courses keep the language's", () => {
+    const portugal = buildSkillGraphSystemPrompt({
+      country: "PT",
+      goalKind: "exam",
+      language: "pt",
+    });
 
-    expect(prompt).toContain("The language being learned: the language GOAL names.");
+    expect(portugal).toContain("The learner's language: Português Brasileiro.");
+
+    expect(portugal).toContain(
+      "The goal's country writes Português Brasileiro its own way: Português (Portugal).",
+    );
+
+    expect(portugal).not.toContain("{{");
+
+    for (const country of ["BR", "US", null]) {
+      expect(
+        buildSkillGraphSystemPrompt({ country, goalKind: "exam", language: "pt" }),
+      ).not.toContain("its own way");
+    }
   });
 
   it("adds the material and lesson budget rules only to a test from the learner's own material", () => {

@@ -1,7 +1,7 @@
-import { type ChallengePlan } from "../challenge-plan";
+import { type BoundChallengePlan } from "../challenge-plan";
 
 /** @internal Tests in other packages import it through `@zoonk/ai/tasks/challenge/_test-utils/challenge-plan`. */
-export function challengePlanFixture(): ChallengePlan {
+export function challengePlanFixture(): BoundChallengePlan {
   return {
     deadline: "Meeting at 3 pm",
     decisions: [

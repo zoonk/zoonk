@@ -2,7 +2,6 @@ package com.zoonk.android.feature.conversation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -15,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -32,14 +30,11 @@ import com.zoonk.android.R
 import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.story.StoryOpening
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.StepDots
-import com.zoonk.android.ui.components.StepPagerActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.format.currentLocale
@@ -93,48 +88,13 @@ private fun TryCallAgain(
     }
 }
 
-/** A result's steps one at a time, with what the last one offers under it. */
-@Composable
-private fun ResultSteps(
-    steps: List<@Composable ColumnScope.() -> Unit>,
-    actions: ResultActions,
-    nextLabel: String?,
-    page: StoryOpening?,
-    options: @Composable ColumnScope.() -> Unit,
-) {
-    var index by rememberSaveable { mutableIntStateOf(if (page?.returned == true) steps.lastIndex else 0) }
-    val shown = index.coerceIn(0, steps.lastIndex)
-    val earned = page?.next
-    CallFrame(
-        title = { StepDots(steps.size + (page?.after ?: 0), shown) },
-        onClose = actions.onClose,
-        bottomBar = {
-            StepPagerActions(steps.size, shown, onIndexChange = { index = it }) { main ->
-                if (earned != null) {
-                    Button(onClick = { earned(steps.size) }, modifier = main) { Text(stringResource(R.string.steps_continue)) }
-                } else {
-                    Button(onClick = actions.nextTask ?: actions.onContinue, modifier = main) {
-                        Text(nextLabel ?: stringResource(R.string.steps_continue))
-                    }
-                }
-            }
-        },
-    ) {
-        item(key = "step-$shown") {
-            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                steps[shown]()
-                if (shown == steps.lastIndex) options()
-            }
-        }
-    }
-}
-
 /** Main's `ExamSpeakingResult`: the estimate per official criterion, then what to work on first. */
 @Composable
 internal fun ExamSpeakingResult(
     conversation: LanguageConversation,
     task: ExamSpeakingTask,
     actions: ResultActions,
+    ask: (@Composable () -> Unit)?,
     page: StoryOpening? = null,
 ) {
     val feedback = (conversation.result?.feedback as? LanguageConversationResultFeedback.ExamSpeakingFeedbackValue)?.value
@@ -150,30 +110,30 @@ internal fun ExamSpeakingResult(
                 }
             }.orEmpty()
     val focus = graded.firstOrNull { it.first.key == feedback?.focus }
+    val workOnFirst = stringResource(R.string.conversation_work_on_first)
     val steps =
-        buildList<@Composable ColumnScope.() -> Unit> {
+        buildList {
             if (feedback != null && graded.isNotEmpty()) {
-                add { CriteriaStep(conversation, task, feedback) }
+                add(ResultStep(null) { CriteriaStep(conversation, task, feedback) })
                 focus?.let { (criterion, grade) ->
-                    add { FocusStep(criterionGloss(criterion.key, criterion.name), criterion.name, grade.evidence, grade.tip, language) }
+                    add(
+                        ResultStep(workOnFirst) {
+                            FocusStep(criterionGloss(criterion.key, criterion.name), criterion.name, grade.evidence, grade.tip, language)
+                        },
+                    )
                 }
             } else {
-                add { NoGradeStep(R.string.conversation_no_estimate_title) }
+                add(ResultStep(null) { NoGradeStep(R.string.conversation_no_estimate_title) })
             }
         }
-    val next = task.nextTask
+    val nextTask = actions.nextTask
     ResultSteps(
         steps = steps,
-        actions = actions,
-        nextLabel =
-            if (next != null &&
-                actions.nextTask != null
-            ) {
-                stringResource(R.string.conversation_next_task)
-            } else {
-                null
-            },
         page = page,
+        onClose = actions.onClose,
+        wayOn = stringResource(if (nextTask != null) R.string.conversation_next_task else R.string.steps_continue),
+        onWayOn = nextTask ?: actions.onContinue,
+        ask = ask,
     ) {
         actions.tryAgain?.let {
             TryCallAgain(it, stringResource(R.string.conversation_try_again), stringResource(R.string.speaking_opens_when_ready))
@@ -215,6 +175,7 @@ private fun CriteriaStep(
     val aboutSound = feedback.heard && task.criteria.any { it.sound }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Eyebrow(examTaskTitle(task))
         Text(inLanguage(task.task.name, language), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
         if (numbered && levelBand != null && task.level != ExamSpeakingTask.Level.UNKNOWN_DEFAULT_OPEN_API) {
             Note(stringResource(R.string.conversation_level_line, levelBand.toString(), task.level.value))
@@ -245,12 +206,15 @@ private fun CriterionRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(criterionGloss(criterion.key, criterion.name), style = MaterialTheme.typography.titleSmall)
-            Text(
-                inLanguage(criterion.name, language),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+            val gloss = criterionGloss(criterion.key, criterion.name)
+            Text(gloss, style = MaterialTheme.typography.titleSmall)
+            if (!criterion.name.equals(gloss, ignoreCase = true)) {
+                Text(
+                    inLanguage(criterion.name, language),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
         if (grade == null) {
             Text(
@@ -292,16 +256,12 @@ private fun FocusStep(
     language: String,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            stringResource(R.string.conversation_work_on_first),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelLarge,
-        )
+        Eyebrow(stringResource(R.string.conversation_work_on_first))
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
         official?.let {
             Text(inLanguage(it, language), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
-        Text(evidence, style = MaterialTheme.typography.bodyLarge)
+        Text(evidence, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     }
     CallNote(tip, R.drawable.ic_lightbulb)
 }
@@ -428,6 +388,7 @@ private fun bandRange(
 internal fun SpeakingMockResult(
     conversation: LanguageConversation,
     actions: ResultActions,
+    ask: (@Composable () -> Unit)?,
     page: StoryOpening? = null,
 ) {
     val feedback =
@@ -438,87 +399,35 @@ internal fun SpeakingMockResult(
             null -> null
         }
     val focus = feedback?.criteria?.firstOrNull { it.criterion == feedback.focus }
+    val title = conversationTitle(conversation)
+    val byCriterion = stringResource(R.string.conversation_by_criterion)
+    val workOnFirst = stringResource(R.string.conversation_work_on_first)
     val steps =
-        buildList<@Composable ColumnScope.() -> Unit> {
+        buildList {
             if (feedback == null) {
-                add { NoGradeStep(R.string.conversation_no_score_title, R.string.conversation_no_score) }
+                add(ResultStep(null) { NoGradeStep(R.string.conversation_no_score_title, R.string.conversation_no_score) })
                 return@buildList
             }
-            add {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Readout(bandRange(feedback.overall.bandLow, feedback.overall.bandHigh), style = MaterialTheme.typography.displaySmall)
-                    Note(
-                        stringResource(
-                            if (feedback.exam ==
-                                "toefl"
-                            ) {
-                                R.string.conversation_mock_band_toefl
-                            } else {
-                                R.string.conversation_mock_band_ielts
-                            },
-                        ),
-                    )
-                }
-                Note(stringResource(R.string.conversation_mock_estimate))
-            }
+            add(ResultStep(null) { BandStep(title, feedback) })
             if (feedback.criteria.isNotEmpty()) {
-                add {
-                    val rows =
-                        MOCK_CRITERIA[feedback.exam].orEmpty().map { key ->
-                            key to
-                                feedback.criteria.firstOrNull { it.criterion == key }
-                        }
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            stringResource(R.string.conversation_by_criterion),
-                            Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.headlineMedium,
-                        )
-                        if (rows.any { it.second == null }) Note(stringResource(R.string.conversation_typed_note))
-                    }
-                    Column {
-                        rows.forEachIndexed { index, (key, graded) ->
-                            if (index > 0) HorizontalDivider()
-                            Row(
-                                Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Row(
-                                    Modifier.weight(1f),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(mockCriterionName(key), style = MaterialTheme.typography.titleSmall)
-                                    if (key == feedback.focus) Eyebrow(stringResource(R.string.conversation_focus))
-                                }
-                                Text(
-                                    graded?.let { bandRange(it.bandLow, it.bandHigh) } ?: stringResource(R.string.conversation_not_rated),
-                                    color =
-                                        if (graded ==
-                                            null
-                                        ) {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        },
-                                    style =
-                                        if (graded ==
-                                            null
-                                        ) {
-                                            MaterialTheme.typography.bodyMedium
-                                        } else {
-                                            MaterialTheme.typography.titleSmall.copy(fontFamily = GeistMono)
-                                        },
-                                )
-                            }
-                        }
-                    }
-                }
+                add(ResultStep(byCriterion) { MockCriteriaStep(feedback) })
             }
-            focus?.let { add { FocusStep(mockCriterionName(it.criterion), null, it.evidence, it.tip, conversation.targetLanguage) } }
+            focus?.let {
+                add(
+                    ResultStep(
+                        workOnFirst,
+                    ) { FocusStep(mockCriterionName(it.criterion), null, it.evidence, it.tip, conversation.targetLanguage) },
+                )
+            }
         }
-    ResultSteps(steps = steps, actions = actions, nextLabel = null, page = page) {
+    ResultSteps(
+        steps = steps,
+        page = page,
+        onClose = actions.onClose,
+        wayOn = stringResource(R.string.steps_continue),
+        onWayOn = actions.onContinue,
+        ask = ask,
+    ) {
         actions.tryAgain?.let {
             TryCallAgain(it, stringResource(R.string.conversation_try_another_mock), stringResource(R.string.speaking_mock_opens))
         }
@@ -527,6 +436,67 @@ internal fun SpeakingMockResult(
                 feedback.criteria.map { CriterionDetail(mockCriterionName(it.criterion), null, it.evidence, it.tip) },
                 conversation.targetLanguage,
             )
+        }
+    }
+}
+
+/** The mock's estimated band under its name, read as one title, its scale and that it isn't an official score. */
+@Composable
+private fun BandStep(
+    title: String,
+    feedback: MockFeedback,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Eyebrow(title)
+            Readout(bandRange(feedback.overall.bandLow, feedback.overall.bandHigh), style = MaterialTheme.typography.displaySmall)
+        }
+        Note(stringResource(if (feedback.exam == "toefl") R.string.conversation_mock_band_toefl else R.string.conversation_mock_band_ielts))
+    }
+    Note(stringResource(R.string.conversation_mock_estimate))
+}
+
+/** Main's mock `CriteriaStep`: each of the exam's criteria in its order, with its band or "Not rated". */
+@Composable
+private fun MockCriteriaStep(feedback: MockFeedback) {
+    val rows = MOCK_CRITERIA[feedback.exam].orEmpty().map { key -> key to feedback.criteria.firstOrNull { it.criterion == key } }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            stringResource(R.string.conversation_by_criterion),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        if (rows.any { it.second == null }) Note(stringResource(R.string.conversation_typed_note))
+    }
+    Column {
+        rows.forEachIndexed { index, (key, graded) ->
+            if (index > 0) HorizontalDivider()
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(mockCriterionName(key), style = MaterialTheme.typography.titleSmall)
+                    if (key == feedback.focus) Eyebrow(stringResource(R.string.conversation_focus))
+                }
+                if (graded == null) {
+                    Text(
+                        stringResource(R.string.conversation_not_rated),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                } else {
+                    Text(
+                        bandRange(graded.bandLow, graded.bandHigh),
+                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = GeistMono),
+                    )
+                }
+            }
         }
     }
 }

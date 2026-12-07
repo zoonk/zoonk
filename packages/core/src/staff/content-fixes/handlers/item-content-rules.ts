@@ -9,6 +9,7 @@ import {
   parseItemContent,
   toStoredItem,
 } from "../../../library/items/item-content";
+import { checkDrawnVisual } from "../../../library/quality/_utils/drawn-visuals";
 import { type Json, type Refusal, refuse, toJson } from "../_utils/resolved-change";
 
 /** Choice questions are graded by option index and flag, so their wording can change in place. */
@@ -76,6 +77,30 @@ function problemsOf({ content, format }: ParsedItemContent, language: string): s
 type CheckedContent = { after: Json } | Refusal;
 
 /**
+ * A question names a real source only for a chart drawn from a confirmed table, as a writer's
+ * would: a fix keeps a drawn chart as it was stored, and never adds a source without its table.
+ */
+function visualSourceProblems({
+  after,
+  before,
+}: {
+  after: ParsedItemContent;
+  before: ParsedItemContent;
+}): string[] {
+  const { visual } = shownWith(after);
+
+  if (!visual || isDeepStrictEqual(visual, shownWith(before).visual)) {
+    return [];
+  }
+
+  return visual.kind !== "timeline" && visual.drawnFrom
+    ? [
+        "Its chart is drawn from a confirmed table, so a fix keeps it as it is; change the words around it instead.",
+      ]
+    : checkDrawnVisual({ tables: [], visual });
+}
+
+/**
  * Parses and checks a question's new content against its current row. In place, only words may
  * change; a replacement may change anything but its format and picture, which another fix can't
  * draw or check yet.
@@ -116,7 +141,10 @@ export function checkItemContent({
     return refuse("The question keeps its picture request; a fix can't draw a new picture yet.");
   }
 
-  const problems = problemsOf(after, item.language);
+  const problems = [
+    ...problemsOf(after, item.language),
+    ...visualSourceProblems({ after, before }),
+  ];
 
   if (problems.length > 0) {
     return refuse(`content: ${problems.join(" ")}`);

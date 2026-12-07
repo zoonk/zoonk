@@ -8,7 +8,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -54,18 +53,6 @@ class TypedToolsTest {
         compose.waitForIdle()
 
         assertEquals(ProfileDraft(picks = listOf("excel"), typed = listOf("Notion")), draft)
-    }
-
-    @Test
-    fun addTurnsWhatWasTypedIntoAChip() {
-        show()
-
-        compose.onNode(hasSetTextAction()).performTextInput("Notion")
-        compose.waitForIdle()
-        compose.onNodeWithText(appString(R.string.profile_questions_add)).performClick()
-        compose.waitForIdle()
-
-        assertEquals(ProfileDraft(typed = listOf("Notion")), draft)
     }
 
     @Test

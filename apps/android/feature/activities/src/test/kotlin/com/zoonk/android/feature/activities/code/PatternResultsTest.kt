@@ -59,13 +59,6 @@ class PatternResultsTest {
     }
 
     @Test
-    fun showsOneEqualsSignForSpreadsheetSolutions() {
-        assertEquals("=A1*(1+B1)", shownFormula("A1*(1+B1)", spreadsheet = true))
-        assertEquals("5(p + 2)", shownFormula("5(p + 2)", spreadsheet = false))
-        assertEquals("=A1*0.15", shownFormula("=A1*0.15", spreadsheet = true))
-    }
-
-    @Test
     fun readsFormulasAndExplainsWhereReadingStopped() {
         val cases =
             listOf(

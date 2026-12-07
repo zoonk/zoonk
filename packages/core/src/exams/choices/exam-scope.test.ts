@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
-import { listPlanShares } from "../../library/exams/subject-shares";
 import { getSubjectShares } from "../mocks/mock-options";
 import {
   COMMON_TEST_STRUCTURE,
@@ -195,6 +194,36 @@ describe(scopeExamStructure, () => {
     });
   });
 
+  it("keeps each paper's share from the subject's own count in that paper", () => {
+    const citation = { passage: "Paper 2", sourceId: "notice" };
+
+    const counted = (name: string, first: number, second: number) => ({
+      ...structure.subjects[0],
+      group: "Paper 1",
+      name,
+      otherGroups: ["Paper 2"],
+      partNumbers: [{ citation, maxPoints: null, part: "Paper 2", questions: second }],
+      questions: first,
+    });
+
+    const shared = examStructureSchema.parse({
+      ...COMMON_TEST_STRUCTURE,
+      mock: {
+        ...COMMON_TEST_STRUCTURE.mock,
+        sections: [
+          { ...paper("Paper 1"), minutes: 40, questions: 40 },
+          { ...paper("Paper 2"), minutes: 40, questions: 40 },
+        ],
+      },
+      subjects: [counted("Physics", 10, 30), counted("Chemistry", 30, 10)],
+    });
+
+    expect(scope(["Physics"], shared).mock?.sections).toMatchObject([
+      { minutes: 10, name: "Paper 1", questions: 10 },
+      { minutes: 30, name: "Paper 2", questions: 30 },
+    ]);
+  });
+
   it("keeps the whole exam when the learner names no subject of it", () => {
     expect(scope([])).toBe(structure);
     expect(scope(["地学"])).toBe(structure);
@@ -223,12 +252,6 @@ describe("a learner who prepares an exam's first phase", () => {
     });
 
     expect(firstPhase.mock?.scoring).not.toHaveProperty("finalShares");
-  });
-
-  it("weighs every area of the phase by its place in it", () => {
-    const shares = listPlanShares(firstPhase);
-
-    expect(new Set(shares).size).toBe(1);
   });
 
   it("splits the phase's items among all its areas", () => {

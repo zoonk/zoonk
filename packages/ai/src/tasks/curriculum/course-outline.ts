@@ -146,7 +146,7 @@ function formatBandInputs(params: CourseOutlineParams): string {
   const variants = toPromptVariants(params);
 
   return [
-    `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
+    `LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}`,
     `VERB_FORM: ${getVerbForm(params.language)}`,
     `COURSE_TITLE: ${params.courseTitle}`,
     params.product && formatProduct(params.product),
@@ -288,6 +288,7 @@ export async function streamCourseOutline<T>({
 
   const run = streamTaskGeneration({
     analytics,
+    model,
     stream: () =>
       streamText({
         instructions: systemPrompt,

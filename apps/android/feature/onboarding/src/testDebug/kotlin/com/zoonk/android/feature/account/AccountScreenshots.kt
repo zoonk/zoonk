@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -122,7 +123,16 @@ class AccountScreenshots {
 
     private val screens: List<Pair<String, @Composable () -> Unit>> =
         listOf(
-            "welcome" to { VisitorWelcome(rememberAppNavigator(), PaddingValues(), isSending = false, error = null, onSend = {}) },
+            "welcome" to {
+                VisitorWelcome(
+                    rememberTextFieldState(),
+                    rememberAppNavigator(),
+                    PaddingValues(),
+                    isSending = false,
+                    error = null,
+                    onSend = {},
+                )
+            },
             "login" to {
                 val signIn = remember { SignInViewModel(stores.second, stores.first, SavedStateHandle()) }
                 Task { Methods(signIn, rememberAppNavigator()) }

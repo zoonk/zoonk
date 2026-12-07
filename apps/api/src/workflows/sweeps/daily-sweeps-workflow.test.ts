@@ -42,10 +42,15 @@ import { getStartMock } from "../_test-utils/start-mock";
 import { followUpsWorkflow } from "../follow-ups/follow-ups-workflow";
 import { freshnessWorkflow } from "../freshness/freshness-workflow";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
+import { levelTestAudioWorkflow } from "../language/level-test-audio-workflow";
 import { levelTestBankCheckWorkflow } from "../language/level-test-bank-check-workflow";
 import { sentenceOrdersWorkflow } from "../language/sentence-orders-workflow";
 import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audio-workflow";
 import { skillLevelsWorkflow } from "../language/skill-levels-workflow";
+import {
+  getGoalConnectionsToken,
+  goalConnectionsWorkflow,
+} from "../plans/goal-connections-workflow";
 import { getMemberCheckToken, memberCheckWorkflow } from "../plans/member-check-workflow";
 import { courseReleaseWorkflow } from "../products/course-release-workflow";
 import { examNoticePlansWorkflow } from "../research/exam-notice-plans-workflow";
@@ -319,6 +324,38 @@ describe(dailySweepsWorkflow, () => {
     ]);
   });
 
+  it("starts a token-owned voicing run for each bank still owing audio, up to its third failed run", async () => {
+    const [owed, voiced, exhausted] = [
+      { ...bankRow(new Date()), audioOwedAt: new Date() },
+      { ...bankRow(new Date()), audioOwedAt: null },
+      { ...bankRow(new Date()), audioFailures: 3, audioOwedAt: new Date() },
+    ];
+
+    await prisma.languageLevelTest.createMany({ data: [owed, voiced, exhausted] });
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+    assert(result.status === "swept");
+
+    const runs = getStartMock().mock.calls.filter(
+      ([workflow]) => workflow === levelTestAudioWorkflow,
+    );
+
+    const started = runs.map(
+      ([, args]) => (args as [{ pair: { language: string } }])[0].pair.language,
+    );
+
+    expect(started).toContain(owed.language);
+    expect(started).not.toContain(voiced.language);
+    expect(started).not.toContain(exhausted.language);
+    expect(result.levelTestAudio).toBe(started.length);
+
+    expect(runs.find(([, args]) => JSON.stringify(args).includes(owed.language))).toStrictEqual([
+      levelTestAudioWorkflow,
+      [{ pair: { language: owed.language, targetLanguage: "es" } }],
+      { hook: { token: `level-test-audio:${owed.language}:es` } },
+    ]);
+  });
+
   it("removes the placement questions learners' answers show to be wrong", async () => {
     const { pair, runId } = await levelTestBankFixture({ levels: LEVEL_TEST_LEVELS });
 
@@ -480,16 +517,19 @@ describe(dailySweepsWorkflow, () => {
     expect(started).not.toContain(second.lesson.id);
   });
 
-  it("starts one run tagging the skills without a level that a language plan's items or graph use", async () => {
-    const [user, inItem, inGraph, survivor, tagged, exhausted, learnOnly] = await Promise.all([
-      userFixture(),
-      languageSkillFixture(),
-      languageSkillFixture(),
-      languageSkillFixture(),
-      languageSkillFixture({ cefrLevel: "A1" }),
-      languageSkillFixture({ cefrAttempts: 8 }),
-      languageSkillFixture(),
-    ]);
+  it("starts one run tagging the skills without a level or a mode that a language plan or a shared language graph uses", async () => {
+    const [user, inItem, inGraph, survivor, levelOnly, tagged, exhausted, learnOnly, sharedOnly] =
+      await Promise.all([
+        userFixture(),
+        languageSkillFixture(),
+        languageSkillFixture(),
+        languageSkillFixture(),
+        languageSkillFixture({ cefrLevel: "A1" }),
+        languageSkillFixture({ cefrLevel: "A1", mainMode: "reading" }),
+        languageSkillFixture({ cefrAttempts: 8 }),
+        languageSkillFixture(),
+        languageSkillFixture(),
+      ]);
 
     const [merged, languageGoal, learnGoal] = await Promise.all([
       languageSkillFixture({ mergedIntoId: survivor.id }),
@@ -498,8 +538,21 @@ describe(dailySweepsWorkflow, () => {
     ]);
 
     const [languagePlan] = await Promise.all([
-      planFixture({ goalId: languageGoal.id, graph: { skills: plannedSkills([inGraph, tagged]) } }),
+      planFixture({
+        goalId: languageGoal.id,
+        graph: { skills: plannedSkills([inGraph, levelOnly, tagged]) },
+      }),
       planFixture({ goalId: learnGoal.id, graph: { skills: plannedSkills([learnOnly]) } }),
+      prisma.languageSkillGraph.create({
+        data: {
+          generatedAt: new Date(),
+          graph: { skills: plannedSkills([sharedOnly]) },
+          model: "test",
+          promptKey: randomUUID(),
+          promptVersion: "test",
+          runId: "test",
+        },
+      }),
     ]);
 
     await Promise.all(
@@ -518,7 +571,9 @@ describe(dailySweepsWorkflow, () => {
     const [, args, options] = runs[0] ?? [];
     const [{ skillIds, wait }] = args as [{ skillIds: string[]; wait: string }];
 
-    expect(skillIds).toStrictEqual(expect.arrayContaining([inItem.id, inGraph.id, survivor.id]));
+    expect(skillIds).toStrictEqual(
+      expect.arrayContaining([inItem.id, inGraph.id, survivor.id, levelOnly.id, sharedOnly.id]),
+    );
 
     for (const skill of [merged, tagged, exhausted, learnOnly]) {
       expect(skillIds).not.toContain(skill.id);
@@ -560,6 +615,41 @@ describe(dailySweepsWorkflow, () => {
     expect(getStartMock()).toHaveBeenCalledWith(memberCheckWorkflow, [{ planId: owed.id }], {
       hook: { token: getMemberCheckToken(owed.id) },
     });
+  });
+
+  it("starts writing the sentences each narrow goal's plan still owes, once per goal", async () => {
+    const user = await userFixture();
+    const skill = await skillFixture();
+    const graph = { skills: plannedSkills([skill]) };
+
+    const [owedGoal, checkedGoal, fieldGoal] = await Promise.all([
+      goalFixture({ details: { breadth: "bounded" }, userId: user.id }),
+      goalFixture({ details: { breadth: "bounded" }, userId: user.id }),
+      goalFixture({ details: { breadth: "field" }, userId: user.id }),
+    ]);
+
+    await Promise.all([
+      planFixture({ goalId: owedGoal.id, graph }),
+      planFixture({ connectionsCheckedAt: new Date(), goalId: checkedGoal.id, graph }),
+      planFixture({ goalId: fieldGoal.id, graph }),
+    ]);
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+    assert(result.status === "swept");
+
+    const goalIds = getStartMock()
+      .mock.calls.filter(([workflow]) => workflow === goalConnectionsWorkflow)
+      .map(([, args]) => (args as [{ goalId: string }])[0].goalId);
+
+    expect(goalIds).toContain(owedGoal.id);
+    expect(goalIds).not.toContain(checkedGoal.id);
+    expect(goalIds).not.toContain(fieldGoal.id);
+
+    expect(getStartMock()).toHaveBeenCalledWith(
+      goalConnectionsWorkflow,
+      [{ goalId: owedGoal.id }],
+      { hook: { token: getGoalConnectionsToken(owedGoal.id) } },
+    );
   });
 
   it("starts the rewrite of what a changed source left flagged", async () => {

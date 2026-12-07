@@ -365,7 +365,7 @@ internal fun LessonReadouts(
     val result = state.completion?.result ?: return
     val segments = state.screen().segments
     val correct = segments.count { it == TaskSegment.Right }
-    val answered = correct + segments.count { it == TaskSegment.Wrong }
+    val answered = correct + segments.count { it == TaskSegment.Wrong || it == TaskSegment.Almost }
     val block = result.studyBlock
     val brainPower = block?.ownBrainPower ?: result.brainPower
     val locale = currentLocale()

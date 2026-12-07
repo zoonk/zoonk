@@ -12,6 +12,7 @@ struct ConversationResultView: View {
   private var isStartingAgain: Bool { again.isRunning }
   @State private var isWritingAgain = false
   @State private var again = VisitRequest<StartFailure>()
+  @State private var showsCriteria = false
   private var startFailure: StartFailure? { again.outcome }
   let conversation: LanguageConversation
   /// Nil for a call opened later, which shows only its own result.
@@ -19,94 +20,148 @@ struct ConversationResultView: View {
   /// Shows the new call this result started in its place.
   let onStartedAgain: (String) -> Void
 
-  /// The call's own result, then what it earned, one screen each.
+  /// The call's own result as main's steps for its kind, then what it earned, one screen each.
   var body: some View {
     ResultStory(
       earned: StoryBeat.earned(from: day, id: "call:\(conversation.id)"),
-      goalID: conversation.goalId, openingSound: day != nil, lastNote: barNote
-    ) { next in
-      page(next: next)
+      goalID: conversation.goalId, openingSound: day != nil
+    ) { page in
+      ResultSteps(page: page, steps: steps, ask: ask, note: barNote) {
+        mainAction
+      } finalOptions: {
+        finalOptions
+      }
     } wayOn: {
-      wayOn
+      mainAction
     }
     .onDisappear {
       again.leave()
       isWritingAgain = false
     }
-  }
-
-  private func page(next: (() -> Void)?) -> some View {
-    ZoonkList {
-      if let result = conversation.result {
-        if showsStars {
-          CallVerdict(conversation: conversation, result: result)
-        }
-
-        switch result.feedback {
-        case .LanguageCallFeedback(let feedback):
-          CallFeedbackSections(conversation: conversation, feedback: feedback)
-        case .ExamSpeakingFeedback(let feedback):
-          if let task = conversation.speakingTask {
-            ExamSpeakingSections(
-              task: task, feedback: feedback, language: conversation.targetLanguage)
-          }
-        case .LanguageSpeakingMockFeedback(let feedback):
-          SpeakingMockSections(feedback: feedback)
-        case .LanguageConversationResultFeedbackUnknown:
-          EmptyView()
-        case nil:
-          if conversation.kind == .speakingMock {
-            SpeakingMockSections(feedback: nil)
-          } else if let task = conversation.speakingTask {
-            ExamSpeakingSections(task: task, feedback: nil, language: conversation.targetLanguage)
-          }
-        }
-
-        // Never "0": a call that earned nothing doesn't list it, as on main.
-        if result.brainPower > 0 {
-          Section {
-            IconLabeledContent {
-              Text(result.brainPower, format: .number.sign(strategy: .always()))
-                .monospacedDigit()
-                .foregroundStyle(.brainText)
-            } title: {
-              Text("Brain Power", tableName: "Voice", comment: "Points earned label")
-            } icon: {
-              Image(systemName: "brain.head.profile")
-                .foregroundStyle(.brain)
-                .accessibilityHidden(true)
-            }
-          }
-        }
-      }
-    }
-    .bottomBar(note: next == nil ? barNote : nil) {
-      if let next {
-        ResultContinueButton(action: next)
-      } else {
-        wayOn
-      }
+    .sheet(isPresented: $showsCriteria) {
+      criteriaDetails
     }
   }
 
+  // MARK: - Steps
+
+  /// Main's `ConversationResult`, `SpeakingMockResult` or `ExamSpeakingResult`, by the call's kind.
+  private var steps: [ResultStep] {
+    guard let result = conversation.result else { return [] }
+
+    if conversation.kind == .speakingMock {
+      return SpeakingMockSteps(conversation: conversation, feedback: mockFeedback).steps
+    }
+
+    if let task = conversation.speakingTask {
+      return ExamSpeakingSteps(
+        conversation: conversation, task: task, feedback: examFeedback
+      ).steps
+    }
+
+    return CallSteps(conversation: conversation, result: result, feedback: callFeedback).steps
+  }
+
+  /// The buddy, last in the bar on every step, about this call and with the call's own goal. A
+  /// locked checkpoint has none: its gate is the only way on.
+  private var ask: TutorScope? {
+    guard !conversation.locked else { return nil }
+
+    let topic: TutorScope.CallTopic
+    let suggestions: [TutorSuggestion]
+
+    if conversation.kind == .speakingMock {
+      topic = .speakingMock
+      suggestions = TutorSuggestion.speaking(
+        graded: SpeakingMockSteps(conversation: conversation, feedback: mockFeedback).isGraded)
+    } else if let task = conversation.speakingTask {
+      topic = .task
+      suggestions = TutorSuggestion.speaking(
+        graded: ExamSpeakingSteps(conversation: conversation, task: task, feedback: examFeedback)
+          .isGraded)
+    } else {
+      topic = .call
+      suggestions = TutorSuggestion.call(
+        hasFeedback: callFeedback != nil,
+        missedGoal: conversation.objectives.contains { !$0.met },
+        betterWay: callFeedback?.improve != nil,
+        word: callFeedback?.pronunciation.first?.word)
+    }
+
+    return .call(
+      callId: conversation.id, topic: topic, goalId: conversation.goalId,
+      suggestions: suggestions)
+  }
+
+  private var callFeedback: Components.Schemas.LanguageCallFeedback? {
+    if case .LanguageCallFeedback(let feedback) = conversation.result?.feedback {
+      return feedback
+    }
+    return nil
+  }
+
+  private var mockFeedback: Components.Schemas.LanguageSpeakingMockFeedback? {
+    if case .LanguageSpeakingMockFeedback(let feedback) = conversation.result?.feedback {
+      return feedback
+    }
+    return nil
+  }
+
+  private var examFeedback: Components.Schemas.ExamSpeakingFeedback? {
+    if case .ExamSpeakingFeedback(let feedback) = conversation.result?.feedback {
+      return feedback
+    }
+    return nil
+  }
+
+  /// Main's final options: a new try, then every criterion's evidence and tip.
   @ViewBuilder
-  private var wayOn: some View {
+  private var finalOptions: some View {
     if let input = againInput {
       BusyButton(isBusy: isStartingAgain, icon: .retry) {
         again.run { await startAgain(input) }
       } label: {
         if conversation.kind == .speakingMock {
-          Text("Try another mock", tableName: "Voice", comment: "Starts a new speaking mock")
+          Text("Try another mock", tableName: "Voice")
         } else {
           Text(
             "Try again", tableName: "Voice",
             comment: "Starts the same exam task again with a new card")
         }
       }
-      .buttonStyle(.outline)
+      .buttonStyle(.ghost)
     }
 
-    mainAction
+    if hasCriteriaDetails {
+      Button {
+        showsCriteria = true
+      } label: {
+        Text("See every criterion", tableName: "Voice")
+      }
+      .buttonStyle(.ghost)
+    }
+  }
+
+  private var hasCriteriaDetails: Bool {
+    if conversation.kind == .speakingMock {
+      return SpeakingMockSteps(conversation: conversation, feedback: mockFeedback).hasDetails
+    }
+
+    if let task = conversation.speakingTask {
+      return ExamSpeakingSteps(conversation: conversation, task: task, feedback: examFeedback)
+        .isGraded
+    }
+
+    return false
+  }
+
+  @ViewBuilder
+  private var criteriaDetails: some View {
+    if conversation.kind == .speakingMock {
+      SpeakingMockSteps(conversation: conversation, feedback: mockFeedback).details
+    } else if let task = conversation.speakingTask {
+      ExamSpeakingSteps(conversation: conversation, task: task, feedback: examFeedback).details
+    }
   }
 
   /// A new card being written keeps "Try again" busy, and says it opens by itself.
@@ -123,11 +178,9 @@ struct ConversationResultView: View {
   private var writingAgain: LocalizedStringResource {
     conversation.kind == .speakingMock
       ? LocalizedStringResource(
-        "Your mock opens as soon as it's ready.", table: "Voice",
-        comment: "A speaking mock opens by itself once it's written")
+        "Your mock opens as soon as it's ready.", table: "Voice")
       : LocalizedStringResource(
-        "Your task opens as soon as its card is ready.", table: "Voice",
-        comment: "An exam task opens by itself once its card is written")
+        "Your task opens as soon as its card is ready.", table: "Voice")
   }
 
   /// The paper's next task when this one stands alone: a mock's tasks go back to the mock.
@@ -159,22 +212,19 @@ struct ConversationResultView: View {
   }
 
   private var mainAction: some View {
-    Button {
+    PracticeMainButton(
+      title: nextTask != nil
+        ? LocalizedStringResource(
+          "Next task", table: "Voice")
+        : LocalizedStringResource("Continue", table: "Voice", comment: "Leaves a call's result")
+    ) {
       if let nextTask {
         router.speakingTask = nextTask.key
         router.open(.speaking)
       } else {
         dismiss()
       }
-    } label: {
-      if nextTask != nil {
-        Text("Next task", tableName: "Voice", comment: "Opens the speaking paper's next task")
-      } else {
-        Text("Continue", tableName: "Voice", comment: "Leaves a call's result")
-      }
     }
-    .buttonStyle(.mainAction)
-    .keyboardShortcut(.defaultAction)
   }
 
   private func startFailureMessage(_ failure: StartFailure) -> String {
@@ -186,11 +236,9 @@ struct ConversationResultView: View {
     case .failed:
       return isMock
         ? String(
-          localized: "The mock didn't start. Try again in a moment.", table: "Voice",
-          comment: "Starting the speaking mock failed")
+          localized: "The mock didn't start. Try again in a moment.", table: "Voice")
         : String(
-          localized: "The task didn't start. Try again in a moment.", table: "Voice",
-          comment: "Starting an exam task failed")
+          localized: "The task didn't start. Try again in a moment.", table: "Voice")
     }
   }
 
@@ -227,105 +275,153 @@ struct ConversationResultView: View {
 
     return outcome
   }
-
-  /// An exam task or speaking mock is rated on its exam's criteria instead.
-  private var showsStars: Bool {
-    conversation.speakingTask == nil && conversation.mockExam == nil
-  }
 }
 
-/// A call's three stars, each over what earned it, then its title; only a phase's boss call has a
-/// pass mark, so only it says whether it passed.
-private struct CallVerdict: View {
+/// Main's `ConversationResult`: the stars, what went well, what to improve, then the Brain Power
+/// earned, each a step where it has something to show.
+@MainActor
+private struct CallSteps {
+  let conversation: LanguageConversation
+  let result: Components.Schemas.LanguageConversation.ResultPayload
+  let feedback: Components.Schemas.LanguageCallFeedback?
+
+  var steps: [ResultStep] {
+    let met = conversation.objectives.filter(\.met)
+    let missed = conversation.objectives.filter { !$0.met }
+    let wentWell = !met.isEmpty || !(feedback?.wentWell.isEmpty ?? true)
+    let toImprove =
+      !missed.isEmpty || feedback?.improve != nil || !(feedback?.pronunciation.isEmpty ?? true)
+    var steps = [
+      ResultStep(id: "stars", layout: .stage) {
+        CallStarsStep(conversation: conversation, result: result)
+      }
+    ]
+
+    if wentWell {
+      steps.append(
+        ResultStep(id: "wentWell", title: CallSteps.wentWellTitle) {
+          CallWentWellStep(conversation: conversation, met: met, feedback: feedback)
+        })
+    }
+
+    if toImprove {
+      steps.append(
+        ResultStep(id: "improve", title: CallSteps.improveTitle) {
+          CallImproveStep(conversation: conversation, missed: missed, feedback: feedback)
+        })
+    }
+
+    // Never "0": a call that earned nothing doesn't show it, as on main.
+    if result.brainPower > 0 {
+      steps.append(
+        ResultStep(id: "earned", layout: .stage) {
+          CallEarnedStep(brainPower: result.brainPower)
+        })
+    }
+
+    return steps
+  }
+
+  static let wentWellTitle = LocalizedStringResource(
+    "What went well", table: "Voice")
+
+  static let improveTitle = LocalizedStringResource(
+    "To improve", table: "Voice")
+}
+
+/// Main's `StarsStep`: a call's three stars, each over what earned it, then its title and kind;
+/// only a phase's boss call has a pass mark, so only it says whether it passed.
+private struct CallStarsStep: View {
   let conversation: LanguageConversation
   let result: Components.Schemas.LanguageConversation.ResultPayload
 
   @ScaledMetric(relativeTo: .largeTitle) private var starSize = 56.0
+  @Environment(\.stacksContent) private var isStacked
 
   private var isBossCall: Bool {
     conversation.challenge == .boss || conversation.challenge == .finalBoss
   }
 
   var body: some View {
-    Section {
-      VStack(spacing: 24) {
-        HStack(alignment: .top, spacing: 24) {
-          ForEach(stars, id: \.label) { star in
-            VStack(spacing: 12) {
-              Image(systemName: star.earned ? "star.fill" : "star")
-                .font(.system(size: starSize * 0.8, weight: .light))
-                .foregroundStyle(star.earned ? AnyShapeStyle(.success) : AnyShapeStyle(.faint))
-                .frame(width: starSize, height: starSize)
-                .settles()
-                .environment(\.celebrates, star.earned)
-              Text(star.label)
-                .typeStyle(.body)
-                .foregroundStyle(.mutedForeground)
-                .multilineTextAlignment(.center)
-            }
-            .frame(width: 96)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(
-              Text(
-                star.earned
-                  ? LocalizedStringResource(
-                    "\(star.label), earned", table: "Voice",
-                    comment:
-                      "Spoken for one of a call's three stars: what earns it, and it was earned")
-                  : LocalizedStringResource(
-                    "\(star.label), not earned", table: "Voice",
-                    comment:
-                      "Spoken for one of a call's three stars: what earns it, and it wasn't earned")
-              ))
-          }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(
-          Text("\(result.stars) of 3 stars", tableName: "Voice", comment: "A call's stars"))
-
-        VStack(spacing: 6) {
-          if isBossCall {
-            Text(
-              result.passed
-                ? LocalizedStringResource(
-                  "Challenge passed", table: "Voice", comment: "A checkpoint call passed")
-                : LocalizedStringResource(
-                  "Not this time", table: "Voice", comment: "A checkpoint call not passed")
-            )
-            .typeStyle(.section)
-            .accessibilityAddTraits(.isHeader)
-            Text(conversation.title)
-              .foregroundStyle(.mutedForeground)
+    Stage(
+      title: title,
+      detail: isBossCall
+        ? Text(conversation.title) : ConversationTitle(conversation: conversation).text,
+      objectSpeaks: true
+    ) {
+      stars
+    } readouts: {
+      if isBossCall, !result.passed {
+        Group {
+          if conversation.locked {
+            SubscribeGate(title: CallStartFooter.lockedTitle, line: CallStartFooter.lockedLine)
           } else {
-            Text(conversation.title)
-              .typeStyle(.section)
-              .accessibilityAddTraits(.isHeader)
-            ConversationTitle(conversation: conversation).text
-              .foregroundStyle(.mutedForeground)
+            Label {
+              Text(
+                "Rematch next time you study", tableName: "Voice")
+            } icon: {
+              Image(systemName: "arrow.counterclockwise")
+                .foregroundStyle(.mutedForeground)
+            }
+            .stageLabel()
           }
         }
         .multilineTextAlignment(.center)
-
-        if isBossCall, !result.passed, !conversation.locked {
-          Label {
-            Text(
-              "Rematch next time you study", tableName: "Voice",
-              comment: "A checkpoint call that didn't pass")
-          } icon: {
-            Image(systemName: "arrow.counterclockwise")
-              .foregroundStyle(.mutedForeground)
-          }
-        }
       }
-      .frame(maxWidth: .infinity)
-      .padding(.vertical, 8)
-      .listRowBackground(Color.clear)
-      .listRowSeparator(.hidden)
     }
   }
 
+  private var title: any PageTitleSource {
+    guard isBossCall else {
+      return conversation.title
+    }
+
+    return result.passed
+      ? LocalizedStringResource(
+        "Challenge passed", table: "Voice",
+        comment: "The learner passed this challenge, not just finished it.")
+      : LocalizedStringResource(
+        "Not this time", table: "Voice")
+  }
+
+  /// Side by side, each over its words in main's 96pt column; at accessibility sizes, where those
+  /// words would break mid-word, one under another.
+  private var stars: some View {
+    let layout =
+      isStacked
+      ? AnyLayout(VStackLayout(spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 24))
+
+    return layout {
+      ForEach(starList, id: \.label) { star in
+        VStack(spacing: 12) {
+          CallStar(earned: star.earned, size: starSize)
+          Text(star.label)
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+            .multilineTextAlignment(.center)
+        }
+        .frame(width: isStacked ? nil : 96)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+          Text(
+            star.earned
+              ? LocalizedStringResource(
+                "\(star.label), earned", table: "Voice",
+                comment: "Spoken for one of a call's three stars: what earns it, and it was earned")
+              : LocalizedStringResource(
+                "\(star.label), not earned", table: "Voice",
+                comment:
+                  "Spoken for one of a call's three stars: what earns it, and it wasn't earned")
+          ))
+      }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text("\(result.stars) of 3 stars", tableName: "Voice", comment: "A call's stars"))
+  }
+
   /// A star for finishing, one for getting every goal across and one without Help.
-  private var stars: [(earned: Bool, label: String)] {
+  private var starList: [(earned: Bool, label: String)] {
     let total = conversation.objectives.count
     let met = conversation.objectives.filter(\.met).count
     let allMet = total > 0 && met >= total
@@ -334,14 +430,12 @@ private struct CallVerdict: View {
       (
         result.stars > 0,
         String(
-          localized: "Finished", table: "Voice",
-          comment: "Under the star a call earns for finishing.")
+          localized: "Finished", table: "Voice")
       ),
       (
         allMet,
         String(
-          localized: "\(met) of \(total) goals", table: "Voice", locale: .appLanguage,
-          comment: "Under the star a call earns for getting every goal across: goals met of all.")
+          localized: "\(met) of \(total) goals", table: "Voice", locale: .appLanguage)
       ),
       (
         result.stars - 1 - (allMet ? 1 : 0) > 0,
@@ -353,98 +447,229 @@ private struct CallVerdict: View {
   }
 }
 
-private struct CallFeedbackSections: View {
+/// Main's call star: earned, filled blue and settling in once; not earned, a pale filled star.
+private struct CallStar: View {
+  let earned: Bool
+  let size: CGFloat
+
+  var body: some View {
+    Group {
+      if earned {
+        Image(systemName: "star.fill")
+          .foregroundStyle(.success)
+      } else {
+        Image(systemName: "star.fill")
+          .foregroundStyle(.muted)
+          .overlay {
+            Image(systemName: "star")
+              .foregroundStyle(Color.mutedForeground.opacity(0.3))
+          }
+      }
+    }
+    .font(.system(size: size * 0.8, weight: .light))
+    .frame(width: size, height: size)
+    .settles()
+    .environment(\.celebrates, earned)
+  }
+}
+
+/// Main's `WentWellStep`: the goals the call got across, then the phrases said well.
+private struct CallWentWellStep: View {
   let conversation: LanguageConversation
-  let feedback: Components.Schemas.LanguageCallFeedback
+  let met: [LanguageConversation.ObjectivesPayloadPayload]
+  let feedback: Components.Schemas.LanguageCallFeedback?
 
   var body: some View {
     let language = conversation.targetLanguage
-    let met = conversation.objectives.filter(\.met)
-    let missed = conversation.objectives.filter { !$0.met }
 
-    if !met.isEmpty || !feedback.wentWell.isEmpty {
+    Section {
+      PageHeader(CallSteps.wentWellTitle)
+    }
+
+    if !met.isEmpty {
       Section {
         ForEach(met, id: \.label) { objective in
-          goal(objective.label, met: true, language: language)
+          CallGoalRow(label: objective.label, met: true, language: language)
         }
-
-        ForEach(feedback.wentWell, id: \.self) { phrase in
-          Text("“\(phrase)”", tableName: "Voice", comment: "A phrase the learner said well, quoted")
-            .typeWeight(.medium)
-            .typesettingLanguage(.init(identifier: language))
-        }
-      } header: {
-        SectionTitle(
-          Text("What went well", tableName: "Voice", comment: "A call result's first part"))
       }
     }
 
-    if feedback.improve != nil || !missed.isEmpty || !feedback.pronunciation.isEmpty {
+    if let phrases = feedback?.wentWell, !phrases.isEmpty {
       Section {
-        if let improve = feedback.improve {
+        ForEach(phrases, id: \.self) { phrase in
+          let quoted = Text(
+            "“\(phrase)”", tableName: "Voice", comment: "A phrase the learner said well, quoted")
+
+          quoted
+            .typeWeight(.medium)
+            .typesettingLanguage(.init(identifier: language))
+            .layoutPart(.label, text: quoted)
+            .layoutRow(.listGroup)
+        }
+      } header: {
+        SectionTitle(Text("Phrases you said well", tableName: "Voice"))
+      }
+    }
+  }
+}
+
+/// Main's `ImproveStep`: a better way to say one line, the goals not yet got across, then the
+/// words to practice saying.
+private struct CallImproveStep: View {
+  let conversation: LanguageConversation
+  let missed: [LanguageConversation.ObjectivesPayloadPayload]
+  let feedback: Components.Schemas.LanguageCallFeedback?
+
+  var body: some View {
+    let language = conversation.targetLanguage
+
+    Section {
+      PageHeader(CallSteps.improveTitle)
+    }
+
+    if let improve = feedback?.improve {
+      Section {
+        HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 8) {
-            LabeledContent {
-              Text(improve.said).typesettingLanguage(.init(identifier: language))
-            } label: {
-              Text("You said", tableName: "Voice", comment: "What the learner said in the call")
+            labeled(
+              Text("You said", tableName: "Voice")
+            ) {
+              Text(improve.said)
+                .typesettingLanguage(.init(identifier: language))
+                .layoutPart(.label, text: Text(improve.said))
             }
 
-            HStack {
-              LabeledContent {
-                Text(improve.better)
-                  .typeWeight(.medium)
-                  .typesettingLanguage(.init(identifier: language))
-              } label: {
-                Text("Better", tableName: "Voice", comment: "A better way to say it")
-              }
-
-              Spacer()
-
-              SpeakButton(sound: .text(improve.better, language: language, personal: true))
+            labeled(Text("Better", tableName: "Voice")) {
+              Text(improve.better)
+                .typeWeight(.medium)
+                .typesettingLanguage(.init(identifier: language))
             }
 
             Text(improve.why)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
+              .layoutPart(.note, text: Text(improve.why))
           }
-          .labeledContentStyle(.vertical)
-        }
+          .frame(maxWidth: .infinity, alignment: .leading)
 
+          SpeakButton(sound: .text(improve.better, language: language, personal: true))
+            .layoutPart(.end, words: false)
+        }
+        .layoutRow(.listGroup)
+      }
+    }
+
+    if !missed.isEmpty {
+      Section {
         ForEach(missed, id: \.label) { objective in
-          goal(objective.label, met: false, language: language)
+          CallGoalRow(label: objective.label, met: false, language: language)
         }
+      }
+    }
 
-        ForEach(feedback.pronunciation, id: \.word) { item in
-          HStack(alignment: .firstTextBaseline) {
+    if let words = feedback?.pronunciation, !words.isEmpty {
+      Section {
+        ForEach(words, id: \.word) { item in
+          HStack {
             VStack(alignment: .leading, spacing: 2) {
-              Text(item.word)
-                .typeWeight(.medium)
-                .typesettingLanguage(.init(identifier: language))
-              Text(item.respelling)
-                .typeStyle(.data)
-                .foregroundStyle(.mutedForeground)
-              Text(item.tip)
+              ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                  word(item.word, language: language)
+                  respelling(item.respelling)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                  word(item.word, language: language)
+                  respelling(item.respelling)
+                }
+              }
+              LessonRichText(item.tip)
                 .typeStyle(.note)
                 .foregroundStyle(.mutedForeground)
+                .layoutPart(.note, text: Text(item.tip))
             }
 
             Spacer()
 
             SpeakButton(sound: .text(item.word, language: language))
+              .layoutPart(.end, words: false)
           }
+          .layoutRow(.listGroup)
         }
       } header: {
-        SectionTitle(Text("To improve", tableName: "Voice", comment: "A call result's second part"))
+        SectionTitle(Text("Words to practice saying", tableName: "Voice"))
       }
     }
   }
+}
 
-  private func goal(_ label: String, met: Bool, language: String) -> some View {
-    Label {
-      Text(label).typesettingLanguage(.init(identifier: language))
-    } icon: {
+extension CallImproveStep {
+  fileprivate func word(_ word: String, language: String) -> some View {
+    Text(word)
+      .typeWeight(.medium)
+      .typesettingLanguage(.init(identifier: language))
+      .layoutPart(.label, text: Text(word))
+  }
+
+  fileprivate func respelling(_ respelling: String) -> some View {
+    Text(respelling)
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
+  }
+
+  /// A line of the better way under its small label, as main's `DiffLines` labels them.
+  fileprivate func labeled(_ label: Text, @ViewBuilder content: () -> some View) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      label
+        .typeStyle(.meta.weight(.medium))
+        .foregroundStyle(.mutedForeground)
+      content()
+        // A list row otherwise gives a long line one line at large text sizes, ending in "…".
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}
+
+/// Main's `ChecklistRow`: one of the call's goals, got across or not yet.
+private struct CallGoalRow: View {
+  let label: String
+  let met: Bool
+  let language: String
+
+  var body: some View {
+    RowLayout {
       Image(systemName: met ? "checkmark.circle.fill" : "circle")
         .foregroundStyle(met ? .success : .faint)
+        .accessibilityHidden(true)
+    } words: {
+      Text(label)
+        .typesettingLanguage(.init(identifier: language))
+        .layoutPart(.label, text: Text(label))
+    } value: {
+      EmptyView()
+    }
+  }
+}
+
+/// Main's `EarnedStep`: the Brain Power the call earned, large, under its name.
+private struct CallEarnedStep: View {
+  let brainPower: Int
+
+  var body: some View {
+    Stage(
+      title: LocalizedStringResource(
+        "Brain Power", table: "Voice"),
+      objectSpeaks: true
+    ) {
+      EarnedNumber(value: brainPower)
+        .stageObjectReadoutStyle()
+        .foregroundStyle(.brainText)
+        .accessibilityLabel(
+          Text(
+            "+\(brainPower) Brain Power", tableName: "Session",
+            comment: "Spoken: the Brain Power a task earned"))
+    } readouts: {
+      EmptyView()
     }
   }
 }
@@ -466,7 +691,7 @@ struct SpeakButton: View {
       }
     } label: {
       Label {
-        Text("Listen", tableName: "Voice", comment: "Plays a phrase aloud")
+        Text("Listen", tableName: "Voice")
       } icon: {
         switch state {
         case .loading:
@@ -483,20 +708,5 @@ struct SpeakButton: View {
     }
     .buttonStyle(.outline)
     .onDisappear { voice.player.stop(owner: owner) }
-  }
-}
-
-extension LabeledContentStyle where Self == VerticalLabeledContentStyle {
-  fileprivate static var vertical: VerticalLabeledContentStyle { VerticalLabeledContentStyle() }
-}
-
-private struct VerticalLabeledContentStyle: LabeledContentStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    VStack(alignment: .leading, spacing: 2) {
-      configuration.label
-        .typeStyle(.meta.weight(.medium))
-        .foregroundStyle(.mutedForeground)
-      configuration.content
-    }
   }
 }

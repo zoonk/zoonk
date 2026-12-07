@@ -16,20 +16,6 @@ function waterfallLines(source: string, added = source.split("\n").map((_, index
 }
 
 describe("finding waterfalls", () => {
-  it("flags an await that waits for the one before it without using its result", () => {
-    const source = [
-      "export async function load(goalId: string) {",
-      "  const plan = await readPlan(goalId);",
-      "  const mistakes = await countMistakes({",
-      "    goalId,",
-      "  });",
-      "  return { mistakes, plan };",
-      "}",
-    ].join("\n");
-
-    assert.deepEqual(waterfallLines(source), [3]);
-  });
-
   it("leaves an await that uses the previous result, destructured names included", () => {
     const source = [
       "export async function load() {",

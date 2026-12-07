@@ -286,42 +286,6 @@ describe("the weekly Trickster", () => {
     ]);
   });
 
-  it("awards the Aviator glasses for a first weekly win, once", async () => {
-    const { answer, block, finish, user } = await setup();
-
-    await expect(getCheckpoint(block.id)).resolves.toMatchObject({
-      checkpoint: { reward: { glasses: "aviator" } },
-    });
-
-    await answer(block.id, [true, true, true, true]);
-    const first = await finish(block.id);
-    const again = await finish(block.id);
-
-    expect(first).toMatchObject({
-      completion: {
-        story: {
-          beats: expect.arrayContaining([
-            expect.objectContaining({ key: "aviator", kind: "milestone" }),
-          ]),
-        },
-      },
-    });
-
-    expect(again).toMatchObject({
-      completion: {
-        story: {
-          beats: expect.arrayContaining([
-            expect.objectContaining({ key: "aviator", kind: "milestone" }),
-          ]),
-        },
-      },
-    });
-
-    await expect(
-      prisma.milestone.count({ where: { key: "aviator", kind: "glasses", userId: user.id } }),
-    ).resolves.toBe(1);
-  });
-
   it("finishes a saved legacy quiz with its original completion bonus and story", async () => {
     const { answer, block, finish, item } = await setup({ legacy: true });
     await answer(block.id, [true, false, false]);

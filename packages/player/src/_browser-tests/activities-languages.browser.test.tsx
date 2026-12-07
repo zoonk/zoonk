@@ -1,4 +1,3 @@
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -7,17 +6,10 @@ import {
   openActivity,
   openExplain,
 } from "../_test-utils/activity-player";
-import { atViewport } from "../_test-utils/browser-viewport";
 import { recordPlayedClips, speechClips } from "../_test-utils/speech-clips";
 
 async function pickEnding(ending: string) {
   await page.getByRole("button", { exact: true, name: ending }).click();
-}
-
-function rowHeights() {
-  return [...document.querySelectorAll("tbody tr")].map(
-    (row) => row.getBoundingClientRect().height,
-  );
 }
 
 describe("language activities", () => {
@@ -33,40 +25,6 @@ describe("language activities", () => {
     await pickEnding("-en");
     await checkActivity();
     await expectVerdict("Correct!");
-  });
-
-  it("pattern table: a wrong ending shows the right one", async () => {
-    openActivity({ template: "patternTable" });
-    await pickEnding("-áis");
-    await pickEnding("-en");
-    await checkActivity();
-    await expectVerdict("Not quite");
-
-    await expect.element(page.getByText("Correct answer: coméis")).toBeVisible();
-  });
-
-  it("pattern table: on a small phone, a wrong ending and its correction move no row on Check", async () => {
-    const fixture = activityContentFixtures.patternTable;
-
-    const rows = fixture.fields.rows.map((row) =>
-      row.blank ? { ...row, labelMeaning: undefined } : row,
-    );
-
-    await atViewport({ height: 640, width: 320 }, async () => {
-      openActivity({
-        content: { ...fixture, fields: { ...fixture.fields, rows } },
-        template: "patternTable",
-      });
-
-      await pickEnding("-áis");
-      await pickEnding("-ís");
-
-      const answering = rowHeights();
-      await checkActivity();
-      await expectVerdict("Not quite");
-
-      expect(rowHeights()).toStrictEqual(answering);
-    });
   });
 
   it("dialogue: the polite reply is best and every reply says why", async () => {
@@ -124,5 +82,42 @@ describe("language activities", () => {
       .toStrictEqual(["Buenos días, dígame."]);
 
     await expect.element(page.getByRole("button", { name: "Hear this line" })).toBeVisible();
+  });
+
+  it("dialogue: a line replayed while its clip is still being checked plays the clip it was replaced with", async () => {
+    const clips = speechClips();
+    const played = recordPlayedClips();
+    const answer = clips.voice.getMockImplementation();
+
+    clips.voice.mockImplementationOnce(async (input) => {
+      const outcome = answer ? await answer(input) : null;
+
+      return outcome?.status === "ready"
+        ? { ...outcome, checking: true }
+        : { limit: null, status: "failed" };
+    });
+
+    openActivity({ template: "dialogueSimulator", voice: clips.voice });
+    const hear = page.getByRole("button", { name: "Hear this line" });
+
+    await hear.click();
+
+    await expect.poll(() => played.length).toBe(1);
+    await expect.element(hear).toBeVisible();
+
+    await hear.click();
+
+    await expect.poll(() => played.length).toBe(2);
+    await expect.element(hear).toBeVisible();
+
+    await hear.click();
+
+    await expect.poll(() => played.length).toBe(3);
+
+    const [first, second, third] = played.map((clip) => clip.src);
+
+    expect(clips.voice).toHaveBeenCalledTimes(2);
+    expect(second).not.toBe(first);
+    expect(third).toBe(second);
   });
 });

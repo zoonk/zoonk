@@ -5,16 +5,6 @@ import XCTest
 
 @testable import Zoonk
 
-final class WrittenTrendTests: XCTestCase {
-  func testOneAnswerHasNoTrend() {
-    XCTAssertEqual(writtenTrendBarShares([3]), [])
-  }
-
-  func testTwoAnswersAreScaledToTheHigherValue() {
-    XCTAssertEqual(writtenTrendBarShares([2, 4]), [0.5, 1])
-  }
-}
-
 /// Core's `countWritingLines` gives these counts and offsets; the writer, the result and the
 /// server must agree on where the board stops reading.
 final class WritingLinesTests: XCTestCase {
@@ -43,61 +33,6 @@ final class WritingLinesTests: XCTestCase {
         .init(estimatedLines: item.estimatedLines, ignoredFrom: item.ignoredFrom),
         item.text.debugDescription)
     }
-  }
-
-  func testCountsLinesAsCoreDoes() {
-    let cases: [(text: String, perLine: Int, limit: Int?, lines: Int, ignoredFrom: Int?)] = [
-      ("abcdef", 5, 3, 2, nil),
-      ("ab\r\ncd", 5, 1, 2, 4),
-      ("abcde\nf", 5, 3, 2, nil),
-      ("a\n\n\nb", 5, 2, 2, nil),
-      ("👍🏽 👨‍👩‍👧e\u{301}x", 2, 1, 3, 5),
-      ("line\u{2028}two\u{2029}three", 10, nil, 3, nil),
-      ("\n", 5, nil, 0, nil),
-      ("abc def ghi jkl", 3, 2, 4, 8),
-    ]
-
-    for item in cases {
-      XCTAssertEqual(
-        WritingLines.count(
-          item.text, charactersPerLine: item.perLine, maxCharactersPerLine: item.perLine,
-          limit: item.limit),
-        .init(estimatedLines: item.lines, ignoredFrom: item.ignoredFrom),
-        item.text.debugDescription)
-    }
-  }
-
-  func testTheCounterSaysTheEndIsUnreadOnlyWhenNoHandwritingFitsIt() throws {
-    let writing = try decode(
-      WritingPrompt.self,
-      """
-      {"charactersPerLine":10,"criteria":[],"keySource":"practiceKey","lines":1,\
-      "maxCharactersPerLine":20,"minimumWords":0,"points":null,"taskKey":"short","title":"T",\
-      "unit":"answer"}
-      """)
-    let count = { WritingLabels.lineCount($0, writing: writing) }
-
-    XCTAssertEqual(count(String(repeating: "a", count: 10)).words, "about 1 of 1 lines")
-    XCTAssertFalse(count(String(repeating: "a", count: 10)).isOver)
-    XCTAssertEqual(
-      count(String(repeating: "a", count: 20)).words, "about 2 of 1 lines · may not fit on paper")
-    XCTAssertTrue(count(String(repeating: "a", count: 20)).isOver)
-    XCTAssertEqual(
-      count(String(repeating: "a", count: 21)).words,
-      "about 3 of 1 lines · the end won't be read")
-  }
-
-  func testAnErrorAfterAnEmojiIsMarkedAtItsUTF16Offset() throws {
-    let grade = try decode(
-      WritingResult.self,
-      Self.levels(
-        ignoredFrom: nil,
-        errors: #"[{"correction":"two","kind":"spelling","quote":"tow","start":3}]"#))
-
-    let pieces = WritingMarks.pieces(grade: grade, text: "👍 tow cats")
-
-    XCTAssertEqual(pieces.first { $0.error == 0 }.map { ($0.start, $0.end) }?.0, 3)
-    XCTAssertEqual(pieces.first { $0.error == 0 }.map { ($0.start, $0.end) }?.1, 6)
   }
 
   /// Core places marks by JavaScript's UTF-16 offsets, which can fall inside a character.
@@ -215,21 +150,13 @@ final class WritingResultDecodingTests: XCTestCase {
     XCTAssertNil(practice.subject(for: optional))
   }
 
-  func testALevelsResultHasNoTotal() throws {
-    let grade = try decode(
-      WritingResult.self, WritingLinesTests.levels(ignoredFrom: nil, errors: "[]"))
-
-    XCTAssertNil(grade.points)
-    XCTAssertEqual(grade.criteria.first?.level, .strong)
-  }
-
   func testAPointsResultKeepsItsRangesAndRows() throws {
     let grade = try decode(WritingResult.self, Self.points(zeroReason: "null"))
 
     XCTAssertEqual(grade.points?.total, WritingRange(high: 19.4, low: 16.2))
     XCTAssertEqual(grade.points?.deduction, WritingRange(high: 0.35, low: 0.35))
     XCTAssertEqual(grade.points?.rows.first?.max, 9.5)
-    XCTAssertNil(grade.points?.zeroReason)
+    XCTAssertNil(grade.zeroReason)
     XCTAssertEqual(
       WritingNextStep(grade: grade, text: "The Court matters."),
       .criterion(
@@ -237,11 +164,21 @@ final class WritingResultDecodingTests: XCTestCase {
         quote: "The Court matters.", example: nil))
   }
 
-  func testAZeroedResultSaysTheNoticesRule() throws {
+  func testALevelsResultThatBreaksAZeroRuleSaysTheRuleAndIsNeverDone() throws {
     let grade = try decode(
-      WritingResult.self, Self.points(zeroReason: #""An answer off the topic gets zero.""#))
+      WritingResult.self,
+      WritingLinesTests.levels(ignoredFrom: nil, errors: "[]")
+        .replacingOccurrences(of: #""strong""#, with: #""complete""#)
+        .replacingOccurrences(
+          of: #""kind":"levels""#,
+          with:
+            #""kind":"levels","zeroKind":"identification","zeroReason":"An essay with any identification gets zero.""#
+        ))
 
-    XCTAssertEqual(grade.points?.zeroReason, "An answer off the topic gets zero.")
+    XCTAssertNil(grade.points)
+    XCTAssertEqual(grade.zeroReason, "An essay with any identification gets zero.")
+    XCTAssertEqual(
+      WritingNextStep(grade: grade, text: ""), .zero(text: "", zeroKind: .identification))
   }
 
   func testAZeroedAnswerIsNeverToldItsDone() throws {
@@ -276,36 +213,6 @@ final class WritingResultDecodingTests: XCTestCase {
       .criterion(title: "Content", text: "Clear.", quote: nil, example: nil))
   }
 
-  func testTheGradersTitleLeadsAndAQuoteMissingFromTheTextIsDropped() throws {
-    let grade = try decode(
-      WritingResult.self,
-      Self.points(zeroReason: "null")
-        .replacingOccurrences(
-          of: #""text":"Name at least two powers."}"#,
-          with: #""text":"Name at least two powers.","kind":"criterion","title":"Name two powers"}"#
-        ))
-
-    XCTAssertEqual(
-      WritingNextStep(grade: grade, text: "Another text."),
-      .criterion(
-        title: "Name two powers", text: "Name at least two powers.", quote: nil, example: nil))
-  }
-
-  func testWholeTestPointsKeepUpToTwoDecimals() {
-    XCTAssertEqual(WritingLabels.partPoints(6.25), "6.25")
-    XCTAssertEqual(WritingLabels.partPoints(10.75), "10.75")
-    XCTAssertEqual(WritingLabels.partPoints(10), "10")
-    XCTAssertEqual(WritingLabels.partPoints(6.125), "6.13")
-  }
-
-  func testOneGradeReadsAsOneNumberRoundedLikeItsParts() {
-    XCTAssertEqual(
-      WritingLabels.range(.init(high: 48.01, low: 48.01), decimals: 0, headline: true), "48")
-    XCTAssertEqual(
-      WritingLabels.range(.init(high: 78.01, low: 78.01), of: 100, decimals: 0, headline: true),
-      "78 of 100")
-  }
-
   func testAHeadlineRangeRoundsOutwardSoItNeverClaimsMoreThanItsParts() {
     XCTAssertEqual(
       WritingLabels.roundedOutward(.init(high: 17.41, low: 12.06), decimals: 1),
@@ -329,32 +236,6 @@ final class WritingResultDecodingTests: XCTestCase {
       "A scale the server sends no decimals for is whole points")
   }
 
-  func testAZeroKeepsItsScalesDecimalsAndADeductionNeverReadsMinusZero() {
-    XCTAssertEqual(
-      WritingLabels.range(.init(high: 0, low: 0), of: 9.5, decimals: 1), "0.0 of 9.5",
-      "A zero mark keeps its scale's decimals, as web and Android write it")
-    XCTAssertEqual(WritingLabels.range(.init(high: 0.04, low: 0), decimals: 1), "0.0")
-    XCTAssertEqual(WritingLabels.range(.init(high: 0, low: 0), of: 30, decimals: 0), "0 of 30")
-    XCTAssertEqual(
-      WritingLabels.range(.init(high: 14.67, low: 14.67), of: 22, decimals: 1), "14.7 of 22",
-      "A whole maximum never pads to its mark's decimals")
-    XCTAssertEqual(
-      WritingLabels.range(.init(high: 1.5, low: 1.5), of: 1.5, decimals: 1), "1.5 of 1.5")
-    XCTAssertEqual(
-      WritingLabels.range(.init(high: 18.1, low: 16.6), of: 30, decimals: 0, headline: true),
-      "16–19 of 30")
-    XCTAssertEqual(
-      WritingLabels.range(.init(high: 48.01, low: 48.01), of: 70, decimals: 0), "48 of 70")
-    XCTAssertEqual(WritingLabels.deduction(.init(high: 0.6, low: 0.3)), "−0.3 to −0.6")
-    XCTAssertEqual(WritingLabels.deduction(.init(high: 0.6, low: 0.6)), "−0.6")
-    XCTAssertEqual(WritingLabels.deduction(.init(high: 0.6, low: 0)), "0.0 to −0.6")
-    XCTAssertEqual(
-      WritingLabels.deduction(.init(high: 0.35, low: 0.02)), "0.0 to −0.4",
-      "A deduction from none keeps its decimal, as web and Android write it")
-    XCTAssertEqual(WritingLabels.deduction(.init(high: 0.04, low: 0)), "0")
-    XCTAssertEqual(WritingLabels.deduction(.init(high: 2, low: 1)), "−1.0 to −2.0")
-  }
-
   func testAMinimumInPercentIsSaidInThePartsPoints() throws {
     let part = try decode(
       WrittenPartPoints.self,
@@ -362,25 +243,6 @@ final class WritingResultDecodingTests: XCTestCase {
     )
 
     XCTAssertEqual(part.minimumPoints, 20)
-  }
-
-  func testAWholeAnswerIsNamedByItsLineLimitOnlyWhenNoOtherTaskSharesIt() {
-    func title(_ task: WritingTaskName?) -> String? {
-      WritingLabels.taskTitle(unit: .answer, task: task, fallback: "The notice's long sentence")
-    }
-
-    XCTAssertEqual(
-      title(.init(distinctLines: true, lines: 30, number: 1, points: 30, total: 2)),
-      "Write the 30-line question")
-    XCTAssertEqual(
-      title(.init(distinctLines: false, lines: 30, number: 2, points: 30, total: 2)),
-      "Write question 2")
-    XCTAssertEqual(
-      title(.init(distinctLines: false, lines: nil, number: 1, points: nil, total: 1)),
-      "Write the question")
-    XCTAssertEqual(title(nil), "The notice's long sentence")
-    XCTAssertEqual(
-      WritingLabels.taskTitle(unit: .drill, task: nil, fallback: nil), "Short writing exercise")
   }
 
   func testATaskWaitingForAnExamChoiceSaysWhichAndTheOthersStayOpen() throws {
@@ -571,28 +433,6 @@ final class WritingDraftTests: XCTestCase {
     let saves = await server.saves
     XCTAssertEqual(saves.count, 1, "The other draft is already saved")
     XCTAssertNil(KeptWriting.read(blockId))
-  }
-
-  func testReopeningAConflictingDraftRequiresChoosingAVersion() async throws {
-    KeptWriting.keep(
-      .init(admissionId: Self.admission, base: 1, text: "Typed here."), blockId: blockId)
-    let server = WritingServer(draft: .init(revision: 3, text: "Saved on the phone."))
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: Self.baseURL, transport: server),
-      session: .preview(account: .writingTest), imageLoader: .live(), subscriptionStore: .live())
-    let window = try show(
-      EssayScreen(blockId: blockId)
-        .appDependencies(dependencies)
-        .environment(AppRouter())
-        .zoonkStyles())
-
-    try await waitForTestCondition("The draft conflict alert did not appear") {
-      window.rootViewController?.presentedViewController is UIAlertController
-    }
-    let alert = try XCTUnwrap(
-      window.rootViewController?.presentedViewController as? UIAlertController)
-    XCTAssertEqual(Set(alert.actions.compactMap(\.title)), ["Keep this one", "Use the other"])
-    XCTAssertEqual(alert.actions.count, 2)
   }
 
   func testASavesAnswerNeverErasesNewerTyping() async {

@@ -60,13 +60,13 @@ struct TutorTurnView: View {
       return nil
     }
 
-    return TutorMemoryUpdate.line(changes)
+    return TutorMemoryUpdate.said(changes)
   }
 
   private var question: some View {
     VStack(alignment: .trailing, spacing: 4) {
       if !isPage, showsTopic {
-        turn.about.label(module: conversation.scope.isModule)
+        turn.about.label(in: conversation.scope)
           .typeStyle(.meta)
           .foregroundStyle(.mutedForeground)
       }
@@ -92,8 +92,7 @@ struct TutorTurnView: View {
         Task { await conversation.retryAnswer(turn.id) }
       } label: {
         Text(
-          "Get answer", tableName: "Tutor",
-          comment: "Asks the buddy for an answer that wasn't written yet")
+          "Get answer", tableName: "Tutor")
       }
       .buttonStyle(.outline)
       .disabled(conversation.answeringID != nil)
@@ -157,10 +156,14 @@ struct TutorTurnView: View {
           .foregroundStyle(.mutedForeground)
       } else {
         VStack(alignment: .leading, spacing: 12) {
-          Text("Thinking…", tableName: "Tutor", comment: "The buddy is writing its answer")
-            .typeStyle(words)
-            .foregroundStyle(.mutedForeground)
-            .accessibilityAddTraits(.updatesFrequently)
+          Text(
+            "Thinking…", tableName: "Tutor",
+            comment:
+              "The study buddy is writing its answer; it speaks as \"I\"."
+          )
+          .typeStyle(words)
+          .foregroundStyle(.mutedForeground)
+          .accessibilityAddTraits(.updatesFrequently)
 
           if turn.status == .running && !isStreamingHere {
             checkAgain
@@ -180,8 +183,7 @@ struct TutorTurnView: View {
     } label: {
       Label {
         Text(
-          "Check again", tableName: "Tutor",
-          comment: "Reads an answer being written elsewhere again")
+          "Check again", tableName: "Tutor")
       } icon: {
         Image(systemName: "arrow.clockwise")
       }
@@ -198,8 +200,7 @@ struct TutorTurnView: View {
     switch failure {
     case .signUpRequired, .slowDown, .limit:
       return String(
-        localized: "This one wasn't answered.", table: "Tutor",
-        comment: "A question the learner's limit stopped")
+        localized: "This one wasn't answered.", table: "Tutor")
     case .signedOut, .plusRequired, .gone:
       return failure.message
     case .invalid, .conflict, .failed:
@@ -208,10 +209,10 @@ struct TutorTurnView: View {
   }
 
   private static let unfinished = String(
-    localized: "We couldn't finish this answer.", table: "Tutor", comment: "A buddy answer failed")
+    localized: "We couldn't finish this answer.", table: "Tutor")
 
   private static let noAnswer = String(
-    localized: "No answer available.", table: "Tutor", comment: "A buddy answer that has no text")
+    localized: "No answer available.", table: "Tutor")
 }
 
 /// Its links open only once the server checked them, so an answer still streaming reads without
@@ -351,8 +352,7 @@ struct TutorAnswerText: View {
 extension LocalizedStringResource {
   fileprivate static var blockOpenFailed: LocalizedStringResource {
     LocalizedStringResource(
-      "We couldn't open this step. Try again.", table: "Tutor",
-      comment: "Under a buddy answer whose link to a step of the day didn't open")
+      "We couldn't open this step. Try again.", table: "Tutor")
   }
 
   fileprivate static var blockClosed: LocalizedStringResource {

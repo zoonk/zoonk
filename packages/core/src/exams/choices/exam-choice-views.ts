@@ -1,12 +1,14 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getSubjectPoints } from "../../library/exams/subject-points";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
+import { sumKnown } from "../_utils/sum-known";
 import { findExamQuestions } from "../mocks/mock-structure";
 import {
   type ChoiceGroup,
   findChosenOptions,
   isRequiredChoice,
   listChoiceGroups,
+  listCountedSubjects,
 } from "./choice-groups";
 import { type ExamChoiceView } from "./exam-choice-contract";
 import { type ExamPicks, toChosenStructure } from "./exam-choices";
@@ -38,22 +40,25 @@ function statesPoints(structure: ExamStructure): boolean {
 
   return (
     (scoring?.marking?.length ?? 0) > 0 ||
-    (scoring?.parts ?? []).some((part) => part.maxPoints !== null)
+    (scoring?.parts ?? []).some((part) => part.maxPoints !== null) ||
+    structure.subjects.some((subject) =>
+      subject.partNumbers?.some((part) => part.maxPoints !== null),
+    )
   );
 }
 
 function sumPoints({
   structure,
-  subjects = structure.subjects,
+  subjects = listCountedSubjects(structure),
 }: {
   structure: ExamStructure;
   subjects?: readonly Subject[];
 }): number | null {
-  const points = subjects.map((subject) => getSubjectPoints({ structure, subject }));
+  const points = sumKnown(
+    subjects.map((subject) => getSubjectPoints({ countedOnly: true, structure, subject })),
+  );
 
-  return points.every((point) => point !== null)
-    ? Math.round(points.reduce<number>((sum, point) => sum + (point ?? 0), 0))
-    : null;
+  return points === null ? null : Math.round(points);
 }
 
 /** Counted as a learner who picked the first `take` options takes it: every option is the same size. */

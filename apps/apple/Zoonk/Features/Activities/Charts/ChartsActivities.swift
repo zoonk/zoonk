@@ -120,8 +120,7 @@ enum ChartsActivities {
           MoleculeExample(
             fields: fields,
             title: Text(
-              "One correct build", tableName: "ActivitiesCharts",
-              comment: "Above a complete molecule after the check")))
+              "One correct build", tableName: "ActivitiesCharts")))
       },
       canvas: { context, fields in
         MoleculeBuilderCanvas(context: context, fields: fields)

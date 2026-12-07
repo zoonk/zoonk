@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { challengePlanFixture } from "./_test-utils/challenge-plan";
 import { assembleChallengeCase, draftEmptyScript } from "./assemble-challenge-case";
-import { type ChallengePlan } from "./challenge-plan";
+import { type BoundChallengePlan } from "./challenge-plan";
 import { describePlanForScript, getPlanFactProblems } from "./challenge-plan-paths";
 
-function scanPlan(): ChallengePlan {
+function scanPlan(): BoundChallengePlan {
   const plan = challengePlanFixture();
 
   return {
@@ -21,6 +21,7 @@ function scanPlan(): ChallengePlan {
         id: "scan",
         known: "later",
         visual: {
+          drawnFrom: null,
           kind: "plot",
           references: [{ label: "Control limit", y: 40 }],
           series: [
@@ -34,6 +35,7 @@ function scanPlan(): ChallengePlan {
             },
           ],
           source: null,
+          sourceUrl: null,
           title: "Pressure over time",
           xLabel: "Time",
           xUnit: "s",

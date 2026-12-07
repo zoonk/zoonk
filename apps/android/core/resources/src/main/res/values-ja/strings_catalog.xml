@@ -32,6 +32,7 @@
   "catalog_expand": "3a755161ad2862062b181f3465b90d9ddafa282c58937d1880a72c521326034e",
   "catalog_go_to_chapter": "5ad2d7d0e852cfb10f6a7af268e09a901aef4bbfcfa3c715cc1bc09cf8d57ce8",
   "catalog_goal_example": "cbcf819bc132d4cb77ab1b3dde2b05346092047bd7336acc83ce515f1e1cee04",
+  "catalog_goal_example_enem": "939cc7ac84e91f9479b0e34d01cb1672af06e193945cdb4de58169e19b4031c5",
   "catalog_guess_chip": "1d578aaf3876476eb36d4e7e266f0db5c81460c3aa819c5cc03dd501b8cc63c2",
   "catalog_guess_note": "3d45d281bbe96e7c2bd40d1ad3922a505dd9c6aea4906c9c254214fe49878960",
   "catalog_ideas": "6d80f34d2db3e3b5f3a6a79835f951e31a1882524796f161ec6efd01ac9b9a76",
@@ -60,7 +61,6 @@
   "catalog_plan_weeks": "e84c6fe5924c2bcee7a95db127e16fbb0dbb032995d1677844d20772e7e051a6",
   "catalog_plan_whole_course": "e7c1479785508987fc73bf702aa8f708e1db11465fc2aa343e3811119a9d6ed1",
   "catalog_quick_question": "5ddecec9769628de7aecfafe7ca35b9570baa3369dcedd584e084e0f6d73310c",
-  "catalog_short_lessons": "6973b3574f6840a2ec2070d355a6a120eddbd1c4009da7ea192ec0e3aad17ab8",
   "catalog_show_fewer_chapters": "d8eab3eaaaf00fe4654bf3d3209792571e517f8cc9181e4a7ac8ddc2d93aba43",
   "catalog_show_more_chapters": "0150a1e2ea398f314bf93327b8ebeabe74620192395157ad1861cd814d28c38c",
   "catalog_start_free": "28b5a11f37e31f2a44b298bf343040b44ca9d61a0e93a782175f13c612c2dba9",
@@ -113,6 +113,7 @@
     <string name="catalog_category_title">%1$sを学べるコース</string>
     <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. -->
     <string name="catalog_goal_example">6月までにデータアナリストになる</string>
+    <string name="catalog_goal_example_enem">11月の英検に向けて準備する</string>
     <string name="catalog_subtitle">コースを選んで始めるか、何に向けて準備しているかをZoonkに教えてください。</string>
     <string name="catalog_all">すべて</string>
     <string name="catalog_categories">コースのカテゴリ</string>
@@ -168,9 +169,6 @@
     <string name="catalog_outline">コースの構成</string>
     <plurals name="catalog_chapters">
         <item quantity="other">%1$d章</item>
-    </plurals>
-    <plurals name="catalog_short_lessons">
-        <item quantity="other">短いレッスン%1$d本</item>
     </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
     <string name="catalog_level_unwritten">このレベルに進む頃には、チャプターの準備ができています。</string>

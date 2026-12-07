@@ -70,6 +70,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   distDir: isE2E ? ".next-e2e" : ".next",
   experimental: {
+    agentFeedback: true,
     // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.
     agentUpgrade: false,
     authInterrupts: true,
@@ -78,6 +79,7 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
     instantInsights: { validationLevel: "experimental-error" },
     prerenderEarlyExit: false,
+    requestInsights: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
   },
@@ -87,8 +89,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       new URL("https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/**"),
       new URL("https://mvrkldmanjesbxos.public.blob.vercel-storage.com/**"),
-      new URL("https://*.googleusercontent.com/**"),
-      new URL("https://*.githubusercontent.com/**"),
     ],
   },
   logging: { browserToTerminal: true },
@@ -135,6 +135,7 @@ const withNextIntl = createNextIntlPlugin({
 
 export default withSentryConfig(withNextIntl(withMDX(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
   org: "zoonk",
   project: "zoonk",
   silent: true,

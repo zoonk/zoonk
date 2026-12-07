@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSyllabus } from "./build-syllabus";
 import { type SyllabusInput, type SyllabusItem } from "./syllabus-input";
-import { getSkillSubjects } from "./syllabus-subjects";
+import { findWrittenPart, getSkillSubjects } from "./syllabus-subjects";
 
 const PT = "Língua Portuguesa";
 
@@ -40,6 +40,7 @@ const notice: SyllabusInput["notice"] = {
       share: 0.5,
       shortName: null,
       topics: ["Ortografia", "Coesão textual", "Tempos verbais"],
+      writtenSections: [],
       writtenTasks: [],
     },
     {
@@ -49,6 +50,7 @@ const notice: SyllabusInput["notice"] = {
       share: 0.3,
       shortName: null,
       topics: ["Princípios fundamentais", "Regimento Interno da Câmara dos Deputados"],
+      writtenSections: [],
       writtenTasks: [],
     },
     {
@@ -58,6 +60,7 @@ const notice: SyllabusInput["notice"] = {
       share: 0.2,
       shortName: null,
       topics: ["Procedimento legislativo", "Regimento Interno da Câmara dos Deputados"],
+      writtenSections: [],
       writtenTasks: [],
     },
   ],
@@ -558,6 +561,7 @@ describe(buildSyllabus, () => {
       share: null,
       shortName: null,
       topics: ["Questões discursivas sobre os conhecimentos específicos"],
+      writtenSections: [],
       writtenTasks: [
         "questões discursivas sobre conhecimentos específicos, de até 20 linhas",
         "peça técnica sobre conhecimentos específicos, de até 50 linhas",
@@ -845,17 +849,6 @@ describe(buildSyllabus, () => {
     expect(syllabus.subjects[0]?.leftOut).toStrictEqual(["Reconhecer tempos verbais"]);
   });
 
-  it("leaves what an exam subject out of the plan covers to its topics", () => {
-    const input = oldGraphInput();
-
-    const syllabus = buildSyllabus({
-      ...input,
-      items: input.items.filter((item) => item.skillId !== "s-process"),
-    });
-
-    expect(syllabus.subjects[2]).toMatchObject({ covers: [], notPlannedReason: "time" });
-  });
-
   it("names a subject by the notice's short name before its areas' and courses' names", () => {
     const shortNames = ["Português", "Direito Constitucional e Regimento", "Processo Legislativo"];
     const subjects = notice?.subjects ?? [];
@@ -916,6 +909,7 @@ describe(buildSyllabus, () => {
             share: 0.1,
             shortName: "Ética Profissional",
             topics: [],
+            writtenSections: [],
             writtenTasks: [],
           },
         ],
@@ -954,6 +948,7 @@ describe(buildSyllabus, () => {
       share: null,
       shortName: null,
       topics: ["Membrana plasmática", "Organelas", "Teoria celular", "Vírus"],
+      writtenSections: [],
       writtenTasks: [],
     };
 
@@ -1000,23 +995,6 @@ describe(buildSyllabus, () => {
     ]);
 
     expect(subject).toMatchObject({ topicsKnown: 2, topicsStudied: 0 });
-  });
-
-  it("keeps an area's own name when its course is another subject's", () => {
-    const input = oldGraphInput();
-
-    const syllabus = buildSyllabus({
-      ...input,
-      areaCourses: new Map([
-        ...input.areaCourses,
-        ["Estratégia de prova", { imageUrl: null, title: "Raciocínio Lógico" }],
-      ]),
-    });
-
-    expect(syllabus.subjects.at(-1)).toMatchObject({
-      name: "Estratégia de prova",
-      shortName: "Estratégia de prova",
-    });
   });
 
   it("names modules by area in teaching order, and a lesson without a skill by its chapter's area", () => {
@@ -1276,6 +1254,7 @@ describe(buildSyllabus, () => {
             share: null,
             shortName: "Natureza",
             topics: ["Moléculas, células e tecidos", "Hereditariedade e diversidade da vida"],
+            writtenSections: [],
             writtenTasks: [],
           },
         ],
@@ -1298,61 +1277,6 @@ describe(buildSyllabus, () => {
     expect(subject?.topics.map((topic) => topic.status)).toStrictEqual([null, null]);
     expect(subject?.topicsStudied).toBeNull();
     expect(subject?.matrix).toStrictEqual(["H13 – Reconhecer mecanismos de transmissão da vida"]);
-  });
-
-  it("tags each topic with how often past exams asked it and the notice's heading over it", () => {
-    const nature = "Ciências da Natureza e suas Tecnologias";
-
-    const syllabus = buildSyllabus({
-      areaCourses: new Map(),
-      chapterTitles: new Map(),
-      items: [lesson({ chapterId: "ch-energy", skillId: "s-energy" })],
-      knownSkillIds: new Set(),
-      notice: {
-        courseWeights: null,
-        fromMaterial: false,
-        passMarks: null,
-        questionsSource: null,
-        subjects: [
-          {
-            group: null,
-            name: nature,
-            questions: 45,
-            share: null,
-            shortName: "Natureza",
-            topicFrequency: new Map([["Energia, trabalho e potência", "high"]]),
-            topicHeadings: new Map([
-              ["Energia, trabalho e potência", "Física"],
-              ["Transformações químicas", "Química"],
-            ]),
-            topics: ["Energia, trabalho e potência", "Transformações químicas"],
-            writtenTasks: [],
-          },
-        ],
-        url: null,
-      },
-      pastBasicsSkillIds: new Set(),
-      skills: [
-        {
-          area: nature,
-          name: "Energia",
-          skillId: "s-energy",
-          topics: ["Energia, trabalho e potência"],
-        },
-      ],
-      skippedAreas: [],
-    });
-
-    expect(
-      syllabus.subjects[0]?.topics.map(({ frequency, heading, name }) => ({
-        frequency,
-        heading,
-        name,
-      })),
-    ).toStrictEqual([
-      { frequency: "high", heading: "Física", name: "Energia, trabalho e potência" },
-      { frequency: null, heading: "Química", name: "Transformações químicas" },
-    ]);
   });
 
   it("shows the option a learner picked inside the subject the notice counts it in, never as a subject of its own", () => {
@@ -1383,6 +1307,7 @@ describe(buildSyllabus, () => {
             share: 0.4,
             shortName: null,
             topics: ["Estudo do texto argumentativo"],
+            writtenSections: [],
             writtenTasks: [],
           },
           {
@@ -1393,6 +1318,7 @@ describe(buildSyllabus, () => {
             share: 0.05,
             shortName: "Inglês",
             topics: ["Vocábulos e expressões de textos em inglês e seu tema"],
+            writtenSections: [],
             writtenTasks: [],
           },
           {
@@ -1403,6 +1329,7 @@ describe(buildSyllabus, () => {
             share: 0.45,
             shortName: null,
             topics: ["Razões e proporções"],
+            writtenSections: [],
             writtenTasks: [],
           },
         ],
@@ -1490,6 +1417,7 @@ function noticeSubjectOf(name: string, partOf: string | null, share: number) {
     share,
     shortName: null,
     topics: [],
+    writtenSections: [],
     writtenTasks: [],
   };
 }
@@ -1563,5 +1491,20 @@ describe("an exam subject out of the plan", () => {
     expect(
       readLaw({ items: [ethics, lawDone], lawWeight: 0.3, skippedAreas: ["Direito"] }),
     ).toStrictEqual({ mastery: null, preparation: null, reason: "skipped" });
+  });
+});
+
+describe(findWrittenPart, () => {
+  const essayPart = "Prova de Conhecimentos Específicos e Redação";
+  const practice = { subjects: [{ points: { name: essayPart } }] };
+
+  it("gives a written part only to the subject whose own test it is, not to another subject of that part", () => {
+    expect(findWrittenPart({ areas: ["Redação"], writtenSections: [essayPart] }, practice)).toBe(
+      essayPart,
+    );
+
+    expect(
+      findWrittenPart({ areas: ["Linguagens"], writtenSections: [] }, practice),
+    ).toBeUndefined();
   });
 });

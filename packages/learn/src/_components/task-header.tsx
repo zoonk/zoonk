@@ -13,6 +13,7 @@ import {
   useSidebarOpen,
 } from "@zoonk/ui/components/sidebar-toggle";
 import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
+import { PINNED_TOP_PROPS } from "@zoonk/ui/lib/pinned-top";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { EllipsisIcon } from "lucide-react";
@@ -39,6 +40,7 @@ export function TaskHeader({ className, ...props }: React.ComponentProps<"div">)
       )}
       data-slot="task-header"
       {...props}
+      {...PINNED_TOP_PROPS}
       data-task-header=""
     />
   );

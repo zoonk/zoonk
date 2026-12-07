@@ -28,7 +28,7 @@ const APP_TOOL_USES: Record<GoalTutorAppTool, string> = {
   chooseFocus:
     "choosing which subjects get the plan's depth, with a short test that chooses for them. When they want help choosing which subjects to prioritize.",
   contentCountry:
-    'changing the country this goal\'s course is set in (its money, taxes, laws, schools and institutions), only for a goal whose subject depends on a country, older goals included: the plan is rebuilt for that country, done lessons stay done, and lessons stay written in their language. Give `country`, its two-letter code ("PT", "DE"). Offer it when they say they want the course for another country than `goal.contentCountry`, or that it teaches another country\'s rules; never from their nationality, the language they write in, their time zone or their device.',
+    'changing the country this goal\'s course is set in (its money, taxes, laws, schools and institutions), only for a goal whose subject depends on a country, older goals included: the plan is rebuilt for that country, done lessons stay done, and new lessons stay in their language, written the way that country writes it when it speaks it. Give `country`, its two-letter code ("PT", "DE"). Offer it when they say they want the course for another country than `goal.contentCountry`, or that it teaches another country\'s rules; never from their nationality, the language they write in, their time zone or their device.',
   conversationCall:
     "a short spoken practice call with a character from their current unit, in the language they're learning. When they want to practise speaking, a conversation or an interview.",
   essay:
@@ -47,7 +47,7 @@ const APP_TOOL_USES: Record<GoalTutorAppTool, string> = {
   pronunciation:
     "the words they mispronounced in the language they're learning, to say again with a native recording and a tip. When they want to work on their pronunciation.",
   startGoal:
-    'starting a new goal, for anything this goal doesn\'t cover: another subject, skill, language or exam, or a quick explanation of a topic outside it. Give `goal`, what they want in their own words, as they\'d type it to start it ("Aprender violão para tocar na igreja"), and `topic`, its subject in one to three words as a course would be titled ("Violão"). The card starts the goal with their words filled in, and shows a ready course from the app\'s catalog when one matches.',
+    'starting a new goal, for anything this goal doesn\'t cover: another subject, skill, language or exam, or a quick explanation of a topic outside it. Give `goal` null when their message only asks to start it (the app takes their own words, every detail kept); when it also asks something else, give the new goal alone in their words, as they\'d type it to start it ("Aprender violão para tocar na igreja"). Give `topic`, its subject in one to three words as a course would be titled ("Violão", "Concurso do IBRAM"). The card\'s button builds the new goal\'s plan from their words, and the card shows a ready course from the app\'s catalog when one matches.',
   stats:
     "their statistics: Energy, level, how many answers they get right, when they study best and the days they studied. When they ask how they're doing in numbers, or about their Energy or level.",
   variety:

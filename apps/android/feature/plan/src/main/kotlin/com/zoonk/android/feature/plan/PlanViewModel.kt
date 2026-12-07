@@ -49,6 +49,7 @@ enum class ResumeFailure { GoalLimit, Failed }
 /** A place that saves plan edits: each waits and fails on its own, as each of main's `usePlanChange` does. */
 enum class PlanPart {
     Aim,
+    LanguageFocus,
     Region,
     Country,
     CountryRebuild,
@@ -386,8 +387,7 @@ class PlanViewModel(
     ) {
         if (part in savingParts.value) return
         val opening = openings
-        val opened = (if (asker == PlanAsker.AimPicker) outcomes.aimPicker else outcomes.editor).number
-        val editorOpened = outcomes.editor.number
+        val opened = outcomes.editor.number
         savingParts.update { it + part }
         retried(part)
         askedOperations.update { it + (part to operations) }
@@ -409,7 +409,7 @@ class PlanViewModel(
             } else if (asker is PlanAsker.Offer && result.refused()) {
                 store.plan[goalId].refresh()
             } else if (result is MutationResult.Failed || shown == PlanShown.Stale) {
-                if (sameOpening) markFailed(part, editorOpened)
+                if (sameOpening) markFailed(part, opened)
                 answer(asker, started, opened, null)
             }
             askedOperations.update { it - part }
@@ -438,7 +438,7 @@ class PlanViewModel(
 
     /**
      * What the save [asker] asked for does once [result] (null: it didn't save) is in; a visit that ended shows nothing of
-     * it, nor does an editor or picker opening that closed since [opened].
+     * it, nor does an editor opening that closed since [opened].
      */
     private fun answer(
         asker: PlanAsker?,
@@ -471,10 +471,6 @@ class PlanViewModel(
 
             is PlanAsker.SuggestedChoice -> {
                 applied?.change?.let { slotState.result = SlotResult(asker.item, it) }
-            }
-
-            PlanAsker.AimPicker -> {
-                if (applied != null) outcomes.aimPicked.send(opened, Unit)
             }
 
             PlanAsker.MoveDate -> {

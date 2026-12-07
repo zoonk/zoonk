@@ -1,4 +1,4 @@
-import { fillPromptLanguages } from "../_utils/prompt-language";
+import { fillPromptLanguages, getPromptVarietyName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import {
   type BoundedPathParams,
@@ -27,6 +27,7 @@ export function startsWithSubject(params: SubjectStartParams): boolean {
 /** Every call of one exam's graph reads the same text, so they share a cached prefix. */
 export function buildSkillGraphSystemPrompt({
   breadth,
+  country,
   courseLevel,
   examBlueprint,
   firstSkill,
@@ -34,6 +35,7 @@ export function buildSkillGraphSystemPrompt({
   hasMaterial = false,
   language,
   lessonBudget,
+  libraryCourses = [],
   librarySkills = false,
   ownLevel,
   product,
@@ -42,6 +44,7 @@ export function buildSkillGraphSystemPrompt({
 }: Pick<
   SkillGraphParams,
   | "breadth"
+  | "country"
   | "courseLevel"
   | "examBlueprint"
   | "firstSkill"
@@ -49,6 +52,7 @@ export function buildSkillGraphSystemPrompt({
   | "hasMaterial"
   | "language"
   | "lessonBudget"
+  | "libraryCourses"
   | "librarySkills"
   | "ownLevel"
   | "product"
@@ -56,6 +60,7 @@ export function buildSkillGraphSystemPrompt({
   | "targetLanguage"
 >): string {
   const shape = { breadth, courseLevel, goalKind, hasMaterial, product, purpose };
+  const variety = getPromptVarietyName({ language, region: country });
   const bounded = buildsBoundedPath(shape);
 
   const variants = selectPromptVariants({
@@ -71,17 +76,17 @@ export function buildSkillGraphSystemPrompt({
       firstSkill: goalKind === "learn" && Boolean(firstSkill),
       language: goalKind === "language",
       learn: goalKind === "learn",
+      libraryCourses: goalKind === "exam" && libraryCourses.length > 0,
       librarySkills: goalKind === "exam" && librarySkills,
       material: hasMaterial,
       product: Boolean(product),
       subjectStart: startsWithSubject({ ...shape, ownLevel }),
+      variety: Boolean(variety),
       writtenOptions: hasWrittenOptions(examBlueprint),
     },
   });
 
-  return fillPromptLanguages({
-    learnerLanguage: language,
-    targetLanguage,
-    template: variants,
-  }).replaceAll("{{TARGET_LANGUAGE}}", "the language GOAL names");
+  return fillPromptLanguages({ learnerLanguage: language, targetLanguage, template: variants })
+    .replaceAll("{{TARGET_LANGUAGE}}", "the language GOAL names")
+    .replaceAll("{{VARIETY}}", () => variety ?? "");
 }

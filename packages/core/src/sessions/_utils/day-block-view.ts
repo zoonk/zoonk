@@ -6,6 +6,11 @@ import {
 import { getWritingAttemptId } from "../../exams/essays/_utils/writing-attempt-id";
 import { type indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
 import {
+  type GoalConnections,
+  NO_CONNECTIONS,
+  findGoalConnection,
+} from "../../plans/goal-connections";
+import {
   type BlockCheckpoint,
   getBlockItemIds,
   isCallCheckpoint,
@@ -67,7 +72,13 @@ function toViewCheckpoint({
     return null;
   }
 
-  const { mockQuestions: _mockQuestions, ...view } = checkpoint;
+  const {
+    callLevel: _callLevel,
+    callRegion: _callRegion,
+    mockQuestions: _mockQuestions,
+    ...view
+  } = checkpoint;
+
   return studyCheckpointSchema.parse({ ...view, call: isCallCheckpoint({ checkpoint, goalKind }) });
 }
 
@@ -179,11 +190,16 @@ function getSkipFields({
       ? (answeredAttemptIds?.has(target.attemptId) ?? false)
       : target.itemIds.some((id) => answeredItemIds.has(id)));
 
+  const covered =
+    payload.sayIt?.attemptId && answeredAttemptIds?.has(payload.sayIt.attemptId)
+      ? new Set([...answeredItemIds, ...payload.sayIt.replacesItemIds])
+      : answeredItemIds;
+
   return {
     answered:
       payload.checkpoint?.weeklyActivity === "trickster"
         ? payload.checkpointAnswers.length
-        : itemIds.filter((id) => answeredItemIds.has(id)).length,
+        : itemIds.filter((id) => covered.has(id)).length,
     skip: getBlockSkip({ block, dayOpen, goalKind, hasProtectedAnswer, payload }),
     skipRevision: payload.skipRevision ?? null,
   };
@@ -196,6 +212,7 @@ export function toDayBlockView({
   blocks,
   blockedTestOutChapters = NO_SKILLS,
   dayOpen = true,
+  goalConnections = NO_CONNECTIONS,
   goalKind,
   oftenTestedSkillIds = NO_SKILLS,
   pendingMistakeMinutes,
@@ -212,6 +229,8 @@ export function toDayBlockView({
   blocks: readonly DayBlockInput[];
   blockedTestOutChapters?: ReadonlySet<string>;
   dayOpen?: boolean;
+  /** A narrow goal's sentences on what each skill settles in its question; empty for other goals. */
+  goalConnections?: GoalConnections;
   goalKind: GoalKind | null;
   /** The exam goal's skills its board asks a lot; empty for other goals. */
   oftenTestedSkillIds?: ReadonlySet<string>;
@@ -268,6 +287,10 @@ export function toDayBlockView({
     estimatedMinutes,
     extra: payload.extra,
     fullReview: payload.fullReview,
+    goalConnection:
+      block.kind === "learn"
+        ? findGoalConnection({ connections: goalConnections, skillIds: payload.skillIds })
+        : null,
     kind: block.kind,
     lesson: null,
     lessonId: block.lessonId,

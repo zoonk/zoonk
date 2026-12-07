@@ -1,7 +1,7 @@
 import { type DomainShareFinding } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { describe, expect, it } from "vitest";
 import { type BlueprintContent } from "./blueprint-contract";
-import { applyDomainShares, listShareSubjects } from "./domain-shares";
+import { applyDomainShares } from "./domain-shares";
 
 type Row = { heading: string; max: number; min: number };
 
@@ -232,13 +232,5 @@ describe(applyDomainShares, () => {
     });
 
     expect(shares(read)).toStrictEqual(NO_SHARES);
-  });
-});
-
-describe(listShareSubjects, () => {
-  it("numbers the subjects with headings to split", () => {
-    expect(
-      listShareSubjects(content([subject("Essay", []), subject("Math", ["Algebra", "Geometry"])])),
-    ).toStrictEqual([{ headings: ["Algebra", "Geometry"], name: "Math" }]);
   });
 });

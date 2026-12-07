@@ -5,6 +5,7 @@ import { type RefusedUsage } from "../../entitlements/contract";
 import { answerDurationSchema, answerTimeZoneSchema } from "../../learner/contract";
 import { MAX_PRACTICE_ANSWERS } from "../../mistakes/contract";
 import { mistakePracticeFeedbackSchema } from "../../mistakes/practice-feedback";
+import { disputeIdSchema } from "../../spoken-takes/spoken-grade-contract";
 
 /** What every app records: Opus in WebM, or AAC in MP4. */
 const SPOKEN_AUDIO_MEDIA_TYPES = ["audio/webm", "audio/mp4", "audio/m4a", "audio/x-m4a"] as const;
@@ -57,9 +58,14 @@ export const spokenAnswerFieldsSchema = z
       .optional()
       .meta({
         description:
-          "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice.",
+          "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice and a say-it.",
       }),
-    blockId: uuidSchema().optional().meta({ description: "The day block for notebook practice" }),
+    blockId: uuidSchema()
+      .optional()
+      .meta({
+        description:
+          "The day block for notebook practice. Without `mistakeId`, the practice or review block whose say-it this recording answers (`sayIt`), sent with `studySessionId`",
+      }),
     durationMs: z.coerce
       .number()
       .int()
@@ -75,8 +81,8 @@ export const spokenAnswerFieldsSchema = z
     timeZone: answerTimeZoneSchema,
   })
   .strict()
-  .refine((fields) => !fields.mistakeId || Boolean(fields.attemptId), {
-    error: "Notebook recordings require an attemptId",
+  .refine((fields) => !(fields.mistakeId || fields.blockId) || Boolean(fields.attemptId), {
+    error: "Notebook and say-it recordings require an attemptId",
     path: ["attemptId"],
   });
 
@@ -123,6 +129,7 @@ export const spokenAnswerGradeSchema = z
         description:
           "False when the sentence was corrected after the learner started the lesson: the take wasn't scored or saved and counts neither way. Absent when it was scored",
       }),
+    disputeId: disputeIdSchema,
     explanation: z
       .string()
       .nullable()
@@ -140,6 +147,12 @@ export const spokenAnswerGradeSchema = z
       }),
   })
   .meta({ id: "SpokenAnswerGrade" });
+
+export const recordingGradeSchema = spokenAnswerGradeSchema.omit({
+  attemptId: true,
+  disputeId: true,
+  practice: true,
+});
 
 export type SpokenAnswerGrade = z.infer<typeof spokenAnswerGradeSchema>;
 

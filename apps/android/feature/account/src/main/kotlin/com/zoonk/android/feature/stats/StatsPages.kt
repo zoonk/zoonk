@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.stats
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -28,11 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -40,14 +35,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,12 +56,10 @@ import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.BatterySize
 import com.zoonk.android.ui.components.Belt
 import com.zoonk.android.ui.components.BeltMark
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ChartTooltip
 import com.zoonk.android.ui.components.ChartTooltipArea
 import com.zoonk.android.ui.components.DoneMark
-import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.EnergyBattery
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LevelBelt
@@ -78,15 +69,13 @@ import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.WeekGrid
-import com.zoonk.android.ui.components.WeekGridDay
-import com.zoonk.android.ui.components.WeekGridSize
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.color
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatHourRange
@@ -107,7 +96,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.DayOfWeek
 import java.util.Locale
-import kotlin.math.roundToLong
 
 /** Whole, as main shows Energy now and the patterns. */
 private fun percent(
@@ -169,23 +157,16 @@ internal fun StatsOverview(context: StatsContext) {
             .value.value
     val studied = progress.studied()
 
-    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-        Beside(context.stats.activity) { activity ->
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                DaysStudied(activity?.learningDays ?: 0)
-                activity?.let { ActivityCalendar(it, context.inspector) }
-            }
-        }
-
-        Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            LevelRow(progress?.level) { context.open(StatsPage.Level) }
-            ListDivider()
-            EnergyRow(progress?.energy?.currentEnergy?.takeIf { studied }) { context.open(StatsPage.Energy) }
-            ListDivider()
-            RightAnswersRow(progress?.score?.score) { context.open(StatsPage.Score) }
-            ListDivider()
-            Beside(context.stats.patterns) { patterns -> BestDayRow(patterns) { context.open(StatsPage.Patterns) } }
-        }
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        LevelRow(progress?.level) { context.open(StatsPage.Level) }
+        ListDivider()
+        EnergyRow(progress?.energy?.currentEnergy?.takeIf { studied }) { context.open(StatsPage.Energy) }
+        ListDivider()
+        Beside(context.stats.activity) { activity -> DaysStudiedRow(activity) { context.open(StatsPage.Activity) } }
+        ListDivider()
+        RightAnswersRow(progress?.score?.score) { context.open(StatsPage.Score) }
+        ListDivider()
+        Beside(context.stats.patterns) { patterns -> BestDayRow(patterns) { context.open(StatsPage.Patterns) } }
     }
 }
 
@@ -272,6 +253,42 @@ private fun EnergyRow(
         onClick = onClick,
         mark = { EnergyBattery(((energy ?: 0.0) / PERCENT).toFloat(), Modifier.fillMaxWidth()) },
     )
+}
+
+@Composable
+private fun DaysStudiedRow(
+    activity: CurrentUserActivityResponseActivity?,
+    onClick: () -> Unit,
+) {
+    val learningDays = activity?.learningDays ?: 0L
+
+    StatRow(
+        title = stringResource(R.string.stats_days_studied),
+        value = learningDays.takeIf { it > 0 }?.let { whole(it, currentLocale()) },
+        onClick = onClick,
+        mark = {
+            Icon(
+                painterResource(R.drawable.ic_event_available),
+                contentDescription = null,
+                modifier = Modifier.size(STAT_ICON),
+                tint = MaterialTheme.colorScheme.tertiary,
+            )
+        },
+        drawing = { LastDays(activityBands(activity?.days.orEmpty()).takeLast(DAYS_PER_WEEK)) },
+    )
+}
+
+/** Main's `StatRowDays`: the last seven days, oldest first, shaded as the Activity calendar shades them. */
+@Composable
+private fun LastDays(bands: List<Int>) {
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val color = MaterialTheme.colorScheme.tertiary
+
+    Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+        bands.forEach { band ->
+            Box(Modifier.size(DAY_SQUARE).background(bandFill(band, ACTIVITY_SHADES, color, track), RoundedCornerShape(CELL_CORNER)))
+        }
+    }
 }
 
 @Composable
@@ -505,16 +522,6 @@ internal fun EnergyPage(context: StatsContext) {
 
 // Activity
 
-private enum class ActivityPeriod(
-    @param:StringRes val label: Int,
-    val weeks: Int,
-) {
-    Month(R.string.stats_past_month, weeks = 5),
-    Quarter(R.string.stats_past_3_months, weeks = 13),
-    Year(R.string.stats_past_year_period, weeks = 53),
-}
-
-/** The same page over a month, three months or a year: the menu beside the readout picks one, and the page reads nothing more for it. */
 @Composable
 internal fun ActivityPage(context: StatsContext) {
     val locale = currentLocale()
@@ -523,68 +530,49 @@ internal fun ActivityPage(context: StatsContext) {
             .collectShown()
             .value.value
     if (activity == null || activity.learningDays == 0L) return StatsEmpty()
-    var period by rememberSaveable { mutableStateOf(ActivityPeriod.Month) }
-    val days = lastWeeks(activity.days, period.weeks)
-    val studied = days.filter { it.lessonCompletions > 0 }
 
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.weight(1f)) { DaysStudied(studied.size.toLong()) }
-                PeriodMenu(
-                    options = ActivityPeriod.entries,
-                    selected = period,
-                    label = { stringResource(it.label) },
-                    onSelect = { period = it },
-                )
-            }
-
-            if (period == ActivityPeriod.Year) {
-                ActivityCalendar(activity.copy(days = days), context.inspector, wholeYear = true)
-            } else {
-                ActivityWeeks(days, stringResource(period.label), context.inspector)
-            }
+            DaysStudied(activity.learningDays)
+            ActivityCalendar(activity, context.inspector)
         }
 
-        HorizontalDivider()
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(40.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val lessons = studied.sumOf { it.lessonCompletions }
-            Readout(
-                pluralStringResource(R.plurals.stats_lesson_count, lessons.toInt(), whole(lessons, locale)),
-                style = MaterialTheme.typography.headlineLarge,
-            )
-            Readout(formatDuration(studied.sumOf { it.timeSpentSeconds }, locale), style = MaterialTheme.typography.headlineLarge)
+        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            HorizontalDivider()
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(40.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val lessons = activity.totalLessonCompletions
+                Readout(
+                    pluralStringResource(R.plurals.stats_lesson_count, lessons.toInt(), whole(lessons, locale)),
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+                Readout(formatDuration(activity.totalLearningSeconds, locale), style = MaterialTheme.typography.headlineLarge)
+            }
         }
     }
 }
 
-/** Main's `lastWeeks`: the last [weeks] calendar weeks, the current one included, so every view starts on a week's first day. */
-internal fun <Day> lastWeeks(
-    days: List<Day>,
-    weeks: Int,
-): List<Day> {
-    if (days.isEmpty()) return days
-    val currentWeekStart = (days.size - 1) / DAYS_PER_WEEK * DAYS_PER_WEEK
-    return days.drop(maxOf(0, currentWeekStart - (weeks - 1) * DAYS_PER_WEEK))
+/** Main's `getActivityDayClasses`: each day's band, darker for more minutes than the year's other days. */
+private fun activityBands(days: List<CurrentUserActivityResponseActivityDaysInner>): List<Int> {
+    val maximumSeconds = days.maxOfOrNull { it.timeSpentSeconds } ?: 0
+    return days.map { activityBand(it.lessonCompletions > 0, it.timeSpentSeconds, maximumSeconds) }
 }
 
 /** Each day's shade and what its tooltip says. Blue means studied, as everywhere in the app. */
 @Composable
 private fun activityDays(days: List<CurrentUserActivityResponseActivityDaysInner>): List<CalendarDay> {
     val locale = currentLocale()
-    val maximumSeconds = days.maxOfOrNull { it.timeSpentSeconds } ?: 0
+    val bands = activityBands(days)
 
-    return days.map { day ->
+    return days.mapIndexed { index, day ->
         val date = day.date.toJavaLocalDate()
         val lessons = day.lessonCompletions
-        val studied = lessons > 0
         val time = formatDuration(day.timeSpentSeconds, locale).takeIf { day.timeSpentSeconds > 0 }
         val lessonCount = pluralStringResource(R.plurals.stats_lesson_count, lessons.toInt(), whole(lessons, locale))
         CalendarDay(
             date = date,
-            band = activityBand(studied, day.timeSpentSeconds, maximumSeconds),
+            band = bands[index],
             label = formatDate(date, locale, DateStyle.Day),
-            value = if (studied) listOfNotNull(time, lessonCount).joinToString(" · ") else stringResource(R.string.stats_no_study),
+            value = if (lessons > 0) factsLine(time, lessonCount) else stringResource(R.string.stats_no_study),
         )
     }
 }
@@ -593,10 +581,8 @@ private fun activityDays(days: List<CurrentUserActivityResponseActivityDaysInner
 private fun ActivityCalendar(
     activity: CurrentUserActivityResponseActivity,
     inspector: ChartInspector,
-    wholeYear: Boolean = false,
 ) {
     val locale = currentLocale()
-    val active = activity.days.count { it.lessonCompletions > 0 }
 
     YearCalendar(
         yearTitle = stringResource(R.string.stats_past_year),
@@ -606,75 +592,11 @@ private fun ActivityCalendar(
         color = MaterialTheme.colorScheme.tertiary,
         low = stringResource(R.string.stats_less),
         high = stringResource(R.string.stats_more),
-        summary = pluralStringResource(R.plurals.stats_calendar_activity_summary, active, whole(active.toLong(), locale)),
+        summary = { studied, months ->
+            pluralStringResource(R.plurals.stats_calendar_activity_summary, studied, whole(studied.toLong(), locale), months)
+        },
         inspector = inspector,
-        titled = !wholeYear,
-        wholeYear = wholeYear,
     )
-}
-
-/** A month or three as a row a week, today outlined, with the legend that reads the shades under it. */
-@Composable
-private fun ActivityWeeks(
-    days: List<CurrentUserActivityResponseActivityDaysInner>,
-    label: String,
-    inspector: ChartInspector,
-) {
-    val locale = currentLocale()
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val color = MaterialTheme.colorScheme.tertiary
-    val shaded = activityDays(days)
-
-    fun fill(band: Int) = if (band == 0) track else lerp(track, color, ACTIVITY_SHADES[(band - 1).coerceIn(ACTIVITY_SHADES.indices)])
-
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        WeekGrid(
-            days = shaded.map { WeekGridDay(it.date, fill(it.band), it.label, it.value) },
-            weekLabel = { formatDate(it, locale, DateStyle.DayNoYear) },
-            summary = label,
-            inspector = inspector,
-            size = if (shaded.size / DAYS_PER_WEEK < PAGE_SIZE_WEEKS) WeekGridSize.Page else WeekGridSize.Row,
-        )
-        CalendarLegend(
-            stringResource(R.string.stats_study_time),
-            stringResource(R.string.stats_less),
-            stringResource(R.string.stats_more),
-            (0..ACTIVITY_SHADES.size).map(::fill),
-            Modifier.align(Alignment.End),
-        )
-    }
-}
-
-@Composable
-private fun <T> PeriodMenu(
-    options: List<T>,
-    selected: T,
-    label: @Composable (T) -> String,
-    onSelect: (T) -> Unit,
-) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-
-    Box {
-        TextButton(
-            onClick = { expanded = true },
-            edge = ButtonEdge.End,
-            trailingIcon = { Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null) },
-        ) { Text(label(selected)) }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            options.forEach { option ->
-                val picked = option == selected
-                DropdownMenuItem(
-                    text = { Text(label(option)) },
-                    onClick = {
-                        onSelect(option)
-                        expanded = false
-                    },
-                    modifier = Modifier.semantics { this.selected = picked },
-                    trailingIcon = { if (picked) Icon(painterResource(R.drawable.ic_check), contentDescription = null) },
-                )
-            }
-        }
-    }
 }
 
 /**
@@ -846,6 +768,10 @@ internal fun PatternsPage(context: StatsContext) {
     val summary = patternsSummary(patterns)
     val bestDay = (summary.days as? Verdict.Best)?.key
     val bestTime = (summary.times as? Verdict.Best)?.key
+    // One line says what a dash means: under both charts when a weekday has one, under the times when only they do.
+    val weekHasDash = patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers }
+    val timesHaveDash = patterns.times.any { it.totalAnswers < patterns.minimumAnswers }
+    val legend = "$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}"
 
     val week: @Composable (Modifier) -> Unit = { modifier ->
         PatternChart(
@@ -884,27 +810,28 @@ internal fun PatternsPage(context: StatsContext) {
             drawing = PatternDrawing.Rings,
             inspector = context.inspector,
             modifier = modifier,
+            legend = legend.takeIf { timesHaveDash && !weekHasDash },
         )
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         PatternsFinding(summary)
 
-        BoxWithConstraints {
-            if (maxWidth >= PATTERNS_BESIDE) {
-                Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
-                    week(Modifier.weight(1f))
-                    day(Modifier.weight(1f))
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-                    week(Modifier)
-                    day(Modifier)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            BoxWithConstraints {
+                if (maxWidth >= PATTERNS_BESIDE) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+                        week(Modifier.weight(1f))
+                        day(Modifier.weight(1f))
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+                        week(Modifier)
+                        day(Modifier)
+                    }
                 }
             }
-        }
-        if (patterns.weekdays.any { it.totalAnswers < patterns.minimumAnswers }) {
-            StatsLine("$PATTERN_DASH ${stringResource(R.string.stats_not_enough_answers)}")
+            if (weekHasDash) PatternLegend(legend)
         }
     }
 }
@@ -925,14 +852,22 @@ private fun PatternsFinding(summary: PatternsSummary) {
     }
     val day = weekdayName(days.key, locale).replaceFirstChar { it.titlecase(locale) }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            painterResource(R.drawable.ic_crown),
-            contentDescription = null,
-            modifier = Modifier.size(FINDING_ICON),
-            tint = MaterialTheme.colorScheme.tertiary,
+    Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(FINDING_GAP), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painterResource(R.drawable.ic_crown),
+                contentDescription = null,
+                modifier = Modifier.size(FINDING_ICON),
+                tint = MaterialTheme.colorScheme.tertiary,
+            )
+            Readout(day, strong = day, style = style)
+        }
+        Text(
+            stringResource(R.string.stats_best_day),
+            modifier = Modifier.padding(start = FINDING_ICON + FINDING_GAP),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Readout(stringResource(R.string.stats_best_day_readout, day), strong = day, style = style)
     }
 }
 
@@ -967,7 +902,6 @@ private fun patternColumn(
         state = state,
         share = (pattern.score.coerceIn(0.0, PERCENT) / PERCENT).toFloat(),
         value = if (pattern.answers == 0L) stringResource(R.string.stats_no_answers) else percent(pattern.score, locale),
-        number = whole(pattern.score.roundToLong(), locale),
         note =
             when {
                 pattern.answers == 0L -> {
@@ -1061,9 +995,9 @@ private fun timeName(key: String): String =
 private fun timeIcon(key: String): Int =
     when (key) {
         "night" -> R.drawable.ic_dark_mode
-        "morning" -> R.drawable.ic_wb_twilight
+        "morning" -> R.drawable.ic_sunrise
         "afternoon" -> R.drawable.ic_sunny
-        else -> R.drawable.ic_nights_stay
+        else -> R.drawable.ic_sunset
     }
 
 /** Main's `TIME_PERIOD_HOURS`, in the learner's own time zone. */
@@ -1076,13 +1010,12 @@ private val PATTERN_BAR = 112.dp
 private val WIDE_PATTERN_BAR = 144.dp
 private val PATTERNS_BESIDE = 720.dp
 private val FINDING_ICON = 32.dp
+private val FINDING_GAP = 12.dp
 private val FINDING_SIZE = 48.sp
 private const val PERCENT = 100.0
 private const val DASH = "–"
 private const val LEVELS_PER_BELT = 10L
 private const val SCORE_WINDOW_DAYS = 90
-private const val DAYS_PER_WEEK = 7
-private const val PAGE_SIZE_WEEKS = 6
 private const val ENERGY_DAYS = 30
 private const val ENERGY_PAST = 0.4f
 private const val BAR_MIN_SHARE = 0.02f
@@ -1092,6 +1025,7 @@ private val ENERGY_HERO = 96.dp
 private val LEVEL_BELT_WIDTH = 320.dp
 private val STAT_MARK = 24.dp
 private val STAT_ICON = 14.dp
+private val DAY_SQUARE = 10.dp
 private val STAT_DRAWING = 80.dp
 private val STAT_VALUE = 48.dp
 private val BARS_HEIGHT = 20.dp

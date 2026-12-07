@@ -15,6 +15,12 @@ function names(files: ChangedFile[], client: string[] = []) {
   );
 }
 
+function weekCopies(path: string, lines: string[]) {
+  return auditDiff([file(path, lines)], () => false)
+    .filter((flag) => flag.rule.name === "Days in a week defined again" && flag.rule.blocks)
+    .flatMap((flag) => flag.lines);
+}
+
 describe("reading a diff", () => {
   it("numbers each added line and marks new files", () => {
     const diff = [
@@ -86,6 +92,45 @@ describe("questioning a diff", () => {
 
     assert.ok(
       !names([file("apps/main/src/goals.tsx", lines)]).includes("Data fetched in the browser 3"),
+    );
+  });
+
+  it("blocks another days-in-a-week constant under any name, and keeps product windows", () => {
+    const copies = [
+      "const WEEK_DAYS = 7;",
+      "export const CALENDAR_DAYS_PER_WEEK = 7;",
+      "const SCORE_WEEKDAY_COUNT = 7;",
+      "const daysInWeek: number = 7;",
+      "private const val DAYS_IN_A_WEEK = 7",
+      "  static let daysPerWeek = 7",
+      "const DAYS_A_WEEK = 7;",
+      "const WEEK_IN_DAYS = 7;",
+      "const WEEK_DAY_COUNT = 7;",
+      "const NUM_WEEKDAYS = 7;",
+      "const ONE_WEEK = 7;",
+      "private const val DAYS_PER_WEEK = 7L",
+      "  static readonly DAYS_PER_WEEK = 7;",
+    ];
+
+    const windows = [
+      "const EXAM_WEEK_DAYS = 7;",
+      "export const PLACEMENT_WEEK_DAYS = 7;",
+      "const QUIET_AFTER_DAYS = 7;",
+      "const STUDY_DAYS_PER_WEEK = 5;",
+      "const WEEK_DAYS = 70;",
+      "const week = 7;",
+    ];
+
+    assert.deepEqual(
+      weekCopies("apps/main/e2e/week.test.ts", copies),
+      copies.map((_, index) => index + 1),
+    );
+
+    assert.deepEqual(weekCopies("packages/core/src/week.ts", windows), []);
+
+    assert.deepEqual(
+      weekCopies("packages/utils/src/date.ts", ["export const DAYS_PER_WEEK = 7;"]),
+      [],
     );
   });
 
@@ -212,6 +257,36 @@ describe("questioning a diff", () => {
     ]);
 
     assert.ok(performance.now() - started < 100);
+  });
+
+  it("asks which bug a new test catches, on every platform, and not about helpers", () => {
+    const vitest = ['it("keeps the streak", async () => {', "  const goal = await getGoal();"];
+
+    assert.deepEqual(names([file("packages/core/src/streaks.test.ts", vitest)]), ["New test 1"]);
+    assert.deepEqual(names([file("packages/core/src/streaks.ts", vitest)]), []);
+
+    const setup = [
+      'test.describe("goal", () => {',
+      '  test.step("opens", async () => {',
+      "  test.setTimeout(60_000);",
+    ];
+
+    assert.deepEqual(names([file("apps/main/e2e/goal.test.ts", setup)]), []);
+
+    const native = [
+      file("apps/main/e2e/goal.spec.ts", ['test.each(["en"])("%s", () => {']),
+      file("apps/android/app/src/test/GoalTest.kt", ["  @Test", "  fun keepsGoal() {"]),
+      file("apps/android/app/src/testDebug/kotlin/GoalShots.kt", [
+        "  @Test",
+        "  fun drawsGoal() {",
+      ]),
+      file("apps/apple/ZoonkTests/GoalTests.swift", ["  func testKeepsGoal() {"]),
+      file("apps/apple/ZoonkTests/HostedView.swift", ["  func testDrawsGoal() {"]),
+    ];
+
+    for (const test of native) {
+      assert.deepEqual(names([test]), ["New test 1"], test.path);
+    }
   });
 
   it("asks whether a migration is safe on production data", () => {

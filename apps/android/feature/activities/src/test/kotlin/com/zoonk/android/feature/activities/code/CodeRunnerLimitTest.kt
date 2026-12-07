@@ -1,6 +1,9 @@
 package com.zoonk.android.feature.activities.code
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
@@ -17,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.ui.testing.appString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -54,15 +58,6 @@ class CodeRunnerLimitTest {
     }
 
     @Test
-    fun aGuestsRefusalPutsCreatingAnAccountInRunsPlace() {
-        refuse(403, "SIGN_UP_REQUIRED")
-
-        rule.onNodeWithText(appString(R.string.limit_sign_up_required)).assertExists()
-        rule.onNodeWithText(appString(R.string.limit_create_account)).assertIsEnabled()
-        rule.onNodeWithText(appString(R.string.activities_code_run)).assertDoesNotExist()
-    }
-
-    @Test
     fun theDaysCeilingTurnsRunAndEnterOff() {
         refuse(429, "USAGE_LIMIT_REACHED", """{"limit":{"limit":300,"period":"day","resource":"codeRun","tier":"free"}}""")
 
@@ -88,6 +83,36 @@ class CodeRunnerLimitTest {
         rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()
         rule.waitForIdle()
         assertEquals(2, runs.requests.size)
+    }
+
+    @Test
+    fun theDaysLimitAndTheOutputUnderItStayOnceTheAnswerIsChecked() {
+        var phase by mutableStateOf(ActivityPhase.Answering)
+        runs =
+            ScriptedCodeRuns(
+                listOf(
+                    CodeRunUpdate.Ended(
+                        MutationResult.Failed(
+                            ApiError.Unavailable,
+                            "USAGE_LIMIT_REACHED",
+                            402,
+                            Json.parseToJsonElement("""{"limit":{"period":"day","tier":"free"}}"""),
+                        ),
+                    ),
+                ),
+            )
+        rule.showCode(runs, JavaCodeRunner.content, phase = { phase })
+        rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()
+        rule.waitForIdle()
+        val output = rule.onNodeWithText(appString(R.string.activities_code_output))
+        val before = output.fetchSemanticsNode().positionInRoot.y
+
+        phase = ActivityPhase.Checked
+        rule.waitForIdle()
+
+        rule.onNodeWithText(appString(R.string.limit_label_runs)).assertExists()
+        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertIsEnabled()
+        assertEquals(before, output.fetchSemanticsNode().positionInRoot.y)
     }
 
     private companion object {

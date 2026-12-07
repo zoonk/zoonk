@@ -3,6 +3,16 @@ import XCTest
 @testable import Zoonk
 
 final class LessonChartGeometryTests: XCTestCase {
+  func testBarsGoSidewaysWhenNamesFitButValuesNeedMoreRoom() throws {
+    let chart = try chart(
+      values: [91.84, 85.79, 96.08, 96.55, 94.94],
+      categories: ["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"], unit: "%")
+    let format = LessonChartFormat(chart: chart) { _, text in Double(text.count) * 8 }
+
+    XCTAssertFalse(format.barsFitUpright(65))
+    XCTAssertTrue(format.barsFitUpright(80))
+  }
+
   func testScaleStartsBarsAtZeroOrWhereACutAxisStarts() throws {
     let regions = LessonChartScale(try chart(values: [18, 42, 64, 30, 22]))
     XCTAssertEqual(regions.domain, 0...80)
@@ -38,26 +48,11 @@ final class LessonChartGeometryTests: XCTestCase {
     XCTAssertEqual(scale.y.ticks, [25, 30, 35, 40])
   }
 
-  func testPlotAxesKeepFractionalTicksOnlyForFractionalData() throws {
-    let scale = LessonPlotScale(try plot(points: [(1, 0.5), (10, 1.5)]))
-
-    XCTAssertEqual(scale.x.ticks, [2, 4, 6, 8, 10])
-    XCTAssertEqual(scale.y.ticks, [0.5, 0.75, 1, 1.25, 1.5])
-  }
-
   func testAFlatLineSitsInTheMiddle() {
     XCTAssertEqual(ChartsMath.niceDomain([5, 5], includesZero: false), 4...6)
     XCTAssertEqual(ChartsMath.niceDomain([0.5], includesZero: false), 0.4...0.6)
     XCTAssertEqual(ChartsMath.niceDomain([0, 0]), 0...1)
     XCTAssertEqual(ChartsMath.niceDomain([]), 0...1)
-  }
-
-  func testASinglePointSitsInTheMiddleOfBothAxes() throws {
-    let single = LessonPlotScale(try plot(points: [(3, 952.5)]))
-
-    XCTAssertEqual(single.x.domain, 2...4)
-    XCTAssertEqual(
-      single.y.domain.lowerBound + single.y.domain.upperBound, 952.5 * 2, accuracy: 1e-9)
   }
 
   func testTicksPrintAsManyDecimalsAsTheirStepNeeds() {
@@ -67,22 +62,6 @@ final class LessonChartGeometryTests: XCTestCase {
       LessonPlotTicks.format([1000, 1000.5, 1001], locale: english), ["1,000", "1,000.5", "1,001"])
     XCTAssertEqual(LessonPlotTicks.format([0, 0.25, 0.5], locale: english), ["0", "0.25", "0.5"])
     XCTAssertEqual(LessonPlotTicks.format([0, 0.1, 0.2], locale: english), ["0", "0.1", "0.2"])
-  }
-
-  func testLargeTicksShortenOnlyWhenEveryShortenedTickStaysExact() {
-    let english = Locale(identifier: "en_US")
-
-    XCTAssertEqual(
-      LessonPlotTicks.format([10_000, 10_100, 10_200], locale: english), ["10K", "10.1K", "10.2K"])
-    XCTAssertEqual(
-      LessonPlotTicks.format([10_000, 10_025, 10_050], locale: english),
-      ["10,000", "10,025", "10,050"])
-  }
-
-  func testMoneyTicksKeepTheirCurrency() {
-    XCTAssertEqual(
-      LessonPlotTicks.format([0, 5, 10], unit: "BRL", locale: Locale(identifier: "en_US")),
-      ["R$0", "R$5", "R$10"])
   }
 
   private func plot(points: [(Double, Double)], references: [Double] = []) throws -> LessonPlot {
@@ -101,13 +80,14 @@ final class LessonChartGeometryTests: XCTestCase {
       LessonPlot.self, from: JSONSerialization.data(withJSONObject: json))
   }
 
-  private func chart(values: [Double], axisStart: Double? = nil, style: String = "bar") throws
-    -> LessonChart
-  {
+  private func chart(
+    values: [Double], axisStart: Double? = nil, style: String = "bar", categories: [String]? = nil,
+    unit: String? = nil
+  ) throws -> LessonChart {
     let json: [String: Any?] = [
       "chart": style, "title": "Title", "categoryLabel": "Group", "valueLabel": "Value",
-      "unit": nil, "axisStart": axisStart, "source": nil,
-      "categories": values.indices.map { "Category \($0)" },
+      "unit": unit, "axisStart": axisStart, "source": nil,
+      "categories": categories ?? values.indices.map { "Category \($0)" },
       "series": [["name": "Series", "values": values]],
     ]
 

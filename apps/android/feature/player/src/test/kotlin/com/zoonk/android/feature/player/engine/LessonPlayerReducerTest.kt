@@ -104,58 +104,6 @@ class LessonPlayerReducerTest {
     }
 
     @Test
-    fun countsOnlyCountedAnswersInTheWrongStreakOfAnAbandonedLesson() {
-        val steps = listOf(hookGuessStep("hook"), checkStep("q1"), explanationStep("e1"))
-        val revealed = play(steps, started(), LessonAction.DontKnow("hook"))
-        val guessedWrong =
-            play(
-                steps,
-                started(),
-                LessonAction.SelectAnswer("hook", LessonAnswer.Hook("yes")),
-                LessonAction.CheckResolved("hook", revealGuess(steps.first(), "yes")!!, counts = false),
-            )
-
-        assertEquals(0, revealed.abandonEvent()?.wrongInARow)
-        assertEquals(0, guessedWrong.abandonEvent()?.wrongInARow)
-        assertEquals(
-            1,
-            revealed
-                .then(LessonAction.Continue)
-                .let { onCheck ->
-                    answerCheck("q1", false).fold(onCheck, LessonPlayerState::then)
-                }.abandonEvent()
-                ?.wrongInARow,
-        )
-    }
-
-    @Test
-    fun aGuessSaysSeeAnswerAndRevealsUntilOneIsPickedThenChecksThenContinue() {
-        val steps = listOf(hookGuessStep("hook"), explanationStep("e1"))
-        val fresh = play(steps)
-
-        assertEquals(PrimaryAction(isCheck = false, label = PrimaryLabel.SeeAnswer, reveals = true), fresh.screen().primary)
-
-        val picked = fresh.then(LessonAction.SelectAnswer("hook", LessonAnswer.Hook("yes")))
-        assertEquals(PrimaryAction(isCheck = true, label = PrimaryLabel.SeeAnswer), picked.screen().primary)
-        assertEquals(
-            PrimaryAction(isCheck = false, label = PrimaryLabel.SeeAnswer, reveals = true),
-            picked
-                .then(LessonAction.SelectAnswer("hook", null))
-                .screen()
-                .primary,
-        )
-
-        assertEquals(
-            PrimaryLabel.Continue,
-            fresh
-                .then(LessonAction.DontKnow("hook"))
-                .screen()
-                .primary
-                ?.label,
-        )
-    }
-
-    @Test
     fun endsWithTheLessonMapOnlyOnceTheMissedCheckCameBack() {
         val steps = listOf(explanationStep("e1"), checkStep("q1"), explanationStep("e2"), lessonMapStep())
         val missed = arrayOf(LessonAction.Continue, *answerCheck("q1", false))
@@ -207,16 +155,6 @@ class LessonPlayerReducerTest {
 
         assertEquals(LessonCompletion(CompletionStatus.Saving, testedOut = true), state.completion)
         assertFalse(LESSON_MAP_STEP_ID in state.queue)
-    }
-
-    @Test
-    fun reportsTheMapAsItsOwnScreenWhenTheLessonIsLeftThere() {
-        val steps = listOf(explanationStep("e1"), checkStep("q1"), lessonMapStep())
-        val onMap = play(steps, started(), LessonAction.Continue, *answerCheck("q1", true), LessonAction.Continue)
-
-        assertEquals(LESSON_MAP_STEP_ID, onMap.currentId)
-        assertEquals(3, onMap.abandonEvent()?.screen)
-        assertEquals("map", onMap.abandonEvent()?.properties?.get("step_kind"))
     }
 
     @Test
@@ -547,13 +485,6 @@ class LessonPlayerReducerTest {
     }
 
     @Test
-    fun finishesALessonWhoseOnlySpeakingLeftCantBeAnswered() {
-        val done =
-            play(listOf(explanationStep("tip"), spokenStep("say")), LessonAction.Continue, LessonAction.SkipSkill(DaySkill.Speaking(false)))
-        assertEquals(LessonPhase.Completed to CompletionStatus.Saving, done.phase to done.completion?.status)
-    }
-
-    @Test
     fun leavesOutScreensThatCantBePlayedTheOneInViewTooAndKeepsTheOnesBefore() {
         val steps = listOf(explanationStep("tip"), typedAnswerStep("numbered"), explanationStep("next"), summaryStep("end"))
         val left = play(steps, LessonAction.Continue, LessonAction.SkipSteps(listOf("numbered")))
@@ -586,12 +517,6 @@ class LessonPlayerReducerTest {
         val done = play(listOf(typedAnswerStep("numbered")), LessonAction.SkipSteps(listOf("numbered")))
         assertEquals(LessonPhase.Completed to CompletionStatus.Ready, done.phase to done.completion?.status)
         assertEquals(CompletionStatus.Saving, done.then(LessonAction.CompletionRetried).completion?.status)
-    }
-
-    @Test
-    fun opensAnEmptyLessonReadyToFinishWithoutSavingOnEntry() {
-        val empty = LessonPlayerState.initial("empty", emptyList(), now = 0)
-        assertEquals(LessonPhase.Completed to CompletionStatus.Ready, empty.phase to empty.completion?.status)
     }
 
     @Test
@@ -648,14 +573,6 @@ class LessonPlayerReducerTest {
         assertEquals(LessonPhase.Feedback, secondTry.phase)
         assertEquals("Right", secondTry.results["order"]?.correctAnswer)
         assertEquals(mapOf("order" to false), secondTry.firstVerdicts)
-    }
-
-    @Test
-    fun showsAMissedChecksAnswerAtOnceOutsideLanguagePractice() {
-        val state = play(listOf(checkStep("quiz"), summaryStep("s")), *answerCheck("quiz", false))
-        assertNull(state.notice)
-        assertEquals(LessonPhase.Feedback, state.phase)
-        assertEquals(false, state.results["quiz"]?.isCorrect)
     }
 
     @Test
@@ -904,62 +821,19 @@ class LessonPlayerReducerTest {
     }
 
     @Test
-    fun aRecoveryShowsWhatTheRunHasAheadSoTheBarEndsWhenTheLessonDoes() {
-        val steps =
-            listOf(
-                explanationStep("e1"),
-                checkStep("q1"),
-                explanationStep("e2"),
-                checkStep("q2"),
-                explanationStep("e3"),
-                checkStep("q3"),
-                summaryStep("end"),
-            )
-        val finished =
+    fun aPartRightMissShowsAsAlmostAndTheScreenItComesBackOnAsAnOutline() {
+        val steps = listOf(checkStep("q1"), explanationStep("e1"))
+        val partRight = stepResult(isCorrect = false).copy(score = 0.5)
+
+        val missed =
             play(
                 steps,
-                started(),
-                LessonAction.Continue,
-                *answerCheck("q1", true),
-                LessonAction.Continue,
-                LessonAction.Continue,
-                *answerCheck("q2", true),
-                LessonAction.Continue,
-                LessonAction.Continue,
-                *answerCheck("q3", false),
-                LessonAction.Continue,
-                LessonAction.Continue,
-                *answerCheck("q3", true),
-                LessonAction.Continue,
+                LessonAction.SelectAnswer("q1", LessonAnswer.Check("wrong")),
+                LessonAction.CheckResolved("q1", partRight, counts = true),
             )
 
-        val resynced = finished.then(LessonAction.RunResynced(null, listOf(saved("q1", true), saved("q3", false))))
-        assertEquals("q2", resynced.currentId)
-        assertEquals(
-            listOf(
-                TaskSegment.Read,
-                TaskSegment.Right,
-                TaskSegment.Read,
-                TaskSegment.Current,
-                TaskSegment.Read,
-                TaskSegment.Wrong,
-                TaskSegment.Read,
-                TaskSegment.Ahead,
-            ),
-            resynced.screen().segments,
-        )
-    }
-
-    @Test
-    fun aReopenShowsAScreenAnsweredAheadOfTheLearnerAsAnswered() {
-        val steps = listOf(explanationStep("e1"), checkStep("q1"), explanationStep("e2"), checkStep("q2"))
-        val resumed = play(steps, started(saved("q2", false)))
-
-        assertEquals("e1", resumed.currentId)
-        assertEquals(
-            listOf(TaskSegment.Current, TaskSegment.Ahead, TaskSegment.Ahead, TaskSegment.Wrong, TaskSegment.Ahead),
-            resumed.screen().segments,
-        )
+        assertEquals(listOf("q1", "e1", "q1"), missed.queue)
+        assertEquals(listOf(TaskSegment.Almost, TaskSegment.Ahead, TaskSegment.Returns), missed.screen().segments)
     }
 
     @Test

@@ -21,7 +21,7 @@
   "questions_invalid_number": "a03e022c4cdd981d921b7168083ef1cb7267232d99c03eedcba818625f7ac9f0",
   "questions_leave_blank": "9826a8af0cac3a86ee9f2cf76d0585552052d6dfe00909ecdde50cf86f87d595",
   "questions_left_blank": "4143ea8d02e3dc1cd0fe3f509d1e2aa0181f5b7dc9464b383bb6dc26e503b927",
-  "questions_mark_correct": "ecf5d44e26215e869666494d16049dd050c2783b61404c5922aaaeb5ec40b04b",
+  "questions_mark_correct": "7b9b41384e35f1bb8b8f581f9cbeee944766fb1f7fa32bb34af30fb2cd5b5e96",
   "questions_mark_wrong": "e8b0113e83ae64838db84e9504c9596b3fd8a21c88089c24cb7f42ef5c3f29e8",
   "questions_match_first_tries": "45381ea9bb72c1f51d2d019583a1ac6a60eeea3b5dd38e98d5191287ee387b1f",
   "questions_match_not_a_pair": "471c81baf650120149c67bc71b03ff4074e4375625d7f104bc99f333d0f1529b",
@@ -35,7 +35,7 @@
   "questions_place_right": "4d24a3e40d442c9109eb6ff1a801bce45ea0c6448e0fd9cba6768828ea0ef154",
   "questions_place_wrong": "f174cd1bb7591d039ad7e11637d39846d0cefae1aff865eaee68fce033449bd3",
   "questions_placement_note": "5dff685c80046a664d8cdde8692d1a38317efeb1deb4cc688e7f6468c5c1e63c",
-  "questions_quoted_source": "779f1fbdb3505421b806e077b9db70ba6dfb8058ddcdb00f71b2f8640b6d1109",
+  "questions_quoted_source": "5dd823b0ab56bde8645fe7d54d3714a922a1ddc7f5ba78c153affd1a887d01ae",
   "questions_read_again": "9ccfbdd8603e9826f9d3ebc645374a5980723e0a52d3cf1a5c1ccb42cb2c7511",
   "questions_result": "3d27618b99484b142360280356a4ca5cf651336333ad55f21a26d7ec82e8b3b7",
   "questions_right": "edf8c4501d189b888ba2b15a125c2b1c6f053bf1dd2750dc9ed783f8dcfddfbe",
@@ -75,7 +75,7 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">Najpierw połączono:</string>
     <string name="questions_your_answer">Twoja odpowiedź</string>
-    <string name="questions_mark_correct">Oznacz jako poprawną</string>
+    <string name="questions_mark_correct">Poprawna odpowiedź</string>
     <string name="questions_mark_wrong">Oznacz jako błędną</string>
     <string name="questions_entry_round_to_whole">Zaokrąglij do najbliższej liczby całkowitej.</string>
     <plurals name="questions_entry_decimals">
@@ -96,7 +96,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_left_blank">Bez odpowiedzi</string>
     <string name="questions_dont_know_yet">Jeszcze nie wiem</string>
     <string name="questions_right_answer">Poprawna odpowiedź: %1$s</string>
-    <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Wynik</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
@@ -112,8 +111,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Pytanie %1$d z %2$d do tego wykresu</string>
     <string name="questions_set_place_text">Pytanie %1$d z %2$d do tego tekstu</string>
     <string name="questions_placement_note">Dopracowujemy twój plan. Pomyłki w tym zadaniu nigdy nie trafiają do zeszytu błędów.</string>
-    <!-- %1$s names the exam and year the question was printed in. -->
-    <string name="questions_quoted_source">Pytanie z wcześniejszego egzaminu · %1$s</string>
+    <string name="questions_quoted_source">Pytanie z wcześniejszego egzaminu · %1$s</string>
     <string name="questions_drill_spot_the_trap">Jest tu pułapka. Znajdź ją, zanim odpowiesz.</string>
     <string name="questions_drill_no_guessing">Odpowiadaj tylko wtedy, gdy masz pewność. Możesz też powiedzieć, że nie masz pewności.</string>
     <string name="questions_drill_start">Przejdź do pytań</string>

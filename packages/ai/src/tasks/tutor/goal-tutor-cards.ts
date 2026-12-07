@@ -7,6 +7,9 @@ import {
 } from "./goal-tutor-tools";
 
 const MAX_REQUEST_LENGTH = 500;
+
+/** As long as a goal the learner types to start one. */
+const MAX_GOAL_LENGTH = 2000;
 const MAX_TOPIC_LENGTH = 80;
 
 export type GoalTutorPlanChangeEffect = {
@@ -123,7 +126,7 @@ export type GoalTutorAppToolRequest = {
   area: string | null;
   /** For a variety, a content country or a home country: the country, a two-letter code. */
   country: string | null;
-  /** For a new goal: what the learner wants, in their words, to fill in. */
+  /** For a new goal: what the learner wants, in their words; null to take their whole message. */
   goal: string | null;
   tool: GoalTutorAppTool;
   /** For a new goal: its subject in a few words, to look for a course in the catalog. */
@@ -222,10 +225,10 @@ export function createCardTools({
           ),
         goal: z
           .string()
-          .max(MAX_REQUEST_LENGTH)
+          .max(MAX_GOAL_LENGTH)
           .nullable()
           .describe(
-            "For startGoal: the new goal alone, in the learner's own words and language, as they'd type it to start it (without their current goal's name); null for another tool",
+            "For startGoal: null when the learner's message only asks to start it, so the app keeps their own words; when it also asks something else, the new goal alone, in their words and language, as they'd type it to start it (without their current goal's name); null for another tool",
           ),
         tool: z.enum(GOAL_TUTOR_APP_TOOLS),
         topic: z

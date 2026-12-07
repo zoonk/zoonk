@@ -49,7 +49,7 @@ class ExampleLineFlowTest {
 
         rule.onNodeWithText("Idea intro").assertIsDisplayed()
         assertEquals(emptyList<String>(), api.lineWrites)
-        harness.tap(appString(R.string.player_action_next))
+        harness.tap(appString(R.string.player_action_continue))
 
         rule.onNodeWithText("Idea discount").assertIsDisplayed()
         assertEquals(listOf("discount"), api.lineWrites)
@@ -59,7 +59,7 @@ class ExampleLineFlowTest {
         writing.complete(Unit)
         rule.waitUntil { rule.onAllNodesWithText(shownDiscount).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(listOf("discount"), api.lineReads)
-        harness.tap(appString(R.string.player_action_next))
+        harness.tap(appString(R.string.player_action_continue))
 
         rule.onNodeWithText("Idea interest").assertIsDisplayed()
         rule.waitUntil { "interest" in api.lineReads }
@@ -82,14 +82,14 @@ class ExampleLineFlowTest {
 
         rule.waitUntil { "discount" in api.lineReads }
         rule.onNodeWithContentDescription(appString(R.string.player_your_example)).assertDoesNotExist()
-        harness.tap(appString(R.string.player_action_next))
+        harness.tap(appString(R.string.player_action_continue))
 
         rule.onNodeWithText("Idea interest").assertIsDisplayed()
         rule.waitUntil { "interest" in api.lineReads }
         rule.onNodeWithContentDescription(appString(R.string.player_previous_screen)).performClick()
 
         rule.waitUntil { rule.onAllNodesWithText(shownDiscount).fetchSemanticsNodes().isNotEmpty() }
-        harness.tap(appString(R.string.player_action_next))
+        harness.tap(appString(R.string.player_action_continue))
         rule.onNodeWithText("Idea interest").assertIsDisplayed()
         assertEquals(listOf("discount"), api.lineWrites)
     }

@@ -49,6 +49,7 @@
       var block: UUID?
       var flowRow: UUID?
       var anchor: String?
+      var target: String?
       var frame: CGRect = .null
       var baseline: CGFloat?
       var inherited: TypeStyle?
@@ -97,6 +98,8 @@
     @Entry var layoutNestID: UUID?
     @Entry var layoutSurfaceID: UUID?
     @Entry var layoutAnchor: String?
+    @Entry var layoutActionTarget: String?
+    @Entry var layoutActionFillsCell = false
   }
 
   struct LayoutTypeKey: PreferenceKey {
@@ -498,6 +501,8 @@
 
     @Environment(\.layoutSurfaceID) private var surface
     @Environment(\.layoutAnchor) private var anchor
+    @Environment(\.layoutActionTarget) private var target
+    @Environment(\.layoutActionFillsCell) private var fillsCell
     @Environment(\.isEnabled) private var isEnabled
     @State private var id = UUID()
 
@@ -509,8 +514,9 @@
               $0.frame = frame
               $0.surface = surface
               $0.anchor = anchor
+              $0.target = target
               $0.disabled = !isEnabled
-              $0.isCellControl = isCellControl
+              $0.isCellControl = isCellControl || fillsCell
             }
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .action(variant)) { $0.host = host }
@@ -1428,6 +1434,9 @@
           if let anchor = record.anchor {
             element["anchor"] = "\(surface)/\(anchor).\(variant)"
           }
+          if let target = record.target {
+            element["target"] = target
+          }
           if record.disabled {
             element["disabled"] = true
           }
@@ -1523,8 +1532,20 @@
         element["part"] = "text"
         element["textRole"] = block == .readout ? "facts" : "title"
         element["text"] = record.text.flatMap(Self.words)
+        let column = cell.map { ($0.contentStart, $0.contentEnd) } ?? pageColumn(of: record)
+        element["column"] = [Self.round(column.0), Self.round(column.1)]
       }
       return element
+    }
+
+    /// Outside a list, a page's words keep the page margin inside the room of what they're drawn
+    /// on: a sheet's frame, or the window less its safe area.
+    private func pageColumn(of record: LayoutRegistry.Record) -> (CGFloat, CGFloat) {
+      let sheet = record.surface.flatMap { id in
+        records.first { $0.id == id && surfaces[id] != "page" }?.record.frame
+      }
+      let room = sheet ?? window.bounds.inset(by: window.safeAreaInsets)
+      return (room.minX + pageMargin, room.maxX - pageMargin)
     }
 
     /// A row with no chevron keeps the room its group's chevrons take, the gap before them

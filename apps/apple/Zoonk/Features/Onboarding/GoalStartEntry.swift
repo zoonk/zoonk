@@ -59,8 +59,17 @@ struct GoalStartEntry: View {
   }
 
   private func send(_ words: String) {
-    onboarding.send(SentGoal(words: words, material: goal.material, intent: goal.intent))
-    router.open(.startGoal())
+    router.startGoal(
+      SentGoal(words: words, material: goal.material, intent: goal.intent), onboarding: onboarding)
+  }
+}
+
+extension AppRouter {
+  /// Opens the start flow already reading the goal, with its wait and then what it understood: the
+  /// tap that sent it is what starts it.
+  func startGoal(_ goal: SentGoal, onboarding: OnboardingStore) {
+    onboarding.send(goal)
+    open(.startGoal())
   }
 }
 
@@ -225,6 +234,7 @@ struct GoalEntrySections<Attach: View, Attached: View, Attachment: View>: View {
       }
       .padding(12)
       .inputPanel(isFocused: isFocused)
+      .layoutBlock(.card)
       .keepsOffFold()
       .onChange(of: materialDraft?.wrappedValue.isAdding ?? false) { _, isAdding in
         if !isAdding {

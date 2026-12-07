@@ -2,13 +2,24 @@ package com.zoonk.android.feature.tutor
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -20,6 +31,11 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.conversation.CallStart
 import com.zoonk.android.feature.conversation.callStarter
+import com.zoonk.android.feature.memory.MemoryChangeShown
+import com.zoonk.android.feature.memory.MemoryUndo
+import com.zoonk.android.feature.memory.MemoryUpdated
+import com.zoonk.android.feature.onboarding.GoalError
+import com.zoonk.android.feature.onboarding.UsageLimit
 import com.zoonk.android.feature.plan.effect
 import com.zoonk.android.feature.plan.planChange
 import com.zoonk.android.ui.characters.BuddyLook
@@ -86,6 +102,129 @@ class TutorScreenshots {
     @Config(qualifiers = "w411dp-h3800dp-night-xhdpi")
     fun planChangesDark() = capture("tutor-plan-changes-dark", dark = true, turns = planChangeTurns())
 
+    /** The new-goal card at rest, while it sends the words, when they couldn't be read, and locked; then the lock's gate once pressed. */
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun newGoalCards() = captureNewGoalCards("tutor-new-goal", dark = false)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-night-xxhdpi")
+    fun newGoalCardsDark() = captureNewGoalCards("tutor-new-goal-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h3200dp-xxhdpi")
+    fun newGoalCardsAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureNewGoalCards("tutor-new-goal-font200", dark = false)
+    }
+
+    private fun captureNewGoalCards(
+        name: String,
+        dark: Boolean,
+    ) {
+        val open = offer(OFFERS.first())
+        val locked = offer(OFFERS.first().replace(""""access":"open"""", """"access":"plusRequired""""))
+        val readLimit = GoalError.ReadLimit(UsageLimit("day", "smallAi", "free"))
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        TutorOffer(open, ROUTES, null, {})
+                        TutorOffer(open, ROUTES, OfferSave.Saving, {})
+                        TutorOffer(open, ROUTES, null, {}, goalError = readLimit)
+                        TutorOffer(locked, ROUTES, null, {})
+                    }
+                }
+            }
+        }
+        write(name)
+        compose.onAllNodesWithText(appString(R.string.gate_build_plan)).onLast().tapForRender()
+        write("$name-gate")
+    }
+
+    /** The cards that save one setting with a tap: at rest, while saving, once saved, and when the save failed. */
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun settingCards() = captureSettingCards("tutor-setting-cards", dark = false)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-night-xxhdpi")
+    fun settingCardsDark() = captureSettingCards("tutor-setting-cards-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h3200dp-xxhdpi")
+    fun settingCardsAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureSettingCards("tutor-setting-cards-font200", dark = false)
+    }
+
+    private fun captureSettingCards(
+        name: String,
+        dark: Boolean,
+    ) {
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        SETTING_OFFERS.forEachIndexed { index, json ->
+                            TutorOffer(
+                                offer(json),
+                                ROUTES,
+                                listOf(null, OfferSave.Saving, OfferSave.Saved, OfferSave.Failed)[index % 4],
+                                {},
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        write(name)
+    }
+
+    /** "Memory updated" under an answer, through each step of its Undo. */
+    @Test
+    @Config(qualifiers = "w411dp-h1200dp-xxhdpi")
+    fun memoryLines() = captureMemoryLines("tutor-memory-lines", dark = false)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1200dp-night-xxhdpi")
+    fun memoryLinesDark() = captureMemoryLines("tutor-memory-lines-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
+    fun memoryLinesAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureMemoryLines("tutor-memory-lines-font200", dark = false)
+    }
+
+    private fun captureMemoryLines(
+        name: String,
+        dark: Boolean,
+    ) {
+        val added = listOf(memoryChange("Works in the morning", null))
+        val several = listOf(memoryChange("Studies at night", "Studies after lunch"), memoryChange("Likes space", null))
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                        MemoryUpdated(added, MemoryUndo.Offered, {})
+                        MemoryUpdated(several, MemoryUndo.Offered, {})
+                        MemoryUpdated(added, MemoryUndo.Undoing, {})
+                        MemoryUpdated(several, MemoryUndo.Failed, {})
+                        MemoryUpdated(added, MemoryUndo.Changed, {})
+                        MemoryUpdated(added, MemoryUndo.Undone, {})
+                    }
+                }
+            }
+        }
+        write(name)
+    }
+
+    private fun memoryChange(
+        statement: String,
+        previous: String?,
+    ) = MemoryChangeShown(UUID.randomUUID(), statement, previous?.let { UUID.randomUUID() }, previous)
+
     /** A free learner's messages used up over the last 30 days: the notice in place of the composer, with the day more come back. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -138,6 +277,104 @@ class TutorScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun composerTablet() = captureComposer("tablet")
+
+    /** A lesson step's empty conversation: the lesson's suggestions, and why it's studied where the goal asks one narrow question. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun lessonSuggestions() = captureLessonSuggestions("phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun lessonSuggestionsDark() = captureLessonSuggestions("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun lessonSuggestionsAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureLessonSuggestions("phone-font200")
+    }
+
+    private fun captureLessonSuggestions(
+        size: String,
+        dark: Boolean = false,
+    ) {
+        val vm = viewModel(emptyList(), scope = TutorScope.Step("lesson", "step", stepNumber = 2))
+        val suggestions =
+            listOf(
+                TutorSuggestion("Explain it more simply", "simpler"),
+                TutorSuggestion("I want to go deeper", "deeper"),
+                TutorSuggestion("Give me another example", "example"),
+            )
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface {
+                    TutorPanel(
+                        vm,
+                        TutorAccess.Ask,
+                        TutorIdentity("Zu", BuddyLook()),
+                        ROUTES,
+                        lessonSuggestions = suggestions,
+                        asksWhy = true,
+                    )
+                }
+            }
+        }
+        write("tutor-lesson-suggestions-$size")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun callPanels() = captureCalls("phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun callPanelsDark() = captureCalls("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun callPanelsAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureCalls("phone-large-font")
+    }
+
+    /** The panel a call's result opens before its first question, with the one-tap questions for what each result shows. */
+    private fun captureCalls(
+        size: String,
+        dark: Boolean = false,
+    ) {
+        val calls =
+            listOf(
+                "practice" to TutorScope.Call.Kind.Practice(TutorScope.Call.Feedback(missedGoal = true, fix = true, word = "cuenta")),
+                "practice-word" to
+                    TutorScope.Call.Kind.Practice(
+                        TutorScope.Call.Feedback(missedGoal = false, fix = false, word = "cuenta"),
+                    ),
+                "practice-no-feedback" to TutorScope.Call.Kind.Practice(feedback = null),
+                "speaking-mock" to TutorScope.Call.Kind.SpeakingMock(graded = true),
+                "exam-task-no-estimate" to TutorScope.Call.Kind.ExamTask(graded = false),
+            )
+        val scopes = calls.map { (_, kind) -> TutorScope.Call("call", "goal", kind) }
+        val models = scopes.map { viewModel(emptyList(), scope = it) }
+        val identity = TutorIdentity("Zu", BuddyLook())
+        var shown by mutableIntStateOf(0)
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface {
+                    key(shown) {
+                        // The sheet as the learner opens it: its header over the panel.
+                        Column(Modifier.padding(top = 12.dp)) {
+                            TutorSheetHeader(scopes[shown], identity, onClose = {})
+                            TutorPanel(models[shown], TutorAccess.Ask, identity, ROUTES, Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+        calls.forEachIndexed { index, (name, _) ->
+            shown = index
+            write("tutor-call-$name-$size")
+        }
+    }
 
     private fun captureComposer(
         size: String,
@@ -219,16 +456,16 @@ class TutorScreenshots {
                 status = "proposed",
                 effect = effect(""""lessonsRemoved":3,"lessonsLeftOut":["Sets","Tuples","Loops"]"""),
             ),
+            planChange(operations = """[{"kind":"setDailyMinutes","minutes":40}]""", extra = """"todaySession":"changed""""),
+            planChange(operations = """[{"kind":"setDailyMinutes","minutes":20}]""", status = "declined"),
+            planChange(operations = """[{"kind":"setDailyMinutes","minutes":30}]""", status = "replaced"),
             planChange(
                 operations = """[{"kind":"setTargetDate","targetDate":"2026-11-30"}]""",
                 status = "proposed",
                 extra = """"officialDate":{"date":"2026-11-08","source":null}""",
             ),
-            planChange(operations = """[{"kind":"setDailyMinutes","minutes":40}]""", extra = """"todaySession":"changed""""),
-            planChange(operations = """[{"kind":"setDailyMinutes","minutes":20}]""", status = "declined"),
-            planChange(operations = """[{"kind":"setDailyMinutes","minutes":30}]""", status = "replaced"),
         ).mapIndexed { index, change ->
-            // Each change its own, as the server's are, so only the newest proposal is the one still asked.
+            // Each change its own, as the server's are, so only the newest proposal, the official date's, is the one still asked.
             turn("c$index", TutorTurn.Status.Completed, "Here.").copy(planChange = change.copy(id = java.util.UUID(0, index + 1L)))
         }
 
@@ -256,6 +493,7 @@ class TutorScreenshots {
     private fun viewModel(
         turns: List<TutorTurn>,
         refusal: ApiException? = null,
+        scope: TutorScope = TutorScope.Plan("goal", "conversation"),
     ): TutorViewModel {
         val api = FakeTutorApi()
         api.thread = TutorThread(turns, hasMore = false, nextCursor = null)
@@ -272,7 +510,7 @@ class TutorScreenshots {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main))
         return TutorViewModel(
-            TutorScope.Plan("goal", "conversation"),
+            scope,
             TutorStore(api, cache, session, {
                 MutationResult.Done(Unit)
             }, { _, _ ->
@@ -307,12 +545,25 @@ class TutorScreenshots {
 
         const val ID = "6a1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
 
+        val SETTING_OFFERS =
+            listOf(
+                """{"kind":"variety","goalId":"$ID","languageFlag":"mx","targetLanguage":"es","targetRegion":"MX","taughtRegion":"ES"}""",
+                """{"kind":"variety","goalId":"$ID","languageFlag":null,"targetLanguage":"pt","targetRegion":"BR","taughtRegion":"PT"}""",
+                """{"kind":"contentCountry","country":"BR","countryName":"Brazil","goalId":"$ID","languageFlag":"br"}""",
+                """{"kind":"homeCountry","country":"ES","countryName":"Spain","goalId":"$ID","languageFlag":"es-ct"}""",
+                """{"kind":"contentCountry","country":"PT","countryName":"Portugal","goalId":"$ID","languageFlag":"pt"}""",
+                """{"kind":"homeCountry","country":"MX","countryName":"Mexico","goalId":"$ID","languageFlag":"mx"}""",
+            )
+
         val OFFERS =
             listOf(
-                """{"kind":"startGoal","access":"open","goal":"Learn Spanish for a trip to Mexico","course":""" +
-                    """{"id":"$ID","brandSlug":"zoonk","slug":"spanish","title":"Spanish basics",""" +
+                """{"kind":"startGoal","access":"open","goal":"quero passar no concurso do IBAMA com folga, me ajuda a montar um """ +
+                    """plano de estudos","topic":"Concurso do IBAMA","course":null}""",
+                """{"kind":"startGoal","access":"open","goal":"Learn Spanish for a trip to Mexico","topic":"Spanish for travel",""" +
+                    """"course":{"id":"$ID","brandSlug":"zoonk","slug":"spanish","title":"Spanish basics",""" +
                     """"description":"Greetings, numbers and ordering food, for your first trip.","imageUrl":null}}""",
-                """{"kind":"startGoal","access":"plusRequired","goal":"Pass the ENEM","course":null}""",
+                """{"kind":"startGoal","access":"plusRequired","goal":"Pass the ENEM","topic":"ENEM","course":null}""",
+                """{"kind":"startGoal","access":"open","goal":"Pass the ENEM","course":null}""",
                 """{"kind":"chapterTest","chapterId":"$ID","chapterTitle":"Cell biology","goalId":"$ID","lessonsLeft":6}""",
                 """{"kind":"chooseFocus","goalId":"$ID"}""",
                 """{"kind":"conversationCall","chapterId":"$ID","goalId":"$ID","unitTitle":"At the café",""" +

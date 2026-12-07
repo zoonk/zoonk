@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { del, list } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureAccountDeletionCleanup,
@@ -59,26 +60,6 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     await expect(
       prisma.liveCallConnection.findUnique({ where: { id: call.id } }),
     ).resolves.toStrictEqual({ ...call, userId: null });
-  });
-
-  it("removes local subscription records", async () => {
-    const user = await createTestUser();
-
-    const subscription = await prisma.subscription.create({
-      data: {
-        id: randomUUID(),
-        plan: "plus",
-        provider: "zoonk",
-        referenceId: user.id,
-        status: "active",
-      },
-    });
-
-    await deleteUserDependenciesBeforeAuthDelete(user);
-
-    await expect(
-      prisma.subscription.findUnique({ where: { id: subscription.id } }),
-    ).resolves.toBeNull();
   });
 
   it("cancels Stripe billing before removing the local subscription", async () => {
@@ -352,13 +333,140 @@ describe("deleting a learner's private files", () => {
     );
   });
 
-  it("has nothing to delete where no private store was ever configured", async () => {
+  it("deletes recordings the learner sent of disputed takes, their guest's included, and their takes with the account", async () => {
     const user = await createTestUser();
-    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");
+    const guestId = randomUUID();
+    vi.mocked(list).mockResolvedValue(listed({ urls: [] }));
+
+    const take = (folder: string, { saved }: { saved: boolean }) => {
+      const id = randomUUID();
+      const recordingPath = `audio/${folder}/${id}.webm`;
+
+      return {
+        audioSha256: "0".repeat(64),
+        context: {},
+        disputedAt: new Date(),
+        id,
+        language: "en",
+        mediaType: "audio/webm",
+        questionId: randomUUID(),
+        recordingPath,
+        recordingUrl: saved
+          ? `https://store.private.blob.vercel-storage.com/${recordingPath}`
+          : null,
+        sharedAt: new Date(),
+        surface: "lesson" as const,
+        targetText: "How much is the rent?",
+        transcript: "How much is the hent?",
+        userId: user.id,
+        userLanguage: "pt",
+        words: [],
+      };
+    };
+
+    // The last one's file was written, but saving its address failed before the guest signed up.
+    const takes = [
+      take(user.id, { saved: true }),
+      take(guestId, { saved: true }),
+      take(guestId, { saved: false }),
+    ];
+
+    await prisma.spokenTake.createMany({ data: takes });
 
     await deleteUserDependenciesBeforeAuthDelete(user);
 
-    expect(list).not.toHaveBeenCalled();
+    expect(list).toHaveBeenCalledWith(
+      expect.objectContaining({ prefix: `audio/${user.id}/`, ...PRIVATE_STORE }),
+    );
+
+    const deletedFiles = vi.mocked(del).mock.calls.flatMap(([files]) => [files].flat());
+
+    expect(deletedFiles).toStrictEqual(
+      expect.arrayContaining([takes[1]?.recordingUrl, takes[2]?.recordingPath]),
+    );
+
+    await prisma.user.delete({ where: { id: user.id } });
+
+    await expect(
+      prisma.spokenTake.count({ where: { id: { in: takes.map((item) => item.id) } } }),
+    ).resolves.toBe(0);
+  });
+
+  it("keeps a take until its recording is deleted, so a retry finds one that landed in a guest's folder late", async () => {
+    const user = await createTestUser();
+    const id = randomUUID();
+    const recordingPath = `audio/${randomUUID()}/${id}.webm`;
+    const recordingUrl = `https://store.private.blob.vercel-storage.com/${recordingPath}`;
+    vi.mocked(list).mockResolvedValue(listed({ urls: [] }));
+
+    await prisma.spokenTake.create({
+      data: {
+        audioSha256: "0".repeat(64),
+        context: {},
+        disputedAt: new Date(),
+        id,
+        language: "en",
+        mediaType: "audio/webm",
+        questionId: randomUUID(),
+        sharedAt: new Date(),
+        surface: "lesson",
+        targetText: "How much is the rent?",
+        transcript: "How much is the hent?",
+        userId: user.id,
+        userLanguage: "pt",
+        words: [],
+      },
+    });
+
+    // The upload the guest claimed attaches after the folders were emptied, before the takes go.
+    const transaction = prisma.$transaction.bind(prisma);
+
+    vi.spyOn(prisma, "$transaction").mockImplementationOnce(
+      async (callback: (tx: TransactionClient) => Promise<unknown>, options) => {
+        await prisma.spokenTake.update({ data: { recordingPath, recordingUrl }, where: { id } });
+        return transaction(callback, options);
+      },
+    );
+
+    vi.mocked(del).mockRejectedValueOnce(new Error("Blob unavailable"));
+
+    await expect(deleteUserDependenciesBeforeAuthDelete(user)).rejects.toThrow("Blob unavailable");
+
+    await deleteUserDependenciesBeforeAuthDelete(user);
+
+    expect(vi.mocked(del).mock.calls.map(([files]) => files)).toStrictEqual([
+      [recordingUrl],
+      [recordingUrl],
+    ]);
+
+    await expect(prisma.spokenTake.count({ where: { id } })).resolves.toBe(0);
+  });
+
+  it("account deletion waits when its recording exists but the blob store is unavailable", async () => {
+    const user = await createTestUser();
+    const id = randomUUID();
+    const recordingPath = `audio/${user.id}/${id}.webm`;
+    const recordingUrl = `https://store.private.blob.vercel-storage.com/${recordingPath}`;
+
+    await spokenTakeFixture({
+      id,
+      recordingPath,
+      recordingUrl,
+      sharedAt: new Date(),
+      userId: user.id,
+    });
+
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");
+
+    await expect(deleteUserDependenciesBeforeAuthDelete(user)).rejects.toThrow(
+      "The private Blob store isn't configured",
+    );
+
+    await expect(prisma.spokenTake.findUnique({ where: { id } })).resolves.toMatchObject({
+      recordingPath,
+      recordingUrl,
+      userId: user.id,
+    });
   });
 
   it("stops the deletion when the files can't be deleted, so a retry finishes it", async () => {

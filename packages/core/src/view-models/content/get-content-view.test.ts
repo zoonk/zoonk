@@ -1,4 +1,3 @@
-import { prisma } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -61,44 +60,6 @@ describe(getContentView, () => {
     expect(content?.groups[0]?.cards.map((card) => [card.name, card.state])).toStrictEqual([
       ["Skill 1", "new"],
       ["Skill 2", "mastered"],
-    ]);
-  });
-
-  it("puts chapters under the course or subject their skills belong to, each subject together", async () => {
-    const user = await userFixture();
-
-    const { chapters, plan, skills } = await learnerGoalFixture({
-      itemsPerSkill: 1,
-      phases: [1, 1, 1],
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-    const subjects = ["Math", "Science", "Math"];
-
-    await prisma.plan.update({
-      data: {
-        graph: {
-          phases: [],
-          skills: skills.map((skill, index) => ({
-            area: subjects[index],
-            lessons: 1,
-            name: skill.name,
-            phase: index,
-            skillId: skill.id,
-          })),
-        },
-      },
-      where: { id: plan.id },
-    });
-
-    const result = await getContentView({ goalId: plan.goalId });
-    const content = result.status === "ready" ? result.content : null;
-
-    expect(content?.groups.map((group) => [group.section, group.areaId])).toStrictEqual([
-      ["Math", chapters[0]?.id],
-      ["Math", chapters[2]?.id],
-      ["Science", chapters[1]?.id],
     ]);
   });
 

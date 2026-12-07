@@ -110,26 +110,6 @@ describe(cleanLanguageLesson, () => {
     expect(cleaned.practice).toStrictEqual([practice]);
   });
 
-  it("tidies spacing before punctuation and empty notes", () => {
-    const draft = languageLessonDraft();
-
-    const cleaned = cleanLanguageLesson({
-      content: {
-        ...draft,
-        sentences: [
-          { ...draft.sentences[0]!, sentence: "How much is the rent ?" },
-          ...draft.sentences.slice(1),
-        ],
-        words: [{ ...draft.words[0]!, note: "  ", tip: "" }, ...draft.words.slice(1)],
-      },
-      knownWords: [],
-      sameLanguage: false,
-    });
-
-    expect(cleaned.sentences[0]?.sentence).toBe("How much is the rent?");
-    expect(cleaned.words[0]).toMatchObject({ note: null, tip: null });
-  });
-
   it("in the learner's own language, drops a word defined by itself and reads each sentence as it is", () => {
     const draft = sameLanguageLessonDraft();
     const [first, ...rest] = draft.sentences;

@@ -84,7 +84,8 @@ private val MARK_MIN = 40.dp
  * task aside from `lg`); where there isn't, [content] is told so and shows it inline. On wide
  * windows the main action sits at its own width at the bar's end. With [barUnderAside], an unfolded
  * book's fold docks the bar under [aside], on the page after the fold, as an intro's main action
- * sits under the goals or card it starts.
+ * sits under the goals or card it starts. A [centered] list stands its items in the middle of the
+ * room while they fit, and scrolls them from the top once they don't.
  */
 @Composable
 internal fun CallFrame(
@@ -100,6 +101,7 @@ internal fun CallFrame(
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     barUnderAside: Boolean = false,
     lonePage: Boolean = false,
+    centered: Boolean = false,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     content: LazyListScope.(asideBeside: Boolean) -> Unit,
 ) {
@@ -140,7 +142,8 @@ internal fun CallFrame(
                         modifier = listModifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         contentPadding = PaddingValues(top = if (header == null) 8.dp else 20.dp, bottom = 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(20.dp),
+                        verticalArrangement =
+                            if (centered) Arrangement.spacedBy(20.dp, Alignment.CenterVertically) else Arrangement.spacedBy(20.dp),
                     ) { content(beside) }
                     floating?.invoke(this)
                 }

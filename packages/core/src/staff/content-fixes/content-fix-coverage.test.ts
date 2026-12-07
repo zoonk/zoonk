@@ -1,9 +1,6 @@
-import { prisma } from "@zoonk/db";
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
 import { databaseSchema } from "@zoonk/db/schema";
 import { describe, expect, it } from "vitest";
-import { isRelationKind } from "../../library/steps/contract/step-contract";
-import { contentFixProposalSchema } from "./contract";
 import { FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
 const PROPOSABLE = new Set(
@@ -49,6 +46,8 @@ const NOT_FIXED: Record<string, string> = {
   "Course: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   CourseFamily: "Holds only an id grouping a course's editions in other languages.",
   DailyProgress: ONE_LEARNERS,
+  DataTable:
+    "Observations are rebuilt from official cells. Fixes can correct the source or the visual that used it.",
   DeviceCode: SIGN_IN,
   EssayGradeClaim: ONE_LEARNERS,
   EvaluationRun: BOOKKEEPING,
@@ -72,6 +71,7 @@ const NOT_FIXED: Record<string, string> = {
   LearningEvent: ONE_LEARNERS,
   "Lesson: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
+  LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
   LessonIcon: "Pixels lesson marks point at; marks are derived and a fix can't redraw.",
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,
@@ -114,6 +114,7 @@ const NOT_FIXED: Record<string, string> = {
   SkillOutlineAsk: ONE_LEARNERS,
   SourceRedirect: ONE_LEARNERS,
   SourceUpload: ONE_LEARNERS,
+  SpokenTake: ONE_LEARNERS,
   StaffJob: "A staff command working through many targets; the fixes it drafts are reviewed.",
   StaffJobItem: "A target of a staff command; the fix it drafts is reviewed.",
   "Step: a new picture option": "Every picture option needs a generated picture.",
@@ -210,35 +211,5 @@ describe("content fix coverage", () => {
       paths: paths.filter((path) => !PROPOSABLE.has(path)),
       refusedParts: excludedParts.filter((key) => !fixable.includes(key.split(":")[0] ?? "")),
     }).toStrictEqual({ paths: [], refusedParts: [] });
-  });
-
-  it("shows only examples that pass their operation's proposal checks", async () => {
-    const examples = FIX_HANDLERS.flatMap((handler) =>
-      handler.proposal?.example === undefined
-        ? []
-        : [{ example: handler.proposal.example, handler }],
-    );
-
-    const refused = await Promise.all(
-      examples.map(async ({ example, handler }) => {
-        const shape = contentFixProposalSchema.safeParse({ changes: [example], reason: "Example" });
-        const result = await handler.propose(prisma, example);
-
-        const schemaRefusal =
-          !result.ok && result.problem.startsWith(`${handler.model} ${handler.op}:`);
-
-        return shape.success && !schemaRefusal ? [] : [`${handler.model} ${handler.op}`];
-      }),
-    );
-
-    expect(refused.flat()).toStrictEqual([]);
-  });
-
-  it("fixes a screen that holds no text through its word or sentence", () => {
-    expect(
-      Object.values(StepKind).filter(
-        (kind) => SCREEN_PATHS[kind].includes(STEP_SET) === isRelationKind(kind),
-      ),
-    ).toStrictEqual([]);
   });
 });

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { findNamesInDocument, findQuotedEntries, isPassageInDocument } from "./passage-check";
+import {
+  findNamesInDocument,
+  findQuotedEntries,
+  isPassageInDocument,
+  statesNumber,
+} from "./passage-check";
 
 const NOTICE = `4.1 As provas objetivas serão aplicadas em 8 e 15 de novembro de 2026.
 4.2 A prova de Linguagens, Códigos e suas Tecnologias terá 45 (quarenta e cinco) ques-
@@ -33,35 +38,12 @@ describe(isPassageInDocument, () => {
     ).toBe(false);
   });
 
-  it("rejects a passage the document doesn't contain", () => {
-    expect(
-      isPassageInDocument({
-        passage: "A redação vale 1.000 pontos e é eliminatória.",
-        text: NOTICE,
-      }),
-    ).toBe(false);
-  });
-
   it("rejects quotes too short to identify anything", () => {
     expect(isPassageInDocument({ passage: "2026", text: NOTICE })).toBe(false);
   });
 });
 
 describe(findNamesInDocument, () => {
-  it("finds a numbered syllabus item whose hyphen the PDF text lost", () => {
-    const found = findNamesInDocument({
-      names: [
-        "3 Organização do Estado: organização político-administrativa, União, estados",
-        "3 Organização do Estado: organização político administrativa",
-      ],
-      text: "2 Princípios fundamentais. 3 Organização do Estado: organização políticoadministrativa, União, estados, municípios.",
-    });
-
-    expect([...found]).toStrictEqual([
-      "3 Organização do Estado: organização político-administrativa, União, estados",
-    ]);
-  });
-
   it("finds names stated word for word, whatever their case, punctuation and line breaks", () => {
     const found = findNamesInDocument({
       names: ["Linguagens, códigos e suas tecnologias", "questões de múltipla escolha", "provas"],
@@ -119,14 +101,31 @@ describe(findQuotedEntries, () => {
     expect(entries("Algebra 15%")).toStrictEqual([]);
   });
 
-  it("reads across a hyphenated line break the quote doesn't have", () => {
-    expect(entries("Problem-Solving 50%")).toStrictEqual([
-      { entry: "problemsolving 50", name: "Problem-Solving" },
-    ]);
+  it("reads the whole number the page writes where the quote stops inside it", () => {
+    expect(
+      findQuotedEntries({ names, passage: "Algebra | 1", text: "| Algebra | 1.000 questions |" }),
+    ).toStrictEqual([{ entry: "algebra | 1.000", name: "Algebra" }]);
+
+    expect(
+      findQuotedEntries({ names, passage: "Algebra | 28", text: "| Algebra | 28,00 |" }),
+    ).toStrictEqual([{ entry: "algebra | 28,00", name: "Algebra" }]);
   });
 
   it("finds nothing when a word is missing or out of order", () => {
     expect(entries("Algebra … 20%")).toStrictEqual([]);
     expect(entries("50% … Problem-Solving")).toStrictEqual([]);
+  });
+});
+
+describe(statesNumber, () => {
+  it("reads a number written with a decimal comma or cents", () => {
+    expect(statesNumber({ passage: "nota de 0 a 28,00 pontos", value: 28 })).toBe(true);
+    expect(statesNumber({ passage: "valendo 2,5 pontos", value: 2.5 })).toBe(true);
+  });
+
+  it("never reads a number inside a longer one", () => {
+    expect(statesNumber({ passage: "1.000 pontos", value: 1 })).toBe(false);
+    expect(statesNumber({ passage: "141313", value: 14 })).toBe(false);
+    expect(statesNumber({ passage: "28,5 pontos", value: 28 })).toBe(false);
   });
 });

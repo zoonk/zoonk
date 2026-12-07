@@ -3,6 +3,7 @@ import { loadSessionBosses } from "../../checkpoints/_utils/load-boss";
 import { loadSessionWeeklyChallenge } from "../../checkpoints/_utils/load-weekly-challenge";
 import { loadSessionWeeklyConversation } from "../../checkpoints/_utils/weekly-conversation";
 import { getMockPaperSkillIds } from "../../exams/mocks/_utils/plan-weekly-mock";
+import { loadPlannedUnitCalls } from "../../language/conversations/_utils/planned-unit-calls";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
 import { type PlannedCheckpoint } from "../session-builder";
 import { type loadDayPlan } from "./day-plan";
@@ -80,7 +81,18 @@ export async function loadDayWeeklyActivities({
   const checkpoint =
     conversation && weekly.checkpoint?.weeklyActivity === "trickster" ? null : weekly.checkpoint;
 
-  return { ...weekly, checkpoint, conversation };
+  const calls = await loadPlannedUnitCalls({
+    context,
+    items: plan.items,
+    weekly: conversation ?? (checkpoint?.call ? checkpoint : null),
+  });
+
+  return {
+    ...weekly,
+    checkpoint: checkpoint?.call ? calls.weekly : checkpoint,
+    conversation: conversation ? calls.weekly : null,
+    unitCall: calls.unitCall,
+  };
 }
 
 /** Mocks may share a funded day with bosses; weekly mixed challenges wait for a boss-free day. */
@@ -91,7 +103,11 @@ export function listDayCheckpoints({
 }: {
   boss: Pick<DayBosses, "checkpoints">;
   items?: readonly ChallengeReachItem[];
-  weekly: { checkpoint: PlannedCheckpoint | null; conversation?: PlannedCheckpoint | null };
+  weekly: {
+    checkpoint: PlannedCheckpoint | null;
+    conversation?: PlannedCheckpoint | null;
+    unitCall?: PlannedCheckpoint | null;
+  };
 }): PlannedCheckpoint[] {
   const { checkpoint: week } = weekly;
 
@@ -102,5 +118,10 @@ export function listDayCheckpoints({
     ? fights.length === 0
     : getLeadingChallenges({ checkpoints: fights, items }).length === 0;
 
-  return [...fights, ...calendar, ...(week && (week.mock || mayHoldWeeklyFight) ? [week] : [])];
+  return [
+    ...fights,
+    ...calendar,
+    ...(weekly.unitCall ? [weekly.unitCall] : []),
+    ...(week && (week.mock || mayHoldWeeklyFight) ? [week] : []),
+  ];
 }

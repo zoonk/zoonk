@@ -13,6 +13,7 @@
   "study_block_skip_lesson": "745af496b2bc34e95a06d10d16e9a3fcc27a12b3f1c6095f75b00cd3d8579b92",
   "study_block_skip_practice": "76d72d5608e68689f0b2d1bf0976b72db85b598fee1f25dc2a3981d60964a2e6",
   "study_block_skip_review": "f69f6e2c15b5d6d7dc5c598f700e1788600b5d8d9e3d8e4809dcd7d362cd004d",
+  "study_block_skip_unit_call": "4e2bf0ee5bdc1de32b3b0dfce4796c775b7e05407a44b3079efaabb61e6c27fb",
   "study_block_skip_writing": "fe20f4f51aff3544639e88eb992644b9a6547b9d4f4b1a32a9c63ebb82ab082e",
   "today_add_to_today": "a924616cb0ffd60e5a5c84ac80b29b031f6e4d11f8f169420a7ed5918d299d77",
   "today_adjust_your_plan": "031dac4df8604d3c3a795e38f0eaaf7c2149d550ea3494e613956c536c49a762",
@@ -98,6 +99,7 @@
   "today_skipped_count": "339314d3812189a5e0203531b74f68a5e67b02b8fdd1dd3cf501a4496bd117fc",
   "today_standing_behind": "c05db7447522056cc7580c9e3096c13f4543a2f6e4111caa595de3f53fbe4f42",
   "today_standing_first_day": "0e0bce6465f8c39b1bd62c190c3024c7cde551e78ca8a5466f649d257fa2ba72",
+  "today_start_goal": "0ca9dc6eed2d6c8701692348a0bcb6baa312f6850cb52e4082dffe0ebbee2d91",
   "today_start_session": "53f6295468bddf4daab2181e5f83aa1a85cbddf3613bc17985de692e89a532f5",
   "today_step_being_written": "487f1830db6638f00e2b714ebb368361e0b03cba7aa81c3d2eb6029c272fce73",
   "today_step_done": "45696908ee29ac94110f5b51a91683f83287ef9db7323d6f3da2ccc795fe71cb",
@@ -241,6 +243,7 @@
     <string name="today_building_plan_detail">Tarda uno o dos minutos. Tu primer día de estudio aparecerá aquí en cuanto esté listo.</string>
     <string name="today_quick_explanation">Explicación rápida</string>
     <string name="today_continue_draft">Continuar</string>
+    <string name="today_start_goal">Crear un objetivo</string>
     <string name="today_week_title">Esta semana</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>
@@ -363,6 +366,8 @@
     <string name="study_block_skip_review">Saltar este repaso por hoy</string>
     <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
     <string name="study_block_skip_writing">Saltar esta actividad de expresión escrita por hoy</string>
+    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
+    <string name="study_block_skip_unit_call">Saltar esta llamada</string>
     <string name="study_block_put_back">Volver a incluir hoy</string>
     <string name="today_step_more_options">Más opciones para %1$s</string>
     <string name="today_nothing_left">Nada más por hoy</string>

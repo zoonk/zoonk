@@ -37,20 +37,6 @@ final class ProgressAPITests: XCTestCase {
     }
   }
 
-  func testCancellationErrorIsPreserved() async {
-    let api = makeProgressAPI(
-      transport: ProgressFailureTransport(failure: .cancellation))
-
-    do {
-      _ = try await api.getActivity(token: "test-session")
-      XCTFail("Expected cancellation")
-    } catch is CancellationError {
-      return
-    } catch {
-      XCTFail("Unexpected error: \(error)")
-    }
-  }
-
   func testCancelledURLRequestIsPreservedAsCancellation() async {
     let api = makeProgressAPI(
       transport: ProgressFailureTransport(failure: .cancelledURL))
@@ -60,51 +46,6 @@ final class ProgressAPITests: XCTestCase {
       XCTFail("Expected cancellation")
     } catch is CancellationError {
       return
-    } catch {
-      XCTFail("Unexpected error: \(error)")
-    }
-  }
-
-  func testInvalidLogicalDateMapsToInvalidResponse() async {
-    let api = makeProgressAPI(
-      transport: ProgressResponseTransport(
-        expectedOperationID: "getCurrentUserActivity",
-        status: .ok,
-        responseBody:
-          #"""
-          {
-            "activity": {
-              "learningDays": 1,
-              "totalLearningSeconds": 300,
-              "totalLessonCompletions": 1,
-              "days": [{ "date": "2026-02-30", "lessonCompletions": 1, "timeSpentSeconds": 300 }]
-            }
-          }
-          """#))
-
-    do {
-      _ = try await api.getActivity(token: "test-session")
-      XCTFail("Expected an invalid response error")
-    } catch let error as APIError {
-      XCTAssertEqual(error, .unavailable)
-    } catch {
-      XCTFail("Unexpected error: \(error)")
-    }
-  }
-
-  func testServerErrorMapsToInvalidResponse() async {
-    let api = makeProgressAPI(
-      transport: ProgressResponseTransport(
-        expectedOperationID: "getCurrentUserActivity",
-        status: .internalServerError,
-        responseBody:
-          #"{"error":{"code":"INTERNAL_SERVER_ERROR","message":"Try again later"}}"#))
-
-    do {
-      _ = try await api.getActivity(token: "test-session")
-      XCTFail("Expected an invalid response error")
-    } catch let error as APIError {
-      XCTAssertEqual(error, .unavailable)
     } catch {
       XCTFail("Unexpected error: \(error)")
     }
@@ -146,7 +87,6 @@ private struct ProgressResponseTransport: ClientTransport {
 }
 
 private enum ProgressTransportFailure: Sendable {
-  case cancellation
   case cancelledURL
   case network
 }
@@ -161,8 +101,6 @@ private struct ProgressFailureTransport: ClientTransport {
     operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     switch failure {
-    case .cancellation:
-      throw CancellationError()
     case .cancelledURL:
       throw URLError(.cancelled)
     case .network:

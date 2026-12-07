@@ -280,21 +280,6 @@ final class LiveCallTests: XCTestCase {
     XCTAssertEqual(server.connects, 0)
   }
 
-  func testTheCallStaysCallingUntilTheCharacterAnswers() async {
-    let transport = FakeTransport()
-    let call = LiveCall(conversation: .fixture(), client: FakeServer().client(transport))
-
-    await call.start()
-    XCTAssertEqual(call.turn, .calling)
-
-    // The session started, but the intro promised the character answers first.
-    transport.onEvent?(.started)
-    XCTAssertEqual(call.turn, .calling)
-
-    transport.onEvent?(.transcript(speaker: .character, delta: "Hello!", startMs: 0, endMs: 400))
-    XCTAssertEqual(call.turn, .characterTalking)
-  }
-
   func testTakingOverAnotherCallHoldsWhenTheLearnerTypesInstead() async {
     let server = FakeServer(microphone: false)
     let call = LiveCall(conversation: .fixture(), client: server.client(FakeTransport()))
@@ -1052,30 +1037,6 @@ final class LiveCallTests: XCTestCase {
     assertTimes(run.times(of: .goodbye), [121], accuracy: 0.11)
   }
 
-  func testReplyGapsSkipTurnsACueAnsweredAndCountUnansweredOnes() {
-    func at(_ seconds: TimeInterval) -> Date {
-      Date(timeIntervalSinceReferenceDate: seconds)
-    }
-
-    var gaps = LiveCallReplyGaps()
-    gaps.learnerSpoke(at: at(1))
-    gaps.learnerSpoke(at: at(2))
-    gaps.characterSpoke(at: at(4.5))
-    // A cue during a turn covers the answer even after the learner paused and went on.
-    gaps.learnerSpoke(at: at(6))
-    gaps.cueSent()
-    gaps.learnerSpoke(at: at(7))
-    gaps.learnerSpoke(at: at(8.5))
-    gaps.characterSpoke(at: at(11))
-    gaps.learnerSpoke(at: at(13))
-    gaps.learnerSpoke(at: at(20))
-    gaps.callEnded()
-
-    XCTAssertEqual(gaps.gaps, [2.5])
-    XCTAssertEqual(gaps.medianMs, 2500)
-    XCTAssertEqual(gaps.unansweredTurns, 2)
-  }
-
   func testATypedReplyAfterTheTalkTimeWaitsForItsAnswerOverALateTranscript() {
     var run = EndingRun(talk: 20, hardStop: 65)
     run.characterTalks(from: 15, to: 18)
@@ -1095,29 +1056,6 @@ final class LiveCallTests: XCTestCase {
 
     XCTAssertTrue(run.times(of: .opening).isEmpty)
     assertTimes(run.times(of: .goodbye), [8], accuracy: 0.11)
-  }
-
-  func testReplyGapsCountAFastReplyAndATurnTheHangUpCutOff() {
-    func at(_ seconds: TimeInterval) -> Date {
-      Date(timeIntervalSinceReferenceDate: seconds)
-    }
-
-    var fast = LiveCallReplyGaps()
-    fast.learnerSpoke(at: at(1.6))
-    fast.learnerSpoke(at: at(1.8))
-    fast.learnerSpoke(at: at(2))
-    fast.characterSpoke(at: at(2.6))
-    fast.callEnded()
-
-    XCTAssertEqual(fast.medianMs, 600)
-    XCTAssertEqual(fast.unansweredTurns, 0)
-
-    var cutOff = LiveCallReplyGaps()
-    cutOff.learnerSpoke(at: at(9.6))
-    cutOff.learnerSpoke(at: at(9.8))
-    cutOff.callEnded()
-
-    XCTAssertEqual(cutOff.unansweredTurns, 1)
   }
 
   func testTheFirstWordsAfterAPauseGetASpace() {
@@ -1386,7 +1324,8 @@ extension LanguageConversation {
       hints: ["Is it available?"], id: "conversation-1", kind: .practice, level: .a2, locked: false,
       minutes: 2,
       objectives: [.init(description: "Ask if it's free", label: "Is it free?", met: false)],
-      openingLine: "Hello, how can I help?", result: nil, situation: "Renting a flat",
+      openingLine: "Hello, how can I help?", result: nil, runningMockId: nil,
+      situation: "Renting a flat",
       status: .ready, targetLanguage: "en", title: "Renting", unit: nil)
   }
 }

@@ -6,6 +6,7 @@ import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { uploadImage } from "@zoonk/core/images/upload-image";
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -34,6 +35,20 @@ function markedScreens({ lessonId, prompts }: { lessonId: string; prompts: strin
       libraryStepFixture({ content: explanation(prompt), lessonId, position: index }),
     ),
   );
+}
+
+function numberedScreen({ lessonId }: { lessonId: string }) {
+  const diagram = activityContentFixtures.labeledDiagram;
+  const prompt = `${diagram.fields.picture.prompt} ${randomUUID()}`;
+
+  return libraryStepFixture({
+    content: {
+      ...diagram,
+      fields: { ...diagram.fields, picture: { ...diagram.fields.picture, prompt } },
+    },
+    kind: "activity",
+    lessonId,
+  });
 }
 
 function runStatuses(initial: Record<string, string>): Record<string, string> {
@@ -166,6 +181,60 @@ describe(lessonImagesWorkflow, () => {
     expect(generateLessonImage).toHaveBeenCalledTimes(2);
     expect(checkLessonImage).toHaveBeenCalledTimes(2);
     await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([{ mediaAssetId: null }]);
+  });
+
+  it("shows a numbered picture only once it passes its check, so a rejected one is never seen", async () => {
+    const lesson = await libraryLessonFixture();
+    const step = await numberedScreen({ lessonId: lesson.id });
+    const linkedAtEachCheck: (string | null)[] = [];
+
+    vi.mocked(checkLessonImage).mockImplementation(async () => {
+      const row = await prisma.step.findUniqueOrThrow({ where: { id: step.id } });
+      linkedAtEachCheck.push(row.mediaAssetId);
+      return (linkedAtEachCheck.length === 1 ? rejectedCheck : passedCheck) as never;
+    });
+
+    await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
+      failed: 0,
+      generated: 1,
+      reused: 0,
+    });
+
+    const redraw = await vi.mocked(uploadImage).mock.results[1]?.value;
+
+    const shown = await prisma.step.findUniqueOrThrow({
+      include: { mediaAsset: true },
+      where: { id: step.id },
+    });
+
+    expect(linkedAtEachCheck).toStrictEqual([null, null]);
+    expect(shown.mediaAsset?.url).toBe(redraw?.data);
+    expect(shown.pictureAvailableAt).toStrictEqual(expect.any(Date));
+    expect(checkLessonImage).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves a numbered question without its picture when the redraw fails too, and draws it no more", async () => {
+    const lesson = await libraryLessonFixture();
+    const step = await numberedScreen({ lessonId: lesson.id });
+    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck as never);
+
+    await lessonImagesWorkflow({ lessonId: lesson.id });
+
+    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
+      mediaAssetId: null,
+      pictureAvailableAt: null,
+      pictureRemovedAt: expect.any(Date),
+    });
+
+    vi.mocked(generateLessonImage).mockClear();
+
+    await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
+      failed: 0,
+      generated: 0,
+      reused: 0,
+    });
+
+    expect(generateLessonImage).not.toHaveBeenCalled();
   });
 
   it("checks the redraw of a lesson's opening scene like any picture's", async () => {

@@ -127,30 +127,6 @@ describe(linkLessonLaws, () => {
     expect(link.articles).toStrictEqual(expect.arrayContaining(["Art. 3º", "Art. 4º", "Art. 5º"]));
   });
 
-  it("checks a linked law for changes again after its checks stopped", async () => {
-    const [lesson, law] = await Promise.all([
-      libraryLessonFixture({ language: "pt" }),
-      sourceFixture({
-        extractedText: conflictOfInterestLaw(),
-        language: "pt",
-        mimeType: "text/html",
-        nextCheckAt: null,
-        structure: { images: 0, pages: null, topic: "regulation" },
-        title: "Lei nº 12.813, de 16 de maio de 2013",
-      }),
-    ]);
-
-    await linkLessonLaws({
-      laws: [{ articles: ["4"], searchTerms: [], sourceId: law.id }],
-      lessonId: lesson.id,
-      prompt: PROMPT,
-    });
-
-    const source = await prisma.source.findUniqueOrThrow({ where: { id: law.id } });
-
-    expect(source.nextCheckAt).not.toBeNull();
-  });
-
   it("links no law whose change checks couldn't be scheduled, so the next attempt links it again", async () => {
     const [lesson, law] = await Promise.all([
       libraryLessonFixture({ language: "pt" }),
@@ -176,49 +152,9 @@ describe(linkLessonLaws, () => {
 
     await expect(prisma.lessonSource.count({ where: { lessonId: lesson.id } })).resolves.toBe(0);
   });
-
-  it("links nothing for a law whose text is gone", async () => {
-    const [lesson, law] = await Promise.all([
-      libraryLessonFixture({ language: "pt" }),
-      sourceFixture({ extractedText: null, language: "pt" }),
-    ]);
-
-    await linkLessonLaws({
-      laws: [{ articles: [], searchTerms: [], sourceId: law.id }],
-      lessonId: lesson.id,
-      prompt: PROMPT,
-    });
-
-    await expect(prisma.lessonSource.count({ where: { lessonId: lesson.id } })).resolves.toBe(0);
-  });
 });
 
 describe(loadLessonLawsInput, () => {
-  it("asks about a shared or private lesson's laws from its titles and skills", async () => {
-    const chapter = await libraryChapterFixture({ title: "Ética no serviço público" });
-
-    const lesson = await libraryLessonFixture({
-      canDo: "Dizer quando há conflito de interesses",
-      homeChapterId: chapter.id,
-      language: "pt",
-      title: "Imparcialidade e conflito de interesses",
-    });
-
-    await expect(loadLessonLawsInput(lesson.id)).resolves.toStrictEqual({
-      ownerId: null,
-      prompt: {
-        chapterTitle: "Ética no serviço público",
-        courseTitle: "Ética no serviço público",
-        isPrivate: false,
-        language: "pt",
-        lessonCanDo: "Dizer quando há conflito de interesses",
-        lessonDescription: lesson.description,
-        lessonTitle: "Imparcialidade e conflito de interesses",
-        skills: [],
-      },
-    });
-  });
-
   it("does not start fresh law research for a second take", async () => {
     const secondTake = await libraryLessonFixture({
       identityKey: getSecondTakeIdentityKey({ ownerId: null, skillId: randomUUID() }),

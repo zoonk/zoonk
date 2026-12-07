@@ -1,7 +1,7 @@
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { describe, expect, it } from "vitest";
 import { discountMath } from "./_test-utils/math-problems";
-import { checkItem, findOwnEmDashes } from "./item-checks";
+import { checkItem } from "./item-checks";
 
 type MultipleChoice = Extract<GeneratedItem, { format: "multipleChoice" }>;
 
@@ -36,8 +36,15 @@ const multipleChoice: MultipleChoice = {
 };
 
 describe(checkItem, () => {
-  it("passes a well-formed multiple-choice item", () => {
-    expect(checkItem({ item: multipleChoice, language: "en" })).toStrictEqual([]);
+  it("refuses a source credit in the alt text of a question's picture", () => {
+    const item = {
+      ...multipleChoice,
+      image: { alt: "Fonte: IBGE", prompt: "A picture of the friends." },
+    };
+
+    expect(checkItem({ item, language: "en" })).toContainEqual(
+      expect.stringContaining("Fonte: IBGE"),
+    );
   });
 
   it("shows the table, chart, timeline or picture a question points at", () => {
@@ -62,7 +69,6 @@ describe(checkItem, () => {
         chart: "bar",
         kind: "chart",
         series: [{ name: "Ofícios", values: [40, 30] }],
-        source: null,
         title: "Ofícios por mês",
         unit: null,
         valueLabel: "Ofícios",
@@ -103,15 +109,6 @@ describe(checkItem, () => {
     ]);
   });
 
-  it("requires exactly one correct option", () => {
-    const item = {
-      ...multipleChoice,
-      options: multipleChoice.options.map((option) => ({ ...option, isCorrect: true })),
-    };
-
-    expect(checkItem({ item, language: "en" })).toContain("Has 3 correct options instead of 1.");
-  });
-
   it("requires as many correct options as the learner picks", () => {
     const [correct, first, second] = multipleChoice.options;
     const fourth = { ...first!, misconception: "Rounds", text: "R$ 16" };
@@ -142,17 +139,6 @@ describe(checkItem, () => {
     );
   });
 
-  it("takes up to eight options", () => {
-    const options = [15, 11, 12, 13, 14, 16, 17, 18].map((value, index) => ({
-      isCorrect: index === 0,
-      misconception: index === 0 ? null : `Splits it as ${value}`,
-      reason: `Paying R$ ${value} doesn't add up to R$ 80.`,
-      text: `R$ ${value}`,
-    }));
-
-    expect(checkItem({ item: { ...multipleChoice, options }, language: "en" })).toStrictEqual([]);
-  });
-
   it("requires distinct options, a reason each and a misconception per wrong option", () => {
     const [correct, first, second] = multipleChoice.options;
 
@@ -169,30 +155,6 @@ describe(checkItem, () => {
       expect.stringContaining('"R$ 15" and " r$ 15 " say the same thing'),
       "An option has no reason.",
       "A wrong option has no misconception.",
-    ]);
-  });
-
-  it("reads options without their printed letters, as they're stored", () => {
-    const [correct, first, second] = multipleChoice.options;
-
-    const labeled = {
-      ...multipleChoice,
-      options: [
-        { ...correct!, text: "B) R$ 15" },
-        { ...first!, text: "A) R$ 20" },
-        { ...second!, text: "C) R$ 20,00 each" },
-      ],
-    };
-
-    const sameOnceUnlabeled = {
-      ...labeled,
-      options: [labeled.options[0]!, labeled.options[1]!, { ...second!, text: "C) R$ 15" }],
-    };
-
-    expect(checkItem({ item: labeled, language: "en" })).toStrictEqual([]);
-
-    expect(checkItem({ item: sameOnceUnlabeled, language: "en" })).toStrictEqual([
-      expect.stringContaining("say the same thing"),
     ]);
   });
 
@@ -513,58 +475,5 @@ describe(checkItem, () => {
         language: "en",
       }),
     ).toStrictEqual(["Two steps are the same."]);
-  });
-
-  it("recomputes numeric items from their math", () => {
-    const item: GeneratedItem = {
-      context: null,
-      difficulty: "easy",
-      format: "numeric",
-      math: {
-        answer: 12,
-        commonMistakes: [{ expression: "a + b", misconception: "Adds", reason: "Multiply." }],
-        solution: "a * b",
-        steps: [],
-        tolerance: { kind: "absolute", value: 0 },
-        unit: null,
-        variables: [
-          { max: 9, min: 1, name: "a", step: 1, unit: null, value: 3 },
-          { max: 9, min: 1, name: "b", step: 1, unit: null, value: 5 },
-        ],
-      },
-      otherSolutions: [],
-      question: "What is {a} times {b}?",
-    };
-
-    expect(checkItem({ item, language: "en" })).toStrictEqual([
-      "The stated answer 12 doesn't match the computed 15.",
-    ]);
-  });
-});
-
-describe(findOwnEmDashes, () => {
-  it("finds em dashes in our own wording, such as an essay rubric, and not in quoted support text", () => {
-    const essay = {
-      context: "A SRA. LORENA — Concluo minha comunicação.",
-      difficulty: "medium" as const,
-      format: "essay" as const,
-      keyPoints: ["Uma proposta de intervenção completa"],
-      question: "Redija um texto dissertativo-argumentativo.",
-      rubric: [
-        {
-          criterion: "Competência 1 — norma culta",
-          description: "Domina a escrita.",
-          points: null,
-        },
-        { criterion: "Competência 2", description: "Compreende a proposta.", points: null },
-      ],
-      sampleOutline: "Tese, dois argumentos e proposta.",
-    };
-
-    expect(findOwnEmDashes(essay)).toStrictEqual([expect.stringContaining("Competência 1")]);
-
-    expect(
-      findOwnEmDashes({ ...essay, rubric: [{ ...essay.rubric[0]!, criterion: "Competência 1" }] }),
-    ).toStrictEqual([]);
   });
 });

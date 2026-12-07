@@ -66,7 +66,7 @@ struct LessonPlotView: View {
       }
 
       if let source = plot.source {
-        LessonChartSource(source: source)
+        DataNote(source: source, url: plot.sourceUrl.flatMap(URL.init(string:)))
       }
     }
   }
@@ -201,12 +201,12 @@ struct LessonPlotView: View {
   private func spoken(_ layout: LessonPlotLayout) -> some View {
     let scale = LessonPlotScale(plot)
     let groupsX = LessonPlotTicks.isLarge(plot.series.flatMap(\.points).map(\.x))
-    let x = { (value: Double) in
-      ActivityNumberFormat.format(value, unit: plot.xUnit, grouping: groupsX)
-    }
-    let y = { (value: Double) in ActivityNumberFormat.format(value, unit: plot.yUnit) }
-    let (left, right) = (x(scale.x.domain.lowerBound), x(scale.x.domain.upperBound))
-    let (bottom, top) = (y(scale.y.domain.lowerBound), y(scale.y.domain.upperBound))
+    let left = ActivityNumberFormat.format(
+      scale.x.domain.lowerBound, unit: plot.xUnit, grouping: groupsX)
+    let right = ActivityNumberFormat.format(
+      scale.x.domain.upperBound, unit: plot.xUnit, grouping: groupsX)
+    let bottom = ActivityNumberFormat.format(scale.y.domain.lowerBound, unit: plot.yUnit)
+    let top = ActivityNumberFormat.format(scale.y.domain.upperBound, unit: plot.yUnit)
 
     Text("Horizontal axis: \(plot.xLabel), from \(left) to \(right)", tableName: "Player")
     Text("Vertical axis: \(plot.yLabel), from \(bottom) to \(top)", tableName: "Player")
@@ -215,7 +215,9 @@ struct LessonPlotView: View {
       Text(plot.series.count > 1 ? series.name : plot.yLabel)
         .accessibilityValue(
           series.points.map { point in
-            let values = "\(x(point.x)), \(y(point.y))"
+            let x = LessonVisualValue.format(point.x, unit: plot.xUnit, grouping: groupsX)
+            let y = LessonVisualValue.format(point.y, unit: plot.yUnit)
+            let values = "\(x), \(y)"
             return point.label.map { "\($0): \(values)" } ?? values
           }
           .joined(separator: "; "))
@@ -224,7 +226,8 @@ struct LessonPlotView: View {
     if !plot.references.isEmpty {
       Text("Reference lines", tableName: "Player")
         .accessibilityValue(
-          plot.references.map { "\($0.label): \(y($0.y))" }.joined(separator: "; "))
+          plot.references.map { "\($0.label): \(LessonVisualValue.format($0.y, unit: plot.yUnit))" }
+            .joined(separator: "; "))
     }
   }
 }

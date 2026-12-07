@@ -19,6 +19,16 @@ import { validateActivity, validateExploreActivity } from "./validate-activity";
 
 const fixtures = activityContentFixtures satisfies Record<ActivityTemplateId, unknown>;
 
+/** Shared fixtures keep the cited sources stored activities have; a writer marks made-up data instead. */
+function asWritten<CONTENT extends object>(content: CONTENT): CONTENT {
+  return "data" in content &&
+    content.data &&
+    typeof content.data === "object" &&
+    "source" in content.data
+    ? { ...content, data: exampleData }
+    : content;
+}
+
 function issueCodes(content: unknown): string[] {
   const result = validateActivity(content);
   return result.ok ? [] : result.issues.map((item) => item.code);
@@ -39,7 +49,7 @@ function processOf(count: number) {
 
 describe(validateActivity, () => {
   it.each(activityTemplates.map((template) => template.id))("accepts the %s fixture", (id) => {
-    const result = validateActivity(fixtures[id]);
+    const result = validateActivity(asWritten(fixtures[id]));
 
     expect(result.ok ? [] : result.issues).toStrictEqual([]);
   });
@@ -49,7 +59,7 @@ describe(validateActivity, () => {
       Object.entries(modes).map(([mode, content]) => [`${template} (${mode})`, content] as const),
     ),
   )("accepts the %s mode fixture", (_name, content) => {
-    const result = validateActivity(content);
+    const result = validateActivity(asWritten(content));
 
     expect(result.ok ? [] : result.issues).toStrictEqual([]);
   });
@@ -234,19 +244,24 @@ describe(validateActivity, () => {
     expect(validateActivity({ ...fixtures.chartReader, data: exampleData }).ok).toBe(true);
   });
 
+  it("refuses a named source unless the data was drawn from a table the template can show", () => {
+    const cited = fixtures.chartReader;
+    const drawnFrom = { observations: ["a", "b", "c", "d"], sourceHash: "hash", table: "t1" };
+
+    expect(issueCodes(cited)).toStrictEqual(["unboundDataSource"]);
+    expect(validateActivity({ ...cited, data: { ...cited.data, drawnFrom } }).ok).toBe(true);
+
+    expect(
+      issueCodes({ ...fixtures.distributionExplorer, data: { ...cited.data, drawnFrom } }),
+    ).toStrictEqual(["unboundDataSource"]);
+  });
+
   it("drops a data label from an activity that shows no data, keeping it where data shows", () => {
     const sorting = validateActivity({ ...fixtures.categorize, data: exampleData });
     const chart = validateActivity({ ...fixtures.chartReader, data: exampleData });
 
     expect(sorting.ok && sorting.content.data).toBeUndefined();
     expect(chart.ok && chart.content.data).toStrictEqual(exampleData);
-  });
-
-  it("keeps a label past its target as written", () => {
-    const longLabel = structuredClone(fixtures.numberLine);
-    longLabel.fields.label = "A temperature reading taken every hour at the station";
-
-    expect(validateActivity(longLabel).ok).toBe(true);
   });
 
   it("keeps a list past its target as written, up to what an answer can send back", () => {
@@ -322,7 +337,7 @@ describe(validateActivity, () => {
       label: `Place ${index + 1}`,
     }));
 
-    const result = validateActivity(manyPlaces);
+    const result = validateActivity(asWritten(manyPlaces));
 
     expect(result.ok ? [] : result.issues).toStrictEqual([]);
   });
@@ -362,19 +377,6 @@ describe(validateActivity, () => {
     expect(issueCodes(unbuildable)).toContain("inconsistentFields");
     expect(issueCodes(wrongRegex)).toContain("answerMismatch");
     expect(issueCodes(slowRegex)).toContain("inconsistentFields");
-  });
-
-  it("keeps a cause-and-effect card's year out of its label, as the card already shows it", () => {
-    const dated = structuredClone(fixtures.causeEffectChain);
-
-    dated.fields.nodes = dated.fields.nodes.map((node) =>
-      node.id === "dust" ? { ...node, label: "Dust storms (1934)" } : node,
-    );
-
-    expect(validateActivity(dated)).toMatchObject({
-      issues: [{ code: "inconsistentFields", path: "fields.nodes" }],
-      ok: false,
-    });
   });
 
   it("asks a geometry board only for numbers that stay the same as corners move", () => {
@@ -456,16 +458,6 @@ describe(validateActivity, () => {
 
     expect(issueCodes(sameTwice)).toContain("inconsistentFields");
     expect(issueCodes(unknownMixUp)).toContain("inconsistentFields");
-  });
-
-  it("lets a part say where it sits, for the drawing, beyond a label's length", () => {
-    const placed = structuredClone(fixtures.labeledDiagram);
-
-    placed.fields.parts = placed.fields.parts.map((part, index) =>
-      index === 0 ? { ...part, part: "right atrium, upper left as seen from the front" } : part,
-    );
-
-    expect(validateActivity(placed).ok).toBe(true);
   });
 
   it("keeps a process whose step names an icon the player can't draw, with the default icon", () => {
@@ -640,7 +632,7 @@ function explored(id: ActivityTemplateId) {
     template: string;
   };
 
-  return { data, fields, template };
+  return asWritten({ data, fields, template });
 }
 
 const exploreIds = exploreActivitySchema.options.map((option) => option.shape.template.value);
@@ -681,11 +673,5 @@ describe(validateExploreActivity, () => {
     expect(unsourced.ok ? [] : unsourced.issues.map((item) => item.code)).toStrictEqual([
       "missingDataSource",
     ]);
-  });
-
-  it("keeps no data note on a template that shows no data", () => {
-    const result = validateExploreActivity({ ...explored("processOrder"), data: exampleData });
-
-    expect(result.ok && result.content.data).toBeUndefined();
   });
 });

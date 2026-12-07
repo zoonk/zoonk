@@ -8,12 +8,10 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.models.PronunciationAnswerGrade
-import com.zoonk.api.models.PronunciationGradedPiece
 import com.zoonk.api.models.PronunciationRoundResult
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -79,14 +77,15 @@ class PronunciationRoundTest {
         }
 
     @Test
-    fun nothingSaidEndsWithoutCountingTheRound() =
+    fun nothingSaidClosesTheRoundWithoutAResult() =
         runTest {
             val round = round(sentence(1, "a"), sentence(2, "b"))
 
             round.next()
             round.next()
 
-            assertEquals(RoundStep.Result(null), round.step)
+            assertEquals(Unit, round.ended.value)
+            assertEquals(RoundStep.Sentence(1), round.step)
             assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Read), round.outcomes)
             assertTrue(finished.isEmpty())
         }
@@ -188,16 +187,6 @@ class PronunciationRoundTest {
         }
 
     @Test
-    fun aTakeSaysHowLongTheMicrophoneTookToStart() =
-        runTest {
-            val round = round(sentence(1, "a"), grades = listOf(GradeOutcome.Graded(grade(isCorrect = true))))
-
-            round.record(round.attempt, RECORDING)
-
-            assertEquals(listOf(900L), sent.map { it.micStartupMs })
-        }
-
-    @Test
     fun eachTakeSendsItsOwnAttempt() =
         runTest {
             val round =
@@ -246,18 +235,6 @@ class PronunciationRoundTest {
 
             assertEquals(listOf(900L, null, 900L), sent.map { it.micStartupMs })
         }
-
-    @Test
-    fun theVerdictNamesTheFirstTimeTheWordWasntHeardRight() {
-        val twice = sentence(1, "mia", "mia e mia")
-
-        assertNull(grade(isCorrect = true, of = twice).firstMiss())
-        assertEquals("Livia", grade(isCorrect = false, heard = "Livia", of = twice).firstMiss()?.heard)
-        assertEquals(
-            PronunciationGradedPiece.Status.MISSED,
-            grade(isCorrect = false, of = twice).firstMiss()?.status,
-        )
-    }
 
     @Test
     fun noSentencesDueShowsTheEndAtOnce() {

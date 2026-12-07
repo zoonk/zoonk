@@ -44,6 +44,7 @@ describe(generateItems, () => {
     });
 
     expect(withItemRules).toHaveBeenCalledWith("# Goal", {
+      data: false,
       field: false,
       formats: ["essay"],
       language: "pt",
@@ -56,29 +57,6 @@ describe(generateItems, () => {
 
     expect(userPrompt).toContain("EXAM: ENEM");
     expect(userPrompt).not.toMatch(/OPTION_COUNT|FIELD|TARGET_LANGUAGE|USED_SITUATIONS/u);
-  });
-
-  it("writes a language exam's essay in its language, set where it is spoken", async () => {
-    const { systemPrompt, userPrompt } = await generateItems({
-      country: null,
-      examFormat: { name: "CELI 3", style: "Produzione scritta" },
-      format: "essay",
-      language: "pt",
-      level: "intermediate",
-      skill,
-      targetLanguage: "it",
-    });
-
-    expect(withItemRules).toHaveBeenCalledWith(
-      "# Goal",
-      expect.objectContaining({ languageGoal: true }),
-    );
-
-    expect(systemPrompt).toContain("# Rules in Português Brasileiro for Italiano");
-
-    expect(userPrompt).toMatch(/TARGET_LANGUAGE: \S/u);
-    expect(userPrompt).toContain("- Place: Italy");
-    expect(userPrompt).not.toMatch(/Brazil|Register/u);
   });
 
   it("shows the exam's real past questions to match in difficulty, and none without them", async () => {
@@ -124,6 +102,7 @@ describe(generateItems, () => {
     });
 
     expect(withItemRules).toHaveBeenCalledWith("# Goal", {
+      data: false,
       field: true,
       formats: ["multipleChoice"],
       language: "en",
@@ -151,6 +130,7 @@ describe(generateItems, () => {
     });
 
     expect(withItemRules).toHaveBeenLastCalledWith("# Goal", {
+      data: false,
       field: false,
       formats: ["multipleChoice"],
       language: "en",
@@ -174,6 +154,7 @@ describe(generateItems, () => {
     });
 
     expect(withItemRules).toHaveBeenLastCalledWith("# Goal", {
+      data: false,
       field: false,
       formats: ["numeric"],
       language: "en",

@@ -5,6 +5,7 @@ import { type UsageDecision } from "../entitlements/contract";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { saveDayBeforeActivity } from "../sessions/ensure-study-session";
 import { type StudyBlockOpening } from "../sessions/open-block-contract";
+import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { trackLessonStarted } from "./_utils/lesson-events";
 import { findLessonStudySessionId, getRunHyperdrive } from "./_utils/lesson-hyperdrive";
@@ -21,6 +22,7 @@ import {
   loadProgressSince,
 } from "./_utils/lesson-runs";
 import { resolveLessonStudyOpening } from "./_utils/lesson-study-opening";
+import { loadLessonTakes } from "./_utils/lesson-takes";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
@@ -46,9 +48,10 @@ async function loadRunProgress({
   const since = await loadProgressSince({ lessonId, until: run.startedAt, userId });
   const version = await findOpenedVersion({ lessonId, since, userId });
 
-  const [attempts, lesson] = await Promise.all([
+  const [attempts, lesson, takes] = await Promise.all([
     loadProgressAnswers({ lessonId, since, userId, version }),
     findPlayableLessonRow({ lessonId, userId, version }),
+    loadLessonTakes({ lessonId, onlyDisputed: true, since, userId, version }),
   ]);
 
   if (!lesson) {
@@ -65,7 +68,7 @@ async function loadRunProgress({
   const studySessionId = getRunStudySessionId(run);
 
   const [answers, hyperdrive] = await Promise.all([
-    restoreRunAnswers({ attempts, lesson: { ...lesson, steps }, userId }),
+    restoreRunAnswers({ attempts, lesson: { ...lesson, steps }, takes, userId }),
     getRunHyperdrive({ run, steps: lesson.steps, studySessionId, userId }),
   ]);
 
@@ -106,6 +109,14 @@ async function readRun({
         startedAt: run.startedAt.toISOString(),
       }
     : null;
+}
+
+/**
+ * A spoken take still held in the lesson counts before the run's answers and streak are read, once
+ * the start is known to go ahead: a refused one leaves it to the run still open.
+ */
+function countLessonTakes({ lessonId, userId }: { lessonId: string; userId: string }) {
+  return countHeldTakes({ userId, where: { lessonId, surface: "lesson" } });
 }
 
 /** Requires a learner or guest session; retries within half an hour resume the run and restarts do not consume lesson allowance again. */
@@ -154,6 +165,8 @@ export async function startLibraryLesson({
   if (!lesson) {
     return { status: "notFound" };
   }
+
+  await countLessonTakes({ lessonId, userId });
 
   // A standalone lesson settles the block of the day it began in, so the day saved here and the run's start share one instant.
   if (!input.opening) {
@@ -225,13 +238,16 @@ async function resumeLessonRun({
 }): Promise<LibraryLessonStartOutcome> {
   const requested = await findLessonRun({ lessonId, runId, userId });
 
-  const reopened =
-    requested && !requested.endedAt
-      ? await reopenRunClock({ claim: null, lessonId, run: requested, userId })
-      : null;
+  if (!requested || requested.endedAt) {
+    return { status: "notFound" };
+  }
+
+  await countLessonTakes({ lessonId, userId });
+
+  const reopened = await reopenRunClock({ claim: null, lessonId, run: requested, userId });
 
   const run =
-    reopened && "run" in reopened && !reopened.run.endedAt
+    "run" in reopened && !reopened.run.endedAt
       ? await readRun({ ...reopened, lessonId, userId })
       : null;
 

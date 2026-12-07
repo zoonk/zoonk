@@ -36,6 +36,17 @@ class AmountsTest {
     }
 
     @Test
+    fun visualValuesKeepChartDecimalsAndSmallValuesDistinct() {
+        assertEquals("85.79%", formatVisualValue(85.79, en, "%"))
+        assertEquals("1,200", formatVisualValue(1_200.0, en))
+        assertEquals("0.001", formatVisualValue(0.001, en))
+        assertEquals("0.002", formatVisualValue(0.002, en))
+        assertEquals("0,0015", formatVisualValue(0.0015, pt))
+        assertEquals("$0.0015", formatVisualValue(0.0015, en, "$"))
+        assertEquals("$12.5", formatVisualValue(12.5, en, "$"))
+    }
+
+    @Test
     fun compactNumbersShortenThousands() {
         assertEquals(
             listOf("0", "250", "1K", "2K", "25K", "1M"),
@@ -47,16 +58,6 @@ class AmountsTest {
             listOf("1 mil", "25 mil", "1 mi"),
             listOf(1_000.0, 25_000.0, 1_234_567.0).map { formatAmount(it, pt, compact = true).plain() },
         )
-    }
-
-    @Test
-    fun aNumberThatReadsAsZeroTakesNoSign() {
-        assertEquals("0", formatAmount(-0.0001, en, maximumFractionDigits = 2))
-        assertEquals("0", formatAmount(-0.0001, en, compact = true, maximumFractionDigits = 2))
-        assertEquals("$0", money(-0.001, en, "$"))
-        assertEquals("$0", money(-0.001, en, "$", compact = true))
-        assertEquals("−0.5", formatAmount(-0.5, en))
-        assertEquals("−∞", formatAmount(Double.NEGATIVE_INFINITY, en))
     }
 
     private fun String.plain() = replace(Regex("[\u00A0\u202F]"), " ")

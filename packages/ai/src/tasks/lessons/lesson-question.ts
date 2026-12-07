@@ -9,7 +9,7 @@ import {
   addressFormTemplate,
   getAddressFormPrompt,
 } from "../_utils/address-form";
-import { answerStreamOptions } from "../_utils/answer-stream";
+import { createAnswerStream } from "../_utils/answer-stream";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import {
@@ -18,7 +18,9 @@ import {
   getLearnerNeedsPrompt,
 } from "../tutor/learner-needs";
 import learnerNeedsPrompt from "../tutor/learner-needs.prompt.md";
+import callRulesPrompt from "./call-screen-rules.prompt.md";
 import beyondLessonPrompt from "./lesson-question-beyond.prompt.md";
+import callPrompt from "./lesson-question-call.prompt.md";
 import chapterPrompt from "./lesson-question-chapter.prompt.md";
 import {
   type LessonQuestionContextSnapshot,
@@ -28,7 +30,7 @@ import lessonPrompt from "./lesson-question-lesson.prompt.md";
 import mockPrompt from "./lesson-question-mock.prompt.md";
 import systemPrompt from "./lesson-question.prompt.md";
 import screenRulesPrompt from "./lesson-screen-rules.prompt.md";
-import { getLessonScreenVariants } from "./lesson-screen-variants";
+import { getLessonScreenVariants, getScreenPromptLanguages } from "./lesson-screen-variants";
 
 export const LESSON_QUESTION_MODEL = "openai/gpt-6-luna";
 /**
@@ -47,6 +49,7 @@ const lessonScopePrompt = `${lessonPrompt}\n${screenRulesPrompt}`;
 
 const SCOPE_PROMPTS = {
   answer: lessonScopePrompt,
+  call: `${beyondLessonPrompt}\n${callPrompt}\n${callRulesPrompt}`,
   chapter: `${beyondLessonPrompt}\n${chapterPrompt}`,
   lesson: lessonScopePrompt,
   mock: `${beyondLessonPrompt}\n${mockPrompt}`,
@@ -72,6 +75,7 @@ function getSystemPrompt({
 
   return fillPromptLanguages({
     learnerLanguage,
+    ...getScreenPromptLanguages(contextSnapshot),
     template: [
       systemPrompt,
       scopePrompt,
@@ -286,9 +290,13 @@ export function streamLessonQuestionAnswer({
 }: StreamLessonQuestionAnswerParams): {
   generation: ReturnType<typeof streamText>;
   provenance: Promise<TaskProvenance>;
+  wroteWords: () => boolean;
 } {
+  const answerStream = createAnswerStream({ task: LESSON_QUESTION_TASK });
+
   const { generation, provenance } = streamTaskGeneration({
     analytics: { contentScope: "personal", ...analytics },
+    model: LESSON_QUESTION_MODEL,
     stream: () =>
       streamText({
         ...createLessonQuestionGenerationOptions({
@@ -301,11 +309,11 @@ export function streamLessonQuestionAnswer({
           question,
           useFallback: true,
         }),
-        ...answerStreamOptions(LESSON_QUESTION_TASK),
+        ...answerStream.options,
       }),
     systemPrompt: getPromptVersionText(contextSnapshot),
     task: LESSON_QUESTION_TASK,
   });
 
-  return { generation, provenance };
+  return { generation, provenance, wroteWords: answerStream.wroteWords };
 }

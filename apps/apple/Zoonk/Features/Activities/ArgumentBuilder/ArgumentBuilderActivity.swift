@@ -80,7 +80,7 @@ private struct ArgumentBuilderCanvas: View {
     VStack(alignment: .leading, spacing: 16) {
       VStack(alignment: .leading, spacing: 8) {
         VStack(alignment: .leading, spacing: 2) {
-          Text("Claim", tableName: "Activities", comment: "The claim an argument is built for")
+          Text("Claim", tableName: "Activities")
             .typeStyle(.meta.weight(.semibold))
             .foregroundStyle(.mutedForeground)
           LessonRichText(fields.claim)
@@ -94,8 +94,7 @@ private struct ArgumentBuilderCanvas: View {
         slot(
           .evidence,
           label: Text(
-            "Evidence", tableName: "Activities",
-            comment: "Label of the argument's part that backs the claim with a quote from a source"),
+            "Evidence", tableName: "Activities"),
           hint: Text(
             "Pick or drag the quote that best supports the claim", tableName: "Activities"),
           isStrong: quote?.isStrong
@@ -106,13 +105,11 @@ private struct ArgumentBuilderCanvas: View {
         slot(
           .reasoning,
           label: Text(
-            "Reasoning", tableName: "Activities",
-            comment: "The part of an argument that explains the quote"),
+            "Reasoning", tableName: "Activities"),
           hint: openPart == .reasoning
             ? Text("Pick or drag how the quote proves the claim", tableName: "Activities")
             : Text(
-              "Next: explain how the quote proves the claim", tableName: "Activities",
-              comment: "An argument's empty reasoning part, waiting for the evidence first"),
+              "Next: explain how the quote proves the claim", tableName: "Activities"),
           isStrong: reasoning?.isStrong
         ) {
           reasoning.map { AnyView(LessonRichText($0.text)) }
@@ -123,23 +120,31 @@ private struct ArgumentBuilderCanvas: View {
       case .evidence where !isChecked:
         candidates(
           title: Text(
-            "Quotes", tableName: "Activities", comment: "Above the quotes to pick as evidence"),
+            "Quotes", tableName: "Activities"),
           items: SeededShuffle.shuffled(fields.evidence, seed: "evidence \(fields.claim)").map {
-            ($0.id, AnyView(QuoteText(text: $0.quote, citation: $0.citation)), $0.quote)
+            (
+              $0.id, AnyView(QuoteText(text: $0.quote, citation: $0.citation)),
+              Text(
+                "Use as evidence: \(LessonRichText.spoken($0.quote)), \($0.citation)",
+                tableName: "Activities")
+            )
           }, part: .evidence)
       case .reasoning where !isChecked:
         candidates(
           title: Text(
-            "Reasoning", tableName: "Activities", comment: "Above the reasoning lines to pick"),
+            "Reasoning", tableName: "Activities"),
           items: SeededShuffle.shuffled(fields.reasoning, seed: "reasoning \(fields.claim)").map {
-            ($0.id, AnyView(LessonRichText($0.text)), $0.text)
+            (
+              $0.id, AnyView(LessonRichText($0.text)),
+              Text("Use as reasoning: \(LessonRichText.spoken($0.text))", tableName: "Activities")
+            )
           }, part: .reasoning)
       case nil:
         // Checked, the line keeps its room; why each pick is strong or weak is in Explain.
         ActivityCaption(
           Text(
             "Your argument is ready. Check it, or take a part out to change it.",
-            tableName: "Activities", comment: "Both parts of an argument are picked")
+            tableName: "Activities")
         )
         .opacity(isChecked ? 0 : 1)
         .accessibilityHidden(isChecked)
@@ -174,12 +179,10 @@ private struct ArgumentBuilderCanvas: View {
               Label {
                 if part == .evidence {
                   Text(
-                    "Take the quote out", tableName: "Activities",
-                    comment: "Empties an argument's evidence part")
+                    "Take the quote out", tableName: "Activities")
                 } else {
                   Text(
-                    "Take the reasoning out", tableName: "Activities",
-                    comment: "Empties an argument's reasoning part")
+                    "Take the reasoning out", tableName: "Activities")
                 }
               } icon: {
                 Image(systemName: "xmark.circle.fill")
@@ -197,12 +200,10 @@ private struct ArgumentBuilderCanvas: View {
             Label {
               if isStrong == true {
                 Text(
-                  "Strong", tableName: "Activities",
-                  comment: "After the check: a strong pick in an argument")
+                  "Strong", tableName: "Activities")
               } else {
                 Text(
-                  "Weak", tableName: "Activities",
-                  comment: "After the check: a weak pick in an argument")
+                  "Weak", tableName: "Activities")
               }
             } icon: {
               Image(systemName: verdict.symbol ?? "")
@@ -260,13 +261,12 @@ private struct ArgumentBuilderCanvas: View {
     }
   }
 
-  private func candidates(title: Text, items: [(String, AnyView, String)], part: Part) -> some View
-  {
+  private func candidates(title: Text, items: [(String, AnyView, Text)], part: Part) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       title
         .typeStyle(.body.weight(.medium))
 
-      ForEach(items, id: \.0) { id, content, text in
+      ForEach(items, id: \.0) { id, content, label in
         Button {
           _ = pick(id, for: part)
         } label: {
@@ -274,14 +274,7 @@ private struct ArgumentBuilderCanvas: View {
         }
         .buttonStyle(ActivityTileStyle(mark: .plain))
         .draggable(ActivityDragItem(id: id))
-        .accessibilityLabel(
-          part == .evidence
-            ? Text(
-              "Use as evidence: \(LessonRichText.spoken(text))", tableName: "Activities",
-              comment: "VoiceOver: puts a quote in an argument's evidence part")
-            : Text(
-              "Use as reasoning: \(LessonRichText.spoken(text))", tableName: "Activities",
-              comment: "VoiceOver: puts a line in an argument's reasoning part"))
+        .accessibilityLabel(label)
       }
     }
   }
@@ -360,8 +353,7 @@ private struct ArgumentBuilderExplain: View {
       if quote?.isStrong != true, let strong = fields.evidence.first(where: \.isStrong) {
         stronger(
           Text(
-            "Stronger evidence", tableName: "Activities",
-            comment: "In Explain: the strong quote, after a weak one was picked"),
+            "Stronger evidence", tableName: "Activities"),
           why: strong.why
         ) {
           QuoteText(text: strong.quote, citation: strong.citation)
@@ -377,8 +369,7 @@ private struct ArgumentBuilderExplain: View {
       if reasoning?.isStrong != true, let strong = fields.reasoning.first(where: \.isStrong) {
         stronger(
           Text(
-            "Stronger reasoning", tableName: "Activities",
-            comment: "In Explain: the strong reasoning, after a weak one was picked"),
+            "Stronger reasoning", tableName: "Activities"),
           why: strong.why
         ) {
           LessonRichText(strong.text)

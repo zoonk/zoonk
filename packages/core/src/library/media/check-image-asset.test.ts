@@ -23,10 +23,7 @@ import {
 import {
   type PictureRedraw,
   checkImageAsset,
-  findOwedPictureCheck,
-  listOwedPictureChecks,
   planImageAssetAgain,
-  recordFailedPictureCheck,
   redrawImageAsset,
   removeImageAsset,
   replaceImageAsset,
@@ -138,14 +135,6 @@ describe(checkImageAsset, () => {
     );
 
     await expect(owedCheckOf(asset.id)).resolves.toStrictEqual(asset.checkOwedAt);
-  });
-
-  it("does nothing for a picture that's gone", async () => {
-    await expect(checkImageAsset({ assetId: randomUUID() })).resolves.toStrictEqual({
-      status: "missing",
-    });
-
-    expect(checkLessonImage).not.toHaveBeenCalled();
   });
 });
 
@@ -275,53 +264,6 @@ describe(replaceImageAsset, () => {
     await expect(createStepImage({ stepId: step.id })).resolves.toMatchObject({
       status: "generated",
     });
-  });
-});
-
-describe(findOwedPictureCheck, () => {
-  it("owes a stored picture's check until it failed three times, counting a retried failure once", async () => {
-    const { id: assetId } = await mediaAssetFixture({ checkFailures: 1, checkOwedAt: new Date() });
-
-    await expect(findOwedPictureCheck(assetId)).resolves.toStrictEqual({ checkFailures: 1 });
-
-    await recordFailedPictureCheck({ assetId, checkFailures: 1 });
-    await recordFailedPictureCheck({ assetId, checkFailures: 1 });
-
-    await expect(findOwedPictureCheck(assetId)).resolves.toStrictEqual({ checkFailures: 2 });
-
-    await recordFailedPictureCheck({ assetId, checkFailures: 2 });
-
-    await expect(findOwedPictureCheck(assetId)).resolves.toBeNull();
-  });
-
-  it("owes nothing for a picture that was checked or is gone", async () => {
-    const asset = await mediaAssetFixture({ checkOwedAt: null });
-
-    await expect(findOwedPictureCheck(asset.id)).resolves.toBeNull();
-    await expect(findOwedPictureCheck(randomUUID())).resolves.toBeNull();
-  });
-});
-
-describe(listOwedPictureChecks, () => {
-  it("lists the pictures still owing a check, longest-owed first, leaving checked ones and those whose checks kept failing", async () => {
-    const now = Date.now();
-
-    const [older, newer, checked, failing] = await Promise.all([
-      mediaAssetFixture({ checkOwedAt: new Date(now - 30 * MS_PER_DAY) }),
-      mediaAssetFixture({ checkFailures: 2, checkOwedAt: new Date(now - 29 * MS_PER_DAY) }),
-      mediaAssetFixture({ checkOwedAt: null }),
-      mediaAssetFixture({ checkFailures: 3, checkOwedAt: new Date(now - 31 * MS_PER_DAY) }),
-    ]);
-
-    const listed = await listOwedPictureChecks();
-
-    expect(listed.filter((id) => id === older.id || id === newer.id)).toStrictEqual([
-      older.id,
-      newer.id,
-    ]);
-
-    expect(listed).not.toContain(checked.id);
-    expect(listed).not.toContain(failing.id);
   });
 });
 

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -72,9 +73,14 @@ fun planChangeWords(
         return ChangeWords(phaseDates.title, change.reason ?: phaseDates.why)
     }
     val own = first?.takeIf { ops.size == 1 }?.let { operationQuestion(it, dateKind) }
-    if (own != null) return ChangeWords(own, change.reason)
+    if (own != null) return ChangeWords(own, change.reason ?: sourceReason(change))
     return ChangeWords(stringResource(R.string.plan_ask_change), change.reason ?: statements().ifEmpty { null }, general = true)
 }
+
+/** Main's `useSourceReason`: why a proposal the plan made by itself is asked, where it saved no reason of its own. */
+@Composable
+private fun sourceReason(change: PlanChange): String? =
+    if (change.source == BALANCED_LANGUAGE_SOURCE) stringResource(R.string.plan_change_skipped_calls_reason) else null
 
 /** The title alone, where a change shows in one line. */
 @Composable
@@ -180,6 +186,9 @@ internal fun endDateText(end: EndDate): String {
 private const val NOTICE_SOURCE = "notice"
 private const val NOTICE_CHANGED = "noticeChanged"
 private const val PHASE_DATES_SOURCE = "phaseDates"
+
+/** The plan's own proposal to practice every skill evenly after the learner skipped most of their unit calls. */
+private const val BALANCED_LANGUAGE_SOURCE = "unitCallSkips"
 private const val OWN_LEVEL_SOURCE = "ownLevel"
 
 /** A focus the learner's Focus test answers suggest, which they apply as "Update my plan". */
@@ -358,6 +367,10 @@ private fun operationQuestion(
             stringResource(R.string.plan_ask_aim, op.aim)
         }
 
+        is PlanOp.LanguageFocus -> {
+            stringResource(if (op.focus == CONVERSATION) R.string.plan_ask_conversation_focus else R.string.plan_ask_balanced_focus)
+        }
+
         PlanOp.FitLessons -> {
             stringResource(R.string.plan_ask_fit_lessons)
         }
@@ -406,6 +419,10 @@ private fun operationStatement(
     when (op) {
         is PlanOp.Aim -> {
             stringResource(R.string.plan_change_aim, op.aim)
+        }
+
+        is PlanOp.LanguageFocus -> {
+            stringResource(if (op.focus == CONVERSATION) R.string.plan_change_conversation_focus else R.string.plan_change_balanced_focus)
         }
 
         is PlanOp.DailyMinutes -> {
@@ -716,7 +733,7 @@ private fun phaseDatesQuestion(effect: PlanEffect?): ChangeWords {
                 weekdayName(
                     rest.before
                         .toJavaLocalDate()
-                        .dayOfWeek.value % 7,
+                        .dayOfWeek.value % DAYS_PER_WEEK,
                 )
             ChangeWords(
                 stringResource(R.string.plan_ask_phase_end_off_rest, rest.name, day),

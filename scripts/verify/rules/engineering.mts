@@ -12,6 +12,15 @@ const EXTERNAL_SKILLS = [
 const TYPE_SCHEMA_OR_CONSTANT = String.raw`(?:type\s+\w+|\w+Schema|[A-Z][A-Z\d_]*)\b(?:\s+as\s+\w+)?`;
 const IMPORT_WITHOUT_MODEL_CALLS = String.raw`(?:import|export)\s+(?:type\b|\{\s*${TYPE_SCHEMA_OR_CONSTANT}(?:\s*,\s*${TYPE_SCHEMA_OR_CONSTANT})*\s*,?\s*\})`;
 
+/** A product window, such as `EXAM_WEEK_DAYS`, says whose week it is and keeps its own constant. */
+const DAYS_IN_A_WEEK_NAME = [
+  String.raw`\w*(?:DAYS?_(?:(?:PER|IN|OF)_)?(?:A_|THE_|ONE_)?WEEK|[dD]ays?(?:Per|In|Of)?(?:A|The|One)?Week)`,
+  String.raw`\w*(?:WEEK_?DAYS?_(?:COUNT|LENGTH|SIZE)|[wW]eek[dD]ays?(?:Count|Length|Size))`,
+  String.raw`(?:(?:ONE|NUM|NUMBER_OF|TOTAL)_)?WEEK(?:_?DAYS|_IN_DAYS|_LENGTH|_SIZE)`,
+  String.raw`(?:num|numberOf|total)?[wW]eek(?:[dD]ays|InDays|Length|Size)`,
+  "ONE_WEEK|oneWeek",
+].join("|");
+
 export const ENGINEERING_RULES: Rule[] = [
   {
     blocks: true,
@@ -37,6 +46,19 @@ export const ENGINEERING_RULES: Rule[] = [
     name: "New top-level entry",
     question:
       "Put it inside an app, a package or `scripts/`; notes and reports stay outside the repository. If the root really needs it, add it to `ROOT_ENTRIES` in `scripts/verify/committed-source.mts`.",
+    role: "engineering",
+  },
+  {
+    blocks: true,
+    files:
+      /^(?!packages\/utils\/src\/date\.ts$|.*\/ui\/format\/WeekdayNames\.kt$).*\.(?:[cm]?[jt]sx?|kt|swift)$/u,
+    line: new RegExp(
+      String.raw`^\s*(?:[a-z]+\s+)*(?:const|let|readonly|va[lr])\s+(?:${DAYS_IN_A_WEEK_NAME})(?:\s*:\s*\w+)?\s*=\s*7L?\b`,
+      "u",
+    ),
+    name: "Days in a week defined again",
+    question:
+      "Import `DAYS_PER_WEEK` (or `MS_PER_WEEK`) from `@zoonk/utils/date`, or `com.zoonk.android.ui.format.DAYS_PER_WEEK` on Android. A product rule that happens to last 7 days is named for its rule, such as `EXAM_WEEK_DAYS`.",
     role: "engineering",
   },
   {
@@ -217,6 +239,15 @@ export const ENGINEERING_RULES: Rule[] = [
     question:
       "Is it needed (could existing code or an installed dependency do it)? Is it the latest stable, maintained, without install scripts? `pnpm audit --prod` must not gain an advisory.",
     role: "security",
+  },
+  {
+    files:
+      /(?:\.(?:test|spec)\.[cm]?[jt]sx?|\/Zoonk\w*Tests\/.+\.swift|\/src\/\w*[tT]est\w*\/.+\.kt)$/u,
+    line: /^\s*(?:(?:it|test)(?:\.(?:each|only|skip|todo|concurrent|fails|for))*\s*[(<]|@Test\b|func test[A-Z_])/u,
+    name: "New test",
+    question:
+      "Which realistic bug, one a learner, our data, our money or our security would suffer, does it catch that no existing test does? A regression test proves a fix and stays only when it clears the keep bar (`.agents/skills/zoonk-testing/SKILL.md`); otherwise add a row or an assertion to the test that already covers the behavior, or delete it once it has proved the fix.",
+    role: "engineering",
   },
   {
     files: CODE,

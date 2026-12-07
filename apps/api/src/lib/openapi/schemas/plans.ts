@@ -13,6 +13,7 @@ import { TOOL_CHOICES, TOOL_SYSTEMS } from "@zoonk/core/plans/plan-tools-contrac
 import { type PlanView, planPlacementTestSchema } from "@zoonk/core/plans/plan-view-contract";
 import { writtenPracticeSchema } from "@zoonk/core/plans/written-practice-contract";
 import { GoalKind } from "@zoonk/db";
+import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { planAreaSchema } from "./plan-areas";
@@ -71,7 +72,16 @@ const planDaySchema = z
 
 export const planResponseSchema = z
   .object({
-    access: z.object({ mocksRequirePlus: z.boolean() }),
+    access: z.object({
+      callsRequirePlus: z
+        .boolean()
+        .optional()
+        .meta({
+          description:
+            "Language goals only: whether the plan's calls (a unit's call, a phase's call) need a subscription. Absent for other goals",
+        }),
+      mocksRequirePlus: z.boolean(),
+    }),
     areas: z.array(planAreaSchema),
     bases: planBasesSchema
       .nullable()
@@ -152,6 +162,14 @@ export const planResponseSchema = z
       .optional()
       .describe("Whether the exam has a source guide or the learner supplied test material."),
     languageAim: languageAimViewSchema.nullable(),
+    languageFocus: z
+      .enum(LANGUAGE_FOCUSES)
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "Language goals not studied for a certificate only: `conversation` when the plan leans toward speaking with people, `balanced` when it gives every skill alike; the plan change `setLanguageFocus` changes it. Null for other goals",
+      }),
     notice: z
       .enum(["reading", "usual"])
       .nullable()

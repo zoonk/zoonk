@@ -57,6 +57,11 @@ function checkFeedback({
       passed: !feedback.improve || wasSaidByLearner({ phrase: feedback.improve.said, turns }),
       problem: `The fix quotes "${feedback.improve?.said}", which the learner didn't say.`,
     },
+    ...(feedback.missedGoals ?? []).map((note) => ({
+      criterion: "honesty",
+      passed: note.said === null || wasSaidByLearner({ phrase: note.said, turns }),
+      problem: `The note on "${note.label}" quotes "${note.said}", which the learner didn't say.`,
+    })),
     ...feedback.pronunciation.map((item) => ({
       criterion: "honesty",
       passed: wasSaidByLearner({ phrase: item.word, turns }),

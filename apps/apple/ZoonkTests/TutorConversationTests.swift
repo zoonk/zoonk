@@ -404,20 +404,6 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertEqual(conversation.draft, "What's a cell wall?")
   }
 
-  func testAnOfferLeftBeforeTheThreadLoadsIsNeverAsked() async {
-    let api = TutorAPIStub()
-    let conversation = makeConversation(api: api)
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
-    var pending: Task<Void, Never>?
-    api.beforeThread = { pending?.cancel() }
-
-    pending = Task { await conversation.ask(TutorDraft(suggestion: simpler, offer: UUID())) }
-    await pending?.value
-
-    XCTAssertTrue(api.requestIDs.isEmpty)
-  }
-
   /// A lesson's Ask moves between a pane and a sheet as the window crosses the spread's width: the
   /// panel that left asks nothing, and the one drawn in its place asks the offer, once.
   func testAnOfferAPanelDrawnAgainTakesOverIsAskedOnce() async {
@@ -502,20 +488,6 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertFalse(conversation.hasUnsentQuestion)
     XCTAssertEqual(Set(api.requestIDs).count, 1, "sent again as the same question")
     XCTAssertEqual(api.suggestions, ["simpler", "simpler"])
-  }
-
-  func testReplacedProposalsSayTheyWereReplaced() async {
-    let earlier = TutorTurn.fixture(id: "earlier", planChange: .fixture(id: "change-1"))
-    let api = TutorAPIStub(
-      thread: TutorThreadPage(turns: [earlier], hasMore: false, nextCursor: nil),
-      answers: [[.text("Done."), .planChangesReplaced(["change-1"]), .finish]])
-    let conversation = makeConversation(api: api)
-    await conversation.thread.load()
-
-    conversation.draft = "Make it lighter"
-    await conversation.send()
-
-    XCTAssertEqual(conversation.turns.first?.planChange?.status, .replaced)
   }
 
   func testAnswerForASessionThatEndedIsDropped() async {
@@ -648,6 +620,49 @@ final class TutorConversationTests: XCTestCase {
 
     XCTAssertEqual(store.conversation(.plan(goalId: "goal", conversationId: "b")).draft, "")
     XCTAssertTrue(store.conversation(.plan(goalId: "goal", conversationId: "a")) === first)
+
+    let call = store.conversation(
+      .call(callId: "call-1", topic: .call, goalId: "goal", suggestions: []))
+    let sameCall = store.conversation(
+      .call(
+        callId: "call-1", topic: .call, goalId: "goal",
+        suggestions: [TutorSuggestion(id: "next", label: "What should I practice next?")]))
+
+    XCTAssertTrue(call === sameCall)
+    XCTAssertFalse(
+      store.conversation(.call(callId: "call-2", topic: .call, goalId: "goal", suggestions: []))
+        === call)
+  }
+
+  /// The panel acts on the call's own goal, whichever goal is active.
+  func testAPlanChangeAskedAboutACallIsDecidedOnTheCallsGoal() async {
+    let turn = TutorTurn.fixture(id: "turn", planChange: .fixture(id: "change"))
+    let api = TutorAPIStub(thread: TutorThreadPage(turns: [turn], hasMore: false, nextCursor: nil))
+    let conversation = TutorStore(
+      api: api, cache: AppCache(session: .preview(account: .tutorTestAccount))
+    ).conversation(.call(callId: "call", topic: .task, goalId: "call-goal", suggestions: []))
+    await conversation.thread.load()
+
+    _ = await conversation.decide(.fixture(id: "change"), in: "turn", decision: .applied)
+
+    XCTAssertEqual(api.decidedGoalIds, ["call-goal"])
+  }
+
+  /// Main's one-tap questions about a call: the first two that apply.
+  func testACallOffersTheFirstTwoQuestionsThatApply() {
+    func call(feedback: Bool = true, missed: Bool = false, better: Bool = false, word: String?)
+      -> [String]
+    {
+      TutorSuggestion.call(hasFeedback: feedback, missedGoal: missed, betterWay: better, word: word)
+        .map(\.id)
+    }
+
+    XCTAssertEqual(call(missed: true, better: true, word: "cuenta"), ["goals", "better"])
+    XCTAssertEqual(call(word: "cuenta"), ["word", "next"])
+    XCTAssertEqual(call(word: nil), ["next"])
+    XCTAssertEqual(call(feedback: false, missed: true, word: nil), ["approach"])
+    XCTAssertEqual(TutorSuggestion.speaking(graded: true).map(\.id), ["estimate", "first"])
+    XCTAssertEqual(TutorSuggestion.speaking(graded: false).map(\.id), ["first"])
   }
 
   func testQuestionsAboutACheckedAnswerShowWhileItsInView() async {
@@ -860,6 +875,7 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
   private(set) var undoCount = 0
   private(set) var requestIDs: [String] = []
   private(set) var askedScopes: [TutorScope] = []
+  private(set) var decidedGoalIds: [String] = []
   private(set) var threadReads = 0
   private(set) var suggestions: [String?] = []
   private(set) var undoneChanges: [[TutorMemoryChange]] = []
@@ -932,6 +948,8 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
     goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
     token: String
   ) async throws -> Components.Schemas.PlanChange {
+    decidedGoalIds.append(goalId)
+
     if let decideFailure {
       throw decideFailure
     }

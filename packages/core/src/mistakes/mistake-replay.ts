@@ -60,6 +60,45 @@ export function readMistakeReplay(snapshot: unknown): MistakeReplay | null {
 
 type LoadedReplay = MistakeReplay & { tutorAvailable: boolean };
 
+type PlayableStepRows = Awaited<ReturnType<typeof findPlayableStepRows>>;
+
+export async function loadLessonReplays(
+  rows: PlayableStepRows,
+): Promise<Map<string, MistakeLessonReplay[]>> {
+  const lessonIds = [...new Set(rows.map((row) => row.lessonId))];
+
+  const loaded = await Promise.all(
+    lessonIds.map(async (lessonId) => {
+      const group = rows.filter((row) => row.lessonId === lessonId);
+      const first = group[0];
+
+      if (!first) {
+        return [];
+      }
+
+      const steps = await loadPlayableSteps({ lesson: first.lesson, rows: group });
+
+      return steps
+        .filter((step) => isAnswerableStep(step))
+        .map((step): MistakeLessonReplay => ({
+          language: first.lesson.language,
+          lessonId,
+          level: first.lesson.level,
+          step,
+          targetLanguage: first.lesson.targetLanguage,
+        }));
+    }),
+  );
+
+  const byStep = new Map<string, MistakeLessonReplay[]>();
+
+  for (const replay of loaded.flat()) {
+    byStep.set(replay.step.id, [...(byStep.get(replay.step.id) ?? []), replay]);
+  }
+
+  return byStep;
+}
+
 function selectOriginalStep({
   candidates,
   snapshot,
@@ -182,43 +221,14 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
   const attemptById = new Map(attempts.map((attempt) => [attempt.id, attempt.answer]));
   const itemById = new Map(items.map((item) => [item.id, item]));
   const parentIds = new Set(parents.map((lesson) => lesson.id));
-  const rowLessonIds = [...new Set(rows.map((row) => row.lessonId))];
+  const lessonReplays = await loadLessonReplays(rows);
 
-  const loaded = await Promise.all(
-    rowLessonIds.map(async (lessonId) => {
-      const group = rows.filter((row) => row.lessonId === lessonId);
-      const first = group[0];
-
-      if (!first) {
-        return [];
-      }
-
-      const steps = await loadPlayableSteps({ lesson: first.lesson, rows: group });
-
-      return steps
-        .filter((step) => isAnswerableStep(step))
-        .map((step): [string, LoadedReplay] => [
-          step.id,
-          {
-            kind: "lesson",
-            lesson: {
-              language: first.lesson.language,
-              lessonId,
-              level: first.lesson.level,
-              step,
-              targetLanguage: first.lesson.targetLanguage,
-            },
-            tutorAvailable: true,
-          },
-        ]);
-    }),
+  const stepById = new Map(
+    [...lessonReplays].map(([stepId, replays]) => [
+      stepId,
+      replays.map((lesson): LoadedReplay => ({ kind: "lesson", lesson, tutorAvailable: true })),
+    ]),
   );
-
-  const stepById = new Map<string, LoadedReplay[]>();
-
-  for (const [stepId, replay] of loaded.flat()) {
-    stepById.set(stepId, [...(stepById.get(stepId) ?? []), replay]);
-  }
 
   return new Map(
     mistakes.map((mistake): [string, LoadedReplay | null] => {

@@ -12,9 +12,8 @@ import { SOURCE_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
 import { splitLawArticles } from "./law-articles";
-import { type SourceTopic } from "./source-contract";
 
-export type ResearchSourceTopic = Exclude<SourceTopic, "exam" | "product" | "software">;
+export type ResearchSourceTopic = "regulation" | "syllabus";
 
 export type StoredSourcesRequest = {
   /** ISO 3166-1 alpha-2, or "ZZ" when any country fits (a product, most syllabi). */

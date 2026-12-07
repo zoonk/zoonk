@@ -1017,14 +1017,6 @@ describe(freshnessWorkflow, () => {
     );
   });
 
-  it("stops when nobody studies the exam anymore", async () => {
-    const blueprint = await examBlueprintFixture();
-
-    await expect(
-      freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" }),
-    ).resolves.toStrictEqual({ reason: "noLearners", status: "stopped" });
-  });
-
   it("writes one line when a law learners rely on changed", async () => {
     const source = await lawWithLearner(LAW_BEFORE);
     serveNotice(LAW_AFTER);

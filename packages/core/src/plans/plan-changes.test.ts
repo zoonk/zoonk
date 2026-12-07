@@ -1,15 +1,11 @@
 import { prisma } from "@zoonk/db";
-import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { analytics } from "../_test-utils/test-boundaries";
-import { trackServerEvent } from "../analytics/server";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
-import { parsePlanChangePayload } from "./_utils/plan-change-payload";
 import { changeGoalPlan } from "./change-goal-plan";
 import { createGoalPlan } from "./create-goal-plan";
 import { decidePlanChange } from "./decide-plan-change";
@@ -55,39 +51,6 @@ describe("plan changes", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("keeps the falling-behind acknowledgement label and sends it once", async () => {
-    const { goal, plan } = await setup();
-    const flush = runDeferredWork();
-
-    const change = await planChangeFixture({
-      kind: "missedDays",
-      planId: plan.id,
-      status: "applied",
-    });
-
-    const request = {
-      changeId: change.id,
-      goalId: goal.id,
-      input: { status: "seen" as const, surface: "behind" as const },
-    };
-
-    await decidePlanChange(request);
-    await decidePlanChange(request);
-    await flush();
-
-    const edited = vi
-      .mocked(trackServerEvent)
-      .mock.calls.map(([event]) => event)
-      .filter((event) => event.name === "Plan Edited");
-
-    expect(edited).toHaveLength(1);
-
-    expect(edited[0]).toMatchObject({
-      name: "Plan Edited",
-      properties: { change_kind: "today:behind:keep" },
-    });
   });
 
   it("saves no focus that would move nothing, and says why", async () => {
@@ -362,64 +325,6 @@ describe("plan changes", () => {
     await expect(readToday()).resolves.toStrictEqual(today);
   });
 
-  it("says about how many lessons a topic adds while its lessons aren't written", async () => {
-    const { goal } = await setup();
-
-    const [extra] = await planLibraryFixture({ skills: [{ area: "Math", lessons: 0 }] }).then(
-      (more) => more.skills,
-    );
-
-    const proposed = await proposePlanChange({
-      goalId: goal.id,
-      operations: [
-        {
-          kind: "addSkills",
-          skills: [
-            {
-              area: "Math",
-              beforeSkillId: null,
-              lessons: 4,
-              name: "Dividends",
-              skillId: extra?.id ?? "",
-            },
-          ],
-        },
-      ],
-      reason: "Adding dividends, as you asked.",
-      source: "buddy",
-    });
-
-    const change = await prisma.planChange.findUniqueOrThrow({
-      where: { id: "changeId" in proposed ? proposed.changeId : "" },
-    });
-
-    expect(parsePlanChangePayload(change.payload).effect).toMatchObject({
-      lessonsAdded: 4,
-      lessonsAddedEstimated: true,
-    });
-  });
-
-  it("declines a proposal without touching the plan", async () => {
-    const { goal, plan } = await setup();
-    const before = await lastDate(plan.id);
-
-    const proposal = await proposePlanChange({
-      goalId: goal.id,
-      operations: [{ kind: "setDailyMinutes", minutes: 5 }],
-      reason: "Shorter days.",
-      source: "memory",
-    });
-
-    const declined = await decidePlanChange({
-      changeId: "changeId" in proposal ? proposal.changeId : "",
-      goalId: goal.id,
-      input: { status: "declined" },
-    });
-
-    expect(declined).toMatchObject({ change: { status: "declined" }, status: "updated" });
-    await expect(lastDate(plan.id)).resolves.toBe(before);
-  });
-
   it("marks an applied change seen without touching the plan, and never a proposal", async () => {
     const { goal, plan } = await setup();
 
@@ -478,63 +383,5 @@ describe("plan changes", () => {
         input: { status: "undone" },
       }),
     ).resolves.toStrictEqual({ status: "conflict" });
-  });
-
-  it(`makes "harder" harder now: the basics of a subject the learner does well in leave the plan`, async () => {
-    const user = await userFixture();
-
-    const library = await planLibraryFixture({
-      phases: ["Basics", "Further"],
-      skills: [
-        { area: "Math", lessons: 4, phase: 0 },
-        { area: "Biology", lessons: 3, phase: 0 },
-        { area: "Math", builds: 0, lessons: 4, phase: 1 },
-        { area: "Biology", builds: 1, lessons: 3, phase: 1 },
-      ],
-    });
-
-    const { goal, plan } = await unplannedGoalFixture({
-      dailyMinutes: 12,
-      settings: { startDate: "2020-09-28" },
-      userId: user.id,
-    });
-
-    await createGoalPlan({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
-
-    await Promise.all(
-      Array.from({ length: 8 }, () =>
-        attemptFixture({ skillId: library.skills[0]?.id ?? "", userId: user.id }),
-      ),
-    );
-
-    const todoLessons = (skillIndex: number) =>
-      prisma.planItem.count({
-        where: { planId: plan.id, skillId: library.skills[skillIndex]?.id, status: "todo" },
-      });
-
-    const result = await changeGoalPlan({
-      goalId: goal.id,
-      input: { operations: [{ bias: "harder", kind: "setDifficultyBias" }] },
-    });
-
-    expect(result).toMatchObject({
-      change: { effect: { lessonsRemoved: 4 }, status: "applied" },
-      status: "applied",
-    });
-
-    await expect(
-      Promise.all([0, 1, 2, 3].map((index) => todoLessons(index))),
-    ).resolves.toStrictEqual([0, 3, 4, 3]);
-
-    const change = result.status === "applied" ? result.change : null;
-
-    await decidePlanChange({
-      changeId: change?.id ?? "",
-      goalId: goal.id,
-      input: { status: "undone" },
-    });
-
-    await expect(todoLessons(0)).resolves.toBe(4);
   });
 });

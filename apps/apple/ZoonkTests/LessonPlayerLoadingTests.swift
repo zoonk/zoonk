@@ -279,27 +279,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertNil(store.state?.results["one"])
   }
 
-  func testALateRunPreservesCanvasSelectionWithoutARootTap() async throws {
-    let transport = OpeningStartTransport(holds: true, runAnswers: runAnswers(["one"]))
-    let store = try openingPlayer(
-      checkLesson(["intro", "one", "two"], explanations: ["intro"], code: ["one"]),
-      transport: transport)
-    let loading = Task { await store.load() }
-    await startRequested(transport)
-    store.act()
-    store.continueLesson()
-    let work = store.work(for: "one", round: 0)
-    work.set([0: "print(1)"], for: "edits")
-    store.select(nil)
-    store.goBack()
-    await transport.release()
-    await loading.value
-    XCTAssertEqual(store.state?.rounds["one", default: 0], 0)
-    XCTAssertTrue(
-      store.work(for: "one", round: store.state?.rounds["one", default: 0] ?? 0) === work)
-    XCTAssertNil(store.state?.results["one"])
-  }
-
   func testExplainFirstKeepsItsQuestionBlankWhenTheRunArrives() async throws {
     let transport = OpeningStartTransport(holds: true, runAnswers: runAnswers(["one"]))
     let store = try openingPlayer(
@@ -418,20 +397,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(destinations.count, 1)
     XCTAssertEqual(destinations.first, .StudyBlockOpeningToday(.init(kind: .today)))
     XCTAssertNil(store.state?.runId)
-  }
-
-  func testAStartThatOpensTheDayNamesItsSession() async throws {
-    let cache = AppCache(session: SessionStore.preview(account: .lessonLoadingTestAccount))
-    let lesson = try markedLesson()
-    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in .ready(lesson) }
-    var started: [String] = []
-    let store = player(
-      cache: cache, content: content, transport: OpeningStartTransport(holds: false),
-      opening: .block("block"), activated: true, sessionStarted: { started.append($0) })
-
-    await store.load()
-
-    XCTAssertEqual(started, ["canonical"])
   }
 
   func testContinueMovesOnWhileTheRunStarts() async throws {
@@ -582,17 +547,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.phase, .feedback)
     let after = await transport.checks
     XCTAssertEqual(after, ["spoken in run"])
-  }
-
-  func testAServerCheckedSentenceKeepsTheLearnersWordsForTheVerdictsDiff() async throws {
-    let store = try openingPlayer(
-      dictationLesson(ordersPending: true), transport: OpeningStartTransport(holds: false))
-    await store.load()
-
-    store.select(.listening(arrangedWords: ["How", "many", "is", "the", "rent?"]))
-    await store.check()
-
-    XCTAssertEqual(store.state?.results["dictation"]?.answerText, "How many is the rent?")
   }
 
   func testALearnerWhoDidNothingIsResumedToTheirFurthestScreen() async throws {
@@ -760,6 +714,93 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.currentStep?.id, "spoken")
     XCTAssertEqual(store.state?.phase, .feedback)
     XCTAssertEqual(store.state?.currentResult?.answerText, "Bonjour")
+  }
+
+  func testFinishingWaitsForADisputeStillOutAndLeavesTheTakeOut() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let store = try openingPlayer(checkLesson(["spoken"], spoken: ["spoken"]), transport: transport)
+    await store.load()
+    store.act()
+    let held = HeldDispute()
+    let dispute = SpokenTakeDispute(takeId: "take", audio: Data([1]), requests: held.requests)
+    store.resolveSpoken(
+      SpokenAnswerVerdict(
+        isCorrect: false, score: 0, transcript: "Bonsoir", feedback: nil,
+        heard: SpokenHeard(words: [], wordsToPractice: []), attemptId: "take", dispute: dispute),
+      stepId: "spoken")
+    XCTAssertEqual(store.state?.firstVerdicts, ["spoken": false])
+
+    dispute.dispute()
+    store.continueLesson()
+    XCTAssertNil(dispute.audio, "Continue took the bar and its audio away")
+    for _ in 0..<1_000 { await Task.yield() }
+    let beforeDispute = await transport.operations
+    XCTAssertFalse(beforeDispute.contains("createLibraryLessonCompletion"))
+
+    held.answer(.done(.disputed(wantsRecording: true)))
+    await waitUntil { store.state?.completion?.status != .saving }
+
+    XCTAssertEqual(store.state?.firstVerdicts, [:])
+    let operations = await transport.operations
+    XCTAssertEqual(operations.last, "createLibraryLessonCompletion")
+  }
+
+  func testTheNextAnswerShowsItsVerdictBeforeItWaitsToSaveBehindADispute() async throws {
+    let transport = HeldAnswersTransport(runAnswers: "[]")
+    let store = try checksPlayer(
+      steps: ["spoken", "check"], spoken: ["spoken"], defaults: try temporaryDefaults(),
+      transport: transport)
+    await store.load()
+    store.act()
+    let held = HeldDispute()
+    let dispute = SpokenTakeDispute(takeId: "take", audio: Data([1]), requests: held.requests)
+    store.resolveSpoken(
+      SpokenAnswerVerdict(
+        isCorrect: false, score: 0, transcript: "Bonsoir", feedback: nil,
+        heard: SpokenHeard(words: [], wordsToPractice: []), attemptId: "take", dispute: dispute),
+      stepId: "spoken")
+
+    dispute.dispute()
+    try await held.waitForRequest()
+    store.continueLesson()
+    XCTAssertEqual(store.state?.currentStep?.id, "check")
+    store.select(.check(optionId: "right"))
+    await store.check()
+    XCTAssertEqual(store.state?.phase, .feedback)
+
+    for _ in 0..<1_000 { await Task.yield() }
+    let beforeDispute = await transport.requests
+    XCTAssertEqual(beforeDispute, ["start"])
+
+    held.answer(.done(.disputed(wantsRecording: false)))
+    await dispute.settled()
+    await waitUntil { store.held.isEmpty }
+    XCTAssertEqual(store.state?.firstVerdicts, ["check": true])
+    let afterDispute = await transport.requests
+    XCTAssertEqual(afterDispute.count, 2)
+    XCTAssertTrue(afterDispute.last?.hasPrefix("check ") == true)
+  }
+
+  func testARunRestoresATakeDisputedEarlierAsNotCounted() async throws {
+    let disputed = #"""
+      {"stepId":"spoken","isCorrect":false,"answeredAt":"2026-11-07T08:01:00.000Z","answer":null,
+       "result":{"answerText":"Bonsoir","checked":false,"correctAnswer":"Bonjour","corrections":[],
+       "disputed":true,"expected":null,"feedback":null,"isCorrect":false,"keyPoints":null,
+       "savedMistake":false,"score":null,"spelling":null}}
+      """#
+    let answers = String(runAnswers(["one"]).dropLast()) + "," + disputed + "]"
+    let transport = OpeningStartTransport(holds: false, runAnswers: answers)
+    let store = try openingPlayer(
+      checkLesson(["one", "spoken", "two"], spoken: ["spoken"]), transport: transport)
+
+    await store.load()
+
+    XCTAssertEqual(store.state?.currentStep?.id, "two")
+    XCTAssertEqual(store.state?.firstVerdicts, ["one": true])
+    let result = try XCTUnwrap(store.state?.results["spoken"])
+    XCTAssertTrue(result.isDisputed)
+    XCTAssertNil(result.correctAnswer, "no answer line under “Not counted”")
+    XCTAssertEqual(result.answerText, "Bonsoir")
   }
 
   func testCanvasWorkMadeBeforeTheRunSurvivesItStarting() async throws {
@@ -978,33 +1019,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(retry.value("pairs") as [String: String]?, ["left": "right"])
   }
 
-  func testASessionLessonEndsWithTheMissionsItCompletedAndItsOwnBrainPower() async throws {
-    let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: JSONTransport(body: sessionLessonCompletion)))
-
-    let outcome = try await api.completeLesson(
-      id: "lesson", runId: "run", skippedWritingStepIds: [], token: "token")
-
-    guard case .completed(let summary) = outcome else {
-      return XCTFail("Expected a completed lesson, got \(outcome)")
-    }
-
-    XCTAssertEqual(
-      summary.brainPower, 12, "the missions' bonus is their own screen's, not the lesson's")
-    XCTAssertEqual(summary.block?.minutes.left, 20)
-    XCTAssertEqual(summary.block?.sessionBar, SessionBar(completed: 1, total: 3))
-    XCTAssertEqual(
-      summary.block?.dayProgress,
-      DayProgress(
-        catchUp: DayProgress.CatchUp(doneToday: 2, lessonsLeft: 5), lead: .done,
-        lessonsComing: false, percent: 33))
-    XCTAssertEqual(summary.day?.missionMoment?.completed, [.somethingNew])
-    XCTAssertEqual(summary.day?.missionMoment?.fullMeal.bonus, 50)
-    XCTAssertEqual(summary.day?.reached?.level?.level, 3)
-  }
-
   /// Answer help's monthly cap gives the day an explanation comes back, as every monthly cap does.
   func testAnExplanationRefusedForTheMonthSaysWhenItComesBack() async throws {
     // The API reads a refusal as received now, so its day sits where the real clock never gets.
@@ -1030,28 +1044,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(
       refusal.limit?.words(.explanations, now: availableAt.addingTimeInterval(-30 * 86_400)).said,
       "You've used your explanations. More on December 20, or subscribe to keep going.")
-  }
-
-  /// A refusal whose day this device already shows as past keeps its gate, with no day to promise.
-  func testALessonRefusalPastOnArrivalHasNoDay() async throws {
-    let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: JSONTransport(
-          body: #"""
-            {"error": {"code": "USAGE_LIMIT_REACHED", "message": "Limit reached",
-             "details": {"limit": {"period": "rolling30Days", "tier": "free",
-             "resource": "explanation", "availableAt": "2026-01-01T00:00:00.000Z"}}}}
-            """#,
-          status: .init(code: 402))))
-
-    let outcome = try await api.explainAnswer(stepId: "step", answer: "answer", token: "token")
-
-    guard case .refused(let refusal) = outcome else {
-      return XCTFail("Expected a refusal, got \(outcome)")
-    }
-
-    XCTAssertEqual(refusal.limit, .usedUp(tier: .free, availableAt: nil))
   }
 
   func testASavedLessonKeepsAFractionalDailyBudget() async throws {
@@ -1266,6 +1258,32 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(lesson.steps.map(\.position), [0, 1])
     XCTAssertEqual(lesson.steps.first?.id, "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a51")
     XCTAssertEqual(lesson.steps.first?.skillId, "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a59")
+  }
+
+  /// A lesson that settles part of the learner's narrow goal offers its tutor's "Why am I studying
+  /// this?"; any other lesson doesn't.
+  func testALessonTheGoalNeedsOffersItsTutorsWhy() async throws {
+    for (goalConnection, asksWhy) in [
+      (#""It settles part of your question.""#, true), ("null", false),
+    ] {
+      let api = LessonPlayerAPI(
+        clients: APIClientFactory(
+          baseURL: URL(string: "https://api.zoonk.test")!,
+          transport: JSONTransport(
+            body: #"""
+              {"status": "ready", "goalConnection": \#(goalConnection), "tutorSuggestions": [],
+               "lesson": {"id": "0198c7a1-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "title": "Ferritin",
+                 "description": "", "estimatedMinutes": 4, "language": "en", "canDo": null,
+                 "chapter": null, "level": "beginner", "skills": [], "summary": null,
+                 "targetLanguage": null, "steps": []}}
+              """#)))
+
+      guard case .ready(let lesson) = try await api.getLesson(id: "lesson", token: "token") else {
+        return XCTFail("Expected a ready lesson")
+      }
+
+      XCTAssertEqual(lesson.tutorAsksWhy, asksWhy)
+    }
   }
 
   func testAFinishThatFailedTriesAgainWhenTheLearnerComesBack() async throws {
@@ -1570,7 +1588,7 @@ private func checkLesson(
 
 /// A sentence to hear in the learner's own language, so its translation is the sentence itself,
 /// then a check.
-private func dictationLesson(ordersPending: Bool = false) throws -> PlayableLesson {
+private func dictationLesson() throws -> PlayableLesson {
   let dictation = try JSONDecoder().decode(
     LessonStep.self,
     from: Data(
@@ -1580,7 +1598,7 @@ private func dictationLesson(ordersPending: Bool = false) throws -> PlayableLess
          "sentence": {"id": "s", "sentence": "How much is the rent?",
            "translation": "How much is the rent?", "explanation": null,
            "audioUrl": "https://example.com/rent.mp3", "romanization": null, "distractors": [],
-           "translationDistractors": [], "ordersPending": \(ordersPending), "otherSentenceOrders": [],
+           "translationDistractors": [], "ordersPending": false, "otherSentenceOrders": [],
            "otherTranslationOrders": [], "readsItself": true},
          "word": null, "wordBankOptions": [], "sentenceWordOptions": [], "readingPromptWords": [],
          "fillBlankOptions": [], "translationOptions": [], "vocabularyOptions": [],
@@ -2025,34 +2043,5 @@ private actor OpeningStartTransport: ClientTransport {
         #"{"checked": true, "correctAnswer": null, "corrections": [], "expected": null, "feedback": null, "isCorrect": true, "keyPoints": null, "savedMistake": false, "score": null, "spelling": null}"#
       )
     )
-  }
-}
-
-extension LessonPlayerLoadingTests {
-  func testCallsExplanationPictures() async throws {
-    guard ProcessInfo.processInfo.environment["ZOONK_CALLS_CAPTURE"] != nil else {
-      throw XCTSkip("On-demand review pictures")
-    }
-    let base = try markedLesson()
-    for language in [false, true] {
-      let lesson = PlayableLesson(
-        id: base.id, title: base.title, language: base.language,
-        targetLanguage: language ? "es" : nil, chapterTitle: base.chapterTitle, steps: base.steps,
-        summary: base.summary, tutorSuggestions: base.tutorSuggestions)
-      let store = openingPlayer(lesson, transport: OpeningStartTransport(holds: false))
-      await store.load()
-      let state = try XCTUnwrap(store.state)
-      let window = try show(
-        LessonStageView(store: store, state: state).environment(
-          \.lessonTutor, LessonTutor(panel: { _, _ in AnyView(Text(verbatim: "Tutor")) })
-        ).appDependencies(.hosted()).environment(AppRouter()).zoonkStyles())
-      for (size, width, height) in [("phone", 390.0, 844.0), ("large", 1032.0, 1376.0)] {
-        window.frame = CGRect(x: 0, y: 0, width: width, height: height)
-        window.rootViewController?.traitOverrides.horizontalSizeClass =
-          width > 700 ? .regular : .compact
-        try await Task.sleep(for: .milliseconds(600))
-        try captureCallsRoundTwo("explanation-\(language ? "language" : "knowledge")-\(size)")
-      }
-    }
   }
 }

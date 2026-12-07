@@ -26,6 +26,7 @@ import { getWritingAttemptId } from "./writing-attempt-id";
 import { applyWritingArithmetic, buildWritingFeedback } from "./writing-feedback";
 import { getScoringRowKinds, getWritingGraderSheet } from "./writing-sheet";
 import { indexWritingTasks } from "./writing-task-positions";
+import { findSignedLine } from "./writing-zero";
 
 const GOOD_SHARE = 0.6;
 
@@ -54,6 +55,8 @@ export async function gradeWriting({
   const eligible = ignoredFrom === null ? text : text.slice(0, ignoredFrom);
 
   if (countWords(eligible) < basis.minimumWords || eligible.trim().length === 0) {
+    const signedLine = findSignedLine(eligible);
+
     const evidence: WritingEvidence = {
       awards: [],
       criteria: [],
@@ -62,8 +65,8 @@ export async function gradeWriting({
       limits: [],
       nextStep: null,
       onTopicQuote: null,
-      zeroKind: null,
-      zeroQuote: null,
+      zeroKind: signedLine ? "identification" : null,
+      zeroQuote: signedLine,
       zeroRuleIndex: null,
     };
 

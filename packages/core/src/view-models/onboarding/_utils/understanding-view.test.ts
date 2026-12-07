@@ -41,35 +41,28 @@ async function cardOf({
 }
 
 describe(toUnderstandingView, () => {
-  it("says on the draft that each candidate books the test", async () => {
-    const card = await cardOf({
-      goal: {
-        countryDependent: false,
-        examDay: "booked",
-        examName: `Booked Test ${randomUUID()}`,
-        examTarget: "score",
-        kind: "exam",
-        subject: "the test",
-        title: "Prepare for the test",
-      },
-    });
+  it("keeps a language goal's focus on the card, balanced when the words gave none, and none for a certificate", async () => {
+    const spanish = {
+      countryDependent: false,
+      kind: "language" as const,
+      subject: "Spanish",
+      targetLanguage: "es",
+      title: "Speak Spanish",
+    };
 
-    expect(card?.draft.details).toMatchObject({ examDay: "booked", examTarget: "score" });
-  });
+    const [talk, plain, certificate] = await Promise.all([
+      cardOf({ goal: { ...spanish, languageFocus: "conversation" } }),
+      cardOf({ goal: spanish }),
+      cardOf({ goal: { ...spanish, languageFocus: "conversation", reason: "Pass the DELE B2" } }),
+    ]);
 
-  it("keeps how much a learn goal asks for on the card, beside the draft a client sends back", async () => {
-    const card = await cardOf({
-      goal: {
-        breadth: "bounded",
-        countryDependent: false,
-        kind: "learn",
-        subject: "survivorship bias",
-        title: "Understand survivorship bias",
-      },
-    });
+    expect([talk?.languageFocus, plain?.languageFocus, certificate?.languageFocus]).toStrictEqual([
+      "conversation",
+      "balanced",
+      undefined,
+    ]);
 
-    expect(card?.breadth).toBe("bounded");
-    expect(card?.draft.details).not.toHaveProperty("breadth");
+    expect(talk?.draft.details).not.toHaveProperty("languageFocus");
   });
 
   it("shows an exam's country as the learner said it, as whose exam it is", async () => {
@@ -142,25 +135,5 @@ describe(toUnderstandingView, () => {
 
     expect(card?.examDates).toStrictEqual([NOTICE_DAY]);
     expect(card?.draft.details).not.toHaveProperty("examYear");
-  });
-
-  it("keeps the position the reading recorded beside it, so an exam choice can tell it from a typed one", async () => {
-    const card = await cardOf({
-      goal: {
-        countryDependent: false,
-        examDay: "official",
-        examName: `Civil Service Exam ${randomUUID()}`,
-        examTarget: "position",
-        kind: "exam",
-        subject: "the exam",
-        targetPosition: "Court analyst, information technology",
-        title: "Pass the civil service exam",
-      },
-    });
-
-    expect(card?.draft.details).toMatchObject({
-      positionFromReading: "Court analyst, information technology",
-      targetPosition: "Court analyst, information technology",
-    });
   });
 });

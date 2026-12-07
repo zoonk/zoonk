@@ -49,6 +49,7 @@ function getContextFingerprint(context: LessonQuestionContextInput): unknown[] {
       return [context.kind, context.stepIds ?? []];
     case "step":
       return [context.kind, context.stepId, context.stepNumber];
+    case "call":
     case "chapter":
     case "mock":
     case "plan":

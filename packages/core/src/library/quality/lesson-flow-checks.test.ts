@@ -70,10 +70,6 @@ function guess(question: string, options: [string, ...string[]]): WrittenScreen 
 const guessAfterWorkedExample = planned({ 3: { kind: "guess" } });
 
 describe("checkWrittenLesson's flow checks", () => {
-  it("passes the lesson as written", () => {
-    expect(flowCodes(writtenTemperatureLesson())).toStrictEqual([]);
-  });
-
   it("flags a guess whose question holds its answer or asks for the last screen's result", () => {
     const holds = guess("Does the mark keep going up past zero?", [
       "Keep going up past zero",
@@ -141,16 +137,6 @@ describe("checkWrittenLesson's flow checks", () => {
     ]);
   });
 
-  it("reads the full-width yen mark Intl writes, so yen written two ways is flagged", () => {
-    const fullWidth = explanation("コートは￥2,000です。");
-    const halfWidth = explanation("手袋は¥500です。");
-
-    expect(flowCodes(withScreens({ 1: fullWidth, 4: halfWidth }))).toContainEqual([
-      4,
-      "moneyFormat",
-    ]);
-  });
-
   it("compares how money is written within one currency, never across two", () => {
     const dollars = explanation("A coat costs US$ 200 in winter.");
     const sameDollars = explanation("Gloves cost $ 50 in winter.");
@@ -178,7 +164,6 @@ describe("checkWrittenLesson's flow checks", () => {
         chart: "line",
         kind: "chart",
         series: [{ name: "Temperature", values: [-3, 2] }],
-        source: null,
         title: "A morning warming up",
         unit: "°C",
         valueLabel: "Temperature",
@@ -236,16 +221,6 @@ describe("checkWrittenLesson's flow checks", () => {
     expect(flowCodes(empty, planned({ 4: { visualKind: "table" } }))).toStrictEqual([
       [4, "plannedVisual"],
     ]);
-  });
-
-  it("takes a one-row table comparing before and after as the planned table", () => {
-    const comparison = withScreens({
-      4: explanation(
-        "By noon the mark has climbed past zero.\n\n| Before | After |\n| ---: | ---: |\n| −3 °C | 2 °C |",
-      ),
-    });
-
-    expect(flowCodes(comparison, planned({ 4: { visualKind: "table" } }))).toStrictEqual([]);
   });
 
   it("flags tables with the same columns on two teaching screens in a row, not on a check after them", () => {

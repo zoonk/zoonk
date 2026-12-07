@@ -54,30 +54,6 @@ class TutorApiTest {
         }
 
     @Test
-    fun readsAGoalsConversationsPageByPage() =
-        runTest {
-            server.enqueue(
-                json(
-                    """{"conversations":[{"id":"$CONVERSATION","title":"Why cells?","lastAskedAt":"2026-11-26T09:30:00.000Z"}],"currentId":null,"nextCursor":"$CONVERSATION"}""",
-                ),
-            )
-
-            val page = api.conversations(GOAL, cursor = CONVERSATION, ana)
-
-            val read = server.takeRequest()
-            assertEquals("/v1/goals/$GOAL/buddy/conversations", read.url.encodedPath)
-            assertEquals(CONVERSATION, read.url.queryParameter("cursor"))
-            assertEquals(
-                BuddyConversationList(
-                    listOf(BuddyConversation(CONVERSATION, "Why cells?", kotlin.time.Instant.parse("2026-11-26T09:30:00Z"))),
-                    currentId = null,
-                    nextCursor = CONVERSATION,
-                ),
-                page,
-            )
-        }
-
-    @Test
     fun asksInTheConversationTheAppNamed() =
         runTest {
             server.enqueue(json(question(status = "pending", context = """{"kind":"plan"}""", created = true)))
@@ -110,24 +86,41 @@ class TutorApiTest {
             assertEquals(TutorTurn.About.Answer, asked.turn.about)
         }
 
-    /** The topic line compares turns by part: a saved question matches the step it was asked on, and a removed step keeps its number. */
+    /** Each call keeps its own conversation, whatever its result shows; its questions read back as about the call, not the plan. */
     @Test
-    fun aQuestionsTopicIsItsStepOrItsNumberOnceTheStepIsGone() =
+    fun aCallsQuestionsGoToItsOwnConversation() =
         runTest {
-            val scope = TutorScope.Step(LESSON, STEP, stepNumber = 2)
+            val scope = TutorScope.Call(CALL, GOAL, TutorScope.Call.Kind.Practice(feedback = null))
+            val reviewed =
+                scope.copy(
+                    kind = TutorScope.Call.Kind.Practice(TutorScope.Call.Feedback(missedGoal = true, fix = true, word = "café")),
+                )
             server.enqueue(
-                json(question(status = "pending", context = """{"kind":"step","stepId":"$STEP","stepNumber":2}""", created = true)),
+                json(
+                    """{"questions":[${question(
+                        status = "completed",
+                        context = """{"kind":"call"}""",
+                    )}],"hasMore":false,"id":"$CONVERSATION","lessonId":null,"nextCursor":null}""",
+                ),
             )
-            server.enqueue(json(question(status = "pending", context = """{"kind":"step","stepId":null,"stepNumber":3}""", created = true)))
-            server.enqueue(json(question(status = "pending", context = """{"kind":"step","stepId":null,"stepNumber":4}""", created = true)))
+            server.enqueue(json(question(status = "pending", context = """{"kind":"call"}""", created = true)))
 
+            val thread = api.thread(reviewed.thread, cursor = null, ana)
             val asked = api.ask(scope, "Why?", suggestion = null, REQUEST, ana).turn
-            val gone = api.ask(scope, "Why?", suggestion = null, REQUEST, ana).turn
-            val goneToo = api.ask(scope, "Why?", suggestion = null, REQUEST, ana).turn
 
+            assertEquals(scope.thread, reviewed.thread)
+            assertNotEquals(scope.thread, scope.copy(callId = OTHER_CALL).thread)
+            val read = server.takeRequest()
+            assertEquals("/v1/language-conversations/$CALL/questions", read.url.encodedPath)
+            assertEquals("call", read.url.queryParameter("contextKind"))
+            val sent = server.takeRequest()
+            assertEquals("POST", sent.method)
+            assertEquals("/v1/language-conversations/$CALL/questions", sent.url.encodedPath)
+            val context = Json.parseToJsonElement(sent.body!!.utf8()).jsonObject["context"]!!.jsonObject
+            assertEquals(mapOf("kind" to "call"), context.mapValues { it.value.jsonPrimitive.content })
+            assertEquals(listOf(TutorTurn.About.Call), thread?.turns?.map { it.about })
+            assertEquals(TutorTurn.About.Call, asked.about)
             assertEquals(scope.topic, asked.topic)
-            assertNotEquals(asked.topic, gone.topic)
-            assertNotEquals(gone.topic, goneToo.topic)
         }
 
     @Test
@@ -246,11 +239,11 @@ class TutorApiTest {
         const val GOAL = "6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
         const val CONVERSATION = "2e3d4c5b-6a7f-4b8c-9dae-1f2a3b4c5d6e"
         const val ITEM = "3f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
-        const val LESSON = "1f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
-        const val STEP = "2f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
         const val BLOCK = "4f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
         const val QUESTION = "5f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
         const val FACT = "8f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
         const val REQUEST = "9f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
+        const val CALL = "af1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
+        const val OTHER_CALL = "bf1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
     }
 }

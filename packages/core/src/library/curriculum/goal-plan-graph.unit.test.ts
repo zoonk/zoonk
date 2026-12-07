@@ -84,19 +84,6 @@ describe(toGoalPlanGraph, () => {
     });
   });
 
-  it("stores strategy beside the graph and keeps known empty topics distinct", () => {
-    const extra = graphSkill({ area: "Exam strategy", key: "strategy" });
-
-    const result = toGoalPlanGraph({
-      courseIdsByKey: { math: "course-math" },
-      graph: { ...graph, extraSkills: [extra] },
-      idsByKey: { algebra: "required", strategy: "strategy" },
-    });
-
-    expect(result.skills).toMatchObject([{ skillId: "required", topics: [] }]);
-    expect(result.extraSkills).toMatchObject([{ skillId: "strategy", topics: [] }]);
-  });
-
   it("keeps one entry, at the first place, for graph skills the Library resolved to the same skill", () => {
     const result = toGoalPlanGraph({
       courseIdsByKey: { math: "course-math", physics: "course-physics" },
@@ -136,6 +123,28 @@ describe(toGoalPlanGraph, () => {
     expect(result.skills.map((skill) => [skill.skillId, skill.outcome])).toStrictEqual([
       ["skill-r", true],
       ["skill-p", true],
+    ]);
+  });
+
+  it("keeps the goal's sentence on why it needs a skill, the first copy's when the Library merged two", () => {
+    const explained: PlannedSkillGraph = {
+      ...graph,
+      skills: [
+        graphSkill({ goalConnection: "Algebra solves the force equations.", key: "algebra" }),
+        graphSkill({ goalConnection: "A twin's sentence.", key: "algebra-twin" }),
+        graphSkill({ key: "vectors" }),
+      ],
+    };
+
+    const result = toGoalPlanGraph({
+      courseIdsByKey: { math: "course-math" },
+      graph: explained,
+      idsByKey: { algebra: "skill-a", "algebra-twin": "skill-a", vectors: "skill-v" },
+    });
+
+    expect(result.skills.map((skill) => [skill.skillId, skill.goalConnection])).toStrictEqual([
+      ["skill-a", "Algebra solves the force equations."],
+      ["skill-v", undefined],
     ]);
   });
 

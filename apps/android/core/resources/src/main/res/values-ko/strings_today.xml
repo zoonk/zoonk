@@ -13,6 +13,7 @@
   "study_block_skip_lesson": "c22c91170f6fdaf3a319e5dcabad1376e87ac81b2cebbc81ae30404bdaacdb7e",
   "study_block_skip_practice": "5401724f11f267657e4ae19e936aa93cce05232be71f175f75dbc95cc24643b8",
   "study_block_skip_review": "f3d8565128801cd815a0f0d5c5d6229b041cd5aefd25db348b8724ddd3cfc9b9",
+  "study_block_skip_unit_call": "9a285eef8529dbdf587bdc0c6363d61e6387f042db9232dd804d0eee9e809090",
   "study_block_skip_writing": "a7ffea8c18333598736582f543a409c76f683f13fd1f52c1c5c0e6efd71df0e6",
   "today_add_to_today": "2923e7d0503f01b22042bf049b31e494f72880f508f6afba45db6c4712b47179",
   "today_adjust_your_plan": "7388d7896f0ba317f52a4b11d4b9dee426c95c572e1798bb78b044f7bf51ad05",
@@ -98,6 +99,7 @@
   "today_skipped_count": "c9374539bb4760c66c372285bf514a757df86154f571c7fe2007603151a3daef",
   "today_standing_behind": "44470cf9288fd6f46d261b9a9d597e3725797c48a5c5e778591563e138558f16",
   "today_standing_first_day": "392fc558c266c993f8e6aa95bb2697c04a171a9c796ae431a0ba38b7c9b57fbf",
+  "today_start_goal": "7928edd39720a8720972b82434ff2ab44fd86c33bdb099da274f7b5bf2c803f2",
   "today_start_session": "d93c0c4c503d6fad6923f0763b6dde5ef7a760ccf7e06d93485d55a8d5c9d8b9",
   "today_step_being_written": "4c9040fd40b5f431fe8493c75636c1f5d82721fedd8cd34c11cf36e882c28332",
   "today_step_done": "5a4b1abee341260d4a954a2c58b91ec6f958ad4c6a482cb829ec30cd223ec254",
@@ -229,6 +231,7 @@
     <string name="today_building_plan_detail">1~2분 정도 걸려요. 준비가 끝나면 여기에서 첫날 학습이 바로 열려요.</string>
     <string name="today_quick_explanation">간단한 설명</string>
     <string name="today_continue_draft">계속하기</string>
+    <string name="today_start_goal">목표 시작하기</string>
     <string name="today_week_title">이번 주</string>
     <!-- Read by TalkBack for each day of the week: "Monday: daily time met". -->
     <string name="today_week_day">%1$s: %2$s</string>
@@ -343,6 +346,8 @@
     <string name="study_block_skip_review">오늘 복습 건너뛰기</string>
     <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
     <string name="study_block_skip_writing">오늘 쓰기 건너뛰기</string>
+    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
+    <string name="study_block_skip_unit_call">이 대화 건너뛰기</string>
     <string name="study_block_put_back">오늘 다시 넣기</string>
     <string name="today_step_more_options">%1$s 옵션 더보기</string>
     <string name="today_nothing_left">오늘 남은 학습 없음</string>

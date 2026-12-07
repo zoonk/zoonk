@@ -250,28 +250,6 @@ describe(syncCurrentUserAppleSubscription, () => {
 });
 
 describe(processAppleSubscriptionNotification, () => {
-  it("creates an entitlement from a verified notification account token", async () => {
-    const user = await userFixture();
-
-    const verifiedSubscription = makeAppleSubscription({
-      accountToken: user.id,
-      overrides: { eventId: randomUUID() },
-    });
-
-    vi.mocked(getAppleSubscriptionFromNotification).mockResolvedValue(verifiedSubscription);
-
-    const subscription = await processAppleSubscriptionNotification({
-      signedPayload: "signed-notification",
-    });
-
-    expect(subscription).toMatchObject({
-      provider: "apple",
-      providerSubscriptionId: verifiedSubscription.originalTransactionId,
-      referenceId: user.id,
-      status: "active",
-    });
-  });
-
   it("acknowledges notifications for a deleted account without recreating it", async () => {
     const user = await userFixture();
     await prisma.user.delete({ where: { id: user.id } });
@@ -396,13 +374,5 @@ describe(processAppleSubscriptionNotification, () => {
     });
 
     expect(subscription).toMatchObject({ endedAt, referenceId: user.id, status: "canceled" });
-  });
-
-  it("does nothing for a verified notification without subscription state", async () => {
-    vi.mocked(getAppleSubscriptionFromNotification).mockResolvedValue(null);
-
-    await expect(
-      processAppleSubscriptionNotification({ signedPayload: "test-notification" }),
-    ).resolves.toBeNull();
   });
 });

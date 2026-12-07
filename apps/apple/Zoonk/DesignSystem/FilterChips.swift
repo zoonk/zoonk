@@ -29,6 +29,7 @@ struct FilterChips<ID: Hashable, Label: View>: View {
       .scrollIndicators(.hidden)
       .accessibilityElement(children: .contain)
       .accessibilityLabel(name)
+      .layoutCellControl("chips")
       .onChange(of: selection) { _, selection in
         if accessibilityReduceMotion {
           proxy.scrollTo(selection, anchor: .center)

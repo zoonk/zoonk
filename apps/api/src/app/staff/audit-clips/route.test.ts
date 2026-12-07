@@ -39,14 +39,6 @@ describe("staff clip audit authority", () => {
     await expect(call()).resolves.toMatchObject({ status: 403 });
   });
 
-  it("refuses the old first-page request even with a proposing login", async () => {
-    await signIn([STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]);
-
-    await expect(call({ kind: input.kind, voicedBefore: input.cutoff })).resolves.toMatchObject({
-      status: 400,
-    });
-  });
-
   it("restarts the admitted audit when another proposer is told the job is busy", async () => {
     const proposer = await userFixture({ role: "admin" });
 

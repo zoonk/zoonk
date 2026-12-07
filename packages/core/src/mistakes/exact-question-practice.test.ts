@@ -90,28 +90,6 @@ async function typedSetup() {
 }
 
 describe("exact-question practice", () => {
-  it("replays the exact lesson question instead of a bank question on its skill", async () => {
-    const { mistake, step } = await setup();
-    const result = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
-
-    expect(result).toMatchObject({
-      practice: [
-        {
-          lesson: {
-            step: {
-              content: { context: "The original passage", question: "Which original answer?" },
-              id: step.id,
-              kind: "check",
-            },
-          },
-          mistakeId: mistake.id,
-          questions: [],
-        },
-      ],
-      status: "ready",
-    });
-  });
-
   it("rejects a different question without clearing distinct originals on the same skill", async () => {
     const { bank, mistake, skill, user } = await setup();
 

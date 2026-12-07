@@ -110,6 +110,7 @@ internal class FakeMistakesApi(
     var read: MistakePractice,
     var answer: suspend (MistakePracticeAnswerInput) -> MistakePracticeFeedback = { practiceFeedback() },
     var finish: suspend (MistakePracticeFinishInput) -> MistakePracticeCompletion = { completion() },
+    var speak: suspend () -> com.zoonk.api.models.SpokenAnswerGrade = { error("No spoken fixture") },
 ) : MistakesApi {
     val rawAnswers = mutableListOf<MistakePracticeAnswerInput>()
     val answers get() = rawAnswers.map { (it as MistakePracticeAnswerInput.MistakePracticeAnswerInputItemValue).value }
@@ -140,7 +141,7 @@ internal class FakeMistakesApi(
         answerIds: List<UUID>,
         timeZone: String,
         practiceDurationMs: Long,
-    ): com.zoonk.api.models.SpokenAnswerGrade = error("No spoken fixture")
+    ): com.zoonk.api.models.SpokenAnswerGrade = speak()
 
     override suspend fun finish(
         session: AuthenticatedSession,
@@ -161,10 +162,53 @@ internal fun practiceViewModel(
     key: PracticeKey = PracticeKey(goalId = null),
     sessionId: UUID? = null,
     steps: com.zoonk.android.feature.player.SessionSteps? = null,
+    takes: com.zoonk.android.feature.audio.SpokenTakeApi? = null,
 ): MistakePracticeViewModel {
     val store = MistakesStore(api, cache) { "UTC" }
-    return MistakePracticeViewModel(key, store, choices, sessions, saved, clock, sessionId, steps)
+    val spokenTakes =
+        takes?.let {
+            com.zoonk.android.feature.audio
+                .SpokenTakes(it, cache)
+        }
+    return MistakePracticeViewModel(key, store, choices, sessions, saved, clock, sessionId, steps, spokenTakes)
 }
+
+/** A mistake made on a spoken screen, replayed as the learner said it. */
+internal fun spokenLessonEntry(mistakeId: String): JsonObject {
+    val entry = fixture("mistake-practice-lesson-entry", "mistakeId" to mistakeId, "showing" to showing(mistakeId))
+    val lesson = entry.getValue("lesson").jsonObject
+    val content =
+        JsonObject(
+            mapOf(
+                "language" to JsonPrimitive("es"),
+                "prompt" to JsonPrimitive("Say that you're hungry"),
+                "targetText" to JsonPrimitive("Tengo hambre"),
+            ),
+        )
+    val step = JsonObject(lesson.getValue("step").jsonObject + mapOf("kind" to JsonPrimitive("spokenAnswer"), "content" to content))
+    return JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to step))))
+}
+
+/** A replayed take's grade: [disputeId] while it's wrong and not counted yet, with the run's [feedback]. */
+internal fun spokenReplayGrade(
+    feedback: MistakePracticeFeedback,
+    disputeId: String? = null,
+): com.zoonk.api.models.SpokenAnswerGrade =
+    ApiJson.decodeFromJsonElement(
+        JsonObject(
+            mapOf(
+                "attemptId" to JsonPrimitive(feedback.answerId?.toString() ?: UUID.randomUUID().toString()),
+                "disputeId" to (disputeId?.let(::JsonPrimitive) ?: JsonNull),
+                "explanation" to JsonNull,
+                "isCorrect" to JsonPrimitive(feedback.isCorrect),
+                "practice" to ApiJson.encodeToJsonElement(MistakePracticeFeedback.serializer(), feedback),
+                "score" to JsonPrimitive(if (feedback.isCorrect) 1 else 0),
+                "transcript" to JsonPrimitive("Tengo ambre"),
+                "words" to JsonArray(emptyList()),
+                "wordsToPractice" to JsonArray(emptyList()),
+            ),
+        ),
+    )
 
 /** A learner who hasn't chosen anything for the day; drafts that no account opened are never read from disk. */
 internal fun noChoices() = TodayChoices(DraftStore(File("unused"), CoroutineScope(SupervisorJob())))

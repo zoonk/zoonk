@@ -24,7 +24,13 @@ When a `MATERIAL` block is given, the lesson is built from the learner's own cla
 
 When a `SOURCES` block is given, the lesson's facts come from these official documents (a law, official guidance, a product's documentation): a statement that contradicts them (another number, date, deadline, article, rule, version or name) is an error, even when you remember it differently. Facts they don't cover are checked as usual, and not using a source is never a problem.
 
-The lesson plan was written by another model and its facts can be wrong. A mismatch with the plan is not an error by itself. Check facts against MATERIAL, SOURCES and expert knowledge.
+A chart or plot with `source` null, and an activity whose `data` is `{ "isExample": true }`, shows made-up numbers: its case must be clearly invented or the learner's own, so real places, or a real survey, agency or census named anywhere on the screen, given those numbers is made-up data presented as real.
+{{#data}}
+
+When a `DATA` block is given, it holds official tables the app confirmed cell by cell. A chart or plot with a `source`, and an activity whose `data` names one, was drawn from one of them: its `drawnFrom` names the table and the cells each value came from, and the app copied those values, so the values themselves are right. Check what the screens say about them: a title, label, series name or sentence that names another measure than the table's (its complement, a difference, a ratio, a total, a rescaled value), another population, place or period, or quotes a figure that isn't the cell's printed value, is an error, and so is a cell drawn under the wrong category or point.
+{{/data}}
+
+The lesson plan was written by another model and its facts can be wrong. A mismatch with the plan is not an error by itself. Check facts against MATERIAL, SOURCES{{#data}}, DATA{{/data}} and expert knowledge.
 
 {{#alphabet}}
 

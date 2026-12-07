@@ -4,15 +4,19 @@ import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge-evaluatio
 import { deleteInactiveGuests } from "@zoonk/core/guests/delete-inactive-guests";
 import { checkLevelTestAnswers } from "@zoonk/core/language/level-test/check-level-test-answers";
 import { listOwedLevelTestBankChecks } from "@zoonk/core/language/level-test/check-level-test-bank";
+import { listOwedLevelTestAudio } from "@zoonk/core/language/level-test/prepare-level-test-audio";
 import { type FreshnessTarget } from "@zoonk/core/library/exams/check-freshness";
 import { listDueFreshnessTargets } from "@zoonk/core/library/exams/freshness-checks";
 import { recalibrateItemDifficulties } from "@zoonk/core/library/items/recalibrate-item-difficulty";
 import { listOwedSentenceOrders } from "@zoonk/core/library/language/write-owed-sentence-orders";
 import { deleteRetiredSteps } from "@zoonk/core/library/lessons/lesson-versions";
-import { listOwedPictureChecks } from "@zoonk/core/library/media/check-image-asset";
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
+import {
+  countAbandonedSpokenTakes,
+  deleteExpiredSpokenTakes,
+} from "@zoonk/core/spoken-takes/spoken-take-sweeps";
 
 export async function listDueFreshnessTargetsStep(): Promise<FreshnessTarget[]> {
   "use step";
@@ -26,6 +30,27 @@ export async function deleteInactiveGuestsStep(): Promise<number> {
 
   const { deleted } = await deleteInactiveGuests();
   return deleted;
+}
+
+/** One batch of learners whose held spoken takes nobody moved past in an hour. */
+export async function countAbandonedSpokenTakesStep(): Promise<{
+  counted: number;
+  remaining: boolean;
+}> {
+  "use step";
+
+  const { counted, remaining } = await countAbandonedSpokenTakes();
+  return { counted, remaining };
+}
+
+/** One batch of disputed takes and recordings past retention. */
+export async function deleteExpiredSpokenTakesStep(): Promise<{
+  deleted: number;
+  remaining: boolean;
+}> {
+  "use step";
+
+  return deleteExpiredSpokenTakes();
 }
 
 export async function purgeMemoryFactsStep(): Promise<number> {
@@ -42,18 +67,20 @@ export async function purgeEvaluationRunsStep(): Promise<number> {
   return purged;
 }
 
-export async function listOwedPictureChecksStep(): Promise<string[]> {
-  "use step";
-
-  return listOwedPictureChecks();
-}
-
 export async function listOwedLevelTestBankChecksStep(): Promise<
   { language: string; targetLanguage: string }[]
 > {
   "use step";
 
   return listOwedLevelTestBankChecks();
+}
+
+export async function listOwedLevelTestAudioStep(): Promise<
+  { language: string; targetLanguage: string }[]
+> {
+  "use step";
+
+  return listOwedLevelTestAudio();
 }
 
 export async function listOwedSentenceOrdersStep(): Promise<string[]> {

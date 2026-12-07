@@ -1,11 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  fillPromptLanguages,
-  getLanguagePromptContext,
-  getPromptLanguageName,
-} from "./prompt-language";
+import { fillPromptLanguages, getPromptLanguageName } from "./prompt-language";
 
 describe(getPromptLanguageName, () => {
   it("falls back to localized language names for languages outside the app locale set", () => {
@@ -27,14 +23,10 @@ describe(getPromptLanguageName, () => {
     expect(getPromptLanguageName({ language: "es", region: "MX" })).toBe("Español de México");
     expect(getPromptLanguageName({ language: "en", region: "US" })).toBe("US English");
   });
-});
 
-describe(getLanguagePromptContext, () => {
-  it("builds target and user language names for language-learning prompts", () => {
-    expect(getLanguagePromptContext({ targetLanguage: "ar", userLanguage: "pt" })).toStrictEqual({
-      targetLanguageName: "Árabe",
-      userLanguageName: "Português Brasileiro",
-    });
+  it("keeps the language's name for a country that doesn't speak it", () => {
+    expect(getPromptLanguageName({ language: "en", region: "FR" })).toBe("US English");
+    expect(getPromptLanguageName({ language: "pt", region: "DE" })).toBe("Português Brasileiro");
   });
 });
 
@@ -48,6 +40,16 @@ describe(fillPromptLanguages, () => {
           "Talk in {{TARGET_LANGUAGE}}. Title in {{LEARNER_LANGUAGE}}, label in {{TARGET_LANGUAGE}}.",
       }),
     ).toBe("Talk in Español de México. Title in US English, label in Español de México.");
+  });
+
+  it("names the variety of the country the learner's content is written for", () => {
+    expect(
+      fillPromptLanguages({
+        learnerLanguage: "en",
+        learnerRegion: "CA",
+        template: "Write in {{LEARNER_LANGUAGE}}.",
+      }),
+    ).toBe("Write in English (Canada).");
   });
 
   it("names only the learner's language when nothing is practiced", () => {

@@ -270,6 +270,56 @@ describe("country onboarding lifecycle", () => {
       ).not.toContain("contentCountry");
     },
   );
+
+  it("takes the countries to offer for a shared exam name from the stored card, never the request", async () => {
+    const user = await userFixture();
+    const title = "Prepare for the Matura";
+
+    const card = await onboardingDraftFixture({
+      understanding: {
+        goals: [
+          {
+            contentCountry: null,
+            countryDependent: true,
+            draft: { details: { examName: "Matura" }, kind: "exam", title },
+            examCountries: ["PL", "AT"],
+          },
+        ],
+        status: "goals",
+      },
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+
+    const created = await createGoals({
+      dailyMinutes: 15,
+      goals: [
+        {
+          details: { examCountries: ["US"], examName: "Matura", onboardingId: card.id },
+          kind: "exam",
+          language: "en",
+          prompt: "I want to pass the Matura",
+          title,
+        },
+      ],
+    });
+
+    if (created.status !== "created" || !created.goals[0]) {
+      throw new Error("Expected the exam goal to start");
+    }
+
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: created.goals[0].id } });
+
+    expect(saved).toMatchObject({
+      contentCountry: null,
+      details: { countryDependent: true, examCountries: ["PL", "AT"] },
+    });
+
+    expect(
+      getMissingQuestions({ details: created.goals[0].details, kind: "exam", targetDate: null }),
+    ).toContain("contentCountry");
+  });
 });
 
 describe("country rebuild continuity", () => {

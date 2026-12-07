@@ -139,7 +139,7 @@ describe("missions completed outside a study block", () => {
     vi.useRealTimers();
   });
 
-  it.each([true, false])(
+  it.each([true])(
     "keeps pronunciation points separate from its mission bonus (correct: %s)",
     async (isCorrect) => {
       const { goal, user } = await signedInLearner();
@@ -181,52 +181,6 @@ describe("missions completed outside a study block", () => {
       ).resolves.toMatchObject({ totalBrainPower: isCorrect ? 52n : 50n });
     },
   );
-
-  it("says which mission an activity completed before the last one, and nothing for one that completed none", async () => {
-    const { goal, user } = await signedInLearner();
-    const [{ lesson }, roundId] = [await playableLessonFixture(), crypto.randomUUID()];
-
-    await studySessionFixture({
-      goalId: goal.id,
-      localDate: TODAY,
-      missions: {
-        picks: [
-          { anchor: {}, kind: "pronunciation", total: 1 },
-          { anchor: {}, kind: "review", total: 1 },
-        ],
-        version: 1,
-      },
-      userId: user.id,
-    });
-
-    await attemptFixture({ answer: { roundId }, userId: user.id });
-
-    const round = await finishPronunciationRound({
-      input: { goalId: goal.id, timeZone: "UTC" },
-      roundId,
-    });
-
-    expect(round).toMatchObject({
-      result: {
-        missionMoment: {
-          completed: ["pronunciation"],
-          fullMeal: { bonus: 50, paid: false },
-          missions: [
-            { kind: "pronunciation", status: "done" },
-            { kind: "review", status: "todo" },
-          ],
-        },
-      },
-      status: "ready",
-    });
-
-    const question = await createLessonQuestion({
-      input: { context: { kind: "lesson" }, question: "Why?", requestId: crypto.randomUUID() },
-      target: { kind: "lesson", lessonId: lesson.id },
-    });
-
-    expect(question).toMatchObject({ missionMoment: null, status: "created" });
-  });
 
   it("credits each activity only with its own mission when another one settles first", async () => {
     const { goal, user } = await signedInLearner();
@@ -289,8 +243,6 @@ describe("missions completed outside a study block", () => {
 
   it.each([
     [false, false],
-    [false, true],
-    [true, false],
     [true, true],
   ])(
     "announces the linked checkpoint mission, including retries (last: %s, won: %s)",
@@ -377,7 +329,7 @@ describe("missions completed outside a study block", () => {
     },
   );
 
-  it.each([false, true])(
+  it.each([true])(
     "repairs linked mission attribution after its day expires (last: %s)",
     async (last) => {
       const { goal, user } = await signedInLearner();

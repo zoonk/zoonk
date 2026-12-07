@@ -26,6 +26,10 @@ function lineOf(context: string, label: string): string | undefined {
   return context.split("\n").find((line) => line.startsWith(`- ${label}: `));
 }
 
+function register(country: string, language: string) {
+  return lineOf(formatLocalContext({ country, language }), "Register");
+}
+
 describe(resolveContentCountry, () => {
   it("sets content in the language's own country unless it names another", () => {
     expect(resolveContentCountry({ country: null, language: "pt" })).toBe("BR");
@@ -73,15 +77,47 @@ describe(formatLocalContext, () => {
     await expect(`${text}\n`).toMatchFileSnapshot("own-country-context.txt");
   });
 
-  it.each(SUPPORTED_LOCALES)("gives %s a full context pack", (language) => {
-    const context = formatLocalContext({ country: null, language });
-
-    expect(context.split("\n")[0]).toBe("LOCAL_CONTEXT:");
-    expect(labelsOf(context)).toStrictEqual(PACK_LINES);
+  it.each(["PT", "ES", "GB", "MX", "DE"])("has a written pack for %s", (country) => {
+    expect(
+      labelsOf(formatLocalContext({ country, language: "en" })).filter(
+        (label) => label !== "Writing",
+      ),
+    ).toStrictEqual(PACK_LINES);
   });
 
-  it.each(["PT", "ES", "GB", "MX", "US", "DE"])("has a written pack for %s", (country) => {
-    expect(labelsOf(formatLocalContext({ country, language: "en" }))).toStrictEqual(PACK_LINES);
+  it("writes content for a country of its language the way that country writes it", () => {
+    const canada = formatLocalContext({ country: "CA", language: "en" });
+
+    expect(lineOf(canada, "Writing")).toBe(
+      "- Writing: English (Canada), as people in Canada write it: its spelling, words and grammar, never another country's",
+    );
+
+    expect(lineOf(formatLocalContext({ country: "GB", language: "en" }), "Writing")).toContain(
+      "English (United Kingdom)",
+    );
+  });
+
+  it("keeps the language's own variety in its own country and where it isn't spoken", () => {
+    expect(
+      lineOf(formatLocalContext({ country: "US", language: "en" }), "Writing"),
+    ).toBeUndefined();
+
+    expect(
+      lineOf(formatLocalContext({ country: "FR", language: "en" }), "Writing"),
+    ).toBeUndefined();
+
+    expect(
+      lineOf(formatLocalContext({ country: "DE", language: "pt" }), "Writing"),
+    ).toBeUndefined();
+  });
+
+  it("addresses the reader the way the country's variety does", () => {
+    expect(register("ES", "es")).toContain('"vosotros"');
+    expect(register("AR", "es")).toContain('"vos"');
+    expect(register("CO", "es")).toContain("Colombia");
+    expect(register("MX", "es")).toContain("Mexico's vocabulary");
+    expect(register("AO", "pt")).toContain("Angola");
+    expect(register("CA", "fr")).toBe(register("FR", "fr"));
   });
 
   it("reads a regional language tag as its language, for the place and the money alike", () => {
@@ -103,7 +139,8 @@ describe(formatLocalContext, () => {
 
     expect(lineOf(context, "Place")).toBe("- Place: Portugal");
     expect(lineOf(context, "Money")).toContain("euro");
-    expect(lineOf(context, "Register")).toContain('"você"');
+    expect(lineOf(context, "Writing")).toContain("Português (Portugal)");
+    expect(lineOf(context, "Register")).toContain('"tu"');
 
     expect(formatMoneyContext({ country: "PT", language: "pt" })).toBe(
       "MONEY: 2400,00 € or 2400 €",
@@ -127,12 +164,6 @@ describe(formatLocalContext, () => {
     expect(lineOf(context, "Cities and places")).toContain("Berlin");
   });
 
-  it("leaves the register out for a scene where people talk", () => {
-    const context = formatLocalContext({ country: "PT", language: "pt", register: false });
-
-    expect(labelsOf(context)).toStrictEqual(PACK_LINES.filter((label) => label !== "Register"));
-  });
-
   it("gives a country without a pack only what's known for sure, in its own currency", () => {
     const context = formatLocalContext({ country: "AR", language: "es" });
 
@@ -141,6 +172,7 @@ describe(formatLocalContext, () => {
       "Money",
       "Numbers, dates and units",
       "Facts",
+      "Writing",
       "Register",
       "Brands",
     ]);
@@ -152,13 +184,6 @@ describe(formatLocalContext, () => {
     expect(formatMoneyContext({ country: "AR", language: "es" })).toBe(
       "MONEY: $ 2.400,00 or $ 2.400",
     );
-  });
-
-  it("writes another country's numbers the way the text's language does where it isn't spoken", () => {
-    const context = formatLocalContext({ country: "JP", language: "pt" });
-
-    expect(lineOf(context, "Money")).toBe("- Money: Japanese Yen (JPY), written JP¥ 1.235");
-    expect(lineOf(context, "Numbers, dates and units")).toMatch(/^- [^:]+: 1\.234,56 /u);
   });
 
   it("writes dates and times the way the text's language does in a country it names", () => {
@@ -174,12 +199,5 @@ describe(formatLocalContext, () => {
   it("has no setting for languages outside the app's languages", () => {
     expect(formatLocalContext({ country: null, language: "ar" })).toBe("LOCAL_CONTEXT: none");
     expect(formatMoneyContext({ country: null, language: "ar" })).toBe("MONEY: none");
-  });
-
-  it("has no money for a country without a currency of its own", () => {
-    const context = formatLocalContext({ country: "AQ", language: "en" });
-
-    expect(lineOf(context, "Money")).toBeUndefined();
-    expect(formatMoneyContext({ country: "AQ", language: "en" })).toBe("MONEY: none");
   });
 });

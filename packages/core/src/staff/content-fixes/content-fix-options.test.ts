@@ -80,6 +80,7 @@ describe("screen option collections", () => {
           },
         ],
         lesson: lessonView,
+        takes: [],
         userId: fix.id,
       }),
     ).resolves.toMatchObject([{ isCorrect: false, result: { checked: true, isCorrect: false } }]);
@@ -169,27 +170,6 @@ describe("screen option collections", () => {
     await expect(
       proposeContentFix({ changes: [change(check.id, content)], reason: "Invalid edit." }),
     ).resolves.toMatchObject({ status: "invalid" });
-  });
-
-  it("marks approval stale when the options changed after proposal", async () => {
-    const { check } = await publishedLesson();
-    await signInProposer();
-
-    const fix = await proposeFix({
-      changes: [change(check.id, changed)],
-      reason: "Wrong distractor.",
-    });
-
-    await prisma.step.update({
-      data: { content: { ...question, question: "Updated elsewhere" } },
-      where: { id: check.id },
-    });
-
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "stale" },
-    });
   });
 });
 

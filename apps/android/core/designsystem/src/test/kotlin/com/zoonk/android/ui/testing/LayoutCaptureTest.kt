@@ -46,17 +46,15 @@ import androidx.compose.ui.window.Dialog
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.FullScreenDialog
-import com.zoonk.android.ui.components.KindMark
-import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.layoutNoWords
+import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.android.ui.theme.withTabularFigures
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -68,7 +66,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -95,59 +92,6 @@ class LayoutCaptureTest {
     @After
     fun restore() {
         shots?.let { System.setProperty("zoonk.shots", it) } ?: System.clearProperty("zoonk.shots")
-    }
-
-    @Test
-    fun enlargedKindMarksStayOnTheirLabelsCapMiddle() {
-        RuntimeEnvironment.setFontScale(2f)
-        val elements =
-            capture {
-                LearnKind.entries.forEach { kind ->
-                    ListRow(headline = { Text(kind.name) }, leading = { KindMark(kind) })
-                }
-            }.elements()
-        elements.filter { it.optString("part") == "row" }.forEach { row ->
-            val own = elements.filter { it.optString("row") == row.getString("id") }
-            val label = own.first { it.optString("part") == "label" }
-            val mark = own.first { it.optString("part") == "mark" }.getJSONArray("ink")
-            val labelMiddle = (label.getDouble("capTop") + label.getDouble("capBottom")) / 2
-            val markMiddle = mark.getDouble(1) + mark.getDouble(3) / 2
-            assertEquals(label.getString("text"), labelMiddle, markMiddle, 1.0 + 0.5 / 3)
-        }
-    }
-
-    @Test
-    @Config(qualifiers = "w700dp-h900dp-xxhdpi")
-    fun aNumberedWrappedRowKeepsItsValueAndChevronAtTheRowCenter() {
-        RuntimeEnvironment.setFontScale(2f)
-        val elements =
-            capture {
-                ListRow(
-                    headline = { Text("How atoms share or transfer electrons to form bonds.") },
-                    lead = { Text("1", style = MaterialTheme.typography.bodyMedium.withTabularFigures()) },
-                    meta = { Text("7 min") },
-                    onClick = {},
-                )
-            }.elements()
-        val row = elements.first { it.optString("part") == "row" }
-        val own = elements.filter { it.optString("row") == row.getString("id") }
-        val label = own.first { it.optString("part") == "label" }
-        val value = own.first { it.optString("part") == "value" }
-        val end = own.first { it.optString("part") == "end" }
-        val rowBounds = row.getJSONArray("bounds")
-        val labelBounds = label.getJSONArray("bounds")
-        val valueBounds = value.getJSONArray("bounds")
-        val endBounds = end.getJSONArray("bounds")
-        val number = own.first { it.optString("part") == "lead" }
-        val numberBounds = number.getJSONArray("bounds")
-        assertTrue(number.has("capTop"))
-        assertTrue(number.has("capBottom"))
-        val middle = rowBounds.getDouble(1) + rowBounds.getDouble(3) / 2
-        assertEquals("The title wraps to two lines", 2, label.getInt("lines"))
-        assertTrue("The value stays beside the title", valueBounds.getDouble(0) >= labelBounds.getDouble(0) + labelBounds.getDouble(2))
-        assertEquals("Number starts on the title’s first line", labelBounds.getDouble(1), numberBounds.getDouble(1), 1.0)
-        assertEquals("Value centre", middle, valueBounds.getDouble(1) + valueBounds.getDouble(3) / 2, 1.0)
-        assertEquals("Chevron centre", middle, endBounds.getDouble(1) + endBounds.getDouble(3) / 2, 1.0)
     }
 
     @Test
@@ -216,6 +160,44 @@ class LayoutCaptureTest {
         )
         assertEquals("label", text.getString("textRole"))
         assertTrue(parts.has("control"))
+    }
+
+    @Test
+    fun aPageTextCarriesItsPagesColumnAndTheLettersItShows() {
+        val parts =
+            capture {
+                Text("Off the page")
+                Column(Modifier.fillMaxWidth().layoutPageMargin(16.dp)) {
+                    Text("Learn Spanish", Modifier.padding(horizontal = 16.dp))
+                    Text("Past the margin")
+                    Row(Modifier.padding(horizontal = 16.dp).clipToBounds().horizontalScroll(rememberScrollState())) {
+                        Text("Monday Tuesday Wednesday Thursday Friday Saturday Sunday Monday Tuesday", softWrap = false)
+                    }
+                    Row(Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                        Text("Biology Chemistry Physics Mathematics History Geography Literature Music", softWrap = false)
+                    }
+                    Row(Modifier.fillMaxWidth().fadingHorizontalScroll(rememberScrollState())) { Text("Nothing to scroll") }
+                }
+            }
+
+        fun text(words: String) = parts.elements().first { it.optString("part") == "text" && it.optString("text").startsWith(words) }
+
+        fun edges(
+            field: String,
+            words: String,
+        ) = text(words).getJSONArray(field).let { listOf(it.getDouble(0), it.getDouble(0) + if (field == "ink") it.getDouble(2) else 0.0) }
+
+        assertFalse(text("Off the page").has("column"))
+        assertEquals(listOf(16.0, 395.0), text("Learn Spanish").getJSONArray("column").let { listOf(it.getDouble(0), it.getDouble(1)) })
+        assertEquals(16.0, edges("ink", "Learn Spanish")[0], 0.5)
+        assertEquals(0.0, edges("ink", "Past the margin")[0], 0.5)
+        val strip = edges("ink", "Monday")
+        assertEquals(16.0, strip[0], 0.5)
+        assertEquals(395.0, strip[1], 0.5)
+        val faded = edges("ink", "Biology")
+        assertEquals(16.0, faded[0], 0.5)
+        assertEquals(395.0, faded[1], 0.5)
+        assertEquals(0.0, edges("ink", "Nothing to scroll")[0], 0.5)
     }
 
     @Test

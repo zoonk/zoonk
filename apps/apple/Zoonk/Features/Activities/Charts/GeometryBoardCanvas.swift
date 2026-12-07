@@ -40,13 +40,6 @@ struct GeometryBoardCanvas: View {
     ChartsCanvas {
       board(reading: reading, summary: summary)
 
-      Text(
-        "Drag a corner to move it one grid step at a time.", tableName: "ActivitiesCharts",
-        comment: "How to use a geometry board"
-      )
-      .typeStyle(.note)
-      .foregroundStyle(.mutedForeground)
-
       sumLine(reading)
         .accessibilityHidden(true)
 
@@ -57,8 +50,7 @@ struct GeometryBoardCanvas: View {
         } label: {
           Label {
             Text(
-              "Back to the start", tableName: "ActivitiesCharts",
-              comment: "Puts a shape's corners back")
+              "Back to the start", tableName: "ActivitiesCharts")
           } icon: {
             Image(systemName: "arrow.counterclockwise")
           }
@@ -132,14 +124,12 @@ struct GeometryBoardCanvas: View {
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
         Text(
-          "Corner \(cornerName(index))", tableName: "ActivitiesCharts",
-          comment: "A movable corner, like Corner A")
+          "Corner \(cornerName(index))", tableName: "ActivitiesCharts")
       )
       .accessibilityValue(
         Text(
           "At \(ActivityNumberFormat.format(point.x)), \(ActivityNumberFormat.format(point.y)). \(summary)",
-          tableName: "ActivitiesCharts",
-          comment: "Where a corner is and what the board measures")
+          tableName: "ActivitiesCharts")
       )
       .accessibilityActions {
         ForEach(Array(moves.enumerated()), id: \.offset) { _, move in
@@ -338,7 +328,7 @@ struct GeometryBoardCanvas: View {
 
   @ViewBuilder
   private func sumLine(_ reading: GeometryBoardModel.Reading) -> some View {
-    let total = hidesTotal ? "?" : ActivityNumberFormat.format(reading.total, unit: unit)
+    let total = ActivityNumberFormat.format(reading.total, unit: unit)
     let isAnswer =
       isChecked
       && {
@@ -348,9 +338,10 @@ struct GeometryBoardCanvas: View {
 
     if fields.measure == .area {
       HStack(alignment: .firstTextBaseline) {
-        Text("Area", tableName: "ActivitiesCharts", comment: "Label of a shape's area")
+        Text("Area", tableName: "ActivitiesCharts")
           .foregroundStyle(.mutedForeground)
-        ChartsReadout(text: total, style: isAnswer ? .successText : .primary)
+        ChartsAskedTotal(
+          total: total, style: isAnswer ? .successText : .primary, hides: hidesTotal)
       }
     } else {
       VStack(alignment: .leading, spacing: 12) {
@@ -364,27 +355,18 @@ struct GeometryBoardCanvas: View {
           .accessibilityHidden(hidesTotal)
         }
 
-        Text(sumText(reading, total: total, isAnswer: isAnswer))
-          .typeStyle(.readout)
-          .minimumScaleFactor(0.6)
-          .lineLimit(2)
+        ChartsSum(
+          parts: reading.parts.indices.map {
+            ChartsSum.Part(
+              text: ActivityNumberFormat.format(reading.parts[$0], unit: unit),
+              style: partColor($0, reading: reading))
+          },
+          total: total,
+          totalStyle: isAnswer
+            ? .successText : fields.measure == .pythagoras ? .vizHighlight : .primary,
+          hidesTotal: hidesTotal)
       }
     }
-  }
-
-  private func sumText(_ reading: GeometryBoardModel.Reading, total: String, isAnswer: Bool)
-    -> AttributedString
-  {
-    var sum = reading.parts.indices.reduce(into: AttributedString()) { sum, index in
-      var part = AttributedString(ActivityNumberFormat.format(reading.parts[index], unit: unit))
-      part.foregroundColor = partColor(index, reading: reading)
-      sum += index == 0 ? part : AttributedString(" + ") + part
-    }
-    var totalText = AttributedString(total)
-    totalText.foregroundColor =
-      isAnswer ? Color.successText : fields.measure == .pythagoras ? Color.vizHighlight : .primary
-    sum += AttributedString(" = ") + totalText
-    return sum
   }
 
   private func describe(_ reading: GeometryBoardModel.Reading) -> String {
@@ -396,29 +378,27 @@ struct GeometryBoardCanvas: View {
     case .angleSum:
       return hidesTotal
         ? String(
-          localized: "Angles: \(parts).", table: "ActivitiesCharts", comment: "For VoiceOver")
+          localized: "Angles: \(parts).", table: "ActivitiesCharts")
         : String(
-          localized: "Angles: \(parts), adding up to \(total).", table: "ActivitiesCharts",
-          comment: "For VoiceOver")
+          localized: "Angles: \(parts), adding up to \(total).", table: "ActivitiesCharts")
     case .perimeter:
       return hidesTotal
-        ? String(localized: "Sides: \(parts).", table: "ActivitiesCharts", comment: "For VoiceOver")
+        ? String(localized: "Sides: \(parts).", table: "ActivitiesCharts")
         : String(
           localized: "Sides: \(parts), adding up to a perimeter of \(total).",
-          table: "ActivitiesCharts", comment: "For VoiceOver")
+          table: "ActivitiesCharts")
     case .area:
       return hidesTotal
         ? ""
-        : String(localized: "Area: \(total).", table: "ActivitiesCharts", comment: "For VoiceOver")
+        : String(localized: "Area: \(total).", table: "ActivitiesCharts")
     case .pythagoras:
       return hidesTotal
         ? String(
-          localized: "Squares on the two shorter sides: \(parts).", table: "ActivitiesCharts",
-          comment: "For VoiceOver")
+          localized: "Squares on the two shorter sides: \(parts).", table: "ActivitiesCharts")
         : String(
           localized:
             "Squares on the two shorter sides: \(parts). Square on the longest side: \(total).",
-          table: "ActivitiesCharts", comment: "For VoiceOver")
+          table: "ActivitiesCharts")
     }
   }
 }
@@ -465,8 +445,7 @@ private struct AngleFan: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       Text(
-        "Tear off the corners and put them side by side", tableName: "ActivitiesCharts",
-        comment: "Above a geometry board's corners laid side by side"
+        "Tear off the corners and put them side by side", tableName: "ActivitiesCharts"
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
@@ -509,12 +488,10 @@ private struct AngleFan: View {
         Group {
           if isTriangle {
             Text(
-              "a straight line", tableName: "ActivitiesCharts",
-              comment: "What a triangle's angles fill")
+              "a straight line", tableName: "ActivitiesCharts")
           } else {
             Text(
-              "a full turn", tableName: "ActivitiesCharts",
-              comment: "What a quadrilateral's angles fill")
+              "a full turn", tableName: "ActivitiesCharts")
           }
         }
         .typeStyle(.note)

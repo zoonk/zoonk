@@ -1,9 +1,8 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { daysBetween, toIsoDate } from "./plan-calendar";
 import { type MovedEvent } from "./plan-state";
 import { isSpareDay } from "./practice-days";
 import { type PlanDay, type ScheduledEvent } from "./schedule-units";
-
-const DAYS_PER_WEEK = 7;
 
 export const MIN_DAYS_APART = 3;
 

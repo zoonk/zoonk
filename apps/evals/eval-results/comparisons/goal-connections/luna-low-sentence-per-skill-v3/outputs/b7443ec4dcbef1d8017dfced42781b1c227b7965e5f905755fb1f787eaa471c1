@@ -1,0 +1,84 @@
+{
+  "connections": [
+    {
+      "connection": "Reconhecer a Selic como referência separa a taxa central da economia de outras taxas de juros.",
+      "key": "s1",
+      "skill": "Identificar o que é a Selic"
+    },
+    {
+      "connection": "As operações garantidas por títulos mostram de onde vêm os negócios usados para entender a taxa efetiva.",
+      "key": "s2",
+      "skill": "Explicar operações de um dia com títulos"
+    },
+    {
+      "connection": "Separar a meta anunciada da taxa efetiva evita confundir a decisão do Copom com o resultado das operações.",
+      "key": "s3",
+      "skill": "Distinguir meta Selic e taxa efetiva"
+    },
+    {
+      "connection": "A apuração mostra como os registros elegíveis transformam operações realizadas em uma medida efetiva da Selic.",
+      "key": "s4",
+      "skill": "Explicar a apuração da Selic efetiva"
+    },
+    {
+      "connection": "Relacionar a taxa anual à diária ajuda a interpretar como a Selic se acumula ao longo dos dias úteis.",
+      "key": "s5",
+      "skill": "Relacionar a Selic anual à diária"
+    },
+    {
+      "connection": "Distinguir as funções do Copom e do Banco Central esclarece quem decide a meta e quem atua para executá-la.",
+      "key": "s6",
+      "skill": "Explicar quem define a meta Selic"
+    },
+    {
+      "connection": "A administração da liquidez explica como o Banco Central aproxima a taxa efetiva da meta definida pelo Copom.",
+      "key": "s7",
+      "skill": "Explicar como a meta é executada"
+    },
+    {
+      "connection": "A meta de inflação e os riscos ajudam a entender por que o Copom escolhe determinado rumo para a Selic.",
+      "key": "s8",
+      "skill": "Relacionar a Selic à meta de inflação"
+    },
+    {
+      "connection": "A transmissão pelos gastos e pelo crédito explica como uma decisão sobre a Selic pode influenciar a inflação com o tempo.",
+      "key": "s9",
+      "skill": "Explicar a transmissão da Selic à inflação"
+    },
+    {
+      "connection": "Defasagens, expectativas e choques mostram por que os efeitos da Selic podem ser diferentes do esperado.",
+      "key": "s10",
+      "skill": "Avaliar limites dos efeitos da Selic"
+    },
+    {
+      "connection": "Separar juros nominais de reais esclarece quanto da taxa representa retorno além da inflação.",
+      "key": "s11",
+      "skill": "Distinguir juros nominais e reais"
+    },
+    {
+      "connection": "A relação com os juros do crédito ajuda a entender por que empréstimos não acompanham a Selic automaticamente.",
+      "key": "s12",
+      "skill": "Relacionar a Selic aos juros do crédito"
+    },
+    {
+      "connection": "Distinguir Selic e CDI esclarece como cada referência pode aparecer na comparação de investimentos.",
+      "key": "s13",
+      "skill": "Relacionar Selic, CDI e investimentos"
+    },
+    {
+      "connection": "O Tesouro Selic mostra como a taxa de referência afeta um investimento e por que seu retorno líquido pode divergir.",
+      "key": "s14",
+      "skill": "Interpretar o rendimento do Tesouro Selic"
+    },
+    {
+      "connection": "Consultar comunicados e dados ajuda a separar a decisão vigente sobre a Selic das expectativas e opiniões.",
+      "key": "s15",
+      "skill": "Consultar e interpretar decisões sobre a Selic"
+    },
+    {
+      "connection": "A decisão, suas razões e as incertezas se juntam para interpretar possíveis efeitos da Selic sobre inflação, crédito e investimentos.",
+      "key": "s16",
+      "skill": "Interpretar uma decisão sobre a Selic"
+    }
+  ]
+}

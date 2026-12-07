@@ -3,14 +3,9 @@ import { type Attempt, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
   type GradeSpokenAnswerResult,
-  spokenAnswerGradeSchema,
+  recordingGradeSchema,
 } from "../../library/language/spoken-answer-contract";
 import { finishPracticeAnswer, readPracticeFeedback } from "./practice-feedback";
-
-export const recordingGradeSchema = spokenAnswerGradeSchema.omit({
-  attemptId: true,
-  practice: true,
-});
 
 export type RecordingInput = Parameters<typeof finishPracticeAnswer>[0]["input"] & {
   timeZone: string;
@@ -41,6 +36,16 @@ export async function replaySpokenPractice({
     return null;
   }
 
-  const practice = await finishPracticeAnswer({ attempt, feedback, input, mistakeId });
-  return { grade: { ...grade.data, attemptId: attempt.id, practice }, status: "graded" };
+  const practice = await finishPracticeAnswer({
+    attempt,
+    feedback,
+    input,
+    mistakeId,
+    replayed: true,
+  });
+
+  return {
+    grade: { ...grade.data, attemptId: attempt.id, disputeId: null, practice },
+    status: "graded",
+  };
 }

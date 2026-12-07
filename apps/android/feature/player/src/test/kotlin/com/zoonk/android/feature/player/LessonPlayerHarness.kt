@@ -29,6 +29,8 @@ import com.zoonk.android.feature.activities.code.CodeSandbox
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.code.ScriptedCodeRuns
+import com.zoonk.android.feature.audio.FakeSpokenTakeApi
+import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.previewSpeech
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.FakeCatalogApi
@@ -65,8 +67,6 @@ internal class LessonPlayerHarness(
     val session = FakeSession(ana)
     var closed = 0
     val replaced = mutableListOf<AppRoute>()
-    var tutorOpen = false
-        private set
     lateinit var api: FakeLessonPlayerApi
     val catalogApi = FakeCatalogApi()
     lateinit var catalog: CatalogStore
@@ -79,6 +79,9 @@ internal class LessonPlayerHarness(
     /** What Android keeps for the screen when it closes the app in the background; a view model opened again reads it. */
     var saved = SavedStateHandle()
     lateinit var viewModel: LessonPlayerViewModel
+
+    /** Where "I said it right" and its recording go. */
+    val takesApi = FakeSpokenTakeApi()
 
     /** The code templates' sandbox; by default one whose page can't open. */
     var codeSandbox: (CoroutineScope) -> CodeSandbox = { CodeSandbox(openPage = { null }, scope = it) }
@@ -103,7 +106,6 @@ internal class LessonPlayerHarness(
         layoutDirection: LayoutDirection? = null,
         withTutor: Boolean = false,
         tutorAsIcon: Boolean = false,
-        tutorCanAsk: Boolean = true,
         withSpeech: Boolean = false,
         targetLanguage: String? = null,
         heldAnswer: LessonAnswer? = null,
@@ -136,6 +138,7 @@ internal class LessonPlayerHarness(
                 lessonStarted = catalog.lessonStarted[LESSON_ID],
                 chapters = chapters,
                 saved = saved,
+                takes = SpokenTakes(takesApi, cache),
             )
         }
         viewModel = newViewModel()
@@ -170,12 +173,7 @@ internal class LessonPlayerHarness(
                         tutor =
                             if (withTutor) {
                                 val identity = TutorIdentity("Sam", look = BuddyLook().takeIf { tutorAsIcon })
-                                LessonTutor(
-                                    identity,
-                                    LESSON_SUGGESTIONS,
-                                    canAsk = tutorCanAsk,
-                                ) { _, open, _, _, _, onOpenChange ->
-                                    androidx.compose.runtime.SideEffect { tutorOpen = open }
+                                LessonTutor(identity, LESSON_SUGGESTIONS) { _, _, _, _, _, onOpenChange ->
                                     if (tutorAsIcon) {
                                         OutlinedIconButton(
                                             onClick = { onOpenChange(true) },

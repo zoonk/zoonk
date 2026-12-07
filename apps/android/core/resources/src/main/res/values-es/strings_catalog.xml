@@ -32,6 +32,7 @@
   "catalog_expand": "1c84c872240a1f1fceb062fb190a2a230a6262b24203bf1ed7141eb25e05724c",
   "catalog_go_to_chapter": "3b9f0b4ae6a4d254d6bb7107dd93c0b1303c4cd345636854cb346a57181a57c3",
   "catalog_goal_example": "eb482f3f016c379ceef673c79651dec958cd6395761210d9f2a7894aa3e9001c",
+  "catalog_goal_example_enem": "fd92dedb6d4ab9986b5bbd1f74aaabddfdf4c95e5690a70027125432c4708471",
   "catalog_guess_chip": "ba3394d452fe426c87626e60228317457c1b53be130c2c06d86fae443563a76f",
   "catalog_guess_note": "de655001bd568dff6e289016fe79e0186fca5f7de903765485049054e773179b",
   "catalog_ideas": "23fccdad6aa5313ac47189546363e0a6d3bcd9bbe3d9e74cd92844d4649ad20b",
@@ -60,7 +61,6 @@
   "catalog_plan_weeks": "039feedf6282fe7a2f21907632771076a1cdfd8c0c53999a8963a35ad8a19759",
   "catalog_plan_whole_course": "f55a3acd95a34c7d0ae98648a2166908c5fc20124dd721a599ad417190c0ea81",
   "catalog_quick_question": "07cd4b665a08cc110daab18ae9e62c39c1a7f1e30a9b4b8f3b8bc35d702b313a",
-  "catalog_short_lessons": "3c364b9c307cb845bd413b269df2c572a4a1df4cb5a56cf8b23eec8a3ff69c0c",
   "catalog_show_fewer_chapters": "fa8a485bd19c7ce75defa12655e70f3548d76556238ec652e1dfe94b86c6efe0",
   "catalog_show_more_chapters": "e63c46970d71efba80a94901357aedb01f8b1e7df8604f7dbd867e9692082ed6",
   "catalog_start_free": "df701108d0948617446fca8616b52b71c14e9dcac83b3821ae62bd7a1c232ef0",
@@ -113,6 +113,7 @@
     <string name="catalog_category_title">Cursos de %1$s</string>
     <!-- The goal box's example after "I want to", so it starts in lowercase. "Data analyst" is the job the learner wants. -->
     <string name="catalog_goal_example">convertirme en analista de datos para junio</string>
+    <string name="catalog_goal_example_enem">prepararme para el EXANI-II de noviembre</string>
     <string name="catalog_subtitle">Empieza con un curso o cuéntale a Zoonk para qué te estás preparando.</string>
     <string name="catalog_all">Todos</string>
     <string name="catalog_categories">Categorías de cursos</string>
@@ -184,11 +185,6 @@
         <item quantity="one">%1$d capítulo</item>
         <item quantity="many">%1$d capítulos</item>
         <item quantity="other">%1$d capítulos</item>
-    </plurals>
-    <plurals name="catalog_short_lessons">
-        <item quantity="one">%1$d lección corta</item>
-        <item quantity="many">%1$d lecciones cortas</item>
-        <item quantity="other">%1$d lecciones cortas</item>
     </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
     <string name="catalog_level_unwritten">Los capítulos estarán listos cuando llegues a este nivel.</string>

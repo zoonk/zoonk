@@ -18,14 +18,49 @@ import { GUEST_OUT_OF_HELP } from "../../_test-utils/guest-out-of-help";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { judgeHears } from "../../_test-utils/pronunciation-judge";
 import { getUsageRule } from "../../entitlements/limits";
+import { moveOnFromHeldTakes } from "../../spoken-takes/_test-utils/move-on";
 import { getLanguageTodayView } from "../../view-models/language/get-language-today-view";
 import { answerPronunciationReview } from "./answer-pronunciation-review";
 import { finishPronunciationRound } from "./finish-pronunciation-round";
 import { getPronunciationReviews } from "./get-pronunciation-reviews";
-import { schedulePronunciationReviews } from "./schedule-pronunciation-reviews";
+import {
+  findPronunciationReviewWords,
+  schedulePronunciationReviews,
+} from "./schedule-pronunciation-reviews";
 
 const AUDIO = { bytes: ONE_SECOND_RECORDING, mediaType: "audio/webm;codecs=opus" };
 const TIME_ZONE = "America/Sao_Paulo";
+
+/** Schedules a miss's reviews as the write that counts the miss does, in its transaction. */
+async function scheduleReviews({
+  missedIn,
+  targetLanguage,
+  timeZone,
+  userId,
+  userLanguage,
+  words,
+}: {
+  missedIn: string | null;
+  targetLanguage: string;
+  timeZone: string;
+  userId: string;
+  userLanguage: string;
+  words: string[];
+}) {
+  const found = await findPronunciationReviewWords({ missedIn, targetLanguage, words });
+
+  return found
+    ? prisma.$transaction((tx) =>
+        schedulePronunciationReviews(tx, {
+          found,
+          now: new Date(),
+          timeZone,
+          userId,
+          userLanguage,
+        }),
+      )
+    : [];
+}
 
 /** Queues what the transcriber writes, then what the no-speech check hears. */
 function mockTranscripts(...texts: string[]) {
@@ -104,7 +139,7 @@ describe(schedulePronunciationReviews, () => {
 
     vi.useFakeTimers({ now: new Date("2026-09-28T00:30:00.000Z"), toFake: ["Date"] });
 
-    const ids = await schedulePronunciationReviews({
+    const ids = await scheduleReviews({
       missedIn,
       targetLanguage: "en",
       timeZone: TIME_ZONE,
@@ -172,7 +207,7 @@ describe(schedulePronunciationReviews, () => {
       sentenceId: sentence.id,
     });
 
-    const ids = await schedulePronunciationReviews({
+    const ids = await scheduleReviews({
       missedIn: sentence.sentence,
       targetLanguage: "tr",
       timeZone: TIME_ZONE,
@@ -194,7 +229,7 @@ describe(schedulePronunciationReviews, () => {
     await spokenStep({ organizationId: word.organizationId, sentence: `${word.word}!` });
 
     const schedule = (missedIn: string | null) =>
-      schedulePronunciationReviews({
+      scheduleReviews({
         missedIn,
         targetLanguage: "en",
         timeZone: TIME_ZONE,
@@ -218,7 +253,7 @@ describe(schedulePronunciationReviews, () => {
     });
 
     const schedule = () =>
-      schedulePronunciationReviews({
+      scheduleReviews({
         missedIn: `We paid the ${word.word} early.`,
         targetLanguage: "en",
         timeZone: TIME_ZONE,
@@ -253,7 +288,7 @@ describe("pronunciation review writes", () => {
     await spokenStep({ organizationId: word.organizationId, sentence: sentenceOf(word.word) });
 
     const schedule = () =>
-      schedulePronunciationReviews({
+      scheduleReviews({
         missedIn: sentenceOf(word.word),
         targetLanguage: "en",
         timeZone: TIME_ZONE,
@@ -391,16 +426,6 @@ describe(getPronunciationReviews, () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it("shows nothing for a goal that isn't a language", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "learn", userId: user.id });
-    mockSession(user.id);
-
-    await expect(getPronunciationReviews({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "notLanguage",
-    });
   });
 });
 
@@ -540,6 +565,8 @@ describe(answerPronunciationReview, () => {
         ],
       },
     });
+
+    await moveOnFromHeldTakes(user.id);
 
     await expect(
       prisma.pronunciationReview.findUniqueOrThrow({ where: { id: review.id } }),
@@ -762,46 +789,6 @@ describe(finishPronunciationRound, () => {
     expect(Number(progress.totalBrainPower)).toBe(
       finished.status === "ready" ? finished.result.brainPower : -1,
     );
-  });
-
-  it("celebrates the belt and the tenth of Energy a round reaches", async () => {
-    const { goal, user, word } = await learnerWithWord();
-    const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
-    const roundId = crypto.randomUUID();
-
-    await prisma.userProgress.upsert({
-      create: {
-        currentEnergy: 79.95,
-        lastActiveAt: new Date(),
-        totalBrainPower: 2499n,
-        userId: user.id,
-      },
-      update: { currentEnergy: 79.95, lastActiveAt: new Date(), totalBrainPower: 2499n },
-      where: { userId: user.id },
-    });
-
-    mockHeard({ heard: word.word, word: word.word });
-
-    await answerPronunciationReview({
-      audio: AUDIO,
-      fields: {
-        attemptId: crypto.randomUUID(),
-        durationMs: 1500,
-        goalId: goal.id,
-        roundId,
-        timeZone: TIME_ZONE,
-      },
-      reviewId: review.id,
-    });
-
-    await expect(
-      finishPronunciationRound({ input: { goalId: goal.id, timeZone: TIME_ZONE }, roundId }),
-    ).resolves.toMatchObject({
-      result: {
-        ceremony: { key: "yellow", kind: "belt" },
-        reached: { energy: 80, level: { color: "yellow", level: 1 } },
-      },
-    });
   });
 
   it("refuses a round with no answers and another learner's goal", async () => {

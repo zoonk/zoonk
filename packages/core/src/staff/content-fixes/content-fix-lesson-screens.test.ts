@@ -2,7 +2,11 @@ import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-a
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
+import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   answerExplanationFixture,
   libraryStepFixture,
@@ -12,15 +16,18 @@ import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { libraryIds } from "../../../../db/src/prisma/seed/library/library-ids";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
+import { drawActivityData } from "../../library/activities/activity-data";
+import { loadLessonDataTables } from "../../library/data-tables/load-data-tables";
 import { drawnIcon } from "../../library/icons/_test-utils/icon-images";
 import { CURRENT_STEPS, deleteRetiredSteps } from "../../library/lessons/lesson-versions";
+import { regionLiteracyChart } from "../../library/quality/_test-utils/data-tables";
 import { writtenTemperatureLesson } from "../../library/quality/_test-utils/written-lessons";
+import { drawWrittenVisual } from "../../library/quality/_utils/drawn-visuals";
 import {
   approve,
   intro,
@@ -70,38 +77,77 @@ async function apply(changes: object[]) {
 }
 
 describe("publishing one reviewed lesson screen version", () => {
-  it("can check the seeded rent lesson without changing its screens or vocabulary", async () => {
-    const lessonId = libraryIds.lesson("english", "how-much-is-the-rent", "pt");
+  it("records the confirmed table read by each new chart, explore, check and challenge", async () => {
+    const { fields, template } = activityContentFixtures.chartReader;
 
-    const screens = await prisma.step.findMany({
-      orderBy: { position: "asc" },
-      select: { id: true, version: true },
-      where: { lessonId, ...CURRENT_STEPS },
+    const observations = fields.points.map(({ x, y }) => ({
+      column: null,
+      id: String(x),
+      printed: String(y),
+      row: String(x),
+      status: "value",
+      value: y,
+    }));
+
+    const [{ lesson, reading }, skill, chartTable, exploreTable] = await Promise.all([
+      publishedLesson(),
+      skillFixture(),
+      dataTableFixture(),
+      dataTableFixture({ observations, unit: "ppm" }),
+    ]);
+
+    await Promise.all([
+      lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
+      lessonDataTableFixture({ dataTableId: chartTable.id, lessonId: lesson.id }),
+      lessonDataTableFixture({ dataTableId: exploreTable.id, lessonId: lesson.id }),
+    ]);
+
+    const tables = await loadLessonDataTables(lesson.id);
+
+    const { visual } = drawWrittenVisual({
+      tables,
+      visual: regionLiteracyChart({ table: chartTable.id }),
     });
 
-    const [first] = screens;
+    const { content: explore } = drawActivityData({
+      content: {
+        data: { observations: observations.map(({ id }) => id), table: exploreTable.id },
+        fields,
+        template,
+      },
+      tables,
+    });
 
-    if (!first) {
-      throw new Error("Missing the seeded rent lesson screens");
-    }
+    const challenge = challengeCaseFixture();
 
-    await signInProposer();
+    await apply([
+      change(lesson.id, [
+        { id: reading.id },
+        { content: { text: "Regional literacy rates vary.", visual }, kind: "explanation" },
+        { content: { explore, text: "Explore how the rate changes." }, kind: "explanation" },
+        { content: { ...question, visual }, kind: "check" },
+        {
+          content: { ...challenge, nodes: challenge.nodes.map((node) => ({ ...node, visual })) },
+          kind: "challenge",
+        },
+      ]),
+    ]);
+
+    const chartSource = [{ contentHash: chartTable.sourceHash, sourceId: chartTable.sourceId }];
+
+    const exploreSource = [
+      { contentHash: exploreTable.sourceHash, sourceId: exploreTable.sourceId },
+    ];
 
     await expect(
-      proposeContentFix(
-        {
-          changes: [
-            change(
-              lessonId,
-              screens.map(({ id }) => ({ id })),
-              { version: first.version },
-            ),
-          ],
-          reason,
-        },
-        { check: true },
-      ),
-    ).resolves.toStrictEqual({ fixes: expect.any(Array), status: "checked" });
+      prisma.step.findMany({
+        orderBy: { position: "asc" },
+        select: { sources: { select: { contentHash: true, sourceId: true } } },
+        where: { ...CURRENT_STEPS, lessonId: lesson.id },
+      }),
+    ).resolves.toStrictEqual(
+      [[], chartSource, exploreSource, chartSource, chartSource].map((sources) => ({ sources })),
+    );
   });
 
   it("checks a lesson whose kept word gets its recording while the check reads it", async () => {

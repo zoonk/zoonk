@@ -4,6 +4,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CourseLevel } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { censoLiteracyTable, regionLiteracyChart } from "./_test-utils/data-tables";
 import {
   hubMap,
   temperatureGuess,
@@ -11,10 +12,11 @@ import {
   writtenTemperatureLesson,
   writtenTypedAnswer,
 } from "./_test-utils/written-lessons";
-import { checkScreenText, checkWrittenLesson, toReviewedLesson } from "./lesson-code-checks";
+import { checkScreenText, checkWrittenLesson } from "./lesson-code-checks";
 
 type CheckOptions = {
   allowActivityFallback?: boolean;
+  data?: ReturnType<typeof censoLiteracyTable>[];
   language?: string;
   level?: CourseLevel;
   shortAnswers?: boolean;
@@ -205,67 +207,6 @@ describe(checkWrittenLesson, () => {
     ]);
   });
 
-  it("keeps the picture the plan gives a question that calculates, and flags one that shows none", () => {
-    const question = writtenTemperatureLesson().screens[3];
-
-    if (question?.kind !== "mathCheck") {
-      throw new Error("Screen 4 is a math check.");
-    }
-
-    const spec = temperatureSpec();
-
-    const planned = {
-      ...spec,
-      screens: spec.screens.map((screen, index) =>
-        index === 3
-          ? { ...screen, visual: "A thermometer and its scale.", visualKind: "picture" as const }
-          : screen,
-      ),
-    };
-
-    const image = { alt: "A thermometer with a scale.", prompt: "A thermometer with a scale." };
-    const pictured = check(withScreen(3, { ...question, image }), { spec: planned });
-
-    expect(pictured.problems).toStrictEqual([]);
-    expect(pictured.screens[3]?.ok && pictured.screens[3].content).toMatchObject({ image });
-
-    expect(codesOf(writtenTemperatureLesson(), { spec: planned })).toContainEqual([
-      3,
-      "plannedVisual",
-    ]);
-  });
-
-  it("keeps the numbered picture a question asks about, even where the plan drew none", () => {
-    const application = writtenTemperatureLesson().screens[7];
-
-    if (application?.kind !== "check") {
-      throw new Error("Screen 8 is a check.");
-    }
-
-    const image = {
-      alt: "A thermometer from −10 °C to 10 °C: 1 sits low on the scale, 2 at its middle line, 3 just above it.",
-      parts: ["−6 °C mark", "zero mark", "3 °C mark"],
-      prompt: "A thermometer from −10 °C to 10 °C.",
-    };
-
-    const numbered = {
-      ...application,
-      context: null,
-      image,
-      options: [
-        { isCorrect: true, picture: null, reason: "Water freezes at zero.", text: "2" },
-        { isCorrect: false, picture: null, reason: "That's below freezing.", text: "1" },
-        { isCorrect: false, picture: null, reason: "That's above freezing.", text: "3" },
-      ],
-      question: "Which number marks where water freezes?",
-    };
-
-    const shown = check(withScreen(7, numbered));
-
-    expect(shown.problems).toStrictEqual([]);
-    expect(shown.screens[7]?.ok && shown.screens[7].content).toMatchObject({ image });
-  });
-
   it("asks a numbered picture's alt to place each number, and takes other numbers as answers", () => {
     const application = writtenTemperatureLesson().screens[7];
 
@@ -347,52 +288,6 @@ describe(checkWrittenLesson, () => {
     };
 
     expect(codesOf(withScreen(7, samePicture))).toStrictEqual([[7, "visual"]]);
-  });
-
-  it("draws the picture a teaching screen points at, even a diagram the plan didn't ask for", () => {
-    const diagram = explanation(
-      "In the diagram, the arrow climbs from −3 °C to zero, then two more degrees.",
-    );
-
-    const picture = {
-      alt: "A thermometer with an arrow from −3 °C up to 2 °C.",
-      prompt: "A thermometer from −5 °C to 5 °C with an arrow from −3 °C up to 2 °C.",
-    };
-
-    expect(codesOf(withScreen(4, diagram))).toStrictEqual([[4, "visual"]]);
-
-    const shown = check(withScreen(4, { ...diagram, image: picture }));
-
-    expect(shown.problems).toStrictEqual([]);
-    expect(shown.screens[4]?.ok && shown.screens[4].content).toMatchObject({ image: picture });
-
-    const versions = explanation(
-      "Version 1 counts from −3 °C straight to 2 °C; version 2 stops at zero first.",
-    );
-
-    const compared = check(withScreen(4, { ...versions, image: picture }));
-
-    expect(compared.problems).toStrictEqual([]);
-
-    expect(compared.screens[4]?.ok && compared.screens[4].content).toMatchObject({
-      image: picture,
-    });
-  });
-
-  it("keeps the personal example slot of every explanation whose writer left one", () => {
-    const second = {
-      ...explanation("Zero is just a mark on the way up. Count the degrees to zero, then past it."),
-      exampleLineIdea: "Another cold morning.",
-      explore: null,
-    };
-
-    const result = check(withScreen(4, second));
-
-    expect(result.problems).toStrictEqual([]);
-
-    expect(
-      result.screens.map((screen) => screen.ok && "exampleLineSlot" in screen.content),
-    ).toStrictEqual([false, true, false, false, true, false, false, false]);
   });
 
   it("passes a lesson that follows its plan and converts every screen", () => {
@@ -727,23 +622,6 @@ describe(checkWrittenLesson, () => {
     ]);
   });
 
-  it("rejects a check that asks an earlier check's question with other numbers", () => {
-    const application = writtenTemperatureLesson().screens[7];
-
-    if (application?.kind !== "check") {
-      throw new Error("Screen 8 is a check.");
-    }
-
-    const repeated = {
-      ...application,
-      context: null,
-      question:
-        "At 6 am it was −8 °C. By noon it warmed up 11 degrees. What's the temperature now?",
-    };
-
-    expect(codesOf(withScreen(7, repeated))).toStrictEqual([[7, "repeatedQuestion"]]);
-  });
-
   it("keeps the summary card's ideas distinct, and leaves their length to the writer", () => {
     const lesson = writtenTemperatureLesson();
 
@@ -786,36 +664,6 @@ describe(checkWrittenLesson, () => {
 
     expect(codesOf({ ...lesson, summary })).not.toContainEqual([null, "summary"]);
   });
-
-  it("keeps two ideas that differ only in accents, as a grandmother and a grandfather", () => {
-    const lesson = writtenTemperatureLesson();
-
-    const summary = {
-      ideas: [
-        { label: "Avó", text: "Mora no interior." },
-        { label: "Avô", text: "Mora no interior." },
-      ],
-      shape: "hub" as const,
-    };
-
-    expect(codesOf({ ...lesson, summary })).not.toContainEqual([null, "summary"]);
-  });
-});
-
-describe(toReviewedLesson, () => {
-  it("shows the review the ranges practice draws a math check's new numbers from", () => {
-    const lesson = writtenTemperatureLesson();
-    const mathCheck = lesson.screens[3];
-
-    if (mathCheck?.kind !== "mathCheck") {
-      throw new Error("Screen 4 is a calculation.");
-    }
-
-    const reviewed = toReviewedLesson({ lesson, screens: check(lesson).screens });
-
-    expect(reviewed.screens[3]?.content).toMatchObject({ newNumbers: mathCheck.math.variables });
-    expect(reviewed.screens[0]?.content).not.toHaveProperty("newNumbers");
-  });
 });
 
 describe(checkScreenText, () => {
@@ -833,18 +681,54 @@ describe(checkScreenText, () => {
       checkScreenText({ language: "pt", level: "beginner", screen: explanation(text) }),
     ).toStrictEqual([]);
   });
+});
 
-  it("checks one screen on its own in the lesson's language", () => {
-    expect(
-      checkScreenText({
-        language: "pt",
-        level: "beginner",
-        screen: explanation("Nesta lição, 2 + 2 = 5."),
-      }),
-    ).toHaveLength(2);
+describe("charts of real figures", () => {
+  const text = "Most adults read, but how many depends on the region.";
 
-    expect(
-      checkScreenText({ language: "pt", level: "beginner", screen: explanation("Suba 2 graus.") }),
-    ).toStrictEqual([]);
+  it("holds back a chart that names the census without a table behind it", () => {
+    const cited = {
+      ...explanation(text),
+      visual: {
+        axisStart: null,
+        categories: ["North", "Northeast"],
+        categoryLabel: "Region",
+        chart: "bar",
+        kind: "chart",
+        series: [{ name: "Illiteracy", values: [11.7, 2.9] }],
+        source: "IBGE, Censo Demográfico 2022",
+        title: "Illiteracy by region",
+        unit: "%",
+        valueLabel: "Illiteracy rate",
+      },
+    } as WrittenScreen;
+
+    expect(check(withScreen(4, cited)).problems).toContainEqual({
+      code: "visualData",
+      problem: expect.stringContaining('names a source ("IBGE, Censo Demográfico 2022")'),
+      screen: 4,
+    });
+  });
+
+  it("draws a chart picked from DATA with the table's figures, and records the table's source", () => {
+    const table = censoLiteracyTable();
+    const lesson = withScreen(4, { ...explanation(text), visual: regionLiteracyChart() });
+    const checked = check(lesson, { data: [table] });
+
+    expect(checked.problems.filter((problem) => problem.code === "visualData")).toStrictEqual([]);
+
+    expect(checked.screens[4]).toMatchObject({
+      content: {
+        visual: {
+          series: [{ values: [91.84, 85.79, 96.55] }],
+          source: "IBGE, Censo Demográfico 2022",
+          sourceUrl: table.url,
+        },
+      },
+      ok: true,
+      sources: [{ contentHash: table.sourceHash, sourceId: table.sourceId }],
+    });
+
+    expect(codesOf(lesson)).toContainEqual([4, "visualData"]);
   });
 });

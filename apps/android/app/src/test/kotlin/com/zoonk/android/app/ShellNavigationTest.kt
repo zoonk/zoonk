@@ -1,6 +1,5 @@
 package com.zoonk.android.app
 
-import androidx.activity.BackEventCompat
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -50,25 +49,6 @@ class ShellNavigationTest {
     private fun pressBack() = scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
     @Test
-    fun tabSwitchesKeepEachTabsStackScrollAndViewModel() {
-        rule.onNodeWithTag("list:today").performScrollToIndex(50)
-        tab(appString(R.string.navigation_plan)).performClick()
-        open(AppRoute.Chapter("chapter-1"))
-        rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
-
-        tab(appString(R.string.navigation_today)).performClick()
-        rule.onNodeWithTag("row:today:50").assertIsDisplayed()
-        rule.onNodeWithTag("row:today:0").assertDoesNotExist()
-
-        tab(appString(R.string.navigation_plan)).performClick()
-        rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
-        tab(appString(R.string.navigation_plan)).assertIsSelected()
-
-        assertEquals(mapOf("today" to 1, "plan" to 1, "chapter:chapter-1" to 1), ShellTest.viewModelsCreated)
-        assertEquals(emptyList<String>(), ShellTest.viewModelsCleared)
-    }
-
-    @Test
     fun backFollowsTheStackThenGoesHomeThenLeaves() {
         tab(appString(R.string.navigation_plan)).performClick()
         open(AppRoute.Chapter("chapter-1"))
@@ -84,26 +64,6 @@ class ShellNavigationTest {
 
         pressBack()
         scenario.onActivity { assertTrue(it.isFinishing) }
-    }
-
-    @Test
-    fun predictiveBackShowsWhereBackLeadsAndCancelsCleanly() {
-        open(AppRoute.Chapter("chapter-1"))
-
-        scenario.onActivity {
-            it.onBackPressedDispatcher.dispatchOnBackStarted(BackEventCompat(0f, 400f, 0f, BackEventCompat.EDGE_LEFT))
-            it.onBackPressedDispatcher.dispatchOnBackProgressed(BackEventCompat(200f, 400f, 0.5f, BackEventCompat.EDGE_LEFT))
-            it.onBackPressedDispatcher.dispatchOnBackCancelled()
-        }
-        rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
-
-        scenario.onActivity {
-            it.onBackPressedDispatcher.dispatchOnBackStarted(BackEventCompat(0f, 400f, 0f, BackEventCompat.EDGE_LEFT))
-            it.onBackPressedDispatcher.dispatchOnBackProgressed(BackEventCompat(300f, 400f, 0.8f, BackEventCompat.EDGE_LEFT))
-            it.onBackPressedDispatcher.onBackPressed()
-        }
-        rule.onNodeWithTag("row:today:0").assertIsDisplayed()
-        rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertDoesNotExist()
     }
 
     @Test

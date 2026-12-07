@@ -1,0 +1,51 @@
+{
+  "id": 7113,
+  "nome": "Taxa de analfabetismo das pessoas de 15 anos ou mais de idade, por sexo e grupo de idade",
+  "URL": "https://sidra.ibge.gov.br/tabela/7113",
+  "pesquisa": "Pesquisa Nacional por Amostra de Domicílios Contínua anual",
+  "assunto": "Educação",
+  "periodicidade": { "frequencia": "anual", "inicio": 2016, "fim": 2025 },
+  "nivelTerritorial": {
+    "Administrativo": ["N1", "N2", "N14", "N7", "N3"],
+    "Especial": [],
+    "IBGE": []
+  },
+  "variaveis": [
+    {
+      "id": 10267,
+      "nome": "Taxa de analfabetismo das pessoas de 15 anos ou mais de idade",
+      "unidade": "%",
+      "sumarizacao": []
+    },
+    {
+      "id": 10268,
+      "nome": "Coeficiente de variação - Taxa de analfabetismo das pessoas de 15 anos ou mais de idade",
+      "unidade": "%",
+      "sumarizacao": []
+    }
+  ],
+  "classificacoes": [
+    {
+      "id": 2,
+      "nome": "Sexo",
+      "sumarizacao": { "status": true, "excecao": [] },
+      "categorias": [
+        { "id": 6794, "nome": "Total", "unidade": null, "nivel": 0 },
+        { "id": 4, "nome": "Homens", "unidade": null, "nivel": 1 },
+        { "id": 5, "nome": "Mulheres", "unidade": null, "nivel": 1 }
+      ]
+    },
+    {
+      "id": 58,
+      "nome": "Grupo de idade",
+      "sumarizacao": { "status": false, "excecao": [] },
+      "categorias": [
+        { "id": 2795, "nome": "15 anos ou mais", "unidade": null, "nivel": 0 },
+        { "id": 100452, "nome": "18 anos ou mais", "unidade": null, "nivel": 1 },
+        { "id": 108866, "nome": "25 anos ou mais", "unidade": null, "nivel": 2 },
+        { "id": 109012, "nome": "40 anos ou mais", "unidade": null, "nivel": 3 },
+        { "id": 3302, "nome": "60 anos ou mais", "unidade": null, "nivel": 4 }
+      ]
+    }
+  ]
+}

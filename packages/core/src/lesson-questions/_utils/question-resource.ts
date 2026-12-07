@@ -7,6 +7,7 @@ import {
   type LessonQuestionThreadResource,
 } from "../contract";
 import { type TutorToolOffer, tutorToolOfferSchema } from "../tutor-tool-offer-contract";
+import { isAnswerAbandoned } from "./abandoned-answer";
 import { findAboutCheckedAnswer } from "./about-checked-answer";
 
 export const lessonQuestionResourceOmit = { contextSnapshot: true } as const;
@@ -43,8 +44,18 @@ function getContextSummary(question: LessonQuestionResourceSource): LessonQuesti
   return { kind, stepId: question.libraryStepId, stepNumber: question.stepNumber };
 }
 
+/** Country offers saved before lessons followed the country's variety carry a `lessonVariety` key. */
+function withoutLessonVariety(value: unknown): unknown {
+  if (typeof value !== "object" || value === null || !("lessonVariety" in value)) {
+    return value;
+  }
+
+  const { lessonVariety: _retired, ...offer } = value;
+  return offer;
+}
+
 function readToolOffer(value: unknown): TutorToolOffer | null {
-  const parsed = tutorToolOfferSchema.safeParse(value);
+  const parsed = tutorToolOfferSchema.safeParse(withoutLessonVariety(value));
   return parsed.success ? parsed.data : null;
 }
 
@@ -66,7 +77,7 @@ export async function toLessonQuestionResource(
         })
       : null,
     question: question.question,
-    status: question.status,
+    status: isAnswerAbandoned({ now: new Date(), question }) ? "failed" : question.status,
     toolOffer: readToolOffer(question.toolOffer),
     updatedAt: question.updatedAt.toISOString(),
   };

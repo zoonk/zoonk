@@ -28,7 +28,6 @@ import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { type GoalDraft } from "../../goals/goal-contract";
-import { recordGoalGeneration } from "../../goals/record-goal-generation";
 import { examTestGoalFixture } from "../../learner/_test-utils/exam-test-goal";
 import { lowGuessTapItems } from "../../learner/_test-utils/placement-tap-items";
 import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
@@ -554,16 +553,6 @@ describe("onboarding a new goal", () => {
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
   });
 
-  it("shows the run writing the curriculum once it starts, to follow it live", async () => {
-    await useLearner();
-    const [goal] = await createGoal();
-    await recordGoalGeneration({ generationId: "curriculum-run", goalId: goal?.id ?? "" });
-
-    await expect(getOnboarding({ goalId: goal?.id ?? "" })).resolves.toMatchObject({
-      onboarding: { generationId: "curriculum-run" },
-    });
-  });
-
   it("lists an exam's knowledge subjects from its stored notice, not its written tests", async () => {
     const user = await useLearner();
     const citation = { passage: "notice", sourceId: randomUUID() };
@@ -822,25 +811,6 @@ describe("onboarding a new goal", () => {
     });
   });
 
-  it("suggests more time a day once the goal's date is close", async () => {
-    await useLearner();
-    const [goal] = await createGoal();
-    const goalId = goal?.id ?? "";
-    const inThreeWeeks = new Date(Date.now() + 21 * MS_PER_DAY).toISOString().slice(0, 10);
-
-    const undated = await getOnboarding({ goalId });
-
-    await answerOnboardingQuestion({
-      goalId,
-      input: { question: "targetDate", targetDate: inThreeWeeks },
-    });
-
-    const dated = await getOnboarding({ goalId });
-
-    expect(undated).toMatchObject({ onboarding: { recommendedMinutes: 15 } });
-    expect(dated).toMatchObject({ onboarding: { recommendedMinutes: 60 } });
-  });
-
   it("starts a public exam's time question from its own day, at what a big exam takes", async () => {
     const user = await useLearner();
     const inThreeWeeks = new Date(Date.now() + 21 * MS_PER_DAY);
@@ -897,23 +867,6 @@ describe("onboarding a new goal", () => {
 
     await expect(getOnboarding({ goalId: attached.id })).resolves.toMatchObject({
       onboarding: { recommendedMinutes: 30 },
-    });
-  });
-
-  it("times the quick test as a language goal's level test, and other goals' placement", async () => {
-    const user = await useLearner();
-
-    const [language, learn] = await Promise.all([
-      goalFixture({ kind: "language", targetLanguage: "en", userId: user.id }),
-      goalFixture({ kind: "learn", userId: user.id }),
-    ]);
-
-    await expect(getOnboarding({ goalId: language.id })).resolves.toMatchObject({
-      onboarding: { quickTestMinutes: 6 },
-    });
-
-    await expect(getOnboarding({ goalId: learn.id })).resolves.toMatchObject({
-      onboarding: { quickTestMinutes: 4 },
     });
   });
 

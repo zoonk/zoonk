@@ -101,23 +101,6 @@ class LessonVisualTest {
     }
 
     @Test
-    fun crowdedNamesMoveToANumberedKeyAndNoneIsDropped() {
-        val crowded = (0 until 10).map { Offset(150f + it * 0.5f, 80f) to "Country ${it + 1}" }
-
-        val labels = pointLabels(crowded, scene(), ::nameWidth)
-
-        assertEquals(crowded.map { it.second }, labels.key.map { it.label })
-        assertEquals((1..10).map(Int::toString), labels.labels.map { it.text })
-    }
-
-    @Test
-    fun aBareLineMarksOnlyItsEndAndOnlyBesideOtherSeries() {
-        assertEquals(listOf(false, false, true), (0..2).map { drawsDot(Plot.Mark.Line, it, 3, 2) })
-        assertEquals(listOf(false, false, false), (0..2).map { drawsDot(Plot.Mark.Line, it, 3, 1) })
-        assertTrue((0..2).all { drawsDot(Plot.Mark.LineWithPoints, it, 3, 1) && drawsDot(Plot.Mark.Points, it, 3, 1) })
-    }
-
-    @Test
     fun anAxisLabelOnTheYAxisStartsClearOfItsNumbers() {
         val gap = 6f
         val start = axisLabelStart(center = 120f, labelWidth = 20f, left = 120f, width = 900f, inset = gap / 2)
@@ -142,23 +125,27 @@ class LessonVisualTest {
 
     @Test
     fun barNamesStandUnderTheirBarsInAtMostTwoLines() {
-        assertEquals(listOf(listOf("2019"), listOf("2020")), uprightBarLabels(40f, listOf("2019", "2020"), width))
+        assertEquals(listOf(listOf("2019"), listOf("2020")), uprightBarLabels(50f, listOf("2019", "2020"), 1, 16, 1f, width))
         assertEquals(
             listOf(listOf("Gross", "income"), listOf("Net", "income")),
-            uprightBarLabels(50f, listOf("Gross income", "Net income"), width),
+            uprightBarLabels(50f, listOf("Gross income", "Net income"), 1, 16, 1f, width),
         )
     }
 
     @Test
     fun barsLieOnTheirSideWhenANameDoesntFitUnderItsBar() {
-        assertNull(uprightBarLabels(30f, listOf("Brazilian", "Argentinian", "Chilean"), width))
-        assertNull(uprightBarLabels(60f, listOf("North America", "South-East Asia"), width))
+        assertNull(uprightBarLabels(50f, listOf("Brazilian", "Argentinian", "Chilean"), 1, 16, 1f, width))
+        assertNull(uprightBarLabels(60f, listOf("North America", "South-East Asia"), 1, 16, 1f, width))
     }
 
     @Test
-    fun barsLieOnTheirSideOnceTooManySeriesWouldThinThemToSlivers() {
-        assertTrue(barsFitSideBySide(band = 70f, series = 7, dp = 1f))
-        assertFalse(barsFitSideBySide(band = 70f, series = 8, dp = 1f))
+    fun barsLieOnTheirSideWhenNamesFitButValuesNeedMoreRoom() {
+        val regions = listOf("Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste")
+        val widestValue = width("85.79%").toInt()
+
+        assertNull(uprightBarLabels(62f, regions, 1, widestValue, 1f, width))
+        val upright = uprightBarLabels(80f, regions, 1, widestValue, 1f, width)
+        assertEquals(regions, upright?.map { it.joinToString("") })
     }
 
     @Test

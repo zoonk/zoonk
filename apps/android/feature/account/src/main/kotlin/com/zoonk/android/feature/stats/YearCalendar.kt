@@ -47,6 +47,7 @@ import com.zoonk.android.ui.components.ChartInspector
 import com.zoonk.android.ui.components.ChartTooltip
 import com.zoonk.android.ui.components.ChartTooltipArea
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMonthName
 import com.zoonk.android.ui.format.weekdayNames
@@ -64,12 +65,11 @@ internal data class CalendarDay(
 )
 
 /**
- * Main's year calendar (Statistics, Activity's year): a week per column from the first day the API sends,
+ * Main's year calendar on Activity: a week per column from the first day the API sends,
  * a Sunday, so Monday, Wednesday and Friday are named beside their rows while a name fits within two rows;
  * at the largest text sizes it would crowd them, so the days go without. Where the year's days would be
  * too small to pick, it shows the last 26 weeks and its title says so ([recentTitle]). A tapped day shows
- * its date and value in a tooltip among the days, never over
- * the months. TalkBack reads [summary], then each day.
+ * its date and value in a tooltip among the days, never over the months. TalkBack reads [summary] for the days shown, then each day.
  */
 @Composable
 internal fun YearCalendar(
@@ -80,11 +80,9 @@ internal fun YearCalendar(
     color: Color,
     low: String,
     high: String,
-    summary: String,
+    summary: @Composable (studied: Int, months: Int) -> String,
     inspector: ChartInspector,
     modifier: Modifier = Modifier,
-    titled: Boolean = true,
-    wholeYear: Boolean = false,
 ) {
     if (days.isEmpty()) return
 
@@ -102,27 +100,28 @@ internal fun YearCalendar(
             NAMED_ROWS.associateWith { row -> firstWeek.getOrNull(row)?.let { weekdayNames(locale).short[it.date.dayOfWeek] }.orEmpty() }
         }
 
-    fun fill(band: Int) = if (band == 0) track else lerp(track, color, shades[(band - 1).coerceIn(shades.indices)])
+    fun fill(band: Int) = bandFill(band, shades, color, track)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val measured = names.values.map { measurer.measure(it, labelStyle, maxLines = 1, softWrap = false).size }
         val density = LocalDensity.current
         val nameWidth = maxOf(WEEKDAYS_WIDTH, with(density) { measured.maxOf { it.width }.toDp() })
-        val beside = calendarSize(maxWidth - nameWidth - WEEKDAYS_GAP, weeks.size, wholeYear)
+        val beside = calendarSize(maxWidth - nameWidth - WEEKDAYS_GAP, weeks.size)
         val named = with(density) { measured.maxOf { it.height }.toDp() } <= beside.cell * 2 + GAP
-        val size = if (named) beside else calendarSize(maxWidth, weeks.size, wholeYear)
+        val size = if (named) beside else calendarSize(maxWidth, weeks.size)
         val shown = weeks.takeLast(size.weeks)
         val first = (weeks.size - shown.size) * DAYS_PER_WEEK
+        val spoken = summary(shown.sumOf { week -> week.count { it.band > 0 } }, if (size.recent) RECENT_MONTHS else YEAR_MONTHS)
         val list = rememberLazyListState(initialFirstVisibleItemIndex = shown.lastIndex)
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FlowRow(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = if (titled) Arrangement.SpaceBetween else Arrangement.End,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                if (titled) SectionHeader(if (size.recent) recentTitle else yearTitle)
+                SectionHeader(if (size.recent) recentTitle else yearTitle)
                 CalendarLegend(stringResource(R.string.stats_study_time), low, high, (0..shades.size).map(::fill))
             }
 
@@ -148,8 +147,8 @@ internal fun YearCalendar(
                     ) {
                         LazyRow(
                             state = list,
-                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = summary },
-                            horizontalArrangement = if (size.scrolls) Arrangement.spacedBy(GAP) else Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken },
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             itemsIndexed(shown, key = { _, week -> week.first().date.toEpochDay() }) { weekIndex, week ->
                                 Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
@@ -242,25 +241,21 @@ internal class CalendarSize(
     val cell: Dp,
     val weeks: Int,
     val recent: Boolean,
-    val scrolls: Boolean = false,
 )
 
 /**
- * The whole year when its days stay at least [FITTED_CELL_MIN] wide, or at that width scrolling sideways for [wholeYear]
- * (main's `recentOnPhone={false}`, Activity's year); otherwise its last [RECENT_WEEKS]
+ * The whole year when its days stay at least [FITTED_CELL_MIN] wide; otherwise its last [RECENT_WEEKS]
  * weeks, as main's phone shows, each as wide as the column allows so weeks sit as close as days. That
  * column is under a year at the smallest cell, so a recent week is never wider than about 26 dp.
  */
 internal fun calendarSize(
     available: Dp,
     weeks: Int,
-    wholeYear: Boolean = false,
 ): CalendarSize {
     fun fitted(count: Int) = floor(((available + GAP) / count - GAP).value).dp
 
     val year = fitted(weeks)
     if (year >= FITTED_CELL_MIN) return CalendarSize(minOf(year, FITTED_CELL_MAX), weeks, recent = false)
-    if (wholeYear) return CalendarSize(FITTED_CELL_MIN, weeks, recent = false, scrolls = true)
 
     val recent = minOf(weeks, RECENT_WEEKS)
     return CalendarSize(fitted(recent), recent, recent = true)
@@ -361,6 +356,13 @@ internal fun activityBand(
         else -> maxOf(1, Math.ceil(seconds.toDouble() / maximumSeconds * ACTIVITY_SHADES.size).toInt())
     }
 
+internal fun bandFill(
+    band: Int,
+    shades: List<Float>,
+    color: Color,
+    track: Color,
+): Color = if (band == 0) track else lerp(track, color, shades[(band - 1).coerceIn(shades.indices)])
+
 /** Main's `bg-success/25` to `bg-success`, blended over the empty day so each band is brighter than the last in both themes. */
 internal val ACTIVITY_SHADES = listOf(0.25f, 0.45f, 0.7f, 1f)
 
@@ -369,11 +371,10 @@ private const val LEADING_MONTH_WEEKS = 3
 private val FITTED_CELL_MIN = 12.dp
 private val FITTED_CELL_MAX = 16.dp
 private val GAP = 2.dp
-private val CELL_CORNER = 2.dp
+internal val CELL_CORNER = 2.dp
 private val RING = 2.dp
 private val RING_INNER_LINE = 1.dp
 private val LABEL_GAP = 4.dp
-private const val DAYS_PER_WEEK = 7
 
 /** Monday, Wednesday and Friday in a week that starts on Sunday. */
 private val NAMED_ROWS = listOf(1, 3, 5)
@@ -384,3 +385,5 @@ private val WEEKDAYS_GAP = 8.dp
 
 /** Main's phone calendar: the last 26 weeks, titled "Past 6 months". */
 private const val RECENT_WEEKS = 26
+private const val RECENT_MONTHS = 6
+private const val YEAR_MONTHS = 12

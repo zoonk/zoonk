@@ -1,23 +1,23 @@
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
-import {
-  fixLanguageLesson,
-  generateLanguageLesson,
-  generateLanguageLessonActivities,
-} from "./language-lesson";
+import { generateLanguageLesson, generateLanguageLessonActivities } from "./language-lesson";
 import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 
 vi.mock("./language-lesson.prompt.md", () => ({
   default:
-    "Respell words:\n{{READER_RESPELLING}}\n- Stress the accent.\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.",
+    "Respell words:\n{{RESPELLING_RULES}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.",
 }));
 
-vi.mock("./language-lesson-respelling-pt.prompt.md", () => ({
-  default: "- Portuguese readers.\n",
+vi.mock("./respelling.prompt.md", () => ({
+  default: "- Pick what a {{LEARNER_LANGUAGE}} reader says closest.\n",
 }));
+
+vi.mock("./respelling-pt.prompt.md", () => ({ default: "- Portuguese readers.\n" }));
+vi.mock("./respelling-es.prompt.md", () => ({ default: "- Spanish readers.\n" }));
+vi.mock("./respelling-en.prompt.md", () => ({ default: "- English readers.\n" }));
 
 vi.mock("./language-lesson-fix.prompt.md", () => ({
   default: "Fix the problems as a {{TARGET_LANGUAGE}} teacher.",
@@ -26,9 +26,6 @@ vi.mock("./language-lesson-fix.prompt.md", () => ({
 vi.mock("./language-lesson-activities.prompt.md", () => ({
   default: "Write only the table and the dialogue.",
 }));
-
-vi.mock("./language-lesson-respelling-es.prompt.md", () => ({ default: "- Spanish readers.\n" }));
-vi.mock("./language-lesson-respelling-en.prompt.md", () => ({ default: "- English readers.\n" }));
 
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
@@ -60,45 +57,15 @@ describe(generateLanguageLesson, () => {
     });
   });
 
-  it("adds the respelling rules of the learner's own language only", async () => {
-    const portuguese = await generateLanguageLesson(LESSON);
+  it("gives every reader the shared respelling rules, with their own language's when it has some", async () => {
+    const brazilian = await generateLanguageLesson(LESSON);
+    const polish = await generateLanguageLesson({ ...LESSON, learnerLanguage: "pl" });
 
-    const english = await generateLanguageLesson({
-      ...LESSON,
-      learnerLanguage: "en",
-      targetLanguage: "pt",
-    });
-
-    const german = await generateLanguageLesson({ ...LESSON, learnerLanguage: "de" });
-
-    expect(portuguese.systemPrompt).toMatch(
-      /^Respell words:\n- Portuguese readers\.\n- Stress the accent\.\n/u,
+    expect(brazilian.systemPrompt).toContain(
+      "- Pick what a Português Brasileiro reader says closest.\n- Portuguese readers.\nReply in",
     );
 
-    expect(english.systemPrompt).toMatch(
-      /^Respell words:\n- English readers\.\n- Stress the accent\.\n/u,
-    );
-
-    expect(german.systemPrompt).toMatch(/^Respell words:\n- Stress the accent\.\n/u);
-  });
-
-  it("names the practiced and the learner's language in the rules", async () => {
-    const { systemPrompt } = await generateLanguageLesson(LESSON);
-
-    expect(systemPrompt).toContain("Reply in US English, explain in Português Brasileiro.");
-  });
-
-  it("names the languages in the fix rules it appends to the writer's", async () => {
-    const { systemPrompt } = await fixLanguageLesson({
-      ...LESSON,
-      lesson: createGenerateTextResult({}).output,
-      problems: [],
-      screens: [],
-    });
-
-    expect(systemPrompt).toMatch(
-      /explain in Português Brasileiro\.\nFix the problems as a US English teacher\.$/u,
-    );
+    expect(polish.systemPrompt).toContain("- Pick what a Polski reader says closest.\nReply in");
   });
 });
 

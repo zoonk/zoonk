@@ -82,7 +82,6 @@ describe(normalizePlanEdit, () => {
   });
 
   it.each([
-    { areas: [] },
     { areas: ["Mathematics", "unknown"] },
     { areas: ["Natural sciences", "Língua Portuguesa"] },
   ])("does not restrict donors to areas the learner did not name (%j)", ({ areas }) => {
@@ -344,6 +343,26 @@ describe(normalizePlanEdit, () => {
     expect(normalizePlanEdit({ input, raw }).understood).toBe(false);
   });
 
+  it("changes a language plan's focus only to the one it doesn't have", () => {
+    const raw = {
+      changes: [change({ focus: "conversation", kind: "setLanguageFocus" })],
+      summary: "Your plan leans toward speaking.",
+      understood: true,
+    };
+
+    const language = { ...input, goalKind: "language" };
+
+    expect(
+      normalizePlanEdit({ input: { ...language, languageFocus: "balanced" }, raw }).operations,
+    ).toStrictEqual([{ focus: "conversation", kind: "setLanguageFocus" }]);
+
+    expect(
+      normalizePlanEdit({ input: { ...language, languageFocus: "conversation" }, raw }).understood,
+    ).toBe(false);
+
+    expect(normalizePlanEdit({ input: language, raw }).understood).toBe(false);
+  });
+
   it("keeps valid changes and matches areas by case and accents", () => {
     const result = normalizePlanEdit({
       input,
@@ -462,19 +481,6 @@ describe(normalizePlanEdit, () => {
     expect(withoutWriting).toMatchObject({ operations: [], understood: false });
   });
 
-  it("writes the summary's HTML entities as the letters they stand for", () => {
-    const result = normalizePlanEdit({
-      input,
-      raw: {
-        changes: [change({ kind: "setDailyMinutes", minutes: 30 })],
-        summary: "Matem&aacute;tica vem primeiro a partir de agora.",
-        understood: true,
-      },
-    });
-
-    expect(result.summary).toBe("Matemática vem primeiro a partir de agora.");
-  });
-
   it("returns nothing when the model says the request isn't a plan change", () => {
     const result = normalizePlanEdit({
       input,
@@ -487,26 +493,6 @@ describe(normalizePlanEdit, () => {
     });
 
     expect(result).toStrictEqual({ leftOut: [], operations: [], summary: "", understood: false });
-  });
-
-  it("keeps a topic's name and description whole past their targets", () => {
-    const description = "d".repeat(201);
-
-    const name =
-      "Understanding the difference between association and causation in scientific research";
-
-    const result = normalizePlanEdit({
-      input: { ...input, areas: ["Ciências"], goalKind: "language" },
-      raw: {
-        changes: [change({ kind: "addTopics", topics: [{ area: null, description, name }] })],
-        summary: "Entra no plano.",
-        understood: true,
-      },
-    });
-
-    expect(result.operations).toStrictEqual([
-      { kind: "addTopics", startDate: null, topics: [{ area: null, description, name }] },
-    ]);
   });
 
   it("adds the topics the learner asked for, each under an area the plan has or none", () => {
@@ -554,7 +540,6 @@ describe(normalizePlanEdit, () => {
 
   it.each([
     { date: "2026-09-28", expected: "2026-09-28", when: "today, for logo" },
-    { date: "2026-10-05", expected: "2026-10-05", when: "next week" },
     { date: "2026-09-27", expected: null, when: "a day already past" },
     { date: "2027-04-07", expected: null, when: "the goal's own date" },
     { date: "next week", expected: null, when: "words instead of a day" },

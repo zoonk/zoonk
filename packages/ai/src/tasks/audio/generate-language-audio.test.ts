@@ -122,7 +122,6 @@ describe(generateLanguageAudio, () => {
     expect(requestedModels()).toStrictEqual([FLASH, FLASH_LITE]);
 
     expect(checkClipEndingMock).toHaveBeenCalledWith({
-      abortSignal: expect.any(AbortSignal),
       audio: mp3Audio,
       language: "it",
       mediaType: "audio/mpeg",
@@ -181,15 +180,6 @@ describe(generateLanguageAudio, () => {
     expect(result.data?.provenance).toBe(captured()[2]?.provenance);
   });
 
-  it("keeps the provenance of the first flagged clip when every model adds to it", async () => {
-    checkClipEndingMock.mockResolvedValue(endingHeard("speech"));
-
-    const result = await generateLanguageAudio({ language: "it", text: "vivo in" });
-
-    expect(captured()).toHaveLength(3);
-    expect(result.data?.provenance).toBe(captured()[0]?.provenance);
-  });
-
   it("versions a MAI-Voice clip by what MAI-Voice is sent, not the instructions it never gets", async () => {
     generateSpeechWithProviderMock.mockImplementation(async ({ model }) => {
       if (model !== MAI_VOICE) {
@@ -229,6 +219,40 @@ describe(generateLanguageAudio, () => {
     );
   });
 
+  it("leaves the ending check to its caller when a learner waits on the clip", async () => {
+    const result = await generateLanguageAudio({
+      checkEnding: false,
+      language: "it",
+      text: "vivo in",
+    });
+
+    expect(result.data?.provenance.model).toBe(FLASH);
+    expect(checkClipEndingMock).not.toHaveBeenCalled();
+  });
+
+  it("voices a clip again with the models it hasn't tried, checking each one's ending", async () => {
+    checkClipEndingMock
+      .mockResolvedValueOnce(endingHeard("speech"))
+      .mockResolvedValue(endingHeard("none"));
+
+    const result = await generateLanguageAudio({
+      language: "it",
+      skipModels: [FLASH],
+      text: "vivo in",
+    });
+
+    expect(result.data?.provenance.model).toBe(MAI_VOICE);
+    expect(requestedModels()).toStrictEqual([FLASH_LITE, MAI_VOICE]);
+  });
+
+  it("voices a clip again with the same model when no other speaks its words", async () => {
+    writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: "neɪm", ipa: "ˈnaːmə" }));
+
+    await generateLanguageAudio({ language: "de", skipModels: [FLASH], text: "Name" });
+
+    expect(requestedModels()).toStrictEqual([FLASH]);
+  });
+
   it("keeps an open phrase's clip when the ending check can't run", async () => {
     checkClipEndingMock.mockRejectedValue(new Error("Gemini unavailable"));
 
@@ -236,16 +260,6 @@ describe(generateLanguageAudio, () => {
 
     expect(result.error).toBeNull();
     expect(requestedModels()).toStrictEqual([FLASH]);
-  });
-
-  it.each([
-    ["a question", "es", "Hola, ¿qué tal?"],
-    ["a sentence in a script with its own full stop", "hi", "यह मेरा घर है।"],
-    ["a passage", "it", "Una frase lunga. Un'altra frase."],
-  ])("never checks the ending of %s", async (_, language, text) => {
-    await generateLanguageAudio({ language, text });
-
-    expect(checkClipEndingMock).not.toHaveBeenCalled();
   });
 
   it("gives a word English spells the same its IPA, on Gemini Flash only", async () => {
@@ -428,26 +442,6 @@ describe(generateLanguageAudio, () => {
     expect(call.instructions).toContain("pronounced according to Italiano phonology");
   });
 
-  it("names English too, without the look-alike words reminder", async () => {
-    await generateLanguageAudio({ language: "en", text: "fruit" });
-    const call = firstRequest();
-
-    expect(call.instructions).toContain("The following text is US English.");
-    expect(call.instructions).not.toContain("phonology");
-  });
-
-  it("keeps the alphabet card's instructions between the reminder and the read-aloud line", async () => {
-    await generateLanguageAudio({ language: "ja", text: "あ", usage: "alphabetSymbol" });
-    const call = firstRequest();
-    const { instructions } = call;
-
-    expect(instructions.indexOf("phonology")).toBeLessThan(instructions.indexOf("alphabet lesson"));
-
-    expect(instructions.indexOf("alphabet lesson")).toBeLessThan(
-      instructions.indexOf("The following text is"),
-    );
-  });
-
   it("falls back to Flash Lite, then MAI-Voice for a language MAI-Voice speaks", async () => {
     generateSpeechWithProviderMock
       .mockRejectedValueOnce(new Error("Flash unavailable"))
@@ -540,6 +534,89 @@ describe(generateLanguageAudio, () => {
     expect(result.data).toBeNull();
     expect(result.error?.message).toContain("returned oversized audio");
     expect(convertWavToMp3Mock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      charactersPerSecond: 3,
+      language: "zh",
+      sentence: "我们星期六下午两点在公园见面，然后一起去吃饭。",
+    },
+    {
+      charactersPerSecond: 3,
+      language: "ja",
+      sentence: "土曜日の午後二時に公園で会って、一緒にご飯を食べましょう。",
+    },
+    {
+      charactersPerSecond: 4,
+      language: "ko",
+      sentence: "토요일 오후 두 시에 공원에서 만나서 같이 밥을 먹어요. ",
+    },
+    {
+      charactersPerSecond: 7,
+      language: "he",
+      sentence: "ניפגש בשבת בשתיים בצהריים בפארק ונאכל ביחד. ",
+    },
+    {
+      charactersPerSecond: 7,
+      language: "hi",
+      sentence: "हम शनिवार को दोपहर दो बजे पार्क में मिलेंगे और साथ में खाना खाएंगे। ",
+    },
+  ])(
+    "keeps a $language passage read slowly at a learner's pace",
+    async ({ charactersPerSecond, language, sentence }) => {
+      const passage = sentence.repeat(7);
+      const seconds = Math.ceil(passage.length / charactersPerSecond);
+
+      generateSpeechWithProviderMock.mockResolvedValue({
+        audio: new Uint8Array(44 + seconds * 48_000),
+        providerMetadata: {},
+      });
+
+      const result = await generateLanguageAudio({ language, text: passage });
+
+      expect(result.error).toBeNull();
+      expect(requestedModels()).toHaveLength(1);
+    },
+  );
+
+  it("rejects a passage read after its instructions, naming each model's failure", async () => {
+    const passage = "我们星期六下午两点在公园见面，然后一起去吃饭。".repeat(7);
+    const instructionsSeconds = 50;
+    const seconds = Math.ceil(passage.length / 4) + instructionsSeconds;
+
+    generateSpeechWithProviderMock.mockResolvedValue({
+      audio: new Uint8Array(44 + seconds * 48_000),
+      providerMetadata: {},
+    });
+
+    const result = await generateLanguageAudio({ language: "zh", text: passage });
+
+    expect(result.error?.message).toContain("returned oversized audio");
+    expect(requestedModels()).toStrictEqual([FLASH, FLASH_LITE, MAI_VOICE]);
+
+    for (const model of [FLASH, FLASH_LITE, MAI_VOICE]) {
+      expect(logged()).toContain(`${model} returned oversized audio`);
+    }
+  });
+
+  it("names each model whose request failed when none voices the text", async () => {
+    generateSpeechWithProviderMock.mockRejectedValue(new Error("unavailable"));
+
+    await generateLanguageAudio({ language: "zh", text: "你好" });
+
+    expect(logged()).toContain(
+      `${FLASH}: unavailable; ${FLASH_LITE}: unavailable; ${MAI_VOICE}: unavailable`,
+    );
+  });
+
+  it("gives a digit a syllable's time in every script", async () => {
+    await generateLanguageAudio({ language: "en", text: "1".repeat(60) });
+    await generateLanguageAudio({ language: "hi", text: "१".repeat(60) });
+
+    expect(convertWavToMp3Mock.mock.calls.map(([input]) => input.maxSeconds)).toStrictEqual([
+      24, 24,
+    ]);
   });
 
   it("lets a long passage play longer than a word", async () => {

@@ -37,22 +37,6 @@ describe("lesson identity search", () => {
     vi.resetAllMocks();
   });
 
-  it("finds a lesson through a term with stop words", async () => {
-    const word = uniqueWord();
-
-    const [request, target] = await Promise.all([
-      lessonRequest(),
-      libraryLessonFixture({ title: `Introduction to the ${word}` }),
-    ]);
-
-    mockSearchTerms([`Introduction to the ${word}`]);
-    const decisionSpy = mockDecision(target.id);
-
-    await resolveLibraryIdentity({ request });
-
-    expect(getCandidateIds(decisionSpy)).toStrictEqual([target.id]);
-  });
-
   it("never offers quick lessons or second takes as lessons to reuse", async () => {
     const word = uniqueWord();
 

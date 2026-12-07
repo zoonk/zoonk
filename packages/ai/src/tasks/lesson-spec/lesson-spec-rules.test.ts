@@ -80,81 +80,12 @@ describe(getLessonSpecIssues, () => {
     expect(getCodes(spec(validScreens))).toStrictEqual([]);
   });
 
-  it("leaves size to the planner's targets, so a long lesson with many skills breaks no rule", () => {
-    const skills = ["A", "B", "C", "D"].map((name) => skill(name));
-
-    const screens = [
-      screen("hook", []),
-      ...skills.flatMap((_, index) => [
-        screen("explanation", [index]),
-        ...(index === 0 ? [screen("guess", [index])] : []),
-        screen("workedExample", [index]),
-        screen("check", [index]),
-        screen("check", [index]),
-      ]),
-      screen("application", [0, 1, 2, 3]),
-    ];
-
-    const lesson = spec(screens, skills);
-
-    expect(lesson.screens).toHaveLength(19);
-    expect(lesson.estimatedMinutes).toBe(8);
-    expect(getCodes(lesson)).toStrictEqual([]);
-  });
-
   it("requires the hook first and exactly one application at the end", () => {
     const noHook = spec([screen("explanation"), ...validScreens.slice(1)]);
     const applicationInMiddle = spec([...validScreens.slice(0, -1), screen("check")]);
 
     expect(getCodes(noHook)).toContain("hook");
     expect(getCodes(applicationInMiddle)).toContain("application");
-  });
-
-  it("leaves pacing to the planner's targets, so a long run, an early check or a missing or extra guess breaks no rule", () => {
-    const longRun = spec([
-      screen("hook", []),
-      screen("explanation"),
-      screen("guess"),
-      screen("explanation"),
-      screen("workedExample"),
-      screen("explanation"),
-      screen("explanation"),
-      screen("check"),
-      screen("application"),
-    ]);
-
-    const checkFirst = spec([
-      screen("hook", []),
-      screen("check"),
-      screen("explanation"),
-      screen("guess"),
-      screen("explanation"),
-      screen("application"),
-    ]);
-
-    const lateGuess = spec([
-      screen("hook", []),
-      screen("explanation"),
-      screen("explanation"),
-      screen("check"),
-      screen("guess"),
-      screen("explanation"),
-      screen("application"),
-    ]);
-
-    const noGuess = spec(validScreens.filter((item) => item.kind !== "guess"));
-
-    const twoGuesses = spec([
-      ...validScreens.slice(0, 4),
-      screen("guess"),
-      ...validScreens.slice(4),
-    ]);
-
-    expect(getCodes(longRun)).toStrictEqual([]);
-    expect(getCodes(checkFirst)).toStrictEqual([]);
-    expect(getCodes(lateGuess)).toStrictEqual([]);
-    expect(getCodes(noGuess)).toStrictEqual([]);
-    expect(getCodes(twoGuesses)).toStrictEqual([]);
   });
 
   it("requires every skill taught and practiced, but leaves a hard skill's worked example to the planner", () => {

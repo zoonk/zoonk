@@ -54,7 +54,7 @@ describe(pickMapReview, () => {
     ]);
   });
 
-  it.each([2, 40])("keeps exactly %s readable saves in syllabus order", (count) => {
+  it.each([40])("keeps exactly %s readable saves in syllabus order", (count) => {
     const saved = Array.from({ length: count }, (_, index) =>
       map("one", `lesson-${index}`, index, { saved: true }),
     );

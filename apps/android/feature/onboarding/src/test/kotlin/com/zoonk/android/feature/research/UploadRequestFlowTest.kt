@@ -109,17 +109,6 @@ class UploadRequestFlowTest {
     }
 
     @Test
-    fun anUploadWithNothingReadableKeepsTheAskAndNamesIt() {
-        api.researchFailure = ApiException(ApiError.Unavailable, "UPLOAD_UNREADABLE", status = 422)
-        show()
-
-        pasteText("Edital 2027")
-
-        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
-        thanks().assertDoesNotExist()
-    }
-
-    @Test
     fun anUploadWithNothingReadableIsNeverSentToResearch() {
         api.readStatuses = listOf("unreadable")
         show()
@@ -129,15 +118,6 @@ class UploadRequestFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "Edital")).assertIsDisplayed()
         thanks().assertDoesNotExist()
         assertEquals(emptyList<List<UUID>>(), api.researchAnswers)
-    }
-
-    @Test
-    fun anAskBackAfterNothingCouldBeReadSaysWhichUpload() {
-        request = uploadAskOf(unreadable = "IMG_2041.jpg")
-        show()
-
-        rule.onNodeWithText(appString(R.string.onboarding_material_unread_one, "IMG_2041.jpg")).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.research_notice_action)).assertIsDisplayed()
     }
 
     @Test

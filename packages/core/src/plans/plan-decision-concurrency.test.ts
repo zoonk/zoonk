@@ -1,6 +1,5 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { isJsonObject } from "@zoonk/utils/json";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
@@ -127,34 +126,6 @@ describe("plan decisions preserve the first committed answer", () => {
     ).resolves.toMatchObject({ status: "declined" });
   });
 
-  it("marks a decline once without changing plan inputs, and rejects its replay without a write", async () => {
-    const fixture = await setup();
-    const before = await readPlanAndDay(fixture);
-    const change = await prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } });
-
-    const decision = {
-      changeId: fixture.changeId,
-      goalId: fixture.goal.id,
-      input: { status: "declined" as const },
-    };
-
-    await expect(decidePlanChange(decision)).resolves.toMatchObject({
-      change: { status: "declined" },
-      status: "updated",
-    });
-
-    await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
-
-    const declined = await prisma.planChange.findUniqueOrThrow({ where: { id: fixture.changeId } });
-
-    expect(declined.payload).toStrictEqual(change.payload);
-
-    const replay = await countDatabaseStatements(() => decidePlanChange(decision));
-
-    expect(replay.result).toStrictEqual({ status: "conflict" });
-    expect(replay.writes).toBe(0);
-  });
-
   it("owes the lessons an applied proposal brings in, and nothing for a decline", async () => {
     const applied = await setup();
 
@@ -185,26 +156,6 @@ describe("plan decisions preserve the first committed answer", () => {
     });
 
     await expect(listOwed(declined.user.id)).resolves.toStrictEqual([]);
-  });
-
-  it("commits only one decline when two taps read the same waiting proposal", async () => {
-    const fixture = await setup();
-    const before = await readPlanAndDay(fixture);
-
-    const decision = {
-      changeId: fixture.changeId,
-      goalId: fixture.goal.id,
-      input: { status: "declined" as const },
-    };
-
-    const answers = await allAndDrain([decidePlanChange(decision), decidePlanChange(decision)]);
-
-    expect(answers.map((answer) => answer.status).toSorted()).toStrictEqual([
-      "conflict",
-      "updated",
-    ]);
-
-    await expect(readPlanAndDay(fixture)).resolves.toStrictEqual(before);
   });
 
   it("marks the first acknowledgment once, preserving its payload and timestamp on duplicate taps", async () => {

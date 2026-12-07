@@ -10,7 +10,11 @@ declare global {
 
 const pool = createDatabasePool(databaseUrl());
 
-attachDatabasePool(pool);
+// attachDatabasePool cleans up only where both are set (a Vercel function); anywhere else it only
+// reads Date.now() on every checkout, failing Cache Components prerenders (https://github.com/vercel/vercel/issues/17830).
+if (process.env.VERCEL_URL && process.env.VERCEL_REGION) {
+  attachDatabasePool(pool);
+}
 
 const adapter = new PrismaPg(pool);
 const prisma = globalThis.prisma ?? new PrismaClient({ adapter });
@@ -34,6 +38,7 @@ export type {
   CourseCategory,
   CourseChapter,
   DailyProgress,
+  DataTable,
   EvaluationRun,
   ExamBlueprint,
   Feedback,
@@ -82,6 +87,9 @@ export type {
   SkillPrerequisite,
   Source,
   SourceChangeNotice,
+  SpokenTake,
+  SpokenTakeLabel,
+  SpokenTakeSurface,
   Step,
   StepExampleLine,
   StepOptionPicture,
@@ -162,6 +170,7 @@ export type {
 } from "./generated/prisma/models/LessonQuestion";
 export type { LessonQuestionThreadGetPayload } from "./generated/prisma/models/LessonQuestionThread";
 export type { ProductWhereInput } from "./generated/prisma/models/Product";
+export type { SpokenTakeWhereInput } from "./generated/prisma/models/SpokenTake";
 export type { StepWhereInput } from "./generated/prisma/models/Step";
 
 // Historical mock writing charges remain in the ledger and still count toward actual spend.

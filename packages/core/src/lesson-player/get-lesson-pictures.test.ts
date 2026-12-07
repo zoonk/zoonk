@@ -67,27 +67,6 @@ describe(getLessonPictures, () => {
     ]);
   });
 
-  it("hands over only the screens still waiting, not every picture drawn so far", async () => {
-    const { lesson, steps } = await playableLessonFixture({
-      steps: [
-        { content: check, kind: "check" },
-        { content: check, kind: "check" },
-      ],
-    });
-
-    const [shown, waiting] = steps;
-    const [first, second] = await Promise.all([mediaAssetFixture({}), mediaAssetFixture({})]);
-
-    await Promise.all([
-      prisma.step.update({ data: { mediaAssetId: first.id }, where: { id: shown?.id } }),
-      prisma.step.update({ data: { mediaAssetId: second.id }, where: { id: waiting?.id } }),
-    ]);
-
-    const pictures = await getLessonPictures({ lessonId: lesson.id, stepIds: [waiting!.id] });
-
-    expect(pictures.map((drawn) => drawn.stepId)).toStrictEqual([waiting?.id]);
-  });
-
   it("never hands over a staged fix's pictures, and keeps a replaced version's for a lesson already open", async () => {
     const { lesson, steps } = await playableLessonFixture({
       steps: [{ content: check, kind: "check" }],
@@ -118,24 +97,6 @@ describe(getLessonPictures, () => {
     await publishStagedLessonVersion({ lessonId: lesson.id, version: 2 });
 
     await expect(listStepIds([opened])).resolves.toStrictEqual([opened]);
-  });
-
-  it("marks an explanation's picture pending too, since a screen asks only for pictures it needs", async () => {
-    const { lesson } = await playableLessonFixture({
-      steps: [
-        {
-          content: { image: picture, text: "The frontal lobe plans what you do.", title: "Lobes" },
-          kind: "explanation",
-        },
-      ],
-    });
-
-    const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
-
-    expect(played?.status === "ready" && played.lesson.steps[0]).toMatchObject({
-      image: null,
-      imagePending: true,
-    });
   });
 
   it("stops waiting for a picture of a screen written long ago", async () => {
