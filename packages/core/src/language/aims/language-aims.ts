@@ -143,7 +143,8 @@ export function readLanguageAim(details: Record<string, unknown>): string | null
     return formatCefrScore(score);
   }
 
-  return LANGUAGE_AIMS.find((aim) => GUIDED_HOURS[aim] > placed) ?? "C1";
+  const next = LANGUAGE_AIMS.find((aim) => GUIDED_HOURS[aim] > placed);
+  return next ?? formatCefrScore(Math.max(score, CEFR_LEVELS.indexOf("C1")));
 }
 
 export type LanguageAimChoice = {

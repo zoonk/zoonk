@@ -139,6 +139,18 @@ describe("the first lesson after language placement", () => {
 
       expect(end).toBe(expectedEnd);
 
+      const readFirstLesson = () =>
+        prisma.planItem.findFirstOrThrow({
+          orderBy: [{ scheduledFor: "asc" }, { position: "asc" }],
+          where: { kind: "lesson", planId: plan.id, status: "todo" },
+        });
+
+      // The finish lays the plan out again itself; nothing else refreshes it first.
+      const placedByFinish = await readFirstLesson();
+      const placedFirst = library.skills[0]?.id;
+
+      expect(path !== "deferLower" || placedByFinish.skillId === placedFirst).toBe(true);
+
       if (path === "practice") {
         await prisma.$transaction((tx) =>
           addSkillEvidence(tx, {
@@ -175,10 +187,7 @@ describe("the first lesson after language placement", () => {
 
       await refreshGoalPlan({ goalId: goal.id, mode: "forced" });
 
-      const first = await prisma.planItem.findFirstOrThrow({
-        orderBy: [{ scheduledFor: "asc" }, { position: "asc" }],
-        where: { kind: "lesson", planId: plan.id, status: "todo" },
-      });
+      const first = await readFirstLesson();
 
       expect(first.skillId).toBe(library.skills[expected]?.id);
     },

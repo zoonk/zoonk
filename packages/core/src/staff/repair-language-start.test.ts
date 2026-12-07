@@ -131,6 +131,30 @@ describe(repairLanguageStart, () => {
     });
   });
 
+  it("keeps a reading level a newer test saved for the language", async () => {
+    const { goal } = await languageGoal({
+      level: "intermediate",
+      levelTest: deferredTest(),
+      reason: "talk",
+      targetScore: "B1",
+    });
+
+    const row = {
+      language: goal.targetLanguage ?? "",
+      skill: "reading" as const,
+      userId: goal.userId,
+    };
+
+    await prisma.languageSkillLevel.create({ data: { ...row, score: 2, startScore: 2 } });
+
+    await signInCli();
+    await repairLanguageStart({ apply: true, goalId: goal.id });
+
+    await expect(prisma.languageSkillLevel.findFirstOrThrow({ where: row })).resolves.toMatchObject(
+      { score: 2, startScore: 2 },
+    );
+  });
+
   it("lays out again a plan whose aim sat below the level the learner said", async () => {
     const { beginner, goal, intermediate, plan } = await languageGoal({
       level: "none",

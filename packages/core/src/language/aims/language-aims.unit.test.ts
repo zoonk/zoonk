@@ -21,6 +21,7 @@ describe(readLanguageAim, () => {
     { aim: "B2", details: { level: "intermediate", targetScore: "A2" } },
     { aim: "B2", details: { level: "intermediate", targetScore: "B1" } },
     { aim: "C1", details: { level: "advanced", targetScore: "A2" } },
+    { aim: "C2", details: { level: "C2", targetScore: "C2" } },
     {
       aim: "B1",
       details: { level: "intermediate", levelTest: { planningStart: 0 }, targetScore: "B1" },

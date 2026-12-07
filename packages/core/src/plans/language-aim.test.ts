@@ -102,6 +102,27 @@ describe("a language goal's aim", () => {
     });
   });
 
+  it("plans an aim set at the learner's level as the next one, as the plan reads it after", async () => {
+    const { goal, plan, skills } = await setup(
+      { level: "intermediate", targetScore: "B2" },
+      NEW_PLAN,
+    );
+
+    await changeGoalPlan({
+      goalId: goal.id,
+      input: { operations: [{ aim: "A2", kind: "setAim" }] },
+    });
+
+    const planned = await plannedSkills(plan.id);
+
+    expect(planned).toContain(skills.work);
+    expect(planned).not.toContain(skills.trip);
+
+    await expect(getGoalPlan(goal.id)).resolves.toMatchObject({
+      plan: { languageAim: { aim: "B2" } },
+    });
+  });
+
   it("starts a learner who knows a few things (the basics) at A1", async () => {
     const { plan, skills } = await setup({ level: "basic", targetScore: "B1" }, NEW_PLAN);
 

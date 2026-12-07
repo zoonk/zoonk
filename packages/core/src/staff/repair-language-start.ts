@@ -107,31 +107,31 @@ async function wouldReplan({ details, goal }: { details: JsonObject; goal: Langu
   return computed.inputsKey !== context.plan.inputsKey || !isPlanUnchanged({ computed, context });
 }
 
-async function savePlanning(goal: LanguageGoal) {
-  return writeLearnerChange<LanguageGoal | null>(
-    { goalIds: [goal.id], planInputs: true, userId: goal.userId },
-    async (tx) => {
-      const current = await findLanguageGoal(goal.id, tx);
-      const planning = current ? await findOwedPlanning(current, tx) : null;
+/** The goal as the repair left it, with the placement it saved; null when it's no longer active. */
+async function savePlanning({ goalId, userId }: { goalId: string; userId: string }) {
+  return writeLearnerChange<
+    { goal: LanguageGoal; planning: LevelTestPlanning },
+    { goal: LanguageGoal; planning: null } | null
+  >({ goalIds: [goalId], planInputs: true, userId }, async (tx) => {
+    const goal = await findLanguageGoal(goalId, tx);
+    const planning = goal ? await findOwedPlanning(goal, tx) : null;
 
-      if (!current || !planning) {
-        return unchanged(current);
-      }
+    if (!goal || !planning) {
+      return unchanged(goal ? { goal, planning: null } : null);
+    }
 
-      await tx.goal.update({
-        data: { details: withLevelTestPlanning(current.details, planning) },
-        where: { id: current.id },
-      });
+    const details = withLevelTestPlanning(goal.details, planning);
+    await tx.goal.update({ data: { details }, where: { id: goal.id } });
 
-      await saveLevelTestSkillLevels(tx, {
-        language: current.targetLanguage,
-        planning,
-        userId: current.userId,
-      });
+    await saveLevelTestSkillLevels(tx, {
+      keepSaved: true,
+      language: goal.targetLanguage,
+      planning,
+      userId: goal.userId,
+    });
 
-      return current;
-    },
-  );
+    return { goal: { ...goal, details }, planning };
+  });
 }
 
 /**
@@ -178,14 +178,20 @@ export async function repairLanguageStart({
     return { ...facts, status: "preview" };
   }
 
-  await savePlanning(goal);
+  const saved = await savePlanning({ goalId, userId: goal.userId });
+
+  if (!saved) {
+    return { status: "notFound" };
+  }
 
   await withPlanRetry(() =>
     replanAfterPlacement({ goalId, now: new Date(), timeZone: getAnswerTimeZone({ goal }) }),
   );
 
-  audit({ learnerId: goal.userId, ...facts, status: "applied" });
+  const applied = readStartFacts(saved.goal.details, saved.planning);
+
+  audit({ learnerId: goal.userId, ...applied, status: "applied" });
   revalidateCacheTags([getGoalsCacheTag(goal.userId), getLearnerModelCacheTag(goal.userId)]);
 
-  return { ...facts, status: "applied" };
+  return { ...applied, status: "applied" };
 }
