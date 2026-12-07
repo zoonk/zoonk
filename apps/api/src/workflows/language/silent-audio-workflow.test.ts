@@ -92,7 +92,7 @@ describe(silentAudioWorkflow, () => {
     });
   });
 
-  it("pays once for a word another run is voicing: it waits its turn and finds the word voiced", async () => {
+  it("leaves a word another run is voicing to that run, paying nothing for it", async () => {
     const organization = await organizationFixture();
     const word = await wordFixture({ organizationId: organization.id, targetLanguage: "fr" });
     const silent = await listSilentAudio();
@@ -109,22 +109,14 @@ describe(silentAudioWorkflow, () => {
       status: Promise.resolve("running"),
     } as unknown as ReturnType<typeof getRun>);
 
-    // The other run saves its clip while this one waits, then lets go of the word.
-    vi.mocked(sleep).mockImplementationOnce(async () => {
-      await prisma.word.update({
-        data: { audioUrl: "https://blob.test/audio/other-run.mp3" },
-        where: { id: word.id },
-      });
-
-      mockHookConflict(null);
-    });
-
     await expect(silentAudioWorkflow({ items: item ? [item] : [] })).resolves.toBe(0);
 
     expect(voiceClipWithModel).not.toHaveBeenCalled();
+    expect(sleep).not.toHaveBeenCalled();
 
     await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: "https://blob.test/audio/other-run.mp3",
+      audioFailures: 0,
+      audioUrl: null,
     });
   });
 });

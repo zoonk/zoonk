@@ -1,6 +1,6 @@
 import { type SilentAudio } from "@zoonk/core/library/language/silent-audio";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { acquireRunToken } from "../_shared/run-token";
+import { claimRunToken } from "../_shared/run-token";
 import { voiceClip } from "../audio/voice-clip";
 import {
   findSilentAudioStep,
@@ -14,10 +14,10 @@ function getVoicingToken({ id, kind }: SilentAudio): string {
 
 /**
  * Voices a silent word or sentence and saves its clip while the row is still silent. One run voices
- * a row at a time: a shared word two lessons need waits for the first run, then is read again, so
- * it's paid for once. A run still voicing it after the longest wait leaves it to the sweep. A row whose every voicing was unusable counts a failure, so automatic voicing
- * stops paying for it after a few runs. Throws when the voicing couldn't finish, which leaves the
- * row for the next try.
+ * a row at a time: a run that finds another voicing it leaves it to that run, and a run that takes
+ * it reads the row again, so a shared word two lessons need is paid for once. A row whose every
+ * voicing was unusable counts a failure, so automatic voicing stops paying for it after a few runs.
+ * Throws when the voicing couldn't finish, which leaves the row for the next try.
  */
 export async function voiceSilentAudio({
   analytics,
@@ -26,10 +26,15 @@ export async function voiceSilentAudio({
   analytics?: ContentAnalytics;
   item: SilentAudio;
 }): Promise<"skipped" | "unvoiceable" | "voiced"> {
-  using turn = await acquireRunToken(getVoicingToken(item));
+  using turn = await claimRunToken(getVoicingToken(item));
+
+  if (turn.conflict) {
+    return "skipped";
+  }
+
   const row = await findSilentAudioStep({ id: item.id, kind: item.kind });
 
-  if (!row || turn.conflict) {
+  if (!row) {
     return "skipped";
   }
 
