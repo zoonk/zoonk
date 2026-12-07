@@ -8220,6 +8220,7 @@
       }
     },
     "Square %lld, %@ and %@: empty" : {
+      "comment" : "VoiceOver: an empty square of a grid, with its row and column values",
       "localizations" : {
         "de" : {
           "stringUnit" : {
