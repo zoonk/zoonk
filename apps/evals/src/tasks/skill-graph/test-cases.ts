@@ -527,7 +527,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
     expectations: `
       - MUST be in US English
       - A curious adult wants the big picture of black holes: one overview course in plain words, about 10 to 25 skills and one phase
-      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, and every other skill comes after it
+      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, since an adult follows it from everyday life, and every other skill comes after it
       - No other skill teaches what FIRST_SKILL teaches under another name (such as a second skill on what an event horizon is); skills that build on it list it as a prerequisite
     `,
     id: "en-black-holes-first-skill",
@@ -551,7 +551,7 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
     expectations: `
       - MUST be in Brazilian Portuguese
       - Someone who works in accounting, at a basic level, wants to get better at it for their job: the skills Brazilian accounting work uses, in the order the job needs them, taken from canonical courses, including using AI tools well for that work
-      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, and every other skill comes after it
+      - The learner's first lesson already teaches FIRST_SKILL: the graph starts with it exactly as given (key, name, description, level, course), with no prerequisites, since a learner at a basic level follows it, and every other skill comes after it
       - No other skill teaches what FIRST_SKILL teaches under another name (such as a second skill on the patrimonial equation); skills that build on it, such as recording entries by partidas dobradas, list it as a prerequisite
     `,
     id: "pt-accounting-work-first-skill",
@@ -569,6 +569,56 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       language: "pt",
       ownLevel: "basic",
       purpose: "work",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Someone with no programming experience wants to build their first Android app
+      - The learner's first lesson already teaches FIRST_SKILL, which builds Compose screens in Kotlin: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the Kotlin basics its later lessons use (such as values, variables and functions), in phase 1 before it, so the plan never teaches those basics after the screens that use them
+      - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite
+    `,
+    expected: { firstSkillBuildsOn: [["kotlin"]] },
+    id: "en-android-app-first-skill-needs-kotlin",
+    userInput: {
+      firstSkill: {
+        course: { key: "android-development", title: "Android development" },
+        description:
+          "Build an Android screen that displays information and responds to user input with Jetpack Compose.",
+        key: "compose-interactive-screens",
+        level: "beginner",
+        name: "Build interactive screens with Jetpack Compose",
+      },
+      goal: "Build my first Android app",
+      goalKind: "learn",
+      language: "en",
+      ownLevel: "none",
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - An adult starting from zero wants to master multivariable calculus and the geometry of curved spaces
+      - The learner's first lesson already teaches FIRST_SKILL, which works with vector components, lengths and dot products: the graph keeps it exactly as given (key, name, description, level, course) and lists as its prerequisites the algebra its later lessons use (such as equations, powers and roots), in phase 1 before it, so the plan never teaches that algebra after vector and cross product lessons
+      - No other skill teaches what FIRST_SKILL teaches under another name; skills that build on it list it as a prerequisite
+    `,
+    expected: { firstSkillBuildsOn: [["algebra", "equation", "expression"]] },
+    id: "en-multivariable-first-skill-needs-algebra",
+    userInput: {
+      firstSkill: {
+        course: { key: "multivariable-calculus", title: "Multivariable calculus" },
+        description:
+          "Represent vectors as arrows and components, combine them, and use their lengths and dot products to compare them.",
+        key: "represent-combine-vectors",
+        level: "beginner",
+        name: "Represent and combine vectors",
+      },
+      goal: "Master multivariable calculus and differential geometry",
+      goalKind: "learn",
+      language: "en",
+      ownLevel: "none",
+      purpose: "deep",
     },
   },
   {

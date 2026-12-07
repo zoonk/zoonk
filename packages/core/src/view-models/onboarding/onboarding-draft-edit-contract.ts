@@ -2,6 +2,7 @@ import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { z } from "zod";
 import { countryCodeSchema } from "../../goals/country-contract";
 import { goalDraftSchema, targetRegionSchema } from "../../goals/goal-contract";
+import { readingScriptSchema } from "../../language/reading-script/reading-script-contract";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 
 const STUDY_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
@@ -69,6 +70,16 @@ export const onboardingDraftEditSchema = z
         value: targetRegionSchema
           .nullable()
           .meta({ description: "One of the goal's `regionChoices`, or null for none" }),
+      })
+      .strict(),
+    z
+      .object({
+        field: z.literal("readingScript"),
+        goal: draftGoalSchema,
+        value: readingScriptSchema.meta({
+          description:
+            "The script a language goal's learner reads it in, one of `getScriptChoices` for its language. Refused for a language written one way",
+        }),
       })
       .strict(),
     z

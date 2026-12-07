@@ -2,6 +2,10 @@ import "server-only";
 import { type GoalKind, prisma } from "@zoonk/db";
 import { getAllowance } from "../entitlements/get-allowance";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readLessonStates } from "../learner/facts/lesson-states";
 import { getRequestInstant } from "../learner/facts/request-instant";
@@ -143,7 +147,10 @@ export async function getSessionPageView(
 
   const screened = withLessonScreens(session, lessons, { saved: day.selection === null });
 
-  return screened.status === "unstarted"
-    ? { ...fields, day: screened, status: "unstarted" }
-    : { ...fields, session: screened, status: "ready" };
+  const result: SessionPageViewResult =
+    screened.status === "unstarted"
+      ? { ...fields, day: screened, status: "unstarted" }
+      : { ...fields, session: screened, status: "ready" };
+
+  return inLearnerScript(result, { language: getGoalContentLanguage(goal), userId });
 }

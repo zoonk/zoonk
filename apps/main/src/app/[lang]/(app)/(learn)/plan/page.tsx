@@ -1,4 +1,5 @@
 import { getPathname } from "@/i18n/navigation";
+import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { skipAlphabetAction } from "@/lib/language/skip-alphabet-action";
 import { hasCompletedLessons } from "@/lib/learn/has-completed-lessons";
 import { hasSavedLessons } from "@/lib/learn/has-saved-lessons";
@@ -91,6 +92,17 @@ function getGoalCountry(goal: ReturnType<typeof findActiveGoal>) {
     : null;
 }
 
+function getGoalReadingScript(goal: ReturnType<typeof findActiveGoal>) {
+  return goal?.targetLanguage && goal.readingScript && goal.scriptChoices.length > 0
+    ? {
+        choices: goal.scriptChoices,
+        language: goal.targetLanguage,
+        onSave: setReadingScriptAction.bind(null, goal.targetLanguage),
+        script: goal.readingScript,
+      }
+    : null;
+}
+
 function getGoalContentCountry(goal: ReturnType<typeof findActiveGoal>) {
   return goal?.contentCountry
     ? {
@@ -116,6 +128,7 @@ function getPlanGoal({
     displayName: goal.displayName,
     examplesCountry: activeGoal?.examplesCountry ?? null,
     kind: goal.kind,
+    readingScript: getGoalReadingScript(activeGoal),
   };
 }
 

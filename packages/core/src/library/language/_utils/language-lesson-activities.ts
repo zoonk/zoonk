@@ -1,6 +1,7 @@
 import { type LanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
 import { type ActivityStepContent } from "../../activities/activity-templates";
 import { validateActivity } from "../../activities/validate-activity";
+import { listActivityScriptProblems } from "./lesson-script";
 
 type PatternTable = NonNullable<LanguageLessonActivities["patternTable"]>;
 type Dialogue = NonNullable<LanguageLessonActivities["dialogue"]>;
@@ -50,9 +51,13 @@ function toDialogueContent({ dialogue, language }: { dialogue: Dialogue; languag
   };
 }
 
-function build(content: object | null): BuiltActivity {
+function build(content: object | null, scriptIssues: string[]): BuiltActivity {
   if (!content) {
     return { content: null, issues: [] };
+  }
+
+  if (scriptIssues.length > 0) {
+    return { content: null, issues: scriptIssues };
   }
 
   const validated = validateActivity(content);
@@ -75,12 +80,21 @@ export function buildLanguageActivities({
   content: LanguageLessonActivities;
   targetLanguage: string;
 }) {
+  const script = listActivityScriptProblems({ activities: content, targetLanguage });
+
+  const scriptIssues = (template: "dialogue" | "patternTable") =>
+    script.flatMap((found) => (found.template === template ? [found.problem] : []));
+
   return {
     dialogue: build(
       content.dialogue &&
         toDialogueContent({ dialogue: content.dialogue, language: targetLanguage }),
+      scriptIssues("dialogue"),
     ),
-    patternTable: build(content.patternTable && toPatternTableContent(content.patternTable)),
+    patternTable: build(
+      content.patternTable && toPatternTableContent(content.patternTable),
+      scriptIssues("patternTable"),
+    ),
   };
 }
 

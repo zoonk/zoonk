@@ -28,6 +28,7 @@
   "language_pattern_typos": "21b82ee8be32eb3aabe744d75a3eeac39c8bc5f29759262ab9eabfce140109ed",
   "language_pattern_typos_description": "1ab8d6332bc73837a2d71f36de15c1705046f9aec919fa53af54d5658ea157e9",
   "language_practice_estimates": "830ba9947f608b06dee627b08d6f72ec44ceaad5f7384dc0c0572356adc53973",
+  "language_reading_script": "b27cf20000545d40da9e3746320e8b15f8b036c0eb4d472e22195d9d98dd9eb7",
   "language_say_again": "e2f83bec3563132ebb674616db6ad3ba4103661a6828c81a2918bc68932cbd6c",
   "language_say_them": "f25ef5b5d58001fc70e2a7d236e1fae55ca6daa4d45ddb3883dc019102759b88",
   "language_skill_listening": "ed834032508f537c30d9b522436422e5770f2575b4586362b84f5cd33ef4b460",
@@ -124,4 +125,6 @@
     <string name="language_alphabet_skip_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">소리 내어 말하기</string>
+    <!-- Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <string name="language_reading_script">문자 체계</string>
 </resources>

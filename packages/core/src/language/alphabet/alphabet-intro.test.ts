@@ -19,6 +19,7 @@ import { getAlphabetIdentityKey } from "../../library/language/alphabet/alphabet
 import { getTodayStudySession } from "../../sessions/_test-utils/open-today";
 import { runOwedSettlements } from "../../sessions/_test-utils/owed-settlements";
 import { getLanguageUnitsView } from "../../view-models/language/get-language-units-view";
+import { setReadingScript } from "../reading-script/set-reading-script";
 import { skipAlphabetIntro } from "./skip-alphabet-intro";
 
 const TIME_ZONE = "UTC";
@@ -55,6 +56,23 @@ async function alphabetLesson({
 }
 
 const hiraganaLesson = () => alphabetLesson({ targetLanguage: "ja" });
+const cyrillicLesson = () => alphabetLesson({ targetLanguage: "sr" });
+
+async function serbianGoal() {
+  const setup = await languageGoalFixture();
+
+  const goal = await prisma.goal.update({
+    data: { targetLanguage: "sr", timezone: TIME_ZONE },
+    where: { id: setup.goal.id },
+  });
+
+  mockSession(setup.user.id);
+  return { ...setup, goal };
+}
+
+function readSerbianIn(readingScript: "Cyrl" | "Latn") {
+  return setReadingScript({ input: { readingScript }, language: "sr" });
+}
 
 async function japaneseGoal() {
   const setup = await languageGoalFixture();
@@ -320,6 +338,37 @@ describe("alphabet skip admission", () => {
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       inputVersion: plan.inputVersion,
+    });
+  });
+
+  it("leaves a Latin reader of Serbian without the Cyrillic alphabet, and gives it back in Cyrillic", async () => {
+    const [alphabet, { goal, user }] = await Promise.all([cyrillicLesson(), serbianGoal()]);
+    const { blocks } = await todayLessonIds(goal.id);
+    const block = blocks.find((candidate) => candidate.lessonId === alphabet.id);
+
+    expect(block?.status).toBe("pending");
+
+    await readSerbianIn("Latn");
+
+    const [released, saved] = await Promise.all([
+      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block?.id } }),
+      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+    ]);
+
+    expect(released.status).toBe("skipped");
+    expect(saved.details).not.toHaveProperty("alphabetIntro");
+    await expect(unitsAlphabet(goal.id)).resolves.toBeNull();
+    await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "notLanguage" });
+
+    await prisma.languageSkillLevel.create({
+      data: { language: "sr", score: 1, skill: "reading", startScore: 1, userId: user.id },
+    });
+
+    await readSerbianIn("Cyrl");
+
+    await expect(unitsAlphabet(goal.id)).resolves.toMatchObject({
+      lessonId: alphabet.id,
+      pending: true,
     });
   });
 });

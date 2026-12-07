@@ -1,6 +1,7 @@
 import "server-only";
 import { type Attempt, type Mistake } from "@zoonk/db";
 import { z } from "zod";
+import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { claimModelGrade } from "../../learner/_utils/model-grading";
 import { runAnswerGrade } from "../../learner/_utils/run-answer-grade";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
@@ -11,6 +12,7 @@ import {
 import { resolveMeasuredOutput } from "../../lesson-player/_utils/resolve-measured-output";
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
+import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { lessonStepAnswerSchema, lessonStepCheckResultSchema } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { NOTHING_REACHED } from "../../sessions/reached";
@@ -22,6 +24,7 @@ import { getPracticeAnswerKeys } from "../mistake-item";
 import { type MistakeReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
 import { cachedGradeDuration } from "./cached-grade-duration";
+import { mistakeLearnerText } from "./mistake-script";
 import { markUncheckedBlockMistakes } from "./practice-block";
 import { recordPracticeAnswerFeedback } from "./practice-feedback";
 import { readSavedPracticeAnswer } from "./saved-practice-answer";
@@ -110,11 +113,13 @@ async function answerUnchecked({
 
 async function resolvePracticeAnswer({
   input,
+  language,
   saved,
   step,
   userId,
 }: {
   input: Extract<MistakePracticeAnswerInput, { stepId: string }>;
+  language: string | null;
   saved: Attempt | null;
   step: PlayableLibraryStep;
   userId: string;
@@ -125,21 +130,15 @@ async function resolvePracticeAnswer({
       .parse(readSavedPracticeAnswer(saved.answer));
   }
 
-  return "dontKnow" in input.answer
-    ? input.answer
-    : resolveMeasuredOutput({ answer: input.answer, step, userId });
+  if ("dontKnow" in input.answer) {
+    return input.answer;
+  }
+
+  const answer = toStoredAnswer({ answer: input.answer, language, step });
+  return resolveMeasuredOutput({ answer, step, userId });
 }
 
-export async function answerLessonMistake({
-  input,
-  mistake,
-  replay,
-  userId,
-  attemptId,
-  saved,
-  kind,
-  timeZone,
-}: {
+type LessonMistakeAnswer = {
   input: Extract<MistakePracticeAnswerInput, { stepId: string }>;
   mistake: Mistake;
   replay: Extract<MistakeReplay, { kind: "lesson" }>;
@@ -148,10 +147,39 @@ export async function answerLessonMistake({
   saved: Attempt | null;
   kind: MistakeDrillKind;
   timeZone: string;
-}): Promise<MistakePracticeAnswerResult> {
+};
+
+/** Graded and saved in the lesson's stored script; the learner reads the result in theirs. */
+export async function answerLessonMistake(
+  params: LessonMistakeAnswer,
+): Promise<MistakePracticeAnswerResult> {
+  return inLearnerScript(await answerStoredLessonMistake(params), {
+    fresh: true,
+    language: params.replay.lesson.targetLanguage,
+    learnerText: mistakeLearnerText,
+    userId: params.userId,
+  });
+}
+
+async function answerStoredLessonMistake({
+  input,
+  mistake,
+  replay,
+  userId,
+  attemptId,
+  saved,
+  kind,
+  timeZone,
+}: LessonMistakeAnswer): Promise<MistakePracticeAnswerResult> {
   const { lesson } = replay;
 
-  const answer = await resolvePracticeAnswer({ input, saved, step: lesson.step, userId });
+  const answer = await resolvePracticeAnswer({
+    input,
+    language: lesson.targetLanguage,
+    saved,
+    step: lesson.step,
+    userId,
+  });
 
   if (!answer) {
     return { status: "invalidItem" };

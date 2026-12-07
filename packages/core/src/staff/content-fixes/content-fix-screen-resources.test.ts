@@ -3,6 +3,7 @@ import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../../_test-utils/blob-uploads";
+import { mockClipVoice } from "../../audio/_test-utils/clip-voice";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   drawTestImage,
@@ -22,13 +23,12 @@ import {
   signInProposer,
   skilledLanguageLesson,
 } from "./_test-utils/content-fix-steps";
-import { mockVoice } from "./_test-utils/mock-fix-voice";
+import { recordFixClip } from "./_test-utils/mock-fix-voice";
 import {
   checkFixPicture,
   drawFixPicture,
   listPendingFixMedia,
   planFixPicture,
-  recordFixClip,
   recordFixMedia,
   storeFixPicture,
 } from "./prepare-content-fix-media";
@@ -446,7 +446,7 @@ describe("resources reviewed with a screen list", () => {
 
     expect(pending).toMatchObject([{ model: "Sentence" }, { model: "AlphabetCard" }]);
 
-    mockVoice();
+    mockClipVoice();
 
     await Promise.all(
       pending

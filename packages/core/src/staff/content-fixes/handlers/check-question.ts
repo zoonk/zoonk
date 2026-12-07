@@ -6,6 +6,7 @@ import { toCheckQuestion } from "../../../library/steps/_utils/check-question";
 export type ScreenRow = {
   item: { format: ItemFormat; id: string } | null;
   kind: StepKind;
+  lesson: { targetLanguage: string | null };
   lessonId: string;
   retiredAt: Date | null;
   sentenceId: string | null;
@@ -16,6 +17,7 @@ export type ScreenRow = {
 export const screenSelect = {
   item: { select: { format: true, id: true } },
   kind: true,
+  lesson: { select: { targetLanguage: true } },
   lessonId: true,
   retiredAt: true,
   sentenceId: true,

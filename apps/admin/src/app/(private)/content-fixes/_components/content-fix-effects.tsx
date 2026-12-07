@@ -113,6 +113,8 @@ function describeEffect({
       return "The title changes, but the web address keeps the old title's words.";
     case "voiceOwed":
       return "A clip of the new text is recorded first, and you can hear it here. Approving writes the text and its clip together.";
+    case "vocabularyMerged":
+      return `The merge moves ${countOf({ count: effect.links, many: "lesson links", one: "lesson link" })}, ${countOf({ count: effect.steps, many: "screens", one: "screen" })} and ${countOf({ count: effect.reviews, many: "pronunciation reviews", one: "pronunciation review" })} to the Cyrillic row. It also consolidates ${countOf({ count: effect.learners, many: "learned words", one: "learned word" })} and ${countOf({ count: effect.guides, many: "pronunciation guides", one: "pronunciation guide" })}.`;
     case "lessonsUpdated":
       return `${countOf({ count: effect.lessonIds.length, many: "lessons show", one: "lesson shows" })} it, and learners who open them next get the fix. Learners already in one aren't marked wrong for it.`;
     case "spokenScreensCopied":

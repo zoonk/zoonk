@@ -4,6 +4,8 @@ import {
   gradeTypedAnswer,
 } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { isWrittenInLatin } from "@zoonk/utils/languages";
+import { inReadingScript } from "@zoonk/utils/reading-script";
 import { gradeChallengePath } from "../../library/challenges/challenge-run";
 import { matchSpokenAnswer } from "../../library/language/spoken-answer-match";
 import { type LessonStepAnswer } from "../contract";
@@ -52,7 +54,12 @@ function gradeTypedByCode({
   content: TypedContent;
   lesson: LessonLanguage;
 }): LessonAnswerVerdict {
-  const match = matchTypedAnswer({ acceptedAnswers: content.acceptedAnswers ?? [], answer });
+  const match = matchTypedAnswer({
+    acceptedAnswers: content.acceptedAnswers ?? [],
+    answer,
+    language: lesson.targetLanguage ?? undefined,
+  });
+
   const isTypo = match.kind === "typo";
   const isClose = isTypo || match.kind === "rounded";
   const isCorrect = match.kind === "exact" || (isClose && !lesson.targetLanguage);
@@ -113,6 +120,19 @@ async function gradeTypedStep({
   };
 }
 
+/** Serbian typed in Latin letters is checked against its Cyrillic sentence written in Latin. */
+function inScriptTyped({
+  language,
+  text,
+  typed,
+}: {
+  language: string;
+  text: string;
+  typed: string;
+}) {
+  return isWrittenInLatin(typed) ? inReadingScript({ language, script: "Latn", text }) : text;
+}
+
 /** Typed speech fallback uses the same word-by-word code as recording grading; no model runs. */
 function gradeSpokenFallback({ answer, step }: OpenAnswerGrade): LessonAnswerVerdict | null {
   if (step.kind !== "spokenAnswer" || answer.kind !== "spokenAnswer") {
@@ -122,7 +142,11 @@ function gradeSpokenFallback({ answer, step }: OpenAnswerGrade): LessonAnswerVer
   const { content } = step;
 
   const match = matchSpokenAnswer({
-    expected: content.targetText,
+    expected: inScriptTyped({
+      language: content.language,
+      text: content.targetText,
+      typed: answer.text,
+    }),
     heard: answer.text,
     language: content.language,
   });

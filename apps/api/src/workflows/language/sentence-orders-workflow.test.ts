@@ -1,4 +1,4 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import { prisma } from "@zoonk/db";
@@ -224,6 +224,6 @@ describe(sentenceOrdersWorkflow, () => {
       ]),
     );
 
-    expect(generateLanguageAudio).not.toHaveBeenCalled();
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
   });
 });

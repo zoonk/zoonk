@@ -8,7 +8,6 @@ import {
 } from "../../../library/activities/activity-data";
 import { validateActivity } from "../../../library/activities/validate-activity";
 import { getChallengeEditableTexts } from "../../../library/challenges/challenge-edits";
-import { ROMANIZATION_RULE, isRomanizationOf } from "../../../library/language/_utils/romanization";
 import { checkDrawnVisual } from "../../../library/quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../../../library/quality/_utils/source-credit";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
@@ -18,29 +17,7 @@ import {
   safeParseStepContent,
 } from "../../../library/steps/contract/step-contract";
 import { type Json } from "../_utils/resolved-change";
-
-function romanizedTexts(kind: StepKind, content: Json): [text: string, romanization: unknown][] {
-  if (!isJsonObject(content)) {
-    return [];
-  }
-
-  if (kind === "spokenAnswer" && typeof content.targetText === "string") {
-    return [[content.targetText, content.romanization]];
-  }
-
-  return kind === "fillBlank" && isJsonObject(content.romanizations)
-    ? Object.entries(content.romanizations)
-    : [];
-}
-
-function romanizationProblem(kind: StepKind, content: Json): string | null {
-  const broken = romanizedTexts(kind, content).find(
-    ([text, romanization]) =>
-      typeof romanization === "string" && !isRomanizationOf({ romanization, text }),
-  );
-
-  return broken ? `"${broken[0]}": ${ROMANIZATION_RULE}` : null;
-}
+import { romanizationProblem, screenScriptProblem } from "./screen-language";
 
 function field(content: unknown, key: string) {
   return isJsonObject(content) ? content[key] : undefined;
@@ -170,15 +147,18 @@ function drawnDataProblem(check: DataCheck & { kind: StepKind }): string | null 
   return problems.length > 0 ? problems.join(" ") : null;
 }
 
+/** `language` is the lesson's language learned, which a language lesson's exercises are written in. */
 export function screenContentProblem({
   before,
   content,
   kind,
+  language,
   tables,
 }: {
   before?: Json;
   content: Json;
   kind: StepKind;
+  language?: string | null;
   tables: DataTables;
 }): string | null {
   const parsed = safeParseStepContent(kind, content);
@@ -200,12 +180,17 @@ export function screenContentProblem({
   }
 
   if (kind !== "activity") {
-    return romanizationProblem(kind, content);
+    return (
+      romanizationProblem({ content, kind, language }) ??
+      screenScriptProblem({ content, kind, language })
+    );
   }
 
   const activity = validateActivity(parsed.data);
 
-  return activity.ok
-    ? null
-    : `content isn't a valid activity: ${activity.issues.map((issue) => issue.message).join("; ")}`;
+  if (!activity.ok) {
+    return `content isn't a valid activity: ${activity.issues.map((issue) => issue.message).join("; ")}`;
+  }
+
+  return screenScriptProblem({ content, kind, language });
 }

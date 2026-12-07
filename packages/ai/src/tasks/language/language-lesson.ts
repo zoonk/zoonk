@@ -1,5 +1,6 @@
 import "server-only";
 import { isSameLanguage } from "@zoonk/utils/languages";
+import { getReadingScripts } from "@zoonk/utils/reading-script";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -42,12 +43,13 @@ function getSystemPrompt({
   addendum?: string;
 }): string {
   const sameLanguage = isSameLanguage({ learnerLanguage, targetLanguage });
+  const twoScripts = getReadingScripts(targetLanguage).length > 0;
 
   const writerPrompt = fillRespellingRules({
     learnerLanguage,
     template: selectPromptVariants({
       template: basePrompt,
-      variants: { bilingual: !sameLanguage, sameLanguage },
+      variants: { bilingual: !sameLanguage, romanize: !twoScripts, sameLanguage, twoScripts },
     }),
   });
 

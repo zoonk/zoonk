@@ -61,6 +61,7 @@ export async function alphabetReviewWorkflow({
 
   try {
     const audioUrls = await voiceAlphabetClips({
+      ...(analytics ? { analytics } : {}),
       clips: fix.clips,
       targetLanguage: fix.targetLanguage,
     });

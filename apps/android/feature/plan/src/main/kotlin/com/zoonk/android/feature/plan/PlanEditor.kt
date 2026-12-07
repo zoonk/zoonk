@@ -87,6 +87,7 @@ import com.zoonk.api.models.PlanChange
 import com.zoonk.api.models.PlanChangePreview
 import com.zoonk.api.models.PlanChangeResult
 import com.zoonk.api.models.PlanTool
+import com.zoonk.api.models.ReadingScript
 import kotlinx.datetime.toJavaLocalDate
 import java.io.Serializable
 import java.util.UUID
@@ -106,6 +107,7 @@ internal data class PlanEdits(
     val change: (PlanPart, List<PlanOp>, PlanAsker?) -> Unit = { _, _, _ -> },
     val undo: (PlanChange) -> Unit = {},
     val setRegion: (String?) -> Unit = {},
+    val setReadingScript: (language: String, ReadingScript) -> Unit = { _, _ -> },
     val setContentCountry: (String) -> Unit = {},
     val retryCountryRebuild: () -> Unit = {},
     val timeToCover: TimeToCoverState = TimeToCoverState.Idle,
@@ -321,6 +323,15 @@ internal fun ColumnScope.PlanEditorBody(
                 pending = edits.isPending(PlanPart.Region),
                 failed = edits.hasFailed(PlanPart.Region),
                 modifier = Modifier.section(PlanSection.Language).bleed(LIST_ITEM_INSET),
+            )
+        }
+        page.goal.targetLanguage?.takeIf { page.goal.scriptChoices.isNotEmpty() }?.let { language ->
+            ReadingScriptChoice(
+                page.goal.scriptChoices,
+                page.goal.readingScript,
+                onPick = { edits.setReadingScript(language, it) },
+                pending = edits.isPending(PlanPart.Script),
+                failed = edits.hasFailed(PlanPart.Script),
             )
         }
         page.goal.editableCountry?.let { country ->

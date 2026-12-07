@@ -1,5 +1,6 @@
 "use client";
 
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { TaskHeaderMenu, useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import {
   TaskStudyBlockSkipItem,
@@ -12,9 +13,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuSwitchItem,
 } from "@zoonk/ui/components/dropdown-menu";
-import { NetworkIcon, PenOffIcon, SparklesIcon, Volume2Icon, ZapIcon } from "lucide-react";
+import { safeAsync } from "@zoonk/utils/error";
+import {
+  CaseSensitiveIcon,
+  NetworkIcon,
+  PenOffIcon,
+  SparklesIcon,
+  Volume2Icon,
+  ZapIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useOptimistic, useRef, useState, useTransition } from "react";
 import { focusLessonAfterTurn, getLessonFocusTarget } from "./_utils/lesson-focus";
 import { isNumberAnswer } from "./_utils/number-answer";
 import { LessonMapSheet } from "./controls/lesson-map-sheet";
@@ -90,6 +99,49 @@ function SoundsItem() {
   );
 }
 
+/** On for a Latin reader of a language the learner can also read in another script. */
+function LatinLettersItem() {
+  const t = useExtracted();
+  const { adapters, lesson } = useLessonPlayerConfig();
+  const { state } = useLessonPlayer();
+  const saveFailed = useChangeSaveFailed();
+  const [, startSwitching] = useTransition();
+  const [shownScript, showScript] = useOptimistic(lesson.readingScript);
+  const { setReadingScript } = adapters;
+  const latin = lesson.scriptChoices.find((choice) => choice.code === "Latn");
+  const other = lesson.scriptChoices.find((choice) => choice.code !== "Latn");
+
+  if (!setReadingScript || !latin || !other) {
+    return null;
+  }
+
+  const switchTo = (script: typeof latin.code) =>
+    startSwitching(async () => {
+      showScript(script);
+      const { data: saved } = await safeAsync(() => setReadingScript(script));
+
+      if (!saved) {
+        saveFailed();
+      }
+    });
+
+  return (
+    <DropdownMenuSwitchItem
+      checked={shownScript === latin.code}
+      // An answer being checked comes back in the letters it was sent in, so the switch waits for it.
+      disabled={state.phase === "checking"}
+      onCheckedChange={(checked) => switchTo(checked ? latin.code : other.code)}
+    >
+      <CaseSensitiveIcon aria-hidden="true" />
+      {t({
+        description:
+          "In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic",
+        message: "Latin letters",
+      })}
+    </DropdownMenuSwitchItem>
+  );
+}
+
 export function LessonScreenMenu() {
   const t = useExtracted();
   const { lesson, slots } = useLessonPlayerConfig();
@@ -118,6 +170,7 @@ export function LessonScreenMenu() {
 
         <DropdownMenuSeparator />
         <SoundsItem />
+        <LatinLettersItem />
 
         {canSkipWriting && (
           <DropdownMenuItem

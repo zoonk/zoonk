@@ -191,7 +191,7 @@ class AccountPagesScreenshots {
              "id":"$PLAN_GOAL","isActive":true,"kind":"exam","language":"en",
              "plan":{"currentPhase":null,"endDate":"2027-11-14","lessonsDone":1,"lessonsTotal":240,"phaseCount":3,"ready":true},
              "primaryCourseId":null,"prompt":"ENEM 2027","status":"active","studyDays":[1,2,3],"studyTime":null,
-             "targetDate":null,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"contentCountry":null,"countryDependent":false,
+             "targetDate":null,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,"countryDependent":false,
              "examCountry":null,"examplesCountry":null,"languageCountry":{"code":"BR","name":"Brazil"},"suggested":[],"timezone":null,
              "title":"ENEM 2027","displayName":"ENEM 2027"}
             """.trimIndent()

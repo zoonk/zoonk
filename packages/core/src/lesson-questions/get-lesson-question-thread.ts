@@ -9,6 +9,7 @@ import {
   markItemTurnsAnswered,
   toLessonQuestionThreadResource,
 } from "./_utils/question-resource";
+import { inTutorReaderScript } from "./_utils/tutor-reader";
 import { findTutorSubject, findTutorThread } from "./_utils/tutor-subject";
 import {
   type GetLessonQuestionThreadInput,
@@ -137,11 +138,13 @@ export async function getLessonQuestionThread({
     thread: { ...found.thread, questions: page.questions },
   });
 
+  const thread = {
+    ...resource,
+    questions: await markItemTurnsAnswered({ questions: resource.questions }),
+  };
+
   return {
     status: "ready" as const,
-    thread: {
-      ...resource,
-      questions: await markItemTurnsAnswered({ questions: resource.questions }),
-    },
+    thread: await inTutorReaderScript(thread, { subject: access.subject, userId }),
   };
 }

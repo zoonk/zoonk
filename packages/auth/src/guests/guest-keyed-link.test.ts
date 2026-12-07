@@ -26,6 +26,7 @@ const TABLES = [
   "step_example_lines",
   "saved_mind_maps",
   "saved_lessons",
+  "learner_languages",
 ] as const;
 
 type KeyedTable = (typeof TABLES)[number];
@@ -219,6 +220,20 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
           }),
         ),
       );
+    case "learner_languages":
+      return Promise.all(
+        userIds.map((userId, index) =>
+          prisma.learnerLanguage.create({
+            data: {
+              createdAt: OLDER,
+              language: key,
+              readingScript: index === 0 ? "Cyrl" : "Latn",
+              updatedAt: OLDER,
+              userId,
+            },
+          }),
+        ),
+      );
     default:
       throw new Error("Unknown keyed table");
   }
@@ -248,6 +263,8 @@ function readRows({ table, userId }: { table: KeyedTable; userId: string }) {
       return prisma.savedMindMap.findMany({ where });
     case "saved_lessons":
       return prisma.savedLesson.findMany({ where });
+    case "learner_languages":
+      return prisma.learnerLanguage.findMany({ where });
     default:
       throw new Error("Unknown keyed table");
   }

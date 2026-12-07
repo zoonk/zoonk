@@ -823,8 +823,7 @@ struct ChallengeScreen: View {
         token: identity.bearerToken, planItemId: planItemId)
       {
         try? await practice.api.waitForQuestions(
-          token: identity.bearerToken, generationId: generationId,
-          readyStep: "challengeQuestionsReady")
+          token: identity.bearerToken, generationId: generationId)
       }
     }
 

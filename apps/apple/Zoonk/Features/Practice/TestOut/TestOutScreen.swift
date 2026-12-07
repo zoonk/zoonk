@@ -276,8 +276,7 @@ struct TestOutScreen: View {
         if case .generating(let generationId) = start {
           isWriting = true
           try await practice.api.waitForQuestions(
-            token: identity.bearerToken, generationId: generationId,
-            readyStep: "testOutQuestionsReady")
+            token: identity.bearerToken, generationId: generationId)
         }
 
         return start

@@ -1,6 +1,11 @@
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
-import { getLanguagePromptContext, getPromptVarietyName } from "../_utils/prompt-language";
+import { type ReadingScript, getStoredScript } from "@zoonk/utils/reading-script";
+import {
+  appendStoredScriptRule,
+  getLanguagePromptContext,
+  getPromptVarietyName,
+} from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type GenerateConversationScenarioSchema } from "./conversation-scenario";
 import {
@@ -10,6 +15,7 @@ import {
 } from "./exam-speaking-exams";
 import examTaskTemplate from "./live-conversation-exam-task.prompt.md";
 import template from "./live-conversation-instructions.prompt.md";
+import latinCaptions from "./live-conversation-latin-captions.prompt.md";
 import rolePlayTemplate from "./live-conversation-role-play.prompt.md";
 import toeflMockTemplate from "./live-conversation-speaking-mock-toefl.prompt.md";
 import speakingMockTemplate from "./live-conversation-speaking-mock.prompt.md";
@@ -68,6 +74,7 @@ type LiveConversationLanguages = {
 export type LiveConversationInstructionsParams = LiveConversationRole &
   LiveConversationLanguages & {
     continuesCall: boolean;
+    readingScript?: ReadingScript | null;
     scenario: GenerateConversationScenarioSchema;
     level: CefrLevel;
     /** A memory fact a role-play character may bring up. Other roles leave it out. */
@@ -122,6 +129,7 @@ function getRoleRules(params: LiveConversationRole & { learnerNote?: string; lev
 export const LIVE_CONVERSATION_PROMPT_VERSION = getPromptVersion({
   systemPrompt: [
     template,
+    latinCaptions,
     rolePlayTemplate,
     examTaskTemplate,
     ...Object.values(SPEAKING_MOCK_TEMPLATES),
@@ -224,18 +232,22 @@ export function buildLiveConversationInstructions(
     },
   );
 
-  const instructions = fillTemplate(
-    selectPromptVariants({
-      template,
-      variants: { resuming: continuesCall, rolePlay: params.kind === "unit", variety },
-    }).replace("{{ROLE}}", () => role.trim()),
-    {
-      LEARNER_LANGUAGE: userLanguageName,
-      LEVEL_RULES: levelRules,
-      OBJECTIVES: formatObjectives(scenario.objectives),
-      TARGET_LANGUAGE: targetLanguageName,
-    },
-  );
+  const call = selectPromptVariants({
+    template,
+    variants: { resuming: continuesCall, rolePlay: params.kind === "unit", variety },
+  }).replace("{{ROLE}}", () => role.trim());
+
+  const scriptRule =
+    getStoredScript(targetLanguage) === "Cyrl" && params.readingScript === "Latn"
+      ? `${call.trimEnd()}\n\n${latinCaptions}`
+      : appendStoredScriptRule({ targetLanguage, template: call });
+
+  const instructions = fillTemplate(scriptRule, {
+    LEARNER_LANGUAGE: userLanguageName,
+    LEVEL_RULES: levelRules,
+    OBJECTIVES: formatObjectives(scenario.objectives),
+    TARGET_LANGUAGE: targetLanguageName,
+  });
 
   return instructions.trim();
 }

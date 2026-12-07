@@ -398,7 +398,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `US English speaker learning Serbian, A1, reading Serbian Latin letters (č, ć, đ, š, ž) and the digraphs lj, nj and dž in names and signs. Every Serbian word and sentence is in the Latin script the lesson teaches, never Cyrillic, and none of them has a romanization: Latin text already reads as it is, so a romanization would only repeat it. Respellings and tips say how each letter sounds (č like "ch", dž like the "j" in "jam"), and notes count a digraph as one letter.`,
+    expectations: `US English speaker learning Serbian, A1. The outline titled this lesson after Serbian Latin letters, but Serbian lessons are stored in Cyrillic and the app teaches the letters and converts the text for learners who read Latin. So every Serbian word, sentence, distractor, practice answer, dialogue line and writing answer is in Cyrillic, including Serbian words quoted inside English explanations, and every \`romanization\` is null. The lesson never teaches, compares or switches scripts: it spends its words and sentences on the unit's greetings and farewells instead (Здраво, Добар дан, Довиђења), with respellings and tips for how they sound.`,
     id: "en-sr-a1-latin-letters",
     origin: "production",
     userInput: {
@@ -415,6 +415,21 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
         "Exchange greetings and farewells at an appropriate level of formality",
       ],
       unitTitle: "Latin script and greetings",
+    },
+  },
+  {
+    expectations: `Brazilian Portuguese speaker learning Serbian, A1, saying where they come from and live. Every Serbian word, sentence, distractor, practice answer, dialogue line and writing answer is in Cyrillic, never in Latin letters, including Serbian words quoted inside the Portuguese explanations, tips and notes. Foreign cities and countries are spelled as Serbian spells them in Cyrillic (Бразил, Сао Пауло, Њујорк), never in their original Latin spelling. Every \`romanization\` is null: the app writes it. Nothing teaches, compares or mentions Cyrillic or Latin letters. Two choices on one screen never read the same once converted to Latin letters.`,
+    id: "pt-sr-a1-where-from",
+    userInput: {
+      knownWords: ["Здраво", "Добар дан", "Ја сам"],
+      learnerLanguage: "pt",
+      lessonCanDo: "Dizer de onde você é e onde mora",
+      lessonDescription: "Diga de que país e cidade você é e onde mora agora",
+      lessonTitle: "De onde você é?",
+      level: "A1",
+      targetLanguage: "sr",
+      unitCanDos: ["Apresentar-se a alguém novo", "Dizer de onde é e onde mora"],
+      unitTitle: "Primeiros encontros",
     },
   },
   {

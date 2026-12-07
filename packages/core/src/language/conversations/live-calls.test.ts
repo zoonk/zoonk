@@ -7,7 +7,7 @@ import {
   isLiveCallAvailable,
 } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
-import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -198,6 +198,38 @@ describe("live calls", () => {
         sessionId: `session-${crypto.randomUUID()}`,
       }));
   });
+
+  it.each([
+    { greeting: "Dobar dan", rule: "captions in Latin letters", script: "Latn" },
+    { greeting: "Добар дан", rule: "in Cyrillic", script: "Cyrl" },
+  ] as const)(
+    "creates a Serbian session for a $script reader",
+    async ({ greeting, rule, script }) => {
+      const { conversation, user } = await learner();
+
+      await Promise.all([
+        prisma.languageConversation.update({
+          data: {
+            scenario: { ...RENTING_SCENARIO, openingLine: "Добар дан" },
+            targetLanguage: "sr",
+          },
+          where: { id: conversation.id },
+        }),
+        prisma.learnerLanguage.create({
+          data: { language: "sr", readingScript: script, userId: user.id },
+        }),
+      ]);
+
+      const setup = await live(conversation.id);
+
+      expect(setup.script.cues.opening.text).toContain(greeting);
+
+      expect(lastCreation()).toMatchObject({
+        greeting: expect.stringContaining(greeting),
+        instructions: expect.stringContaining(rule),
+      });
+    },
+  );
 
   it("[1] admits a whole call while any of today's call time is left, with a wrap-up it never counts, and refuses the next one", async () => {
     const { conversation, user } = await learner();
