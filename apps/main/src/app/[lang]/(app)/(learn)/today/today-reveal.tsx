@@ -45,6 +45,7 @@ export function TodayReveal({
       <OnboardingEmbedded header={banner} leads>
         <OnboardingFrame>
           <PlanReveal
+            key={goalId}
             actions={WEB_ONBOARDING_ACTIONS}
             buddy={buddy}
             firstLesson={null}
