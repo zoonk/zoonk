@@ -36,7 +36,13 @@ describe(carryLookups, () => {
     const merged = { ...READ, questionCount: 26 };
 
     expect(
-      carryLookups({ datesChanged: false, latest: LOOKED_UP, merged, read: READ }),
+      carryLookups({
+        changedFields: new Set(["edition.questionCount"]),
+        latest: LOOKED_UP,
+        merged,
+        read: READ,
+        reading: merged,
+      }),
     ).toStrictEqual({
       ...merged,
       dates: LOOKED_UP.dates,
@@ -49,7 +55,34 @@ describe(carryLookups, () => {
     const merged = { ...READ, dates: [exam("2027-06-11", "notice")] };
 
     expect(
-      carryLookups({ datesChanged: true, latest: LOOKED_UP, merged, read: READ }).dates,
+      carryLookups({
+        changedFields: new Set(["edition.dates"]),
+        latest: LOOKED_UP,
+        merged,
+        read: READ,
+        reading: merged,
+      }).dates,
     ).toStrictEqual(merged.dates);
+  });
+
+  it("keeps the days a lookup wrote when the reading moves only a registration date", () => {
+    const deadline = (date: string): ExamDate => ({
+      ...exam(date, "notice"),
+      kind: "registrationEnd",
+    });
+
+    const read = { ...READ, dates: [deadline("2027-01-01")] };
+    const latest = { ...LOOKED_UP, dates: [deadline("2027-01-01"), exam("2027-06-10", "order")] };
+    const reading = { ...READ, dates: [deadline("2027-01-10")] };
+
+    expect(
+      carryLookups({
+        changedFields: new Set(["edition.dates"]),
+        latest,
+        merged: reading,
+        read,
+        reading,
+      }).dates,
+    ).toStrictEqual([deadline("2027-01-10"), exam("2027-06-10", "order")]);
   });
 });

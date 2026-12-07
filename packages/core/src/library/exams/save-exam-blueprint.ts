@@ -210,10 +210,8 @@ async function updateBlueprint({
   const board = input.board ?? current.board;
   const stored = forgetOtherBoardsPapers({ board, stored: read });
 
-  const { changes, content } = mergeBlueprintContent({
-    current: stored,
-    next: { ...carried, edition: { ...carried.edition, sourceIds } },
-  });
+  const next = { ...carried, edition: { ...carried.edition, sourceIds } };
+  const { changes, content } = mergeBlueprintContent({ current: stored, next });
 
   const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, current.id);
@@ -226,10 +224,11 @@ async function updateBlueprint({
     const written = {
       ...content,
       edition: carryLookups({
-        datesChanged: changes.some(({ field }) => field === "edition.dates"),
+        changedFields: new Set(changes.map(({ field }) => field)),
         latest: examEditionSchema.safeParse(locked?.edition).data ?? read.edition,
         merged: content.edition,
         read: read.edition,
+        reading: next.edition,
       }),
     };
 

@@ -96,12 +96,12 @@ function pick<T>({ changed, current, next }: { changed: boolean; current: T; nex
 }
 
 /** A reading of the same edition that states no exam days keeps the ones looked up for it. */
-function mergeDates({
+export function mergeDates({
   changedFields,
   current,
   next,
 }: {
-  changedFields: Set<string>;
+  changedFields: ReadonlySet<string>;
   current: ExamEdition;
   next: ExamEdition;
 }): ExamEdition["dates"] {
