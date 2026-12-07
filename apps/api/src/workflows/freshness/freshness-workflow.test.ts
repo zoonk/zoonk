@@ -655,7 +655,7 @@ describe(freshnessWorkflow, () => {
               text,
               text.startsWith("Saiu o edital")
                 ? "The 2027 notice sets the exam for November 21."
-                : text,
+                : `Translated ${text}`,
             ]),
           ),
         },
