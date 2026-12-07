@@ -7,6 +7,7 @@ import {
 } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
+import { toSerbianLatin } from "@zoonk/utils/reading-script";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { SPEECH_PROVENANCE, mockClipVoice, voicedClip } from "../../audio/_test-utils/clip-voice";
@@ -23,6 +24,15 @@ import { clipMediaKey, readContentFixMedia } from "./media-schema";
 import { listPendingFixMedia, recordFixMedia } from "./prepare-content-fix-media";
 import { proposeContentFix } from "./propose-content-fix";
 import { updateLessonsShowing } from "./update-lessons-showing";
+
+const SERBIAN_LETTERS = "абвгдђежзијклљмнњопрстћуфхцчџш";
+
+function randomCyrillic(): string {
+  return Array.from(
+    crypto.getRandomValues(new Uint8Array(12)),
+    (byte) => SERBIAN_LETTERS[byte % SERBIAN_LETTERS.length],
+  ).join("");
+}
 
 async function pendingClip(fixId: string) {
   const pending = await listPendingFixMedia(fixId);
@@ -529,17 +539,51 @@ describe("word and sentence fixes", () => {
 
     const message = "message" in result ? result.message : "";
 
-    expect(message.match(/takes null/gu)).toHaveLength(3);
+    expect(message.match(/takes null/gu)).toHaveLength(2);
+    expect(message).toContain("romanization is the text converted to Latin letters");
+  });
+
+  it("writes a Serbian word's romanization from its new text and refuses text in Latin letters", async () => {
+    const { word } = await languageLessonFixture();
+    const suffix = randomCyrillic();
+
+    const serbian = await wordFixture({
+      organizationId: word.organizationId,
+      romanization: "caj",
+      targetLanguage: "sr",
+      word: `чај${suffix}`,
+    });
+
+    await signInProposer();
+
+    const latin = await proposeContentFix({
+      fixes: [{ changes: [{ id: serbian.id, model: "Word", set: { word: "kirija" } }] }],
+      reason: "Teach the word for rent.",
+    });
+
+    expect(latin).toMatchObject({ status: "invalid" });
+    expect("message" in latin ? latin.message : "").toContain('"kirija"');
+
+    const fix = await proposeFix({
+      changes: [{ id: serbian.id, model: "Word", set: { word: `кирија${suffix}` } }],
+      reason: "Teach the word for rent.",
+    });
+
+    expect(fix.changes[0]).toMatchObject({
+      fields: expect.arrayContaining([
+        { after: `kirija${toSerbianLatin(suffix)}`, before: "caj", field: "romanization" },
+      ]),
+    });
   });
 
   it("refuses two changes to one word in a fix, so the pair they leave is checked together", async () => {
     const { word } = await languageLessonFixture();
     const key = crypto.randomUUID();
 
-    const cyrillic = await wordFixture({
+    const japanese = await wordFixture({
       organizationId: word.organizationId,
-      targetLanguage: "sr",
-      word: `да${key}`,
+      targetLanguage: "ja",
+      word: `お茶${key}`,
     });
 
     await signInProposer();
@@ -547,8 +591,8 @@ describe("word and sentence fixes", () => {
     await expect(
       proposeContentFix({
         changes: [
-          { id: cyrillic.id, model: "Word", set: { word: `da${key}` } },
-          { id: cyrillic.id, model: "Word", set: { romanization: `da${key}` } },
+          { id: japanese.id, model: "Word", set: { word: `お水${key}` } },
+          { id: japanese.id, model: "Word", set: { romanization: `omizu${key}` } },
         ],
         reason: "Typo.",
       }),

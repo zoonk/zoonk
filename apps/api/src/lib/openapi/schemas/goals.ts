@@ -1,6 +1,7 @@
 import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
 import { goalCountryFieldsSchema } from "@zoonk/core/goals/country-contract";
 import { type GoalView, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
+import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { GoalKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -12,6 +13,7 @@ const isoDateSchema = z.iso.date();
 export const goalSchema = z
   .object({
     ...goalCountryFieldsSchema.shape,
+    ...readerScriptFields,
     createdAt: z.iso.datetime(),
     dailyMinutes: z.int(),
     details: z.record(z.string(), z.unknown()).meta({ description: "What onboarding understood" }),

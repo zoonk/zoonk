@@ -76,7 +76,7 @@ class CatalogContinueWindowTest {
             ApiJson.decodeFromString<LearnerSummaryGoal>(
                 """{"courseChapterId":null,"courseId":"$COURSE","courseLevel":null,"dailyMinutes":20,
             "id":"77777777-7777-4777-8777-777777777777","isActive":false,"isSettingUp":false,"kind":"learn","language":"en","status":"active",
-            "targetDate":null,"targetDateEstimated":false,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"contentCountry":null,
+            "targetDate":null,"targetDateEstimated":false,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"contentCountry":null,
             "countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},
             "suggested":[],"title":"Atoms","displayName":"Atoms"}""",
             )

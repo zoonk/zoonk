@@ -3,8 +3,11 @@ package com.zoonk.android.feature.onboarding.start
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.GoalDraftOutput
 import com.zoonk.api.models.GoalUnderstandingGoals
 import com.zoonk.api.models.OnboardingExamDate
+import com.zoonk.api.models.ReadingScript
+import com.zoonk.api.models.ScriptChoice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -35,6 +38,35 @@ class UnderstoodRowsTest {
             it.editable ==
                 EditableField.TargetDate
         }
+
+    @Test
+    fun anAlphabetTheLearnerNamedChangesOnTheCard() {
+        val goal = understanding(goalsUnderstanding()).goals.single()
+        val serbian =
+            goal.copy(
+                draft =
+                    goal.draft.copy(
+                        kind = GoalDraftOutput.Kind.LANGUAGE,
+                        title = "Learn Serbian",
+                        displayName = "Talk with my family",
+                        targetLanguage = "sr",
+                        readingScript = ReadingScript.LATN,
+                        details = emptyMap(),
+                    ),
+                scriptChoices =
+                    listOf(
+                        ScriptChoice(ReadingScript.CYRL, "Cyrillic", "Здраво"),
+                        ScriptChoice(ReadingScript.LATN, "Latin", "Zdravo"),
+                    ),
+            )
+        val row = rows.rows(serbian).single { it.id == "readingScript" }
+        assertEquals("Latin", row.value)
+        assertEquals(EditableField.ReadingScript, row.editable)
+        assertEquals("Latn", row.editDefault)
+
+        val unnamed = serbian.copy(draft = serbian.draft.copy(readingScript = null))
+        assertNull(rows.rows(unnamed).firstOrNull { it.id == "readingScript" })
+    }
 
     @Test fun aPastExamDateNeverShowsNegativeDaysLeft() {
         val row = dateRow(understanding(goalsUnderstanding(examDates = "[${day("2026-10-20")}]", targetDate = "2026-10-20")))

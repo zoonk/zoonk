@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { readCurriculumRebuild } from "../learner/facts/curriculum-rebuild";
 import { loadOwnedPlanContext } from "./_utils/owned-plan";
 import { buildPlanView } from "./_utils/plan-view";
@@ -25,5 +29,16 @@ export async function getGoalPlan(goalId: string): Promise<GoalPlanResult> {
       : readCurriculumRebuild(loaded.context.goal.userId, goalId),
   ]);
 
-  return { plan: { ...plan, ready: plan.ready && !rebuilding }, status: "ready" };
+  const { goal } = loaded.context;
+
+  const result: GoalPlanResult = {
+    plan: { ...plan, ready: plan.ready && !rebuilding },
+    status: "ready",
+  };
+
+  return inLearnerScript(result, {
+    language: getGoalContentLanguage(goal),
+    learnerText: ["displayName"],
+    userId: goal.userId,
+  });
 }

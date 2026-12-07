@@ -31,7 +31,9 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.android.ui.format.varietyNameInSentence
+import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.RegionChoice
+import com.zoonk.api.models.ScriptChoice
 import java.util.Locale
 
 /** A language goal's country, null until the learner chooses one, among those its language lists. */
@@ -141,6 +143,51 @@ fun VarietySheet(
             )
         }
     }
+}
+
+/**
+ * Beside the language's country in Adjust plan, for a language read in two alphabets: each option a greeting written its
+ * way, the alphabet's name under it. A tap saves it, and everything of the language comes back written that way.
+ */
+@Composable
+internal fun ReadingScriptChoice(
+    choices: List<ScriptChoice>,
+    selected: ReadingScript?,
+    onPick: (ReadingScript) -> Unit,
+    pending: Boolean,
+    failed: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionLabel(stringResource(R.string.language_reading_script))
+        ReadingScriptList(choices, selected, onPick, pending)
+        if (failed) SaveFailedText()
+    }
+}
+
+/** The alphabets a language is read in, each a greeting written its way (Здраво, Zdravo); the one being saved stays busy. */
+@Composable
+fun ReadingScriptList(
+    choices: List<ScriptChoice>,
+    selected: ReadingScript?,
+    onPick: (ReadingScript) -> Unit,
+    pending: Boolean,
+) {
+    var picked by rememberSaveable { mutableStateOf<ReadingScript?>(null) }
+
+    ChoiceList(
+        choices = choices.map { Choice(it.code, it.sample, description = it.name) },
+        value = selected,
+        label = stringResource(R.string.language_reading_script),
+        readOnly = pending,
+        busyValue = picked.takeIf { pending },
+        onChange = {
+            if (it != selected) {
+                picked = it
+                onPick(it)
+            }
+        },
+    )
 }
 
 /** "No preference" in the list, sent as null. */

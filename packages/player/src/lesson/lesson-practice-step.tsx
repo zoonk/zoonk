@@ -273,6 +273,8 @@ export function LessonPracticeStep(props: Props) {
           estimatedMinutes: 0,
           id: lesson.lessonId,
           language: lesson.language,
+          readingScript: null,
+          scriptChoices: [],
           summary: null,
           targetLanguage: lesson.targetLanguage,
           title: "",

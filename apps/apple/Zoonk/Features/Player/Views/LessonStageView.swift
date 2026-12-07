@@ -81,7 +81,7 @@ struct LessonStageView: View {
   }
 
   private func visit(_ step: LessonStep) -> String {
-    "\(step.id)/\(state.rounds[step.id] ?? 0)"
+    "\(step.id)/\(state.rounds[step.id] ?? 0)/\(state.wordsVersion)"
   }
 
   private func recapView(_ recap: LessonRecap, on step: LessonStep) -> some View {

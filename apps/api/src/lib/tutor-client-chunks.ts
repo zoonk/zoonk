@@ -4,6 +4,7 @@ import {
   LESSON_QUESTION_TOOL_OFFER_PART,
 } from "@zoonk/core/lesson-questions/contract";
 import { type TutorAnswerRun } from "@zoonk/core/lesson-questions/tutor-answer";
+import { createReadingScriptReplacer } from "@zoonk/utils/reading-script";
 import { createEmDashReplacer } from "@zoonk/utils/string";
 import { type UIMessageChunk } from "ai";
 
@@ -51,6 +52,23 @@ function toToolParts({
   return [];
 }
 
+type TextReplacer = { end: () => string; push: (piece: string) => string };
+
+/** Em dashes become what the saved answer writes, then the text takes the reader's script. */
+function createTextReplacer(run: TutorAnswerRun): TextReplacer {
+  const dashes = createEmDashReplacer();
+  const script = run.reader ? createReadingScriptReplacer(run.reader) : null;
+
+  if (!script) {
+    return dashes;
+  }
+
+  return {
+    end: () => script.push(dashes.end()) + script.end(),
+    push: (piece) => script.push(dashes.push(piece)),
+  };
+}
+
 /**
  * Tool calls stay on the server: only a proposed plan change or an offered app tool reaches the
  * client, as one data part each.
@@ -58,7 +76,7 @@ function toToolParts({
 export function toClientChunks(run: TutorAnswerRun) {
   const text = { pendingBreak: false, written: false };
   const toolNames = new Map<string, string>();
-  const replacers = new Map<string, ReturnType<typeof createEmDashReplacer>>();
+  const replacers = new Map<string, TextReplacer>();
   const sent: SentParts = { offers: 0, proposals: 0 };
 
   return new TransformStream<UIMessageChunk, UIMessageChunk>({
@@ -82,7 +100,7 @@ export function toClientChunks(run: TutorAnswerRun) {
 
       if (chunk.type === "text-start") {
         text.pendingBreak = text.written;
-        replacers.set(chunk.id, createEmDashReplacer());
+        replacers.set(chunk.id, createTextReplacer(run));
       }
 
       if (chunk.type === "text-delta" && chunk.delta) {

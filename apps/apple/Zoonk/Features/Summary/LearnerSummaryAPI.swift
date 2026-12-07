@@ -53,6 +53,8 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   let title: String
   /// Nil for a goal that isn't a language goal with countries to choose from.
   var variety: LanguageVariety? = nil
+  /// Nil for a goal whose language is written one way.
+  var scripts: ReadingScripts? = nil
   /// The row its plan shows: the country a learn goal's content is about, or a foreign exam's;
   /// nil for a goal whose content doesn't change by country.
   var contentCountry: ContentCountry? = nil
@@ -139,6 +141,9 @@ protocol LearnerSummaryAPIClient {
     -> ContentCountryChange
   /// Only from the learner's tap: runs a failed rebuild again.
   func retryRebuild(token: String, goalID: String) async throws
+  /// False when the language isn't read in that script.
+  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
+    -> Bool
 }
 
 enum ContentCountryChange: Equatable, Sendable {
@@ -211,6 +216,21 @@ struct LearnerSummaryAPI: LearnerSummaryAPIClient {
     }
   }
 
+  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
+    -> Bool
+  {
+    try await clients.perform(token: token) { client in
+      switch try await client.setCurrentUserReadingScript(
+        path: .init(language: language), body: .json(.init(readingScript: script)))
+      {
+      case .ok: return true
+      case .unprocessableContent: return false
+      case .unauthorized: throw APIError.unauthorized
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func retryRebuild(token: String, goalID: String) async throws {
     try await clients.perform(token: token) { client in
       switch try await client.createGoalGeneration(path: .init(goalId: goalID)) {
@@ -258,6 +278,9 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
         displayName: goal.displayName, title: goal.title,
         variety: LanguageVariety(
           language: goal.targetLanguage, region: goal.targetRegion, choices: goal.regionChoices),
+        scripts: ReadingScripts(
+          language: goal.targetLanguage, current: goal.readingScript?.value1,
+          choices: goal.scriptChoices),
         contentCountry: ContentCountry(goal.contentCountry),
         examplesCountry: CountryChoice(goal.examplesCountry),
         suggestedCountries: .init(suggested: goal.suggested))

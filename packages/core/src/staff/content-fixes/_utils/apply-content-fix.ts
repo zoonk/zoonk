@@ -84,8 +84,15 @@ export async function lockFixRows(
       ...new Set(rows.filter((row) => row.table.sql === name).flatMap((row) => row.ids)),
     ];
 
+    const merge = changes.some(
+      (change) =>
+        change.op === "mergeInto" && findStoredHandler(change).lockRows(change).table.sql === name,
+    );
+
+    const lock = merge ? sql`FOR UPDATE` : sql`FOR NO KEY UPDATE`;
+
     // oxlint-disable-next-line no-await-in-loop -- Tables lock in a fixed order so concurrent fixes can't deadlock.
-    await tx.$queryRaw`SELECT id FROM ${table} WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR NO KEY UPDATE`;
+    await tx.$queryRaw`SELECT id FROM ${table} WHERE id = ANY(${ids}::uuid[]) ORDER BY id ${lock}`;
   }
 }
 

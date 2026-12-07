@@ -2,6 +2,7 @@ import "server-only";
 import { readGoalDetails } from "../../language/_utils/language-goal";
 import { loadSpeakingPaperEntry } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import { getTargetLevel } from "../../language/levels/language-skill-levels";
+import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
 import { resolveLanguageViewGoal } from "./_utils/language-view-goal";
 import { readPlanLevel } from "./_utils/plan-level";
@@ -32,8 +33,10 @@ export async function getLanguageTodayView(
     loadSpeakingPaperEntry({ goal }),
   ]);
 
-  return {
+  const result: LanguageTodayViewResult = {
     status: "ready",
     today: { level, pronunciation, speaking, targetLanguage: goal.targetLanguage },
   };
+
+  return inLearnerScript(result, { language: goal.targetLanguage, userId });
 }

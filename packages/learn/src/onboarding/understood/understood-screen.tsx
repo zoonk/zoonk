@@ -62,6 +62,7 @@ function useGoalRows({
     focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
     languageAim: goal.languageAim,
     regionChoices: goal.regionChoices,
+    scriptChoices: goal.scriptChoices,
     suggested: goal.suggested,
   });
 }

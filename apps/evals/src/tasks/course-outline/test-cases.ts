@@ -982,4 +982,34 @@ Obs.: a prova tem 5 questões abertas e 5 de marcar. Não cai divisão celular (
       targetLanguage: "da",
     },
   },
+  {
+    expectations: `
+      - MUST be in US English
+      - Beginner band of a Serbian course for learners who read English: greetings, introducing yourself, and numbers and prices
+      - Serbian lessons are stored in Cyrillic, and the app teaches the letters and shows Latin letters to learners who want them. So no chapter, lesson, objective or can-do line teaches, compares or practices a script or its letters (no "Serbian Latin letters", "Cyrillic script", "the alphabet" or "reading signs letter by letter"), and no skill is taught twice, once per script (the production outline opened with a chapter on Latin letters, taught the same greetings again in Cyrillic, then added a chapter on Cyrillic script)
+      - Serbian words in titles or descriptions, where a beginner meets them, are written in Cyrillic (Добар дан), never in Latin letters
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-serbian-beginner-no-script-chapters",
+    userInput: {
+      courseTitle: "Serbian",
+      language: "en",
+      level: "beginner",
+      requiredSkills: [
+        {
+          description:
+            "Greet people and say goodbye at the right level of formality, and introduce yourself.",
+          key: "greet-introduce",
+          name: "Greet people and introduce yourself",
+        },
+        {
+          description: "Understand and say numbers and prices, and ask how much something costs.",
+          key: "numbers-prices",
+          name: "Handle numbers and prices",
+        },
+      ],
+      targetLanguage: "sr",
+    },
+  },
 ];

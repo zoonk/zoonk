@@ -1,4 +1,5 @@
 import "server-only";
+import { getReadingScripts } from "@zoonk/utils/reading-script";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -7,6 +8,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions } from "../../provider-options";
 import { decodeHtmlEntities } from "../_utils/html-entities";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import regionalFormsPrompt from "../_utils/regional-forms.prompt.md";
 import languagePracticePrompt from "./grade-typed-answer-language-practice.prompt.md";
 import basePrompt from "./grade-typed-answer.prompt.md";
@@ -178,7 +180,12 @@ function buildSystemPrompt({ language, practicedLanguage }: GradeTypedAnswerPara
   return fillPromptLanguages({
     learnerLanguage: language,
     targetLanguage: practicedLanguage ?? undefined,
-    template: practicedLanguage ? languagePracticeSystemPrompt : basePrompt,
+    template: practicedLanguage
+      ? selectPromptVariants({
+          template: languagePracticeSystemPrompt,
+          variants: { twoScripts: getReadingScripts(practicedLanguage).length > 0 },
+        })
+      : basePrompt,
   });
 }
 
@@ -231,6 +238,7 @@ export async function gradeTypedAnswer(params: GradeTypedAnswerParams) {
   const match = matchTypedAnswer({
     acceptedAnswers: params.acceptedAnswers ?? [],
     answer: params.answer,
+    language: params.practicedLanguage ?? undefined,
   });
 
   const codeMethod = getCodeMethod({ match, practicedLanguage: params.practicedLanguage });

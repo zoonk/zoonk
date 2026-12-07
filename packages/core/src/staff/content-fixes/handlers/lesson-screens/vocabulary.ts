@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { romanizationProblem } from "../../../../library/language/_utils/romanization";
 import { type ContentFixMediaNeed, clipMediaKey } from "../../media-schema";
 import { translationDistractorEffects } from "../word-distractors";
 import {
@@ -12,6 +11,7 @@ import {
   type StoredScreens,
 } from "./schema";
 import { type ScreenLesson } from "./snapshot";
+import { type Declaration, declarationRomanization, pushScriptProblems } from "./vocabulary-rules";
 
 async function readVocabularyBank(
   db: TransactionClient,
@@ -74,38 +74,6 @@ function editSentence(
   };
 }
 
-function declarationRomanization({
-  entry,
-  row,
-  model,
-  path,
-  problems,
-}: {
-  entry: { romanization?: string | null; sentence?: string; word?: string };
-  row?: { romanization: string | null };
-  model: "Word" | "Sentence";
-  path: string;
-  problems: string[];
-}) {
-  const text = (model === "Word" ? entry.word : entry.sentence) ?? "";
-
-  if (row && entry.romanization !== undefined && entry.romanization !== row.romanization) {
-    problems.push(
-      `${path}.romanization: this text already exists. Use ${model} set to change its shared romanization.`,
-    );
-  }
-
-  const romanization = row
-    ? null
-    : romanizationProblem({ current: null, sent: entry.romanization, text });
-
-  if (romanization) {
-    problems.push(`${path}.romanization: ${romanization}`);
-  }
-
-  return row ? row.romanization : (entry.romanization ?? null);
-}
-
 export function distractorEffects({
   list,
   wordRefs,
@@ -134,6 +102,10 @@ export async function resolveVocabulary(
   }: { allocated?: StoredScreens; lesson: ScreenLesson; list: ScreenList; problems: string[] },
 ) {
   const { before, targetLanguage } = lesson;
+  pushScriptProblems({ language: targetLanguage, list, problems });
+
+  const romanize = (declared: Omit<Declaration, "language" | "problems">) =>
+    declarationRomanization({ ...declared, language: targetLanguage, problems });
 
   const { bankSentences, bankWords, organization } = await readVocabularyBank(db, {
     lesson,
@@ -232,7 +204,7 @@ export async function resolveVocabulary(
           id,
           note: entry.note ?? null,
           organizationId: organization.id,
-          romanization: declarationRomanization({ entry, model: "Word", path, problems, row }),
+          romanization: romanize({ entry, model: "Word", path, row }),
           translation: entry.translation,
           word: entry.word,
         },
@@ -288,7 +260,7 @@ export async function resolveVocabulary(
           id,
           ordersOwedAt: null,
           organizationId: organization.id,
-          romanization: declarationRomanization({ entry, model: "Sentence", path, problems, row }),
+          romanization: romanize({ entry, model: "Sentence", path, row }),
         },
       ];
     }) ?? before.sentences;
