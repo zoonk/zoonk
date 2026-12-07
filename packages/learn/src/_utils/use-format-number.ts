@@ -19,6 +19,7 @@ type FormatOptions = {
   compact?: boolean;
   grouping?: boolean;
   maximumFractionDigits?: number;
+  minimumFractionDigits?: number;
   percent?: boolean;
   signed?: boolean;
   unit?: string;
@@ -54,6 +55,7 @@ export function useFormatNumber() {
         currency: money.currency,
         locale,
         maximumFractionDigits: options.maximumFractionDigits,
+        minimumFractionDigits: options.minimumFractionDigits,
         signed: options.signed,
         value,
       });

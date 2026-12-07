@@ -29,6 +29,7 @@ registerHooks({
       if (
         resolved.url.endsWith(".json") &&
         /\.m?ts$/u.test(context.parentURL ?? "") &&
+        context.importAttributes &&
         !context.importAttributes.type
       ) {
         return { ...resolved, importAttributes: { ...context.importAttributes, type: "json" } };

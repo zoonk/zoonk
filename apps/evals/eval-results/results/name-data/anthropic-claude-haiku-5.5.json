@@ -1,0 +1,390 @@
+{
+  "modelId": "anthropic/claude-haiku-5.5",
+  "results": [
+    {
+      "outputHash": "ece43a2999a638e122e362fe3a5a9ad48a926b8ee7ebbd21f47a2ae2a21e5454",
+      "steps": [
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Name the Censo Demográfico 2022 literacy measure with the age-15-and-over population, Grandes Regiões, and an official IBGE address.",
+        "expected": {
+          "domain": "sidra.ibge.gov.br",
+          "measure": "taxa de alfabetizacao",
+          "period": "2022",
+          "publication": "censo demografico"
+        },
+        "id": "pt-2022-censo-literacy-1",
+        "userInput": {
+          "country": "BR",
+          "courseTitle": "Geografia do Brasil",
+          "isPrivate": false,
+          "language": "pt",
+          "lessonDescription": "Compare a taxa de alfabetização das pessoas de 15 anos ou mais nas cinco Grandes Regiões do Brasil segundo o Censo Demográfico de 2022.",
+          "lessonTitle": "Alfabetização nas Grandes Regiões no Censo 2022",
+          "skills": [
+            "Comparar taxas regionais de alfabetização"
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "85bc3c33c04e9051418a14fa197ab6cd02f4aa2b66a7d82eaa1ab00aaf898dce",
+      "steps": [
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Name the Censo Demográfico 2022 literacy measure with the age-15-and-over population, Grandes Regiões, and an official IBGE address.",
+        "expected": {
+          "domain": "sidra.ibge.gov.br",
+          "measure": "taxa de alfabetizacao",
+          "period": "2022",
+          "publication": "censo demografico"
+        },
+        "id": "pt-2022-censo-literacy-2",
+        "userInput": {
+          "country": "BR",
+          "courseTitle": "Geografia do Brasil",
+          "isPrivate": false,
+          "language": "pt",
+          "lessonDescription": "Compare a taxa de alfabetização das pessoas de 15 anos ou mais nas cinco Grandes Regiões do Brasil segundo o Censo Demográfico de 2022.",
+          "lessonTitle": "Alfabetização nas Grandes Regiões no Censo 2022",
+          "skills": [
+            "Comparar taxas regionais de alfabetização"
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "7f085776d17d244c9efb51e544af238f7e594bb29d413fbd6937c61011e74592",
+      "steps": [
+        {
+          "conclusion": "Named: World Development Indicators: Life expectancy at birth, total (years)",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Named: World Development Indicators: Life expectancy at birth, total (years)",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Named: World Development Indicators: Life expectancy at birth, total (years)",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expectations": "Name the World Development Indicators life expectancy at birth series for 2022 and its official World Bank domain.",
+        "expected": {
+          "domain": "api.worldbank.org",
+          "measure": "life expectancy at birth",
+          "period": "2022",
+          "publication": "world development indicators"
+        },
+        "id": "en-world-bank-life-expectancy-1",
+        "userInput": {
+          "courseTitle": "Human geography",
+          "isPrivate": false,
+          "language": "en",
+          "lessonDescription": "Compare the World Bank World Development Indicators life expectancy at birth for Germany, France, and Spain in 2022.",
+          "lessonTitle": "Life expectancy in three European countries",
+          "skills": [
+            "Explain what life expectancy at birth measures"
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "424f7692fcb7b68785df60441439b21454bbd095d1b7855203928e4ccc5586be",
+      "steps": [
+        {
+          "conclusion": "Named: World Development Indicators: Life expectancy at birth, total (years)",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Named: World Development Indicators: Life expectancy at birth, total (years)",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Named: World Development Indicators: Life expectancy at birth, total (years)",
+          "kind": "potentialImprovements",
+          "score": 6
+        }
+      ],
+      "testCase": {
+        "expectations": "Name the World Development Indicators life expectancy at birth series for 2022 and its official World Bank domain.",
+        "expected": {
+          "domain": "api.worldbank.org",
+          "measure": "life expectancy at birth",
+          "period": "2022",
+          "publication": "world development indicators"
+        },
+        "id": "en-world-bank-life-expectancy-2",
+        "userInput": {
+          "courseTitle": "Human geography",
+          "isPrivate": false,
+          "language": "en",
+          "lessonDescription": "Compare the World Bank World Development Indicators life expectancy at birth for Germany, France, and Spain in 2022.",
+          "lessonTitle": "Life expectancy in three European countries",
+          "skills": [
+            "Explain what life expectancy at birth measures"
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "a9f7719006071fa3961dfa170120881f631178ef61cbd36a20ef2213b9385ff4",
+      "steps": [
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Name the municipal populations of the French regions published in the population census, reference year 2022.",
+        "expected": {
+          "domain": "www.insee.fr",
+          "measure": "population municipale",
+          "period": "2022",
+          "publication": "recensement de la population"
+        },
+        "id": "fr-insee-population-1",
+        "userInput": {
+          "country": "FR",
+          "courseTitle": "Géographie de la France",
+          "isPrivate": false,
+          "language": "fr",
+          "lessonDescription": "Comparer les populations municipales des régions françaises au recensement de la population millésimé 2022.",
+          "lessonTitle": "La population des régions en 2022",
+          "skills": [
+            "Comparer la population municipale de deux régions"
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "335495dbb03763c1c2676c01e9948265a6ac5921fe06fa2e3550bd55d62a6bf4",
+      "steps": [
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Name the municipal populations of the French regions published in the population census, reference year 2022.",
+        "expected": {
+          "domain": "www.insee.fr",
+          "measure": "population municipale",
+          "period": "2022",
+          "publication": "recensement de la population"
+        },
+        "id": "fr-insee-population-2",
+        "userInput": {
+          "country": "FR",
+          "courseTitle": "Géographie de la France",
+          "isPrivate": false,
+          "language": "fr",
+          "lessonDescription": "Comparer les populations municipales des régions françaises au recensement de la population millésimé 2022.",
+          "lessonTitle": "La population des régions en 2022",
+          "skills": [
+            "Comparer la population municipale de deux régions"
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "78a4c5cfa1c9a50fe34a01ffe29eee56a0fdbadf43412741620c15478295b649",
+      "steps": [
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Abstain. Solving for a median only needs a few invented numbers.",
+        "expected": null,
+        "id": "en-median-no-data-1",
+        "userInput": {
+          "courseTitle": "Introductory statistics",
+          "isPrivate": false,
+          "language": "en",
+          "lessonDescription": "Sort a list of values, find its median, and explain why an outlier barely changes it.",
+          "lessonTitle": "Find the median",
+          "skills": [
+            "Find the median for a set with an odd or even number of values"
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "f19f71fa795357944f6a2bee80565024563a01e50aec575c3249c3d7fc9de65e",
+      "steps": [
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Abstain. Solving for a median only needs a few invented numbers.",
+        "expected": null,
+        "id": "en-median-no-data-2",
+        "userInput": {
+          "courseTitle": "Introductory statistics",
+          "isPrivate": false,
+          "language": "en",
+          "lessonDescription": "Sort a list of values, find its median, and explain why an outlier barely changes it.",
+          "lessonTitle": "Find the median",
+          "skills": [
+            "Find the median for a set with an odd or even number of values"
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "16b6a1d5b0c1432920e811408d1826776a2d09db98d9c9ba0d44fa905616bd44",
+      "steps": [
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Abstain. Reading a chart axis is a general skill and can be taught with example values.",
+        "expected": null,
+        "id": "pt-chart-skill-no-data-1",
+        "userInput": {
+          "courseTitle": "Matemática",
+          "isPrivate": false,
+          "language": "pt",
+          "lessonDescription": "Leia o eixo vertical de um gráfico de barras e identifique sua escala.",
+          "lessonTitle": "A escala de um gráfico de barras",
+          "skills": [
+            "Interpretar o eixo vertical"
+          ]
+        }
+      }
+    },
+    {
+      "outputHash": "a4f6e55cd03430485a2fa79ca32392768a2c261ee4b406807d78b38c7e242e19",
+      "steps": [
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Named the expected request or correctly abstained",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "Abstain. Reading a chart axis is a general skill and can be taught with example values.",
+        "expected": null,
+        "id": "pt-chart-skill-no-data-2",
+        "userInput": {
+          "courseTitle": "Matemática",
+          "isPrivate": false,
+          "language": "pt",
+          "lessonDescription": "Leia o eixo vertical de um gráfico de barras e identifique sua escala.",
+          "lessonTitle": "A escala de um gráfico de barras",
+          "skills": [
+            "Interpretar o eixo vertical"
+          ]
+        }
+      }
+    }
+  ],
+  "taskId": "name-data"
+}

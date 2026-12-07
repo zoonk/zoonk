@@ -1,6 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LinearScale } from "@zoonk/utils/plot-scale";
-import { useExtracted } from "next-intl";
 import { SURFACE_CLASS } from "../_components/surface";
 import { LABEL_GAP } from "./_utils/chart-layout";
 import { type ChartSize, LABEL_FONT_SIZE } from "./_utils/use-chart-size";
@@ -9,17 +8,13 @@ export function ChartFigure({
   children,
   className,
   slot,
-  source,
   title,
 }: {
   children: React.ReactNode;
   className?: string;
   slot: string;
-  source: string | null;
   title: string;
 }) {
-  const t = useExtracted();
-
   return (
     <figure
       aria-label={title}
@@ -32,10 +27,6 @@ export function ChartFigure({
       </figcaption>
 
       {children}
-
-      {source && (
-        <p className="text-muted-foreground text-xs">{t("Source: {source}", { source })}</p>
-      )}
     </figure>
   );
 }

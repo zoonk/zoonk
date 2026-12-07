@@ -257,6 +257,17 @@ msgctxt "_BQlil"
 msgid "Daily study time"
 msgstr "하루 학습 시간"
 
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "실제 데이터가 아닌 예시 수치예요"
+
+#: src/_components/data-note.tsx
+#: src/onboarding/understood/understood-source-link.tsx
+msgctxt "_gUYR-"
+msgid "Source: {source}"
+msgstr "출처: {source}"
+
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
@@ -10153,12 +10164,6 @@ msgstr "이렇게 이해했어요"
 msgctxt "GFj9pN"
 msgid "These goals share your daily time."
 msgstr "이 목표들은 하루 학습 시간을 함께 사용해요."
-
-#: src/onboarding/understood/understood-source-link.tsx
-#: src/visuals/chart-frame.tsx
-msgctxt "_gUYR-"
-msgid "Source: {source}"
-msgstr "출처: {source}"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"
