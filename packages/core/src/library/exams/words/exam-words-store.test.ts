@@ -52,22 +52,36 @@ describe(addExamWords, () => {
       settings: { examSubjects: ["Алгебра"] },
     });
 
-    const graded = await prisma.attempt.create({
-      data: {
-        answer: {
-          examBlueprintId,
-          itemId: crypto.randomUUID(),
-          writing: { part: "Часть 1", subject: "Алгебра" },
+    const ptGoal = await goalFixture({ examBlueprintId, kind: "exam", language: "pt", userId });
+
+    const [enSession, ptSession] = await Promise.all([
+      studySessionFixture({ goalId: goal.id, userId }),
+      studySessionFixture({ goalId: ptGoal.id, userId }),
+    ]);
+
+    const gradedAnswer = (studySessionId: string) =>
+      prisma.attempt.create({
+        data: {
+          answer: {
+            examBlueprintId,
+            itemId: crypto.randomUUID(),
+            writing: { part: "Часть 1", subject: "Алгебра" },
+          },
+          durationMs: 1000,
+          fromLesson: false,
+          hour: 9,
+          isCorrect: true,
+          localDate: new Date("2026-12-01"),
+          studySessionId,
+          userId,
+          weekday: 1,
         },
-        durationMs: 1000,
-        fromLesson: false,
-        hour: 9,
-        isCorrect: true,
-        localDate: new Date("2026-12-01"),
-        userId,
-        weekday: 1,
-      },
-    });
+      });
+
+    const [graded, gradedInPortuguese] = await Promise.all([
+      gradedAnswer(enSession.id),
+      gradedAnswer(ptSession.id),
+    ]);
 
     const recording = await prisma.itemSet.create({
       data: {
@@ -155,6 +169,10 @@ describe(addExamWords, () => {
     await expect(prisma.attempt.findUnique({ where: { id: graded.id } })).resolves.toMatchObject({
       answer: { writing: { part: "Part 1", subject: "Algebra" } },
     });
+
+    await expect(
+      prisma.attempt.findUnique({ where: { id: gradedInPortuguese.id } }),
+    ).resolves.toMatchObject({ answer: { writing: { part: "Часть 1", subject: "Алгебра" } } });
 
     await expect(prisma.itemSet.findUnique({ where: { id: recording.id } })).resolves.toMatchObject(
       { content: { scriptLanguage: "ru", task: "Part 1" } },

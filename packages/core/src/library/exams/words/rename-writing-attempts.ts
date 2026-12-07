@@ -25,11 +25,15 @@ export async function renameWritingAttempts(
       WHERE exam_blueprint_id=${examBlueprintId}::uuid AND lower(split_part(replace(language,'_','-'),'-',1))=${language})
     ORDER BY id FOR NO KEY UPDATE`;
 
+  // An answer belongs to the goal of the study session or mock it was given in: a learner can have
+  // goals for the same exam in two languages, and only this language's names change.
   const attempts = await tx.$queryRaw<{ id: string; answer: unknown }[]>`
     SELECT a.id, a.answer FROM attempts a
-    WHERE a.user_id IN (
-        SELECT user_id FROM goals
-        WHERE exam_blueprint_id=${examBlueprintId}::uuid AND lower(split_part(replace(language,'_','-'),'-',1))=${language})
+    LEFT JOIN study_sessions session ON session.id = a.study_session_id
+    LEFT JOIN mock_exams mock ON mock.id = a.mock_exam_id
+    JOIN goals goal ON goal.id = COALESCE(mock.goal_id, session.goal_id)
+    WHERE goal.exam_blueprint_id=${examBlueprintId}::uuid
+      AND lower(split_part(replace(goal.language,'_','-'),'-',1))=${language}
       AND a.answer ->> 'examBlueprintId' = ${examBlueprintId}
       AND jsonb_typeof(a.answer -> 'writing') = 'object'
     ORDER BY a.id FOR UPDATE OF a`;
