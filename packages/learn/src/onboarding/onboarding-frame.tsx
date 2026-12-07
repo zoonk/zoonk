@@ -16,7 +16,6 @@ import {
   OnboardingScreenProvider,
   useOnboardingHost,
   useOnboardingScreen,
-  useOnboardingSection,
 } from "./onboarding-host";
 import { OnboardingScreenPage, OnboardingSectionPage } from "./onboarding-page";
 import { useOnboardingRail } from "./onboarding-rail";
@@ -111,14 +110,18 @@ export function OnboardingColumn({
 
   if (host?.kind === "section") {
     return (
-      <OnboardingSectionPage header={host.header} rail={rail === undefined ? flowRail : rail}>
+      <OnboardingSectionPage
+        bottomBar={host.leads ? bar : undefined}
+        header={host.header}
+        rail={rail === undefined ? flowRail : rail}
+      >
         <section
           className={cn("flex w-full flex-col gap-6", className)}
           data-slot="onboarding-column"
           {...props}
         >
           {children}
-          {bar}
+          {!host.leads && bar}
         </section>
       </OnboardingSectionPage>
     );
@@ -140,9 +143,9 @@ export function OnboardingColumn({
 }
 
 export function OnboardingTitle({ children, className, ...props }: React.ComponentProps<"h1">) {
-  const section = useOnboardingSection();
+  const host = useOnboardingHost();
 
-  if (section) {
+  if (host?.kind === "section" && !host.leads) {
     return (
       <h2
         className={cn("text-xl leading-snug font-semibold outline-none", className)}

@@ -6,7 +6,7 @@ export const FirstLessonReadContext = createContext<ReactNode>(null);
 
 type OnboardingHost =
   | { backHref: string; barEnd: ReactNode; kind: "page" }
-  | { header: ReactNode; kind: "section"; titleClassName?: string }
+  | { header: ReactNode; kind: "section"; leads: boolean; titleClassName?: string }
   | { backHref: string; kind: "task" };
 
 const OnboardingHostContext = createContext<OnboardingHost | null>(null);
@@ -27,18 +27,24 @@ export function OnboardingPage({
   );
 }
 
-/** `titleClassName` hides the section's title where the page's own menu already says it. */
+/**
+ * `leads` makes the screen the page's subject, as Today's plan reveal is: its title is the page's
+ * and its actions pin to the bottom, as on a page of its own. `titleClassName` hides the section's
+ * title where the page's own menu already says it.
+ */
 export function OnboardingEmbedded({
   children,
   header,
+  leads = false,
   titleClassName,
 }: {
   children: ReactNode;
   header: ReactNode;
+  leads?: boolean;
   titleClassName?: string;
 }) {
   return (
-    <OnboardingHostContext value={{ header, kind: "section", titleClassName }}>
+    <OnboardingHostContext value={{ header, kind: "section", leads, titleClassName }}>
       {children}
     </OnboardingHostContext>
   );

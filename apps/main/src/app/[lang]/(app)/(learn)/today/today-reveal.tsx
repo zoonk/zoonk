@@ -42,7 +42,7 @@ export function TodayReveal({
 
   return (
     <WebDayStepOpenerProvider userId={userId}>
-      <OnboardingEmbedded header={banner}>
+      <OnboardingEmbedded header={banner} leads>
         <OnboardingFrame>
           <PlanReveal
             actions={WEB_ONBOARDING_ACTIONS}

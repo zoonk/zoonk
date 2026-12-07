@@ -23,6 +23,7 @@ import {
   OnboardingPrimaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
+import { useOnboardingSection } from "../onboarding-host";
 import { OnboardingRailSection } from "../onboarding-rail";
 import { SavePlanNote } from "../save-plan-note";
 import { UsualStructureNote } from "./notice-reading";
@@ -129,6 +130,7 @@ function RevealColumn({
 }) {
   const t = useExtracted();
   const { goal } = usePlanScreen();
+  const embedded = useOnboardingSection();
   const started = reveal?.today.blocks.some((block) => isFinished(block)) ?? false;
   const startStep = findRevealStart(reveal);
 
@@ -202,7 +204,8 @@ function RevealColumn({
           )}
         </div>
         <OnboardingTitle className="text-balance">{t("Your plan is ready")}</OnboardingTitle>
-        <OnboardingDescription>{goal.displayName}</OnboardingDescription>
+        {/* On Today the goal's name is already the page's, in its switcher. */}
+        {!embedded && <OnboardingDescription>{goal.displayName}</OnboardingDescription>}
       </OnboardingHeading>
 
       <div className="min-[72rem]:hidden">

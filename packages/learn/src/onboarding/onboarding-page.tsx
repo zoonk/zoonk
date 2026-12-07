@@ -13,10 +13,13 @@ const RAIL_CLASS = "hidden min-[72rem]:flex";
 
 /** A screen inside another page, such as Today: that page's header over the screen, its rail beside. */
 export function OnboardingSectionPage({
+  bottomBar,
   children,
   header,
   rail,
 }: {
+  /** The screen's actions, pinned to the bottom when the screen leads the page. */
+  bottomBar?: ReactNode;
   children: ReactNode;
   header: ReactNode;
   rail: ReactNode;
@@ -25,7 +28,12 @@ export function OnboardingSectionPage({
   const { bar, notice } = useOnboardingScreen();
 
   return (
-    <PageWithAside aside={rail} asideClassName={RAIL_CLASS} asideLabel={t("Getting started")}>
+    <PageWithAside
+      aside={rail}
+      asideClassName={RAIL_CLASS}
+      asideLabel={t("Getting started")}
+      bottomBar={bottomBar}
+    >
       <Page className="gap-6">
         {header}
 
