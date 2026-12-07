@@ -601,7 +601,6 @@ private struct MindMapZoom: View {
 
     NavigationStack {
       ZoomableRemoteImage(url: map.url, title: map.target.title)
-        .ignoresSafeArea(edges: .bottom)
         .taskTitle(Text(map.target.title))
         .taskClose {
           Button(role: .close) {

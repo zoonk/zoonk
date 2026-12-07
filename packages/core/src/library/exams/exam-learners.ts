@@ -53,11 +53,22 @@ async function listProductGoalFilters(product: ProductWhereInput) {
   return [{ product }, ...mainCourses.flatMap((course) => courseFollowersFilter(course.id).OR)];
 }
 
-/** A law a lesson reads counts the learners of the courses that teach that lesson. */
-async function listLessonLawGoalFilters(sourceId: string) {
+/** A source linked to a lesson counts the learners of the courses that teach that lesson. */
+async function listLessonSourceGoalFilters(sourceId: string) {
   const chapters = await prisma.chapter.findMany({
     select: { courses: { select: { courseId: true } }, homeCourseId: true },
-    where: { lessons: { some: { lesson: { sources: { some: { sourceId } } } } } },
+    where: {
+      lessons: {
+        some: {
+          lesson: {
+            OR: [
+              { sources: { some: { sourceId } } },
+              { dataTables: { some: { dataTable: { sourceId } } } },
+            ],
+          },
+        },
+      },
+    },
   });
 
   const courseIds = new Set(
@@ -74,7 +85,7 @@ async function listLessonLawGoalFilters(sourceId: string) {
 export async function countActiveSourceGoals(sourceId: string): Promise<number> {
   const [productGoals, lessonGoals] = await Promise.all([
     listProductGoalFilters(readsProductPage(sourceId)),
-    listLessonLawGoalFilters(sourceId),
+    listLessonSourceGoalFilters(sourceId),
   ]);
 
   return prisma.goal.count({

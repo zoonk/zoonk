@@ -1,6 +1,10 @@
-import { isWrittenSubject } from "../../exams/mocks/written-subject";
+import { isInPart } from "@zoonk/utils/exam-groups";
+import { sumKnown } from "../../exams/_utils/sum-known";
+import { listCountedSubjects } from "../../exams/choices/choice-groups";
+import { isWrittenTestInPart } from "../../exams/mocks/written-subject";
 import { type ExamStructure, type MarkingRow, type ScoredPart } from "./blueprint-contract";
 import { getPartQuestions } from "./part-questions";
+import { getStatedSubjectPoints } from "./subject-stated-points";
 
 type Row = Pick<MarkingRow, "part" | "points" | "questions">;
 
@@ -67,17 +71,36 @@ export function getPartPointsPerQuestion({
   name: string;
   structure: ExamStructure;
 }): number | null {
-  const subjects = structure.subjects.filter(
-    (subject) => subject.name === name || subject.group === name,
-  );
-
-  if (subjects.some((subject) => isWrittenSubject({ structure, subject }))) {
-    return null;
-  }
+  const subjects = structure.subjects.filter((subject) => isInPart({ part: name, subject }));
 
   const scoring = structure.mock?.scoring;
   const part = scoring?.parts?.find((item) => item.name === name);
   const questions = getPartQuestions({ name, structure });
   const max = part ? getPartMaxPoints({ marking: scoring?.marking ?? [], part }) : null;
-  return max !== null && questions ? max / questions : null;
+
+  const written = subjects.filter((subject) =>
+    isWrittenTestInPart({ part: name, structure, subject }),
+  );
+
+  if (written.length === 0) {
+    return max !== null && questions ? max / questions : null;
+  }
+
+  const rows = pickPartRows({ marking: scoring?.marking ?? [], names: [name] });
+
+  if (rows.length > 0) {
+    return getPointsPerQuestion(rows);
+  }
+
+  const counted = listCountedSubjects({ choiceGroups: structure.choiceGroups, subjects: written });
+
+  const writtenPoints = sumKnown(
+    counted.map((subject) => getStatedSubjectPoints({ part: name, structure, subject })),
+  );
+
+  const statedMax = part?.maxPoints ?? null;
+
+  return statedMax !== null && questions && writtenPoints !== null && writtenPoints < statedMax
+    ? (statedMax - writtenPoints) / questions
+    : null;
 }

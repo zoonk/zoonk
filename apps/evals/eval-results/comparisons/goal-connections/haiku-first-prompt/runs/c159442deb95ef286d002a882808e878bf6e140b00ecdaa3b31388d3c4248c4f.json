@@ -1,0 +1,13 @@
+{
+  "caseId": "es-responsabilidad-menor-trastorno-mental",
+  "challenger": {
+    "costUsd": 0.0013209399999999998,
+    "durationMs": 13958.555875000005,
+    "hash": "b59ef3c2168699fe055b424671eee11453b645c10a9a0b85d563eaefbffc9069",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "460fb6cea4079336407e21c2e527e6fa43e42b20dcffad6ccc65ea206934c175"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 1
+}

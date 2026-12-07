@@ -1,0 +1,79 @@
+{
+  "connections": [
+    {
+      "connection": "Balancing clay movement, building weight, and earthquake forces frames the competing demands a shallow-foundation design must address.",
+      "key": "s1",
+      "skill": "Identify competing shallow-foundation demands"
+    },
+    {
+      "connection": "The swelling and shrinkage mechanism explains how changing soil moisture can move a shallow foundation.",
+      "key": "s2",
+      "skill": "Explain clay swelling and shrinkage"
+    },
+    {
+      "connection": "Recognizing uneven wetting and drying helps identify where expansive clay could move different foundation areas by different amounts.",
+      "key": "s3",
+      "skill": "Identify differential ground movement"
+    },
+    {
+      "connection": "Relating loads to soil contact shows how vertical force, lateral force, and overturning affect foundation support.",
+      "key": "s4",
+      "skill": "Relate foundation loads to soil contact"
+    },
+    {
+      "connection": "Distinguishing bearing failure from settlement or lost contact clarifies which kind of foundation performance problem needs checking.",
+      "key": "s5",
+      "skill": "Distinguish bearing failure from settlement"
+    },
+    {
+      "connection": "Tracing earthquake forces to the foundation identifies the seismic demands a shallow-foundation concept must resist.",
+      "key": "s6",
+      "skill": "Trace earthquake forces to foundations"
+    },
+    {
+      "connection": "These preliminary checks identify whether bearing, movement, stability, or structural demands could govern the concept.",
+      "key": "s7",
+      "skill": "Identify preliminary foundation checks"
+    },
+    {
+      "connection": "Comparing footing and mat systems helps judge which can better accommodate uneven ground movement and earthquake demands.",
+      "key": "s8",
+      "skill": "Compare shallow foundation systems"
+    },
+    {
+      "connection": "Moisture-control measures show how site drainage, grading, and plumbing can reduce soil changes beneath the foundation.",
+      "key": "s9",
+      "skill": "Identify foundation moisture-control measures"
+    },
+    {
+      "connection": "Combining the main demands, system options, and moisture controls yields a preliminary concept and identifies what remains unknown.",
+      "key": "s10",
+      "skill": "Develop a preliminary foundation concept"
+    },
+    {
+      "connection": "A targeted site investigation reveals soil variability and groundwater conditions needed to assess movement beneath the proposed foundation.",
+      "key": "s11",
+      "skill": "Plan an expansive-soil site investigation"
+    },
+    {
+      "connection": "Soil and mineral indicators help narrow expansion potential while showing how uncertain that assessment remains.",
+      "key": "s12",
+      "skill": "Interpret expansive-soil indicators"
+    },
+    {
+      "connection": "Interpreting test results in their sampling and test context helps judge how much soil expansion to expect.",
+      "key": "s13",
+      "skill": "Interpret swell and swell-pressure tests"
+    },
+    {
+      "connection": "Combining the soil profile with climate and site moisture sources estimates the ground movement the foundation must accommodate.",
+      "key": "s14",
+      "skill": "Estimate moisture-driven ground movement"
+    },
+    {
+      "connection": "Combining site movement estimates with seismic checks determines whether the shallow-foundation concept merits further design.",
+      "key": "s15",
+      "skill": "Evaluate a site-specific foundation concept"
+    }
+  ]
+}

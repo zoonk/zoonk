@@ -1,7 +1,9 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
-import { type PrFacts, readPrFacts } from "./pr-facts.mts";
+import { type PrFacts, gh, readPrFacts, repositoryOf } from "./pr-facts.mts";
+import { type ReviewGrowth, readReviewGrowth } from "./review-growth.mts";
+import { titleProblem } from "./title.mts";
 // oxlint-disable-next-line import/consistent-type-specifier-style -- `mdast` is types only: Node's type stripping keeps an import of inline type specifiers, which then fails to load.
 import type { Nodes } from "mdast";
 
@@ -10,6 +12,7 @@ export type PrProgress = { failed: string[]; problems: string[]; running: string
 const SHOWN_NAMES = 8;
 const NAME_LENGTH = 80;
 const REVIEWER_START_SECONDS = 300;
+const GROWTH_FLOOR_LINES = 200;
 
 function text(node: Nodes): string {
   if ("value" in node) {
@@ -100,8 +103,11 @@ export function prProgress(facts: PrFacts): PrProgress {
     .filter((check) => check.outcome === "failed")
     .map((check) => check.name);
 
+  const title = titleProblem(facts.title);
+
   const problems = [
     ...(facts.open ? [] : ["it is not open"]),
+    ...(title === null ? [] : [title.replace(/^The /u, "the ").replace(/\.$/u, "")]),
     ...(facts.isDraft ? ["it is still a draft"] : []),
     ...(facts.conflicts
       ? ["it conflicts with its base branch, so GitHub runs no CI on it: merge the base branch in"]
@@ -124,6 +130,21 @@ export function prProgress(facts: PrFacts): PrProgress {
   return { failed, problems, running };
 }
 
+/**
+ * Fixes made once review starts are small when each finding is weighed, so a branch half again as
+ * big as the one reviewers were shown is usually chasing their edge cases. It informs and never
+ * holds the PR, since a fix the owner asked for can be big.
+ */
+export function reviewGrowthNote(growth: ReviewGrowth | null): string | null {
+  const grown = growth === null ? 0 : growth.now - growth.atReady;
+
+  if (growth === null || grown < GROWTH_FLOOR_LINES || grown * 2 < growth.atReady) {
+    return null;
+  }
+
+  return `Since it was marked ready, the branch grew from ${growth.atReady} to ${growth.now} changed lines (generated files left out). Review fixes that grow a branch this much usually chase edge cases the request didn't need: weigh each finding again (zoonk-code-review, "Weigh a finding"), cut what the request doesn't need, and say in your handoff what grew and why it stays.`;
+}
+
 export function summarize(names: string[]): string {
   const shown = names
     .slice(0, SHOWN_NAMES)
@@ -133,16 +154,19 @@ export function summarize(names: string[]): string {
   return names.length > SHOWN_NAMES ? `${shown} and ${names.length - SHOWN_NAMES} more` : shown;
 }
 
-function report(facts: PrFacts): { done: boolean; lines: string[] } {
+function report(facts: PrFacts, growth: ReviewGrowth | null): { done: boolean; lines: string[] } {
   const { failed, problems, running } = prProgress(facts);
   const head = facts.headSha.slice(0, 10);
   const done = failed.length === 0 && problems.length === 0 && running.length === 0;
+  const note = reviewGrowthNote(growth);
+  const notes = note === null ? [] : [note];
 
   if (done) {
     return {
       done,
       lines: [
         `PR #${facts.number} is done on ${head}: every check finished without a failure, no AI reviewer is still working and every review thread is resolved. Answer any review left as a plain PR comment, then unwatch it and hand it back.`,
+        ...notes,
       ],
     };
   }
@@ -154,6 +178,7 @@ function report(facts: PrFacts): { done: boolean; lines: string[] } {
       ...(running.length > 0 ? [`Still running: ${summarize(running)}.`] : []),
       ...(failed.length > 0 ? [`Failed: ${failed.join(", ")}.`] : []),
       ...problems.map((problem) => `Also, ${problem}.`),
+      ...notes,
       ...(running.length > 0
         ? [
             "Keep the PR watched (T3 Code's `watch_pull_request`) and end your turn; run this again on the next wake.",
@@ -164,7 +189,22 @@ function report(facts: PrFacts): { done: boolean; lines: string[] } {
 }
 
 if (import.meta.main) {
-  const { done, lines } = report(await readPrFacts(process.argv[2]));
+  const facts = await readPrFacts(process.argv[2]);
+
+  // The growth note is advice, so a failed read leaves it out instead of the PR's status.
+  const growth = facts.isDraft
+    ? null
+    : await readReviewGrowth({
+        baseRef: facts.baseRef,
+        gh,
+        headRef: facts.headRef,
+        headSha: facts.headSha,
+        number: facts.number,
+        readyAt: facts.readyAt,
+        repository: repositoryOf(facts.url),
+      }).catch(() => null);
+
+  const { done, lines } = report(facts, growth);
   process.stdout.write(`${lines.join("\n")}\n`);
   process.exitCode = done ? 0 : 1;
 }

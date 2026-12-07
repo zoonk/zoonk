@@ -46,11 +46,25 @@ Goal breadth repair
                                            thing or a whole field. --apply saves it and rebuilds
                                            the plan from what the goal asks; finished lessons stay.
 
+Goal opening repair
+  staff repair-goal-opening <goalId> [--apply]
+                                           Preview the skills an active learn goal's plan teaches
+                                           after its first skill though that skill builds on them.
+                                           --apply rebuilds the plan to teach them first; finished
+                                           lessons stay.
+
 Language bands repair
   staff repair-language-bands <goalId> [--apply]
                                            Preview the bands an active language goal's graph has
                                            no situations in. --apply rebuilds the plan so its graph
                                            covers every band; finished lessons stay.
+
+Language start repair
+  staff repair-language-start <goalId> [--apply]
+                                           Preview where an active language goal's plan starts and
+                                           what it aims for under today's rules, from a level test
+                                           cut short too. --apply saves that start and lays the
+                                           plan out again; finished lessons stay.
 
 Warm-up deck repair
   staff repair-warm-up <goalId> [--apply]

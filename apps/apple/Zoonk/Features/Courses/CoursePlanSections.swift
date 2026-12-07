@@ -25,11 +25,12 @@ struct CoursePlanSections: View {
         .foregroundStyle(.mutedForeground)
       }
       .padding(.vertical, 4)
+      .layoutBlock(.readout)
     } header: {
       SectionTitle(
         Text(
           "How long it takes", tableName: "Courses",
-          comment: "Header of how long a course takes to finish"))
+          comment: "Header of how long a course takes to finish"), role: .section)
     }
 
     if !firstDay.isEmpty {
@@ -51,6 +52,8 @@ private func planReadout(_ text: AttributedString, number: String) -> Attributed
   return readout
 }
 
+/// The total is the day's own time, and each row its share of it, so the rows add up to the total
+/// over them.
 private struct PlanFirstDay: View {
   private static let shown = 3
 
@@ -58,29 +61,31 @@ private struct PlanFirstDay: View {
   let lessons: [CoursePlanEstimate.FirstDayLesson]
 
   var body: some View {
-    let folded = lessons.dropFirst(Self.shown)
+    let rows = zip(lessons, roundToTotal(lessons.map(\.dayMinutes))).map {
+      (lesson: $0, minutes: $1)
+    }
+    let folded = rows.dropFirst(Self.shown)
 
     Section {
-      ForEach(lessons.prefix(Self.shown)) { lesson in
-        LabeledContent {
-          Text(studyDuration(minutes: Int(lesson.dayMinutes.rounded())))
-            .monospacedDigit()
-        } label: {
-          Text(lesson.title)
-
-          if let chapter = chapters.first(where: { $0.id == lesson.chapterID }) {
-            Text(chapter.title)
-          }
+      ForEach(rows.prefix(Self.shown), id: \.lesson.id) { row in
+        ListRow(
+          row.lesson.title,
+          description: chapters.first { $0.id == row.lesson.chapterID }.map { Text($0.title) }
+        ) {
+          KindMark(kind: .lesson)
+        } trailing: {
+          Text(studyDuration(minutes: row.minutes))
         }
       }
 
       if !folded.isEmpty {
         Text(
-          "+ \(folded.count) more lessons\u{00A0}· \(studyDuration(minutes: Int(minutes(of: folded).rounded())))",
+          "+ \(folded.count) more lessons\u{00A0}· \(studyDuration(minutes: total(folded)))",
           tableName: "Courses", comment: "The rest of an example plan's first day, folded"
         )
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
+        .layoutSectionText()
       }
     } header: {
       SectionTitle(
@@ -89,14 +94,16 @@ private struct PlanFirstDay: View {
           comment: "Header of the lessons a course's plan starts with")
       ) {
         Text(
-          "\(lessons.count) lessons\u{00A0}· \(studyDuration(minutes: Int(minutes(of: lessons[...]).rounded())))",
+          "\(lessons.count) lessons\u{00A0}· \(studyDuration(minutes: total(rows[...])))",
           tableName: "Courses",
           comment: "How many lessons an example plan's first day has, and how long")
       }
     }
   }
 
-  private func minutes(of lessons: ArraySlice<CoursePlanEstimate.FirstDayLesson>) -> Double {
-    lessons.reduce(0) { $0 + $1.dayMinutes }
+  private func total(_ rows: ArraySlice<(lesson: CoursePlanEstimate.FirstDayLesson, minutes: Int)>)
+    -> Int
+  {
+    rows.reduce(0) { $0 + $1.minutes }
   }
 }

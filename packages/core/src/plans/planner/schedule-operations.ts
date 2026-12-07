@@ -1,7 +1,8 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type GoalUpdateInput } from "../../goals/goal-contract";
 import { type LearnerPlanOperation } from "../plan-contract";
 import { getWeekdayMinutes } from "./plan-calendar";
-import { DAYS_PER_WEEK, type PlanState } from "./plan-state";
+import { type PlanState } from "./plan-state";
 
 type ScheduleInput = Pick<GoalUpdateInput, "dailyMinutes" | "targetDate" | "weekendMinutes"> & {
   studyDays?: readonly number[];

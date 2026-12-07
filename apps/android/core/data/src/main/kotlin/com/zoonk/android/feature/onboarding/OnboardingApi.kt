@@ -8,6 +8,8 @@ import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CreateResearchRequest
 import com.zoonk.api.models.CreateUploadRequest
@@ -305,6 +307,7 @@ interface OnboardingApi {
 
 class LiveOnboardingApi(
     private val api: ApiClients,
+    private val maps: BaseMaps,
 ) : OnboardingApi {
     override suspend fun understand(
         session: AuthenticatedSession,
@@ -530,13 +533,15 @@ class LiveOnboardingApi(
     override suspend fun placement(
         session: AuthenticatedSession,
         goalId: String,
-    ) = perform { api.clients(session).learner.getGoalPlacement(UUID.fromString(goalId), timeZone = TimeZone.getDefault().id) }
+    ) = maps.prepareFor(
+        perform { api.clients(session).learner.getGoalPlacement(UUID.fromString(goalId), timeZone = TimeZone.getDefault().id) },
+    )
 
     override suspend fun answerPlacement(
         session: AuthenticatedSession,
         goalId: String,
         input: PlacementAnswerInput,
-    ) = perform { api.streamingClients(session).learner.createPlacementAnswer(UUID.fromString(goalId), input) }
+    ) = maps.prepareFor(perform { api.streamingClients(session).learner.createPlacementAnswer(UUID.fromString(goalId), input) })
 
     override suspend fun startPlacementSitting(
         session: AuthenticatedSession,
@@ -546,7 +551,7 @@ class LiveOnboardingApi(
             UUID.fromString(goalId),
             PlacementSittingInput(timeZone = TimeZone.getDefault().id),
         )
-    }
+    }.let { maps.prepareFor(it) }
 
     override suspend fun finishPlacement(
         session: AuthenticatedSession,
@@ -598,19 +603,23 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         goalId: String,
         attemptId: UUID,
-    ) = perform { api.clients(session).language.getLanguageLevelTestOut(UUID.fromString(goalId), attemptId) }
+    ) = maps.prepareFor(perform { api.clients(session).language.getLanguageLevelTestOut(UUID.fromString(goalId), attemptId) })
 
     override suspend fun startLevelTestOut(
         session: AuthenticatedSession,
         goalId: String,
         level: StartLanguageLevelTestOutInput.Level,
-    ) = perform { api.clients(session).language.startLanguageLevelTestOut(UUID.fromString(goalId), StartLanguageLevelTestOutInput(level)) }
+    ) = maps.prepareFor(
+        perform {
+            api.clients(session).language.startLanguageLevelTestOut(UUID.fromString(goalId), StartLanguageLevelTestOutInput(level))
+        },
+    )
 
     override suspend fun answerLevelTestOut(
         session: AuthenticatedSession,
         goalId: String,
         input: LanguageLevelTestOutAnswerInput,
-    ) = perform { api.clients(session).language.answerLanguageLevelTestOut(UUID.fromString(goalId), input) }
+    ) = maps.prepareFor(perform { api.clients(session).language.answerLanguageLevelTestOut(UUID.fromString(goalId), input) })
 
     override suspend fun finishLevelTestOut(
         session: AuthenticatedSession,
@@ -618,7 +627,7 @@ class LiveOnboardingApi(
         attemptId: UUID,
     ) = perform {
         api.clients(session).language.finishLanguageLevelTestOut(UUID.fromString(goalId), LanguageLevelTestOutFinishInput(attemptId))
-    }
+    }.let { maps.prepareFor(it) }
 }
 
 @Serializable

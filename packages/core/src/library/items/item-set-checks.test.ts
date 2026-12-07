@@ -1,8 +1,9 @@
 import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
+import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { describe, expect, it } from "vitest";
 import { writtenItemSet } from "./_test-utils/generated-items";
-import { checkWrittenItemSet, repairWrittenItemSet } from "./item-set-checks";
+import { checkWrittenItemSet, drawWrittenItemSet, repairWrittenItemSet } from "./item-set-checks";
 
 const CHART = {
   axisStart: null,
@@ -11,31 +12,36 @@ const CHART = {
   chart: "bar" as const,
   kind: "chart" as const,
   series: [{ name: "Main branch", values: [300, 400] }],
-  source: null,
   title: "Library visits",
   unit: null,
   valueLabel: "Visits",
 };
+
+function drawn(set: WrittenItemSet) {
+  return drawWrittenItemSet({ set, tables: [] }).set;
+}
 
 function checkVisualEvidence(visual: WrittenItemSet["visual"], evidence: string[]) {
   const set = writtenItemSet({ kind: "chart", text: "", visual });
   const [first] = set.questions;
 
   return checkWrittenItemSet({
-    set: { ...set, questions: evidence.map((quote) => ({ ...first!, evidence: quote })) },
+    language: "pt",
+    set: drawn({ ...set, questions: evidence.map((quote) => ({ ...first!, evidence: quote })) }),
     skillCount: 2,
   });
 }
 
 describe(repairWrittenItemSet, () => {
   it("takes em dashes out of the stimulus and calls a set with a chart a chart set", () => {
-    const repaired = repairWrittenItemSet(
-      writtenItemSet({
+    const repaired = repairWrittenItemSet({
+      language: "en",
+      set: writtenItemSet({
         text: "Visits rose — mostly families.",
         title: "Sundays — a test",
         visual: CHART,
       }),
-    );
+    });
 
     expect(repaired).toMatchObject({
       kind: "chart",
@@ -49,13 +55,16 @@ describe(repairWrittenItemSet, () => {
     const [first, second, third] = set.questions;
 
     const repaired = repairWrittenItemSet({
-      ...set,
-      questions: [
-        { ...first!, evidence: "The town has 10^3 readers — most of them families." },
-        { ...second!, evidence: "10^3 readers" },
-        third!,
-      ],
-      text: `${set.text} The town has 10^3 readers — most of them families.`,
+      language: "en",
+      set: {
+        ...set,
+        questions: [
+          { ...first!, evidence: "The town has 10^3 readers — most of them families." },
+          { ...second!, evidence: "10^3 readers" },
+          third!,
+        ],
+        text: `${set.text} The town has 10^3 readers — most of them families.`,
+      },
     });
 
     expect(repaired.questions.map((question) => question.evidence)).toStrictEqual([
@@ -64,23 +73,32 @@ describe(repairWrittenItemSet, () => {
       third!.evidence,
     ]);
 
-    expect(checkWrittenItemSet({ set: repaired, skillCount: 2 })).toStrictEqual({
-      questions: [[], [], []],
-      set: [],
-    });
+    expect(
+      checkWrittenItemSet({ language: "en", set: drawn(repaired), skillCount: 2 }),
+    ).toStrictEqual({ questions: [[], [], []], set: [] });
   });
 });
 
 describe(checkWrittenItemSet, () => {
+  it("refuses a source credit in a text stimulus", () => {
+    const written = writtenItemSet();
+    const set = drawn({ ...written, text: `${written.text}\n\nSource: IBGE` });
+
+    expect(checkWrittenItemSet({ language: "en", set, skillCount: 2 }).set).toContainEqual(
+      expect.stringContaining("Source: IBGE"),
+    );
+  });
+
   it("rejects a question on a skill not asked for, or whose evidence the passage doesn't hold", () => {
     const set = writtenItemSet();
     const [first, second, third] = set.questions;
 
     const check = checkWrittenItemSet({
-      set: {
+      language: "en",
+      set: drawn({
         ...set,
         questions: [{ ...first!, skill: 3 }, { ...second!, evidence: "Visits doubled." }, third!],
-      },
+      }),
       skillCount: 2,
     });
 
@@ -169,16 +187,94 @@ describe(checkWrittenItemSet, () => {
     ).toStrictEqual({ questions: [[], [], []], set: [] });
   });
 
+  it("takes a map's legend label, a place, or a place with its value as evidence, and nothing else", () => {
+    const map = brazilRegionsMapFixture();
+
+    expect(
+      checkVisualEvidence(map, ["Mais de 6%", "Nordeste", "Nordeste: 11,7%", "Norte 6.4%"]),
+    ).toStrictEqual({ questions: [[], [], [], []], set: [] });
+
+    expect(checkVisualEvidence(map, ["11,7%", "o Nordeste lidera"])).toMatchObject({
+      questions: [["Its evidence isn't in the stimulus."], ["Its evidence isn't in the stimulus."]],
+    });
+  });
+
+  it("takes a place with its money value as the map shows it on a tap", () => {
+    const shown = new Intl.NumberFormat("pt", {
+      currency: "USD",
+      maximumFractionDigits: 0,
+      style: "currency",
+    }).format(1250);
+
+    const map = {
+      baseMapId: "world" as const,
+      classes: [
+        {
+          label: "Até US$ 1.000",
+          regions: [{ id: "DE", name: "Alemanha", value: 900 }],
+          upTo: 1000,
+        },
+        {
+          label: "Mais de US$ 1.000",
+          regions: [{ id: "FR", name: "França", value: 1250 }],
+          upTo: null,
+        },
+      ],
+      kind: "map" as const,
+      scale: "ranges" as const,
+      title: "Gasto por pessoa",
+      unit: "USD",
+    };
+
+    expect(checkVisualEvidence(map, [`França ${shown}`, "Alemanha"])).toStrictEqual({
+      questions: [[], []],
+      set: [],
+    });
+  });
+
+  it("repairs a set's map and sends back what only the writer can fix", () => {
+    const map = brazilRegionsMapFixture();
+    const [low, high] = map.classes;
+
+    const shuffled = {
+      ...map,
+      classes: [high!, { ...low!, regions: low!.regions.toReversed() }].map((item, index) => ({
+        ...item,
+        upTo: index === 0 ? null : 6,
+      })),
+    };
+
+    const repaired = repairWrittenItemSet({
+      language: "pt",
+      set: writtenItemSet({ kind: "chart", text: "", visual: shuffled }),
+    });
+
+    expect(repaired.visual).toStrictEqual(map);
+
+    const partial = { ...map, classes: [low!, { ...high!, regions: high!.regions.slice(0, 1) }] };
+
+    expect(checkVisualEvidence(partial, ["Nordeste", "Sul"]).set).toStrictEqual([
+      expect.stringContaining("leaves out BR-N (North)"),
+    ]);
+  });
+
   it("rejects a stimulus too short to need, or a chart set without its chart", () => {
     expect(
       checkWrittenItemSet({
-        set: writtenItemSet({ text: "Visits rose by a third. Weekday visits stayed the same." }),
+        language: "en",
+        set: drawn(
+          writtenItemSet({ text: "Visits rose by a third. Weekday visits stayed the same." }),
+        ),
         skillCount: 2,
       }).set,
     ).toContain("The text has 10 words, fewer than 90.");
 
     expect(
-      checkWrittenItemSet({ set: writtenItemSet({ kind: "chart" }), skillCount: 2 }).set,
+      checkWrittenItemSet({
+        language: "en",
+        set: drawn(writtenItemSet({ kind: "chart" })),
+        skillCount: 2,
+      }).set,
     ).toContain("A chart set has no chart.");
   });
 });

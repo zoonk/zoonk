@@ -1,5 +1,6 @@
-import { type PlanItem, type StudyFreshStart, prisma } from "@zoonk/db";
+import { type PlanItem, type StudyFreshStart, type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
+import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { LEARN_KINDS } from "../../plans/planner/plan-item-rules";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
@@ -15,12 +16,15 @@ import { type CatchUpView } from "./session-view";
 const CATCH_UP_DAY_SHARE = 1.25;
 
 /** Returning from a pause is not falling behind: a later resume clears what missed days carried. */
-export async function loadCarriedItemIds(goalId: string | null): Promise<string[]> {
+export async function loadCarriedItemIds(
+  goalId: string | null,
+  db: TransactionClient = prisma,
+): Promise<string[]> {
   if (!goalId) {
     return [];
   }
 
-  const settled = await prisma.planChange.findFirst({
+  const settled = await db.planChange.findFirst({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     where: { kind: { in: ["missedDays", "resumed"] }, plan: { goalId } },
   });
@@ -35,14 +39,17 @@ export function isCatchUpItem(item: Pick<PlanItem, "chapterId" | "kind" | "lesso
   return LEARN_KINDS.has(item.kind) && (item.lessonId !== null || item.chapterId !== null);
 }
 
-export async function loadCatchUpItems(goalId: string | null): Promise<PlanItem[]> {
-  const carriedItemIds = await loadCarriedItemIds(goalId);
+export async function loadCatchUpItems(
+  goalId: string | null,
+  db: TransactionClient = prisma,
+): Promise<PlanItem[]> {
+  const carriedItemIds = await loadCarriedItemIds(goalId, db);
 
   if (carriedItemIds.length === 0) {
     return [];
   }
 
-  const items = await prisma.planItem.findMany({
+  const items = await db.planItem.findMany({
     orderBy: { position: "asc" },
     where: { id: { in: carriedItemIds }, status: "todo" },
   });
@@ -82,20 +89,24 @@ function listLater<Item extends SessionPlanItem>({
 export async function loadLaterCatchUp({
   blocks,
   goalId,
+  tx,
 }: {
   blocks: readonly DayBlockInput[];
   goalId: string | null;
+  tx: TransactionClient;
 }): Promise<{ items: PlanItem[]; lessons: PlannedLesson[] }> {
-  const [items, plan] = await Promise.all([
-    loadCatchUpItems(goalId),
-    goalId ? prisma.plan.findUnique({ select: { settings: true }, where: { goalId } }) : null,
-  ]);
+  const [items, plan] = await readDatabaseFacts(
+    tx,
+    () => loadCatchUpItems(goalId, tx),
+    () => (goalId ? tx.plan.findUnique({ select: { settings: true }, where: { goalId } }) : null),
+  );
 
   const later = listLater({ blocks, items });
 
   return {
     items,
     lessons: await loadPlanLessons({
+      client: tx,
       items: later,
       paceFactor: parsePlanSettings(plan?.settings).pace?.factor,
     }),

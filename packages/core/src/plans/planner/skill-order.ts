@@ -122,6 +122,31 @@ export function inheritValues({
   );
 }
 
+export function listBuiltOnSkills({
+  prerequisites,
+  skillIds,
+}: {
+  prerequisites: ReadonlyMap<string, readonly string[]>;
+  skillIds: Iterable<string>;
+}): Set<string> {
+  const given = new Set(skillIds);
+  const seen = new Set<string>();
+  const pending = [...given];
+
+  while (pending.length > 0) {
+    const skillId = pending.pop() ?? "";
+
+    (prerequisites.get(skillId) ?? [])
+      .filter((id) => !seen.has(id) && !given.has(id))
+      .forEach((id) => {
+        seen.add(id);
+        pending.push(id);
+      });
+  }
+
+  return seen;
+}
+
 /** Skills are shared, so another goal's graph can store an edge the other way and close a cycle. */
 export function keepTeachingOrder({
   prerequisites,

@@ -1,5 +1,6 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type WriteItemSetParams } from "@zoonk/ai/tasks/items/write-item-set";
+import { CENSO_2022_LITERACY_BY_REGION } from "../confirmed-data-tables";
 import { CEBRASPE, ENEM, JEE_ADVANCED } from "../generate-items/test-cases";
 
 type WriteItemSetInput = Omit<
@@ -14,7 +15,45 @@ const IELTS_ACADEMIC = {
     "A long academic passage followed by question groups; True/False/Not Given statements are answered with the same three options in that order: TRUE if the statement agrees with the passage, FALSE if it contradicts it, NOT GIVEN if the passage doesn't say.",
 };
 
+const REGIONAL_INEQUALITY_SKILLS = [
+  {
+    description:
+      "Interpretar gráficos e tabelas sobre indicadores sociais das regiões brasileiras e relacioná-los a processos históricos.",
+    level: "intermediate" as const,
+    name: "Indicadores sociais e desigualdades regionais",
+  },
+  {
+    description:
+      "Comparar valores entre regiões e reconhecer qual medida um gráfico mostra antes de tirar conclusões.",
+    level: "intermediate" as const,
+    name: "Leitura de dados regionais",
+  },
+];
+
 export const TEST_CASES: TestCase<unknown, WriteItemSetInput>[] = [
+  {
+    expectations: `One ENEM Ciências Humanas set in Brazilian Portuguese around one chart of literacy by region, with 3 multiple-choice questions of 5 options. DATA holds IBGE's confirmed table of literacy rates by region (Censo Demográfico 2022), so the chart is drawn from it: \`table\` is its id and each region is the id of its own cell (Nordeste is o2), never values written by hand. It shows literacy, the table's measure, never illiteracy worked out from it, and questions and reasons quote its printed values (Nordeste 85,79%). Every question's evidence is a label the chart shows.`,
+    id: "pt-enem-humanas-alfabetizacao-data",
+    userInput: {
+      data: [CENSO_2022_LITERACY_BY_REGION],
+      examFormat: ENEM,
+      format: "multipleChoice",
+      language: "pt",
+      questionCount: 3,
+      skills: REGIONAL_INEQUALITY_SKILLS,
+    },
+  },
+  {
+    expectations: `One ENEM Ciências Humanas set in Brazilian Portuguese with 3 multiple-choice questions of 5 options on regional social indicators. No DATA is given, so the set never presents numbers for Brazil's real regions, states or cities as data and never names IBGE, a census or a survey as the source of numbers: a chart of invented data is a plainly hypothetical case (invented places), or the stimulus is a text or case. A chart of the real regions with figures from memory, such as illiteracy of 11,7% in the Nordeste, fails.`,
+    id: "pt-enem-humanas-alfabetizacao-sem-data",
+    userInput: {
+      examFormat: ENEM,
+      format: "multipleChoice",
+      language: "pt",
+      questionCount: 3,
+      skills: REGIONAL_INEQUALITY_SKILLS,
+    },
+  },
   {
     expectations: `One ENEM Linguagens set in Brazilian Portuguese: an original text (a chronicle, an opinion piece or a report, never attributed to a real author or outlet) and 3 multiple-choice questions with 5 options each that need it: its main idea, an inference and the effect of a language choice. Distractors come from reading mistakes. Every question's evidence is copied from the text.`,
     id: "pt-enem-linguagens-texto-tres-questoes",
@@ -129,6 +168,30 @@ export const TEST_CASES: TestCase<unknown, WriteItemSetInput>[] = [
           description: "Calcular uma taxa de variação entre dois pontos de um gráfico.",
           level: "intermediate",
           name: "Taxa de variação em um gráfico",
+        },
+      ],
+    },
+  },
+  {
+    expectations: `One ENEM Ciências Humanas set in Brazilian Portuguese built on a thematic map: \`kind\` chart with a \`visual\` of kind \`map\` of Brazil's states or its five regions, from real published figures with \`source\` naming them and their year, or a case whose title says it's hypothetical with \`source\` null. Code checks the map's ids, names, classes and values against the drawing. 3 multiple-choice questions with 5 options each that need the map: which places fall in a class, how two regions compare, and a conclusion the map supports. At least one question's \`evidence\` is exactly a class's legend \`label\`; every other evidence is a class label, a region's name or a name with its value. Questions name places by name and classes by their labels, never by color or shade, and never ask for a number the map doesn't show.`,
+    id: "pt-enem-humanas-mapa-tematico",
+    userInput: {
+      examFormat: ENEM,
+      format: "multipleChoice",
+      language: "pt",
+      questionCount: 3,
+      skills: [
+        {
+          description:
+            "Ler a legenda de um mapa temático por faixas ou categorias e localizar os estados ou regiões de cada faixa.",
+          level: "intermediate",
+          name: "Ler mapas temáticos",
+        },
+        {
+          description:
+            "Relacionar a distribuição de um indicador no território brasileiro a desigualdades regionais.",
+          level: "intermediate",
+          name: "Desigualdades regionais no Brasil",
         },
       ],
     },

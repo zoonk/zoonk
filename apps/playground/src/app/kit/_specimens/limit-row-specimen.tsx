@@ -47,10 +47,10 @@ const DAYS_AWAY = 26;
 const BREAK_SECONDS = 42;
 const MONTH = 20;
 const DAY = 3;
-const WEEK = 7;
+const SEVERAL = 7;
 const MOST = 10;
 const DOZEN = 12;
-const COUNTS = [1, DAY, WEEK, MOST, DOZEN, MONTH];
+const COUNTS = [1, DAY, SEVERAL, MOST, DOZEN, MONTH];
 
 function inDays(days: number): string {
   return new Date(Date.now() + days * DAY_MS).toISOString();

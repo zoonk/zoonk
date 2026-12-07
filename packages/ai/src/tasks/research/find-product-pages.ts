@@ -19,8 +19,6 @@ const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 
-const MAX_STEPS = 8;
-
 const schema = z.object({
   brandUrl: z.string().nullable(),
   docsUrl: z.string().nullable(),
@@ -85,7 +83,6 @@ export async function findProductPages({
   const { isSearched, output, provenance, searchCalls, usage } = await runSearchTask({
     analytics,
     fallbackModels,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,

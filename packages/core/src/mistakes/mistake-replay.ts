@@ -1,7 +1,8 @@
 import "server-only";
-import { type CourseLevel, type Mistake, prisma } from "@zoonk/db";
+import { type CourseLevel, type Mistake, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { readDatabaseFacts } from "../_utils/read-database-facts";
 import { readRecordedMath } from "../learner/_utils/math-items";
 import { findPlayableStepRows } from "../lesson-player/_utils/lesson-rows";
 import { loadPlayableSteps } from "../lesson-player/_utils/load-playable-steps";
@@ -59,6 +60,47 @@ export function readMistakeReplay(snapshot: unknown): MistakeReplay | null {
 }
 
 type LoadedReplay = MistakeReplay & { tutorAvailable: boolean };
+
+type PlayableStepRows = Awaited<ReturnType<typeof findPlayableStepRows>>;
+
+export async function loadLessonReplays(
+  rows: PlayableStepRows,
+  tx: TransactionClient = prisma,
+): Promise<Map<string, MistakeLessonReplay[]>> {
+  const lessonIds = [...new Set(rows.map((row) => row.lessonId))];
+
+  const loaded = await readDatabaseFacts(
+    tx,
+    ...lessonIds.map((lessonId) => async () => {
+      const group = rows.filter((row) => row.lessonId === lessonId);
+      const first = group[0];
+
+      if (!first) {
+        return [];
+      }
+
+      const steps = await loadPlayableSteps({ lesson: first.lesson, rows: group, tx });
+
+      return steps
+        .filter((step) => isAnswerableStep(step))
+        .map((step): MistakeLessonReplay => ({
+          language: first.lesson.language,
+          lessonId,
+          level: first.lesson.level,
+          step,
+          targetLanguage: first.lesson.targetLanguage,
+        }));
+    }),
+  );
+
+  const byStep = new Map<string, MistakeLessonReplay[]>();
+
+  for (const replay of loaded.flat()) {
+    byStep.set(replay.step.id, [...(byStep.get(replay.step.id) ?? []), replay]);
+  }
+
+  return byStep;
+}
 
 function selectOriginalStep({
   candidates,
@@ -118,9 +160,11 @@ function originalItemReplay({
 
 export async function loadMistakeReplays<TMistake extends ReplaySource & { id: string }>({
   mistakes,
+  tx = prisma,
   userId,
 }: {
   mistakes: readonly TMistake[];
+  tx?: TransactionClient;
   userId: string;
 }): Promise<Map<string, LoadedReplay | null>> {
   const saved = new Map(
@@ -149,28 +193,33 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
     !saved.get(mistake.id) && mistake.itemId && mistake.attemptId ? [mistake.attemptId] : [],
   );
 
-  const [items, baseRows, parents, attempts, variants] = await Promise.all([
-    itemIds.length > 0
-      ? prisma.item.findMany({
-          include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
-          where: { id: { in: [...new Set(itemIds)] } },
-        })
-      : [],
-    findPlayableStepRows({ learnerVersions: false, stepIds, userId }),
-    lessonIds.length > 0
-      ? prisma.lesson.findMany({
-          select: { id: true },
-          where: { id: { in: [...new Set(lessonIds)] }, ...libraryRowsVisibleTo(userId) },
-        })
-      : [],
-    attemptIds.length > 0
-      ? prisma.attempt.findMany({
-          select: { answer: true, id: true },
-          where: { id: { in: attemptIds }, userId },
-        })
-      : [],
-    stepIds.length > 0 ? prisma.stepVariant.findMany({ where: { stepId: { in: stepIds } } }) : [],
-  ]);
+  const [items, baseRows, parents, attempts, variants] = await readDatabaseFacts(
+    tx,
+    () =>
+      itemIds.length > 0
+        ? tx.item.findMany({
+            include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
+            where: { id: { in: [...new Set(itemIds)] } },
+          })
+        : [],
+    () => findPlayableStepRows({ learnerVersions: false, stepIds, tx, userId }),
+    () =>
+      lessonIds.length > 0
+        ? tx.lesson.findMany({
+            select: { id: true },
+            where: { id: { in: [...new Set(lessonIds)] }, ...libraryRowsVisibleTo(userId) },
+          })
+        : [],
+    () =>
+      attemptIds.length > 0
+        ? tx.attempt.findMany({
+            select: { answer: true, id: true },
+            where: { id: { in: attemptIds }, userId },
+          })
+        : [],
+    () =>
+      stepIds.length > 0 ? tx.stepVariant.findMany({ where: { stepId: { in: stepIds } } }) : [],
+  );
 
   const rows = baseRows.flatMap((row) => [
     row,
@@ -182,43 +231,14 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
   const attemptById = new Map(attempts.map((attempt) => [attempt.id, attempt.answer]));
   const itemById = new Map(items.map((item) => [item.id, item]));
   const parentIds = new Set(parents.map((lesson) => lesson.id));
-  const rowLessonIds = [...new Set(rows.map((row) => row.lessonId))];
+  const lessonReplays = await loadLessonReplays(rows, tx);
 
-  const loaded = await Promise.all(
-    rowLessonIds.map(async (lessonId) => {
-      const group = rows.filter((row) => row.lessonId === lessonId);
-      const first = group[0];
-
-      if (!first) {
-        return [];
-      }
-
-      const steps = await loadPlayableSteps({ lesson: first.lesson, rows: group });
-
-      return steps
-        .filter((step) => isAnswerableStep(step))
-        .map((step): [string, LoadedReplay] => [
-          step.id,
-          {
-            kind: "lesson",
-            lesson: {
-              language: first.lesson.language,
-              lessonId,
-              level: first.lesson.level,
-              step,
-              targetLanguage: first.lesson.targetLanguage,
-            },
-            tutorAvailable: true,
-          },
-        ]);
-    }),
+  const stepById = new Map(
+    [...lessonReplays].map(([stepId, replays]) => [
+      stepId,
+      replays.map((lesson): LoadedReplay => ({ kind: "lesson", lesson, tutorAvailable: true })),
+    ]),
   );
-
-  const stepById = new Map<string, LoadedReplay[]>();
-
-  for (const [stepId, replay] of loaded.flat()) {
-    stepById.set(stepId, [...(stepById.get(stepId) ?? []), replay]);
-  }
 
   return new Map(
     mistakes.map((mistake): [string, LoadedReplay | null] => {
@@ -268,12 +288,14 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
 /** Existing entries use their own surviving source; retired bank content is never offered. */
 export async function loadMistakeReplay({
   mistake,
+  tx,
   userId,
 }: {
   mistake: ReplaySource;
+  tx?: TransactionClient;
   userId: string;
 }): Promise<LoadedReplay | null> {
   const id = "original";
-  const loaded = await loadMistakeReplays({ mistakes: [{ ...mistake, id }], userId });
+  const loaded = await loadMistakeReplays({ mistakes: [{ ...mistake, id }], tx, userId });
   return loaded.get(id) ?? null;
 }

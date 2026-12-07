@@ -1,10 +1,17 @@
 import { type WrittenItemSet, toSetItem } from "@zoonk/ai/tasks/items/write-item-set";
 import { type LibraryProvenance } from "../_utils/library-rows";
+import { type DataTables, toTableSourceVersion } from "../quality/_utils/table-cells";
 import { type ItemSetToStore, type WrittenSetItem } from "./create-item-set";
-import { MIN_SET_QUESTIONS, checkWrittenItemSet, repairWrittenItemSet } from "./item-set-checks";
+import {
+  type DrawnItemSet,
+  MIN_SET_QUESTIONS,
+  checkWrittenItemSet,
+  drawWrittenItemSet,
+  repairWrittenItemSet,
+} from "./item-set-checks";
 import { type ItemSetContent } from "./item-set-content";
 
-function toSetContent(set: WrittenItemSet): ItemSetContent<"case" | "chart" | "text"> {
+function toSetContent(set: DrawnItemSet): ItemSetContent<"case" | "chart" | "text"> {
   const { text, title, visual } = set;
 
   return set.kind === "chart" && visual
@@ -20,6 +27,7 @@ export function prepareWrittenItemSet({
   optionCount = null,
   provenance,
   skillIds,
+  tables = [],
   optionLanguage = null,
   written,
 }: {
@@ -30,12 +38,18 @@ export function prepareWrittenItemSet({
   provenance: LibraryProvenance;
   skillIds: readonly string[];
   optionLanguage?: string | null;
+  tables?: DataTables;
   written: WrittenItemSet;
 }): ItemSetToStore<WrittenSetItem> | null {
-  const set = repairWrittenItemSet(written);
-  const check = checkWrittenItemSet({ set, skillCount: skillIds.length });
+  const drawn = drawWrittenItemSet({
+    set: repairWrittenItemSet({ language, set: written }),
+    tables,
+  });
 
-  if (check.set.length > 0) {
+  const { set } = drawn;
+  const check = checkWrittenItemSet({ language, set, skillCount: skillIds.length });
+
+  if (drawn.problems.length > 0 || check.set.length > 0) {
     return null;
   }
 
@@ -53,5 +67,6 @@ export function prepareWrittenItemSet({
     optionCount,
     optionLanguage,
     provenance,
+    source: drawn.table ? toTableSourceVersion(drawn.table) : null,
   };
 }

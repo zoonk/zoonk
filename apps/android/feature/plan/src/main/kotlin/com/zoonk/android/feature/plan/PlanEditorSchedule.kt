@@ -43,6 +43,7 @@ import com.zoonk.android.ui.components.WeekdayPicker
 import com.zoonk.android.ui.components.WeekendTime
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.missingDays
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanWeekShape
@@ -204,5 +205,3 @@ private fun askedMinutes(
 
 /** Sunday is 0, as the plan counts weekdays. */
 private fun isWeekend(weekday: Int) = weekday == 0 || weekday == 6
-
-private const val DAYS_PER_WEEK = 7

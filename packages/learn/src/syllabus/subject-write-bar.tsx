@@ -12,7 +12,7 @@ import { useWritingTaskName } from "../writing/writing-header";
 import { useGradingReturnsLine } from "../writing/writing-labels";
 import { type WrittenSubject } from "./subject-written-score";
 
-/** A written test's own facts, as its notice states them: "2 questions · 3 h 30 min · 50% of the score". */
+/** A written test's own facts, as its notice states them: "2 questions · 3 h 30 min · 50% of the exam". */
 export function useWrittenFacts({
   minutes,
   questions,
@@ -32,7 +32,7 @@ export function useWrittenFacts({
       }),
     minutes && formatDuration(minutes),
     share &&
-      t("{share} of the score", {
+      t("{share} of the exam", {
         share: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
       }),
   ].filter((fact) => typeof fact === "string");

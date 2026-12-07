@@ -4,6 +4,7 @@ import itemRulesTemplate from "./item-rules.prompt.md";
 import essayRules from "./item-rules/essay.prompt.md";
 import fieldRule from "./item-rules/field.prompt.md";
 import languageGoalRules from "./item-rules/language-goals.prompt.md";
+import mapRule from "./item-rules/map.prompt.md";
 import matchPairsRules from "./item-rules/match-pairs.prompt.md";
 import multipleChoiceRules from "./item-rules/multiple-choice.prompt.md";
 import numericPictureRule from "./item-rules/numeric-pictures.prompt.md";
@@ -17,6 +18,7 @@ import typedSpokenRules from "./item-rules/typed-spoken.prompt.md";
 import { GENERATED_ITEM_SCHEMAS, type ItemFormat } from "./item-schemas";
 
 export type ItemRulesScope = {
+  data?: boolean;
   formats: readonly ItemFormat[];
   field: boolean;
   /** The learner's language, which sets the length targets. */
@@ -48,8 +50,10 @@ const LANGUAGE_GOAL_EXCEPTION =
 const LANGUAGE_GOAL_CHECK =
   " (in a language goal, the practiced language is in {{TARGET_LANGUAGE}})";
 
-export function withPlotRule(template: string): string {
-  return template.replace("{{PLOT}}\n", () => `${plotRule.trim()}\n`);
+export function withVisualRules(template: string): string {
+  return template
+    .replace("{{PLOT}}\n", () => `${plotRule.trim()}\n`)
+    .replace("{{MAP}}\n", () => `${mapRule.trim()}\n`);
 }
 
 function showsPictures(format: ItemFormat): boolean {
@@ -67,7 +71,7 @@ function pictureRulesFor({
   pictures = formats.some((format) => showsPictures(format)),
 }: Pick<ItemRulesScope, "formats" | "pictures">): string {
   return [
-    pictures ? withPlotRule(pictureRules) : "",
+    pictures ? withVisualRules(pictureRules) : "",
     formats.includes("numeric") ? numericPictureRule : "",
   ]
     .filter(Boolean)
@@ -76,6 +80,7 @@ function pictureRulesFor({
 }
 
 function buildItemRules({
+  data = false,
   field,
   formats,
   languageGoal,
@@ -98,8 +103,10 @@ function buildItemRules({
   return selectPromptVariants({
     template: rules,
     variants: {
+      data,
       languageGoal,
       mock,
+      noData: !data,
       numericEntry,
       onePick: !severalPicks,
       practice: !mock,

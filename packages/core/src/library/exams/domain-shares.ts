@@ -3,9 +3,13 @@ import {
   type DomainShareSubject,
 } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { normalizeString } from "@zoonk/utils/string";
-import { type BlueprintContent, type BlueprintTopicGroup } from "./blueprint-contract";
+import {
+  type BlueprintContent,
+  type BlueprintTopicGroup,
+  MIN_HEADINGS,
+} from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
-import { findQuotedEntries } from "./passage-check";
+import { findQuotedEntries, statesNumber } from "./passage-check";
 
 type Subject = BlueprintContent["structure"]["subjects"][number];
 type Range = { max: number; min: number };
@@ -13,9 +17,6 @@ type Range = { max: number; min: number };
 /** How far stated percentages may miss 100 together, since each is rounded ("≈26%"). */
 const PERCENT_SLACK = 5;
 const WHOLE = 100;
-
-/** A share needs headings to split between. */
-const MIN_HEADINGS = 2;
 
 type CheckedShare = {
   basis: NonNullable<BlueprintTopicGroup["basis"]>;
@@ -38,18 +39,13 @@ export function listShareSubjects(content: BlueprintContent): DomainShareSubject
     }));
 }
 
-function hasNumber({ passage, value }: { passage: string; value: number }): boolean {
-  const written = String(value).replace(".", "[.,]");
-  return new RegExp(`(?<![\\d.,])${written}(?![\\d]|[.,]\\d)`, "u").test(passage);
-}
-
 function toStatedRange({ passage, range }: { passage: string; range: Range | null }) {
   const isStated =
     range !== null &&
     range.min >= 0 &&
     range.min <= range.max &&
-    hasNumber({ passage, value: range.min }) &&
-    hasNumber({ passage, value: range.max });
+    statesNumber({ passage, value: range.min }) &&
+    statesNumber({ passage, value: range.max });
 
   return isStated ? range : null;
 }

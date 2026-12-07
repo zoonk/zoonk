@@ -52,6 +52,8 @@
     <string name="mock_result_notice_scoring">How the real exam scores it: %1$s</string>
     <string name="mock_result_relative">The real exam ranks you against the other candidates.</string>
     <string name="mock_result_shows_right">This mock exam shows how many you got right.</string>
+    <string name="mock_result_shows_points">This mock exam shows your points.</string>
+    <string name="mock_result_shows_raw_points">This mock exam shows your raw points, before the real exam converts them.</string>
     <string name="mock_result_left_out_written_in_full">%1$s is only in full mock exams.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
     <string name="mock_result_left_out_named">%1$s isn\'t in mock exams yet.</string>
@@ -61,7 +63,7 @@
     <string name="mock_result_left_out_practical_named">%1$s can\'t be part of a mock exam.</string>
     <string name="mock_result_left_out_practical">The practical test can\'t be part of a mock exam.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s isn\'t in it until you pick which one you take.</string>
+    <string name="mock_result_left_out_choice">%1$s isn\'t in your mock exams until you pick which one you take.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="one">This mock exam had %1$d of the exam\'s %2$s questions.</item>
@@ -83,6 +85,8 @@
     </plurals>
     <!-- The label under a mock's score when it's counted in the exam's own points. -->
     <string name="mock_result_points">Points</string>
+    <!-- Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score). -->
+    <string name="mock_result_raw_points">Raw points</string>
     <!-- Points earned of the points possible, such as "182 of 260"; either can be a decimal. -->
     <string name="mock_result_points_of">%1$s of %2$s</string>
     <!-- A section of a mock's result: one row for each test of the exam, with its points and the least it must reach. -->

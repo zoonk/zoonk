@@ -64,6 +64,7 @@ export function formatMoney({
   currency,
   locale,
   maximumFractionDigits,
+  minimumFractionDigits,
   signed = false,
   value,
 }: {
@@ -71,11 +72,14 @@ export function formatMoney({
   currency: string;
   locale: string;
   maximumFractionDigits?: number;
+  minimumFractionDigits?: number;
   signed?: boolean;
   value: number;
 }): string {
   const digits = maximumFractionDigits ?? moneyFractionDigits(value);
-  const minimum = isWhole(value, digits) ? 0 : Math.min(digits, MONEY_FRACTION_DIGITS);
+
+  const minimum =
+    minimumFractionDigits ?? (isWhole(value, digits) ? 0 : Math.min(digits, MONEY_FRACTION_DIGITS));
 
   const formatted = getNumberFormatter(locale, {
     currency,

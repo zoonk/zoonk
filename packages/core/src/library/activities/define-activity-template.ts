@@ -1,3 +1,4 @@
+import { type DataObservation } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { z } from "zod";
 import { promptSchema, stepImageRequestSchema } from "../steps/contract/content-schemas";
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
@@ -6,6 +7,7 @@ import {
   type ActivityTolerance,
   activityCheckSchema,
   activityDataSchema,
+  writtenActivityDataSchema,
 } from "./activity-schemas";
 import { type ExpressionRange } from "./expression/sample-expression";
 
@@ -19,6 +21,7 @@ export type ActivityIssueCode =
   | "missingDataSource"
   | "missingInteraction"
   | "programFails"
+  | "unboundDataSource"
   | "unknownAsset"
   | "unknownTemplate";
 
@@ -44,6 +47,18 @@ type ActivityTemplateHooks<TFields> = {
 
 type FieldsRule<TFields> = boolean | ((fields: TFields) => boolean);
 
+/** The published cells of a confirmed table, in the order `count` lists the values they fill. */
+export type DrawnCells = {
+  cells: readonly (DataObservation & { value: number })[];
+  unit: string | null;
+};
+
+type DataDrawing<TFields> = {
+  count: (fields: TFields) => number;
+  fill: (fields: TFields, drawn: DrawnCells) => TFields;
+  problems?: (fields: TFields, drawn: DrawnCells) => string[];
+};
+
 type ActivityTemplateDefinition<
   TId extends string,
   TFields extends z.ZodType,
@@ -52,6 +67,8 @@ type ActivityTemplateDefinition<
   checksFor?: (fields: z.output<TFields>) => readonly ActivityCheckKind[];
   choicesNeedValues?: FieldsRule<z.output<TFields>>;
   description: string;
+  /** Without it, the data a template shows can only be an example (`{ isExample: true }`). */
+  drawsData?: DataDrawing<z.output<TFields>>;
   fields: TFields;
   id: TId;
   minTolerance?: ActivityTolerance;
@@ -65,6 +82,8 @@ function applyRule<TFields>(rule: FieldsRule<TFields>, fields: TFields | null): 
 
   return fields !== null && rule(fields);
 }
+
+const exampleDataSchema = z.object({ isExample: z.literal(true) }).strict();
 
 function buildContentSchema<TId extends string, TFields extends z.ZodType>(
   id: TId,
@@ -97,6 +116,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
   const {
     checksFor,
     choicesNeedValues = false,
+    drawsData,
     expected,
     fields,
     formulas,
@@ -128,6 +148,27 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return parsed === null || !value ? null : value(parsed, target);
     },
     content: buildContentSchema(definition.id, fields),
+    drawData: (input: unknown, drawn: DrawnCells): DrawnFields | null => {
+      const parsed = parseFields(input);
+
+      if (parsed === null || !drawsData) {
+        return null;
+      }
+
+      if (drawsData.count(parsed) !== drawn.cells.length) {
+        return {
+          fields: input,
+          problems: [
+            `Its data shows ${drawsData.count(parsed)} values but names ${drawn.cells.length} cells: name one cell per value, in order.`,
+          ],
+        };
+      }
+
+      const problems = drawsData.problems?.(parsed, drawn) ?? [];
+
+      return { fields: problems.length > 0 ? input : drawsData.fill(parsed, drawn), problems };
+    },
+    drawsData: Boolean(drawsData),
     explore: buildExploreSchema(definition.id, fields),
     fields,
     listFormulas: (input: unknown): ActivityFormula[] => {
@@ -140,8 +181,13 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       const parsed = parseFields(input);
       return parsed === null || !verify ? [] : verify(parsed);
     },
+    writtenContent: buildContentSchema(definition.id, fields).extend({
+      data: (drawsData ? writtenActivityDataSchema : exampleDataSchema).optional(),
+    }),
   };
 }
+
+type DrawnFields = { fields: unknown; problems: string[] };
 
 export type ActivityTemplate = {
   allowedChecks: (fields: unknown) => readonly ActivityCheckKind[];
@@ -151,6 +197,9 @@ export type ActivityTemplate = {
   computeValue: (fields: unknown, target: ActivityCheckTarget) => number | null;
   content: z.ZodType;
   description: string;
+  /** Null when the fields don't parse or the template can't show a table. */
+  drawData: (fields: unknown, drawn: DrawnCells) => DrawnFields | null;
+  drawsData: boolean;
   explore: z.ZodType;
   fields: z.ZodType;
   id: string;
@@ -159,4 +208,5 @@ export type ActivityTemplate = {
   minTolerance?: ActivityTolerance;
   showsData: (fields: unknown) => boolean;
   verifyFields: (fields: unknown) => ActivityIssue[];
+  writtenContent: z.ZodType;
 };

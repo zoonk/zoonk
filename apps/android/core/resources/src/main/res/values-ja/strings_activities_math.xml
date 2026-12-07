@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "0170a5adeb87d2a30ae19c3c7e2942c31c47160647322d42646dfe19bbab5d8c",
   "activities_math_area_parts": "c71c87c261dbce09af50695b15eef393f996d0267d26c48038fc42286b42d0c4",
   "activities_math_area_split_height": "73961e0bf552423c6baa391b2ec75296d4b231396a3846172cdb69185b7bb51b",
   "activities_math_area_split_width": "b32943f141312033de1f8d0fff8394448ab4fc0647f8beed065832911f880022",
@@ -132,6 +133,8 @@
         <item quantity="other">%1$d個の部分に分かれています。各部分の値は%2$sです。</item>
     </plurals>
     <string name="activities_math_area_total">合わせると%1$sです。</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">ドラッグして分割</string>
     <string name="activities_math_area_split_width">横方向に区切る</string>
     <string name="activities_math_area_split_height">縦方向に区切る</string>
     <string name="activities_math_balance_description">天びんです。左の皿：%1$s。右の皿：%2$s。</string>

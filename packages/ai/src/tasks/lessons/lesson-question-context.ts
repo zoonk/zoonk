@@ -1,4 +1,5 @@
 import { type TutorLink } from "../tutor/goal-tutor-pages";
+import { type CallScopeContext } from "./call-scope-context";
 
 /** Built on the server from stored content and the learner's records, never from client text. */
 export type LessonQuestionStepContext = {
@@ -78,6 +79,8 @@ type PlanScopeItem = {
   canDo: string | null;
   /** A lesson earlier days left (see `PlanScopeContext.catchUp`): the day opens with it. */
   catchUp?: true;
+  /** On a goal that asks one narrow question: what the lesson settles in it. */
+  goalConnection?: string;
   kind: string;
   /** Today's session's block while it's still to do; null otherwise. */
   link?: TutorLink | null;
@@ -199,6 +202,11 @@ export type PlanScopeContext = {
     kind: string;
     name: string;
   } | null;
+  /**
+   * Asked from a lesson of a goal that asks one narrow question: what that lesson settles in it.
+   * Beside `screen`, never in it, since an answer shared for the screen must fit every goal.
+   */
+  lessonConnection?: string;
   /**
    * Private Library text is as personal as what the learner wrote and never leaves the app, a web
    * search's words included. Only `false` makes it public; a question saved before this has none.
@@ -357,6 +365,7 @@ export type ItemScopeContext = {
 
 /** Subjects and session questions belong to a goal, so they're only asked about with its plan. */
 export type TutorScreenContext =
+  | CallScopeContext
   | ChapterScopeContext
   | ItemScopeContext
   | LessonScopeContext
@@ -364,6 +373,7 @@ export type TutorScreenContext =
   | SubjectScopeContext;
 
 export type LessonQuestionContextSnapshot =
+  | CallScopeContext
   | ChapterScopeContext
   | LessonScopeContext
   | MockScopeContext

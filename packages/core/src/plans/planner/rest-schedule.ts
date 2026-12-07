@@ -1,5 +1,5 @@
 import { type GoalKind } from "@zoonk/db";
-import { findAnnouncedSkillIds } from "./announced-lessons";
+import { listAnnouncedTopics } from "./announced-lessons";
 import {
   findBeyondNoticeBases,
   findBeyondNoticeSkillIds,
@@ -12,19 +12,14 @@ import { keepPhaseEnds } from "./kept-phase-ends";
 import { scheduleCoresFirst } from "./least-worth-cores";
 import { type PlanGraph, type PlanSettings } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
+import { scheduleKeepingEnds } from "./schedule-keeping-ends";
 import { scheduleUndated } from "./schedule-undated";
-import {
-  type PlanDay,
-  type ScheduledUnit,
-  getCumulativeCapacity,
-  makeOutcomeRoom,
-  scheduleUnits,
-} from "./schedule-units";
+import { type PlanDay, type ScheduledUnit, scheduleUnits } from "./schedule-units";
 import { splitStandIns } from "./stand-in-parts";
 import { arrangeStudyCycle } from "./study-cycle";
 import { type CadencedArea, orderOwnPrerequisites } from "./study-cycle-lanes";
 import { splitIntoParts } from "./study-cycle-parts";
-import { rotateTopics } from "./topic-rotation";
+import { type TalkFirst, rotateTopics } from "./topic-rotation";
 import { type ScoredTopic, getAskedScore } from "./topic-weights";
 
 type RestInput = {
@@ -51,41 +46,10 @@ type RestInput = {
     values: ReadonlyMap<string, number>;
   };
   settings: PlanSettings;
+  talkFirst?: TalkFirst;
   topics: ReadonlyMap<string, readonly ScoredTopic[]>;
   units: readonly QueueUnit[];
 };
-
-function dropsOutcome(schedule: { dropped: readonly QueueUnit[] }): boolean {
-  return schedule.dropped.some((unit) => unit.outcome && !unit.depth);
-}
-
-function scheduleKeepingEnds({
-  days,
-  ends,
-  units,
-}: {
-  days: readonly PlanDay[];
-  ends: ReadonlyMap<number, Date>;
-  units: readonly QueueUnit[];
-}) {
-  const kept = scheduleUnits({ days, units: keepPhaseEnds({ days, ends, units }) });
-
-  if (ends.size === 0 || !dropsOutcome(kept)) {
-    return kept;
-  }
-
-  const room = makeOutcomeRoom({ cumulative: getCumulativeCapacity(days), units });
-  const roomy = scheduleUnits({ days, units: keepPhaseEnds({ days, ends, units: room.kept }) });
-
-  if (dropsOutcome(roomy)) {
-    return kept;
-  }
-
-  return {
-    ...roomy,
-    dropped: [...room.leftOut.map((unit) => ({ ...unit, fittedMinutes: 0 })), ...roomy.dropped],
-  };
-}
 
 function toQueueUnit({
   beside: _beside,
@@ -129,37 +93,31 @@ function arrangeExamUnits({
     });
   }
 
-  const schedule = input.goal.targetDate ? scheduleUnits : scheduleUndated;
+  if (!queue.rates) {
+    return scheduleKeepingEnds({
+      days: input.days,
+      ends: input.phaseEnds,
+      prerequisites: queue.prerequisites,
+      units,
+    });
+  }
 
-  return queue.rates
-    ? schedule({
-        days: input.days,
-        units: arrangeStudyCycle({
-          areaPhases: getCyclePhases({ focusAreas: input.settings.focusAreas, gapAreas, graph }),
-          cadenced: cadenced ?? undefined,
-          days: input.days,
-          firstAreas: gapAreas,
-          knownAreas: input.opening.knownAreas,
-          mockPriority,
-          noticeAreas: input.opening.noticeAreas,
-          prerequisites: queue.prerequisites,
-          rates: queue.rates,
-          units,
-        }),
-      })
-    : scheduleKeepingEnds({ days: input.days, ends: input.phaseEnds, units });
-}
+  const arranged = arrangeStudyCycle({
+    areaPhases: getCyclePhases({ focusAreas: input.settings.focusAreas, gapAreas, graph }),
+    cadenced: cadenced ?? undefined,
+    days: input.days,
+    firstAreas: gapAreas,
+    knownAreas: input.opening.knownAreas,
+    mockPriority,
+    noticeAreas: input.opening.noticeAreas,
+    prerequisites: queue.prerequisites,
+    rates: queue.rates,
+    units,
+  });
 
-function listAnnouncedTopics({
-  announcements = [],
-  graph,
-  topics,
-}: Pick<RestInput, "announcements" | "graph" | "topics">): Set<string> {
-  const skillIds = findAnnouncedSkillIds({ announcements, skills: graph.skills });
-
-  return new Set(
-    [...skillIds].flatMap((skillId) => (topics.get(skillId) ?? []).map((topic) => topic.key)),
-  );
+  return input.goal.targetDate
+    ? scheduleUnits({ days: input.days, prerequisites: queue.prerequisites, units: arranged })
+    : scheduleUndated({ days: input.days, units: arranged });
 }
 
 function scheduleWith({
@@ -176,10 +134,10 @@ function scheduleWith({
 
   const rotates = input.goal.kind === "language";
 
+  const rotation = { ...input, prerequisites: queue.prerequisites };
+
   const arrange = (list: readonly QueueUnit[]) =>
-    rotates
-      ? rotateTopics({ order: input.order, prerequisites: queue.prerequisites, units: list })
-      : list;
+    rotates ? rotateTopics({ ...rotation, units: list }) : list;
 
   const whole = schedulePending(arrange(input.units));
 
@@ -207,6 +165,7 @@ function scheduleWith({
         skill.domain ? [[skill.skillId, skill.domain] as const] : [],
       ),
     ),
+    paths: { focused: queue.focused, prerequisites: queue.prerequisites },
     schedulePending,
     units: splitStandIns(
       putCoresFirst(input.units, {

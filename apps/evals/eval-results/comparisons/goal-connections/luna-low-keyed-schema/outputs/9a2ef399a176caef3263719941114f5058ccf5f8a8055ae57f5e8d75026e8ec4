@@ -1,0 +1,54 @@
+{
+  "connections": [
+    {
+      "connection": "Die Einordnung als Begrenzung statt Schuldenverbot klärt, was die Schuldenbremse grundsätzlich regelt und worauf die weiteren Schritte aufbauen.",
+      "key": "s1",
+      "skill": "Die Schuldenbremse als Haushaltsregel einordnen"
+    },
+    {
+      "connection": "Die Trennung von Schuldenstand und neuen Krediten zeigt, welche Größe für die jährliche Anwendung der Regel zählt.",
+      "key": "s2",
+      "skill": "Schuldenstand und neue Kredite unterscheiden"
+    },
+    {
+      "connection": "Die Nettokreditaufnahme bereitet die Prüfung vor, indem sie zeigt, wie Rückzahlungen bei den neuen Krediten berücksichtigt werden.",
+      "key": "s3",
+      "skill": "Die Nettokreditaufnahme erklären"
+    },
+    {
+      "connection": "Die Bundesregel liefert den Maßstab, an dem sich der Kreditspielraum in einem einfachen Haushaltsfall prüfen lässt.",
+      "key": "s4",
+      "skill": "Die Kreditgrenze des Bundes beschreiben"
+    },
+    {
+      "connection": "Der Vergleich mit den Länderregeln verhindert, dass die Bundesgrenze fälschlich auf Länderhaushalte übertragen wird.",
+      "key": "s5",
+      "skill": "Die Kreditregeln der Länder einordnen"
+    },
+    {
+      "connection": "Die Konjunktur erklärt, warum der zulässige Kreditspielraum im Abschwung anders ausfallen kann als in normalen Zeiten.",
+      "key": "s6",
+      "skill": "Den Einfluss der Konjunktur erklären"
+    },
+    {
+      "connection": "Die Notlagenregel zeigt, wann außergewöhnliche Kredite den üblichen Spielraum verändern können und welche Tilgung damit verbunden ist.",
+      "key": "s7",
+      "skill": "Die Notlagenregel und Tilgung erklären"
+    },
+    {
+      "connection": "Sonderregeln und Sondervermögen zeigen, ob besondere verfassungsrechtliche Wege den Spielraum im Haushaltsfall verändern.",
+      "key": "s8",
+      "skill": "Sonderregeln und Sondervermögen einordnen"
+    },
+    {
+      "connection": "Die Zielkonflikte machen sichtbar, was begrenzte Verschuldung für Investitionen und staatliche Handlungsspielräume bedeuten kann.",
+      "key": "s9",
+      "skill": "Zielkonflikte der Schuldenbremse beschreiben"
+    },
+    {
+      "connection": "Der Haushaltsfall führt Grundregel, Konjunktur, Notlage und Sonderregeln zusammen, um den Kreditspielraum des Bundes einzuordnen.",
+      "key": "s10",
+      "skill": "Einen einfachen Haushaltsfall anhand der Schuldenbremse erklären"
+    }
+  ]
+}

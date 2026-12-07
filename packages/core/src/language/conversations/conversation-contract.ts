@@ -197,7 +197,16 @@ export const languageConversationViewSchema = z
         stars: z.int().min(0).max(3),
       })
       .nullable()
-      .meta({ description: "Null until the call ends" }),
+      .meta({
+        description:
+          "Null until the call ends. While `runningMockId` is set, `feedback` is null: a mock's tasks are graded once its sitting ends",
+      }),
+    runningMockId: uuidSchema()
+      .nullable()
+      .meta({
+        description:
+          "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a scheduled mock's block id, an anytime mock's own id); null once it ends, and for any other call",
+      }),
     situation: z.string(),
     status: z.enum(["ready", "completed"]),
     targetLanguage: z.string(),
@@ -246,19 +255,6 @@ export const languageConversationSetupSchema = z
   .meta({ id: "LanguageConversationSetup" });
 
 export type LanguageConversationSetup = z.infer<typeof languageConversationSetupSchema>;
-
-export const languageConversationConnectInputSchema = z
-  .object({
-    takeover: z
-      .boolean()
-      .optional()
-      .meta({ description: "End the learner's call in another conversation first" }),
-  })
-  .strict()
-  .meta({ id: "LanguageConversationConnectInput" });
-export type LanguageConversationConnectInput = z.infer<
-  typeof languageConversationConnectInputSchema
->;
 
 export const liveCallSdpInputSchema = z
   .object({

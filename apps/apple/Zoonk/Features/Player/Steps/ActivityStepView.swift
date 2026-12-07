@@ -126,7 +126,7 @@ struct ActivityStepView: View {
         .typeStyle(.body.weight(.semibold))
       NumericAnswerField(
         value: answer?.number, expected: expected, tolerance: tolerance, unit: unit,
-        checkedText: checkedText, isLocked: context.isLocked
+        checkedText: checkedText, isRight: context.result?.isCorrect, isLocked: context.isLocked
       ) { number in
         context.select(number.map { .activity(.numeric($0)) })
       }
@@ -148,36 +148,19 @@ extension ActivityStepView {
   }
 }
 
-/// Main's `ActivityDataNote`: where a model's numbers come from, linked when they have a page, or
-/// that they're an example.
 struct ActivityDataNote: View {
   let data: ActivityData?
 
   var body: some View {
-    Group {
-      if data?.isExample == true {
-        Text(
-          "Example numbers, not real data", tableName: "Player")
-      } else if let source = data?.source {
-        Text(
-          "Source: \(name(source))", tableName: "Player")
-      }
+    if data?.isExample == true {
+      DataNote(source: nil)
+    } else if let source = data?.source {
+      let details = [source.publisher, source.year.map(String.init)].compactMap(\.self)
+      DataNote(
+        source: details.isEmpty
+          ? source.title : "\(source.title) (\(details.joined(separator: ", ")))",
+        url: source.url.flatMap(URL.init(string:)))
     }
-    .typeStyle(.meta)
-    .foregroundStyle(.mutedForeground)
-  }
-
-  private func name(_ source: ActivityData.Source) -> AttributedString {
-    let details = [source.publisher, source.year.map(String.init)].compactMap(\.self)
-    var name = AttributedString(
-      details.isEmpty ? source.title : "\(source.title) (\(details.joined(separator: ", ")))")
-
-    if let url = source.url.flatMap(URL.init(string:)) {
-      name.link = url
-      name.underlineStyle = .single
-    }
-
-    return name
   }
 }
 
@@ -192,6 +175,8 @@ private struct NumericAnswerField: View {
   let tolerance: ActivityCheck.Tolerance
   let unit: String?
   let checkedText: String?
+  /// Checked, the field is marked right or wrong, as main's is.
+  let isRight: Bool?
   let isLocked: Bool
   let onChange: (Double?) -> Void
 
@@ -217,9 +202,11 @@ private struct NumericAnswerField: View {
       if let unit, !unitLeads {
         Text(unit).foregroundStyle(.mutedForeground).accessibilityHidden(true)
       }
+
+      FieldMark(isRight: isRight)
     }
     .typeStyle(.reading.monospacedDigit())
-    .fieldBorder(isFocused: isFocused, minHeight: 44)
+    .fieldBorder(isFocused: isFocused, isRight: isRight, minHeight: 44)
     .onChange(of: value) {
       // An answer set elsewhere (going back to the screen) shows as itself.
       if let typed, parseLocalizedNumber(typed, locale: .appLanguage) != value {

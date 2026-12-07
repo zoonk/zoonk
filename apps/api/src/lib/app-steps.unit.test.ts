@@ -79,14 +79,20 @@ describe(toAppSteps, () => {
   it("sends a map activity's base map with its places projected", async () => {
     const [step] = await toAppSteps([mapActivity]);
 
-    expect(step).toMatchObject({ baseMap: { places: [{ id: "pump" }, { id: "brewery" }] } });
+    expect(step).toMatchObject({
+      baseMap: { baseMapId: "london-1854", places: [{ id: "pump" }, { id: "brewery" }] },
+    });
+
+    expect(step && "baseMap" in step && step.baseMap).not.toHaveProperty("regions");
     expect(step && "baseMap" in step && step.baseMap).not.toHaveProperty("projection");
   });
 
   it("sends the base map an explanation explores", async () => {
     const [step] = await toAppSteps([explanation]);
 
-    expect(step).toMatchObject({ baseMap: { places: [{ id: "pump" }, { id: "brewery" }] } });
+    expect(step).toMatchObject({
+      baseMap: { baseMapId: "london-1854", places: [{ id: "pump" }, { id: "brewery" }] },
+    });
   });
 
   it("gives other activities and explanations none and leaves other screens as they are", async () => {

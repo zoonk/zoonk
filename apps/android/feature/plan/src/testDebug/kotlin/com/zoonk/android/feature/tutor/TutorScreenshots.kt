@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.hasSetTextAction
@@ -274,6 +278,104 @@ class TutorScreenshots {
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun composerTablet() = captureComposer("tablet")
 
+    /** A lesson step's empty conversation: the lesson's suggestions, and why it's studied where the goal asks one narrow question. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun lessonSuggestions() = captureLessonSuggestions("phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun lessonSuggestionsDark() = captureLessonSuggestions("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun lessonSuggestionsAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureLessonSuggestions("phone-font200")
+    }
+
+    private fun captureLessonSuggestions(
+        size: String,
+        dark: Boolean = false,
+    ) {
+        val vm = viewModel(emptyList(), scope = TutorScope.Step("lesson", "step", stepNumber = 2))
+        val suggestions =
+            listOf(
+                TutorSuggestion("Explain it more simply", "simpler"),
+                TutorSuggestion("I want to go deeper", "deeper"),
+                TutorSuggestion("Give me another example", "example"),
+            )
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface {
+                    TutorPanel(
+                        vm,
+                        TutorAccess.Ask,
+                        TutorIdentity("Zu", BuddyLook()),
+                        ROUTES,
+                        lessonSuggestions = suggestions,
+                        asksWhy = true,
+                    )
+                }
+            }
+        }
+        write("tutor-lesson-suggestions-$size")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun callPanels() = captureCalls("phone")
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun callPanelsDark() = captureCalls("phone-dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
+    fun callPanelsAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureCalls("phone-large-font")
+    }
+
+    /** The panel a call's result opens before its first question, with the one-tap questions for what each result shows. */
+    private fun captureCalls(
+        size: String,
+        dark: Boolean = false,
+    ) {
+        val calls =
+            listOf(
+                "practice" to TutorScope.Call.Kind.Practice(TutorScope.Call.Feedback(missedGoal = true, fix = true, word = "cuenta")),
+                "practice-word" to
+                    TutorScope.Call.Kind.Practice(
+                        TutorScope.Call.Feedback(missedGoal = false, fix = false, word = "cuenta"),
+                    ),
+                "practice-no-feedback" to TutorScope.Call.Kind.Practice(feedback = null),
+                "speaking-mock" to TutorScope.Call.Kind.SpeakingMock(graded = true),
+                "exam-task-no-estimate" to TutorScope.Call.Kind.ExamTask(graded = false),
+            )
+        val scopes = calls.map { (_, kind) -> TutorScope.Call("call", "goal", kind) }
+        val models = scopes.map { viewModel(emptyList(), scope = it) }
+        val identity = TutorIdentity("Zu", BuddyLook())
+        var shown by mutableIntStateOf(0)
+        compose.setContent {
+            ZoonkTheme(darkTheme = dark) {
+                Surface {
+                    key(shown) {
+                        // The sheet as the learner opens it: its header over the panel.
+                        Column(Modifier.padding(top = 12.dp)) {
+                            TutorSheetHeader(scopes[shown], identity, onClose = {})
+                            TutorPanel(models[shown], TutorAccess.Ask, identity, ROUTES, Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+        calls.forEachIndexed { index, (name, _) ->
+            shown = index
+            write("tutor-call-$name-$size")
+        }
+    }
+
     private fun captureComposer(
         size: String,
         dark: Boolean = false,
@@ -391,6 +493,7 @@ class TutorScreenshots {
     private fun viewModel(
         turns: List<TutorTurn>,
         refusal: ApiException? = null,
+        scope: TutorScope = TutorScope.Plan("goal", "conversation"),
     ): TutorViewModel {
         val api = FakeTutorApi()
         api.thread = TutorThread(turns, hasMore = false, nextCursor = null)
@@ -407,7 +510,7 @@ class TutorScreenshots {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main))
         return TutorViewModel(
-            TutorScope.Plan("goal", "conversation"),
+            scope,
             TutorStore(api, cache, session, {
                 MutationResult.Done(Unit)
             }, { _, _ ->

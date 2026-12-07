@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { cellLabelNumbers } from "../../quality/_utils/table-cells";
 import { idSchema, labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
 import { aimForItems, unitSchema } from "../activity-schemas";
-import { defineActivityTemplate } from "../define-activity-template";
+import { type DrawnCells, defineActivityTemplate } from "../define-activity-template";
 import { normalCdf } from "./_utils/probability";
 import { issue } from "./_utils/template-helpers";
 
@@ -118,10 +119,35 @@ function chartIssues(fields: ChartReaderFields) {
   ].filter((item) => item !== false);
 }
 
+function chartPlacementProblems(fields: ChartReaderFields, { cells }: DrawnCells): string[] {
+  return fields.points.flatMap((point, index) => {
+    const cell = cells[index];
+    const numbers = cell ? cellLabelNumbers(cell) : [];
+
+    return !cell || numbers.includes(point.x)
+      ? []
+      : [
+          `Point ${index + 1} sits at x ${point.x}, but its cell "${cell.id}" (${cell.row}) names ${numbers.length > 0 ? numbers.join(", ") : "no number"}: place each point at the number its cell's row or column names.`,
+        ];
+  });
+}
+
 export const chartReaderTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
-    "Measure spans on a real chart to see a trend, like the rise of CO₂ speeding up. Code measures the span named in `output` (or the first) with the chosen statistic. Fills: the dataset and its source, axis labels, which spans can be measured, the check question and the why.",
+    "Measure spans on a chart to see a trend, like the rise of CO₂ speeding up. Code measures the span named in `output` (or the first) with the chosen statistic. Fills: the dataset (each point's `y` drawn from a `DATA` table's cell, with `x` the year or number that cell's row names, or made-up numbers marked as an example), axis labels, which spans can be measured, the check question and the why.",
+  drawsData: {
+    count: (fields) => fields.points.length,
+    fill: (fields, { cells, unit }) => ({
+      ...fields,
+      points: fields.points.map((point, index) => ({
+        x: point.x,
+        y: cells[index]?.value ?? point.y,
+      })),
+      yUnit: unit ?? undefined,
+    }),
+    problems: (fields, drawn) => chartPlacementProblems(fields, drawn),
+  },
   fields: chartReaderFields,
   id: "chartReader",
   needsData: true,

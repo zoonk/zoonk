@@ -45,7 +45,7 @@ async function toWeeklyQuizzes({
       const payload = readBlockPayload(call);
       const { checkpoint } = payload;
 
-      if (checkpoint?.kind !== "weekly" || checkpoint.weeklyActivity) {
+      if (checkpoint?.kind !== "weekly" || checkpoint.weeklyActivity || checkpoint.unitCall) {
         return [];
       }
 

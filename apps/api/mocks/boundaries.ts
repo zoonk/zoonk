@@ -28,6 +28,7 @@ async function readMockedSubjectTopics({ subject }: { subject: number }) {
 
 export const boundaries = {
   "@vercel/blob": { del: vi.fn(), get: vi.fn(), head: vi.fn(), list: vi.fn(), put: vi.fn() },
+  "@zoonk/ai/tasks/audio/check-clip-ending": { checkClipEnding: vi.fn() },
   "@zoonk/ai/tasks/audio/generate-language-audio": { generateLanguageAudio: vi.fn() },
   "@zoonk/ai/tasks/challenge/challenge-fix": { fixChallengeCase: vi.fn() },
   "@zoonk/ai/tasks/challenge/challenge-plan": { generateChallengePlan: vi.fn() },
@@ -40,6 +41,7 @@ export const boundaries = {
     streamCourseOutline: vi.fn(),
   },
   "@zoonk/ai/tasks/curriculum/coverage-check": { checkCoverage: vi.fn() },
+  "@zoonk/ai/tasks/curriculum/goal-connections": { writeGoalConnections: vi.fn() },
   "@zoonk/ai/tasks/curriculum/goal-opening": { generateGoalOpening: vi.fn() },
   // A goal that names no complete list, unless a test says otherwise.
   "@zoonk/ai/tasks/curriculum/member-coverage": {
@@ -120,6 +122,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/find-course-weights": { findCourseWeights: vi.fn() },
   "@zoonk/ai/tasks/research/find-domain-shares": { findDomainShares: vi.fn() },
   "@zoonk/ai/tasks/research/find-official-sources": { findOfficialSources: vi.fn() },
+  "@zoonk/ai/tasks/research/find-part-numbers": { findPartNumbers: vi.fn() },
   "@zoonk/ai/tasks/research/find-product-pages": { findProductPages: vi.fn() },
   "@zoonk/ai/tasks/research/find-subject-questions": { findSubjectQuestions: vi.fn() },
   "@zoonk/ai/tasks/research/find-target-cutoff": { findTargetCutoff: vi.fn() },

@@ -4,6 +4,8 @@
   "visual_chart_point": "e2d53d3d3637083da439751bc0a3be38d0c1fd27216da388260ed95fa9638ee1",
   "visual_chart_series_value": "d2fc05989df49f309495435948d39f75048ce8ff26d149ee57562e2380a1b09f",
   "visual_chart_summary": "396f6b30c6c39452238c00216718a6c7800d551a4fb5963b5527f4bdf4b26b82",
+  "visual_example_data": "007dcf188cea8aed6f7ae72b42d474a3adc7f177fadbb22e3013c10246ce6ee1",
+  "visual_map_enlarge": "da11bd6f076ce1db935b5bf3ff3b17508c6952a384d01569e6a3fb157b68c63f",
   "visual_plot_horizontal_axis": "39a37b3e8bdc6bfc6f7202afa639fb0f0f06e964f7aab3b579aa069c84f6430b",
   "visual_plot_point": "34c5f364becd3c2d3a208a9fbdf0cbc5477a596ab800c5e4eb796acd8cc091cf",
   "visual_plot_reference_lines": "f8ee8f037396f1140512e11dd3881b25cc5485585e08f0cfca9d602e0c8dd72e",
@@ -12,6 +14,7 @@
 }
 -->
 <resources>
+    <string name="visual_example_data">Números de exemplo, não são dados reais</string>
     <string name="visual_source">Fonte: %1$s</string>
     <!-- A chart read aloud: what it measures (%1$s) by what (%2$s), then each category with its values (%3$s). -->
     <string name="visual_chart_summary">%1$s por %2$s. %3$s</string>
@@ -24,4 +27,6 @@
     <!-- One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s). -->
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
     <string name="visual_plot_reference_lines">Linhas de referência</string>
+    <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
+    <string name="visual_map_enlarge">Ampliar mapa</string>
 </resources>

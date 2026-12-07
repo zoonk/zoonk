@@ -1,5 +1,5 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { getPlannedSubjectQuestions } from "../../library/exams/subject-questions";
+import { listObjectiveSubjectQuestions } from "./objective-subject-parts";
 import { isObjectiveSection, isQuestionSubject } from "./written-subject";
 
 const DEFAULT_SUBJECT_QUESTIONS = 20;
@@ -31,6 +31,19 @@ function getEvenSubjectQuestions(structure: ExamStructure): number | null {
   return total && subjects.length > 0 ? Math.round(total / subjects.length) : null;
 }
 
+function getObjectiveQuestions({
+  structure,
+  subject,
+}: {
+  structure: ExamStructure;
+  subject: Subject;
+}) {
+  return listObjectiveSubjectQuestions({ structure, subject }).reduce<number | null>(
+    (sum, { questions }) => (questions === null ? sum : (sum ?? 0) + questions),
+    null,
+  );
+}
+
 /** A subject's own mock asks its questions and those of the subjects inside it. */
 export function countSubjectPaperQuestions({
   parts,
@@ -42,13 +55,13 @@ export function countSubjectPaperQuestions({
   subject: Subject;
 }): number {
   const partQuestions = parts.reduce(
-    (sum, part) => sum + (getPlannedSubjectQuestions({ structure, subject: part }) ?? 0),
+    (sum, part) => sum + (getObjectiveQuestions({ structure, subject: part }) ?? 0),
     0,
   );
 
   return Math.max(
     Math.round(
-      (getPlannedSubjectQuestions({ structure, subject }) ??
+      (getObjectiveQuestions({ structure, subject }) ??
         getEvenSubjectQuestions(structure) ??
         DEFAULT_SUBJECT_QUESTIONS) + partQuestions,
     ),

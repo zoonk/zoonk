@@ -2,8 +2,10 @@ import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type MockWritingSkill } from "@zoonk/core/exams/mocks/prepare-mock-questions";
+import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { createItems } from "@zoonk/core/library/items/create-items";
+import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
 import { recordNumericWrite } from "@zoonk/core/library/items/numeric-skills";
 import {
   type ExamFormatPick,
@@ -70,11 +72,13 @@ async function writeExamFormatItemsStep({
   const { entry, format, select } = pick.answerFormat;
   const exam = getExam(pick);
   const { skill } = pick;
+  const tables = await loadSkillDataTables([skill.id]);
 
   const { data, provenance } = await generateItems({
     analytics: toContentAnalytics({ analytics, scope: skill, workflowRunId }),
     count,
     country: skill.country,
+    data: tables,
     examFormat: exam
       ? {
           ...exam,
@@ -96,11 +100,13 @@ async function writeExamFormatItemsStep({
     usedSituations: skill.usedSituations,
   });
 
+  const drawn = drawGeneratedItems({ items: data.items, tables });
+
   const items = mock
-    ? data.items.filter(
+    ? drawn.filter(
         (item) => item.format !== "typed" || item.acceptedAnswers.some((answer) => answer.trim()),
       )
-    : data.items;
+    : drawn;
 
   return { items, provenance };
 }
@@ -137,6 +143,7 @@ async function storeExamFormatItemsStep({
     provenance,
     select: select ?? undefined,
     skillId: skill.id,
+    tables: await loadSkillDataTables([skill.id]),
   });
 
   // A skill with nothing to work out gets no numeric questions, so it's recorded and not asked again.

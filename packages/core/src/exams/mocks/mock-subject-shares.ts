@@ -33,28 +33,54 @@ export function splitPartShares({
   candidates: readonly MockCandidate[];
   shares: readonly SubjectShare[];
 }): CountedShare[] {
-  const parts = shares.flatMap((share): CountedShare[] => {
-    if (share.questions !== null || !share.partOf) {
+  const nested = shares.filter(
+    (share, index) =>
+      share.questions === null &&
+      Boolean(share.partOf) &&
+      shares.findIndex((other) => other.questions === null && other.name === share.name) === index,
+  );
+
+  const parts = nested.flatMap((share): CountedShare[] => {
+    if (!share.partOf) {
       return [];
     }
 
-    const whole = shares.find((other) => other.name === share.partOf)?.questions ?? 0;
-    const own = countSkills({ candidates, name: share.name });
-    const theirs = countSkills({ candidates, name: share.partOf });
-    const questions = own + theirs > 0 ? (whole * own) / (own + theirs) : 0;
+    const own = shares.filter((other) => other.name === share.name);
+    const named = own.flatMap((other) => (other.group ? [other.group] : []));
 
-    return [
-      { ...share, group: shares.find((other) => other.name === share.partOf)?.group, questions },
-    ];
+    const counted = new Set(
+      own.flatMap((other) => (other.questions !== null && other.group ? [other.group] : [])),
+    );
+
+    const wholes = shares.filter(
+      (other) =>
+        other.name === share.partOf &&
+        (named.length === 0 || named.includes(other.group ?? "")) &&
+        !counted.has(other.group ?? ""),
+    );
+
+    if (wholes.length === 0) {
+      return [{ ...share, questions: 0 }];
+    }
+
+    const skills = countSkills({ candidates, name: share.name });
+    const theirs = countSkills({ candidates, name: share.partOf });
+    const fraction = skills + theirs > 0 ? skills / (skills + theirs) : 0;
+
+    return wholes.map(({ group, questions }) => ({
+      ...share,
+      group,
+      questions: (questions ?? 0) * fraction,
+    }));
   });
 
   return shares.flatMap((share): CountedShare[] => {
     if (share.questions === null) {
-      return parts.filter((part) => part.name === share.name);
+      return nested.includes(share) ? parts.filter((part) => part.name === share.name) : [];
     }
 
     const carved = parts
-      .filter((part) => part.partOf === share.name)
+      .filter((part) => part.partOf === share.name && part.group === share.group)
       .reduce((sum, part) => sum + part.questions, 0);
 
     return [{ ...share, questions: share.questions - carved }];

@@ -24,11 +24,18 @@ export type GoalTutorPlanChangeEffect = {
     lastLessonWithChange: string;
     lessonsGained?: number;
   }[];
-  /** For a focus: when each focused area's first lesson is due with the change, and now. */
+  /**
+   * For a focus: when each focused area's first lesson is due with the change, and now.
+   * `notInPlanByDate` when it still has no lesson because its lessons don't fit by the date, with
+   * the daily time (`fitsAtDailyMinutes`) or else the end date (`fitsByEndDate`) that brings it in.
+   */
   areaStarts?: {
     area: string;
     firstLessonNow: string | null;
     firstLessonWithChange: string | null;
+    fitsAtDailyMinutes?: number;
+    fitsByEndDate?: string;
+    notInPlanByDate?: true;
   }[];
   endDateAfter: string | null;
   endDateBefore: string | null;
@@ -63,6 +70,7 @@ export type GoalTutorPlanChangeResult =
   | { leftOut?: string[]; reason: string; status: "notPossible" }
   /** The plan already works that way, or the change wouldn't move anything in it. */
   | {
+      date?: string;
       leftOut: string[];
       minutes?: number;
       plannedTopic?: { date: string | null; title: string };

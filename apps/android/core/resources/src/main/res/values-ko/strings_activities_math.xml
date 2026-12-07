@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "24dea1fe83a6769194d66d9f73d15ac3b5fcfaf77137c2dde361e4bb20efd59c",
   "activities_math_area_parts": "c7ffaa34b9770dbb0b9d8c424c173c653e1b3b8625ca6dbaa84def726ded95e9",
   "activities_math_area_split_height": "6625f49bfcd8d1dd1b88dc63b4c5f83f66d5ef9645165edb79212ff4f03c6ad0",
   "activities_math_area_split_width": "d7d75641a13eb9fe3ab0378977023757c3d7a7f9f39a029ba376393c52851632",
@@ -132,6 +133,8 @@
         <item quantity="other">%1$d개 부분으로 나뉘어 있어요: %2$s.</item>
     </plurals>
     <string name="activities_math_area_total">모두 합한 값: %1$s.</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">드래그해서 나누기</string>
     <string name="activities_math_area_split_width">가로로 나누기</string>
     <string name="activities_math_area_split_height">세로로 나누기</string>
     <string name="activities_math_balance_description">양팔저울이에요. 왼쪽 접시: %1$s. 오른쪽 접시: %2$s.</string>

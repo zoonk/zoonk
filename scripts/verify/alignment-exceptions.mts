@@ -85,6 +85,15 @@ export const EXCEPTIONS: AlignmentException[] = [
   },
   {
     configuration: "phone touch",
+    issue: 3774,
+    maxMeasured: 50,
+    piece: "list-group",
+    reason: "Apple's Today rows keep an empty 44 pt slot for a menu they don't have, on main too",
+    relation: "end-edge",
+    scenario: "goal-connection-today",
+  },
+  {
+    configuration: "phone touch",
     issue: 2929,
     maxMeasured: null,
     piece: "page",
@@ -218,6 +227,17 @@ export const EXCEPTIONS: AlignmentException[] = [
       "The exam's day rows set their duration on the title's line, not the row's center, on main too",
     relation: "line",
     scenario: "exam.detail",
+  },
+  {
+    configuration: "phone touch",
+    issue: 3771,
+    maxMeasured: 63,
+    piece: "page",
+    reason:
+      "The verdict bar's save word wraps out of its one-line row beside a long verdict on purpose, leaving the glyph; the cut check reads it as cut, on main too",
+    relation: "cut",
+    scenario: "/preview",
+    words: "Saved Saved to your mistakes",
   },
   {
     configuration: "phone touch pt text ×2",

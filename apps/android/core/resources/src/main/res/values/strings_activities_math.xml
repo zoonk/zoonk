@@ -56,6 +56,8 @@
         <item quantity="other">Split into %1$d parts: %2$s.</item>
     </plurals>
     <string name="activities_math_area_total">Together they make %1$s.</string>
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Drag to split</string>
     <string name="activities_math_area_split_width">Split across the width</string>
     <string name="activities_math_area_split_height">Split across the height</string>
     <string name="activities_math_balance_description">A balance. Left pan: %1$s. Right pan: %2$s.</string>

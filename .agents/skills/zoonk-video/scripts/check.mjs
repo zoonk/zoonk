@@ -20,6 +20,17 @@ try {
       stdio: "inherit",
     });
   }
+  execFileSync(
+    process.execPath,
+    [
+      path.join(studio, "scripts/numbers.mjs"),
+      "--card",
+      "films/next-16-5/numbers.js",
+      "--out",
+      "numbers-check",
+    ],
+    { cwd: studio, stdio: "inherit" },
+  );
 } finally {
   rmSync(studio, { force: true, recursive: true });
 }

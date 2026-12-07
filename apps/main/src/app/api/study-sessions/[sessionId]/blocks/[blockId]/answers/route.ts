@@ -1,25 +1,23 @@
-import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
+import { appPostRoute } from "@/lib/http/app-post-route";
+import { readStudyAnswer } from "@/lib/session/read-study-answer";
 import { answerStudyQuestion } from "@zoonk/core/sessions/answer-study-question";
 import { studyAnswerInputSchema } from "@zoonk/core/sessions/contract";
 import { type StudyAnswerOutcome } from "@zoonk/learn/session/session-types";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-
-const idSchema = uuidSchema();
 
 export const POST = appPostRoute<{ blockId: string; sessionId: string }>(
   "studyAnswerRoute",
   async (request, { blockId, sessionId }): Promise<StudyAnswerOutcome> => {
-    const input = studyAnswerInputSchema.safeParse(await readJsonBody(request));
+    const input = await readStudyAnswer({
+      params: { blockId, sessionId },
+      request,
+      schema: studyAnswerInputSchema,
+    });
 
-    if (
-      !input.success ||
-      !idSchema.safeParse(blockId).success ||
-      !idSchema.safeParse(sessionId).success
-    ) {
+    if (!input) {
       return { status: "failed" };
     }
 
-    const result = await answerStudyQuestion({ blockId, input: input.data, sessionId });
+    const result = await answerStudyQuestion({ blockId, input, sessionId });
 
     if (result.status === "ready") {
       return { feedback: result.feedback, status: "answered" };

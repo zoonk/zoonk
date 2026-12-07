@@ -21,6 +21,7 @@ export async function loadExamPicks(
 async function loadStructure(
   examBlueprintId: string | null,
   knownBlueprint?: Pick<ExamBlueprint, "structure"> | null,
+  tx: TransactionClient = prisma,
 ): Promise<ExamStructure | null> {
   if (!examBlueprintId) {
     return null;
@@ -28,7 +29,7 @@ async function loadStructure(
 
   const blueprint =
     knownBlueprint === undefined
-      ? await prisma.examBlueprint.findUnique({
+      ? await tx.examBlueprint.findUnique({
           select: { structure: true },
           where: { id: examBlueprintId },
         })
@@ -71,10 +72,12 @@ export async function loadUnpickedChoices(
 export async function loadPartAreas({
   areas,
   examBlueprintId,
+  tx,
 }: {
   areas: readonly string[];
   examBlueprintId: string | null;
+  tx?: TransactionClient;
 }): Promise<Map<string, string>> {
-  const structure = await loadStructure(examBlueprintId);
+  const structure = await loadStructure(examBlueprintId, undefined, tx);
   return structure ? findPartAreas({ areas, structure }) : new Map();
 }

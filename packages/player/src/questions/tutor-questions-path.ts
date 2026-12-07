@@ -2,6 +2,8 @@ import { type TutorTarget } from "@zoonk/core/lesson-questions/contract";
 
 export function getTutorQuestionsPath(target: TutorTarget): string {
   switch (target.kind) {
+    case "call":
+      return `/v1/language-conversations/${encodeURIComponent(target.callId)}/questions`;
     case "chapter":
       return `/v1/chapters/${encodeURIComponent(target.chapterId)}/questions`;
     case "item":

@@ -303,6 +303,57 @@ describe(normalizePlanEdit, () => {
     ]);
   });
 
+  it.each([
+    {
+      expected: [{ area: "Ciências Humanas", name: "História", skillIds: ["republic"] }],
+      request: "quero estudar mais história",
+      summary: "História vem primeiro.",
+    },
+    {
+      expected: [{ area: "Ciências Humanas", name: "História", skillIds: ["republic"] }],
+      request: "quero estudar mais história, é o que mais cai pra mim em humanas",
+      summary: "História terá mais foco nos seus estudos de Ciências Humanas.",
+    },
+    {
+      expected: [],
+      request: "quero mais ciências humanas, história também",
+      summary: "Ciências Humanas e História terão mais foco.",
+    },
+    {
+      expected: [],
+      request: "Não quero focar só em história, quero mais ciências humanas de forma geral",
+      summary: "Ciências Humanas inteira terá mais foco.",
+    },
+  ])(
+    "narrows a whole area to the subject the learner names ($request)",
+    ({ expected, request, summary }) => {
+      const humanities = "Ciências Humanas";
+
+      const skills = [
+        {
+          area: humanities,
+          name: "Explicar a Primeira República",
+          skillId: "republic",
+          subject: "História",
+        },
+        { area: humanities, name: "Interpretar mapas", skillId: "maps", subject: "Geografia" },
+      ];
+
+      const result = normalizePlanEdit({
+        input: { ...input, areas: ["Ciências da Natureza", humanities], request, skills },
+        raw: {
+          changes: [change({ areas: [humanities], kind: "focusAreas", parts: [] })],
+          summary,
+          understood: true,
+        },
+      });
+
+      expect(result.operations).toStrictEqual([
+        { areas: [humanities], kind: "focusAreas", parts: expected },
+      ]);
+    },
+  );
+
   it("starts the areas the plan has past their basics, or from them again", () => {
     const result = normalizePlanEdit({
       input,
@@ -341,6 +392,26 @@ describe(normalizePlanEdit, () => {
     ]);
 
     expect(normalizePlanEdit({ input, raw }).understood).toBe(false);
+  });
+
+  it("changes a language plan's focus only to the one it doesn't have", () => {
+    const raw = {
+      changes: [change({ focus: "conversation", kind: "setLanguageFocus" })],
+      summary: "Your plan leans toward speaking.",
+      understood: true,
+    };
+
+    const language = { ...input, goalKind: "language" };
+
+    expect(
+      normalizePlanEdit({ input: { ...language, languageFocus: "balanced" }, raw }).operations,
+    ).toStrictEqual([{ focus: "conversation", kind: "setLanguageFocus" }]);
+
+    expect(
+      normalizePlanEdit({ input: { ...language, languageFocus: "conversation" }, raw }).understood,
+    ).toBe(false);
+
+    expect(normalizePlanEdit({ input: language, raw }).understood).toBe(false);
   });
 
   it("keeps valid changes and matches areas by case and accents", () => {

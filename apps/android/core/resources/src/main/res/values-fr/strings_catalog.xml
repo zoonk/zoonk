@@ -61,7 +61,6 @@
   "catalog_plan_weeks": "2ad22ec4fc0a51f827ca6748a2b8808488875461bf62db0ce102429b672a7518",
   "catalog_plan_whole_course": "121b29f0b96e32f0308c9d4c28b52301d2375b2f3bfe9d0d2ee51f63175aae18",
   "catalog_quick_question": "3774a91bf1228336be9744dd3b014159ad5f967e375bafbd9f32ad0e7540f1fb",
-  "catalog_short_lessons": "eeae38469cd90d7ba3af2fb8c1bcb9dc1dd06c11ff1a468396664882102daaff",
   "catalog_show_fewer_chapters": "43ac2f64d0192ee19cc6b37f437340da24104a0964382095044dccc3d5fe740b",
   "catalog_show_more_chapters": "91e15a44e775b905d8cb3772ac5b0882ebde589a31dfe385b34cb5fd6ae2c3ee",
   "catalog_start_free": "f7ec6887378e6fa3619d493816e4ce52a0a99fd237bb6c3cc8c25d649d6129da",
@@ -186,11 +185,6 @@
         <item quantity="one">%1$d chapitre</item>
         <item quantity="many">%1$d chapitres</item>
         <item quantity="other">%1$d chapitres</item>
-    </plurals>
-    <plurals name="catalog_short_lessons">
-        <item quantity="one">%1$d leçon courte</item>
-        <item quantity="many">%1$d leçons courtes</item>
-        <item quantity="other">%1$d leçons courtes</item>
     </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
     <string name="catalog_level_unwritten">Les chapitres sont prêts quand tu arrives à ce niveau.</string>

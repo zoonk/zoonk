@@ -618,6 +618,11 @@
     <string name="plan_focus_only">Only %1$s</string>
     <string name="plan_focus_already_in">Nothing changed. All %1$s lessons are already in your plan.</string>
     <string name="plan_focus_cant_move">Nothing changed. To fit more of %1$s, study longer each day.</string>
+    <string name="plan_focus_cant_move_date">Nothing changed. To fit more of %1$s, move your end date.</string>
+    <string name="plan_focus_study_time">Study %1$s a day</string>
+    <string name="plan_focus_move_end_date">Move end date to %1$s</string>
+    <string name="plan_effect_fits_at">Fits at %1$s a day</string>
+    <string name="plan_effect_fits_by">Fits with an end date of %1$s</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Remove focus</string>
     <string name="plan_couldnt_check_changes">We couldn\'t check what changes.</string>
@@ -849,4 +854,22 @@
     <string name="plan_written_likely_below">Likely below the %1$s points needed</string>
     <string name="plan_written_close_to_minimum">Could be either side of the %1$s points needed</string>
     <string name="plan_written_cant_say">Can\'t say yet whether this reaches the %1$s points needed</string>
+    <!-- Titles the choice of what a language plan practices most: conversation, or every skill evenly. -->
+    <string name="plan_focus_title">What to practice most</string>
+    <!-- A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud. -->
+    <string name="plan_focus_conversation">Conversation</string>
+    <!-- A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly. -->
+    <string name="plan_focus_balanced">Balanced</string>
+    <!-- Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud. -->
+    <string name="plan_focus_conversation_line">More speaking: a short call after each unit and practice you say out loud</string>
+    <!-- Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription. -->
+    <string name="plan_focus_conversation_line_free">More speaking: practice you say out loud. A short call after each unit needs a subscription.</string>
+    <!-- Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud. -->
+    <string name="plan_ask_conversation_focus">Practice conversation most?</string>
+    <!-- Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly. -->
+    <string name="plan_ask_balanced_focus">Practice reading, listening, writing and speaking evenly?</string>
+    <string name="plan_change_conversation_focus">Your plan now practices conversation most.</string>
+    <string name="plan_change_balanced_focus">Your plan now practices reading, listening, writing and speaking evenly.</string>
+    <!-- Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units. -->
+    <string name="plan_change_skipped_calls_reason">You skipped most of your calls lately.</string>
 </resources>

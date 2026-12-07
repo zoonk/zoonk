@@ -10,6 +10,12 @@ import XCTest
 /// place when that miss is checked, and keeps its size. The board draws the right state on what is
 /// already there; the words a check adds go to the bar or to Explain.
 ///
+/// It runs at the default text size, at a large size on a narrow phone and at an accessibility
+/// size, with the preview's misses and a few more (`scripts/activity-boards.mts`), and the code
+/// runner on our servers with its runs refused for the day, after a miss and with a right answer
+/// standing. A piece holds still across and down, and keeps its width, so a mark arriving beside a
+/// field's unit shows as the field narrowing.
+///
 /// Named exceptions, as on main: the process order's steps and the timeline's events move into
 /// place on purpose, and a pattern table's last column on a phone puts the right form beside a wrong
 /// one. The argument builder, the guitar chord, the molecule builder and the SQL playground keep
@@ -26,9 +32,25 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     "activity-patternTable": { texts($0["rows"], "answer").union(texts($0["rows"], "form")) },
   ]
 
-  /// At the accessibility text sizes a labeled diagram's wrong spot can't hold the struck name and
-  /// the right one on one line, so its row grows to hold both.
-  private static let growsAtAccessibilitySizes: Set<String> = ["activity-labeledDiagram"]
+  /// A labeled diagram's wrong spot puts the right name beside the struck one, and where the two
+  /// don't fit on the spot's line, the right name goes under it and the row grows by that name's
+  /// lines and the gap above them, measured at the size swept. Every spot is checked: a right one
+  /// keeps its size, a wrong one grows by only that, and only with large text, where the two can
+  /// fail to fit; the rest moves down only by what the wrong rows above it grew.
+  private static let rowsAtCheck: [String: (JSONValue, LessonAnswer) -> [Row]] = [
+    "activity-labeledDiagram": { fields, missed in
+      guard case .activity(let answer) = missed, case .array(let parts) = fields["parts"] else {
+        return []
+      }
+
+      let placed = answer.pairs ?? [:]
+      return parts.enumerated().map { index, part in
+        let key = String(index + 1)
+        let label: String? = if case .string(let text) = part["label"] { text } else { nil }
+        return Row(prefix: "Spot \(key):", correction: placed[key] != label ? label : nil)
+      }
+    }
+  ]
 
   /// A cause-effect chain adds the links the learner missed under theirs, as dashed rows, so the
   /// board grows below what was on the screen and moves none of it.
@@ -47,20 +69,22 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     UserDefaults.standard.set("skipped", forKey: delayKey)
     defer { UserDefaults.standard.set(storedDelay, forKey: delayKey) }
 
-    for size in [DynamicTypeSize.large, .accessibility3] {
+    let sizes: [(DynamicTypeSize, width: CGFloat?)] = [
+      (.large, nil), (.xxxLarge, 320), (.accessibility3, nil),
+    ]
+
+    for (size, width) in sizes {
       for board in boards {
-        failures += try await moves(board, size: size)
+        failures += try await moves(board, size: size, width: width)
       }
     }
 
     XCTAssert(failures.isEmpty, failures.joined(separator: "\n"))
   }
 
-  private func moves(_ board: Board, size: DynamicTypeSize) async throws -> [String] {
-    if size.isAccessibilitySize, Self.growsAtAccessibilitySizes.contains(board.id) {
-      return []
-    }
-
+  private func moves(_ board: Board, size: DynamicTypeSize, width: CGFloat?) async throws
+    -> [String]
+  {
     let fields: JSONValue?
     switch board.step.content {
     case .activity(let content):
@@ -74,33 +98,99 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
 
     let check = BoardCheck(answer: board.missed)
     let window = try show(
-      BoardScreen(step: board.step, check: check)
+      BoardScreen(step: board.step, check: check, width: width)
+        .environment(\.codeRuns, board.refusesRuns ? Self.refusedForTheDay : .unavailable)
+        .environment(AppRouter())
         .appDependencies(.hosted())
         .zoonkStyles()
         .dynamicTypeSize(size))
     try await waitForTestCondition("\(board.id) never drew") { check.height > 0 }
+
+    if board.refusesRuns {
+      try await activate("Run", in: window)
+      try await waitForTestCondition("\(board.id)'s run was never refused") {
+        !self.spoken(in: window).contains("Run")
+      }
+    }
+
     let before = try await settled(in: window, check: check)
 
-    check.miss()
+    check.check(isRight: board.checksRight)
     let after = try await settled(in: window, check: check)
     window.isHidden = true
 
     let onPurpose = fields.flatMap { Self.movesOnPurpose[board.id]?($0) } ?? []
-    let named = "\(board.id) at \(size)"
-    var moved = before.places.compactMap { place -> String? in
+    let named = "\(board.id) at \(size)\(width.map { ", \(Int($0))pt wide" } ?? "")"
+    let rows = fields.flatMap { Self.rowsAtCheck[board.id]?($0, board.missed) } ?? []
+    var moved: [String] = []
+    var grown: [(top: CGFloat, by: CGFloat)] = []
+    let line = rows.isEmpty ? 0 : Self.lineHeight(at: size)
+    let canWrap = size.isAccessibilitySize || width != nil
+
+    for row in rows {
+      guard let was = before.places.first(where: { $0.text.hasPrefix(row.prefix) }),
+        let now = after.places.first(where: { $0.text.hasPrefix(row.prefix) })
+      else {
+        moved.append("\(named): no row reads “\(row.prefix)”")
+        continue
+      }
+
+      let grew = now.height - was.height
+      if grew >= 1, canWrap, let correction = row.correction,
+        Self.isCorrectionLine(grew, correction: correction, line: line)
+      {
+        grown.append((was.top, grew))
+      } else if abs(grew) >= 1 {
+        moved.append(
+          "\(named): “\(row.prefix)” went from \(Int(was.height.rounded()))pt to \(Int(now.height.rounded()))pt"
+        )
+      }
+    }
+
+    let shift = { (top: CGFloat) in grown.filter { $0.top < top }.reduce(0) { $0 + $1.by } }
+
+    for row in rows {
+      guard let was = before.places.first(where: { $0.text.hasPrefix(row.prefix) }),
+        let now = after.places.first(where: { $0.text.hasPrefix(row.prefix) }),
+        abs(now.top - was.top - shift(was.top)) >= 1
+      else {
+        continue
+      }
+
+      moved.append(
+        "\(named): “\(row.prefix)” moved \(Int((now.top - was.top).rounded()))pt from \(Int(was.top.rounded()))"
+      )
+    }
+
+    moved += before.places.compactMap { place -> String? in
+      let expected = place.top + shift(place.top)
+      let distance = { (now: Place) in abs(now.top - expected) + abs(now.left - place.left) }
       guard !onPurpose.contains(place.text),
         let now = after.places.filter({ $0.text == place.text }).min(by: {
-          abs($0.top - place.top) < abs($1.top - place.top)
-        }), abs(now.top - place.top) >= 1
+          distance($0) < distance($1)
+        })
       else {
         return nil
       }
 
-      return
-        "\(named): “\(place.text.prefix(48))” moved \(Int((now.top - place.top).rounded()))pt from \(Int(place.top.rounded()))"
+      let words = "\(named): “\(place.text.prefix(48))”"
+      if abs(now.top - expected) >= 1 {
+        return
+          "\(words) moved \(Int((now.top - place.top).rounded()))pt from \(Int(place.top.rounded()))"
+      }
+
+      if abs(now.left - place.left) >= 1 || abs(now.width - place.width) >= 1 {
+        return
+          "\(words) went from \(Int(place.left.rounded()))pt to \(Int(now.left.rounded()))pt across and from \(Int(place.width.rounded()))pt to \(Int(now.width.rounded()))pt wide"
+      }
+
+      return nil
     }
 
-    if abs(after.height - before.height) >= 1, !Self.growsBelowAtCheck.contains(board.id) {
+    let grewBy = grown.reduce(0) { $0 + $1.by }
+    if abs(after.height - before.height - grewBy) >= 1,
+      !Self.growsBelowAtCheck.contains(board.id)
+    {
       moved.append(
         "\(named): the board went from \(Int(before.height.rounded()))pt to \(Int(after.height.rounded()))pt"
       )
@@ -126,17 +216,53 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
   }
 
   private func read(_ window: UIWindow, check: BoardCheck) -> Reading {
+    // A field has no label of its own: VoiceOver names it by what's typed in it.
     let places = accessibilityElements(in: window).compactMap { element -> Place? in
-      guard element.isAccessibilityElement, let label = element.accessibilityLabel,
-        !label.isEmpty, element.accessibilityFrame.height > 0
+      guard element.isAccessibilityElement,
+        let label = [element.accessibilityLabel, element.accessibilityValue]
+          .compactMap({ $0 }).first(where: { !$0.isEmpty }),
+        element.accessibilityFrame.height > 0
       else {
         return nil
       }
 
-      return Place(text: label, top: element.accessibilityFrame.minY)
+      let frame = element.accessibilityFrame
+      return Place(
+        text: label, top: frame.minY, height: frame.height, left: frame.minX, width: frame.width)
     }
 
     return Reading(places: places, height: check.height)
+  }
+
+  /// The gap a wrong spot puts between its struck name and the right one under it.
+  private static let correctionGap: CGFloat = 2
+
+  /// Whether a wrong spot grew by the right name on lines of its own: the gap, then whole lines,
+  /// at most one per word of the name.
+  private static func isCorrectionLine(_ grew: CGFloat, correction: String, line: CGFloat)
+    -> Bool
+  {
+    let words = max(1, correction.split(separator: " ").count)
+    return (1...words).contains { abs(grew - correctionGap - CGFloat($0) * line) < 1 }
+  }
+
+  /// One line of a spot's right name, as the board sets it at `size`.
+  private static func lineHeight(at size: DynamicTypeSize) -> CGFloat {
+    UIHostingController(
+      rootView: Text(verbatim: "Ag")
+        .typeStyle(.body.weight(.semibold))
+        .zoonkStyles()
+        .dynamicTypeSize(size)
+    )
+    .sizeThatFits(
+      in: CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
+    )
+    .height
+  }
+
+  /// A free learner's runs, used up for the day: Subscribe takes Run's place.
+  private static let refusedForTheDay = CodeRuns { _ in
+    .refused(.limitReached(period: .day, tier: .free))
   }
 
   private static func texts(_ list: JSONValue?, _ key: String) -> Set<String> {
@@ -152,7 +278,34 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     let url = try XCTUnwrap(
       Bundle(for: Self.self).url(forResource: "activity-boards", withExtension: "json"),
       "Run pnpm --filter apple fixtures:boards")
-    return try JSONDecoder().decode([Board].self, from: Data(contentsOf: url))
+    let data = try Data(contentsOf: url)
+    return try JSONDecoder().decode([Board].self, from: data) + refusedRuns(from: data)
+  }
+
+  /// The code runner's board in a language our servers run, its runs refused for the day: after a
+  /// miss the run bar takes back the refusal's place, and with a right answer standing the
+  /// refusal stays.
+  private static func refusedRuns(from data: Data) throws -> [Board] {
+    let entries = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
+    var entry = try XCTUnwrap(entries.first { $0["id"] as? String == "activity-codeRunner" })
+    var step = try XCTUnwrap(entry["step"] as? [String: Any])
+    var content = try XCTUnwrap(step["content"] as? [String: Any])
+    var fields = try XCTUnwrap(content["fields"] as? [String: Any])
+    fields["language"] = "go"
+    content["fields"] = fields
+    step["content"] = content
+    entry["step"] = step
+
+    return try [("refused", "0", false), ("refusedAfterRight", "5050", true)].map {
+      suffix, output, isRight in
+      entry["id"] = "activity-codeRunner-\(suffix)"
+      entry["missed"] = ["kind": "activity", "answer": ["kind": "output", "output": output]]
+      var board = try JSONDecoder().decode(
+        Board.self, from: JSONSerialization.data(withJSONObject: entry))
+      board.refusesRuns = true
+      board.checksRight = isRight
+      return board
+    }
   }
 }
 
@@ -160,11 +313,27 @@ private struct Board: Decodable {
   let id: String
   let step: LessonStep
   let missed: LessonAnswer
+  var refusesRuns = false
+  var checksRight = false
+
+  private enum CodingKeys: String, CodingKey {
+    case id, step, missed
+  }
 }
 
 private struct Place: Equatable {
   let text: String
   let top: CGFloat
+  let height: CGFloat
+  let left: CGFloat
+  let width: CGFloat
+}
+
+/// A row the check may redraw, found by how VoiceOver's label for it starts.
+private struct Row {
+  let prefix: String
+  /// The right name a wrong spot shows beside its struck one; nil on a right spot.
+  let correction: String?
 }
 
 private struct Reading: Equatable {
@@ -183,9 +352,9 @@ private final class BoardCheck {
     self.answer = answer
   }
 
-  func miss() {
+  func check(isRight: Bool) {
     result = LessonStepResult(
-      LocalGrade(isCorrect: false, answerText: nil, correctAnswer: nil, feedback: nil))
+      LocalGrade(isCorrect: isRight, answerText: nil, correctAnswer: nil, feedback: nil))
   }
 }
 
@@ -193,6 +362,8 @@ private final class BoardCheck {
 private struct BoardScreen: View {
   let step: LessonStep
   let check: BoardCheck
+  /// A narrow phone's width; nil fills the window.
+  let width: CGFloat?
 
   @State private var work = ActivityWork()
 
@@ -205,6 +376,7 @@ private struct BoardScreen: View {
       .padding()
       .onGeometryChange(for: CGFloat.self, of: \.size.height) { check.height = $0 }
     }
+    .frame(width: width)
     .environment(work)
     .environment(\.activityRenderers, .app)
   }

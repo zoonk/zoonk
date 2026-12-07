@@ -1,19 +1,16 @@
-import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import "server-only";
 import { findActiveSubscription } from "../../auth/subscription";
 import { type PlanOperation } from "../plan-contract";
-import { getAreaStarts, hasFocusGain, hasReduceEffect } from "../planner/focus-gain";
+import { hasFocusGain, hasReduceEffect } from "../planner/focus-gain";
 import { getNextMockMove } from "../planner/next-mock-move";
 import { getPhaseDatesEffect } from "../planner/phase-dates-move";
-import { getWeeklyEventWeekday, toIsoDate } from "../planner/plan-calendar";
-import {
-  type PlanEffect,
-  type WeeklyEventMove,
-  getAddedSkillsStart,
-  startsBeforeBasics,
-} from "../planner/plan-effect";
+import { toIsoDate } from "../planner/plan-calendar";
+import { type PlanEffect, getAddedSkillsStart, startsBeforeBasics } from "../planner/plan-effect";
 import { type PlanState } from "../planner/plan-state";
 import { isShortExam } from "../planner/short-exam-plan";
+import { computeFocusedPlan, getFocusStarts } from "./focus-change";
+import { getWeeklyEventMove } from "./missing-weekly-move";
 import { planPhaseDatesMove } from "./moved-phase-dates";
 import { type PlanContext, getStateTargetDate } from "./plan-context";
 import { readSavedFinish } from "./plan-summary";
@@ -94,32 +91,6 @@ function hasNoEffect({
   );
 }
 
-function getEventWeekday(plan: ComputedPlan): number {
-  return getWeeklyEventWeekday({
-    dailyMinutes: plan.state.goal.dailyMinutes,
-    weekdayMinutes: plan.state.settings.weekdayMinutes,
-  });
-}
-
-function getWeeklyEventMove({
-  baseline,
-  computed,
-}: {
-  baseline: ComputedPlan;
-  computed: ComputedPlan;
-}): WeeklyEventMove | null {
-  const ahead = computed.built.items.filter((item) => item.status === "todo");
-  const hasMocks = ahead.some((item) => item.kind === "mock");
-  const hasChallenges = ahead.some((item) => item.kind === "checkpoint");
-  const [before, after] = [getEventWeekday(baseline), getEventWeekday(computed)];
-
-  if (before === after || (!hasMocks && !hasChallenges)) {
-    return null;
-  }
-
-  return { after, before, kind: hasMocks ? "mock" : "challenge" };
-}
-
 function getChangeEffect({
   baseline,
   computed,
@@ -170,9 +141,7 @@ function getChangeEffect({
     ...seen,
     ...(addedTopicsStart && { addedTopicsStart }),
     ...(beforeBasics && { addedTopicsBeforeBasics: true }),
-    ...(focus.areas.length > 0 && {
-      areaStarts: getAreaStarts({ ...focus, after: computed.built.items, before: shown }),
-    }),
+    ...(focus.areas.length > 0 && { areaStarts: getFocusStarts({ computed, focus, shown }) }),
     ...(areaEnds.length > 0 && { areaEnds }),
     ...(areaLessons.length > 0 && { areaLessons }),
     ...(focus.areas.length > 0 &&
@@ -263,7 +232,7 @@ async function planWithAndWithout({
   const plan = async (planning: typeof request) => {
     const [baseline, computed] = await Promise.all([
       suppliedBaseline ?? computePlan(planning),
-      computePlan({ ...planning, state }),
+      computeFocusedPlan({ operations, request: { ...planning, state } }),
     ]);
 
     return { baseline, computed };

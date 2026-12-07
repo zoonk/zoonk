@@ -1,5 +1,5 @@
-import "server-only";
 import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
+import "server-only";
 import { prisma } from "@zoonk/db";
 import { type AllowanceLimit } from "../../entitlements/contract";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
@@ -9,6 +9,7 @@ import { saveDayBeforeActivity } from "../../sessions/ensure-study-session";
 import { getSession } from "../../users/get-session";
 import { findLearnerLanguageGoal } from "../_utils/language-goal";
 import { startExamTask } from "../exam-speaking/_utils/start-exam-task";
+import { resolveCheckpointCallScenario } from "./_utils/checkpoint-block";
 import {
   type CheckpointRefusal,
   findBlockConversation,
@@ -16,17 +17,13 @@ import {
   startCheckpointCall,
 } from "./_utils/checkpoint-call";
 import { getSpeakingLevel } from "./_utils/conversation-goal";
-import {
-  findUnitScenario,
-  getScenarioRegion,
-  toScenarioUnit,
-} from "./_utils/conversation-scenario";
+import { toScenarioUnit } from "./_utils/conversation-scenario";
 import { createConversation } from "./_utils/create-conversation";
 import { findSpeakingMockSetup, findWaitingSpeakingMock } from "./_utils/speaking-mock";
+import { findUnitScenario, getScenarioRegion } from "./_utils/unit-scenario";
 import { type PreparingCall } from "./call-writing-contract";
 import { type LanguageCheckpointCall } from "./checkpoint-call-contract";
 import { type LanguageConversationStartInput } from "./conversation-contract";
-import { getCheckpointMinutes } from "./conversation-rules";
 
 type StartedCall =
   | { conversationId: string; sessionId?: string; status: "ready" }
@@ -129,12 +126,14 @@ async function readCheckpointCall({
   const checkpoint = readBlockPayload(block).checkpoint;
   const challenge = checkpoint?.kind ?? "boss";
   const conversation = checkpoint?.weeklyActivity === "conversation";
-  const level = await getSpeakingLevel({ goal, targetLanguage, userId });
+  const practice = conversation || Boolean(checkpoint?.unitCall);
 
-  const scenario = await findUnitScenario({
-    chapterId: unit.chapterId,
-    level,
-    targetRegion: getScenarioRegion(goal),
+  const { level, minutes, scenario } = await resolveCheckpointCallScenario({
+    checkpoint,
+    goal,
+    targetLanguage,
+    unit,
+    userId,
   });
 
   if (!scenario) {
@@ -148,13 +147,13 @@ async function readCheckpointCall({
 
   return {
     intro: {
-      challenge: conversation ? null : challenge,
+      challenge: practice ? null : challenge,
       character: scenario.character,
       exam: null,
       examTask: null,
-      kind: conversation ? "practice" : "checkpoint",
+      kind: practice ? "practice" : "checkpoint",
       level,
-      minutes: getCheckpointMinutes(level),
+      minutes,
       objectives: scenario.objectives.map((objective) => ({ ...objective, met: false })),
       situation: scenario.situation,
       targetLanguage,

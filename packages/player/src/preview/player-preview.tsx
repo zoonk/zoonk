@@ -10,35 +10,10 @@ import {
   type LessonPlayerAdapters,
   type PlayableLibraryLesson,
 } from "../lesson/lesson-player-types";
-import { type PlayerLinkComponent } from "../player-context";
 import { missedAnswer, rightAnswer } from "./preview-answers";
 import { type PreviewState } from "./preview-catalog";
 import { PREVIEW_LEARNER_ID, localAdapters } from "./preview-lesson";
-
-function PreviewLink({
-  "aria-keyshortcuts": keyShortcuts,
-  children,
-  className,
-  href,
-  onClick,
-  ref,
-}: Parameters<PlayerLinkComponent>[0]) {
-  return (
-    <a
-      aria-keyshortcuts={keyShortcuts}
-      className={className}
-      href={href}
-      // oxlint-disable-next-line zoonk/held-press-control -- The client-rendered preview keeps link semantics while suppressing navigation.
-      onClick={(event) => {
-        onClick?.(event);
-        event.preventDefault();
-      }}
-      ref={ref}
-    >
-      {children}
-    </a>
-  );
-}
+import { PreviewLink } from "./preview-link";
 
 const noVoice: VoiceText = () => Promise.resolve({ limit: null, status: "failed" });
 

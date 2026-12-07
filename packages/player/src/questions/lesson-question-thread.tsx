@@ -56,11 +56,19 @@ function ThreadLoadError({
   );
 }
 
-function useThreadLabel(contextKind: LessonQuestionController["state"]["context"]["kind"]) {
+function useThreadLabel({
+  callLabel,
+  contextKind,
+}: {
+  callLabel?: string;
+  contextKind: LessonQuestionController["state"]["context"]["kind"];
+}) {
   const t = useExtracted();
   const isModule = useModuleSubject();
 
   switch (contextKind) {
+    case "call":
+      return callLabel;
     case "chapter":
       return t("Questions about this chapter");
     case "mock":
@@ -127,19 +135,27 @@ export function TutorWelcome({
 }
 
 function EmptyThread({
+  asksWhy,
   context,
   identity,
   lessonSuggestions,
   onSelect,
 }: {
+  asksWhy: boolean;
   context: LessonQuestionController["state"]["context"];
   identity: TutorIdentity;
   lessonSuggestions: readonly LessonTutorSuggestion[] | null;
   onSelect: (suggestion: OfferedSuggestion) => void;
 }) {
-  const offered = useTutorSuggestions({ context, lessonSuggestions: lessonSuggestions ?? [] });
+  const { call } = useLessonQuestionNavigation();
 
-  const suggestions = lessonSuggestions ? offered : [];
+  const offered = useTutorSuggestions({
+    asksWhy,
+    context,
+    lessonSuggestions: lessonSuggestions ?? [],
+  });
+
+  const suggestions = lessonSuggestions ? (call?.suggestions ?? offered) : [];
 
   return (
     <TutorWelcome
@@ -184,9 +200,14 @@ function useTurnKeys(state: LessonQuestionController["state"]) {
 }
 
 function ThreadTurns({ identity }: { identity: TutorIdentity }) {
-  const { renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
+  const { call, renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
   const { answerPlanChange, state } = useLessonQuestionController();
-  const threadLabel = useThreadLabel(state.context.kind);
+
+  const threadLabel = useThreadLabel({
+    callLabel: call?.threadLabel,
+    contextKind: state.context.kind,
+  });
+
   const keys = useTurnKeys(state);
 
   return (
@@ -269,6 +290,7 @@ export function QuestionThread({ identity }: { identity: TutorIdentity }) {
     return (
       <ThreadPanel>
         <EmptyThread
+          asksWhy={controller.asksWhy}
           context={state.context}
           identity={identity}
           lessonSuggestions={offersSuggestions ? controller.suggestions : null}

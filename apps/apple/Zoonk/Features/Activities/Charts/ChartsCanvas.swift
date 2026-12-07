@@ -24,6 +24,58 @@ struct ChartsReadout: View {
   }
 }
 
+/// A board's sum, as "3 + 4 = 7": each "+ part" and the "= total" wrap whole, and the total holds
+/// its number's room from the start, so the line breaks the same before and after a check.
+struct ChartsSum: View {
+  struct Part {
+    let text: String
+    var style: Color = .primary
+  }
+
+  let parts: [Part]
+  let total: String
+  var totalStyle: Color = .primary
+  /// The question asks for the total, so it's a "?" until the check.
+  let hidesTotal: Bool
+
+  @ScaledMetric(relativeTo: .title2) private var space = 6.0
+
+  var body: some View {
+    FlowLayout(spacing: space, alignment: .firstTextBaseline, rowSpacing: 0) {
+      ForEach(parts.indices, id: \.self) { index in
+        HStack(alignment: .firstTextBaseline, spacing: space) {
+          if index > 0 {
+            ChartsReadout(text: "+")
+          }
+          ChartsReadout(text: parts[index].text, style: parts[index].style)
+        }
+      }
+
+      HStack(alignment: .firstTextBaseline, spacing: space) {
+        ChartsReadout(text: "=")
+        ChartsAskedTotal(total: total, style: totalStyle, hides: hidesTotal)
+      }
+    }
+  }
+}
+
+/// Main's asked total: the number's room, with "?" drawn in it until the check, so the number lands
+/// without moving the line it ends.
+struct ChartsAskedTotal: View {
+  let total: String
+  var style: Color = .primary
+  let hides: Bool
+
+  var body: some View {
+    ZStack(alignment: .leading) {
+      ChartsReadout(text: total, style: style)
+        .opacity(hides ? 0 : 1)
+      ChartsReadout(text: "?", style: style)
+        .opacity(hides ? 1 : 0)
+    }
+  }
+}
+
 struct ChartsChoiceStyle: ButtonStyle {
   enum State {
     case plain, selected, right, wrong
