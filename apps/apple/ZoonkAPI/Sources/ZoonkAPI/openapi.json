@@ -63230,6 +63230,24 @@
                 "name": {
                   "type": "string"
                 },
+                "points": {
+                  "description": "Absent from mocks graded before it was recorded",
+                  "type": "object",
+                  "properties": {
+                    "asked": {
+                      "type": "number",
+                      "description": "What its questions were worth, in points"
+                    },
+                    "earned": {
+                      "type": "number",
+                      "description": "Points earned, a wrong answer losing its penalty, so it can be negative; equals `correct` where a wrong answer costs nothing and every question is worth 1"
+                    }
+                  },
+                  "required": [
+                    "asked",
+                    "earned"
+                  ]
+                },
                 "skillId": {
                   "type": "string"
                 },
@@ -63449,9 +63467,19 @@
       "MockScoreNotes": {
         "type": "object",
         "properties": {
+          "counts": {
+            "type": "string",
+            "enum": [
+              "points",
+              "rawPoints",
+              "rightAnswers",
+              "__unknown_api_value__"
+            ],
+            "description": "What the mock's result counts: the notice's `points`, the `rawPoints` the real exam converts to `scale`, or `rightAnswers` where the notice states no points"
+          },
           "noticeScoring": {
             "nullable": true,
-            "description": "The notice's own sentence on how the exam is scored, where the mock only counts right answers",
+            "description": "The notice's own sentence on how the exam is scored, where the mock can't score it that way",
             "type": "string"
           },
           "relative": {
@@ -63460,7 +63488,7 @@
           },
           "scale": {
             "nullable": true,
-            "description": "The exam's own score scale, shown beside the right answers; null for an exam without one or scored with item response theory",
+            "description": "The exam's own score scale, shown beside the mock's result; null for an exam without one or scored with item response theory",
             "type": "object",
             "properties": {
               "max": {
@@ -63481,7 +63509,7 @@
               },
               "score": {
                 "nullable": true,
-                "description": "This mock's right answers on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise",
+                "description": "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
                 "type": "number"
               }
             },
@@ -63495,6 +63523,7 @@
           }
         },
         "required": [
+          "counts",
           "noticeScoring",
           "relative",
           "scale"

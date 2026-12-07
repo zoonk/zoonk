@@ -61,6 +61,7 @@ import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
 import com.zoonk.api.models.MockResultPreparation
+import com.zoonk.api.models.MockScoreNotes
 
 private class ResultStep(
     val id: String,
@@ -172,7 +173,7 @@ internal fun MockResult(
                                                     if (hasSummary &&
                                                         (!wide || nextAfterFold)
                                                     ) {
-                                                        ({ ResultSummary(it, opened, toggle) })
+                                                        ({ ResultSummary(view, it, opened, toggle) })
                                                     } else {
                                                         null
                                                     },
@@ -333,6 +334,7 @@ internal fun MockResult(
                                             result?.takeIf { hasSummary && !nextAfterFold }?.let {
                                                 {
                                                     ResultSummary(
+                                                        view,
                                                         it,
                                                         opened,
                                                         toggle,
@@ -423,6 +425,7 @@ private fun AppNavigator.continueAfter(
 /** Main's `MockResultSummary`: how the answers went, then each subject or topic. */
 @Composable
 private fun ResultSummary(
+    view: MockExam,
     result: MockResult,
     opened: List<String>,
     onToggle: (String) -> Unit,
@@ -430,7 +433,7 @@ private fun ResultSummary(
     if (hasAnswerCounts(result)) {
         ResultSection(stringResource(R.string.mock_result_answers)) { AnswerMeter(result) }
     }
-    if (hasBreakdown(result)) Breakdown(result, opened, onToggle)
+    if (hasBreakdown(result)) Breakdown(result, inPoints = view.scoreNotes.counts != MockScoreNotes.Counts.RIGHT_ANSWERS, opened, onToggle)
 }
 
 @Composable

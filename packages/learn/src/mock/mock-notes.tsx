@@ -49,8 +49,10 @@ function useLeftOutLine() {
       case "written":
         return t("{name} isn't in mock exams yet.", { name: name ?? "" });
       case "writtenInFull":
-        return t("This was a shorter mock exam, so it didn't include {name}.", {
-          name: name ?? "",
+        return t({
+          description: "A written part only full mock exams ask",
+          message: "{name} is only in full mock exams.",
+          values: { name: name ?? "" },
         });
       case "numeric":
       case "shortAnswer":
@@ -89,8 +91,26 @@ function useScaleLine() {
   };
 }
 
+function useCountsLine() {
+  const t = useExtracted();
+
+  return (counts: MockScoreNotes["counts"]): string => {
+    switch (counts) {
+      case "points":
+        return t("This mock exam shows your points.");
+      case "rawPoints":
+        return t("This mock exam shows your raw points, before the real exam converts them.");
+      case "rightAnswers":
+        return t("This mock exam shows how many you got right.");
+      default:
+        return counts satisfies never;
+    }
+  };
+}
+
 function useScoreLines(notes: MockScoreNotes): string[] {
   const t = useExtracted();
+  const countsLine = useCountsLine();
   const format = useFormatter();
   const scaleLine = useScaleLine();
   const { scale } = notes;
@@ -103,8 +123,7 @@ function useScoreLines(notes: MockScoreNotes): string[] {
       t("To pass: {score} or more.", { score: format.number(scale.passScore) }),
     notes.noticeScoring && t("How the real exam scores it: {rule}", { rule: notes.noticeScoring }),
     notes.relative && t("The real exam ranks you against the other candidates."),
-    (notes.noticeScoring || notes.relative || unconverted) &&
-      t("This mock exam shows how many you got right."),
+    (notes.noticeScoring || notes.relative || unconverted) && countsLine(notes.counts),
   ].filter((text) => typeof text === "string");
 }
 

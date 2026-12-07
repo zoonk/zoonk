@@ -232,10 +232,14 @@ struct MockResultView: View {
       MockAnswersSection(result: result)
 
       if result.areas.count > 1 {
-        MockAreaSection(result: result, opened: $choices.opened)
+        MockAreaSection(
+          result: result, inPoints: view.scoreNotes.counts != .rightAnswers, opened: $choices.opened
+        )
       } else if result.topics.count > 1 {
         Section {
-          MockTopicRows(topics: result.topics, opened: $choices.opened.contains("topics"))
+          MockTopicRows(
+            topics: result.topics, inPoints: view.scoreNotes.counts != .rightAnswers,
+            opened: $choices.opened.contains("topics"))
         } header: {
           SectionTitle(Text("By topic", tableName: "Mock", comment: "Each topic's result"))
         }
@@ -665,9 +669,16 @@ private struct MockScoreSections: View {
 
   /// A range leads on its own, so only the other scores take a line that names the number.
   private var score: (label: String, value: String) {
-    if let points = result.points {
+    if let points = result.points, view.scoreNotes.counts != .rightAnswers {
       return (
-        String(localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
+        view.scoreNotes.counts == .rawPoints
+          ? String(
+            localized: "Raw points", table: "Mock",
+            comment:
+              "Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score)."
+          )
+          : String(
+            localized: "Points", table: "Mock", comment: "Label of a mock's score in points"),
         MockLabels.points(points.earned, of: points.asked)
       )
     }
@@ -762,13 +773,27 @@ private struct MockScoreSections: View {
         String(
           localized: "The real exam ranks you against the other candidates.",
           table: "Mock", comment: "A relative exam score"))
-      lines.append(
-        String(
-          localized: "This mock exam shows how many you got right.", table: "Mock",
-          comment: "What a mock of a relative exam shows"))
+    }
+
+    if notes.noticeScoring != nil || notes.relative || notes.scale.map({ $0.score == nil }) == true
+    {
+      lines.append(countsLine(notes.counts))
     }
 
     return lines.isEmpty ? nil : lines.joinedSentences()
+  }
+
+  private func countsLine(_ counts: MockScoreNotes.Counts) -> String {
+    switch counts {
+    case .points:
+      String(localized: "This mock exam shows your points.", table: "Mock")
+    case .rawPoints:
+      String(
+        localized: "This mock exam shows your raw points, before the real exam converts them.",
+        table: "Mock")
+    case .rightAnswers:
+      String(localized: "This mock exam shows how many you got right.", table: "Mock")
+    }
   }
 }
 
@@ -776,6 +801,8 @@ private struct MockScoreSections: View {
 /// range, the widest first since that's the one the estimate is least sure of.
 private struct MockAreaSection: View {
   let result: MockResult
+  /// Rows count points where the headline does, so they add up to it.
+  let inPoints: Bool
   @Binding var opened: Set<String>
 
   @Environment(\.stacksContent) private var isStacked
@@ -790,7 +817,8 @@ private struct MockAreaSection: View {
           row(area)
         } else {
           DisclosureGroup(isExpanded: $opened.contains("area:\(area.name)")) {
-            MockTopicRows(topics: topics, opened: $opened.contains("topics:\(area.name)"))
+            MockTopicRows(
+              topics: topics, inPoints: inPoints, opened: $opened.contains("topics:\(area.name)"))
           } label: {
             row(area)
           }
@@ -853,6 +881,10 @@ private struct MockAreaSection: View {
         return Text(MockLabels.range(low: score.low, high: score.high))
       }
 
+      if inPoints, let points = area.points {
+        return Text(MockLabels.points(points.earned, of: points.asked))
+      }
+
       return Text(
         "\(MockLabels.number(area.correct)) of \(area.total)", tableName: "Mock",
         comment: "An area's right answers")
@@ -872,6 +904,7 @@ private struct MockTopicRows: View {
   private static let shown = 5
 
   let topics: [MockResult.Topic]
+  let inPoints: Bool
   @Binding var opened: Bool
 
   var body: some View {
@@ -900,10 +933,15 @@ private struct MockTopicRows: View {
 
   private func row(_ topic: MockResult.Topic) -> some View {
     LabeledContent {
-      Text(
-        "\(topic.correct) of \(topic.total)", tableName: "Mock",
-        comment: "A topic's right answers"
-      )
+      Group {
+        if inPoints, let points = topic.points {
+          Text(MockLabels.points(points.earned, of: points.asked))
+        } else {
+          Text(
+            "\(topic.correct) of \(topic.total)", tableName: "Mock",
+            comment: "A topic's right answers")
+        }
+      }
       .monospacedDigit()
     } label: {
       Text(topic.name)
