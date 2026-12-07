@@ -230,7 +230,7 @@ describe(goalUnderstandingWorkflow, () => {
 
     await expect(
       prisma.goalUnderstanding.findMany({ select: { result: true }, where: { userId: user.id } }),
-    ).resolves.toMatchObject([{ result: { route: "unclear" } }]);
+    ).resolves.toStrictEqual([{ result: { route: "unclear" } }]);
 
     await expect(
       prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),

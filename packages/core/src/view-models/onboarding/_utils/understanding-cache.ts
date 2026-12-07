@@ -7,8 +7,6 @@ import { ownLevelSchema } from "../../../learner/placement/placement-contract";
 import { ONBOARDING_PURPOSES } from "../onboarding-contract";
 import { isNamedExam } from "./exam-facts";
 
-const CACHE_VERSION = 2;
-
 /** Every field the reading keeps, so a reused reading loses none of them. */
 const understoodGoalFields = {
   breadth: z.enum(["field", "bounded"]).optional(),
@@ -70,13 +68,8 @@ export async function findCachedUnderstanding({
   normalizedPrompt,
   userId,
 }: CacheKey & { now: Date }): Promise<GoalUnderstanding | null> {
-  const row = await prisma.goalUnderstanding.findFirst({
-    where: {
-      language,
-      normalizedPrompt,
-      result: { equals: CACHE_VERSION, path: ["cacheVersion"] },
-      userId,
-    },
+  const row = await prisma.goalUnderstanding.findUnique({
+    where: { userLanguagePrompt: { language, normalizedPrompt, userId } },
   });
 
   // Relative dates ("this year", "in 6 months") resolve against the day: reuse lasts a day.
@@ -113,13 +106,7 @@ export async function saveUnderstanding({
 }) {
   const { model, promptVersion, runId } = provenance;
 
-  const data = {
-    generatedAt: new Date(),
-    model,
-    promptVersion,
-    result: { ...result, cacheVersion: CACHE_VERSION },
-    runId,
-  };
+  const data = { generatedAt: new Date(), model, promptVersion, result, runId };
 
   await prisma.goalUnderstanding.upsert({
     create: { ...data, language, normalizedPrompt, userId },

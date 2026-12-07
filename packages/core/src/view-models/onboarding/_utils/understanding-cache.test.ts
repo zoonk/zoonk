@@ -32,26 +32,18 @@ async function readCached({ goal, userId }: { goal: string; userId: string }) {
 describe(findCachedUnderstanding, () => {
   it("rereads words whose cached reading predates discipline classification", async () => {
     const user = await userFixture();
-    const goal = `learn the basics of civil engineering ${randomUUID()}`;
+    const goal = "Learn civil engineering";
 
-    await prisma.goalUnderstanding.create({
-      data: {
-        language: "en",
-        normalizedPrompt: normalizeString(goal),
-        result: {
-          followUps: [],
-          goals: [
-            {
-              countryDependent: false,
-              kind: "learn",
-              subject: "Civil engineering",
-              title: "Learn the basics of civil engineering",
-            },
-          ],
-          route: "goals",
-        },
-        userId: user.id,
+    await goalUnderstandingFixture({
+      goal,
+      result: {
+        followUps: [],
+        goals: [
+          { countryDependent: false, kind: "learn", subject: "Civil engineering", title: goal },
+        ],
+        route: "goals",
       },
+      userId: user.id,
     });
 
     await expect(readCached({ goal, userId: user.id })).resolves.toBeNull();
