@@ -85,27 +85,28 @@ class RevealDoors(
 internal enum class RevealFailure { Save, Open }
 
 /**
- * The reveal's Start, on whichever page shows it (the setup's last step, or Today's): it marks the plan seen, opens the
- * day's step the action names and reads Today again, then leads there, while the visit that asked lasts.
+ * The reveal's Start, on whichever screen shows it (the setup's last step, or Today): it marks the plan seen, opens the
+ * day's step the action names and reads Today again, then leads there, while the visit that asked lasts. It belongs to
+ * the screen, not to the reveal on it: Today drops the reveal as soon as the plan is marked seen.
  */
-internal class RevealViewModel(
+class RevealViewModel internal constructor(
     private val store: OnboardingStore,
-    private val goalId: String,
     private val doors: RevealDoors,
 ) : ViewModel() {
-    val visit = Visit()
+    internal val visit = Visit()
 
-    val revealed = visit.outcome<Revealed>()
+    internal val revealed = visit.outcome<Revealed>()
 
     private val failure = visit.outcome<RevealFailure>()
 
-    val failed: RevealFailure? get() = failure.value
+    internal val failed: RevealFailure? get() = failure.value
 
-    var starting by mutableStateOf(false)
+    internal var starting by mutableStateOf(false)
         private set
 
     /** [step] is the one the action names; without it (or an opener), the reveal leads to Today. */
-    fun start(
+    internal fun start(
+        goalId: String,
         day: DayView?,
         step: DayStep?,
     ) {
@@ -117,7 +118,7 @@ internal class RevealViewModel(
             when (store.markPlanRevealed(goalId)) {
                 is WriteOutcome.Done -> {
                     // A visit that ended while it marked opens no step and leads nowhere.
-                    if (visit.number == started) open(started, day, step)
+                    if (visit.number == started) open(started, goalId, day, step)
                 }
 
                 WriteOutcome.Obsolete -> {}
@@ -132,6 +133,7 @@ internal class RevealViewModel(
 
     private suspend fun open(
         started: Int,
+        goalId: String,
         day: DayView?,
         step: DayStep?,
     ) {
@@ -158,7 +160,8 @@ internal class RevealViewModel(
     }
 
     /** The reveal's "Use this date": the day the exam's notice gives becomes the goal's date. */
-    fun useNoticeDay(
+    internal fun useNoticeDay(
+        goalId: String,
         plans: PlanStore,
         date: LocalDate,
     ) {
@@ -182,15 +185,17 @@ internal class RevealViewModel(
     }
 }
 
-/** The reveal's Start for the page it shows on: its visit, and where it leads once the plan is marked seen. */
+/**
+ * The reveal's Start for the screen it shows on: its visit, and where it leads once the plan is marked seen. Call it
+ * where the screen is always composed, so Start leads on once the reveal has gone.
+ */
 @Composable
-internal fun rememberReveal(
+fun rememberReveal(
     store: OnboardingStore,
-    goalId: String,
     doors: RevealDoors,
     navigator: AppNavigator,
 ): RevealViewModel {
-    val reveal = viewModel(key = "reveal-$goalId") { RevealViewModel(store, goalId, doors) }
+    val reveal = viewModel(key = "reveal") { RevealViewModel(store, doors) }
     VisitOf(reveal.visit)
     ActOn(reveal.revealed) { leadToRevealed(navigator, it) }
     return reveal
@@ -253,7 +258,7 @@ internal fun rememberRevealShown(
         starting = reveal.starting || todayState == LoadState.Idle || todayState == LoadState.Loading,
         failure = reveal.failed,
         isGuest = isGuest,
-        onStart = { reveal.start(day, step) },
+        onStart = { reveal.start(goal.id.toString(), day, step) },
         // Android's reveal can't open the plan's editor over itself, so the Plan opens on it.
         onAdjust = {
             navigator.closeSection()
@@ -263,7 +268,7 @@ internal fun rememberRevealShown(
             navigator.closeSection()
             navigator.open(AppRoute.Plan(focus = ADJUST_CHOICES))
         },
-        onUseNoticeDay = { reveal.useNoticeDay(plans, it) },
+        onUseNoticeDay = { reveal.useNoticeDay(goal.id.toString(), plans, it) },
         onCreateAccount = { navigator.open(AppRoute.Login) },
     )
 }
@@ -392,14 +397,28 @@ internal fun RevealFailureLine(failure: RevealFailure) {
     )
 }
 
+/** Today's reveal Start: Today read again and the day's step opened from the app's container. */
+@Composable
+fun rememberTodayReveal(
+    app: AppContainer,
+    navigator: AppNavigator,
+): RevealViewModel =
+    rememberReveal(
+        app.onboarding,
+        RevealDoors({ app.today.today.refresh() }, { day, step, goalId -> app.studyOpener.openRow(day, step, goalId) }),
+        navigator,
+    )
+
 /**
  * Today for a goal whose plan is ready but not seen yet: the reveal itself in Today's [frame], so one press ends it and
- * opens lesson 1. Until the plan is read, or while an exam's documents are still read, [fallback] shows.
+ * opens lesson 1. Until the plan is read, or while an exam's documents are still read, [fallback] shows. [reveal] is
+ * Today's own ([rememberTodayReveal]).
  */
 @Composable
 fun TodayPlanReveal(
     app: AppContainer,
     navigator: AppNavigator,
+    reveal: RevealViewModel,
     goal: Goal,
     buddy: BuddyLook,
     frame: @Composable (
@@ -413,7 +432,7 @@ fun TodayPlanReveal(
     TodayPlanReveal(
         app.plans,
         app.onboarding,
-        RevealDoors({ app.today.today.refresh() }, { day, step, goalId -> app.studyOpener.openRow(day, step, goalId) }),
+        reveal,
         isGuest = (session as? SessionState.SignedIn)?.isGuest == true,
         navigator,
         goal,
@@ -427,7 +446,7 @@ fun TodayPlanReveal(
 fun TodayPlanReveal(
     plans: PlanStore,
     store: OnboardingStore,
-    doors: RevealDoors,
+    reveal: RevealViewModel,
     isGuest: Boolean,
     navigator: AppNavigator,
     goal: Goal,
@@ -445,7 +464,6 @@ fun TodayPlanReveal(
         fallback()
         return
     }
-    val reveal = rememberReveal(store, goal.id.toString(), doors, navigator)
     val shown = rememberRevealShown(plan, goal, plans, store, reveal, isGuest, navigator)
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
         frame(shown.failure?.let { { RevealFailureLine(it) } }, { RevealBar(shown) }) { RevealContent(shown, choicesInline = true) }

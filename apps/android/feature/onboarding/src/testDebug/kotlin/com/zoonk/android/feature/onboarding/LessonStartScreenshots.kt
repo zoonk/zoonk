@@ -10,7 +10,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
@@ -26,6 +25,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -72,7 +72,7 @@ class LessonStartScreenshots {
                 answerGate = CompletableDeferred()
             }
         show(api)
-        compose.onNode(hasText(appString(R.string.onboarding_continue)) and hasClickAction()).performClick()
+        compose.onNode(hasText(appString(R.string.onboarding_continue)) and hasClickAction()).tapForRender()
         compose.waitForIdle()
         capture("setup-about-you-continued")
     }

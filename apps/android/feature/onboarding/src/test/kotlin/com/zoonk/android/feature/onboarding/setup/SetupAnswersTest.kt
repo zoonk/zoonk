@@ -183,6 +183,17 @@ class SetupAnswersTest {
     }
 
     @Test
+    fun aRefusedGateShowsItselfThoughAnswersAfterItWait() {
+        val onBuddy = start(SCHEDULE, BUDDY, PLAN).answer(input("""{"question":"schedule","dailyMinutes":5}""")).answer(BUDDY_NONE)
+        val sent = onBuddy.queue.toSend!!
+        val refused = onBuddy.sending(sent.id).refused(sent.id, Refusal.DayTooShort(minutes = 10, goals = 2))
+
+        assertEquals(SCHEDULE, refused.current)
+        assertEquals(listOf(BUDDY), refused.queue.answers.map { it.step })
+        assertFalse(refused.waitsForAnswers)
+    }
+
+    @Test
     fun asksARefusedQuestionAgainAfterBackAndSendsNothingAfterItUntilItIsAnswered() {
         val overview = input("""{"question":"purpose","purpose":"overview"}""")
         val onBuddy = start(PURPOSE, LEVEL, BUDDY, SCHEDULE).answer(overview).answer(LEVEL_BASIC)
@@ -265,6 +276,7 @@ class SetupAnswersTest {
         val LEVEL_ADVANCED = input("""{"question":"level","level":"advanced"}""")
         val SKIP = input("""{"question":"skipProfile","forever":false}""")
         val CERTIFICATE = input("""{"question":"reason","reason":"certificate"}""")
+        val BUDDY_NONE = input("""{"question":"buddy","buddy":null}""")
 
         fun input(json: String): OnboardingAnswerInput = ApiJson.decodeFromString(OnboardingAnswerInput.serializer(), json)
 

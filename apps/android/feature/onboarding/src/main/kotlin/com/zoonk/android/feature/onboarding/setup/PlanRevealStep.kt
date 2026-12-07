@@ -83,7 +83,7 @@ internal fun ColumnScope.PlanRevealStep(
     navigator: AppNavigator,
     doors: RevealDoors,
 ) {
-    val reveal = rememberReveal(store, goal.id.toString(), doors, navigator)
+    val reveal = rememberReveal(store, doors, navigator)
     val resource = plans.plan[goal.id]
     val state by resource.collectShown()
     val plan = state.value?.plan

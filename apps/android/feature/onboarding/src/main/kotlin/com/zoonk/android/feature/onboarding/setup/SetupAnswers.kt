@@ -79,8 +79,11 @@ internal fun nextStep(
 /** The steps still ahead as the learner sees them: those whose answers are on their way are done. */
 internal val SetupFlow.stepsAhead: List<OnboardingStep> get() = steps.filterNot { queue.answers.covers(it) }
 
-/** A gate waits while any answer before it is on its way. */
-internal val SetupFlow.waitsForAnswers: Boolean get() = current?.isGate == true && queue.answers.isNotEmpty()
+/**
+ * A gate waits while any answer before it is on its way. Answers a refusal holds go nowhere until its question is
+ * answered again, so a refused gate (the time question's `dayTooShort`) shows itself and is answered.
+ */
+internal val SetupFlow.waitsForAnswers: Boolean get() = current?.isGate == true && queue.answers.isNotEmpty() && queue.refused == null
 
 /** An answer that decides what follows is out, so its screen stays and nothing else can be answered. */
 internal val SetupFlow.waitingOnAnswer: Boolean get() = queue.waitingOn != null && !queue.failed

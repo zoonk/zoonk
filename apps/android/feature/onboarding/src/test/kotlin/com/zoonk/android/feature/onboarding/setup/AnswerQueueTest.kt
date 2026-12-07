@@ -150,6 +150,7 @@ class AnswerQueueTest {
             runCurrent()
 
             assertEquals(OnboardingStep.SCHEDULE, vm.flow.current)
+            assertFalse("the time question shows itself, not a wait for the answer it holds", vm.flow.waitsForAnswers)
             assertEquals(
                 Refusal.DayTooShort(minutes = 20, goals = 2),
                 vm.flow.queue.refused

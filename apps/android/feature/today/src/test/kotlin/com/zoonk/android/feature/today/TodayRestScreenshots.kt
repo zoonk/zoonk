@@ -32,6 +32,7 @@ import com.zoonk.android.feature.onboarding.learnPlanOf
 import com.zoonk.android.feature.onboarding.revealTodayOf
 import com.zoonk.android.feature.onboarding.setup.RevealDoors
 import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
+import com.zoonk.android.feature.onboarding.setup.rememberReveal
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.FakeStudyApi
@@ -119,12 +120,13 @@ class TodayRestScreenshots {
         val plans = PlanStore(FakePlanApi().apply { shownPlan = learnPlanOf() }, cache)
         val store = OnboardingStore(FakeOnboardingApi().apply { revealDay = { revealTodayOf() } }, cache, session) { SignInResult.SignedIn }
         render("today-plan-ready-phone") {
+            val navigator = rememberAppNavigator()
             TodayPlanReveal(
                 plans,
                 store,
-                RevealDoors(),
+                rememberReveal(store, RevealDoors(), navigator),
                 isGuest = false,
-                rememberAppNavigator(),
+                navigator,
                 learnGoalOf(),
                 BuddyLook(),
                 frame = todayRevealFrame(PaddingValues()),

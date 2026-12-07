@@ -64,7 +64,7 @@ class RevealStepTest {
                 }
             val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
             val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
-            val vm = RevealViewModel(store, GOAL_ID, RevealDoors(prepareToday, open))
+            val vm = RevealViewModel(store, RevealDoors(prepareToday, open))
             models.put("reveal", vm)
             body(vm, revealTodayOf().today.toDayView())
         } finally {
@@ -95,7 +95,7 @@ class RevealStepTest {
         check(mark = { marked.await() }, open = { _, _, _ -> MutationResult.Done(lesson).also { opens++ } }) { vm, day ->
             val navigator = navigator()
 
-            vm.start(day, day.steps.first())
+            vm.start(GOAL_ID, day, day.steps.first())
             runCurrent()
             navigator.select(AppTab.Plan)
             vm.visit.end()
@@ -116,7 +116,7 @@ class RevealStepTest {
             val navigator = navigator()
 
             // A recreation: no frame acts while it marks and opens; the next one does.
-            vm.start(day, day.steps.first())
+            vm.start(GOAL_ID, day, day.steps.first())
             marked.complete(Unit)
             runCurrent()
             vm.act(navigator)
@@ -134,7 +134,7 @@ class RevealStepTest {
         check(mark = { marked.await() }) { vm, _ ->
             val navigator = navigator()
 
-            vm.start(null, null)
+            vm.start(GOAL_ID, null, null)
             runCurrent()
             vm.visit.end()
             marked.complete(Unit)
@@ -152,7 +152,7 @@ class RevealStepTest {
             val navigator = navigator()
 
             // A recreation: no frame acts while it marks and reads Today; the next one does.
-            vm.start(null, null)
+            vm.start(GOAL_ID, null, null)
             prepared.complete(Unit)
             runCurrent()
             vm.act(navigator)
@@ -179,8 +179,8 @@ class RevealStepTest {
             },
         ) { vm, day ->
             val step = day.steps.first()
-            vm.start(day, step)
-            vm.start(day, step)
+            vm.start(GOAL_ID, day, step)
+            vm.start(GOAL_ID, day, step)
             runCurrent()
             assertEquals(1, marks)
             assertEquals(0, opens)
@@ -207,21 +207,21 @@ class RevealStepTest {
         ) { vm, day ->
             val step = day.steps.first()
 
-            vm.start(day, step)
+            vm.start(GOAL_ID, day, step)
             runCurrent()
             assertEquals(0, opens)
             assertEquals(RevealFailure.Save, vm.failed)
             assertTrue(vm.failed != RevealFailure.Open)
             assertNull(vm.revealed.value)
             markFails = false
-            vm.start(day, step)
+            vm.start(GOAL_ID, day, step)
             runCurrent()
             assertEquals(1, opens)
             assertTrue(vm.failed != RevealFailure.Save)
             assertEquals(RevealFailure.Open, vm.failed)
             assertNull(vm.revealed.value)
             openFails = false
-            vm.start(day, step)
+            vm.start(GOAL_ID, day, step)
             runCurrent()
             assertEquals(Revealed(AppRoute.Today), vm.revealed.value)
             assertTrue(vm.failed != RevealFailure.Open)
@@ -231,7 +231,7 @@ class RevealStepTest {
     @Test
     fun aRefreshOnlyOpenLeadsNowhereAndStopsBeingBusy() {
         check(open = { _, _, _ -> MutationResult.Done(null) }) { vm, day ->
-            vm.start(day, day.steps.first())
+            vm.start(GOAL_ID, day, day.steps.first())
             runCurrent()
 
             assertNull(vm.revealed.value)
@@ -247,7 +247,7 @@ class RevealStepTest {
             val navigator = navigator()
             val step = day.steps.first()
 
-            vm.start(day, step)
+            vm.start(GOAL_ID, day, step)
             runCurrent()
             vm.act(navigator)
             assertEquals(here, navigator.currentRoute)
