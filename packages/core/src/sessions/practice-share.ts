@@ -1,3 +1,5 @@
+import { EXAM_WEEK_DAYS } from "../exams/exam-week";
+
 /** Prioritize learning basics early and exam-format practice near the exam. */
 const BASICS_SHARE_OF_PLAN = 0.15;
 const EARLY_PRACTICE_SHARE = 0.1;
@@ -5,7 +7,6 @@ const BASE_PRACTICE_SHARE = 0.2;
 const PRACTICE_GROWTH = 0.3;
 const EXAM_MONTH_DAYS = 30;
 const EXAM_MONTH_BOOST = 0.2;
-const EXAM_WEEK_DAYS = 7;
 const MAX_PRACTICE_SHARE = 0.6;
 
 export function getPracticeShare({

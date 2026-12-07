@@ -181,8 +181,8 @@ class LessonWaitScreenshots {
             }
         val events = MutableSharedFlow<GenerationEvent>(replay = 10)
         if (challengeFix) {
-            // The fix starts as the screen opens, so the bar shows where a learner sees it then.
-            val start = System.currentTimeMillis() - 125_000
+            // The fix starts a minute from now, so the bar stays where a learner sees it open however long the render takes.
+            val start = System.currentTimeMillis() + 60_000 - 125_000
             events.tryEmit(GenerationEvent(at = start, status = "started", step = "writeLesson"))
             events.tryEmit(GenerationEvent(at = start, status = "started", step = "planChallenge"))
             events.tryEmit(GenerationEvent(at = start + 75_000, status = "completed", step = "planChallenge"))

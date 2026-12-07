@@ -19,6 +19,7 @@ import {
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
+import { usePreloadBaseMaps } from "../maps/base-map-store";
 import { type QuestionTutor } from "../questions/question-tutor";
 import { usePreloadMath } from "../rich-text/use-preload-math";
 import { FailedMoment } from "../session/failed-moment";
@@ -279,6 +280,7 @@ export function MistakePracticeRun({
   trueFalseLabels: TrueFalseLabels;
   tutor?: QuestionTutor | null;
 }) {
+  usePreloadBaseMaps(practice);
   const t = useExtracted();
   const run = useMistakePractice({ actions, dayBlock, practice });
   const feel = usePracticeFeel(run);

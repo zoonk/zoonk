@@ -11,6 +11,7 @@ import { repairMarkdown, repairTerminalPunctuation } from "@zoonk/utils/text-rep
 import { dropEquivalentOptions } from "../_utils/option-checks";
 import { getQuotableTexts, holdsQuote } from "../steps/question-bases";
 import { mapScreenTexts } from "./_utils/screen-texts";
+import { normalizeMapVisual } from "./map-visuals";
 
 const MIN_OPTIONS = 2;
 
@@ -91,6 +92,20 @@ function repairOptions({
   return screen;
 }
 
+function repairMap({
+  language,
+  screen,
+}: {
+  language: string;
+  screen: WrittenScreen;
+}): WrittenScreen {
+  if (!("visual" in screen) || screen.visual?.kind !== "map") {
+    return screen;
+  }
+
+  return { ...screen, visual: normalizeMapVisual({ language, visual: screen.visual }) };
+}
+
 type PictureRequest = { alt: string; prompt: string };
 
 function getPicture(screen: WrittenScreen | undefined): PictureRequest | null {
@@ -128,7 +143,10 @@ export function repairWrittenLesson({
   const repaired = lesson.screens.map((screen) => repairScreenText(screen));
 
   const screens = repaired.map((screen) =>
-    repairOptions({ language, screen: repairBasisQuote({ screen, screens: repaired }) }),
+    repairMap({
+      language,
+      screen: repairOptions({ language, screen: repairBasisQuote({ screen, screens: repaired }) }),
+    }),
   );
 
   return {

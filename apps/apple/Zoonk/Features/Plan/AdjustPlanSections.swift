@@ -245,19 +245,51 @@ private struct PlanFocusSection: View {
 
     let areas = choices.map(\.name).filter { selection.contains($0) }
 
-    Button {
-      editor.run { await focus(on: areas) }
-    } label: {
-      if selection.isEmpty, !focused.isEmpty {
-        Text(
-          "Remove focus", tableName: "Plan",
-          comment: "Saves no subject to focus on, so the plan has no focus")
-      } else {
-        Text("Save", tableName: "Plan", comment: "Saves the subjects to focus on")
+    if let remedy = remedy(for: areas) {
+      Button {
+        editor.run { await focus(on: areas, with: remedy) }
+      } label: {
+        Text(verbatim: Self.remedyLabel(remedy, today: plan.today))
       }
+      .layoutCellControl("button")
+    } else {
+      Button {
+        editor.run { await focus(on: areas) }
+      } label: {
+        if selection.isEmpty, !focused.isEmpty {
+          Text(
+            "Remove focus", tableName: "Plan",
+            comment: "Saves no subject to focus on, so the plan has no focus")
+        } else {
+          Text("Save", tableName: "Plan", comment: "Saves the subjects to focus on")
+        }
+      }
+      .disabled(selection == focused || editor.changedNothing([.focusAreas(areas)]))
+      .layoutCellControl("button")
     }
-    .disabled(selection == focused || editor.changedNothing([.focusAreas(areas)]))
-    .layoutCellControl("button")
+  }
+
+  /// The time or date that fits more of the focus the learner just tried, while it's still the pick.
+  private func remedy(for areas: [String]) -> FocusRemedy? {
+    guard !areas.isEmpty, case .unchanged(_, let edits, let remedy?) = editor.latest,
+      edits == [.focusAreas(areas)]
+    else {
+      return nil
+    }
+
+    return remedy
+  }
+
+  private static func remedyLabel(_ remedy: FocusRemedy, today: String) -> String {
+    switch remedy {
+    case .minutes(let minutes):
+      String(
+        localized: "Study \(planDurationText(minutes: Double(minutes))) a day", table: "Plan")
+    case .date(let date):
+      String(
+        localized: "Move end date to \(PlanDate.format(date, .sentence, today: today))",
+        table: "Plan")
+    }
   }
 
   /// What the area holds, and once it's picked, the part of it the learner named.
@@ -271,25 +303,34 @@ private struct PlanFocusSection: View {
       note: isPicked ? area.focusPart.map { Text("Only \($0)", tableName: "Plan") } : nil)
   }
 
-  /// A pick that changed nothing stays, with main's words for why at the editor's foot.
-  private func focus(on areas: [String]) async {
+  /// A pick that changed nothing stays, with main's words for why at the editor's foot, and the
+  /// time or date that would fit more of it as the one action.
+  private func focus(on areas: [String], with remedy: FocusRemedy? = nil) async {
     let saved = await editor.change(
-      [.focusAreas(areas)],
-      unchanged: areas.isEmpty ? nil : { Self.unchangedSentence($0, areas: areas) })
+      [.focusAreas(areas)] + (remedy.map { [$0.edit] } ?? []),
+      unchanged: areas.isEmpty
+        ? nil
+        : { Self.unchangedSentence($0, remedy: $1, areas: areas) })
 
     if saved {
       picked = nil
     }
   }
 
-  private static func unchangedSentence(_ reason: UnchangedReason, areas: [String]) -> String {
+  /// The button names the time or the date, so the sentence says only which one it takes.
+  private static func unchangedSentence(
+    _ reason: UnchangedReason, remedy: FocusRemedy?, areas: [String]
+  ) -> String {
     let names = areas.formatted(.list(type: .and))
 
-    return switch reason {
-    case .alreadyIn:
+    return switch (reason, remedy) {
+    case (.alreadyIn, _):
       String(
         localized: "Nothing changed. All \(names) lessons are already in your plan.", table: "Plan")
-    case .cantMove:
+    case (.cantMove, .date):
+      String(
+        localized: "Nothing changed. To fit more of \(names), move your end date.", table: "Plan")
+    case (.cantMove, .minutes), (.cantMove, .none):
       String(
         localized: "Nothing changed. To fit more of \(names), study longer each day.", table: "Plan"
       )

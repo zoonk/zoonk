@@ -39,6 +39,8 @@ data class ListedLesson(
     val done: Boolean,
     val next: Boolean,
     val plan: LessonPlan = LessonPlan.Planned,
+    /** On a goal that asks one narrow question: what this lesson's skill settles in it, under its title. */
+    val goalConnection: String? = null,
 )
 
 /**
@@ -141,6 +143,7 @@ private fun LessonRow(
         highlighted = isNext,
         indent = indent,
         leading = { StatusMark(status, contentDescription = label) },
+        supporting = lesson.goalConnection?.takeUnless(::isBlankWords)?.let { { ListRowSentence(it) } },
         meta = trailing?.let { { Text(it) } },
     )
 }

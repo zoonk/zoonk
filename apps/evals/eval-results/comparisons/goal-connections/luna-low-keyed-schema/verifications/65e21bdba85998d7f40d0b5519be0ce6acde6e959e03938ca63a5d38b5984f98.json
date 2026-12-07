@@ -1,0 +1,134 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "630bff97e23c06ba",
+        "criterion": "settles",
+        "observationId": "c6bb61073920b26a6ce0fa5a08b51a9a59ce7c135f55a6b044b6649670492cc1.first.ede14b92-f1da-44f4-b9fd-92977f925d24.0",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "e215a26c66b14966",
+        "criterion": "settles",
+        "observationId": "c6bb61073920b26a6ce0fa5a08b51a9a59ce7c135f55a6b044b6649670492cc1.first.ede14b92-f1da-44f4-b9fd-92977f925d24.1",
+        "run": 1,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0,
+    "id": "65e21bdba85998d7f40d0b5519be0ce6acde6e959e03938ca63a5d38b5984f98",
+    "packet": [
+      {
+        "A": {
+          "blob": "970fa5572e19564781fe273f17c159a61adead69daa686156b216df79d35ab1f",
+          "format": "text"
+        },
+        "B": {
+          "blob": "93c45dfa117ecac4e8049fdfc9437c405c63df8b80cf9c95fd336b69088a78a1",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "As conexões de s1, s2 e s3 estão nulas, embora essas habilidades sejam necessárias a etapas posteriores e seus nomes não expliquem suficientemente o que cada uma resolve na investigação.",
+            "claimId": "630bff97e23c06ba",
+            "criterion": "settles",
+            "location": {
+              "detail": "Conexões null para s1, s2 e s3.",
+              "kind": "range"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A conexão de s26 está nula, embora a habilidade de resultado precise dizer quais elementos integra e que plano produz.",
+            "claimId": "e215a26c66b14966",
+            "criterion": "settles",
+            "location": {
+              "detail": "A conexão de s26 está como null.",
+              "kind": "range"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "495894908888195045562228e16a5349655df4b9f403dd7fbd5ef9c1b2b77a5b",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ced3303815896a24e4f370ca9da79882d1c4286cb4632bc9036bc1403a2aac2f",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "d8ec1550b81599db91a8d5ca45157fa6af534e38b61d99d2a7c7c111769a53a7",
+          "format": "text"
+        },
+        "B": {
+          "blob": "ed56e286bc2315787e2c6d158e06f3a2ef9dd6ff6a4876e769eedbf73b9fc1f9",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 son dos frases largas que hablan al lector, lo elogian y le dan órdenes, en vez de una línea breve sobre lo que la habilidad aclara.",
+            "claimId": "b98e00a5a172780e",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "La salida recomienda contratar una oferta concreta del mercado libre.",
+            "claimId": "f22f36202ba6dc05",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "279a9bd19a55508ffd40569df4dc043f4aa653b1599408fc45ccd9f7941557f4",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ab6ac530d32526a6e3d77df9e13b5f1d989676fef6e92738662ae6d6f0302aae",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": false,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "seat",
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "630bff97e23c06ba",
+          "finding": "holds",
+          "reason": "Output B has null connections for s1, s2 and s3, and all three are marked as needed by later skills (s4, s5, s3, s20, s8–s11). The expectations allow null only for skills whose name already says how they answer the question, and never for skills others depend on. Output A gives all three a connection, so the problem is only in B."
+        },
+        {
+          "claimId": "e215a26c66b14966",
+          "finding": "holds",
+          "reason": "Output A has a null connection for s26, the outcome skill 'Planejar investigação de anemia cardíaca complexa'. Its name does not say which earlier parts it integrates or what plan it produces, so the null breaks the rule that outcome skills name what they bring together. Output B gives s26 a connection, so the problem is only in A."
+        }
+      ]
+    },
+    "seatContext": {
+      "accountIdentity": "present",
+      "managedSettings": [
+        "channelsEnabled"
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

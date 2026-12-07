@@ -13,13 +13,9 @@ function provenanceOf({
 }
 
 export async function readLessonScreens(db: TransactionClient, id: string) {
-  const [lesson, tables] = await Promise.all([findLessonScreens(db, id), loadLessonDataTables(id)]);
+  const lesson = await findLessonScreens(db, id);
 
-  if (!lesson) {
-    return null;
-  }
-
-  return { ...toScreenLesson(lesson), tables };
+  return lesson && { ...toScreenLesson(lesson), tables: await loadLessonDataTables(id, db) };
 }
 
 async function findLessonScreens(db: TransactionClient, id: string) {

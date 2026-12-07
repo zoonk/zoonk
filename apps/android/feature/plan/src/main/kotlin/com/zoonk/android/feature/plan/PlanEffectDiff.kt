@@ -28,6 +28,7 @@ import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.api.models.PlanEffect
@@ -440,6 +441,16 @@ private fun dateRows(
         rows += moved("phase:${it.name}", stringResource(R.string.plan_effect_row_ends, it.name), rowDate(it.after), rowDate(it.before))
     }
     effect.areaStarts.orEmpty().forEach { area ->
+        if (area.leftOut == true) {
+            rows +=
+                ChangeRow(
+                    "start:${area.area}",
+                    area.area,
+                    stringResource(R.string.plan_not_in_your_plan),
+                    detail = fitsWith(area.minutes, area.date),
+                )
+            return@forEach
+        }
         val after = area.after ?: return@forEach
         rows +=
             moved(
@@ -454,6 +465,18 @@ private fun dateRows(
     }
     return rows
 }
+
+/** What brings a focused area that doesn't fit into the plan: a daily time, or else an end date. */
+@Composable
+private fun fitsWith(
+    minutes: Long?,
+    date: kotlinx.datetime.LocalDate?,
+): String? =
+    when {
+        minutes != null -> stringResource(R.string.plan_effect_fits_at, formatMinutes(minutes.toInt(), currentLocale()))
+        date != null -> stringResource(R.string.plan_effect_fits_by, rowDate(date))
+        else -> null
+    }
 
 private fun moved(
     key: String,

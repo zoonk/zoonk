@@ -58,6 +58,16 @@ describe(registerFailedRunReports, () => {
     expect(captureException).toHaveBeenCalledExactlyOnceWith(params.error, expect.any(Object));
   });
 
+  it("doesn't report a run that failed on purpose after telling its readers so", async () => {
+    const revived = Object.assign(new Error("No question could be written"), {
+      name: "StreamedRunFailureError",
+    });
+
+    await registerReports()(failedRun(revived));
+
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
   it("reports each failed run once, however many times the app registers the reports", () => {
     const unregister = vi.fn();
     vi.mocked(registerLifecycleHooks).mockReturnValue(unregister);

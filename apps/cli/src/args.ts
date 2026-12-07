@@ -90,6 +90,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
   ],
   ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
+  ["staff repair-language-start", goalRepair("/staff/language-start-repair")],
   ["staff repair-warm-up", goalRepair("/staff/warm-up-repair")],
   [
     "staff audit-clips",

@@ -330,7 +330,7 @@ extension StudyBlock {
         ? String(
           localized: "Short lesson before the rematch", table: "Today",
           comment: "A lesson before a challenge's rematch")
-        : canDo
+        : goalConnection ?? canDo
     }
 
     if kind == .produce {

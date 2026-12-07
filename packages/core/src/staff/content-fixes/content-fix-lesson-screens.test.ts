@@ -15,6 +15,7 @@ import {
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -155,10 +156,12 @@ describe("publishing one reviewed lesson screen version", () => {
     const read = vocabulary.resolveVocabulary;
 
     vi.spyOn(vocabulary, "resolveVocabulary").mockImplementation(async (...args) => {
-      await prisma.word.update({
-        data: { audioUrl: "https://blob.test/rent.mp3" },
-        where: { id: word.id },
-      });
+      await asAnotherRequest(() =>
+        prisma.word.update({
+          data: { audioUrl: "https://blob.test/rent.mp3" },
+          where: { id: word.id },
+        }),
+      );
 
       return read(...args);
     });

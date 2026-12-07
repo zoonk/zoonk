@@ -26,6 +26,7 @@ import com.zoonk.android.feature.exam.writingPaperApi
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
@@ -55,6 +56,9 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 
 /**
@@ -74,6 +78,8 @@ class ChallengeScreenshots {
 
     @Before
     fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
+
+    private val clock = Clock.fixed(Instant.now(), ZoneId.systemDefault())
 
     private fun show(
         name: String,
@@ -159,7 +165,10 @@ class ChallengeScreenshots {
 
         rule.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = dark) {
-                CompositionLocalProvider(LocalLayoutDirection provides if (rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                CompositionLocalProvider(
+                    LocalClock provides clock,
+                    LocalLayoutDirection provides if (rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                ) {
                     val ui by viewModel.ui.collectAsStateWithLifecycle()
                     val navigator = rememberAppNavigator()
                     when {
@@ -275,15 +284,16 @@ class ChallengeScreenshots {
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun phoneMockPreparing() = show("phone-mock-preparing", *mockToday, mocks = writingPaperApi(null))
+    fun phoneMockPreparing() = show("phone-mock-preparing", *mockToday, mocks = writingPaperApi(null, clock.millis()))
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
-    fun tabletMockPreparing() = show("tablet-mock-preparing", *mockToday, mocks = writingPaperApi(null))
+    fun tabletMockPreparing() = show("tablet-mock-preparing", *mockToday, mocks = writingPaperApi(null, clock.millis()))
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
-    fun phoneMockPreparingDark() = show("phone-mock-preparing-dark-more-contrast", *mockToday, mocks = writingPaperApi(null), dark = true)
+    fun phoneMockPreparingDark() =
+        show("phone-mock-preparing-dark-more-contrast", *mockToday, mocks = writingPaperApi(null, clock.millis()), dark = true)
 
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")

@@ -48,7 +48,7 @@ internal fun SpeakingEstimate(
         Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Eyebrow(paper.paper)
             if (points) {
-                ScoreRange(if (low == high) number(low) else stringResource(R.string.mock_result_range, number(low), number(high)))
+                ScoreNumber(if (low == high) number(low) else stringResource(R.string.mock_result_range, number(low), number(high)))
             } else {
                 StepTitle(stringResource(R.string.mock_result_no_estimate))
             }

@@ -133,7 +133,7 @@ private struct BandWordsHeight: Layout {
 
 /// Offers its view no more than `cap` and keeps the view's own height under it, where a
 /// `frame(maxHeight:)` would take the whole cap.
-private struct HeightCap: Layout {
+struct HeightCap: Layout {
   let cap: CGFloat?
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

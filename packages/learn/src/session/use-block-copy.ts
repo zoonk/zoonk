@@ -272,7 +272,9 @@ export function useBlockDetail() {
     return writingLine(block) ?? block.subject ?? block.canDo;
   }
 
-  function describe(block: BlockCopyInput & Pick<StudyBlock, "canDo" | "subject">): string | null {
+  function describe(
+    block: BlockCopyInput & Pick<StudyBlock, "canDo" | "goalConnection" | "subject">,
+  ): string | null {
     const remedial = remedialLine(block);
 
     if (remedial) {
@@ -301,7 +303,11 @@ export function useBlockDetail() {
     }
 
     if (block.kind === "learn") {
-      return block.reinforcement ? t("Short lesson before the rematch") : block.canDo;
+      // A narrow goal's lesson says what it settles in the learner's question, which its shared
+      // "can do" line can't.
+      return block.reinforcement
+        ? t("Short lesson before the rematch")
+        : (block.goalConnection ?? block.canDo);
     }
 
     if (block.kind === "produce") {

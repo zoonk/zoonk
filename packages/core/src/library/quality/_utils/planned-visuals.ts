@@ -52,6 +52,7 @@ function showsPicture({ screen }: VisualInput): boolean {
 const SHOWS_PLANNED: Readonly<Record<LessonVisualKind, (input: VisualInput) => boolean>> = {
   chart: (input) =>
     showsDrawing(input) || ("visual" in input.screen && input.screen.visual?.kind === "plot"),
+  map: showsDrawing,
   none: () => true,
   picture: showsPicture,
   table: ({ screen }) => showsTable(screen),

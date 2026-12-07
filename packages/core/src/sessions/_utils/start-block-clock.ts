@@ -3,9 +3,9 @@ import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { isMapReview, readBlockPayload } from "../block-payload";
+import { type StudyMapRef } from "../map-review-contract";
 import { oweDaySettlement } from "../settle-owed-session-day";
 import { getBlockElapsedMs, pauseOtherStudyBlocks } from "./block-timing";
-import { loadMapReview } from "./load-map-review";
 import { recordSessionStart } from "./session-ledger";
 import { type SessionSnapshot } from "./session-snapshot";
 import { type StudySessionRow } from "./study-session-access";
@@ -52,8 +52,8 @@ export async function startBlockClock({
   lockedIds,
   now,
   owe = oweFollowUps,
+  reviewMaps,
   session,
-  showsMapReview,
   snapshot,
   timeZone,
   tx,
@@ -62,8 +62,9 @@ export async function startBlockClock({
   lockedIds: readonly string[];
   now: Date;
   owe?: typeof oweFollowUps;
+  /** The latest maps for a map review that starts now; without them, it keeps the ones it was planned with. */
+  reviewMaps?: StudyMapRef[] | null;
   session: StudySessionRow;
-  showsMapReview?: boolean;
   snapshot: SessionSnapshot | null;
   timeZone: string;
   tx: TransactionClient;
@@ -72,7 +73,7 @@ export async function startBlockClock({
   // Filling a checkpoint may have replaced its payload since the start read.
   const filled = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
   const payload = readBlockPayload(filled);
-  const maps = await freezeMaps({ block, now, payload, session, showsMapReview, timeZone, tx });
+  const maps = freezeMaps({ block, now, payload, reviewMaps, session, timeZone });
 
   if (maps?.length === 0) {
     await tx.studySessionBlock.update({
@@ -117,22 +118,20 @@ export async function startBlockClock({
   return { block: started, opened, session, status: "ready" as const };
 }
 
-async function freezeMaps({
+function freezeMaps({
   block,
-  payload,
   now,
+  payload,
+  reviewMaps,
   session,
-  showsMapReview,
   timeZone,
-  tx,
 }: {
   block: StudySessionBlock;
-  payload: ReturnType<typeof readBlockPayload>;
   now: Date;
+  payload: ReturnType<typeof readBlockPayload>;
+  reviewMaps?: StudyMapRef[] | null;
   session: StudySessionRow;
-  showsMapReview?: boolean;
   timeZone: string;
-  tx: TransactionClient;
 }) {
   if (!payload.maps || block.status !== "pending") {
     return payload.maps;
@@ -142,9 +141,5 @@ async function freezeMaps({
     return [];
   }
 
-  if (!showsMapReview) {
-    return payload.maps;
-  }
-
-  return session.goal ? loadMapReview({ goal: session.goal, now, tx }) : [];
+  return reviewMaps ?? payload.maps;
 }

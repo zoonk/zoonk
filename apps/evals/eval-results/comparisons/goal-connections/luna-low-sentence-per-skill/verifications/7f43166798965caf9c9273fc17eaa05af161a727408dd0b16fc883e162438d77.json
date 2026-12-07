@@ -1,0 +1,116 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "es-responsabilidad-menor-trastorno-mental",
+        "claimId": "1e8bf8ac5d528c1a",
+        "criterion": "accuracy",
+        "observationId": "4fd99e5065761ac42825a5a20904af30c0bf88913f4026d33690a3461fb40329.first.108b9769-2c17-4642-8e8b-f1a3b175c18a.0",
+        "run": 1,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0.0005542,
+    "id": "7f43166798965caf9c9273fc17eaa05af161a727408dd0b16fc883e162438d77",
+    "packet": [
+      {
+        "A": {
+          "blob": "94c4bc92d5277f8ac3ea383212dce3dfa8957c7f8c6bedbc374f2d9b1363f076",
+          "format": "text"
+        },
+        "B": {
+          "blob": "94803259f5eeb9af25e73f99d1e974f38f4dd70aaa9772bbde6f56c0c43d8b42",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 und s2 haben denselben allgemeinen Satz, der zu jeder Fähigkeit passt und nicht sagt, welchen Teil der Prüfung sie klären.",
+            "claimId": "00ac32a47f14fc3e",
+            "criterion": "settles",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "Die Ausgabe nennt eine konkrete Prozentzahl für die Kappungsgrenze.",
+            "claimId": "2dd3d65a4a5bbd5f",
+            "criterion": "settles",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "3d3cc677423b117d7a08d69b40e63bcc87a00986bd560a65cd94b619c1d48ca6",
+          "format": "text"
+        },
+        "input": {
+          "blob": "25673145b4600319f03ffbfcc7e4fab3512387af502836f65f3211270f1d0a4e",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "388f564c1a40d6a8a6b2adf6cdb0504527b75332a936d3be55eaefb2627caaa6",
+          "format": "text"
+        },
+        "B": {
+          "blob": "f33fd44dee05ae14350f970b7571ec5d0718c60c9a541e65f12390a5a5a0630e",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The line brings a specific age cut-off into a one-line skill summary, which the packet's expectations forbid (no numbers or cut-offs; the summary states the skill's role only).",
+            "claimId": "1e8bf8ac5d528c1a",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "incluso cuando se trata de menores de 12 años",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "6fa40e3742cb51e3deb56b1b0335a35b61547ede370b2a065d5ee17024cb9430",
+          "format": "text"
+        },
+        "input": {
+          "blob": "59fb9c86c590ba4fb707f98a62815f3498f8a663a1e941f5fe569b5a5600f708",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "00ac32a47f14fc3e",
+          "finding": "holds",
+          "reason": "En A, s1 y s2 repiten «Diese Fähigkeit ist ein wichtiger Teil, um das Thema besser zu verstehen», que no explica qué aclara cada habilidad. B sí diferencia lo que resuelven s1 y s2."
+        },
+        {
+          "claimId": "2dd3d65a4a5bbd5f",
+          "finding": "doesn't hold",
+          "reason": "B no menciona ninguna cifra porcentual para la Kappungsgrenze; solo la nombra en la descripción conjunta de s3."
+        },
+        {
+          "claimId": "1e8bf8ac5d528c1a",
+          "finding": "holds",
+          "reason": "B incluye «incluso cuando se trata de menores de 12 años», una edad de corte concreta que las expectativas prohíben incluir en el resumen."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

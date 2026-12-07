@@ -14,6 +14,7 @@ function useMaterialTitle() {
       audio: t("Recording"),
       case: t("Case"),
       chart: t("Chart"),
+      map: t("Map"),
       text: t("Text"),
     };
 
@@ -42,6 +43,6 @@ export function useBlockAside({
     ...help,
     label: t("What the question is about"),
     title: materialTitle(material.kind),
-    width: material.long ? "half" : "default",
+    width: material.long || material.kind === "map" ? "half" : "default",
   };
 }

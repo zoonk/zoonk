@@ -43,7 +43,11 @@ async function setup(subjectIsDiscipline = false) {
   const graph = {
     phases: [...library.graph.phases, { milestone: null, name: "Acme review" }],
     skills: [
-      ...library.graph.skills,
+      // What a skill settles in the owner's question isn't the visitor's question.
+      ...library.graph.skills.map((skill) => ({
+        ...skill,
+        goalConnection: "Settles Acme's review.",
+      })),
       { area: null, lessons: 2, name: secret.name, phase: 2, skillId: secret.id, weight: null },
     ],
   };
@@ -135,6 +139,7 @@ describe("plan links", () => {
     });
 
     expect(copy.graph).toMatchObject({ skills: library.graph.skills });
+    expect(JSON.stringify(copy.graph)).not.toContain("Acme");
     expect(copy.items.map((item) => item.skillId)).not.toContain(secret.id);
     expect(copy.items.filter((item) => item.kind === "lesson")).toHaveLength(3);
 

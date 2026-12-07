@@ -1,0 +1,134 @@
+{
+  "connections": [
+    {
+      "connection": "Os sintomas que levantam suspeita iniciam a investigação, sem confundir sinais da anemia com os da insuficiência cardíaca.",
+      "key": "s1",
+      "skill": "Suspeitar de anemia na insuficiência cardíaca"
+    },
+    {
+      "connection": "A hemoglobina ajuda a confirmar se há anemia antes de caracterizar suas possíveis causas.",
+      "key": "s2",
+      "skill": "Reconhecer anemia pela hemoglobina"
+    },
+    {
+      "connection": "O hemograma confirma e descreve o padrão da anemia, orientando quais causas investigar em seguida.",
+      "key": "s3",
+      "skill": "Interpretar o hemograma na anemia"
+    },
+    {
+      "connection": "A história clínica aponta possíveis causas e orienta a investigação de sangramentos, alimentação, doenças e medicamentos.",
+      "key": "s4",
+      "skill": "Colher a história da anemia cardíaca"
+    },
+    {
+      "connection": "O exame físico ajuda a distinguir sinais de anemia, sangramento e congestão sem presumir uma causa única.",
+      "key": "s5",
+      "skill": "Examinar sinais relevantes à anemia"
+    },
+    {
+      "connection": "Os marcadores de ferro fornecem a base para identificar deficiência de ferro, inclusive quando há insuficiência cardíaca.",
+      "key": "s6",
+      "skill": "Interpretar marcadores de ferro"
+    },
+    {
+      "connection": "Reconhecer deficiência de ferro direciona uma causa importante da anemia cardíaca e orienta a investigação posterior.",
+      "key": "s7",
+      "skill": "Identificar deficiência de ferro na insuficiência cardíaca"
+    },
+    {
+      "connection": "A função renal ajuda a avaliar se doença renal pode contribuir para a anemia e orientar os próximos passos.",
+      "key": "s8",
+      "skill": "Avaliar função renal na anemia cardíaca"
+    },
+    {
+      "connection": "Este caso inicial reúne história, exame e exames laboratoriais para propor uma investigação coerente da anemia cardíaca.",
+      "key": "s9",
+      "skill": "Investigar um caso inicial de anemia cardíaca"
+    },
+    {
+      "connection": "A resposta da medula ajuda a separar padrões de anemia e direciona a investigação de suas causas.",
+      "key": "s10",
+      "skill": "Interpretar reticulócitos na anemia"
+    },
+    {
+      "connection": "Os padrões do hemograma e dos reticulócitos estreitam as hipóteses sem tratá-las como diagnósticos definitivos.",
+      "key": "s11",
+      "skill": "Diferenciar padrões laboratoriais de anemia"
+    },
+    {
+      "connection": "Entender a inflamação explica por que a disponibilidade de ferro pode cair mesmo sem reservas baixas.",
+      "key": "s12",
+      "skill": "Relacionar inflamação à disponibilidade de ferro"
+    },
+    {
+      "connection": "Distinguir falta de reservas de restrição de ferro ajuda a interpretar a anemia no contexto da insuficiência cardíaca.",
+      "key": "s13",
+      "skill": "Diferenciar deficiência de ferro e inflamação"
+    },
+    {
+      "connection": "A relação entre doença renal e produção de glóbulos vermelhos ajuda a avaliar uma causa possível sem ignorar outras.",
+      "key": "s14",
+      "skill": "Investigar contribuição renal à anemia"
+    },
+    {
+      "connection": "A avaliação de B12 e folato direciona a investigação quando o hemograma e o contexto clínico levantam essa possibilidade.",
+      "key": "s15",
+      "skill": "Investigar deficiência de B12 e folato"
+    },
+    {
+      "connection": "Os sinais laboratoriais de destruição de hemácias ajudam a reconhecer quando investigar hemólise como causa da anemia.",
+      "key": "s16",
+      "skill": "Investigar hemólise na anemia"
+    },
+    {
+      "connection": "Investigar possíveis perdas de sangue ajuda a localizar uma causa que pode coexistir com a insuficiência cardíaca.",
+      "key": "s17",
+      "skill": "Investigar perdas sanguíneas na anemia"
+    },
+    {
+      "connection": "Avaliar os medicamentos ajuda a identificar possíveis contribuições para sangramento ou anemia antes de definir os próximos passos.",
+      "key": "s18",
+      "skill": "Avaliar medicamentos associados à anemia"
+    },
+    {
+      "connection": "Priorizar causas e exames transforma os achados iniciais em uma investigação direcionada para este caso de anemia cardíaca.",
+      "key": "s19",
+      "skill": "Priorizar causas de anemia cardíaca"
+    },
+    {
+      "connection": "Considerar a congestão evita interpretar a concentração de hemoglobina sem levar em conta mudanças no volume plasmático.",
+      "key": "s20",
+      "skill": "Interpretar hemoglobina na congestão"
+    },
+    {
+      "connection": "Interpretar resultados discordantes de ferro ajuda a decidir quais hipóteses e exames merecem atenção na investigação.",
+      "key": "s21",
+      "skill": "Interpretar resultados discordantes de ferro"
+    },
+    {
+      "connection": "Reconhecer causas simultâneas evita atribuir toda a anemia à insuficiência cardíaca e orienta investigação adicional.",
+      "key": "s22",
+      "skill": "Reconhecer anemia de múltiplas causas"
+    },
+    {
+      "connection": "A avaliação gastrointestinal ajuda a decidir quando buscar uma fonte digestiva de perda de sangue na investigação da anemia.",
+      "key": "s23",
+      "skill": "Direcionar investigação gastrointestinal da anemia"
+    },
+    {
+      "connection": "Identificar sinais de anemia inexplicada ou alterações adicionais ajuda a reconhecer quando a avaliação hematológica é pertinente.",
+      "key": "s24",
+      "skill": "Reconhecer necessidade de avaliação hematológica"
+    },
+    {
+      "connection": "Reconhecer sinais de gravidade ajuda a priorizar atendimento urgente antes de completar a investigação ambulatorial.",
+      "key": "s25",
+      "skill": "Identificar urgência na anemia cardíaca"
+    },
+    {
+      "connection": null,
+      "key": "s26",
+      "skill": "Planejar investigação de anemia cardíaca complexa"
+    }
+  ]
+}

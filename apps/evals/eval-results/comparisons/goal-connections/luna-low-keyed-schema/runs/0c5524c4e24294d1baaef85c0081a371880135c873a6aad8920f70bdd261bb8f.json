@@ -1,0 +1,19 @@
+{
+  "caseId": "de-schuldenbremse",
+  "challenger": {
+    "costUsd": 0.000303,
+    "durationMs": 3263.1917920000014,
+    "hash": "9a2ef399a176caef3263719941114f5058ccf5f8a8055ae57f5e8d75026e8ec4",
+    "systemPromptHash": "675ed9960892961bc060c6e1472c0e805d82a6c3a9d9099bcc7fce036fef91f8",
+    "userPromptHash": "8cf44474e9316243d3758df59fe94da44e4db043daa7f2243c35fb69294bd421"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.0003517,
+    "durationMs": 3801.6499159999985,
+    "hash": "258e5cb5d7436d1c03c64020ec8de2f193b052f474d12d2d66ecc1d6b12e8fff",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "8cf44474e9316243d3758df59fe94da44e4db043daa7f2243c35fb69294bd421"
+  },
+  "run": 1
+}

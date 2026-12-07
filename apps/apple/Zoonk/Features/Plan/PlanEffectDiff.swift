@@ -481,14 +481,21 @@ enum PlanChangeEffect {
         after: date(phase.after))
     }
     let starts = (effect.areaStarts ?? []).map { area in
-      area.after.flatMap { after in
-        moved(
-          key: "start:\(area.area)",
-          label: String(
-            localized: "\(area.area) starts", table: "Plan",
-            comment: "A row of a plan change's details: the day a subject starts"),
-          before: area.before.map(date), after: date(after))
-      }
+      area.leftOut == true
+        ? PlanChangeRow(
+          key: "start:\(area.area)", label: area.area, before: nil,
+          after: String(
+            localized: "Not in your plan", table: "Plan",
+            comment: "A row of a plan change's details: what leaves the plan"),
+          detail: fitsWith(area, date: date))
+        : area.after.flatMap { after in
+          moved(
+            key: "start:\(area.area)",
+            label: String(
+              localized: "\(area.area) starts", table: "Plan",
+              comment: "A row of a plan change's details: the day a subject starts"),
+            before: area.before.map(date), after: date(after))
+        }
     }
     let ends = (effect.areaEnds ?? []).map { area in
       moved(
@@ -497,6 +504,18 @@ enum PlanChangeEffect {
     }
 
     return ([goalDate, end] + phases + starts + ends).compactMap(\.self)
+  }
+
+  /// What brings a focused area that doesn't fit into the plan: a daily time, or else an end date.
+  private static func fitsWith(_ area: PlanEffect.AreaStart, date: (String) -> String) -> String? {
+    if let minutes = area.minutes {
+      return String(
+        localized: "Fits at \(planDurationText(minutes: Double(minutes))) a day", table: "Plan")
+    }
+
+    return area.date.map {
+      String(localized: "Fits with an end date of \(date($0))", table: "Plan")
+    }
   }
 
   private static func endsLabel(_ name: String) -> String {

@@ -213,6 +213,8 @@
   "plan_effect_fewer_before_end_date": "5f83ce5bd74fa739cdcedde759eeba5826746a283b673f0cf902228a0b945d80",
   "plan_effect_fewer_before_exam": "52673c39b78deafedfdd8667a9cb994473a2ed4fdbcff1b0e9846f97dd9e6881",
   "plan_effect_fewer_by": "f43cc657d6387536e2950cf9ca0fdcccc076796598e412899b9828c5bd07d590",
+  "plan_effect_fits_at": "b0356a5662807bfcbe331229c291394f25d372a7ed4a32f4665fd431df534900",
+  "plan_effect_fits_by": "3326680352dec22c361548c78a71f26055644bb1649a90d20eceb02fef95eb97",
   "plan_effect_mocks_on": "01877a8d0ff93bc286923302a53faa20f00f0a70d86f17314734eb162ddbb223",
   "plan_effect_more": "d8de1183f60f400810426ac9234a7f5218a31eded556d64580fa88ae30bb13b9",
   "plan_effect_more_before_end_date": "dffcf9e84c207db2552e3b3438d4d2c58c97cc1abf571a03f3b4697af177798d",
@@ -292,11 +294,14 @@
   "plan_focus_already_in": "a805e80d5cd053e14c9eaa87a21552814555c7f07e015441651ca7b86424cf0e",
   "plan_focus_balanced": "86c16331818d997966759288569eeac452f9d7c3de9689b479bf6153baad4113",
   "plan_focus_cant_move": "0df69f187d68d9f87759f21fc2ad7bccbcd54242e31081dfe20a24bc6f02248b",
+  "plan_focus_cant_move_date": "72b90716109778cfe8023c13774e206e64f533aa4a0bf12a53ffd1c102563e8b",
   "plan_focus_conversation": "13a3a932f8b745728e0213792c7146cdaf55bce23a73e511f271c17699c580f6",
   "plan_focus_conversation_line": "212d8fe9985e5945677c5741190369f222b7807c71d127185d323b64bbc15456",
   "plan_focus_conversation_line_free": "b7affab1344e65931cb4a958d2c8807a0784ae754eced9a9bafe24c1054cd628",
   "plan_focus_includes": "ef2c498b433225eaaa495164b69ce8a131c151722411bef8f5097388c5949cc0",
+  "plan_focus_move_end_date": "0963b4d17f16cde2c04068f776cb7ea44bcb8904e94f8b772d5c1097a7138763",
   "plan_focus_only": "28defa2d9e0e9aa761934a608999e636ff68e18dc9f2848d0f53e3df4602021b",
+  "plan_focus_study_time": "eb13ca77b5c7f6a9b145706520a50a0d883eb1c9bebf5f60b29485b70526c9a6",
   "plan_focus_title": "598b2c1c15622dfbafe26a69ecab5cd3fb9b0e65d5d748d721dbf02d7f906b37",
   "plan_full_course": "e7d390b198af96d80034ebbdc05dd93bf7125293603683f5c219ad049b2ddbfe",
   "plan_full_course_switch": "f66ca292fb18836cb4c37f032bf32b15bb0495fdd3d6900992c1fba093af9f24",
@@ -1192,6 +1197,11 @@
     <string name="plan_focus_only">%1$s uniquement</string>
     <string name="plan_focus_already_in">Rien n’a changé. Toutes les leçons de %1$s sont déjà dans ton plan.</string>
     <string name="plan_focus_cant_move">Rien n’a changé. Pour intégrer davantage de %1$s, étudie plus longtemps chaque jour.</string>
+    <string name="plan_focus_cant_move_date">Rien n’a changé. Pour faire plus de place à %1$s, repousse ta date de fin.</string>
+    <string name="plan_focus_study_time">Étudie %1$s par jour</string>
+    <string name="plan_focus_move_end_date">Repousse la date de fin au %1$s</string>
+    <string name="plan_effect_fits_at">Convient avec %1$s par jour</string>
+    <string name="plan_effect_fits_by">Convient avec une date de fin au %1$s</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Supprimer les priorités</string>
     <string name="plan_couldnt_check_changes">Impossible de vérifier les changements.</string>

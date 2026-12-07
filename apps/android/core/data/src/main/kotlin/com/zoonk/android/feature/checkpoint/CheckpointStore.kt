@@ -8,6 +8,8 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.Checkpoint
 import com.zoonk.api.models.QuestionAnswer
@@ -38,11 +40,12 @@ interface CheckpointApi {
 
 class LiveCheckpointApi(
     private val api: ApiClients,
+    private val maps: BaseMaps,
 ) : CheckpointApi {
     override suspend fun checkpoint(
         session: AuthenticatedSession,
         blockId: UUID,
-    ) = perform { api.clients(session).studySessions.getCheckpoint(blockId) }
+    ) = maps.prepareFor(perform { api.clients(session).studySessions.getCheckpoint(blockId) })
 
     override suspend fun answer(
         session: AuthenticatedSession,

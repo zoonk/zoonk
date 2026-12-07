@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { type PlanNumbers } from "../numbers-contract";
 import { toIsoDate } from "../planner/plan-calendar";
@@ -55,7 +56,8 @@ export async function buildPlanNumbersView({
       paceFactor: pace.factor,
       targetDate: state.goal.targetDate,
       weekdayMinutes:
-        settings.weekdayMinutes ?? Array.from({ length: 7 }, () => state.goal.dailyMinutes),
+        settings.weekdayMinutes ??
+        Array.from({ length: DAYS_PER_WEEK }, () => state.goal.dailyMinutes),
     },
     coverage: computed.feasibility,
     isExam: context.goal.kind === "exam",
@@ -111,7 +113,8 @@ export function buildSavedPlanNumbersView({
       paceFactor: state.settings.pace?.factor ?? 1,
       targetDate: state.goal.targetDate,
       weekdayMinutes:
-        state.settings.weekdayMinutes ?? Array.from({ length: 7 }, () => state.goal.dailyMinutes),
+        state.settings.weekdayMinutes ??
+        Array.from({ length: DAYS_PER_WEEK }, () => state.goal.dailyMinutes),
     },
     coverage,
     isExam: goal.kind === "exam",

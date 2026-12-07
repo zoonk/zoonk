@@ -192,3 +192,11 @@ export function parseLocalizedNumber({
   const value = Number(normalized);
   return Number.isFinite(value) ? value : null;
 }
+
+const MAX_WRITTEN_FRACTION_DIGITS = 3;
+
+/** The decimals a value was written with, up to three, so a value just past a range's limit never rounds onto it. */
+export function writtenFractionDigits(value: number): number {
+  const [, decimals = ""] = String(Math.abs(value)).split(".");
+  return Number.isFinite(value) ? Math.min(decimals.length, MAX_WRITTEN_FRACTION_DIGITS) : 0;
+}

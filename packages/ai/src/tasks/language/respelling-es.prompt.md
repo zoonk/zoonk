@@ -1,0 +1,7 @@
+- For Latin American Spanish readers:
+  - The voiced English "th" is "d" ("they" → "DEI", "other" → "A-der"), which is the same sound between vowels; at the start of a word, a tip can say to soften it like the "d" of "nada". The voiceless one keeps "th" with a tip ("three" → "THRI"), never "f", "s", "t" or "z".
+  - A written "h" is silent, so write the English "h" as "j" ("hello" → "je-LOU", "house" → "JAUS").
+  - Use "ch" or "y" for the English "j".
+  - "v" comes out as "b", and so does every other spelling of the English "v": keep "v", with a tip on putting the top teeth on the lower lip ("seven" → "SE-ven").
+  - Never put an "e" before s + consonant ("school" → "SKUL", "street" → "STRIT", never "es-KUL").
+  - A word starting with an English "r" gets a tip: the tongue curls back without touching the roof of the mouth, never the rolled "r" of "rosa".

@@ -1,0 +1,69 @@
+{
+  "connections": [
+    {
+      "connection": "Recognizing analysis shaped by favorable results establishes what counts as p-hacking for the rest of the evaluation.",
+      "key": "s1",
+      "skill": "Recognize p-hacking"
+    },
+    {
+      "connection": "Understanding what a p-value and significance threshold mean helps distinguish statistical evidence from claims about truth.",
+      "key": "s2",
+      "skill": "Interpret p-values and significance thresholds"
+    },
+    {
+      "connection": "Spotting emphasis on one result among many tests shows how selective testing can make a finding misleading.",
+      "key": "s3",
+      "skill": "Identify selective testing"
+    },
+    {
+      "connection": "Searching across outcomes or subgroups can reveal whether a reported pattern was selected from chance results.",
+      "key": "s4",
+      "skill": "Spot selective outcomes and subgroups"
+    },
+    {
+      "connection": "Checking whether exclusions, transformations, or model adjustments followed the results helps identify result-driven analysis.",
+      "key": "s5",
+      "skill": "Spot result-driven analysis choices"
+    },
+    {
+      "connection": "Repeated checking and stopping can make a significant result less reliable than its reported test suggests.",
+      "key": "s6",
+      "skill": "Identify problematic optional stopping"
+    },
+    {
+      "connection": "Comparing reported analyses with the analyses performed reveals whether favorable results were selectively presented.",
+      "key": "s7",
+      "skill": "Spot selective reporting of analyses"
+    },
+    {
+      "connection": "Understanding how many analytical choices raise false-positive risk helps judge whether a significant finding may be chance.",
+      "key": "s8",
+      "skill": "Explain inflated false-positive risk"
+    },
+    {
+      "connection": "Separating open-ended exploration from confirmation clarifies whether a finding was presented as more planned than it was.",
+      "key": "s9",
+      "skill": "Distinguish exploration from confirmation"
+    },
+    {
+      "connection": "Recording hypotheses, analysis choices, and stopping rules beforehand limits flexibility that could shape results.",
+      "key": "s10",
+      "skill": "Use preregistration to limit flexibility"
+    },
+    {
+      "connection": "Assessing comparison adjustments helps judge whether many tests were accounted for and whether hidden searching remains a concern.",
+      "key": "s11",
+      "skill": "Assess multiple-comparison adjustments"
+    },
+    {
+      "connection": "Complete reporting and independent replication help determine how reliably a finding holds beyond the original analysis.",
+      "key": "s12",
+      "skill": "Assess transparency and independent replication"
+    },
+    {
+      "connection": "Bringing together testing, analysis choices, reporting, and replication shows whether a study suggests p-hacking and what intent remains unknown.",
+      "key": "s13",
+      "skill": "Evaluate a study for p-hacking"
+    }
+  ]
+}

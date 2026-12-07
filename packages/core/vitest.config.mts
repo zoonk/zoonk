@@ -45,8 +45,12 @@ const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
   ),
 );
 
-const ORDERED_CALL_TESTS = [LIVE_CALL_POLICY_TEST, MISSION_COMPLETION_TEST];
-const ORDERED_TESTS = [CLIP_AUDIT_TEST, ...ORDERED_CALL_TESTS, ...TABLE_LOCK_TESTS];
+const ORDERED_TESTS = [
+  CLIP_AUDIT_TEST,
+  LIVE_CALL_POLICY_TEST,
+  MISSION_COMPLETION_TEST,
+  ...TABLE_LOCK_TESTS,
+];
 
 const ISOLATED_MOCK_TESTS = OWN_MOCKS.filter((file) => !ORDERED_TESTS.includes(file));
 const PARALLEL_TEST_GROUP = 1;
@@ -99,7 +103,7 @@ export default defineConfig({
         test: {
           ...DATABASE,
           fileParallelism: false,
-          include: [MISSION_COMPLETION_TEST, ...TABLE_LOCK_TESTS],
+          include: [CLIP_AUDIT_TEST, MISSION_COMPLETION_TEST, ...TABLE_LOCK_TESTS],
           name: "mission-completion",
           sequence: { groupOrder: MISSION_TEST_GROUP },
         },

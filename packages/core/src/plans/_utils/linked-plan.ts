@@ -67,6 +67,11 @@ export async function keepPublicGraph(graph: PlanGraph): Promise<PlanGraph> {
   return {
     ...(extraSkills?.length && { extraSkills }),
     phases: kept.flatMap((index) => graph.phases[index] ?? []),
-    skills: skills.map((skill) => ({ ...skill, phase: kept.indexOf(skill.phase) })),
+    // A sentence on why a skill is needed answers the owner's question, not the recipient's.
+    skills: skills.map((skill) => ({
+      ...skill,
+      goalConnection: undefined,
+      phase: kept.indexOf(skill.phase),
+    })),
   };
 }

@@ -213,6 +213,8 @@
   "plan_effect_fewer_before_end_date": "f7953d53dcedcc581b5e678ff0aff3117c5cbd183ec148174ceb338883d0eaa3",
   "plan_effect_fewer_before_exam": "0b508dc4f7c489569755029af6a8965181d15197d19f4f4c1cb15d15bf8946c7",
   "plan_effect_fewer_by": "fd4af16270d87903c1da2c4c35cd27ff023484e4944db681de0d4c0382c6fa86",
+  "plan_effect_fits_at": "115939eb2958020db41bff3aa21a5ec88a866e9d7aa0676ae5aaa0881511f151",
+  "plan_effect_fits_by": "7d5f54db554af3ab7de42af2dc8979e1b16b5d6f6d4035621bdac0e8fd7dbe4d",
   "plan_effect_mocks_on": "38730016309ea82851c3f089cec4c2c5f75948f70297ecc56ff27d6b10569142",
   "plan_effect_more": "e0299c6b0b9514a47c6a0c01bb85feab7f46c57cd6bc57d2828e016df61aa046",
   "plan_effect_more_before_end_date": "30f9cd363f828fe24b368b8481357b9b3e9387f53a7a7c294755cc7630f1658d",
@@ -292,11 +294,14 @@
   "plan_focus_already_in": "bf2c0aefbc875b9f0a32799fc4b9ffa933788278db70e1978eeba6b7036e8651",
   "plan_focus_balanced": "e7a02abe5da2e8544d1deee5ac3059acbcf0062b58443fe36a8ed44269cfb753",
   "plan_focus_cant_move": "6194fc4cdcdfd451e59a6cfc0fbb6bb8fd2032e2eb93bf864163decbdb34d884",
+  "plan_focus_cant_move_date": "815e586d482175ec446b94c982884a0f2ddf6f075a140f11988aec2a72d24bab",
   "plan_focus_conversation": "d3432ea96ad1c2f867f54dec083f9a10617a79a53f8bd845fc19777a7c889eb3",
   "plan_focus_conversation_line": "f6cfe3c3d64807319190e4b215423e370c3e321c003221eb3d9419ce6c891c8e",
   "plan_focus_conversation_line_free": "de78d2c9e3893c6d1642d3ad1af486d4ca2025dad8dcb205a4f15effaed27126",
   "plan_focus_includes": "bf38051401a7c4863ac74d0d6822cdcfe9973983393148f3662099b2567dcd34",
+  "plan_focus_move_end_date": "710e6820ec78f9b6a6eec2ba0f2d0e8060ed871cdbf65a8e97c9e6d709aa3434",
   "plan_focus_only": "1d8c7a7745d0fbd6fa933eb9befb8d4dac8145e583cd61140ec1623971a30f1c",
+  "plan_focus_study_time": "8775eca7f8a9d3cd05c076b9d10fff58dca2c4e07537fcc010b806da84ce51b9",
   "plan_focus_title": "79690255902b1d236b227e24599bca64c4b138104a79ed8fe0477da899b90ea7",
   "plan_full_course": "c7b0949576fbcb2f03b77df21b910de64e1495f07db5a7e087e7c460e0ae91db",
   "plan_full_course_switch": "a3a827a7496044525df043b081ebee1dfaf2b82e0793f1cae076118c797e8943",
@@ -1143,6 +1148,11 @@
     <string name="plan_focus_only">Yalnızca %1$s</string>
     <string name="plan_focus_already_in">Değişiklik yok. %1$s için tüm dersler zaten planında.</string>
     <string name="plan_focus_cant_move">Değişiklik yok. %1$s için daha fazla ders sığdırmak üzere her gün daha uzun çalış.</string>
+    <string name="plan_focus_cant_move_date">Hiçbir şey değişmedi. Daha fazla %1$s sığdırmak için bitiş tarihini ileri al.</string>
+    <string name="plan_focus_study_time">Günde %1$s çalış</string>
+    <string name="plan_focus_move_end_date">Bitiş tarihini %1$s yap</string>
+    <string name="plan_effect_fits_at">Günde %1$s çalışmayla sığar</string>
+    <string name="plan_effect_fits_by">Bitiş tarihi %1$s olduğunda sığar</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Odağı kaldır</string>
     <string name="plan_couldnt_check_changes">Nelerin değişeceğini kontrol edemedik.</string>

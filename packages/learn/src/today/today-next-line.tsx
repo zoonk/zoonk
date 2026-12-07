@@ -9,6 +9,7 @@ import { type DayStep } from "../session/session-types";
 import { useWritingLine } from "../writing/writing-header";
 import { useTodayScreen } from "./today-context";
 import { useBlockSubject } from "./use-row-label";
+import { useStepGettingReady } from "./use-today-copy";
 
 /** "Take the test" on the next block, where the test can replace its chapter. */
 function TestOutButton({ chapterId }: { chapterId: string }) {
@@ -39,6 +40,32 @@ function TestOutButton({ chapterId }: { chapterId: string }) {
         result={result}
       />
     </>
+  );
+}
+
+/**
+ * A narrow goal's next lesson says what it settles in the learner's question, before they start
+ * it: the lesson itself was written for everyone who needs that skill.
+ */
+export function NextConnection({ block }: { block: DayStep }) {
+  const isGettingReady = useStepGettingReady();
+
+  if (
+    block.kind !== "learn" ||
+    block.reinforcement ||
+    !block.goalConnection ||
+    isGettingReady(block)
+  ) {
+    return null;
+  }
+
+  return (
+    <p
+      className="text-muted-foreground pointer-events-none relative z-1 ps-7 text-xs leading-4 text-pretty"
+      data-slot="today-next-connection"
+    >
+      {block.goalConnection}
+    </p>
   );
 }
 

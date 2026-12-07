@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getPlanTabView } from "../../view-models/plan/get-plan-view";
 import { loadPaceSamples } from "../_utils/pace-samples";
@@ -66,7 +66,7 @@ async function saveSampledPace({
 /** Run at `AHEAD_START`. */
 export async function aheadPlanFixture({
   dailyMinutes,
-  days = 7,
+  days = DAYS_PER_WEEK,
   faster = false,
 }: {
   dailyMinutes: number;

@@ -1,3 +1,4 @@
+import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { type GoalRebuildFollowUp } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { needsMemberCheck } from "@zoonk/core/library/curriculum/add-member-skills";
 import {
@@ -21,6 +22,10 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { startOnce } from "../_shared/run-token";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
+import {
+  getGoalConnectionsToken,
+  goalConnectionsWorkflow,
+} from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import { isBuiltBeforeResearch } from "./goal-content-inputs";
 import { findGoalCourses } from "./goal-courses";
@@ -326,6 +331,19 @@ export async function buildCurriculum({
   });
 
   await updateCoursesBehind([...new Set(Object.values(written.courseIdsByKey))]);
+
+  // A narrow goal's sentences on why it needs each skill; a failed start leaves them to the sweep.
+  if (buildsBoundedPath({ ...inputs.graphPrompt, hasMaterial: inputs.hasMaterial })) {
+    const generalGoal = scope.ownerId ? null : scope.generalGoal;
+
+    await Promise.allSettled([
+      startOnce(
+        goalConnectionsWorkflow,
+        [{ analytics: context.analytics, generalGoal, goalId }],
+        getGoalConnectionsToken(goalId),
+      ),
+    ]);
+  }
 
   // Placement invalidates plan inputs, so it starts only after the plan commits.
   await preparePlanPlacement({

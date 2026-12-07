@@ -5,12 +5,10 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
-import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { expect, test } from "./fixtures";
 import { carryLessons, openAs } from "./study-day";
-
-const DAYS_PER_WEEK = 7;
 
 test.describe("Today without a session to start", () => {
   test("follows a different device zone through the action and shows its day", async ({

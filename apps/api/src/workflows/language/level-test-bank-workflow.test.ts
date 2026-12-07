@@ -7,6 +7,7 @@ import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
+import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { getStartMock } from "../_test-utils/start-mock";
 import { levelTestAudioWorkflow } from "./level-test-audio-workflow";
@@ -159,6 +160,26 @@ describe(levelTestBankWorkflow, () => {
 
     expect(generateLevelTestBankPart).not.toHaveBeenCalled();
     expect(streamedSteps().at(-1)).toBe("levelTestBankReady:completed");
+  });
+
+  it("fails, on its stream and as a run, when another writer never finishes the questions", async () => {
+    const pair = freshPair();
+
+    await prisma.languageLevelTest.create({
+      data: {
+        ...pair,
+        content: {},
+        generatedAt: new Date(),
+        model: "",
+        promptVersion: "",
+        runId: "other",
+      },
+    });
+
+    await expect(levelTestBankWorkflow({ pair })).rejects.toThrow(StreamedRunFailureError);
+
+    expect(generateLevelTestBankPart).not.toHaveBeenCalled();
+    expect(streamedSteps()).toStrictEqual(["writeLevelTestBank:started", "workflowError:error"]);
   });
 
   it("reports a writer that failed, giving the pair's claim up so the level test can start it again", async () => {

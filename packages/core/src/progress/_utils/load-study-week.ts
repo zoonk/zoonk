@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import {
   arePhaseChallengesRequired,
@@ -32,8 +32,6 @@ type WeekGoal = Pick<
   Goal,
   "createdAt" | "dailyMinutes" | "id" | "kind" | "targetDate" | "timezone" | "userId"
 >;
-
-const WEEK_DAYS = 7;
 
 async function loadSavedSettings(goalId: string): Promise<unknown> {
   const plan = await prisma.plan.findUnique({ select: { settings: true }, where: { goalId } });
@@ -91,7 +89,7 @@ function buildStudyWeek({
   weekStart: Date;
   facts: Awaited<ReturnType<typeof loadWeekFacts>>;
 }): StudyWeek {
-  const until = new Date(weekStart.getTime() + WEEK_DAYS * MS_PER_DAY);
+  const until = new Date(weekStart.getTime() + MS_PER_WEEK);
   const days = facts.days.filter((day) => day.localDate >= weekStart && day.localDate < until);
   const { sessions, settings } = facts;
   const timeZone = getAnswerTimeZone({ goal });
@@ -175,7 +173,7 @@ export async function loadStudyWeek({
     from: weekStart,
     goal,
     planSettings,
-    until: new Date(weekStart.getTime() + WEEK_DAYS * MS_PER_DAY),
+    until: new Date(weekStart.getTime() + MS_PER_WEEK),
   });
 
   return buildStudyWeek({ facts, goal, localDate, weekStart });
@@ -190,12 +188,12 @@ export async function loadStudyWeekPair({
   localDate: Date;
   weekStart: Date;
 }): Promise<{ week: StudyWeek; lastWeek: StudyWeek }> {
-  const lastWeekStart = new Date(weekStart.getTime() - WEEK_DAYS * MS_PER_DAY);
+  const lastWeekStart = new Date(weekStart.getTime() - MS_PER_WEEK);
 
   const facts = await loadWeekFacts({
     from: lastWeekStart,
     goal,
-    until: new Date(weekStart.getTime() + WEEK_DAYS * MS_PER_DAY),
+    until: new Date(weekStart.getTime() + MS_PER_WEEK),
   });
 
   return {

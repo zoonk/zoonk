@@ -36,10 +36,12 @@ export async function followRun({
   events,
   page,
   runId,
+  status = "running",
 }: {
   events: StreamEvent[];
   page: Page;
   runId: string;
+  status?: "completed" | "failed" | "running";
 }) {
   await page.route(`**/v1/generations/${runId}/events**`, (route) =>
     reply(route, {
@@ -50,7 +52,7 @@ export async function followRun({
   );
 
   await page.route(`**/v1/generations/${runId}`, (route) =>
-    reply(route, { json: { id: runId, status: "running" }, status: 200 }),
+    reply(route, { json: { id: runId, status }, status: 200 }),
   );
 }
 

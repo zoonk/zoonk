@@ -3,6 +3,7 @@ package com.zoonk.android.feature.mock.chooser
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -28,6 +29,7 @@ import com.zoonk.android.feature.exam.mockOptions
 import com.zoonk.android.feature.exam.writingPaperApi
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
@@ -47,7 +49,10 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** Review screenshots of the mock chooser, written only with `-Pzoonk.shots=<folder>`. No goldens. */
 @RunWith(AndroidJUnit4::class)
@@ -111,6 +116,8 @@ class MockChooserScreenshots {
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
     fun phonePreparingWithNothingWriting() = capturePreparing("chooser-phone-preparing-come-back", writing = false)
 
+    private val clock = Clock.fixed(Instant.now(), ZoneId.systemDefault())
+
     private fun capturePreparing(
         name: String,
         dark: Boolean = false,
@@ -121,7 +128,7 @@ class MockChooserScreenshots {
         starts.starts = listOf { preparing() }
         val mocks =
             if (writing) {
-                writingPaperApi(mockOptions(OPTIONS))
+                writingPaperApi(mockOptions(OPTIONS), clock.millis())
             } else {
                 FakeMockApi(mockOptions(OPTIONS))
             }
@@ -206,7 +213,7 @@ class MockChooserScreenshots {
     @Config(qualifiers = "w390dp-h844dp-xxhdpi")
     fun phoneWrittenTestPreparing() {
         starts.starts = listOf { preparing() }
-        capture("chooser-phone-written-preparing", mocks = writingPaperApi(mockOptions(TWO_TESTS))) {
+        capture("chooser-phone-written-preparing", mocks = writingPaperApi(mockOptions(TWO_TESTS), clock.millis())) {
             pickWrittenTest()
             compose.onNodeWithText(appString(R.string.mock_chooser_start)).tapForRender()
             compose.onNodeWithText(appString(R.string.mock_preparing_keep_studying)).assertIsDisplayed()
@@ -261,15 +268,17 @@ class MockChooserScreenshots {
                     )
                 }
             val store = remember { MockStore(mocks, cache) }
-            ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
-                Surface {
-                    MockChooser(
-                        goalId = GOAL,
-                        app = app,
-                        navigator = rememberAppNavigator(),
-                        mockStore = store,
-                        starter = remember { MockStarter(starts, cache, store) },
-                    )
+            CompositionLocalProvider(LocalClock provides clock) {
+                ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
+                    Surface {
+                        MockChooser(
+                            goalId = GOAL,
+                            app = app,
+                            navigator = rememberAppNavigator(),
+                            mockStore = store,
+                            starter = remember { MockStarter(starts, cache, store) },
+                        )
+                    }
                 }
             }
         }

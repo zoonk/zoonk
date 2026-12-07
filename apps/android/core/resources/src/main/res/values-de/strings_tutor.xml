@@ -146,6 +146,7 @@
   "tutor_suggest_subject_cover": "4fab737bdf9650f01945d4f1028adb7e34a724f066d95877b909b43492853256",
   "tutor_suggest_subject_left": "1de1b497d06dff757aad9f53d939ce609e0627cfdfd9c0ca64d20e31a170d273",
   "tutor_suggest_walk_through": "8383d933fdb209dedf3ec54dc9df4e3b360025ca59167e8a4834f0c1953f3924",
+  "tutor_suggest_why": "bd0c2dea826c4458ebf9dcc3cc81d20bdea2a47300e28817feca707223b49ce6",
   "tutor_thinking": "afcdf2e636333763e90cef659feb336a882370142c9a5d1973a55eabba16c0de",
   "tutor_today": "87a1601ee66715300d3e762951f42d2f899b41077ad37106e3fed71c6ebafb5b",
   "tutor_try_again": "be71def06be76635836bd8b2436b5ff5c60b2f798360b9d310235c9d0027c81a",
@@ -241,6 +242,7 @@
     <string name="tutor_suggest_simpler">Erklär es einfacher</string>
     <string name="tutor_suggest_deeper">Ich möchte tiefer einsteigen</string>
     <string name="tutor_suggest_example">Gib mir ein weiteres Beispiel</string>
+    <string name="tutor_suggest_why">Warum lerne ich das?</string>
     <string name="tutor_link_title">Diesen Link öffnen?</string>
     <string name="tutor_link_description">Dieser Link öffnet eine Website außerhalb von Zoonk.</string>
     <string name="tutor_link_cancel">Abbrechen</string>

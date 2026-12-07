@@ -1,5 +1,5 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import "server-only";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { Output, generateText } from "ai";
 import { z } from "zod";
@@ -141,7 +141,6 @@ function toUntrustedFields(input: UnderstandGoalInput): Record<string, string> {
   return overview ? { GOAL: input.goal, MATERIAL: overview } : { GOAL: input.goal };
 }
 
-const DAYS_PER_WEEK = 7;
 const WEEKDAY = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" });
 
 /** A short test's date is usually a weekday ("on Friday"), which models count wrong from a date alone. */

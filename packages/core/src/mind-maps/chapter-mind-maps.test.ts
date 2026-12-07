@@ -11,6 +11,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
@@ -303,7 +304,11 @@ describe("chapter mind maps", () => {
 
           return async (...query: Parameters<typeof tx.$queryRaw>) => {
             const rows = await target.$queryRaw(...query);
-            await requestChapterMindMap({ chapterId: finished, goalId: goal.id });
+
+            await asAnotherRequest(() =>
+              requestChapterMindMap({ chapterId: finished, goalId: goal.id }),
+            );
+
             return rows;
           };
         },

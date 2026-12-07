@@ -25,12 +25,20 @@ export const checkWriteItemSetOutput: TaskCodeChecks = ({ output, testCase }) =>
   const input = testCase.userInput as WriteItemSetCase;
 
   const drawn = drawWrittenItemSet({
-    set: repairWrittenItemSet(JSON.parse(output) as WrittenItemSet),
+    set: repairWrittenItemSet({
+      language: input.language,
+      set: JSON.parse(output) as WrittenItemSet,
+    }),
     tables: input.data ?? [],
   });
 
   const { set } = drawn;
-  const check = checkWrittenItemSet({ set, skillCount: input.skills.length });
+
+  const check = checkWrittenItemSet({
+    language: input.language,
+    set,
+    skillCount: input.skills.length,
+  });
 
   const optionCount =
     input.format === "multipleChoice" ? (input.examFormat?.optionCount ?? null) : null;

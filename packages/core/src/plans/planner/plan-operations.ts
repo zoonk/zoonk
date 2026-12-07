@@ -1,4 +1,5 @@
 import { type GoalKind } from "@zoonk/db";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { MAX_PICKABLE_DAILY_MINUTES } from "../daily-minutes";
 import { type AddedSkill, type PlanOperation } from "../plan-contract";
 import { type UnfundedMove } from "../plan-error-contract";
@@ -7,7 +8,7 @@ import { applyDeepening } from "./deepen-units";
 import { applyLanguageOperation } from "./language-operations";
 import { moveWeeklyEvent } from "./move-weekly-event";
 import { addDays, fromIsoDate, scaleWeekdayMinutes, toIsoDate } from "./plan-calendar";
-import { DAYS_PER_WEEK, type PlanState } from "./plan-state";
+import { type PlanState } from "./plan-state";
 import { setTools } from "./plan-tools";
 import { applyStudyOperation, isStudyOperation } from "./study-operations";
 

@@ -130,7 +130,7 @@ const MOCK_RESULT = {
 export function MockEndSpecimen() {
   return (
     <div className="max-w-column flex flex-col gap-6">
-      <ScoreHeading result={MOCK_RESULT} title="Mock exam 2" />
+      <ScoreHeading counts="rightAnswers" result={MOCK_RESULT} title="Mock exam 2" />
       <MockResultAnswers result={MOCK_RESULT} />
     </div>
   );

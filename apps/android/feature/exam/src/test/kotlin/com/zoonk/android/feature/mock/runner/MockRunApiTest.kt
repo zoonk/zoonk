@@ -4,6 +4,7 @@ import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.startOnLoopback
+import com.zoonk.android.feature.maps.UnreachableBaseMaps
 import com.zoonk.android.feature.questions.Answer
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -22,7 +23,7 @@ class MockRunApiTest {
     @Before
     fun start() {
         server.startOnLoopback()
-        api = LiveMockRunApi(ApiClients(server.url("/v1/"), apiHttpClient()))
+        api = LiveMockRunApi(ApiClients(server.url("/v1/"), apiHttpClient()), UnreachableBaseMaps)
     }
 
     @After

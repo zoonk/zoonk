@@ -32,6 +32,7 @@ export type LessonWritingContext = Pick<
   | "sources"
   | "spec"
   | "shortAnswers"
+  | "thematicMaps"
   | "usedSituations"
 >;
 

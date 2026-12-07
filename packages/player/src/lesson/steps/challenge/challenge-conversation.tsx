@@ -59,7 +59,7 @@ function ChallengeTurn({
       ))}
       {node.visual && (
         <li className="scroll-mt-4" data-slot="challenge-visual" ref={visualRef}>
-          <LessonVisual visual={node.visual} />
+          <LessonVisual compact visual={node.visual} />
         </li>
       )}
       {choice && (
