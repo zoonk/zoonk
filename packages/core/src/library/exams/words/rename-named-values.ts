@@ -3,7 +3,16 @@ import { renameList, renameText } from "./rename-stored-names";
 
 type Names = ReadonlyMap<string, string>;
 
-const MOCK_NAME_KEYS = new Set(["area", "movedTopics", "name", "part", "subject", "unpicked"]);
+const MOCK_NAME_KEYS = new Set([
+  "area",
+  "movedTopics",
+  "name",
+  "part",
+  "subject",
+  "tools",
+  "unpicked",
+]);
+
 const LISTENING_KEYS = new Set(["task"]);
 const PLAN_CHANGE_NAME_KEYS = new Set(["area", "areas", "group", "name", "subjects"]);
 

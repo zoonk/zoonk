@@ -13,6 +13,12 @@ describe(changedExamNames, () => {
     });
   });
 
+  it("renames stored mocks when only a section's tools change, since a mock shows them", () => {
+    expect(
+      changedExamNames(EGE, EGE_WORDS, { ...EGE_WORDS, Линейка: "A ruler and compass" }),
+    ).toMatchObject({ histories: true });
+  });
+
   it("changes nothing when no wording moved", () => {
     expect(changedExamNames(EGE, EGE_WORDS, EGE_WORDS)).toStrictEqual({
       histories: false,

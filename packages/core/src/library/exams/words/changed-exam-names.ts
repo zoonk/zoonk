@@ -12,7 +12,7 @@ const PLAN_NAMES = new Set<ExamWordKind>([
   "part",
 ]);
 
-/** Goal weights and mocks store these: a mock's sections, parts, tasks and moved topics included. */
+/** Goal weights and mocks store these: a mock's sections, parts, tasks, tools and moved topics. */
 const HISTORY_NAMES = new Set<ExamWordKind>([
   "subject",
   "shortName",
@@ -20,6 +20,7 @@ const HISTORY_NAMES = new Set<ExamWordKind>([
   "section",
   "part",
   "task",
+  "tools",
   "topic",
 ]);
 
