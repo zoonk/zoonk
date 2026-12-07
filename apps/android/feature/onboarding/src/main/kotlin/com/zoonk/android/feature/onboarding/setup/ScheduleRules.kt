@@ -86,42 +86,6 @@ internal fun findWeek(
     weekend: Int?,
 ) = StudyWeek(days, weekend)
 
-internal fun shownMinutes(
-    fallback: Int,
-    first: PlanTimeToCover?,
-    found: PlanTimeToCover?,
-    picked: Int?,
-    settled: Boolean,
-    startsOnRecommended: Boolean = false,
-): Int? {
-    if (picked != null) return picked
-    if (startsOnRecommended) return fallback
-    if (first == null) return fallback.takeIf { settled }
-    val firstSuggested = suggestedMinutes(first) ?: return fallback
-    return suggestedMinutes(found) ?: firstSuggested
-}
-
-/** The time shown is a suggestion it follows, still the one for the days before: Continue waits for the new one. */
-internal fun waitsForSuggestion(
-    failed: Boolean,
-    first: PlanTimeToCover?,
-    found: PlanTimeToCover?,
-    picked: Int?,
-): Boolean = picked == null && found == null && !failed && suggestedMinutes(first) != null
-
-internal fun pickedMinutes(
-    first: PlanTimeToCover?,
-    found: PlanTimeToCover?,
-    minutes: Int,
-    startsOnRecommended: Boolean = false,
-): Int? = minutes.takeUnless { !startsOnRecommended && suggestedMinutes(first) != null && suggestedMinutes(found) == minutes }
-
-/** Continue saves only a time the learner picked, or one the screen has said what it covers. */
-internal fun waitsToSave(
-    line: TimeLine,
-    picked: Int?,
-): Boolean = picked == null && line.isBusy
-
 internal data class PlanGate(
     val ready: Boolean,
     val readingNotice: Boolean,

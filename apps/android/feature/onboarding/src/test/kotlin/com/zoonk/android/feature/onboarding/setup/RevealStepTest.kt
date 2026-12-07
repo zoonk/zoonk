@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import androidx.compose.runtime.mutableStateOf
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -51,7 +50,7 @@ class RevealStepTest {
         mark: suspend () -> Unit = {},
         prepareToday: suspend () -> Unit = {},
         open: suspend (DayView, DayStep, UUID) -> MutationResult<AppRoute?> = { _, _, _ -> MutationResult.Done(lesson) },
-        body: suspend TestScope.(GoalSetupViewModel, DayView) -> Unit,
+        body: suspend TestScope.(RevealViewModel, DayView) -> Unit,
     ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val models = ViewModelStore()
@@ -65,7 +64,7 @@ class RevealStepTest {
                 }
             val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
             val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
-            val vm = GoalSetupViewModel(store, null, SavedStateHandle(), GOAL_ID, doors = RevealDoors(prepareToday, open))
+            val vm = RevealViewModel(store, GOAL_ID, RevealDoors(prepareToday, open))
             models.put("reveal", vm)
             body(vm, revealTodayOf().today.toDayView())
         } finally {
@@ -82,8 +81,8 @@ class RevealStepTest {
             openWebPage = {},
         ).also { it.open(here) }
 
-    /** What the setup's screen does on its next frame (`ActOn`): leads where the reveal owes, then says so. */
-    private fun GoalSetupViewModel.act(navigator: AppNavigator) =
+    /** What the reveal's page does on its next frame (`ActOn`): leads where the reveal owes, then says so. */
+    private fun RevealViewModel.act(navigator: AppNavigator) =
         revealed.value?.let {
             leadToRevealed(navigator, it)
             revealed.acted(it)
@@ -96,7 +95,7 @@ class RevealStepTest {
         check(mark = { marked.await() }, open = { _, _, _ -> MutationResult.Done(lesson).also { opens++ } }) { vm, day ->
             val navigator = navigator()
 
-            vm.openRevealStep(day, day.steps.first())
+            vm.start(day, day.steps.first())
             runCurrent()
             navigator.select(AppTab.Plan)
             vm.visit.end()
@@ -117,7 +116,7 @@ class RevealStepTest {
             val navigator = navigator()
 
             // A recreation: no frame acts while it marks and opens; the next one does.
-            vm.openRevealStep(day, day.steps.first())
+            vm.start(day, day.steps.first())
             marked.complete(Unit)
             runCurrent()
             vm.act(navigator)
@@ -135,7 +134,7 @@ class RevealStepTest {
         check(mark = { marked.await() }) { vm, _ ->
             val navigator = navigator()
 
-            vm.reveal()
+            vm.start(null, null)
             runCurrent()
             vm.visit.end()
             marked.complete(Unit)
@@ -153,7 +152,7 @@ class RevealStepTest {
             val navigator = navigator()
 
             // A recreation: no frame acts while it marks and reads Today; the next one does.
-            vm.reveal()
+            vm.start(null, null)
             prepared.complete(Unit)
             runCurrent()
             vm.act(navigator)
@@ -180,17 +179,17 @@ class RevealStepTest {
             },
         ) { vm, day ->
             val step = day.steps.first()
-            vm.openRevealStep(day, step)
-            vm.openRevealStep(day, step)
+            vm.start(day, step)
+            vm.start(day, step)
             runCurrent()
             assertEquals(1, marks)
             assertEquals(0, opens)
-            assertTrue(vm.isSaving)
+            assertTrue(vm.starting)
             marked.complete(Unit)
             runCurrent()
             assertEquals(1, opens)
             assertEquals(Revealed(AppRoute.Today), vm.revealed.value)
-            assertFalse(vm.isSaving)
+            assertFalse(vm.starting)
         }
     }
 
@@ -208,36 +207,36 @@ class RevealStepTest {
         ) { vm, day ->
             val step = day.steps.first()
 
-            vm.openRevealStep(day, step)
+            vm.start(day, step)
             runCurrent()
             assertEquals(0, opens)
-            assertTrue(vm.saveFailed)
-            assertFalse(vm.startStepFailed)
+            assertEquals(RevealFailure.Save, vm.failed)
+            assertTrue(vm.failed != RevealFailure.Open)
             assertNull(vm.revealed.value)
             markFails = false
-            vm.openRevealStep(day, step)
+            vm.start(day, step)
             runCurrent()
             assertEquals(1, opens)
-            assertFalse(vm.saveFailed)
-            assertTrue(vm.startStepFailed)
+            assertTrue(vm.failed != RevealFailure.Save)
+            assertEquals(RevealFailure.Open, vm.failed)
             assertNull(vm.revealed.value)
             openFails = false
-            vm.openRevealStep(day, step)
+            vm.start(day, step)
             runCurrent()
             assertEquals(Revealed(AppRoute.Today), vm.revealed.value)
-            assertFalse(vm.startStepFailed)
+            assertTrue(vm.failed != RevealFailure.Open)
         }
     }
 
     @Test
     fun aRefreshOnlyOpenLeadsNowhereAndStopsBeingBusy() {
         check(open = { _, _, _ -> MutationResult.Done(null) }) { vm, day ->
-            vm.openRevealStep(day, day.steps.first())
+            vm.start(day, day.steps.first())
             runCurrent()
 
             assertNull(vm.revealed.value)
-            assertFalse(vm.isSaving)
-            assertFalse(vm.startStepFailed)
+            assertFalse(vm.starting)
+            assertTrue(vm.failed != RevealFailure.Open)
         }
     }
 
@@ -248,17 +247,17 @@ class RevealStepTest {
             val navigator = navigator()
             val step = day.steps.first()
 
-            vm.openRevealStep(day, step)
+            vm.start(day, step)
             runCurrent()
             vm.act(navigator)
             assertEquals(here, navigator.currentRoute)
-            assertTrue(vm.isSaving)
+            assertTrue(vm.starting)
             prepared.complete(Unit)
             runCurrent()
             vm.act(navigator)
 
             assertEquals(lesson, navigator.currentRoute)
-            assertFalse(vm.isSaving)
+            assertFalse(vm.starting)
             navigator.back()
             assertEquals(AppRoute.Today, navigator.currentRoute)
         }

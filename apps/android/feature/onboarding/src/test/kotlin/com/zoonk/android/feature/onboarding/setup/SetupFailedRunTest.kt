@@ -68,7 +68,7 @@ class SetupFailedRunTest {
         run = GenerationRun(status = GenerationRun.Status.Failed, failure = GenerationFailure.Generation)
         show(SetupWaitContext(firstLesson = GenerationFirstLesson("first-lesson", ready = true), onStartLesson = {}))
 
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertExists()
         rule.onNodeWithText(appString(R.string.generation_try_again)).performClick()
         rule.runOnIdle { org.junit.Assert.assertEquals(GenerationRun.Status.Following, run.status) }
     }

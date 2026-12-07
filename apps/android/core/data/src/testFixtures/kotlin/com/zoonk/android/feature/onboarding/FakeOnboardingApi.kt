@@ -139,7 +139,11 @@ fun setupView(
 ): Onboarding =
     ApiJson.decodeFromString(
         """
-        {"bookedExam":$bookedExam,"decidesWhatFollows":[${decidesWhatFollows.joinToString(",") { "\"$it\"" }}],"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
+        {"bookedExam":$bookedExam,"decidesWhatFollows":[${decidesWhatFollows.joinToString(
+            ",",
+        ) {
+            "\"$it\""
+        }}],"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
          "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"recommendedMinutes":30,"startsOnRecommended":$startsOnRecommended,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],

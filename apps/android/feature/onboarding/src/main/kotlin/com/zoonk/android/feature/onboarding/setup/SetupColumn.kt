@@ -65,7 +65,8 @@ internal data class SetupLayout(
     val supportingPane: Boolean,
     val foldAside: Boolean,
     val aside: @Composable () -> Unit,
-    val failure: String?,
+    /** What didn't go through, said over the bar where it moves nothing. */
+    val failure: (@Composable () -> Unit)? = null,
 )
 
 internal val LocalSetupLayout = compositionLocalOf<SetupLayout?> { null }
@@ -103,16 +104,7 @@ internal fun SetupColumn(
     val pane = aside ?: layout.aside
     PageWithSupportingPane(supportingPane = pane.takeIf { layout.supportingPane }, panesTouch = layout.fold != null) { beside ->
         CompositionLocalProvider(LocalWaitBeside provides (beside || layout.fold != null)) {
-            SetupColumnBody(layout.fold, pane.takeIf { layout.foldAside }, reversed) {
-                layout.failure?.let {
-                    Text(
-                        it,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                        modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
-                    )
-                }
-                content()
-            }
+            SetupColumnBody(layout.fold, pane.takeIf { layout.foldAside }, reversed, content)
         }
     }
 }
@@ -199,7 +191,11 @@ private fun SetupColumnFrame(
                 }
             }
 
-            bar?.takeIf { it.visible && (it.actions != null || it.hold?.holding == true) }?.let { SetupActionBar(it, noteRoom) }
+            val failure = LocalSetupLayout.current?.failure
+            when {
+                bar != null && bar.visible && (bar.actions != null || bar.hold?.holding == true) -> SetupActionBar(bar, noteRoom, failure)
+                failure != null -> BottomBar(columnWidth = SETUP_COLUMN_WIDTH, note = failure, noteRoom = noteRoom) {}
+            }
         }
 
         if (fold != null && aside != null) {
@@ -265,12 +261,19 @@ internal fun PageActions(
     DisposableEffect(slot) { onDispose { slot.value = null } }
 }
 
+/** The setup's one bar: a second tap that lands on the next screen's buttons is the stale tap guard's. */
 @Composable
 private fun SetupActionBar(
     bar: PageBar,
     noteRoom: BarNoteRoom,
+    failure: (@Composable () -> Unit)?,
 ) {
-    BottomBar(columnWidth = SETUP_COLUMN_WIDTH, note = bar.note?.value, noteRoom = noteRoom) {
+    BottomBar(
+        columnWidth = SETUP_COLUMN_WIDTH,
+        note = bar.note?.value ?: failure,
+        noteRoom = noteRoom,
+        modifier = Modifier.staleTaps(LocalStaleTapGuard.current),
+    ) {
         if (bar.actions != null) {
             bar.actions.value()
         } else {

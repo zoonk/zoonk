@@ -49,6 +49,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.questionsLeft
 import com.zoonk.android.feature.onboarding.questionsLeftCount
+import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.MaterialButton
@@ -567,7 +568,26 @@ private fun Preparing(
     val left = onboarding?.left()
 
     if (onboarding != null && left != null) {
-        SetupLeft(left, onboarding.questionsLeftCount, buddy, padding) { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }
+        val setupLeft = @Composable {
+            SetupLeft(left, onboarding.questionsLeftCount, buddy, padding) { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }
+        }
+        if (left == OnboardingLeft.Reveal) {
+            // The plan's reveal itself, in Today's frame: one press ends it and opens lesson 1.
+            TodayPlanReveal(
+                app,
+                navigator,
+                onboarding.goal,
+                buddy,
+                frame = { note, bar, content ->
+                    TodayPage(padding, note = note, bottomBar = bar) {
+                        Column(verticalArrangement = Arrangement.spacedBy(24.dp), content = content)
+                    }
+                },
+                fallback = setupLeft,
+            )
+        } else {
+            setupLeft()
+        }
         return
     }
 

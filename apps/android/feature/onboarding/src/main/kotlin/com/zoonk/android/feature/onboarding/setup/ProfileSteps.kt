@@ -7,11 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -49,13 +44,12 @@ internal fun ColumnScope.ProfileStep(
     val holdsAnswer = draft.declined || !draft.empty(id, memory)
     val save: () -> Unit = { vm.answer(answer.onboardingInput(id, memory), profileAnswer = answer) }
     val wait = LocalSetupWait.current
-    var startingLesson by rememberSaveable(id) { mutableStateOf(false) }
-    LaunchedEffect(vm.isSaving) { if (!vm.isSaving) startingLesson = false }
+    val pending = vm.answerPending
 
     StepForm(
         title = profileQuestionTitle(id),
         description = profileQuestionDescription(id),
-        pending = vm.isSaving,
+        pending = pending,
         canContinue = valid,
         onContinue = { save() },
         // Skip is the "none" answer (rule 10): it declines, so the question isn't asked again at the next goal.
@@ -76,17 +70,12 @@ internal fun ColumnScope.ProfileStep(
                     )
                     TextButton(
                         onClick = {
-                            if (holdsAnswer && valid) {
-                                startingLesson = true
-                                // The view model owns the start that follows the save: a layout change mid-save can't drop it.
-                                vm.answerThenStartLesson(answer.onboardingInput(id, memory), answer)
-                            } else {
-                                wait.onStartLesson.invoke()
-                            }
+                            // The answer joins the others on their way, and the lesson opens now.
+                            if (holdsAnswer && valid) save()
+                            wait.onStartLesson.invoke()
                         },
-                        enabled = !vm.isSaving,
-                        busy = vm.isSaving && startingLesson,
-                        focusableWhenDisabled = vm.isSaving,
+                        enabled = !pending,
+                        focusableWhenDisabled = pending,
                         size = ButtonSize.Small,
                         trailingIcon = ForwardIcon,
                     ) {
@@ -110,7 +99,7 @@ internal fun ColumnScope.ProfileStep(
             question,
             draft,
             { vm.changeProfile(id, it) },
-            enabled = !vm.isSaving,
+            enabled = !pending,
             memoryEnabled = memory,
             role = role,
             suggested = id == ProfileQuestion.LEARNING_SUPPORT && vm.supportsSuggested,

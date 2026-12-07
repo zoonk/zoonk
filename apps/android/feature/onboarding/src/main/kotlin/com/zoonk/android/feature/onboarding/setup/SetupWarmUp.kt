@@ -163,7 +163,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.SetupWait(
                         onClick = startFirstLesson,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(stringResource(R.string.warm_up_start_first_lesson))
+                        Text(stringResource(R.string.onboarding_start_lesson_one))
                     }
                 }
 

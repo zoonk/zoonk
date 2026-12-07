@@ -12,6 +12,10 @@
     <string name="warm_up_plan_ready">Your plan is ready</string>
     <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
     <string name="warm_up_plan_ready_one_question">One last question, then you\'ll see it.</string>
+    <!-- Title once the plan is built but the daily study time question still comes before it shows. -->
+    <string name="warm_up_one_last_question">One last question</string>
+    <!-- Under "One last question": the plan shows right after the time question. -->
+    <string name="warm_up_then_see_plan">Then you\'ll see your plan.</string>
     <!-- Under "Your plan is ready" on the step that shows the plan. -->
     <string name="warm_up_plan_ready_whenever">See it whenever you\'re ready.</string>
     <!-- Title of the wait for a short level test's questions once they're ready and the learner is still guessing. -->
@@ -20,7 +24,6 @@
     <string name="warm_up_first_lesson_writing">Writing your first lesson: %1$s</string>
     <string name="warm_up_first_lesson_ready">Your first lesson is ready</string>
     <string name="warm_up_plan_waiting">Your plan will be waiting when you finish.</string>
-    <string name="warm_up_start_first_lesson">Start</string>
     <string name="warm_up_first_lesson">Your first lesson</string>
     <string name="warm_up_ready_to_start">Ready to start</string>
     <string name="warm_up_first_lesson_screens">Writing about 5 short screens</string>
