@@ -17,16 +17,23 @@ struct SetupReply: Equatable, Sendable {
 }
 
 /// Setup's answers and where the learner is, above the step screens so a fold or a rotation never
-/// loses an answer. Answers go out one at a time, oldest first, each with a deadline. Once setup
-/// closes, the answer out finishes and the rest aren't sent.
+/// loses an answer. Answers go out one at a time, oldest first, each with a deadline.
 @MainActor
 @Observable
 final class GoalSetupFlow {
   typealias Send = @MainActor (OnboardingAnswer, String) async throws -> SetupReply
 
+  enum LeaveControl {
+    case close
+    case finishLater
+  }
+
   private(set) var answers: SetupAnswers
   /// When the screen shown came on from a touch on the bar, which a second touch may follow.
   private(set) var shownByTouchAt: ContinuousClock.Instant?
+  private var pendingLeave: (control: LeaveControl, onSaved: () -> Void)?
+
+  var leavingFrom: LeaveControl? { pendingLeave?.control }
 
   @ObservationIgnored private let send: Send
   @ObservationIgnored private let deadline: Duration
@@ -47,6 +54,10 @@ final class GoalSetupFlow {
     _ input: [String: Any], for step: Components.Schemas.OnboardingStep,
     steps: [Components.Schemas.OnboardingStep], waits: Bool, at now: ContinuousClock.Instant = .now
   ) {
+    guard pendingLeave == nil else {
+      return
+    }
+
     guard let answer = Self.decode(input) else {
       assertionFailure("Setup sent an answer the contract doesn't take: \(input)")
       return
@@ -82,6 +93,22 @@ final class GoalSetupFlow {
     sendNext()
   }
 
+  func leave(from control: LeaveControl, onSaved: @escaping () -> Void) {
+    guard pendingLeave == nil, !answers.queue.failed, answers.queue.refused == nil else {
+      return
+    }
+
+    if answers.queue.answers.isEmpty {
+      onSaved()
+    } else {
+      pendingLeave = (control, onSaved)
+    }
+  }
+
+  func cancelLeaving() {
+    pendingLeave = nil
+  }
+
   func open(_ step: Components.Schemas.OnboardingStep) {
     answers.open(step)
     shownByTouchAt = nil
@@ -89,12 +116,13 @@ final class GoalSetupFlow {
 
   /// Start over: the answers not sent yet are dropped, and the reply of the one out changes nothing.
   func abandon() {
+    cancelLeaving()
     round += 1
     answers.queue = AnswerQueue(nextID: answers.queue.nextID)
   }
 
   func back(returns: (Components.Schemas.OnboardingStep) -> Bool) {
-    guard !answers.isWaiting else {
+    guard pendingLeave == nil, !answers.isWaiting else {
       return
     }
 
@@ -125,7 +153,6 @@ final class GoalSetupFlow {
         outcome = .failure(error)
       }
 
-      // Setup closed: the answer out finished, and the rest stay unsent.
       guard let self else {
         return
       }
@@ -137,7 +164,21 @@ final class GoalSetupFlow {
       }
 
       self.settle(next.id, outcome)
+      self.settleLeave()
       self.sendNext()
+    }
+  }
+
+  private func settleLeave() {
+    guard let pendingLeave else {
+      return
+    }
+
+    if answers.queue.failed || answers.queue.refused != nil {
+      cancelLeaving()
+    } else if answers.queue.answers.isEmpty {
+      cancelLeaving()
+      pendingLeave.onSaved()
     }
   }
 

@@ -211,15 +211,15 @@ private struct GoalSteps: View {
   }
 
   @ViewBuilder private var moreActions: some View {
-    Group {
-      Button {
-        router.dismissTask()
-      } label: {
-        Text(
-          "Finish later", tableName: "Onboarding")
-        Text("Your answers are kept", tableName: "Onboarding", comment: "Under Finish later")
-      }
+    Button {
+      leave(from: .finishLater)
+    } label: {
+      Text("Finish later", tableName: "Onboarding")
+      Text("Your answers are kept", tableName: "Onboarding", comment: "Under Finish later")
+    }
+    .disabled(flow.leavingFrom != nil || startingOver.isRunning)
 
+    Group {
       if SetupProgress.showsSkipAll(current: step, steps: stepsAhead) {
         Button {
           answer(["forever": false, "question": "skipProfile"], for: step)
@@ -255,7 +255,7 @@ private struct GoalSteps: View {
         Text("Clears your answers", tableName: "Onboarding", comment: "Under Start over")
       }
     }
-    .disabled(flow.answers.isWaiting || startingOver.isRunning)
+    .disabled(flow.leavingFrom != nil || flow.answers.isWaiting || startingOver.isRunning)
   }
 
   /// The steps ahead as the learner sees them: those whose answers are on their way are done.
@@ -288,6 +288,7 @@ private struct GoalSteps: View {
         )
       }
     }
+    .disabled(flow.leavingFrom != nil)
     .environment(\.onboardingAside, .planSoFar(planFacts))
     // VoiceOver and Switch Control press for the learner: their presses always count.
     .environment(
@@ -314,10 +315,16 @@ private struct GoalSteps: View {
         : testTop?.question == nil ? .title : nil
     )
     .taskOptions(
-      isShown: step != .plan && testTop == nil,
+      isShown: step != .plan && testTop == nil && flow.leavingFrom != .finishLater,
       label: Text("More", tableName: "Onboarding", comment: "Opens onboarding's menu")
     ) {
       moreActions
+    }
+    .taskAction(isShown: flow.leavingFrom == .finishLater) {
+      BusyButton(isBusy: true, action: {}) {
+        Image(systemName: "ellipsis")
+          .accessibilityLabel(Text("Finish later", tableName: "Onboarding"))
+      }
     }
     .toolbar {
       if canGoBack, step != .plan, testTop == nil {
@@ -329,7 +336,7 @@ private struct GoalSteps: View {
               Image(systemName: "chevron.backward")
             }
           }
-          .disabled(flow.answers.isWaiting)
+          .disabled(flow.leavingFrom != nil || flow.answers.isWaiting)
         }
       }
 
@@ -340,9 +347,10 @@ private struct GoalSteps: View {
       }
 
       // As on main, Back takes the ✕'s place once there's a step to go back to; "Finish later" stays in the menu.
-      if !canGoBack || step == .plan || testTop != nil {
+      if !canGoBack || step == .plan || testTop != nil || flow.leavingFrom == .close {
         ToolbarItem(placement: .cancellationAction) {
-          TestClose(top: testTop) { router.dismissTask() }
+          TestClose(top: testTop, isBusy: flow.leavingFrom == .close) { leave(from: .close) }
+            .disabled(flow.leavingFrom == .finishLater)
         }
       }
     }
@@ -366,6 +374,7 @@ private struct GoalSteps: View {
     }
     .onDisappear {
       startingOver.leave()
+      flow.cancelLeaving()
     }
     .onChange(of: flow.answers.goalID) { _, goalID in
       onGoalMoved(goalID)
@@ -376,6 +385,10 @@ private struct GoalSteps: View {
       isReport: true
     )
     .taskThroughPush(id: view.generationId) { await preloadDeck() }
+  }
+
+  private func leave(from control: GoalSetupFlow.LeaveControl) {
+    flow.leave(from: control) { [router] in router.dismissTask() }
   }
 
   /// What the bar says of the answers on the screen shown: a save that didn't reach the server,
