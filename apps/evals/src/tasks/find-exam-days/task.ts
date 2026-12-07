@@ -10,8 +10,8 @@ import { statesYear } from "@zoonk/core/library/exams/exam-days-check";
 import { TEST_CASES } from "./test-cases";
 
 export type FindExamDaysExpected = {
-  /** The month (YYYY-MM) the first day must fall in, when the case knows it. */
-  firstMonth?: string;
+  /** The months (YYYY-MM) the first day may fall in, when the case knows them. */
+  firstMonths?: string[];
   officialDomains: string[];
   statuses: (ExamDaysStatus | "unknown")[];
 };
@@ -46,7 +46,9 @@ function findProblems({
   return [
     !isOnDomain({ domains: expected.officialDomains, url: found.source.url }) &&
       `source ${found.source.url}`,
-    expected.firstMonth && !first.startsWith(expected.firstMonth) && `first day ${first}`,
+    expected.firstMonths &&
+      !expected.firstMonths.some((month) => first.startsWith(month)) &&
+      `first day ${first}`,
     found.status === "lastSitting" && !isPast && `last sitting ahead (${first})`,
     found.dates.some((day) => !statesYear({ passage: day.passage, year: day.date.slice(0, 4) })) &&
       "a quote doesn't name its day's year",

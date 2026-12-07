@@ -9,8 +9,10 @@ const TODAY = "2026-12-07";
 export const TEST_CASES: FindExamDaysCase[] = [
   {
     // FIPI's 2027 specification has no days; only a draft 2027 timetable was out, and searches
-    // returned the 2026 order as if it were 2027's.
+    // returned the 2026 order as if it were 2027's. Physics' main period is in June; its early
+    // period in March is for some candidates only.
     expected: {
+      firstMonths: ["2027-06", "2026-06"],
       officialDomains: ["obrnadzor.gov.ru", "fipi.ru", "pravo.gov.ru", "gov.ru", "edu.ru"],
       statuses: ["draft", "lastSitting"],
     },
@@ -39,7 +41,7 @@ export const TEST_CASES: FindExamDaysCase[] = [
   },
   {
     expected: {
-      firstMonth: "2026-11",
+      firstMonths: ["2026-11"],
       officialDomains: ["gov.br", "inep.gov.br"],
       statuses: ["lastSitting"],
     },

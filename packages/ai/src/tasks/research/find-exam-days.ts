@@ -12,9 +12,9 @@ import { runSearchTask } from "./run-search-task";
 export type { ExamDaysFinding, ExamDaysStatus } from "./exam-days-finding";
 
 /**
- * At low reasoning on 5 cases run twice (7 Dec 2026), Haiku 5.5 and Luna each scored 9.40 at
- * $11.67/1k and $9.79/1k; Flash scored 10.00 at $33.35/1k but past the latency budget, on outputs
- * from before the official-source rule.
+ * At low reasoning on 5 cases run twice with this prompt (7 Dec 2026), Haiku 5.5 and Luna each
+ * scored 9.70 (one ЕГЭ run said unknown) at $12.57/1k and $8.29/1k, $12.77/1k and $14.44/1k in the
+ * round before; Flash scored 9.20 at $20.05/1k, taking ЕГЭ's days from a legal database's copy.
  */
 const defaultModel = "anthropic/claude-haiku-5.5";
 const fallbackModels = ["openai/gpt-6-luna"] as const;

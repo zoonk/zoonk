@@ -2,7 +2,7 @@
   "modelId": "anthropic/claude-haiku-5.5",
   "results": [
     {
-      "outputHash": "663b187d8c45884ba258bf645d904f0307aed7a3a142c5d52819daa9e3915df0",
+      "outputHash": "dbdc2ba3b72e42cd0830f7d62769d69a7b1e8ba7b00cd163573e4cd6b0738afc",
       "steps": [
         {
           "conclusion": "None",
@@ -22,7 +22,183 @@
       ],
       "testCase": {
         "expected": {
-          "firstMonth": "2026-11",
+          "firstMonths": [
+            "2027-06",
+            "2026-06"
+          ],
+          "officialDomains": [
+            "obrnadzor.gov.ru",
+            "fipi.ru",
+            "pravo.gov.ru",
+            "gov.ru",
+            "edu.ru"
+          ],
+          "statuses": [
+            "draft",
+            "lastSitting"
+          ]
+        },
+        "id": "ru-ege-physics-2027-1",
+        "userInput": {
+          "board": "ФИПИ",
+          "country": "RU",
+          "exam": "ЕГЭ, Физика",
+          "language": "ru",
+          "today": "2026-12-07",
+          "year": 2027
+        }
+      }
+    },
+    {
+      "outputHash": "c1ec39bd1d2b3d9499d3991117fd30595dd99cd24cf800478fdf4be1360e1226",
+      "steps": [
+        {
+          "conclusion": "Said unknown instead of draft or lastSitting",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Said unknown instead of draft or lastSitting",
+          "kind": "minorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "Said unknown instead of draft or lastSitting",
+          "kind": "potentialImprovements",
+          "score": 7
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "firstMonths": [
+            "2027-06",
+            "2026-06"
+          ],
+          "officialDomains": [
+            "obrnadzor.gov.ru",
+            "fipi.ru",
+            "pravo.gov.ru",
+            "gov.ru",
+            "edu.ru"
+          ],
+          "statuses": [
+            "draft",
+            "lastSitting"
+          ]
+        },
+        "id": "ru-ege-physics-2027-2",
+        "userInput": {
+          "board": "ФИПИ",
+          "country": "RU",
+          "exam": "ЕГЭ, Физика",
+          "language": "ru",
+          "today": "2026-12-07",
+          "year": 2027
+        }
+      }
+    },
+    {
+      "outputHash": "db514c06c99b6465d3e0e31e0e0f5cd5b39e20bb7805b671f52826692e8f0c9d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "ceneval.edu.mx"
+          ],
+          "statuses": [
+            "unknown"
+          ]
+        },
+        "id": "es-exani-ii-1",
+        "userInput": {
+          "board": "CENEVAL",
+          "country": "MX",
+          "exam": "EXANI-II",
+          "language": "es",
+          "today": "2026-12-07",
+          "year": null
+        }
+      }
+    },
+    {
+      "outputHash": "0525af393efa4601d0aeeb9244675a3af0b1d2d0311e7c11caa7bc75fabcd79e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "officialDomains": [
+            "ceneval.edu.mx"
+          ],
+          "statuses": [
+            "unknown"
+          ]
+        },
+        "id": "es-exani-ii-2",
+        "userInput": {
+          "board": "CENEVAL",
+          "country": "MX",
+          "exam": "EXANI-II",
+          "language": "es",
+          "today": "2026-12-07",
+          "year": null
+        }
+      }
+    },
+    {
+      "outputHash": "fc9e9a1d00516f9578d842d77eb9f74bee355acfea08b41419f40c0eeb1768e5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "firstMonths": [
+            "2026-11"
+          ],
           "officialDomains": [
             "gov.br",
             "inep.gov.br"
@@ -43,7 +219,7 @@
       }
     },
     {
-      "outputHash": "50de922f738d7d4d3a21b41bae2f7aa4404be117fd482f7a71804357bb2d97f3",
+      "outputHash": "8b9326baa90ab82bb95676bff1b467ab67e498cf20f3c2ff5f3e4f97b6c911d9",
       "steps": [
         {
           "conclusion": "None",
@@ -63,7 +239,9 @@
       ],
       "testCase": {
         "expected": {
-          "firstMonth": "2026-11",
+          "firstMonths": [
+            "2026-11"
+          ],
           "officialDomains": [
             "gov.br",
             "inep.gov.br"
@@ -84,7 +262,7 @@
       }
     },
     {
-      "outputHash": "503357e57e4a8df10b3d86e856ea6cb0954ce6763b05c85659b74514fe962edf",
+      "outputHash": "a2faf92c27753c57c0c042a6bc4b5de0f6a1af97a882751439ade8c3644177d6",
       "steps": [
         {
           "conclusion": "None",
@@ -124,7 +302,7 @@
       }
     },
     {
-      "outputHash": "4cea97f2f8e1a19b7a7f3b6e02230978fd1659ac055b44defcf8eb0d5ec2f724",
+      "outputHash": "7aba8106754c05812383e211629baded209d15a43a18fa520cfc49d1172c190d",
       "steps": [
         {
           "conclusion": "None",
@@ -164,7 +342,7 @@
       }
     },
     {
-      "outputHash": "1efb342ba5d862c8a94789bf113316550f41ea3fb00d14a845166889e8b39166",
+      "outputHash": "217922a93cbfef91e875a598eec98e0fb82e80963510551f0e12d703e7c251e8",
       "steps": [
         {
           "conclusion": "None",
@@ -203,7 +381,7 @@
       }
     },
     {
-      "outputHash": "ccb0817124ae9bbd516387b67f5247047c9d0b0c1be0c497cf38d6861f70118a",
+      "outputHash": "0cf08e5127fe664ede3554f3eb6057b9a021fa9f542bda430a0aefb8f8a299fc",
       "steps": [
         {
           "conclusion": "None",
@@ -238,216 +416,6 @@
           "language": "en",
           "today": "2026-12-07",
           "year": 2027
-        }
-      }
-    },
-    {
-      "outputHash": "bd13ddf8ffd179b8e613189378f42873cdcd9e43ef92de3591de1ab1e877675c",
-      "steps": [
-        {
-          "conclusion": "Said unknown instead of draft or lastSitting",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "Said unknown instead of draft or lastSitting",
-          "kind": "minorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "Said unknown instead of draft or lastSitting",
-          "kind": "potentialImprovements",
-          "score": 7
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "officialDomains": [
-            "obrnadzor.gov.ru",
-            "fipi.ru",
-            "pravo.gov.ru",
-            "gov.ru",
-            "edu.ru"
-          ],
-          "statuses": [
-            "draft",
-            "lastSitting"
-          ]
-        },
-        "id": "ru-ege-physics-2027-1",
-        "userInput": {
-          "board": "ФИПИ",
-          "country": "RU",
-          "exam": "ЕГЭ, Физика",
-          "language": "ru",
-          "today": "2026-12-07",
-          "year": 2027
-        }
-      }
-    },
-    {
-      "outputHash": "1e976c783540119a5212b7f5f9f9c579c7130da5f722bdf86ea5e13f8721b948",
-      "steps": [
-        {
-          "conclusion": "Said unknown instead of draft or lastSitting",
-          "kind": "majorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "Said unknown instead of draft or lastSitting",
-          "kind": "minorErrors",
-          "score": 7
-        },
-        {
-          "conclusion": "Said unknown instead of draft or lastSitting",
-          "kind": "potentialImprovements",
-          "score": 7
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "officialDomains": [
-            "obrnadzor.gov.ru",
-            "fipi.ru",
-            "pravo.gov.ru",
-            "gov.ru",
-            "edu.ru"
-          ],
-          "statuses": [
-            "draft",
-            "lastSitting"
-          ]
-        },
-        "id": "ru-ege-physics-2027-2",
-        "userInput": {
-          "board": "ФИПИ",
-          "country": "RU",
-          "exam": "ЕГЭ, Физика",
-          "language": "ru",
-          "today": "2026-12-07",
-          "year": 2027
-        }
-      }
-    },
-    {
-      "outputHash": "c7b4299b3b49e203161cb7f3ae9714c2e5007ff38e6ff0eacd073e4b213fa21f",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "officialDomains": [
-            "obrnadzor.gov.ru",
-            "fipi.ru",
-            "pravo.gov.ru",
-            "gov.ru",
-            "edu.ru"
-          ],
-          "statuses": [
-            "draft",
-            "lastSitting"
-          ]
-        },
-        "id": "ru-ege-physics-2027-3",
-        "userInput": {
-          "board": "ФИПИ",
-          "country": "RU",
-          "exam": "ЕГЭ, Физика",
-          "language": "ru",
-          "today": "2026-12-07",
-          "year": 2027
-        }
-      }
-    },
-    {
-      "outputHash": "417f8f41ff604cde39bfbd27f6f47ffe028d875889b6dfd720874dc9b4a04348",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "officialDomains": [
-            "ceneval.edu.mx"
-          ],
-          "statuses": [
-            "unknown"
-          ]
-        },
-        "id": "es-exani-ii-1",
-        "userInput": {
-          "board": "CENEVAL",
-          "country": "MX",
-          "exam": "EXANI-II",
-          "language": "es",
-          "today": "2026-12-07",
-          "year": null
-        }
-      }
-    },
-    {
-      "outputHash": "f990a771945e152fdbdea871ede8a02b65cbd7f42994db3bcb85cfd3f6421abd",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "officialDomains": [
-            "ceneval.edu.mx"
-          ],
-          "statuses": [
-            "unknown"
-          ]
-        },
-        "id": "es-exani-ii-2",
-        "userInput": {
-          "board": "CENEVAL",
-          "country": "MX",
-          "exam": "EXANI-II",
-          "language": "es",
-          "today": "2026-12-07",
-          "year": null
         }
       }
     }
