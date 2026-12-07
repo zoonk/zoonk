@@ -171,24 +171,26 @@ struct VoiceAPI: Sendable {
     }
   }
 
-  /// Only ever on a learner's tap.
+  /// Only ever on a learner's tap. A clip still `checking` may be replaced by a new voicing.
   func speechClip(
     text: String,
     language: String,
     personal: Bool,
     token: String
-  ) async throws -> URL {
+  ) async throws -> (url: URL, checking: Bool) {
     try await clients.perform(token: token) { client in
       let output = try await client.requestSpeechClip(
         body: .json(.init(language: language, personal: personal, text: text)))
 
       switch output {
       case .ok(let response):
-        guard let url = URL(string: try response.body.json.url) else {
+        let clip = try response.body.json
+
+        guard let url = URL(string: clip.url) else {
           throw APIError.unavailable
         }
 
-        return url
+        return (url: url, checking: clip.checking)
       case .unauthorized:
         throw APIError.unauthorized
       case .code402(let response):

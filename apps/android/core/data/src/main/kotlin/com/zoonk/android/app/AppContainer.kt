@@ -48,6 +48,7 @@ import com.zoonk.android.feature.activities.code.LiveCodeRuns
 import com.zoonk.android.feature.audio.ExoAudioOutput
 import com.zoonk.android.feature.audio.LiveSpokenTakeApi
 import com.zoonk.android.feature.audio.Sounds
+import com.zoonk.android.feature.audio.SpeechClip
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceFiles
@@ -284,7 +285,8 @@ class AppContainer private constructor(
     val speech =
         SpeechPlayer(
             clips = { session, language, text, personal ->
-                perform { api.clients(session).language.requestSpeechClip(SpeechClipRequest(language, text, personal)) }.url.toString()
+                val response = perform { api.clients(session).language.requestSpeechClip(SpeechClipRequest(language, text, personal)) }
+                SpeechClip(url = response.url.toString(), checking = response.checking)
             },
             files = voiceFiles,
             output = ExoAudioOutput(context),

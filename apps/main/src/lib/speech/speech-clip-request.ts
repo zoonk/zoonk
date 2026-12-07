@@ -18,7 +18,10 @@ async function toSpeechClipOutcome(response: Response): Promise<SpeechClipOutcom
   if (response.ok) {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The API validates successful responses with speechClipResponseSchema.
     const clip = body as SpeechClip | null;
-    return clip ? { status: "ready", url: toWebOwnFileUrl(clip.url) } : FAILED;
+
+    return clip
+      ? { checking: clip.checking, status: "ready", url: toWebOwnFileUrl(clip.url) }
+      : FAILED;
   }
 
   return { limit: readRefusedLimit({ body, status: response.status }), status: "failed" };

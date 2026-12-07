@@ -46617,6 +46617,10 @@
       "SpeechClip": {
         "type": "object",
         "properties": {
+          "checking": {
+            "type": "boolean",
+            "description": "The clip was just voiced and is still being checked for speech or sound after its text. One that fails is voiced again, and asking again for the same text returns the new `url`"
+          },
           "durationMs": {
             "nullable": true,
             "description": "How long the clip plays, when known",
@@ -46639,6 +46643,7 @@
           }
         },
         "required": [
+          "checking",
           "durationMs",
           "id",
           "language",
@@ -78773,6 +78778,10 @@
                 "description": "For listening, the message's recording; null while it's being made (audioPending) or when it couldn't be: then ask for it with POST /speech-clips when the learner plays it",
                 "type": "object",
                 "properties": {
+                  "checking": {
+                    "type": "boolean",
+                    "description": "The clip was just voiced and is still being checked for speech or sound after its text. One that fails is voiced again, and asking again for the same text returns the new `url`"
+                  },
                   "durationMs": {
                     "nullable": true,
                     "description": "How long the clip plays, when known",
@@ -78795,6 +78804,7 @@
                   }
                 },
                 "required": [
+                  "checking",
                   "durationMs",
                   "id",
                   "language",
@@ -78876,6 +78886,10 @@
                 "description": "For listening, the message's recording; null while it's being made (audioPending) or when it couldn't be: then ask for it with POST /speech-clips when the learner plays it",
                 "type": "object",
                 "properties": {
+                  "checking": {
+                    "type": "boolean",
+                    "description": "The clip was just voiced and is still being checked for speech or sound after its text. One that fails is voiced again, and asking again for the same text returns the new `url`"
+                  },
                   "durationMs": {
                     "nullable": true,
                     "description": "How long the clip plays, when known",
@@ -78898,6 +78912,7 @@
                   }
                 },
                 "required": [
+                  "checking",
                   "durationMs",
                   "id",
                   "language",
