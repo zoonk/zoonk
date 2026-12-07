@@ -61,6 +61,8 @@ private struct RevealPath: View {
           )
           .accessibilityAddTraits(.isHeader)
       }
+      // Main's path follows the readouts closely: the readouts' row already leaves room under them.
+      .sectionSpacing(0)
     }
   }
 }
