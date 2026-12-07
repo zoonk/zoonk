@@ -1,16 +1,18 @@
 import { type QueueUnit } from "./plan-units";
+import { listBuiltOnSkills } from "./skill-order";
 
 /**
  * The lesson already being written for the learner to open first stays first while the plan still
  * holds it: only its place moves, so the plan covers the same lessons. It never jumps an earlier
- * phase or its own skill's earlier lessons; the layout still puts what it builds on, the learner's
- * focus, their known areas and placement's gaps ahead of it.
+ * phase, its own skill's earlier lessons or a skill its skill builds on.
  */
 export function putStartLessonFirst({
   lessonId,
+  prerequisites,
   units,
 }: {
   lessonId: string | null | undefined;
+  prerequisites: ReadonlyMap<string, readonly string[]>;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
   const index = units.findIndex((unit) => unit.lessonId !== null && unit.lessonId === lessonId);
@@ -22,7 +24,19 @@ export function putStartLessonFirst({
 
   const ahead = units.slice(0, index);
 
-  if (ahead.some((unit) => unit.phase < start.phase || unit.skillId === start.skillId)) {
+  const builtOn = listBuiltOnSkills({
+    prerequisites,
+    skillIds: start.skillId ? [start.skillId] : [],
+  });
+
+  const waits = ahead.some(
+    (unit) =>
+      unit.phase < start.phase ||
+      unit.skillId === start.skillId ||
+      (unit.skillId !== null && builtOn.has(unit.skillId)),
+  );
+
+  if (waits) {
     return [...units];
   }
 

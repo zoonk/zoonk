@@ -89,6 +89,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     "staff repair-goal-breadth",
     { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
   ],
+  ["staff repair-goal-opening", goalRepair("/staff/goal-opening-repair")],
   [
     "staff word-exams",
     { arguments: 0, build: () => post("/staff/exam-wording-jobs", {}), options: [] },

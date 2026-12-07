@@ -33,10 +33,43 @@ export type OpeningGraph = {
   idsByKey: Record<string, string>;
 };
 
+/** The skills the opening builds on, in the graph's order, leaving out any that builds on it. */
+function listOpeningBases({
+  graph,
+  key,
+  prerequisites,
+}: {
+  graph: GoalSkillGraph;
+  key: string;
+  prerequisites: readonly string[];
+}): GraphSkill[] {
+  const byKey = new Map(graph.skills.map((item) => [item.key, item]));
+
+  const reaches = (from: string, seen = new Set<string>()): boolean =>
+    from === key ||
+    (!seen.has(from) &&
+      (byKey.get(from)?.prerequisites ?? []).some((next) => reaches(next, seen.add(from))));
+
+  const bases = new Set<string>();
+
+  const walk = (keys: readonly string[]) =>
+    keys
+      .filter((next) => byKey.has(next) && !bases.has(next) && !reaches(next))
+      .forEach((next) => {
+        bases.add(next);
+        walk(byKey.get(next)?.prerequisites ?? []);
+      });
+
+  walk(prerequisites);
+
+  return graph.skills.filter((item) => bases.has(item.key));
+}
+
 /**
  * The graph was told to start with the opening as given; this holds it to that by its key, so a
  * reworded, moved or missing first skill can't keep the plan from starting at the learner's first
- * lesson.
+ * lesson. What the opening builds on comes before it, in the first phase, so the plan teaches it
+ * before the opening's later lessons.
  */
 export function keepOpeningFirst({
   graph,
@@ -52,6 +85,12 @@ export function keepOpeningFirst({
   const { course, skill } = opening;
   const written = graph.skills.find((item) => item.key === skill.key);
 
+  const bases = listOpeningBases({
+    graph,
+    key: skill.key,
+    prerequisites: written?.prerequisites ?? [],
+  });
+
   const first: GraphSkill = {
     area: written?.area ?? skill.area,
     course: course.key,
@@ -64,7 +103,9 @@ export function keepOpeningFirst({
     name: skill.name,
     outcome: false,
     phase: 1,
-    prerequisites: [],
+    prerequisites: (written?.prerequisites ?? []).filter((key) =>
+      bases.some((base) => base.key === key),
+    ),
     topics: [],
   };
 
@@ -85,7 +126,11 @@ export function keepOpeningFirst({
     graph: {
       ...graph,
       courses,
-      skills: [first, ...graph.skills.filter((item) => item.key !== skill.key)],
+      skills: [
+        ...bases.map((base) => ({ ...base, phase: 1 })),
+        first,
+        ...graph.skills.filter((item) => item.key !== skill.key && !bases.includes(item)),
+      ],
     },
     idsByKey: { [skill.key]: skill.id },
   };

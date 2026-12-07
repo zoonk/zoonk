@@ -192,10 +192,12 @@ function layUnits({
 export function makeOutcomeRoom({
   cumulative,
   placed,
+  prerequisites,
   units,
 }: {
   cumulative: readonly number[];
   placed?: readonly PlacedUnit[];
+  prerequisites?: ReadonlyMap<string, readonly string[]>;
   units: readonly QueueUnit[];
 }) {
   return makeRoomForOutcomes({
@@ -203,16 +205,20 @@ export function makeOutcomeRoom({
       (list === units && placed ? placed : placeUnits({ cumulative, units: list })).some(
         ({ dayIndex, unit }) => dayIndex < 0 && unit.outcome && !unit.depth,
       ),
+    prerequisites,
     units,
   });
 }
 
 export function scheduleUnits({
   days,
+  prerequisites,
   preserveWork = false,
   units: given,
 }: {
   days: readonly PlanDay[];
+  /** What each skill builds on, so an outcome kept in a short plan keeps its bases. */
+  prerequisites?: ReadonlyMap<string, readonly string[]>;
   preserveWork?: boolean;
   units: readonly QueueUnit[];
 }): { dropped: DroppedUnit[]; events: ScheduledEvent[]; units: ScheduledUnit[] } {
@@ -224,7 +230,7 @@ export function scheduleUnits({
 
   const room = preserveWork
     ? { kept: units, leftOut: [] }
-    : makeOutcomeRoom({ cumulative, placed: initial, units });
+    : makeOutcomeRoom({ cumulative, placed: initial, prerequisites, units });
 
   const roomPlaced =
     room.leftOut.length > 0 ? placeUnits({ cumulative, units: room.kept }) : initial;

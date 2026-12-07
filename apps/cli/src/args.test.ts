@@ -98,6 +98,7 @@ describe(parseInvocation, () => {
   });
 
   it.each([
+    ["repair-goal-opening", "/staff/goal-opening-repair"],
     ["repair-language-bands", "/staff/language-bands-repair"],
     ["repair-language-start", "/staff/language-start-repair"],
     ["repair-warm-up", "/staff/warm-up-repair"],

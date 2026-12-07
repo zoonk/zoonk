@@ -1,6 +1,7 @@
 import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { describe, expect, it } from "vitest";
-import { applyGraphCoverage, needsCoverageCheck } from "./add-coverage-skills";
+import { applyGraphCoverage } from "./add-coverage-skills";
+import { needsCoverageCheck } from "./needs-coverage-check";
 import { type GoalSkillGraph } from "./save-goal-skills";
 import { toTopicSkillName } from "./uncovered-topic-skill";
 
@@ -181,6 +182,10 @@ describe("correcting an exam's weights", () => {
   });
 });
 
+function mathSkill(attrs: { key: string; phase: number; topics: string[] }) {
+  return skill({ area: "Math", course: "pt", examWeight: 3, ...attrs });
+}
+
 const OUTLINE: ExamOutline = {
   name: "Concurso",
   notes: [],
@@ -265,9 +270,9 @@ describe(applyGraphCoverage, () => {
       ]),
     ).toStrictEqual([
       ["reading", "Língua Portuguesa", "pt", 1, ["1 Compreensão de textos"]],
+      ["rewriting", "Língua Portuguesa", "pt", 1, ["4 Reescrita"]],
       ["coverage-2", "Língua Portuguesa", "pt", 1, ["2 Ortografia"]],
       ["coverage-3", "Língua Portuguesa", "pt", 1, ["3 Crase"]],
-      ["rewriting", "Língua Portuguesa", "pt", 1, ["4 Reescrita"]],
       ["regimes", "Ciência Política", "pol", 2, ["1 Regimes políticos"]],
       ["coverage-1", "Ciência Política", "pol", 2, ["2 Sistemas eleitorais"]],
     ]);
@@ -362,6 +367,70 @@ describe(applyGraphCoverage, () => {
       course: "pt",
       phase: 1,
     });
+  });
+
+  it("never opens the foundations with a notice topic no skill teaches, ahead of its subject", () => {
+    const outline: ExamOutline = {
+      ...OUTLINE,
+      subjects: [
+        {
+          group: null,
+          name: "Math",
+          questions: null,
+          topics: ["Linear equations", "Linear functions", "Nonlinear equations", "Circles"],
+          weight: null,
+        },
+      ],
+    };
+
+    const { graph: covered } = applyGraphCoverage({
+      coverage: { examWeights: [], missing: [], placements: [] },
+      graph: {
+        ...examGraph,
+        phases: [...examGraph.phases, { estimatedHours: 1, milestone: "Harder", title: "Harder" }],
+        skills: [
+          mathSkill({ key: "linear", phase: 1, topics: ["Linear equations"] }),
+          mathSkill({ key: "functions", phase: 1, topics: ["Linear functions"] }),
+          mathSkill({ key: "quadratics", phase: 2, topics: [] }),
+          mathSkill({ key: "circles", phase: 3, topics: ["Circles"] }),
+        ],
+      },
+      outline,
+    });
+
+    expect(covered.skills.find((item) => item.name === "Nonlinear equations")).toMatchObject({
+      phase: 3,
+      prerequisites: [],
+    });
+  });
+
+  it("puts a notice topic no skill teaches after its subject's skills when the subject has one phase", () => {
+    const outline: ExamOutline = {
+      ...OUTLINE,
+      subjects: [
+        {
+          group: null,
+          name: "Math",
+          questions: null,
+          topics: ["Advanced Math", "Algebra"],
+          weight: null,
+        },
+      ],
+    };
+
+    const { graph: covered } = applyGraphCoverage({
+      coverage: { examWeights: [], missing: [], placements: [] },
+      graph: {
+        ...examGraph,
+        skills: [mathSkill({ key: "linear", phase: 1, topics: ["Algebra"] })],
+      },
+      outline,
+    });
+
+    expect(covered.skills.map((item) => [item.name, item.phase])).toStrictEqual([
+      ["Skill linear", 1],
+      ["Advanced Math", 1],
+    ]);
   });
 
   it("asks for the check only with references or notice topics no skill teaches", () => {

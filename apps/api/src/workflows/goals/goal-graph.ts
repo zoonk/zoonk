@@ -1,7 +1,7 @@
-import { needsCoverageCheck } from "@zoonk/core/library/curriculum/add-coverage-skills";
 import { needsMemberCheck } from "@zoonk/core/library/curriculum/add-member-skills";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { needsCoverageCheck } from "@zoonk/core/library/curriculum/needs-coverage-check";
 import {
   type GoalOpeningSkill,
   keepOpeningFirst,
