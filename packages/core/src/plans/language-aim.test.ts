@@ -84,6 +84,33 @@ describe("a language goal's aim", () => {
     expect(everyday).not.toContain(skills.fluent);
   });
 
+  it("aims a trip past a learner who studied it before, so the plan starts at their level", async () => {
+    const { plan, skills } = await setup(
+      { level: "intermediate", reason: "travel", targetScore: "A2" },
+      NEW_PLAN,
+    );
+
+    const planned = await plannedSkills(plan.id);
+
+    expect(planned).toContain(skills.work);
+    expect(planned).not.toContain(skills.trip);
+    expect(planned).not.toContain(skills.everyday);
+    expect(planned).not.toContain(skills.fluent);
+
+    await expect(getGoalPlan(plan.goalId)).resolves.toMatchObject({
+      plan: { languageAim: { aim: "B2", label: "B2" } },
+    });
+  });
+
+  it("starts a learner who knows a few things (the basics) at A1", async () => {
+    const { plan, skills } = await setup({ level: "basic", targetScore: "B1" }, NEW_PLAN);
+
+    const planned = await plannedSkills(plan.id);
+
+    expect(planned).toContain(skills.trip);
+    expect(planned).toContain(skills.everyday);
+  });
+
   it("puts the aim back when the learner undoes its change", async () => {
     const { goal, plan, skills } = await setup({ level: "none", targetScore: "A2" }, NEW_PLAN);
 
@@ -108,7 +135,7 @@ describe("a language goal's aim", () => {
   });
 
   it("keeps planning past the aim in a plan laid out before aims stopped there, sizing a half band's hours", async () => {
-    const { goal, plan, skills } = await setup({ level: "basic", targetScore: "B1+" }, OLDER_PLAN);
+    const { goal, plan, skills } = await setup({ level: "A2", targetScore: "B1+" }, OLDER_PLAN);
 
     await refreshGoalPlan({ goalId: goal.id, mode: "forced" });
 

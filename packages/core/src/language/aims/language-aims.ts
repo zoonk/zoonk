@@ -6,7 +6,7 @@ import {
   parseCefrScore,
   toCefrLevel,
 } from "@zoonk/utils/cefr";
-import { type JsonObject } from "@zoonk/utils/json";
+import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getTestStartingLevel } from "../levels/skill-level-rules";
 
 /** Why a learner studies a language, in the order the reason question lists them. */
@@ -49,10 +49,13 @@ const GUIDED_HOURS: Readonly<Record<CefrLevel, number>> = {
   C2: 1100,
 };
 
-/** The CEFR level each level a learner can say stands for; `none` is below A1. */
+/**
+ * The CEFR level each level a learner can say stands for; `none` is below A1. `basic` reads "I know
+ * a few things": a learner partway into the basics, so their plan keeps A1 and A2.
+ */
 const OWN_LEVELS: Readonly<Record<string, CefrLevel | null>> = {
   advanced: "C1",
-  basic: "A2",
+  basic: "A1",
   intermediate: "B1",
   none: null,
 };
@@ -113,13 +116,34 @@ export function getStartHours(level: unknown): number | null {
   return level === "none" ? 0 : null;
 }
 
+function getPlacedHours(details: Record<string, unknown>): number | null {
+  const test = isJsonObject(details.levelTest) ? details.levelTest : {};
+
+  const placed =
+    typeof test.planningStart === "number" ? test.planningStart : getTestStartingLevel(details);
+
+  return placed === null ? getStartHours(details.level) : getCefrHours(placed);
+}
+
 /**
  * What a language goal aims for, as its CEFR label: the level the learner picked, or the one their
- * words named, half bands included ("B1+").
+ * words named, half bands included ("B1+"). An aim the learner is already at, such as a trip's A2
+ * for someone who studied it before, rises to the first aim past where their plan starts.
  */
 export function readLanguageAim(details: Record<string, unknown>): string | null {
   const score = parseCefrScore(details.targetScore) ?? parseCefrScore(details.targetLevel);
-  return score === null ? null : formatCefrScore(score);
+
+  if (score === null) {
+    return null;
+  }
+
+  const placed = getPlacedHours(details) ?? 0;
+
+  if (getCefrHours(score) > placed) {
+    return formatCefrScore(score);
+  }
+
+  return LANGUAGE_AIMS.find((aim) => GUIDED_HOURS[aim] > placed) ?? "C1";
 }
 
 export type LanguageAimChoice = {
@@ -156,8 +180,7 @@ export function toLanguageAimView({
   details: Record<string, unknown>;
   targetLanguage: string | null;
 }): LanguageAimView {
-  const assessed = getTestStartingLevel(details);
-  const start = assessed === null ? (getStartHours(details.level) ?? 0) : getCefrHours(assessed);
+  const start = getPlacedHours(details) ?? 0;
   const label = readLanguageAim(details);
   const score = parseCefrScore(label);
 
