@@ -185,6 +185,7 @@ export function useAnswerQueue({
         requestLeave(control);
       },
     }),
+    leaving: leaving !== null,
     /** Lesson 1 opens from a question once the answers before it are saved, as leaving does. */
     lessonOpening: {
       busy: leaving === "lesson",
@@ -197,7 +198,6 @@ export function useAnswerQueue({
         requestLeave("lesson");
       },
     },
-    leaving: leaving !== null,
     retry: () => setState(retryAnswers),
     setState,
     state,
