@@ -1,0 +1,74 @@
+{
+  "connections": [
+    {
+      "connection": "Lê hemoglobina, ferritina e saturação sabendo como a insuficiência cardíaca altera cada resultado, base para os passos seguintes.",
+      "key": "s1",
+      "skill": "Interpretar exames de anemia na insuficiência cardíaca"
+    },
+    {
+      "connection": "Liga hemácias e hemoglobina ao oxigênio dos tecidos, explicando por que a anemia causa cansaço e falta de ar.",
+      "key": "s2",
+      "skill": "Relacionar hemácias ao transporte de oxigênio"
+    },
+    {
+      "connection": "Mostra como a fraqueza do bombeamento gera falta de ar e cansaço, base para separar essa causa da anemia.",
+      "key": "s3",
+      "skill": "Relacionar insuficiência cardíaca aos sintomas"
+    },
+    {
+      "connection": "Evita atribuir cansaço e falta de ar a uma só causa, já que anemia e insuficiência podem coexistir no mesmo caso.",
+      "key": "s4",
+      "skill": "Distinguir sintomas sobrepostos de anemia e insuficiência cardíaca"
+    },
+    {
+      "connection": "Lê tamanho das hemácias e outras células do hemograma, pistas que orientam quais exames pedir em seguida.",
+      "key": "s5",
+      "skill": "Interpretar índices e células do hemograma"
+    },
+    {
+      "connection": "Identifica sinais que pedem avaliação imediata, permitindo reconhecer quando o caso é urgente antes de investigar a anemia.",
+      "key": "s6",
+      "skill": "Reconhecer sinais de urgência clínica"
+    },
+    {
+      "connection": "Reúne sintomas, sangramentos, dieta, doenças e remédios que mostram quais causas de anemia são plausíveis.",
+      "key": "s7",
+      "skill": "Levantar dados clínicos relevantes para anemia"
+    },
+    {
+      "connection": "Escolhe o hemograma e os exames de ferro iniciais a partir da história clínica, ponto de partida para investigar o caso.",
+      "key": "s8",
+      "skill": "Selecionar exames iniciais para anemia"
+    },
+    {
+      "connection": "Reúne sintomas, hemograma e exames de ferro para responder se há anemia simples, qual o próximo passo e se é urgente.",
+      "key": "s9",
+      "skill": "Investigar anemia em um caso simples"
+    },
+    {
+      "connection": "Explica por que a inflamação pode prender o ferro armazenado, mudando o que os exames de ferro indicam.",
+      "key": "s10",
+      "skill": "Relacionar inflamação à disponibilidade de ferro"
+    },
+    {
+      "connection": "Separa ferro em falta de ferro presente mas indisponível, evitando errar a causa; necessário para exames inconclusivos.",
+      "key": "s11",
+      "skill": "Distinguir estoques baixos de ferro indisponível"
+    },
+    {
+      "connection": "Mostra que líquido pode mudar a hemoglobina sem alterar as hemácias, evitando leituras erradas da anemia.",
+      "key": "s12",
+      "skill": "Relacionar volume de líquido à hemoglobina"
+    },
+    {
+      "connection": "Permite ler a hemoglobina junto de congestão, diurese e momento da coleta, dados que o caso complexo exige.",
+      "key": "s13",
+      "skill": "Interpretar hemoglobina conforme o estado volêmico"
+    },
+    {
+      "connection": "Reúne causas possíveis, alterações de volume e exames inconclusivos para propor investigação e encaminhamentos proporcionais ao caso.",
+      "key": "s14",
+      "skill": "Investigar anemia em um caso complexo"
+    }
+  ]
+}

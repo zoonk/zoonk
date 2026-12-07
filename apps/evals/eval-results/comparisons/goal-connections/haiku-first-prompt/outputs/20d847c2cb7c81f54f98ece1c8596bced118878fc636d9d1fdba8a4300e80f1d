@@ -1,0 +1,79 @@
+{
+  "connections": [
+    {
+      "connection": null,
+      "key": "s1",
+      "skill": "Identify competing shallow-foundation demands"
+    },
+    {
+      "connection": "Explains why expansive clay swells and shrinks with moisture, the root movement this foundation must handle.",
+      "key": "s2",
+      "skill": "Explain clay swelling and shrinkage"
+    },
+    {
+      "connection": "Tells whether moisture changes will lift or drop one part of the foundation more than another.",
+      "key": "s3",
+      "skill": "Identify differential ground movement"
+    },
+    {
+      "connection": "Shows how vertical loads, sideways loads and tipping moments press the footing into the soil unevenly. Later steps need this to tell soil failure from excess settlement.",
+      "key": "s4",
+      "skill": "Relate foundation loads to soil contact"
+    },
+    {
+      "connection": "Separates bearing failure from settlement and lost contact, so the later checks cover the right failure.",
+      "key": "s5",
+      "skill": "Distinguish bearing failure from settlement"
+    },
+    {
+      "connection": "Shows how shaking pushes and tips the footing sideways, the seismic demand the checks must cover.",
+      "key": "s6",
+      "skill": "Trace earthquake forces to foundations"
+    },
+    {
+      "connection": "Lists the checks a footing must pass under gravity and quake loads, which the system comparison then tests.",
+      "key": "s7",
+      "skill": "Identify preliminary foundation checks"
+    },
+    {
+      "connection": "Shows which footing type copes best with uneven clay movement and quake forces, the choice the concept builds on.",
+      "key": "s8",
+      "skill": "Compare shallow foundation systems"
+    },
+    {
+      "connection": "Identifies drainage, grading and plumbing fixes that limit soil moisture swings, which the concept must include.",
+      "key": "s9",
+      "skill": "Identify foundation moisture-control measures"
+    },
+    {
+      "connection": "Combines loads, movement and footing type into a preliminary concept, listing open checks and missing site data.",
+      "key": "s10",
+      "skill": "Develop a preliminary foundation concept"
+    },
+    {
+      "connection": "Plans borings, samples and water readings that reveal clay variability, the data the movement estimate needs.",
+      "key": "s11",
+      "skill": "Plan an expansive-soil site investigation"
+    },
+    {
+      "connection": "Reads plasticity, moisture and mineral clues to judge how much a clay may swell, and how sure that is.",
+      "key": "s12",
+      "skill": "Interpret expansive-soil indicators"
+    },
+    {
+      "connection": "Reads swell test results against specimen condition and method, so the swell value used later is trustworthy.",
+      "key": "s13",
+      "skill": "Interpret swell and swell-pressure tests"
+    },
+    {
+      "connection": "Estimates how deep and how far moisture changes will move the ground, using soil, climate, trees and water sources.",
+      "key": "s14",
+      "skill": "Estimate moisture-driven ground movement"
+    },
+    {
+      "connection": "Combines the movement estimate with seismic checks to decide whether the concept deserves full design work.",
+      "key": "s15",
+      "skill": "Evaluate a site-specific foundation concept"
+    }
+  ]
+}

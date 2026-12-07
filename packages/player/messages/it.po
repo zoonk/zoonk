@@ -4212,6 +4212,11 @@ msgid "What will I be able to do after this chapter?"
 msgstr "Cosa saprò fare dopo questo capitolo?"
 
 #: src/questions/use-tutor-suggestions.ts
+msgctxt "R4-YWM"
+msgid "Why am I studying this?"
+msgstr "Perché sto studiando questo?"
+
+#: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"
 msgid "Why did I miss these questions?"
 msgstr "Perché ho sbagliato queste domande?"

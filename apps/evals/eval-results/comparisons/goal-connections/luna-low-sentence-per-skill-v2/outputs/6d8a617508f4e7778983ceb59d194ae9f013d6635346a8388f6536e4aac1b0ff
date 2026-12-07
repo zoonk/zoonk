@@ -1,0 +1,64 @@
+{
+  "connections": [
+    {
+      "connection": "Distinguishing bacteriuria from cystitis determines which kind of urinary infection the antibiotic choice must address.",
+      "key": "s1",
+      "skill": "Distinguish bacteriuria from acute cystitis"
+    },
+    {
+      "connection": "Culture interpretation establishes whether bacteria warrant treatment and which organism the antibiotic must target.",
+      "key": "s2",
+      "skill": "Interpret urine cultures in pregnancy"
+    },
+    {
+      "connection": "Susceptibility results narrow the antibiotic choices to options likely to cover the identified urinary pathogen.",
+      "key": "s3",
+      "skill": "Assess urinary pathogen susceptibility"
+    },
+    {
+      "connection": "Comparing oral beta-lactams identifies culture-guided options for treating lower urinary infections during pregnancy.",
+      "key": "s4",
+      "skill": "Select oral beta-lactams for lower UTI"
+    },
+    {
+      "connection": "Assessing nitrofurantoin and fosfomycin helps identify suitable lower-infection options and avoid using them for kidney infection.",
+      "key": "s5",
+      "skill": "Select nitrofurantoin or fosfomycin"
+    },
+    {
+      "connection": "Clinical findings, pregnancy, and local resistance guide the initial antibiotic choice for a lower urinary infection.",
+      "key": "s6",
+      "skill": "Choose empiric treatment for lower UTI"
+    },
+    {
+      "connection": "Culture results and local guidance determine how to tailor the lower-infection regimen and its duration.",
+      "key": "s7",
+      "skill": "Tailor treatment for lower UTI"
+    },
+    {
+      "connection": "Combining infection type, culture findings, and pregnancy considerations yields and refines treatment for straightforward bacteriuria or cystitis.",
+      "key": "s8",
+      "skill": "Choose treatment for a straightforward case"
+    },
+    {
+      "connection": "Pregnancy stage, G6PD deficiency, and drug risks help rule out unsafe options when choosing antibiotics.",
+      "key": "s9",
+      "skill": "Assess pregnancy-specific antibiotic risks"
+    },
+    {
+      "connection": "Recognizing kidney infection separates cases needing pyelonephritis therapy from those suited to lower-infection treatment.",
+      "key": "s10",
+      "skill": "Recognize pyelonephritis in pregnancy"
+    },
+    {
+      "connection": "Recognizing instability identifies infections that need urgent assessment and escalation rather than routine antibiotic selection alone.",
+      "key": "s11",
+      "skill": "Escalate suspected severe infection"
+    },
+    {
+      "connection": "Combining kidney-infection findings, resistance risk, and pregnancy safety guides initial parenteral antibiotic therapy.",
+      "key": "s12",
+      "skill": "Choose initial therapy for pyelonephritis"
+    }
+  ]
+}

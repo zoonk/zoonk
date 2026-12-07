@@ -88,6 +88,7 @@ function LessonTutorHost({
       connection={tutor.connection}
       host={{
         activeContext,
+        asksWhy: tutor.asksWhy,
         canAskQuestions: tutor.canAsk,
         lessonStepIds,
         suggestions: tutor.suggestions,

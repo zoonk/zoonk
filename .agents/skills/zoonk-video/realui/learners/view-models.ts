@@ -117,6 +117,7 @@ function block(learner: SampleLearner, position: number): DayBlockView {
     estimatedMinutes: lesson.minutes,
     extra: false,
     fullReview: false,
+    goalConnection: null,
     kind: "learn",
     lesson: { setAside: false, status: "ready" },
     lessonId: `lesson-${position}`,
