@@ -332,6 +332,56 @@ describe(buildSearchQueries, () => {
     }
   });
 
+  it("never sends a call's words, its title or its scenario, even on a plan marked public", () => {
+    const sentinel = "Quarnivelle";
+
+    const screen = {
+      call: {
+        kind: "examSpeaking",
+        level: "B2",
+        minutes: 7,
+        spokenSeconds: 200,
+        targetLanguage: "es",
+        targetRegion: null,
+        title: `Hablar de ${sentinel}`,
+        unit: null,
+        usedHelp: false,
+      },
+      examTask: null,
+      language: "pt",
+      objectives: [
+        {
+          description: `Fale sobre ${sentinel}`,
+          label: "Tarea 1",
+          met: false,
+          note: { better: "Desde mi punto de vista…", said: `Mi vecina ${sentinel}`, why: "…" },
+        },
+      ],
+      result: null,
+      review: {
+        encouragement: "",
+        improve: null,
+        kind: "call",
+        pronunciation: [],
+        wentWell: [`${sentinel} es mi amiga`],
+      },
+      scenario: {
+        character: { name: sentinel, place: "Madrid", role: "examinadora" },
+        hints: [],
+        openingLine: "Buenos días.",
+        situation: `Fale de ${sentinel}`,
+      },
+      scope: { kind: "call" },
+      version: 1,
+    } satisfies NonNullable<PlanScopeContext["screen"]>;
+
+    const sent = build(asking({ ...SOFIA_PLAN, privateContent: false, screen }), [
+      `${sentinel} OAB Ética honorários`,
+    ]);
+
+    expect(findSent({ data: [sentinel], queries: sent })).toStrictEqual([]);
+  });
+
   it("keeps an exam read from the learner's own material out, with its screens", () => {
     const exam = { ...OAB_EXAM, fromMaterial: true, name: "Prova de Biologia do Colégio Inácio" };
 

@@ -12,7 +12,7 @@ import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { logInfo } from "@zoonk/utils/logger";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../../cache/tags";
-import { readStoredImage } from "../../images/read-stored-image";
+import { readStoredFile } from "../../files/read-stored-file";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { drawImage, reviewImage } from "./_utils/draw-image";
@@ -20,9 +20,6 @@ import { type ImageAnalytics } from "./_utils/draw-library-image";
 import { uploadImageFile } from "./_utils/save-image-asset";
 
 const CHECK_TIER = chooseServiceTier({ wait: "later" });
-
-const CHECK_FAILURES = 3;
-const OWED_PICTURES_PER_SWEEP = 100;
 
 export type PictureRedraw = Awaited<ReturnType<typeof uploadImageFile>> & {
   provenance: LibraryProvenance;
@@ -109,7 +106,7 @@ export async function checkImageAsset({
   const review = await reviewImage({
     alt: asset.alt,
     analytics,
-    image: await readStoredImage({ url: redraw?.url ?? asset.url }),
+    image: await readStoredFile({ url: redraw?.url ?? asset.url }),
     language: getAssetLanguage(asset),
     scene: redraw?.scene ?? asset.scene,
     serviceTier: CHECK_TIER,
@@ -222,48 +219,6 @@ export async function replaceImageAsset({
   ]);
 
   revalidateCacheTags([getMediaAssetCacheTag(assetId), ...lessonTags]);
-}
-
-const owesCheck = { checkFailures: { lt: CHECK_FAILURES }, checkOwedAt: { not: null } };
-
-/**
- * Internal workflow bridge: null when the picture owes no check. One whose check failed three times
- * owes none, since another try would only pay again.
- */
-export function findOwedPictureCheck(assetId: string): Promise<{ checkFailures: number } | null> {
-  return prisma.mediaAsset.findFirst({
-    select: { checkFailures: true },
-    where: { ...owesCheck, id: assetId },
-  });
-}
-
-/**
- * Internal workflow bridge: a check that failed after its retries. It moves the count on from the
- * one its check read, so a retry of this write counts the failure once.
- */
-export async function recordFailedPictureCheck({
-  assetId,
-  checkFailures,
-}: {
-  assetId: string;
-  checkFailures: number;
-}): Promise<void> {
-  await prisma.mediaAsset.updateMany({
-    data: { checkFailures: checkFailures + 1 },
-    where: { checkFailures, id: assetId },
-  });
-}
-
-/** Internal bridge for the daily sweep. */
-export async function listOwedPictureChecks(): Promise<string[]> {
-  const pictures = await prisma.mediaAsset.findMany({
-    orderBy: { checkOwedAt: "asc" },
-    select: { id: true },
-    take: OWED_PICTURES_PER_SWEEP,
-    where: owesCheck,
-  });
-
-  return pictures.map((picture) => picture.id);
 }
 
 /**

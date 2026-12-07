@@ -178,6 +178,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ orgSlug: z.string(), targetLanguage: z.string(), wordId: uuidSchema() }),
     kind: z.literal("voiceWord"),
   }),
+  z.object({ input: z.object({ assetId: uuidSchema() }), kind: z.literal("checkSpeechClip") }),
   z.object({
     input: z.object({
       examBlueprintId: uuidSchema(),

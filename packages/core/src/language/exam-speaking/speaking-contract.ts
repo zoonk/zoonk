@@ -290,7 +290,7 @@ export const speakingSectionViewSchema = z
       })
       .meta({
         description:
-          "The estimated points on the paper's own total once every task is graded, never an official score",
+          "The estimated points on the paper's own total once every task is graded and, for a mock's paper, its sitting has ended; never an official score. Until then `complete` is false and `low` and `high` are null",
       }),
     id: uuidSchema(),
     pass: speakingPassRuleSchema,

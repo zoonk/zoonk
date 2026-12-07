@@ -29,6 +29,7 @@ export type BackgroundTask = Exclude<
   {
     kind:
       | "answerResearchUpload"
+      | "checkSpeechClip"
       | "checkUploadVisibility"
       | "readUpload"
       | "makeChapterMindMap"

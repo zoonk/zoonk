@@ -5,17 +5,22 @@ import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-w
 import { lang } from "next/root-params";
 import { getLearnerBuddy } from "./learner-buddy";
 
-export async function getTutorViewer() {
+/** For a page whose buddy acts on the goal of what it shows, such as a call's, not the active one. */
+export async function getTutorAsker() {
   const [session, buddy] = await Promise.all([getSession(), getLearnerBuddy()]);
-  const canAsk = Boolean(session && !session.user.isAnonymous);
+  return { buddy, canAsk: Boolean(session && !session.user.isAnonymous) };
+}
 
-  if (!canAsk) {
-    return { buddy, canAsk, goalId: null };
+export async function getTutorViewer() {
+  const asker = await getTutorAsker();
+
+  if (!asker.canAsk) {
+    return { ...asker, goalId: null };
   }
 
   const goalId = await getActiveGoalId();
 
-  return { buddy, canAsk, goalId };
+  return { ...asker, goalId };
 }
 
 export async function getQuestionTutorViewer() {
