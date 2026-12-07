@@ -160,7 +160,7 @@ class GoalSetupFlowTest {
     }
 
     @Test
-    fun backingOutStaysOnSetupWhenTheLastSaveFailsAndFinishesAfterRetry() {
+    fun backingOutStaysOnSetupWhenTheLastSaveFailsAndLeavesOnTheNextBackAfterRetry() {
         val first = CompletableDeferred<Unit>()
         val second = CompletableDeferred<Unit>()
         var fails = true
@@ -179,8 +179,11 @@ class GoalSetupFlowTest {
         rule.onNodeWithText(appString(R.string.practice_try_again)).performClick()
         rule.runOnIdle {
             assertEquals(3, api.answers.size)
-            assertEquals(AppRoute.Today, navigator.currentRoute)
+            assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)
         }
+
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.runOnIdle { assertEquals(AppRoute.Today, navigator.currentRoute) }
     }
 
     private fun queueTwoAnswers(
