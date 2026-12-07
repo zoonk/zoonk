@@ -225,6 +225,8 @@ describe("placing pre-existing exam plans after their first wording", () => {
       prisma.plan.findUniqueOrThrow({ where: { id: dirty?.id } }),
     ).resolves.toMatchObject({
       graph: { skills: [{ area: "Mechanics", name: "Experimental Methods" }] },
+      // The Undo of the change before keeps the leftover group, so the repair retires it.
+      version: (dirty?.version ?? 0) + 1,
     });
 
     await expect(

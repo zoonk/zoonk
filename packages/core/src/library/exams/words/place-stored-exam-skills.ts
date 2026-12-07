@@ -153,7 +153,8 @@ export async function placeStoredExamSkills(target: Target, userId: string) {
         });
       }
 
-      await tx.plan.update(change);
+      // A new version retires the Undo of the change before, whose snapshot keeps the old groups.
+      await tx.plan.update({ ...change, data: { ...change.data, version: { increment: 1 } } });
     } else {
       await tx.examSkillGraph.update(change);
     }

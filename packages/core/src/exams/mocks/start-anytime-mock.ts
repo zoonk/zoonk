@@ -3,9 +3,11 @@ import "server-only";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
+import { loadExamWords } from "../../library/exams/words/exam-words-store";
 import { type WritingNeedsChoice } from "../essays/writing-contract";
 import { getAnytimeMockAccess } from "./_utils/anytime-mock-access";
 import {
+  type AnytimeMockSetup,
   findRunningAnytimeMock,
   loadAnytimeMockSetup,
   resolveAnytimeOption,
@@ -25,6 +27,35 @@ export type StartAnytimeMockResult =
         | "plusRequired"
         | "unauthorized";
     };
+
+/** Options loaded before the exam's first words still name a subject the way its documents do. */
+async function resolveChosenOption({
+  goal,
+  input,
+  setup,
+}: {
+  goal: { examBlueprintId: string | null; language: string };
+  input: AnytimeMockInput;
+  setup: AnytimeMockSetup;
+}) {
+  const option = resolveAnytimeOption({ choice: input, setup });
+  const { area } = input.shape;
+
+  if (option || !area || !goal.examBlueprintId) {
+    return option;
+  }
+
+  const words = await loadExamWords({
+    examBlueprintId: goal.examBlueprintId,
+    language: goal.language,
+  });
+
+  const worded = Object.hasOwn(words, area) ? words[area] : null;
+
+  return worded
+    ? resolveAnytimeOption({ choice: { shape: { ...input.shape, area: worded } }, setup })
+    : null;
+}
 
 export async function startAnytimeMock({
   goalId,
@@ -57,7 +88,7 @@ export async function startAnytimeMock({
 
   await ensureGoalExamWords(goal);
   const setup = await loadAnytimeMockSetup({ goal, wording: "store" });
-  const option = resolveAnytimeOption({ choice: input, setup });
+  const option = await resolveChosenOption({ goal, input, setup });
 
   if (option?.availability) {
     const running = await findRunningAnytimeMock({ goalId, userId });
