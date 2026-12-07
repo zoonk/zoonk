@@ -1,7 +1,7 @@
 import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 
 const YEAR_LENGTH = "yyyy".length;
-const DAYS_PER_WEEK = 7;
 const HALF_WEEK = 3;
 
 /** Exams keep their weekday, so a later year's sitting is that weekday closest to the same date. */

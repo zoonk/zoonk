@@ -218,6 +218,7 @@
     <string name="mindmaps_zoom">확대하기</string>
     <string name="mindmaps_map_gone">이 마인드맵은 더 이상 볼 수 없어요.</string>
     <string name="mindmaps_shown_as">마인드맵 보기 방식</string>
+    <!-- [display-mode] The study screen's switch: shows a map as a diagram. -->
     <string name="mindmaps_shown_map">맵</string>
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">글</string>

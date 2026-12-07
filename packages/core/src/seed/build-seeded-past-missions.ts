@@ -37,6 +37,7 @@ export async function buildSeededPastMissions(goalId: string) {
         localDate: session.localDate,
         plannedMinutes: session.plannedMinutes,
         recentPicks: [],
+        tier,
       };
 
       await prisma.studySession.update({

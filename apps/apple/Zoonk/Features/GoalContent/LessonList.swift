@@ -117,8 +117,8 @@ struct LessonListSection: View {
   }
 }
 
-/// Main's lesson list row: its minutes at the trailing edge, after "Anytime" for a lesson the plan
-/// set aside.
+/// Main's lesson list row: what it settles in a narrow goal's question under its title, and its
+/// minutes at the trailing edge, after "Anytime" for a lesson the plan set aside.
 struct LessonRow: View {
   let lesson: GoalChapter.Lesson
   let isNext: Bool
@@ -126,7 +126,8 @@ struct LessonRow: View {
   var body: some View {
     ListRow(
       Text(lesson.title)
-        .foregroundStyle(lesson.state == .done ? .mutedForeground : Color(.foreground))
+        .foregroundStyle(lesson.state == .done ? .mutedForeground : Color(.foreground)),
+      description: lesson.goalConnection.map { Text($0) }
     ) {
       StatusMark(status: status)
     } trailing: {

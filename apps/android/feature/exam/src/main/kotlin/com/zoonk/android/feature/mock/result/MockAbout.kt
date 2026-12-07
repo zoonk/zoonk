@@ -87,9 +87,19 @@ private fun scoreLines(notes: MockScoreNotes): List<String> {
         scale?.passScore?.let { stringResource(R.string.mock_result_pass_score, formatNumber(it, locale)) },
         notes.noticeScoring?.let { stringResource(R.string.mock_result_notice_scoring, it) },
         stringResource(R.string.mock_result_relative).takeIf { notes.relative },
-        stringResource(R.string.mock_result_shows_right).takeIf { notes.noticeScoring != null || notes.relative || unconverted },
+        countsLine(notes.counts).takeIf { notes.noticeScoring != null || notes.relative || unconverted },
     )
 }
+
+@Composable
+private fun countsLine(counts: MockScoreNotes.Counts): String =
+    stringResource(
+        when (counts) {
+            MockScoreNotes.Counts.POINTS -> R.string.mock_result_shows_points
+            MockScoreNotes.Counts.RAW_POINTS -> R.string.mock_result_shows_raw_points
+            MockScoreNotes.Counts.RIGHT_ANSWERS, MockScoreNotes.Counts.UNKNOWN_DEFAULT_OPEN_API -> R.string.mock_result_shows_right
+        },
+    )
 
 /** Where the mock exam's size comes from, whenever the official guide doesn't give it. */
 @Composable

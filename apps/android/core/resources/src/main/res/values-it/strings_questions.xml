@@ -43,6 +43,7 @@
   "questions_set_place_audio": "afade56a5134eb6a6a23bad704d9f8a4e31fcd3f7b53a3e8ef94060e25b2b168",
   "questions_set_place_case": "53d1b82e789d417cd487b64fc268a29dccc19a4f306c13b067fda003b9a0b1b4",
   "questions_set_place_chart": "30173d28799df833baeebbc1ef34e4573212a4edc909e81a2f6fb8b93a766917",
+  "questions_set_place_map": "6916d59dd47c1a7227523404f16367467ca66a9788500fc18fd37cee2e4a82dd",
   "questions_set_place_text": "b4d54223eaee04e3bda131ffdf04b595918e5ae114d9682431dacb4194d36add",
   "questions_show_less": "5fb3369de6bfd711c57a9d070a5df430092d7952842b55610ed5aeed15e2f5e5",
   "questions_true": "645a80438e43882c25835dc1a7eb186cf15ee0884f93560777678361c163e793",
@@ -108,6 +109,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_audio">Domanda %1$d di %2$d su questa registrazione</string>
     <string name="questions_set_place_case">Domanda %1$d di %2$d su questo caso</string>
     <string name="questions_set_place_chart">Domanda %1$d di %2$d su questo grafico</string>
+    <string name="questions_set_place_map">Domanda %1$d di %2$d su questa mappa</string>
     <string name="questions_set_place_text">Domanda %1$d di %2$d su questo testo</string>
     <string name="questions_placement_note">Stiamo mettendo a punto il tuo piano. Qui le risposte sbagliate non vengono mai salvate come errori.</string>
     <string name="questions_quoted_source">Domanda di un esame precedente · %1$s</string>

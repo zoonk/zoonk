@@ -1,6 +1,64 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ can't be part of a mock exam." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kann nicht Teil einer Probeprüfung sein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no se puede incluir en un simulacro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne peut pas faire partie d’un examen blanc."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non si può includere %@ in una simulazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を模試に含めることはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 모의고사에 포함할 수 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nie może być częścią egzaminu próbnego."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não dá para incluir %@ em um simulado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ deneme sınavında yer alamaz."
+          }
+        }
+      }
+    },
     "%@ estimated" : {
       "comment" : "A mock exam's estimated score range, like “450–570 estimated”: the range large, the word small after it.",
       "localizations" : {
@@ -96,25 +154,83 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체 분량의 모의고사에만 %@ 파트가 포함돼요."
+            "value" : "전체 모의고사에만 %@ 파트가 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: tylko w pełnych egzaminach próbnych."
+            "value" : "%@: ta część jest tylko w pełnych egzaminach próbnych."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ só aparece em simulados completos."
+            "value" : "%@ só aparece nos simulados completos."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ yalnızca tam deneme sınavlarında yer alır."
+            "value" : "%@ yalnızca tam deneme sınavlarında var."
+          }
+        }
+      }
+    },
+    "%@ isn't in mock exams yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist noch nicht in Probeprüfungen enthalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no se incluye en los simulacros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne fait pas encore partie des examens blancs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le simulazioni non includono ancora %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はまだ模試に含まれていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 모의고사에는 %@(이)가 포함되지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nie pojawia się jeszcze w egzaminach próbnych."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os simulados ainda não incluem %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ henüz deneme sınavlarında yok."
           }
         }
       }
@@ -8217,6 +8333,64 @@
         }
       }
     },
+    "Listening isn't in mock exams yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hören ist noch nicht in Probeprüfungen enthalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La parte de escucha aún no se incluye en los simulacros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’écoute ne fait pas encore partie des examens blancs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le simulazioni non includono ancora l’ascolto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リスニングはまだ模試に含まれていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "듣기는 아직 모의고사에 포함되지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzaminy próbne nie obejmują jeszcze słuchania."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os simulados ainda não incluem a parte de escuta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinleme henüz deneme sınavlarında yok."
+          }
+        }
+      }
+    },
     "Mock exam" : {
       "comment" : "Names a mock exam's screen until it loads",
       "localizations" : {
@@ -9560,242 +9734,6 @@
         }
       }
     },
-    "Not in mock exams yet: %@." : {
-      "comment" : "A part of the exam mock exams don't have yet",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht in Probeprüfungen enthalten: %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se incluye en los simulacros: %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore dans les examens blancs : %@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non ancora nelle simulazioni: %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模試にはまだ%@が含まれていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모의고사에는 아직 %@ 파트가 없어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzaminy próbne nie obejmują jeszcze tej części: %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não está nos simulados: %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneme sınavlarında henüz yok: %@."
-          }
-        }
-      }
-    },
-    "Not in mock exams yet: listening." : {
-      "comment" : "Listening, which mock exams don't have yet",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht in Probeprüfungen enthalten: Hören."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se incluye en los simulacros: escucha."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore dans les examens blancs : l’écoute."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non ancora nelle simulazioni: l’ascolto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模試にはまだリスニングが含まれていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모의고사에는 아직 듣기 파트가 없어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzaminy próbne nie obejmują jeszcze słuchania."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não está nos simulados: escuta."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneme sınavlarında henüz yok: dinleme."
-          }
-        }
-      }
-    },
-    "Not in mock exams yet: speaking." : {
-      "comment" : "Speaking, which mock exams don't have yet",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht in Probeprüfungen enthalten: Sprechen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se incluye en los simulacros: expresión oral."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore dans les examens blancs : l’expression orale."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non ancora nelle simulazioni: la prova orale."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模試にはまだスピーキングが含まれていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모의고사에는 아직 말하기 파트가 없어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzaminy próbne nie obejmują jeszcze mówienia."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não está nos simulados: conversação."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneme sınavlarında henüz yok: konuşma."
-          }
-        }
-      }
-    },
-    "Not in mock exams yet: the practical test." : {
-      "comment" : "The exam's practical test, which mock exams don't have",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht in Probeprüfungen enthalten: die praktische Prüfung."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se incluye en los simulacros: la prueba práctica."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore dans les examens blancs : l’épreuve pratique."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non ancora nelle simulazioni: la prova pratica."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模試にはまだ実技試験が含まれていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모의고사에는 아직 실기 시험이 없어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Egzaminy próbne nie obejmują jeszcze testu praktycznego."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não está nos simulados: a prova prática."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneme sınavlarında henüz yok: uygulamalı sınav."
-          }
-        }
-      }
-    },
     "Not sure" : {
       "comment" : "A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed.",
       "localizations" : {
@@ -10582,6 +10520,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son sınavdaki branş başına soru sayısı, %@ sayımına dayanır."
+          }
+        }
+      }
+    },
+    "Raw points" : {
+      "comment" : "Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rohpunkte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntaje bruto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Points bruts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punti grezzi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素点"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원점수"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punkty surowe"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pontuação bruta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ham puanlar"
           }
         }
       }
@@ -13046,6 +13043,64 @@
         }
       }
     },
+    "The practical test can't be part of a mock exam." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die praktische Prüfung kann nicht Teil einer Probeprüfung sein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba práctica no se puede incluir en un simulacro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’épreuve pratique ne peut pas faire partie d’un examen blanc."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prova pratica non può far parte di una simulazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実技試験を模試に含めることはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실기 시험은 모의고사에 포함할 수 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test praktyczny nie może być częścią egzaminu próbnego."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não dá para incluir a prova prática em um simulado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamalı sınav deneme sınavında yer alamaz."
+          }
+        }
+      }
+    },
     "The real exam ranks you against the other candidates." : {
       "comment" : "A relative exam score",
       "localizations" : {
@@ -13231,6 +13286,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gerçek sınav, %1$@ ölçeğinde %2$@ ile %3$@ arasında puanlanır."
+          }
+        }
+      }
+    },
+    "The speaking part isn't in mock exams yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Prüfungsteil Sprechen ist noch nicht in Probeprüfungen enthalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La parte de expresión oral aún no se incluye en los simulacros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La partie d’expression orale n’est pas encore proposée dans les examens blancs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le simulazioni non includono ancora la parte orale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スピーキングはまだ模試に含まれていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모의고사에는 아직 말하기 파트가 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzaminy próbne nie obejmują jeszcze części ustnej."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os simulados ainda não incluem a parte de conversação."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konuşma bölümü henüz deneme sınavlarında yok."
           }
         }
       }
@@ -13561,7 +13674,6 @@
       }
     },
     "This mock exam shows how many you got right." : {
-      "comment" : "What a mock of a relative exam shows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13615,6 +13727,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu deneme sınavı kaç doğru yaptığını gösterir."
+          }
+        }
+      }
+    },
+    "This mock exam shows your points." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Probeprüfung zeigt deine Punkte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este simulacro muestra tu puntaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet examen blanc affiche tes points."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa simulazione mostra i tuoi punti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この模試では得点が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모의고사는 점수를 보여 줘요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten egzamin próbny pokazuje liczbę zdobytych punktów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este simulado mostra sua pontuação."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu deneme sınavı puanlarını gösterir."
+          }
+        }
+      }
+    },
+    "This mock exam shows your raw points, before the real exam converts them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Probeprüfung zeigt deine Rohpunkte, bevor sie bei der echten Prüfung umgerechnet werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este simulacro muestra tu puntaje bruto, antes de que el examen real lo convierta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet examen blanc affiche tes points bruts, avant leur conversion par l’examen réel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa simulazione mostra i tuoi punti grezzi, prima che l’esame vero e proprio li converta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この模試では、本番の試験で換算される前の素点が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모의고사는 실제 시험에서 환산하기 전 원점수를 보여 줘요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten egzamin próbny pokazuje liczbę zdobytych punktów przed przeliczeniem ich przez właściwy egzamin na inną skalę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este simulado mostra sua pontuação bruta, antes de a prova real convertê-la."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu deneme sınavı, gerçek sınav bunları dönüştürmeden önceki ham puanlarını gösterir."
           }
         }
       }

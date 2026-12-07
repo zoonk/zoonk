@@ -1110,6 +1110,8 @@ private struct UpNextTitle: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+    // The list sized it short at accessibility sizes and cut the title to one line.
+    .fixedSize(horizontal: false, vertical: true)
     .layoutBlock(.card)
   }
 }

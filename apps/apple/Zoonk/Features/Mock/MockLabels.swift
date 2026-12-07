@@ -154,23 +154,16 @@ enum MockLabels {
         comment:
           "The argument is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet"
       )
-    case (.listening, let name?), (.speaking, let name?), (.practical, let name?),
-      (.written, let name?):
-      String(
-        localized: "Not in mock exams yet: \(name).", table: "Mock",
-        comment: "A part of the exam mock exams don't have yet")
+    case (.listening, let name?), (.speaking, let name?), (.written, let name?):
+      String(localized: "\(name) isn't in mock exams yet.", table: "Mock")
+    case (.practical, let name?):
+      String(localized: "\(name) can't be part of a mock exam.", table: "Mock")
     case (.listening, nil):
-      String(
-        localized: "Not in mock exams yet: listening.", table: "Mock",
-        comment: "Listening, which mock exams don't have yet")
+      String(localized: "Listening isn't in mock exams yet.", table: "Mock")
     case (.speaking, nil):
-      String(
-        localized: "Not in mock exams yet: speaking.", table: "Mock",
-        comment: "Speaking, which mock exams don't have yet")
+      String(localized: "The speaking part isn't in mock exams yet.", table: "Mock")
     case (.practical, nil):
-      String(
-        localized: "Not in mock exams yet: the practical test.", table: "Mock",
-        comment: "The exam's practical test, which mock exams don't have")
+      String(localized: "The practical test can't be part of a mock exam.", table: "Mock")
     case (.written, nil):
       nil
     case (.numeric, _), (.shortAnswer, _):

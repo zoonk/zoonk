@@ -146,6 +146,7 @@
   "tutor_suggest_subject_cover": "5980cce919f797c37a76a5e83bfcdf28ac413bac5e9dd030a138f1c24a6ad602",
   "tutor_suggest_subject_left": "8cc39038f4aca968c9775b2cb3be62ff6710954597a46b33f2dc1998b4010d9c",
   "tutor_suggest_walk_through": "0894aa14fb0bcc3693ffc758f19838387b43c28d21be265fc6a7e66d2b51b774",
+  "tutor_suggest_why": "67be807eaa8e9dca478750be0de8ae78ea06d234973460fbee706f672c3271b9",
   "tutor_thinking": "8d539ef13e07a301b1da74bf592babb7f5e6eb09861d9d12c953dc00b38d5563",
   "tutor_today": "746857dc2294d8fb6e0f474c6724eb4b8a671317805fe4d62a89246b36ab5095",
   "tutor_try_again": "2a18a7e1a6cd6259e52d8733ed819291c7da31985a252168d381f9d14a98d28e",
@@ -241,6 +242,7 @@
     <string name="tutor_suggest_simpler">Daha basit anlat</string>
     <string name="tutor_suggest_deeper">Daha ayrıntılı öğrenmek istiyorum</string>
     <string name="tutor_suggest_example">Bana başka bir örnek ver</string>
+    <string name="tutor_suggest_why">Bunu neden çalışıyorum?</string>
     <string name="tutor_link_title">Bu bağlantı açılsın mı?</string>
     <string name="tutor_link_description">Bu bağlantı Zoonk dışındaki bir web sitesini açar.</string>
     <string name="tutor_link_cancel">İptal et</string>

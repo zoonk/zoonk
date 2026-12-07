@@ -40,13 +40,13 @@
   "mock_result_keep_them": "f413dba102feec6deed7ed49bd22d7b7c526fb00443627574597ef76b06972b0",
   "mock_result_left_at_timeout": "d06755e87bbab577fd565a2418b2925b6e05fbb1c441d09bb879918539de8ccd",
   "mock_result_left_blank": "d0817947877b14740690c2d73548459189782bcce3e7048f74b7302c700862bd",
-  "mock_result_left_out_choice": "8987e11a56f2651c79efd1182507e0ffeed464fcd214eda61289e54bf38d49a8",
+  "mock_result_left_out_choice": "dcd77ca9480b6efb75f91a36292308e6f60b4ff328c0c9e1bcca26f0ba53f693",
   "mock_result_left_out_listening": "d76f55d44a7b8043056cfcd6aac15dcde959ae6e2230ecee4b9fe64e2b08feea",
   "mock_result_left_out_named": "428a41a8706692c98af33e4ed84df7ae630f7f2605db4838cbe7c6eff2c30f89",
   "mock_result_left_out_practical": "7c21ff0b7a51aed44a40783ef7686cb59f9d7bb697328ebba741d1644511b0a7",
   "mock_result_left_out_practical_named": "a286490e0a66e77264ef797c75263cbcda19aca4f651def14b2c90e362f273e4",
   "mock_result_left_out_speaking": "b09ca1e2aacdd6ad8f7608de47b5afe4875e1b4afbef156ff0df4ece4d9d99a7",
-  "mock_result_left_out_written_in_full": "c9eb4bde3f02398abb001ac64c8b2534f44afc0733023821a1d4e19b3fbf19d2",
+  "mock_result_left_out_written_in_full": "38b17831836e06368cc2241831889d62cc00a6502ce94d9a1a0ec3957fb71fe5",
   "mock_result_more_topics": "92d0b1b496c7580c772158b3b23c9a72c301a538516349b1a652653050d17faa",
   "mock_result_needs_percent": "57f5ae59a5a0b0d551e1ddc5f3dc816ff5148a00156906028fc06a4958de5b6e",
   "mock_result_needs_points": "496419b37630cca44d4e4b363582befcb9a403b782951739fadb619bbc10597c",
@@ -75,6 +75,7 @@
   "mock_result_question": "d0951198c80beed5fe9b58fd4a1fda17d08b914ed5e34643e13a7180cc9b1656",
   "mock_result_range": "bc347268e03dff0d8e7f7391bda9f5b579eca04237ce67e821312e91389a3a68",
   "mock_result_range_estimated": "9d66b093ab8ef2e28b67d2142ef1e931f4ab41c35972389f571d49667953fd1f",
+  "mock_result_raw_points": "13d9d2a07c099baf8553dcf515a0620fa244c8a2f13474bbbcf3e4bde5cff360",
   "mock_result_reached_percent": "0682b2290671ca37c3fdc65c751e3c036107825279d8bdbbc19b2d680dacaf30",
   "mock_result_reached_points": "d34342bc53245923498c0fd287f4630511118e731d4d91b34549cc7dad5cc362",
   "mock_result_reached_points_decimal": "e5c5ea04db787772f34a103eff1c3541f817ee3c632114a2e4cbfbb19fbc5f3f",
@@ -91,6 +92,8 @@
   "mock_result_see_feedback": "1e0217481e16b31fb970a5d99198be8f517da06f0d8a76b93fed3037b74a0673",
   "mock_result_short_points": "d87b210880449c891b528c8ea467a65e6f9285d79b3519e0b492439d62db70ef",
   "mock_result_short_points_decimal": "84fa119a1e4ab162a279de053b3f768a0cadb45f880b24d56fcbea0eea7c73f7",
+  "mock_result_shows_points": "4689193d1d8da2e299abc457b5a46d52a31aa867a6a1bc9bda897bffafe8297c",
+  "mock_result_shows_raw_points": "41544575a2e86a3f83d803ef2b53d6348368475578dcdf77571a6115638df798",
   "mock_result_shows_right": "9921e23142c9b6bd31dde614e05723836615797ebc020527759a8e1bc3a2029a",
   "mock_result_size_guide": "9df60e360613215ad8238698fa8e7e2120accf3e781d00cb580f7ccbb6508eb1",
   "mock_result_size_material": "a8b869f172549f375d2aaadb90b61fae29dd2a87744c3f6306b88714d434368a",
@@ -178,7 +181,9 @@
     <string name="mock_result_notice_scoring">Punktacja na właściwym egzaminie: %1$s</string>
     <string name="mock_result_relative">Prawdziwy egzamin ustala twoje miejsce w rankingu zdających.</string>
     <string name="mock_result_shows_right">Ten egzamin próbny pokazuje liczbę poprawnych odpowiedzi.</string>
-    <string name="mock_result_left_out_written_in_full">%1$s: tylko w pełnych egzaminach próbnych.</string>
+    <string name="mock_result_shows_points">Ten egzamin próbny pokazuje liczbę zdobytych punktów.</string>
+    <string name="mock_result_shows_raw_points">Ten egzamin próbny pokazuje liczbę zdobytych punktów przed przeliczeniem ich przez właściwy egzamin na inną skalę.</string>
+    <string name="mock_result_left_out_written_in_full">%1$s: ta część jest tylko w pełnych egzaminach próbnych.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
     <string name="mock_result_left_out_named">%1$s nie pojawia się jeszcze w egzaminach próbnych.</string>
     <string name="mock_result_left_out_listening">Egzaminy próbne nie obejmują jeszcze słuchania.</string>
@@ -187,7 +192,7 @@
     <string name="mock_result_left_out_practical_named">%1$s nie może być częścią egzaminu próbnego.</string>
     <string name="mock_result_left_out_practical">Test praktyczny nie może być częścią egzaminu próbnego.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s: ta część pojawi się tu dopiero, gdy wybierzesz jej wariant.</string>
+    <string name="mock_result_left_out_choice">%1$s nie pojawi się na egzaminach próbnych, dopóki nie wybierzesz, do którego podejdziesz.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="one">Ten egzamin próbny obejmował %1$d z %2$s pytań prawdziwego egzaminu.</item>
@@ -217,6 +222,8 @@
     </plurals>
     <!-- The label under a mock's score when it's counted in the exam's own points. -->
     <string name="mock_result_points">Punkty</string>
+    <!-- Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score). -->
+    <string name="mock_result_raw_points">Punkty surowe</string>
     <!-- Points earned of the points possible, such as "182 of 260"; either can be a decimal. -->
     <string name="mock_result_points_of">%1$s z %2$s</string>
     <!-- A section of a mock's result: one row for each test of the exam, with its points and the least it must reach. -->

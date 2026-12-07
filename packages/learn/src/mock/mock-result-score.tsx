@@ -1,6 +1,7 @@
 "use client";
 
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
+import { type MockScoreNotes } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -10,13 +11,25 @@ import { useMockNumber } from "./mock-labels";
 import { useMockRange } from "./mock-result-breakdown";
 import { useMissedMinimum } from "./mock-result-points";
 
-function useScore(result: MockResult): { caption: string; value: string } {
+type Counts = MockScoreNotes["counts"];
+
+function useScore({ counts, result }: { counts: Counts; result: MockResult }): {
+  caption: string;
+  value: string;
+} {
   const t = useExtracted();
   const number = useMockNumber();
 
-  if (result.points) {
+  if (result.points && counts !== "rightAnswers") {
     return {
-      caption: t("Points"),
+      caption:
+        counts === "rawPoints"
+          ? t({
+              description:
+                "Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).",
+              message: "Raw points",
+            })
+          : t("Points"),
       value: t("{correct} of {total}", {
         correct: number(result.points.earned),
         total: number(result.points.asked),
@@ -116,8 +129,16 @@ function RangeHeading({
   );
 }
 
-export function ScoreHeading({ result, title }: { result: MockResult; title: string }) {
-  const score = useScore(result);
+export function ScoreHeading({
+  counts,
+  result,
+  title,
+}: {
+  counts: Counts;
+  result: MockResult;
+  title: string;
+}) {
+  const score = useScore({ counts, result });
   const missed = useMissedMinimum(result.points);
 
   if (missed) {

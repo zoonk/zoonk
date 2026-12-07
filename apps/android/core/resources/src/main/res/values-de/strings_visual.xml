@@ -5,6 +5,7 @@
   "visual_chart_series_value": "0dddd0bb78b67525b9fb60f290f4580dd5d280a3699ce7ca8567e6b835e7b734",
   "visual_chart_summary": "d87ad292d53a0040addc33395b4e24b9e62d36b1b3c095975e0f70390b7829c4",
   "visual_example_data": "c39e53e174e033c8c97f87c5f3c5c8c790f7861271ffa8cfef2d07d75a805d48",
+  "visual_map_enlarge": "2ba5a79171df078711061134104378ae7a276cb2c34f40474e94639592827631",
   "visual_plot_horizontal_axis": "3eb499b155689b150d5d14748806268daafbedd865f86de0cd04455da47d09ae",
   "visual_plot_point": "20943f0747cd4f3d1067ee5bb6825fe46b6aac9b255abd3cca3fa94ff9c5fb21",
   "visual_plot_reference_lines": "cb5837f46235fc6b575291fba139ed8ad9ffe6b84cdd14af97a839387ce30443",
@@ -26,4 +27,6 @@
     <!-- One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s). -->
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
     <string name="visual_plot_reference_lines">Referenzlinien</string>
+    <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
+    <string name="visual_map_enlarge">Karte vergrößern</string>
 </resources>

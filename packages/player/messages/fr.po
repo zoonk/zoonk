@@ -1644,6 +1644,11 @@ msgid "Map of Asia"
 msgstr "Carte de l’Asie"
 
 #: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "PPNVQb"
+msgid "Map of Brazil by region"
+msgstr "Carte du Brésil par région"
+
+#: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "Msgbym"
 msgid "Map of Brazil by state"
 msgstr "Carte des États du Brésil"
@@ -3692,8 +3697,9 @@ msgctxt "J2sgEz"
 msgid "Show the map as"
 msgstr "Afficher la carte en"
 
+#. [display-mode] Option that displays the mind map as a diagram.
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "zuqMfZ"
+msgctxt "mindMapDiagramMode"
 msgid "Map"
 msgstr "Carte"
 
@@ -4226,6 +4232,11 @@ msgstr "Explique-moi cette réponse étape par étape"
 msgctxt "hE0dmj"
 msgid "What will I be able to do after this chapter?"
 msgstr "Que saurai-je faire après ce chapitre ?"
+
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "R4-YWM"
+msgid "Why am I studying this?"
+msgstr "Pourquoi est-ce que j’étudie ça ?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"

@@ -517,7 +517,7 @@ private struct ChapterMapPage: View {
       .id(shown)
       .safeAreaBar(edge: .top) {
         Picker(selection: $shown) {
-          Text("Map", tableName: "MindMaps")
+          Text("Map", tableName: "MindMaps", comment: "[display-mode] Shows a map as a diagram")
             .tag(Shown.map)
           Text("Text", tableName: "MindMaps", comment: "[display-mode] Shows a map as text")
             .tag(Shown.text)
@@ -603,7 +603,6 @@ private struct MindMapZoom: View {
 
     NavigationStack {
       ZoomableRemoteImage(url: map.url, title: map.target.title)
-        .ignoresSafeArea(edges: .bottom)
         .taskTitle(Text(map.target.title))
         .taskClose {
           Button(role: .close) {

@@ -23,6 +23,42 @@ const observationId = z.string().describe("The `id` of the table cell this point
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the kind first, then what the visual is about, then its data. */
 
+export const THEMATIC_BASE_MAP_IDS = [
+  "brazil-states",
+  "brazil-regions",
+  "usa-states",
+  "world",
+  "europe",
+  "americas",
+  "africa",
+  "asia",
+] as const;
+
+const mapRegionSchema = z.strictObject({
+  id: z.string(),
+  name: label,
+  value: z.number().nullable(),
+});
+
+const mapClassSchema = z.strictObject({
+  label,
+  upTo: z.number().nullable(),
+  regions: z.array(mapRegionSchema).min(1),
+});
+
+const exampleMapSchema = z
+  .strictObject({
+    kind: z.literal("map"),
+    title,
+    baseMapId: z.enum(THEMATIC_BASE_MAP_IDS),
+    scale: z.enum(["ranges", "categories"]),
+    unit,
+    classes: z.array(mapClassSchema).min(1),
+  })
+  .meta({
+    description: "A thematic map of values or categories by country, state, or geographic region",
+  });
+
 const chartAbout = {
   kind: z.literal("chart"),
   chart: z.enum(["bar", "line"]),
@@ -133,6 +169,7 @@ const drawnSource = {
     }),
 };
 
+const mapVisualSchema = exampleMapSchema.extend(drawnSource);
 const chartVisualSchema = exampleChartSchema.extend(drawnSource);
 const plotVisualSchema = examplePlotSchema.extend(drawnSource);
 
@@ -143,6 +180,7 @@ const plotVisualSchema = examplePlotSchema.extend(drawnSource);
  * structured outputs accept `anyOf` but reject the `oneOf` a discriminated union becomes.
  */
 export const writtenVisualSchema = z.union([
+  exampleMapSchema,
   exampleChartSchema,
   tableChartSchema,
   timelineVisualSchema,
@@ -151,6 +189,7 @@ export const writtenVisualSchema = z.union([
 ]);
 
 export const writtenChallengeVisualSchema = z.union([
+  exampleMapSchema,
   exampleChartSchema.strict().extend({ series: z.array(chartSeriesSchema.strict()).min(1) }),
   tableChartSchema.strict().extend({ series: z.array(tableSeriesSchema.strict()).min(1) }),
   examplePlotSchema,
@@ -158,12 +197,14 @@ export const writtenChallengeVisualSchema = z.union([
 ]);
 
 export const lessonVisualSchema = z.union([
+  mapVisualSchema,
   chartVisualSchema,
   timelineVisualSchema,
   plotVisualSchema,
 ]);
 
 export const challengeVisualSchema = z.union([
+  mapVisualSchema,
   chartVisualSchema.strict().extend({ series: z.array(chartSeriesSchema.strict()).min(1) }),
   plotVisualSchema,
 ]);
@@ -177,3 +218,8 @@ export type ChallengeVisual = z.infer<typeof challengeVisualSchema>;
 export type PlotVisual = z.infer<typeof plotVisualSchema>;
 export type ChartVisual = z.infer<typeof chartVisualSchema>;
 export type TimelineVisual = z.infer<typeof timelineVisualSchema>;
+
+export type ExampleMap = z.infer<typeof exampleMapSchema>;
+export type MapVisual = z.infer<typeof mapVisualSchema>;
+export type MapRegion = z.infer<typeof mapRegionSchema>;
+export type MapClass = z.infer<typeof mapClassSchema>;

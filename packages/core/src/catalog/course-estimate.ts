@@ -1,4 +1,5 @@
 import "server-only";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { cacheTag, io } from "next/cache";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
 import { getPlanNumbers } from "../plans/_utils/plan-numbers";
@@ -46,7 +47,7 @@ function planCourse({
   const settings = parsePlanSettings({
     shortMockMinutes: data.facts.shortMockMinutes,
     startDate: today,
-    weekdayMinutes: Array.from({ length: 7 }, (_, day) =>
+    weekdayMinutes: Array.from({ length: DAYS_PER_WEEK }, (_, day) =>
       input.studyDays.includes(day) ? input.dailyMinutes : 0,
     ),
   });
@@ -86,7 +87,7 @@ function planCourse({
       paceFactor: data.pace.factor,
       targetDate: input.targetDate,
       weekdayMinutes:
-        settings.weekdayMinutes ?? Array.from({ length: 7 }, () => input.dailyMinutes),
+        settings.weekdayMinutes ?? Array.from({ length: DAYS_PER_WEEK }, () => input.dailyMinutes),
     },
     coverage: targetDate
       ? getPlanFeasibility({
@@ -158,7 +159,7 @@ function planCourse({
       ),
     numbers,
     publishedContent,
-    weeks: end ? Math.ceil((daysBetween(start, end) + 1) / 7) : 0,
+    weeks: end ? Math.ceil((daysBetween(start, end) + 1) / DAYS_PER_WEEK) : 0,
     workload,
   };
 }

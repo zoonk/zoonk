@@ -93,6 +93,8 @@ import com.zoonk.android.feature.language.LiveLanguageUnitApi
 import com.zoonk.android.feature.livecall.LiveCallTransports
 import com.zoonk.android.feature.livecall.OngoingCalls
 import com.zoonk.android.feature.livecall.WebRtcLiveCallTransport
+import com.zoonk.android.feature.maps.BaseMapStore
+import com.zoonk.android.feature.maps.LiveBaseMapApi
 import com.zoonk.android.feature.memory.LiveMemoryApi
 import com.zoonk.android.feature.memory.MemoryStore
 import com.zoonk.android.feature.mindmaps.LiveMindMapApi
@@ -213,6 +215,9 @@ class AppContainer private constructor(
         )
     val cache = AppCache(sessions, scope, timeSource)
 
+    /** Base-map drawings, loaded with each lesson, block, mock or test that names one. */
+    val baseMaps = BaseMapStore(cache, LiveBaseMapApi(api))
+
     val writingWaits = WritingWaits { kind, scope -> ContentWritingWait(kind, scope, sessions) { LiveGenerationSource(api, it) } }
     private val isForeground =
         if (preview == null) {
@@ -296,9 +301,9 @@ class AppContainer private constructor(
     val sounds = Sounds(context, speech)
 
     // Lesson player (L4).
-    val lessonPlayer = LessonPlayerStore(LiveLessonPlayerApi(api), cache)
+    val lessonPlayer = LessonPlayerStore(LiveLessonPlayerApi(api, baseMaps), cache)
     val todayChoices = TodayChoices(drafts)
-    val explain = ExplainStore(LiveExplainApi(api), cache)
+    val explain = ExplainStore(LiveExplainApi(api, baseMaps), cache)
 
     // Activities (L5).
     val codeSandbox = CodeSandbox(context, scope)
@@ -349,7 +354,7 @@ class AppContainer private constructor(
 
     val onboarding =
         OnboardingStore(
-            api = LiveOnboardingApi(api),
+            api = LiveOnboardingApi(api, baseMaps),
             cache = cache,
             sessions = sessions,
             startGuest = account::startAsGuest,
@@ -357,16 +362,16 @@ class AppContainer private constructor(
     val warmUps = WarmUpStore(LiveWarmUpApi(api), cache, sessions)
 
     // Practice and checks (lane L6).
-    val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api), cache, timeZone)
-    val mistakes = MistakesStore(LiveMistakesApi(api), cache, timeZone)
-    val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api), cache, sessions, timeZone)
+    val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api, baseMaps), cache, timeZone)
+    val mistakes = MistakesStore(LiveMistakesApi(api, baseMaps), cache, timeZone)
+    val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api, baseMaps), cache, sessions, timeZone)
     val completedLessons = CompletedLessonsStore(LiveCompletedLessonsApi(api), cache, sessions)
     val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api), cache, completedLessons)
     val patterns = PatternStore(LivePatternApi(api), cache, timeZone)
-    val checkpoints = CheckpointStore(LiveCheckpointApi(api), cache, timeZone)
+    val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
     val mockSchedule = MockScheduleStore(api, cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
-    val testOuts = TestOutStore(LiveTestOutApi(api), cache, drafts, timeZone)
+    val testOuts = TestOutStore(LiveTestOutApi(api, baseMaps), cache, drafts, timeZone)
     val focusTests = FocusTestStore(LiveFocusTestApi(api), cache, studySessions, learnerSummary.summary, timeZone)
     val essays = EssayStore(LiveEssayApi(api), cache, drafts, timeZone)
 
@@ -391,7 +396,7 @@ class AppContainer private constructor(
     val exams = ExamStore(LiveExamApi(api), cache, timeZone)
     val mocks = MockStore(LiveMockApi(api), cache)
     val mockStarter = MockStarter(LiveMockStartApi(api), cache, mocks)
-    val mockRuns = MockRunStore(LiveMockRunApi(api), cache, drafts, timeZone)
+    val mockRuns = MockRunStore(LiveMockRunApi(api, baseMaps), cache, drafts, timeZone)
     val listeningPlays = ListeningPlays(drafts, scope)
 
     init {

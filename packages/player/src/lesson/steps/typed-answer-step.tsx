@@ -2,12 +2,11 @@
 
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
-import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { InteractiveStepLayout } from "../../components/step-layouts";
-import { LessonContext, LessonQuestion } from "../_components/lesson-step-text";
-import { ScreenSupport } from "../_components/screen-support";
+import { LessonQuestionSupport } from "../_components/lesson-question-support";
+import { LessonQuestion } from "../_components/lesson-step-text";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { isNumberAnswer } from "../_utils/number-answer";
 import { ExplainFirstButton } from "../controls/explain-first-button";
@@ -33,11 +32,11 @@ export function TypedAnswerStepView({
         {isExplanation && (
           <Eyebrow icon={<PenLineIcon aria-hidden="true" />}>{t("In your own words")}</Eyebrow>
         )}
-        <ScreenSupport>
-          <LessonContext>{step.content.context}</LessonContext>
-          <LessonVisual visual={step.content.visual} />
-          <LessonContext>{data ?? undefined}</LessonContext>
-        </ScreenSupport>
+        <LessonQuestionSupport
+          context={step.content.context}
+          data={data}
+          visual={step.content.visual}
+        />
         <LessonQuestion>{question}</LessonQuestion>
       </div>
 

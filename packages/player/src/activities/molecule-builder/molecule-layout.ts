@@ -1,4 +1,4 @@
-import { clamp } from "../_utils/snap-value";
+import { clamp } from "@zoonk/utils/clamp";
 
 export type LayoutPoint = { x: number; y: number };
 type LayoutSize = { height: number; width: number };

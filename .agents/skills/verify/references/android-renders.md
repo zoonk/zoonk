@@ -14,6 +14,8 @@ Use `captureRender()` on one selected Compose root, tagged node, or dialog for J
 
 Use `tapForRender()` from `com.zoonk.android.ui.testing` to open or select something in a `*Screenshots*.kt` file. It invokes the click semantics and avoids capturing a ripple that changes between runs. Keep pointer clicks and touch gestures in behavior tests.
 
+An unchanged screen draws the same picture on every run, so a review carries over. A fixture that shows a time takes it from the `LocalClock` its render provides, never the machine's clock, and a render waits for work off the main thread, such as a clip that loads, to end. When one test goes five minutes without a new picture, the run ends with that test's name and every thread's stack.
+
 Run the test task of the module that owns the screen (`:app` for the gallery and the shell); each module writes its reports under its own `build/`.
 
 To check a translated screen, add `-Pzoonk.locale=<code>` (`de`, `pt-rBR`): every Robolectric test then runs in that language, except one whose qualifiers name their own locale. Tests find the app's text with `appString(R.string.…)`, `appPlural(R.plurals.…)` and the screen's own formatters with `appLocale()`, never its English, so the whole suite passes in any shipped language; `apps/android/scripts/english-lookups.test.mts` fails on an English lookup. Text a fixture or the test itself hands the screen stays a literal.

@@ -121,6 +121,8 @@ type LessonPlayerClientProps = {
   soundsEnabled: boolean;
   studySessionId: string | null;
   tutor: TutorViewer;
+  /** The learner's goal asks one narrow question and this lesson settles part of it. */
+  tutorAsksWhy?: boolean;
   tutorSuggestions?: readonly LessonTutorSuggestion[];
 };
 
@@ -140,6 +142,7 @@ function LessonPlayerVisit({
   soundsEnabled,
   studySessionId,
   tutor: tutorViewer,
+  tutorAsksWhy = false,
   tutorSuggestions,
 }: LessonPlayerClientProps) {
   const router = useRouter();
@@ -194,7 +197,13 @@ function LessonPlayerVisit({
   const { buddy, canAsk, goalId } = tutorViewer;
   const cards = useTutorCards(goalId, lesson.id);
 
-  const tutor = useTutorConfig({ buddy, canAsk, cards, suggestions: tutorSuggestions });
+  const tutor = useTutorConfig({
+    asksWhy: tutorAsksWhy,
+    buddy,
+    canAsk,
+    cards,
+    suggestions: tutorSuggestions,
+  });
 
   const storySlots = useLessonStorySlots({
     buddy,

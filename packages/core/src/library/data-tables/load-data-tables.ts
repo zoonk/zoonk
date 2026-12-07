@@ -3,7 +3,7 @@ import {
   type ConfirmedDataTable,
   confirmedDataTableSchema,
 } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
-import { type DataTable, DbNull, prisma } from "@zoonk/db";
+import { type DataTable, DbNull, type TransactionClient, prisma } from "@zoonk/db";
 
 const MAX_SKILL_TABLES = 6;
 
@@ -20,8 +20,11 @@ export function toConfirmedDataTable(row: Omit<DataTable, "cells">): ConfirmedDa
 }
 
 /** Internal workflow bridge: the confirmed tables a lesson was linked to, in the order they were linked. */
-export async function loadLessonDataTables(lessonId: string): Promise<ConfirmedDataTable[]> {
-  const links = await prisma.lessonDataTable.findMany({
+export async function loadLessonDataTables(
+  lessonId: string,
+  db: TransactionClient = prisma,
+): Promise<ConfirmedDataTable[]> {
+  const links = await db.lessonDataTable.findMany({
     include: { dataTable: { omit: { cells: true } } },
     orderBy: [{ createdAt: "asc" }, { dataTableId: "asc" }],
     where: { dataTable: CONFIRMED_FILTER, lessonId },

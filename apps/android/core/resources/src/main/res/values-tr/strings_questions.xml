@@ -43,6 +43,7 @@
   "questions_set_place_audio": "7c302f832dd6b6d0389bc98e5fabfea8ab3efae8e838c3e79fc3f49e5fdbc934",
   "questions_set_place_case": "3d21e91e1a92b5eb39f87782f38f255422a4e79f52394c3290421243ee97f4c4",
   "questions_set_place_chart": "7275aef1915dd5f5e9b138f0b0312c904afe84369161d4a06fc97ff3a8380b6d",
+  "questions_set_place_map": "36d9611d3db23fb4cbaf6596ee121451b2f2a591a7d2940ae6cbf0bb90014a06",
   "questions_set_place_text": "7bf2ac7f103668d806d34334f80f6d0f46e82af8a14046f9b1235c8444ccc6de",
   "questions_show_less": "9eb9c828cce4b683b85ef27369121caab6a014fdddca73cbb226a4226d25a1dd",
   "questions_true": "5dc23f411a4689da2c5cf3678a1c56ccc988fbc5831d80a51fc402dbded4b14d",
@@ -105,6 +106,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_audio">Bu kayıtla ilgili soru %1$d / %2$d</string>
     <string name="questions_set_place_case">Bu vakayla ilgili soru %1$d / %2$d</string>
     <string name="questions_set_place_chart">Bu grafikle ilgili soru %1$d / %2$d</string>
+    <string name="questions_set_place_map">Bu haritadaki soru: %1$d / %2$d</string>
     <string name="questions_set_place_text">Bu metinle ilgili soru %1$d / %2$d</string>
     <string name="questions_placement_note">Planını ayarlıyoruz. Buradaki hatalar yanlış defterine kaydedilmez.</string>
     <string name="questions_quoted_source">Çıkmış sınav sorusu · %1$s</string>

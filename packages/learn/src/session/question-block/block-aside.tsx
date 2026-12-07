@@ -14,6 +14,10 @@ function useMaterialTitle() {
       audio: t("Recording"),
       case: t("Case"),
       chart: t("Chart"),
+      map: t({
+        description: "[question-material] Label for the map that accompanies a question.",
+        message: "Map",
+      }),
       text: t({
         description: "[reading-passage] Label for the passage that accompanies a question.",
         message: "Text",
@@ -45,6 +49,6 @@ export function useBlockAside({
     ...help,
     label: t("What the question is about"),
     title: materialTitle(material.kind),
-    width: material.long ? "half" : "default",
+    width: material.long || material.kind === "map" ? "half" : "default",
   };
 }

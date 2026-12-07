@@ -13,4 +13,6 @@
     <!-- One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s). -->
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
     <string name="visual_plot_reference_lines">Reference lines</string>
+    <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
+    <string name="visual_map_enlarge">Enlarge map</string>
 </resources>

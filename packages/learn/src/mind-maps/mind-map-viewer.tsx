@@ -5,27 +5,23 @@ import {
   type MindMapOutline as Outline,
 } from "@zoonk/core/mind-maps/mind-map-contract";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogDescription,
-  DialogPopup,
-  DialogPortal,
-  DialogTitle,
-} from "@zoonk/ui/components/dialog";
-import { cn } from "@zoonk/ui/lib/utils";
-import { DownloadIcon, MinusIcon, PlusIcon, ScanIcon, TextIcon, XIcon } from "lucide-react";
+import { DownloadIcon, TextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { TASK_TITLE_CLASS } from "../_components/task-header";
+import {
+  ZoomDialog,
+  ZoomDialogControls,
+  ZoomDialogDescription,
+  ZoomDialogHeader,
+  ZoomDialogPopup,
+  ZoomDialogTitle,
+} from "../_components/zoom-dialog";
 import { toMindMapDownloadHref, toMindMapFileName, toMindMapSrc } from "./_utils/mind-map-urls";
-import { MAX_SCALE, fitSide } from "./_utils/pan-zoom";
+import { fitSide } from "./_utils/pan-zoom";
 import { MindMapDescription, useMindMapAlt } from "./mind-map-description";
 import { MindMapOutline } from "./mind-map-outline";
 import { type MindMapSave, MindMapSaveButton } from "./mind-map-save-button";
 import { usePanZoom } from "./use-pan-zoom";
-
-const PERCENT = 100;
 
 export function MindMapDownloadLink({
   className,
@@ -50,47 +46,6 @@ export function MindMapDownloadLink({
       <DownloadIcon aria-hidden="true" />
       {label ?? <span className="sr-only">{t("Download")}</span>}
     </a>
-  );
-}
-
-function ZoomControls({
-  onFit,
-  onZoomIn,
-  onZoomOut,
-  scale,
-}: {
-  onFit: () => void;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  scale: number;
-}) {
-  const t = useExtracted();
-
-  return (
-    <div className="flex items-center justify-center gap-2 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <Button disabled={scale <= 1} onClick={onZoomOut} size="icon-bar" variant="outline">
-        <MinusIcon aria-hidden="true" />
-        <span className="sr-only">{t("Zoom out")}</span>
-      </Button>
-
-      <Button
-        aria-label={t("Fit to screen")}
-        disabled={scale <= 1}
-        onClick={onFit}
-        size="bar"
-        variant="outline"
-      >
-        <ScanIcon aria-hidden="true" data-icon="inline-start" />
-        <span aria-hidden="true" className="font-mono text-xs tabular-nums">
-          {Math.round(scale * PERCENT)}%
-        </span>
-      </Button>
-
-      <Button disabled={scale >= MAX_SCALE} onClick={onZoomIn} size="icon-bar" variant="outline">
-        <PlusIcon aria-hidden="true" />
-        <span className="sr-only">{t("Zoom in")}</span>
-      </Button>
-    </div>
   );
 }
 
@@ -135,7 +90,7 @@ function ZoomFrame({
         )}
       </div>
 
-      <ZoomControls onFit={fit} onZoomIn={zoomIn} onZoomOut={zoomOut} scale={view.scale} />
+      <ZoomDialogControls onFit={fit} onZoomIn={zoomIn} onZoomOut={zoomOut} scale={view.scale} />
     </>
   );
 }
@@ -195,7 +150,6 @@ export function MindMapViewer({
   save: MindMapSave;
   title: string;
 }) {
-  const t = useExtracted();
   const descriptionId = useId();
   const alt = useMindMapAlt({ outline, title });
   const barButton = buttonVariants({ edge: "end", size: "icon-bar", variant: "ghost" });
@@ -203,7 +157,7 @@ export function MindMapViewer({
   const zoom = usePanZoom({ active: open && image !== null && !asText });
 
   return (
-    <Dialog
+    <ZoomDialog
       onOpenChange={(isOpen) => {
         if (!isOpen) {
           zoom.fit();
@@ -214,54 +168,31 @@ export function MindMapViewer({
       }}
       open={open}
     >
-      <DialogPortal>
-        <DialogPopup
-          className="data-open:animate-in data-open:fade-in data-closed:animate-out data-closed:fade-out fixed inset-0 z-50 flex flex-col duration-150 motion-reduce:animate-none"
-          data-slot="mind-map-viewer"
-        >
-          <header className="flex items-center gap-2 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
-            <DialogClose render={<Button edge="start" size="icon-bar" variant="ghost" />}>
-              <XIcon aria-hidden="true" />
-              <span className="sr-only">{t("Close")}</span>
-            </DialogClose>
+      <ZoomDialogPopup data-slot="mind-map-viewer">
+        <ZoomDialogHeader>
+          <ZoomDialogTitle>{title}</ZoomDialogTitle>
 
-            <DialogTitle
-              className={cn(
-                "line-clamp-2 min-w-0 flex-1 text-center text-balance",
-                TASK_TITLE_CLASS,
-              )}
-            >
-              {title}
-            </DialogTitle>
+          {image && outline && <AsTextToggle onChange={setAsText} pressed={asText} />}
+          <MindMapSaveButton {...save} labelled={false} size="icon-bar" variant="ghost" />
+          {image && <MindMapDownloadLink className={barButton} image={image} title={title} />}
+        </ZoomDialogHeader>
 
-            {image && outline && <AsTextToggle onChange={setAsText} pressed={asText} />}
-            <MindMapSaveButton {...save} labelled={false} size="icon-bar" variant="ghost" />
-            {image && <MindMapDownloadLink className={barButton} image={image} title={title} />}
-          </header>
+        <ZoomDialogDescription zoomable={Boolean(image && !asText)}>{alt}</ZoomDialogDescription>
+        {image && <MindMapDescription id={descriptionId} outline={outline} />}
 
-          <DialogDescription className="sr-only">
-            {image && !asText
-              ? `${alt} ${t("Pinch, scroll or use + and - to zoom; drag or use the arrows to move.")}`
-              : alt}
-          </DialogDescription>
-          {image && <MindMapDescription id={descriptionId} outline={outline} />}
+        {image && !asText && (
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <ZoomFrame
+              alt={alt}
+              descriptionId={outline ? descriptionId : undefined}
+              image={image}
+              zoom={zoom}
+            />
+          </div>
+        )}
 
-          {image && !asText && (
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <ZoomFrame
-                alt={alt}
-                descriptionId={outline ? descriptionId : undefined}
-                image={image}
-                zoom={zoom}
-              />
-            </div>
-          )}
-
-          {(!image || asText) && outline && (
-            <OutlinePane outline={outline} pictureFailed={!image} />
-          )}
-        </DialogPopup>
-      </DialogPortal>
-    </Dialog>
+        {(!image || asText) && outline && <OutlinePane outline={outline} pictureFailed={!image} />}
+      </ZoomDialogPopup>
+    </ZoomDialog>
   );
 }

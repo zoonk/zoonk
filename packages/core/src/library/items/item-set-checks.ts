@@ -3,9 +3,12 @@ import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import {
   type ChartVisual,
   type LessonVisual,
+  type MapVisual,
   type PlotVisual,
 } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
+import { writtenFractionDigits } from "@zoonk/utils/localized-number";
+import { formatWithUnit } from "@zoonk/utils/math-answer";
 import { normalizeString, replaceEmDashes, segmentWords } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { findUnrenderedText } from "@zoonk/utils/unrendered-text";
@@ -13,6 +16,7 @@ import { drawWrittenVisual } from "../quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
 import { type DataTables } from "../quality/_utils/table-cells";
 import { getChartProblems } from "../quality/_utils/visual-references";
+import { normalizeMapVisual } from "../quality/map-visuals";
 
 export const MIN_SET_QUESTIONS = 2;
 
@@ -22,12 +26,27 @@ const WORD_LIMITS = {
   text: { max: 450, min: 90 },
 };
 
-/** Evidence quotes the stimulus word for word, so both get the same repairs. */
 function repairQuotable(text: string): string {
   return wrapBareLatex({ layout: "blocks", text: replaceEmDashes(text) });
 }
 
-export function repairWrittenItemSet(set: WrittenItemSet): WrittenItemSet {
+function repairVisual({
+  language,
+  visual,
+}: {
+  language: string;
+  visual: WrittenItemSet["visual"];
+}): WrittenItemSet["visual"] {
+  return visual?.kind === "map" ? normalizeMapVisual({ language, visual }) : visual;
+}
+
+export function repairWrittenItemSet({
+  language,
+  set,
+}: {
+  language: string;
+  set: WrittenItemSet;
+}): WrittenItemSet {
   const kind = set.visual ? "chart" : set.kind;
 
   return {
@@ -39,6 +58,7 @@ export function repairWrittenItemSet(set: WrittenItemSet): WrittenItemSet {
     })),
     text: repairQuotable(set.text),
     title: set.title === null ? null : replaceEmDashes(set.title),
+    visual: repairVisual({ language, visual: set.visual }),
   };
 }
 
@@ -63,13 +83,13 @@ function normalizeEvidence(text: string): string {
   return normalizeString(text).replace(/[.…]+$/u, "");
 }
 
-function checkStimulus(set: DrawnItemSet): string[] {
+function checkStimulus({ language, set }: { language: string; set: DrawnItemSet }): string[] {
   const words = segmentWords(set.text).length;
   const limits = WORD_LIMITS[set.kind];
 
   return [
     set.kind === "chart" && !set.visual && "A chart set has no chart.",
-    set.visual ? getChartProblems(set.visual) : [],
+    set.visual ? getChartProblems({ language, visual: set.visual }) : [],
     findUnboundSourceCredit({ texts: [set.title ?? "", set.text], visual: set.visual }),
     set.kind !== "chart" && findPlaceholderText(set.text),
     words < limits.min && `The ${set.kind} has ${words} words, fewer than ${limits.min}.`,
@@ -104,27 +124,92 @@ function getVisibleChartLabels(visual: ChartVisual | PlotVisual): (string | null
   ];
 }
 
-function hasEvidence({ evidence, set }: { evidence: string; set: DrawnItemSet }): boolean {
+function formatNumbers({ language, value }: { language: string; value: number }): string[] {
+  return [...new Set([String(value), value.toLocaleString(language)])];
+}
+
+function getVisibleMapLabels({
+  language,
+  visual,
+}: {
+  language: string;
+  visual: MapVisual;
+}): string[] {
+  const regions = visual.classes.flatMap((item) => item.regions);
+
+  const valued = regions.flatMap((region) =>
+    region.value === null
+      ? []
+      : [
+          ...formatNumbers({ language, value: region.value }).flatMap((number) => [
+            number,
+            `${number}${visual.unit ?? ""}`,
+            `${number} ${visual.unit ?? ""}`,
+          ]),
+          formatWithUnit({
+            locale: language,
+            maximumFractionDigits: writtenFractionDigits(region.value),
+            unit: visual.unit,
+            value: region.value,
+          }),
+        ].flatMap((shown) => [
+          `${region.name} ${shown}`,
+          `${region.name}: ${shown}`,
+          `${region.name}, ${shown}`,
+          `${region.name} (${shown})`,
+        ]),
+  );
+
+  return [
+    ...visual.classes.map((item) => item.label),
+    ...regions.map((region) => region.name),
+    ...valued,
+  ];
+}
+
+function quotesLabel({
+  labels,
+  quoted,
+}: {
+  labels: readonly (string | null)[];
+  quoted: string;
+}): boolean {
+  return (
+    quoted.length > 0 &&
+    labels.some((label) => label !== null && normalizeEvidence(repairQuotable(label)) === quoted)
+  );
+}
+
+function hasEvidence({
+  evidence,
+  language,
+  set,
+}: {
+  evidence: string;
+  language: string;
+  set: DrawnItemSet;
+}): boolean {
   const visual = set.visual;
   const quoted = normalizeEvidence(evidence);
 
+  if (visual?.kind === "map") {
+    return quotesLabel({ labels: getVisibleMapLabels({ language, visual }), quoted });
+  }
+
   if (visual?.kind === "plot" || visual?.kind === "chart") {
-    return (
-      quoted.length > 0 &&
-      getVisibleChartLabels(visual).some(
-        (label) => label !== null && normalizeEvidence(repairQuotable(label)) === quoted,
-      )
-    );
+    return quotesLabel({ labels: getVisibleChartLabels(visual), quoted });
   }
 
   return set.kind === "chart" || (quoted.length > 0 && normalizeString(set.text).includes(quoted));
 }
 
 function checkQuestion({
+  language,
   question,
   set,
   skillCount,
 }: {
+  language: string;
   question: WrittenItemSet["questions"][number];
   set: DrawnItemSet;
   skillCount: number;
@@ -132,26 +217,32 @@ function checkQuestion({
   return [
     (question.skill < 1 || question.skill > skillCount) &&
       `Tests skill ${question.skill}, which isn't one of the ${skillCount} skills.`,
-    !hasEvidence({ evidence: question.evidence, set }) && "Its evidence isn't in the stimulus.",
+    !hasEvidence({ evidence: question.evidence, language, set }) &&
+      "Its evidence isn't in the stimulus.",
   ].filter((problem) => typeof problem === "string");
 }
 
 export type ItemSetCheck = { questions: string[][]; set: string[] };
 
 export function checkWrittenItemSet({
+  language,
   set,
   skillCount,
 }: {
+  language: string;
   set: DrawnItemSet;
   skillCount: number;
 }): ItemSetCheck {
-  const questions = set.questions.map((question) => checkQuestion({ question, set, skillCount }));
+  const questions = set.questions.map((question) =>
+    checkQuestion({ language, question, set, skillCount }),
+  );
+
   const passing = questions.filter((problems) => problems.length === 0).length;
 
   return {
     questions,
     set: [
-      ...checkStimulus(set),
+      ...checkStimulus({ language, set }),
       ...(passing < MIN_SET_QUESTIONS
         ? [`Has ${passing} askable questions, fewer than ${MIN_SET_QUESTIONS}.`]
         : []),

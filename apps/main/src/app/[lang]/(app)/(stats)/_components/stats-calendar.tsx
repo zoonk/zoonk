@@ -18,12 +18,12 @@ import {
 } from "@zoonk/ui/components/contribution-calendar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import {
-  CONTRIBUTION_CALENDAR_DAYS_PER_WEEK,
   getContributionCalendarKeyboardStartDate,
   getContributionCalendarMonthDate,
   getContributionCalendarWeekKey,
   groupContributionCalendarDaysByWeek,
 } from "@zoonk/utils/contribution-calendar";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { formatIsoDate, formatWeekdayName } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
 
@@ -109,7 +109,7 @@ export async function StatsCalendar({
     };
   });
 
-  const weekdays = Array.from({ length: CONTRIBUTION_CALENDAR_DAYS_PER_WEEK }, (_, weekday) => ({
+  const weekdays = Array.from({ length: DAYS_PER_WEEK }, (_, weekday) => ({
     label: weekday % 2 === 1 ? formatWeekdayName({ locale, weekday, width: "short" }) : "",
     weekday,
   }));

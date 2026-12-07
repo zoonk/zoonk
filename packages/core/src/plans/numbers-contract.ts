@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 import { ownLevelSchema } from "../learner/placement/placement-contract";
 
@@ -42,7 +43,7 @@ export const planNumbersSchema = z
       targetDate: z.iso.date().nullable(),
       weekdayMinutes: z
         .array(z.int().nonnegative())
-        .length(7)
+        .length(DAYS_PER_WEEK)
         .describe(
           "Sunday first. Selected study days and distinct weekend time, before light weeks.",
         ),

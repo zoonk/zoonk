@@ -43,6 +43,7 @@
   "questions_set_place_audio": "084c22565b293651337c4cbe606f42820bb8aa2cb545b62dfe9e3b6034ee06e8",
   "questions_set_place_case": "1ede0044bf58b2cdcfb914a61321ad1a64e56b71f6b2c9b4d7a8aa935c4e80c9",
   "questions_set_place_chart": "d670e2718fe59cde64405ba035d299d0c125345252b17227acfdf5c19883f879",
+  "questions_set_place_map": "9eff3c4d4575fbfbaa31a6fdfdd799d85684e9820cfbb14be940a0eb788ec550",
   "questions_set_place_text": "c0382cceb118a4a6c103db9baafeea9db35cb585552bad64f5eaaa5016ae52a9",
   "questions_show_less": "8fd0c7dab6e58cc423527e99c518ca1e94f96d16d1dcb644ce6341496f32bef9",
   "questions_true": "3150be553b23ce1b6330ca3b4a691f4ddce254f1280c4447f4211f6f96cc5235",
@@ -102,6 +103,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_audio">이 녹음에 관한 %1$d번째 문제(총 %2$d문제)</string>
     <string name="questions_set_place_case">이 사례에 관한 %1$d번째 문제(총 %2$d문제)</string>
     <string name="questions_set_place_chart">이 도표에 관한 %1$d번째 문제(총 %2$d문제)</string>
+    <string name="questions_set_place_map">이 지도 문제 %2$d개 중 %1$d번</string>
     <string name="questions_set_place_text">이 지문에 관한 %1$d번째 문제(총 %2$d문제)</string>
     <string name="questions_placement_note">계획을 다듬고 있어요. 여기서 틀려도 오답 노트에 저장되지 않아요.</string>
     <string name="questions_quoted_source">기출문제 · %1$s</string>

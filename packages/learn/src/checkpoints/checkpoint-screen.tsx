@@ -3,6 +3,7 @@
 import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
 import { useMemo, useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { usePreloadBaseMaps } from "../maps/base-map-store";
 import { type CheckpointHrefs, CheckpointProvider } from "./checkpoint-context";
 import { type CheckpointAnswer } from "./checkpoint-duel-state";
 import { CheckpointDuelView } from "./checkpoint-duel-view";
@@ -46,6 +47,7 @@ export function CheckpointScreen({
   hrefs: CheckpointHrefs;
   soundsEnabled: boolean;
 }) {
+  usePreloadBaseMaps(checkpoint);
   const given = useAnswersGiven(actions);
   const duel = useCheckpointDuel({ actions: given.actions, checkpoint });
 

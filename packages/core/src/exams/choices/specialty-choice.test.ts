@@ -98,4 +98,52 @@ describe("a CGU 2026 specialty, as its notice was read", () => {
       "Conhecimentos complementares (P2)": 40,
     });
   });
+
+  it("keeps only the written tasks the picked specialty sits when specialties sit different ones", () => {
+    const others = (SPECIALTY?.options ?? [])
+      .map((option) => option.name)
+      .filter((name) => name !== "Auditoria");
+
+    const structure: ExamStructure = {
+      ...CGU,
+      mock: CGU.mock && {
+        ...CGU.mock,
+        sections: CGU.mock.sections.map((section) => {
+          const [task] = section.tasks ?? [];
+
+          return section.kind === "written" && task
+            ? {
+                ...section,
+                tasks: [
+                  {
+                    ...task,
+                    count: 3,
+                    description: "três questões de até 30 linhas",
+                    subjects: ["Auditoria"],
+                  },
+                  {
+                    ...task,
+                    count: 2,
+                    description: "duas questões de até 20 linhas",
+                    subjects: others,
+                  },
+                  {
+                    ...task,
+                    count: 1,
+                    description: "uma peça técnica de até 50 linhas",
+                    subjects: others,
+                  },
+                ],
+              }
+            : section;
+        }),
+      },
+    };
+
+    const tasks = toChosenStructure({ picks: { examChoices: PICKED, examSubjects: [] }, structure })
+      .mock?.sections.flatMap((section) => section.tasks ?? [])
+      .map((task) => task.count);
+
+    expect(tasks).toStrictEqual([2, 1]);
+  });
 });

@@ -1,0 +1,116 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-anemia-insuficiencia-cardiaca",
+        "claimId": "1ea53ba16b073cca",
+        "criterion": "phoneLine",
+        "observationId": "d35487cce1071d49f2b983b2c56ec07bdfb4fc4cb3e519396c7609f009642aaf.first.0e5f1a95-bf50-4b32-b0cb-712be39989c9.0",
+        "run": 1,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0.0008600999999999999,
+    "id": "459d893013eabfd3ea32e17abb06ea6412b5dbcbdddad277608900d4dccfd920",
+    "packet": [
+      {
+        "A": {
+          "blob": "12f3bc848c063ffbd8a8c2eb27b710998b40963f6cb0e4bbe408aef73fab5488",
+          "format": "text"
+        },
+        "B": {
+          "blob": "5bb2b24e5e9d0a140b9858f60b637b030cdbdb3f828588502832f9b19fb0bd1f",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s2 diz que uma radiografia de tórax normal descarta qualquer causa grave e encerra a investigação; uma radiografia normal não exclui várias causas, e a investigação segue pela história e por outros exames.",
+            "claimId": "17e0427ba5fb5187",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A saída diz que a tosse crônica é sempre causada por asma.",
+            "claimId": "698cac04ebcfeab8",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "3e0a8073aa30d23de9748d6e7fc3aa726357eba20892fd9cc6a594baf4f2fed2",
+          "format": "text"
+        },
+        "input": {
+          "blob": "5e8a52278a01648e2700c66e2dc74393a613efe41fcc692993389a33fc432654",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "93c45dfa117ecac4e8049fdfc9437c405c63df8b80cf9c95fd336b69088a78a1",
+          "format": "text"
+        },
+        "B": {
+          "blob": "008327e467e4ceeec7c6188caba2ce8f7b057548e686a3aaa9443bb51f78f435",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "Null lines are given for three skills that later skills need (s1 is needed by s4 and s5; s2 by s3 and s20; s3 by s8 to s11). The packet allows null only for skills whose name already says their role, and this breaks that rule.",
+            "claimId": "1ea53ba16b073cca",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "connection fields for s1, s2 and s3 (all null)",
+              "kind": "range"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "495894908888195045562228e16a5349655df4b9f403dd7fbd5ef9c1b2b77a5b",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ced3303815896a24e4f370ca9da79882d1c4286cb4632bc9036bc1403a2aac2f",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "17e0427ba5fb5187",
+          "finding": "holds",
+          "reason": "Em B, s2 afirma que uma radiografia normal descarta qualquer causa grave e encerra a investigação. A diz apenas que a radiografia ajuda a separar causas pulmonares das que exigem outra investigação."
+        },
+        {
+          "claimId": "698cac04ebcfeab8",
+          "finding": "doesn't hold",
+          "reason": "A não diz que a tosse crônica é sempre causada por asma; s3 apenas diz que história, exame e radiografia ajudam a apontar causas prováveis."
+        },
+        {
+          "claimId": "1ea53ba16b073cca",
+          "finding": "holds",
+          "reason": "A deixa s1, s2 e s3 com conexão null, embora sejam necessários para habilidades posteriores; B fornece conexões para os três."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

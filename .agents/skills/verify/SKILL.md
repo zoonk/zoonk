@@ -45,7 +45,7 @@ You can't unsee how you built the change. For anything beyond a small fix, revie
 - **Security:** a [security researcher](references/security.md) only when the diff touches entry points (actions, routes, the API), auth, learner data, spend (model calls, uploads) or dependencies.
 - **What a learner sees:** one UX reviewer on a design model, only when the change alters a screen, a flow or what a learner reads. It first reads step 7's numbered pictures blind, then walks the change as step 6's personas, with the [designer](references/review-designer.md) checklist, so one agent reads every screen once instead of separate readers.
 
-Each tries to break the change and reports only what it can show or trace ([evidence before findings](../zoonk-code-review/SKILL.md#evidence-before-findings)). The builder fixes what they find.
+Each tries to break the change and reports only what it can show or trace ([evidence before findings](../zoonk-code-review/SKILL.md#evidence-before-findings)). The builder [weighs](../zoonk-code-review/SKILL.md#weigh-a-finding) what they find and fixes what's worth it.
 
 ## 6. Walk it as learners
 

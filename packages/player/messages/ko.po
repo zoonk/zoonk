@@ -1644,6 +1644,11 @@ msgid "Map of Asia"
 msgstr "아시아 지도"
 
 #: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "PPNVQb"
+msgid "Map of Brazil by region"
+msgstr "브라질 지역별 지도"
+
+#: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "Msgbym"
 msgid "Map of Brazil by state"
 msgstr "브라질 주별 지도"
@@ -3692,8 +3697,9 @@ msgctxt "J2sgEz"
 msgid "Show the map as"
 msgstr "마인드맵 보기 방식"
 
+#. [display-mode] Option that displays the mind map as a diagram.
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "zuqMfZ"
+msgctxt "mindMapDiagramMode"
 msgid "Map"
 msgstr "맵"
 
@@ -4226,6 +4232,11 @@ msgstr "이 답을 차근차근 설명해 주세요"
 msgctxt "hE0dmj"
 msgid "What will I be able to do after this chapter?"
 msgstr "이 챕터를 마치면 뭘 할 수 있나요?"
+
+#: src/questions/use-tutor-suggestions.ts
+msgctxt "R4-YWM"
+msgid "Why am I studying this?"
+msgstr "이걸 왜 공부하고 있나요?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "CIXN98"

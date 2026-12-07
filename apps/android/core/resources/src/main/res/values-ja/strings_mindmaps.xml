@@ -218,6 +218,7 @@
     <string name="mindmaps_zoom">拡大する</string>
     <string name="mindmaps_map_gone">このマップは利用できなくなりました。</string>
     <string name="mindmaps_shown_as">マップの表示方法</string>
+    <!-- [display-mode] The study screen's switch: shows a map as a diagram. -->
     <string name="mindmaps_shown_map">マップ</string>
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">テキスト</string>

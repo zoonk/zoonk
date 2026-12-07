@@ -19,6 +19,7 @@
     "./prisma/seed": "./src/prisma/seed/index.ts",
     "./prisma/seed/_utils/localize": "./src/prisma/seed/_utils/localize.ts",
     "./prisma/seed/emails": "./src/prisma/seed/emails.ts",
+    "./prisma/seed/learners/personas/pedro-narrow": "./src/prisma/seed/learners/personas/pedro-narrow.ts",
     "./prisma/seed/learners/seed-personas": "./src/prisma/seed/learners/seed-personas.ts",
     "./schema": "./src/schema.ts",
     "./server-database-url": "./src/server-database-url.ts",

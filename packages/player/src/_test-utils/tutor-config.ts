@@ -1,7 +1,7 @@
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { type LessonTutorConfig } from "../lesson/lesson-player-types";
+import { PreviewLink } from "../preview/preview-link";
 import { type LessonQuestionNavigation } from "../questions/lesson-question-navigation";
-import { TestLink } from "./render-lesson-player";
 import { TUTOR_API_URL, TUTOR_AUTHORIZATION } from "./tutor-api";
 
 const TEST_BUDDY: NonNullable<LessonTutorConfig["buddy"]> = {
@@ -33,7 +33,7 @@ export function buildTutor(
       getHeaders: () => Promise.resolve({ Authorization: TUTOR_AUTHORIZATION }),
     },
     navigation: {
-      linkComponent: TestLink,
+      linkComponent: PreviewLink,
       loginHref: "/login",
       subscriptionHref: "/subscription",
       ...navigation,

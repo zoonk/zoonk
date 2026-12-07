@@ -240,6 +240,7 @@
     <string name="mindmaps_zoom">Ampliar</string>
     <string name="mindmaps_map_gone">Este mapa ya no está disponible.</string>
     <string name="mindmaps_shown_as">Ver el mapa como</string>
+    <!-- [display-mode] The study screen's switch: shows a map as a diagram. -->
     <string name="mindmaps_shown_map">Mapa</string>
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Texto</string>

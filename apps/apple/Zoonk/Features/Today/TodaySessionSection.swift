@@ -116,10 +116,21 @@ struct TodaySessionSection: View {
     }
 
     if let next {
-      // The next block grows: its title a size up, its subject and its test on a line of their own.
+      // The next block grows: its title a size up, what it settles in a narrow goal's question,
+      // then its subject and its test on a line of their own.
       UnderBlockTitle(spacing: 10) {
         blockButton(next, isNext: true)
           .contentShape(.rect)
+
+        // A tap on the sentence opens the lesson, as main's lets it through to the row's target;
+        // VoiceOver still reads it as its own line after the row.
+        NextConnection(block: next, view: view)
+          .contentShape(.rect)
+          .onTapGesture {
+            if opens(next), busy == nil || busy == .block(next.position) {
+              open(next, false)
+            }
+          }
 
         NextBlockLine(block: next, view: view) { chapterID in
           router.open(.testOut(chapterId: chapterID))
@@ -168,9 +179,7 @@ struct TodaySessionSection: View {
       isBusy: busy == .block(block.position), failed: failed == .block(block.position))
 
     rowWithOptions(block) {
-      if block.screen != .unknown && block.waitReason == nil && !block.preparing
-        && !view.cappedPositions.contains(block.position)
-      {
+      if opens(block) {
         Button {
           open(block, false)
         } label: {
@@ -183,6 +192,11 @@ struct TodaySessionSection: View {
         row
       }
     }
+  }
+
+  private func opens(_ block: StudyBlock) -> Bool {
+    block.screen != .unknown && block.waitReason == nil && !block.preparing
+      && !view.cappedPositions.contains(block.position)
   }
 
   private func rowWithOptions<Row: View>(_ block: StudyBlock, @ViewBuilder row: () -> Row)
@@ -541,6 +555,8 @@ extension HorizontalAlignment {
 /// studied.
 struct BlockRow: View {
   @Environment(TodayStore.self) private var today
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibility
 
   let block: StudyBlock
   let view: TodayView?
@@ -555,11 +571,18 @@ struct BlockRow: View {
       words: block.displayTitle, aside: block.unitCallSituation, marks: titleMarks)
     let titleStyle: TypeStyle = isNext ? .nextBlockTitle : .rowTitle
 
+    // The next row is a title, its sentence and its chip line, so its mark keeps to the title's
+    // first line when the title wraps, as main's does (craft E5).
     RowLayout(
-      alignment: failed ? .firstTextBaseline : .center,
+      alignment: failed || isNext ? .firstTextBaseline : .center,
       valuePart: isLocked ? .glyphs : .text(Text(studyDuration(minutes: block.estimatedMinutes)))
     ) {
-      mark
+      if isNext {
+        let capHeight = titleStyle.uiFont(dynamicTypeSize, legibility: legibility).capHeight
+        mark.alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
+      } else {
+        mark
+      }
     } words: {
       VStack(alignment: .leading, spacing: 2) {
         title
@@ -739,6 +762,27 @@ private struct BlockRowTitle: View {
   }
 }
 
+/// Main's `NextConnection`: a narrow goal's next lesson says what it settles in the learner's
+/// question before they start it, since the lesson itself was written for everyone who needs that
+/// skill.
+private struct NextConnection: View {
+  @Environment(TodayStore.self) private var today
+
+  let block: StudyBlock
+  let view: TodayView
+
+  var body: some View {
+    if block.kind == .learn, !block.reinforcement, let goalConnection = block.goalConnection,
+      !today.isGettingReady(block, in: view)
+    {
+      Text(goalConnection)
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}
+
 /// Main's `NextLine`: the next block's second line, its subject where the day mixes subjects, why
 /// its writing can't start today, and its test.
 struct NextBlockLine: View {
@@ -771,8 +815,7 @@ struct NextBlockLine: View {
       HStack(spacing: 8) {
         if let subject {
           Text(subject)
-            .chip(filled: true, fill: .surface3)
-            .foregroundStyle(Color(.foreground))
+            .chip(filled: true, fill: .surface3, foreground: Color(.foreground))
         }
 
         if let refusal {
@@ -825,20 +868,22 @@ struct NextBlockLine: View {
   }
 }
 
-/// A row over a line that starts where the row's title does and ends where the row does, so the
-/// line never pushes the row wider than its cell.
+/// A row over lines that start where the row's title does and end where the row does, so a line
+/// never pushes the row wider than its cell. A line with nothing to show takes no room. The row
+/// keeps its own height whatever height the list offers, since it would grow to fill it and push
+/// its lines past the cell.
 private struct UnderBlockTitle: Layout {
   var spacing: CGFloat
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard let row = subviews.first else { return .zero }
 
-    let rowSize = row.sizeThatFits(proposal)
+    let rowSize = row.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
     let width = proposal.width ?? rowSize.width
-    let line = lineSize(subviews, row: row, width: width)
+    let lines = lineHeights(subviews, proposal: lineProposal(row: row, width: width))
 
     return CGSize(
-      width: width, height: rowSize.height + (line.height > 0 ? spacing + line.height : 0))
+      width: width, height: lines.reduce(rowSize.height) { $0 + spacing + $1 })
   }
 
   func placeSubviews(
@@ -847,23 +892,31 @@ private struct UnderBlockTitle: Layout {
     guard let row = subviews.first else { return }
 
     let rowProposal = ProposedViewSize(width: bounds.width, height: nil)
-    let rowDimensions = row.dimensions(in: rowProposal)
     row.place(at: bounds.origin, proposal: rowProposal)
 
-    guard subviews.count > 1 else { return }
+    let proposal = lineProposal(row: row, width: bounds.width)
+    let inset = bounds.width - (proposal.width ?? bounds.width)
+    var top = bounds.minY + row.dimensions(in: rowProposal).height
 
-    let inset = min(max(0, rowDimensions[.blockTitle]), bounds.width)
-    subviews[1].place(
-      at: CGPoint(x: bounds.minX + inset, y: bounds.minY + rowDimensions.height + spacing),
-      proposal: ProposedViewSize(width: bounds.width - inset, height: nil))
+    for line in subviews.dropFirst() {
+      let height = line.sizeThatFits(proposal).height
+
+      guard height > 0 else { continue }
+
+      line.place(at: CGPoint(x: bounds.minX + inset, y: top + spacing), proposal: proposal)
+      top += spacing + height
+    }
   }
 
-  private func lineSize(_ subviews: Subviews, row: LayoutSubview, width: CGFloat) -> CGSize {
-    guard subviews.count > 1 else { return .zero }
-
+  /// The room from the row's title to its end.
+  private func lineProposal(row: LayoutSubview, width: CGFloat) -> ProposedViewSize {
     let inset = min(
       max(0, row.dimensions(in: ProposedViewSize(width: width, height: nil))[.blockTitle]), width)
-    return subviews[1].sizeThatFits(ProposedViewSize(width: width - inset, height: nil))
+    return ProposedViewSize(width: width - inset, height: nil)
+  }
+
+  private func lineHeights(_ subviews: Subviews, proposal: ProposedViewSize) -> [CGFloat] {
+    subviews.dropFirst().map { $0.sizeThatFits(proposal).height }.filter { $0 > 0 }
   }
 }
 

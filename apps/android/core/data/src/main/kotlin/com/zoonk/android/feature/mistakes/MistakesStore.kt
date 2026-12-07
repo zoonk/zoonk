@@ -9,6 +9,8 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepAnswer
@@ -67,6 +69,7 @@ interface MistakesApi {
 
 class LiveMistakesApi(
     private val api: ApiClients,
+    private val maps: BaseMaps,
 ) : MistakesApi {
     override suspend fun practice(
         session: AuthenticatedSession,
@@ -86,7 +89,7 @@ class LiveMistakesApi(
                 includeAllFormats =
                     com.zoonk.api.apis.MistakesApi.IncludeAllFormatsGetCurrentUserMistakePractice.TRUE,
             )
-    }
+    }.let { maps.prepareFor(it) }
 
     override suspend fun answer(
         session: AuthenticatedSession,

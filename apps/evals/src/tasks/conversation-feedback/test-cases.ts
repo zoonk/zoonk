@@ -294,4 +294,32 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
       ],
     },
   },
+  {
+    expectations: `A2 German speaker who ordered white wine and soup in US English and reached both objectives. The fix is a small one ("I become the soup" should be "I'll have the soup": German "bekommen" means "get"). Pronunciation words are optional; "wine" or "white" fits, since Germans often say an English "w" as "v" and "wine" is heard as "vine". A respelling, read aloud as a German would, comes out close to the word: "UAIN", never "WAIN", which a German says as "vine". In German.`,
+    id: "de-en-a2-white-wine",
+    userInput: {
+      learnerLanguage: "de",
+      level: "A2",
+      objectivesMet: ["Order a drink", "Order food"],
+      scenario: {
+        characterName: "Megan",
+        objectives: [
+          goal("Order a drink", "Bestelle etwas zu trinken."),
+          goal("Order food", "Bestelle etwas zu essen."),
+        ],
+        situation: "Du sitzt in einem Restaurant in Boston, und Megan nimmt deine Bestellung auf.",
+        title: "Im Restaurant bestellen",
+      },
+      targetLanguage: "en",
+      turns: [
+        character("Hi, I'm Megan. What can I get you to drink?"),
+        learner("A glass of white wine, please."),
+        character("Sure. And are you ready to order some food?"),
+        learner("Yes, I become the soup, please."),
+        character("Great choice. Anything else?"),
+        learner("No, thank you. That's all."),
+        character("Perfect, I'll be right back with your wine."),
+      ],
+    },
+  },
 ];

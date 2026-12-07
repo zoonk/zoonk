@@ -2,6 +2,7 @@
 
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
+import { clamp } from "@zoonk/utils/clamp";
 import { useExtracted } from "next-intl";
 import {
   ActivityCanvas,
@@ -10,7 +11,6 @@ import {
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
 import { ActivityPlot } from "../_components/activity-plot";
-import { clamp } from "../_utils/snap-value";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { NumberLineDrawing } from "./number-line-drawing";
 import { jumpStops } from "./number-line-geometry";

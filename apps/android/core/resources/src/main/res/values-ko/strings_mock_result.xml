@@ -40,13 +40,13 @@
   "mock_result_keep_them": "68200615b855e6b78608b2c9fdaa33fba792622ee92fa082a91a474863d4898f",
   "mock_result_left_at_timeout": "ef07a7517c1817b6b5c5bd1e7c5b761a09a2a792d5f425e4593d248eeb87c420",
   "mock_result_left_blank": "242a1ee5a899d408e4be6752604fa945265070fe62af504db016b705e7b6172a",
-  "mock_result_left_out_choice": "54da0cf12ffdfa5749307a049b7064c6d9a6b0ed535a39b42107476e0d84c31f",
+  "mock_result_left_out_choice": "4a70bd2dc28ed4a221695c8aad1a3c3c9c4de3a739fd6992b95323a0dc2390df",
   "mock_result_left_out_listening": "fc28e3f9765a073743334e61c3bfe581b12137af55a889e0cf2a7b3263c9433b",
   "mock_result_left_out_named": "ba2828319e1ca34597c569518b97a52a89c0283e28c5645c6d8454c7c04c79b3",
   "mock_result_left_out_practical": "7ca83f06331c2c27e8311843f370b0606246b188e7fcaccd0d8aa84f7b76c055",
   "mock_result_left_out_practical_named": "7e2a1bf88b73699a67dda4e815ddf581cd99b880e5361b5556b659b34663e084",
   "mock_result_left_out_speaking": "f7094896072e2b8fc5d20bad8d98cc1888396052d4fdb7dad6c6ff02dd13a01d",
-  "mock_result_left_out_written_in_full": "5fcab0342d4b8268e2c89cceb6c84f25d7f771946cba44719b5ede6874f2de20",
+  "mock_result_left_out_written_in_full": "fd075eff2a5ab1617394b35fa3803f275e2a457b143e815924e3552e32d9ad78",
   "mock_result_more_topics": "c6b0f410eaa5c05d6fd983349e6ea97d32dc39aaa484efb8e365722129da96c5",
   "mock_result_needs_percent": "e5b0f55c692bf2d771329976b5d00a2692fe6b718c753e69d8cddf213ca22fa1",
   "mock_result_needs_points": "58605aa8ddcae3672efcb24cc23607c0d01a3c8ba6239cd09a0902a201f6a781",
@@ -75,6 +75,7 @@
   "mock_result_question": "612373a2f9b3afcb26d48885579cee2c87f527e4150f9c0a7845ed5b44602c5d",
   "mock_result_range": "0c50739762ddd0ea0ceef662d990212eebd03a9c271d9f36bf9c721364378493",
   "mock_result_range_estimated": "e69e45aba6ac36cc7d566693abf79e6cd1799ccce572d7191320ecfc48d29f7d",
+  "mock_result_raw_points": "11d3814383ce63ee8d6a2f63c8a92f567efa38ba10fd2df906ab73764a8b4a0c",
   "mock_result_reached_percent": "713a0d96ec188901219b93c1c57c5ba300d85de2eca530c1f17255c6485b05a3",
   "mock_result_reached_points": "6e51b2a3b163811eeb6e3f482e2736d10157bed31d036d8d4727078143c8e979",
   "mock_result_reached_points_decimal": "572f5d9458a3bb1e21eeb49ad64695bb8ecb41cbe8ff611e579962387c15db84",
@@ -91,6 +92,8 @@
   "mock_result_see_feedback": "8d2f0ee4e40b1e56f888e7f35d153296efb65acd8006b14813171420622241e5",
   "mock_result_short_points": "944fa042b0374aa0b31f22f3949939ba6a55ce4a2d2f99d0e4b54e0941d07292",
   "mock_result_short_points_decimal": "6788b42a165221c230c38085d2e8741ccfe1b1ebbdb2f753ddeb6ca87a95fe54",
+  "mock_result_shows_points": "d74b51723e7024a1564d1abfdea2ae87ec0c9d7dfe57ebe26a9944e88a8fd486",
+  "mock_result_shows_raw_points": "98aa79133dc8496aa18d24cd1b215d92c5756579cc7034dc922b7b15d2975a6e",
   "mock_result_shows_right": "1c8cb2a1ee8751b95eabe0e95452aead38078bc3d464fde5f55ce63e2ad6faa6",
   "mock_result_size_guide": "6cae207a51a4483662330ab3e8380b27f32fa369a031e3e1b0f59460e336cd45",
   "mock_result_size_material": "7d3407829148c9df30a735b6e2f15404b3a4dd903b09fca86b78eed3825e309b",
@@ -178,7 +181,9 @@
     <string name="mock_result_notice_scoring">실제 시험의 채점 방식: %1$s</string>
     <string name="mock_result_relative">실제 시험에서는 다른 응시자와 비교해 순위가 매겨져요.</string>
     <string name="mock_result_shows_right">이 모의고사는 몇 문제를 맞혔는지 보여 줘요.</string>
-    <string name="mock_result_left_out_written_in_full">전체 분량의 모의고사에만 %1$s 파트가 포함돼요.</string>
+    <string name="mock_result_shows_points">이 모의고사는 점수를 보여 줘요.</string>
+    <string name="mock_result_shows_raw_points">이 모의고사는 실제 시험에서 환산하기 전 원점수를 보여 줘요.</string>
+    <string name="mock_result_left_out_written_in_full">전체 모의고사에만 %1$s 파트가 있어요.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
     <string name="mock_result_left_out_named">아직 모의고사에는 %1$s(이)가 포함되지 않아요.</string>
     <string name="mock_result_left_out_listening">듣기는 아직 모의고사에 포함되지 않아요.</string>
@@ -187,7 +192,7 @@
     <string name="mock_result_left_out_practical_named">%1$s을(를) 모의고사에 포함할 수 없어요.</string>
     <string name="mock_result_left_out_practical">실기 시험은 모의고사에 포함할 수 없어요.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s은(는) 응시할 항목을 골라야 모의고사에 포함돼요.</string>
+    <string name="mock_result_left_out_choice">어떤 시험을 볼지 선택하기 전까지는 %1$s은(는) 모의고사에 포함되지 않아요.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="other">이번 모의고사는 %1$d문제였고, 실제 시험은 %2$s문제예요.</item>
@@ -205,6 +210,8 @@
     </plurals>
     <!-- The label under a mock's score when it's counted in the exam's own points. -->
     <string name="mock_result_points">점수</string>
+    <!-- Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score). -->
+    <string name="mock_result_raw_points">원점수</string>
     <!-- Points earned of the points possible, such as "182 of 260"; either can be a decimal. -->
     <string name="mock_result_points_of">%1$s/%2$s</string>
     <!-- A section of a mock's result: one row for each test of the exam, with its points and the least it must reach. -->
