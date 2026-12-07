@@ -6,6 +6,7 @@ import { formatExamName } from "../../exams/exam-name";
 import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type ExamStructure, examEditionSchema, examStructureSchema } from "./blueprint-contract";
 import { needsPastQuestions } from "./subject-questions";
+import { requireExamWording } from "./words/exam-publication";
 
 export type SubjectQuestionsLookup = {
   board: string | null;
@@ -83,6 +84,8 @@ export async function recordSubjectQuestions({
 
   await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, examBlueprintId);
+
+    await requireExamWording(tx, examBlueprintId, { structure: { pastQuestions } });
 
     await tx.$executeRaw`
       UPDATE exam_blueprints

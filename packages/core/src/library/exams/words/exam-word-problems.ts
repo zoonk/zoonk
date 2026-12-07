@@ -1,9 +1,11 @@
+import { findExamWordingProblems } from "@zoonk/ai/tasks/research/exam-word-translations";
 import { normalizeString } from "@zoonk/utils/string";
 import { matchAreasToSubjects } from "../../../exams/_utils/match-areas";
 import { type ExamStructure } from "../blueprint-contract";
+import { readTestedLanguage } from "../blueprint-language";
 import { toTopicKey } from "../topic-key";
 import { type ExamText } from "./exam-text";
-import { type ExamWords, localizeExam } from "./exam-words";
+import { type ExamWords, listExamWords, localizeExam } from "./exam-words";
 
 type Named = { localized: string; official: string };
 
@@ -136,13 +138,7 @@ function findMergedTopics({
  * Names are the keys plans, picks and areas store, so two of them a wording makes one would be
  * taken for each other. Empty when the wording keeps every name apart.
  */
-export function findExamWordProblems({
-  exam,
-  words,
-}: {
-  exam: ExamText;
-  words: ExamWords;
-}): string[] {
+function findExamWordProblems({ exam, words }: { exam: ExamText; words: ExamWords }): string[] {
   const official = exam.structure;
   const localized = localizeExam(exam, words).structure;
 
@@ -163,5 +159,33 @@ export function findExamWordProblems({
     ...findMergedTopics({ localized: localized.subjects, official: official.subjects }),
     ...findLostSubjects({ localized: localized.subjects, official: official.subjects }),
     ...findMismatchedSections({ localized, official, words }),
+  ];
+}
+
+export function changedWordingProblems({
+  exam,
+  language,
+  before,
+  after,
+}: {
+  exam: ExamText;
+  language: string;
+  before: ExamWords;
+  after: ExamWords;
+}) {
+  const known = new Set(findExamWordProblems({ exam, words: before }));
+
+  const lines = listExamWords(exam).flatMap((word) => {
+    const translation = after[word.text];
+    return translation && translation !== before[word.text] ? [{ ...word, translation }] : [];
+  });
+
+  return [
+    ...findExamWordProblems({ exam, words: after }).filter((problem) => !known.has(problem)),
+    ...findExamWordingProblems({
+      language,
+      lines,
+      testedLanguage: readTestedLanguage(exam.structure),
+    }),
   ];
 }

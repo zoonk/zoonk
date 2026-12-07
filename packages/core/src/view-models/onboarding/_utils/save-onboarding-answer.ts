@@ -1,5 +1,5 @@
-import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import "server-only";
 import { type Goal, type Plan, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -8,6 +8,7 @@ import { getLeastDailyBudget, splitDailyBudget } from "../../../goals/daily-budg
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { refreshTestSummary } from "../../../learner/placement/_utils/test-sitting";
+import { ensureGoalExamWords } from "../../../library/exams/words/ensure-exam-words";
 import { getPlanState } from "../../../plans/_utils/plan-context";
 import { type PlanOperation } from "../../../plans/plan-contract";
 import { fromIsoDate, toIsoDate } from "../../../plans/planner/plan-calendar";
@@ -180,6 +181,7 @@ export async function saveAnswerInputs({
       ? shareMinutes({ goalIds, minutes: input.weekendMinutes })
       : null;
 
+  await ensureGoalExamWords(goal);
   const changedGoalIds: string[] = [];
 
   const saved = await writeLearnerChange<OnboardingAnswerWrite>(

@@ -3,15 +3,17 @@ import {
   findChoiceOptionsLookup,
   recordChoiceOptions,
 } from "@zoonk/core/library/exams/record-choice-options";
+import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { publishWithExamWords } from "../publish-exam-words";
 
-export async function lookUpChoiceOptionsStep({
+async function findChoiceOptionsStep({
   analytics,
   examBlueprintId,
 }: {
   analytics: ResearchAnalytics;
   examBlueprintId: string;
-}): Promise<void> {
+}) {
   "use step";
 
   const lookup = await findChoiceOptionsLookup({ examBlueprintId });
@@ -26,11 +28,26 @@ export async function lookUpChoiceOptionsStep({
     today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
   });
 
-  await recordChoiceOptions({
+  return {
     board: data.board,
     edition: data.edition,
     examBlueprintId,
     options: data.options,
     source: data.source,
-  });
+  };
+}
+
+async function saveChoiceOptionsStep(input: Parameters<typeof recordChoiceOptions>[0]) {
+  "use step";
+  return checkedExamPublication(() => recordChoiceOptions(input));
+}
+
+export async function lookUpChoiceOptionsStep(
+  request: Parameters<typeof findChoiceOptionsStep>[0],
+) {
+  const finding = await findChoiceOptionsStep(request);
+
+  if (finding) {
+    await publishWithExamWords(() => saveChoiceOptionsStep(finding), request.analytics, "later");
+  }
 }

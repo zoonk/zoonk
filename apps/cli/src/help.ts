@@ -25,6 +25,9 @@ Staff (production data)
       --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
       --sum <field>                        Also add up a number field, in all or per group: "sum"
 
+Exam wording
+  staff word-exams                         Start wording existing learners’ exams and updating their plans.
+
 Written exam preparation repair
   staff repair-writing <blueprints|learners> [--after <cursor>] [--apply]
                                            Preview one page. --apply starts notice rereads
@@ -39,14 +42,6 @@ Exam goal repair
                                            exam taken as separate papers (such as "ЕГЭ по физике")
                                            as the goal's exam; --apply re-researches it and rebuilds
                                            the plan for that paper; finished lessons stay.
-
-Exam wording repair
-  staff repair-exam-names [--goal <goalId> | --exam <blueprintId>] [--after <goalId>] [--dry-run | --apply]
-                                           Preview skill ids, progress, picks and areas before and
-                                           after renaming a cross-language exam's stored wording.
-                                           --apply translates missing wording before renaming.
-                                           Without a target, scan all linked goals. Use --after
-                                           to resume an exam or the full scan after a goal.
 
 Goal breadth repair
   staff repair-goal-breadth <goalId> --breadth <bounded|field> [--apply]

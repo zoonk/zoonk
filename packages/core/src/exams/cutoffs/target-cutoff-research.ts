@@ -1,6 +1,8 @@
 import "server-only";
 import { type TargetCutoffFinding } from "@zoonk/ai/tasks/research/find-target-cutoff";
 import { prisma } from "@zoonk/db";
+import { requireExamWording } from "../../library/exams/words/exam-publication";
+import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { formatExamName } from "../exam-name";
 import { getCutoffTarget } from "./cutoff-target";
 
@@ -59,22 +61,34 @@ export async function recordTargetCutoff({
   lookup: TargetCutoffLookup;
   provenance: { model: string; promptVersion: string; runId: string };
 }): Promise<void> {
-  await prisma.targetCutoff.createMany({
-    data: {
-      edition: finding.edition,
-      examBlueprintId: lookup.examBlueprintId,
-      maxScore: finding.maxScore,
-      model: provenance.model,
-      promptVersion: provenance.promptVersion,
-      quota: finding.quota,
-      runId: provenance.runId,
-      score: finding.score,
-      sourceTitle: finding.source?.title ?? null,
-      sourceUrl: finding.source?.url ?? null,
-      status: finding.status,
-      targetKey: lookup.key,
-      year: lookup.year,
-    },
-    skipDuplicates: true,
+  await prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, lookup.examBlueprintId);
+
+    if (finding.status === "found") {
+      await requireExamWording(tx, lookup.examBlueprintId, {
+        captions: [finding.edition, finding.quota, finding.source?.title].flatMap((text) =>
+          text ? [{ kind: "cutoffCaption", text }] : [],
+        ),
+      });
+    }
+
+    await tx.targetCutoff.createMany({
+      data: {
+        edition: finding.edition,
+        examBlueprintId: lookup.examBlueprintId,
+        maxScore: finding.maxScore,
+        model: provenance.model,
+        promptVersion: provenance.promptVersion,
+        quota: finding.quota,
+        runId: provenance.runId,
+        score: finding.score,
+        sourceTitle: finding.source?.title ?? null,
+        sourceUrl: finding.source?.url ?? null,
+        status: finding.status,
+        targetKey: lookup.key,
+        year: lookup.year,
+      },
+      skipDuplicates: true,
+    });
   });
 }

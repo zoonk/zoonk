@@ -4,8 +4,7 @@
   - A unique constraint covering the columns `[exam_blueprint_id,language]` on the table `exam_skill_graphs` will be added. If there are existing duplicate values, this will fail.
 
 */
--- DropIndex
-DROP INDEX "exam_skill_graphs_exam_blueprint_id_key";
+-- The previous release still writes one graph per blueprint until its table becomes a view.
 
 -- AlterTable
 ALTER TABLE "exam_skill_graphs" ADD COLUMN     "language" VARCHAR(10);

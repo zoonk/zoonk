@@ -1,7 +1,8 @@
-import "server-only";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import "server-only";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
+import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { type WritingNeedsChoice } from "../essays/writing-contract";
 import { getAnytimeMockAccess } from "./_utils/anytime-mock-access";
 import {
@@ -48,15 +49,14 @@ export async function startAnytimeMock({
     return { status: "goalNotActive" };
   }
 
-  const [access, setup] = await Promise.all([
-    getAnytimeMockAccess(goal),
-    loadAnytimeMockSetup({ goal, wording: "store" }),
-  ]);
+  const access = await getAnytimeMockAccess(goal);
 
   if (access !== "open") {
     return { status: access };
   }
 
+  await ensureGoalExamWords(goal);
+  const setup = await loadAnytimeMockSetup({ goal, wording: "store" });
   const option = resolveAnytimeOption({ choice: input, setup });
 
   if (option?.availability) {

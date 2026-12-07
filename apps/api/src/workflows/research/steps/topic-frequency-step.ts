@@ -3,8 +3,25 @@ import {
   findTopicFrequencyLookup,
   recordTopicFrequency,
 } from "@zoonk/core/library/exams/record-topic-frequency";
+import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { publishWithExamWords } from "../publish-exam-words";
 
+async function readTopicLookupStep(examBlueprintId: string) {
+  "use step";
+  return findTopicFrequencyLookup({ examBlueprintId });
+}
+
+async function findSubjectFrequencyStep(input: Parameters<typeof findTopicFrequency>[0]) {
+  "use step";
+  const { data } = await findTopicFrequency(input);
+  return data.subjects;
+}
+
+async function saveTopicFrequencyStep(input: Parameters<typeof recordTopicFrequency>[0]) {
+  "use step";
+  return checkedExamPublication(() => recordTopicFrequency(input));
+}
 /** One search per subject: a lookup of every subject at once rated the first ones and left the rest out. */
 export async function lookUpTopicFrequencyStep({
   analytics,
@@ -13,9 +30,7 @@ export async function lookUpTopicFrequencyStep({
   analytics: ResearchAnalytics;
   examBlueprintId: string;
 }): Promise<void> {
-  "use step";
-
-  const lookup = await findTopicFrequencyLookup({ examBlueprintId });
+  const lookup = await readTopicLookupStep(examBlueprintId);
 
   if (!lookup) {
     return;
@@ -24,25 +39,23 @@ export async function lookUpTopicFrequencyStep({
   const today = new Date().toISOString().slice(0, "YYYY-MM-DD".length);
 
   const results = await Promise.allSettled(
-    lookup.subjects.map(async (subject) => {
-      const { data } = await findTopicFrequency({
-        ...lookup,
-        analytics,
-        subjects: [subject],
-        today,
-      });
-
-      return data.subjects;
-    }),
+    lookup.subjects.map((subject) =>
+      findSubjectFrequencyStep({ ...lookup, analytics, subjects: [subject], today }),
+    ),
   );
 
   const failed = results.find((result) => result.status === "rejected");
 
-  await recordTopicFrequency({
-    complete: !failed,
-    examBlueprintId,
-    subjects: results.flatMap((result) => (result.status === "fulfilled" ? result.value : [])),
-  });
+  await publishWithExamWords(
+    () =>
+      saveTopicFrequencyStep({
+        complete: !failed,
+        examBlueprintId,
+        subjects: results.flatMap((result) => (result.status === "fulfilled" ? result.value : [])),
+      }),
+    analytics,
+    "later",
+  );
 
   if (failed) {
     throw failed.reason;

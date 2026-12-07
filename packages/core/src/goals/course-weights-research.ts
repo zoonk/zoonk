@@ -10,7 +10,9 @@ import { formatExamName } from "../exams/exam-name";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { replanWaitingGoal } from "../library/curriculum/replan-waiting-goals";
 import { readOfficialExamStructure } from "../library/exams/official-exam-structure";
+import { requireExamWording } from "../library/exams/words/exam-publication";
 import { readLearnerExamStructure, toLearnerBlueprint } from "../library/exams/words/learner-exam";
+import { lockSourceBlueprint } from "../plans/_utils/plan-source-publication";
 import { type CourseWeights, readCourseWeightSubjects } from "../plans/planner/course-weights";
 
 export type CourseWeightsLookup = {
@@ -212,21 +214,33 @@ export async function recordCourseWeights({
 
   const found = finding.status === "found" && subjects.length === lookup.subjects.length;
 
-  await prisma.examCourseWeights.createMany({
-    data: {
-      edition: found ? finding.edition : null,
-      examBlueprintId: lookup.examBlueprintId,
-      model: provenance.model,
-      promptVersion: provenance.promptVersion,
-      runId: provenance.runId,
-      sourceTitle: found ? finding.source.title : null,
-      sourceUrl: found ? finding.source.url : null,
-      status: found ? "found" : "unknown",
-      subjects: found ? subjects : [],
-      targetKey: lookup.key,
-      year: lookup.year,
-    },
-    skipDuplicates: true,
+  await prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, lookup.examBlueprintId);
+
+    if (found) {
+      await requireExamWording(tx, lookup.examBlueprintId, {
+        captions: [finding.edition, finding.source.title].flatMap((text) =>
+          text ? [{ kind: "cutoffCaption", text }] : [],
+        ),
+      });
+    }
+
+    await tx.examCourseWeights.createMany({
+      data: {
+        edition: found ? finding.edition : null,
+        examBlueprintId: lookup.examBlueprintId,
+        model: provenance.model,
+        promptVersion: provenance.promptVersion,
+        runId: provenance.runId,
+        sourceTitle: found ? finding.source.title : null,
+        sourceUrl: found ? finding.source.url : null,
+        status: found ? "found" : "unknown",
+        subjects: found ? subjects : [],
+        targetKey: lookup.key,
+        year: lookup.year,
+      },
+      skipDuplicates: true,
+    });
   });
 
   await copyStoredCourseWeights({ goalId, lookup });

@@ -4,7 +4,6 @@ import { type ApiRequest, WHOAMI_REQUEST, parseInvocation } from "./args.ts";
 import { runClipAudit } from "./audit-clips.ts";
 import { credentialsPath } from "./credentials.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
-import { runExamNameRepair } from "./exam-name-repair.ts";
 import { HELP } from "./help.ts";
 import {
   BAD_REQUEST,
@@ -131,14 +130,6 @@ async function run(argv: string[]) {
   if (command.name === "auditClips") {
     printJson(
       await runClipAudit({ command, send: (request) => sendJson({ file, origin, request }) }),
-    );
-
-    return;
-  }
-
-  if (command.name === "examNameRepair") {
-    printJson(
-      await runExamNameRepair({ command, send: (request) => sendJson({ file, origin, request }) }),
     );
 
     return;

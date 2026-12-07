@@ -6,7 +6,7 @@ import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { getGoalContentToken, goalContentWorkflow } from "../goals/goal-content-workflow";
 import { type ResearchAnalytics, toResearchAnalytics } from "./_utils/research-analytics";
-import { ensureExamWords, keepExamWordsWhole } from "./exam-words";
+import { ensureExamWords } from "./exam-words";
 import {
   type SavedBlueprint,
   describeExam,
@@ -112,12 +112,6 @@ async function finishExam({
         lookUpTargetCutoffStep({ analytics, goalId: goal.id }),
       ]),
       scheduleFreshnessChecksStep([{ examBlueprintId, kind: "exam" }]),
-    ]);
-
-    // The lookups add subjects and topics of their own, which need their words too.
-    await Promise.all([
-      ensureExamWords({ ...words, wait: "later" }),
-      keepExamWordsWhole({ analytics, examBlueprintId, wait: "later" }),
     ]);
 
     // The reconcile saves only onto the notice it read, so it reads the one the lookups wrote.

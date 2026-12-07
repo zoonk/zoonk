@@ -198,6 +198,14 @@ describe(findReusableCurriculum, () => {
       builtGoal({ blueprintId: blueprint.id }),
     ]);
 
+    await prisma.examBlueprintWords.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        language: "en",
+        words: { [blueprint.name]: "Immunology Exam" },
+      },
+    });
+
     const [inPrivate, english] = await Promise.all([
       newGoal({ blueprintId: privateBlueprint.id }),
       newGoal({ blueprintId: blueprint.id, language: "en" }),
@@ -251,6 +259,46 @@ describe(findReusableCurriculum, () => {
     });
   });
 
+  it("keeps foreign graphs out of previous-release reads and tags a previous-release insert before uniqueness is checked", async () => {
+    const { id } = await examBlueprintFixture({ language: "en-US" });
+
+    const data = {
+      examBlueprintId: id,
+      generatedAt: new Date(),
+      graph: { skills: [] },
+      language: "fr",
+      model: "model",
+      promptVersion: "version",
+      runId: "French run",
+    };
+
+    await prisma.examSkillGraph.create({ data });
+
+    const oldRead = () =>
+      prisma.$queryRaw<
+        { run_id: string }[]
+      >`SELECT run_id FROM exam_skill_graphs WHERE exam_blueprint_id=${id}::uuid`;
+
+    await expect(oldRead()).resolves.toStrictEqual([]);
+
+    const oldWrite =
+      () => prisma.$executeRaw`INSERT INTO exam_skill_graphs(exam_blueprint_id,graph,generated_at,model,prompt_version,run_id)
+      VALUES (${id}::uuid,'{"skills":[]}',now(),'model','version','English run') ON CONFLICT DO NOTHING`;
+
+    await oldWrite();
+    await oldWrite();
+
+    await expect(oldRead()).resolves.toStrictEqual([{ run_id: "English run" }]);
+
+    await expect(
+      prisma.examSkillGraph.findMany({
+        orderBy: { language: "asc" },
+        select: { language: true },
+        where: { examBlueprintId: id },
+      }),
+    ).resolves.toStrictEqual([{ language: "en" }, { language: "fr" }]);
+  });
+
   it("reads a graph the previous release kept without a language as its notice's", async () => {
     const blueprint = await examBlueprintFixture({ language: "pt" });
     const { skills } = await builtGoal({ blueprintId: blueprint.id });
@@ -258,6 +306,14 @@ describe(findReusableCurriculum, () => {
     await prisma.examSkillGraph.updateMany({
       data: { language: null },
       where: { examBlueprintId: blueprint.id },
+    });
+
+    await prisma.examBlueprintWords.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        language: "en",
+        words: { [blueprint.name]: "Immunology Exam" },
+      },
     });
 
     const [native, english] = await Promise.all([

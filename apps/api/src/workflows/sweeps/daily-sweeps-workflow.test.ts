@@ -105,6 +105,30 @@ function bankRow(checkedAt: Date | null, model = "test") {
 }
 
 describe(dailySweepsWorkflow, () => {
+  it("starts independent wording runs for each language still owed to existing goals", async () => {
+    const [first, second, user] = await Promise.all([
+      examBlueprintFixture({ language: "ru" }),
+      examBlueprintFixture({ language: "ru" }),
+      userFixture(),
+    ]);
+
+    await Promise.all(
+      [first, second].map((exam) =>
+        goalFixture({ examBlueprintId: exam.id, kind: "exam", language: "en", userId: user.id }),
+      ),
+    );
+
+    await dailySweepsWorkflow(scheduledRun());
+
+    for (const exam of [first, second]) {
+      expect(start).toHaveBeenCalledWith(
+        expect.any(Function),
+        [{ examBlueprintId: exam.id, language: "en" }],
+        { hook: { token: `exam-words:${exam.id}:en` } },
+      );
+    }
+  });
+
   it("starts a notice repair for an exam learners are studying for", async () => {
     const [blueprint, user] = await Promise.all([examBlueprintFixture(), userFixture()]);
 

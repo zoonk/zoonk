@@ -3,16 +3,8 @@ import { prisma } from "@zoonk/db";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
 import { GOAL_PRODUCT_SELECT } from "../products/goal-product";
 
-export type ExamWording = "read" | "store";
-
-/** The goal a curriculum is built for, its exam read in the goal's language. */
-export async function loadCurriculumGoal({
-  goalId,
-  wording,
-}: {
-  goalId: string;
-  wording: ExamWording;
-}) {
+/** The goal whose curriculum will be saved, with the exam's names in the goal's language. */
+export async function loadCurriculumGoal(goalId: string) {
   const goal = await prisma.goal.findUnique({
     include: {
       examBlueprint: true,
@@ -33,7 +25,11 @@ export async function loadCurriculumGoal({
 
   const examBlueprint =
     goal.examBlueprint &&
-    (await toLearnerBlueprint({ blueprint: goal.examBlueprint, language: goal.language, wording }));
+    (await toLearnerBlueprint({
+      blueprint: goal.examBlueprint,
+      language: goal.language,
+      wording: "store",
+    }));
 
   return { ...goal, examBlueprint };
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { EGE } from "./_test-utils/ege-exam";
 import {
+  examRenames,
   renameGraphNames,
-  renameResultName,
   renameSettingNames,
   renameWritingNames,
 } from "./rename-stored-names";
@@ -42,7 +43,9 @@ describe(renameGraphNames, () => {
       topics: ["Logarithms", "Векторы"],
     };
 
-    expect(renameGraphNames(graph, NAMES)).toStrictEqual({
+    expect(
+      renameGraphNames(graph, { names: NAMES, topics: new Map([["Алгебра", NAMES]]) }),
+    ).toStrictEqual({
       extraSkills: [{ ...renamed, skillId: "skill-3" }],
       optionSkills: [{ ...renamed, after: null, skillId: "skill-2" }],
       phases: graph.phases,
@@ -53,8 +56,11 @@ describe(renameGraphNames, () => {
   it("adds nothing to a graph that stored less, and leaves what isn't a graph alone", () => {
     const graph = { skills: [{ area: null, lessons: 1, name: "Read", skillId: "skill-1" }] };
 
-    expect(renameGraphNames(graph, NAMES)).toStrictEqual(graph);
-    expect(renameGraphNames(null, NAMES)).toBeNull();
+    expect(
+      renameGraphNames(graph, { names: NAMES, topics: new Map([["Алгебра", NAMES]]) }),
+    ).toStrictEqual(graph);
+
+    expect(renameGraphNames(null, { names: NAMES, topics: new Map() })).toBeNull();
   });
 });
 
@@ -90,12 +96,33 @@ describe(renameSettingNames, () => {
   });
 });
 
-describe(renameResultName, () => {
-  it("renames an exam's name alone or with the role after it", () => {
-    expect(renameResultName("ЕГЭ", NAMES)).toBe("EGE");
-    expect(renameResultName("ЕГЭ, Профильная математика", NAMES)).toBe("EGE, Advanced Mathematics");
-    expect(renameResultName("ЕГЭ, Физика", NAMES)).toBe("EGE, Физика");
-    expect(renameResultName("ENEM", NAMES)).toBe("ENEM");
+describe(examRenames, () => {
+  it("keeps identically worded topics separate by subject and treats a comma as part of the exam name", () => {
+    const names = examRenames({
+      after: {
+        "Exam, Level 2": "Exam II",
+        Алгебра: "Algebra",
+        Векторы: "Vectors",
+        Геометрия: "Geometry",
+        "Квадратные уравнения": "Equations",
+        "Профильная математика": "Math",
+      },
+      before: {
+        Алгебра: "Algebra",
+        Векторы: "Equations",
+        Геометрия: "Geometry",
+        "Квадратные уравнения": "Equations",
+      },
+      exam: { ...EGE, name: "Exam, Level 2" },
+    });
+
+    const skills = ["Algebra", "Geometry"].map((area) => ({ area, topics: ["Equations"] }));
+
+    expect(renameGraphNames({ skills }, names)).toStrictEqual({
+      skills: [skills[0], { area: "Geometry", topics: ["Vectors"] }],
+    });
+
+    expect(names.result.get("Exam, Level 2, Профильная математика")).toBe("Exam II, Math");
   });
 });
 
@@ -109,7 +136,16 @@ describe(renameWritingNames, () => {
         chosenSubjects: ["Логарифмы", "Уравнения"],
         criteria: [{ id: "method", name: "Уравнения", points: 2 }],
         grading: {
-          criteria: [{ citation: { passage: "Уравнения" }, id: "method", text: "Уравнения" }],
+          conventions: [{ text: "Логарифмы" }],
+          criteria: [
+            {
+              awards: [{ points: 2, text: "Алгебра" }],
+              citation: { passage: "Уравнения" },
+              id: "method",
+              parts: [{ id: "part", text: "Уравнения" }],
+              text: "Уравнения",
+            },
+          ],
         },
         part: "Алгебра",
         subject: "Алгебра",
@@ -125,7 +161,16 @@ describe(renameWritingNames, () => {
         chosenSubjects: ["Equations", "Logarithms"],
         criteria: [{ id: "method", name: "Equations", points: 2 }],
         grading: {
-          criteria: [{ citation: { passage: "Уравнения" }, id: "method", text: "Equations" }],
+          conventions: [{ text: "Logarithms" }],
+          criteria: [
+            {
+              awards: [{ points: 2, text: "Algebra" }],
+              citation: { passage: "Уравнения" },
+              id: "method",
+              parts: [{ id: "part", text: "Equations" }],
+              text: "Equations",
+            },
+          ],
         },
         part: "Algebra",
         subject: "Algebra",

@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { EGE, EGE_WORDS } from "./_test-utils/ege-exam";
-import { findExamWordProblems } from "./exam-word-problems";
+import { changedWordingProblems } from "./exam-word-problems";
 
-describe(findExamWordProblems, () => {
+function findExamWordProblems({
+  exam,
+  words,
+}: {
+  exam: typeof EGE;
+  words: Record<string, string>;
+}) {
+  return changedWordingProblems({ after: words, before: {}, exam, language: "en" });
+}
+
+describe(changedWordingProblems, () => {
   it("finds nothing wrong with a wording that keeps every name apart", () => {
     expect(findExamWordProblems({ exam: EGE, words: EGE_WORDS })).toStrictEqual([]);
     expect(findExamWordProblems({ exam: EGE, words: {} })).toStrictEqual([]);

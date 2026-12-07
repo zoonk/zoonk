@@ -4,7 +4,9 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
+import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { type ExamStructure, examStructureSchema } from "./blueprint-contract";
+import { requireExamWording } from "./words/exam-publication";
 
 const RETRY_AFTER_DAYS = 30;
 
@@ -68,12 +70,17 @@ export async function recordChoiceOptions({
     source: options === null ? null : source,
   };
 
-  await prisma.$executeRaw`
+  await prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, examBlueprintId);
+    await requireExamWording(tx, examBlueprintId, { structure: { pastOptions } });
+
+    await tx.$executeRaw`
     UPDATE exam_blueprints
     SET structure = jsonb_set(structure, '{pastOptions}', ${JSON.stringify(pastOptions)}::jsonb),
       updated_at = ${now}
     WHERE id = ${examBlueprintId}::uuid
   `;
+  });
 
   revalidateCacheTags([getExamBlueprintCacheTag(examBlueprintId)]);
 }

@@ -4,15 +4,17 @@ import {
   findCourseWeightsLookup,
   recordCourseWeights,
 } from "@zoonk/core/goals/course-weights-research";
+import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { publishWithExamWords } from "../publish-exam-words";
 
-export async function lookUpCourseWeightsStep({
+async function findCourseWeightsStep({
   analytics,
   goalId,
 }: {
   analytics: ResearchAnalytics;
   goalId: string;
-}): Promise<void> {
+}) {
   "use step";
 
   const now = new Date();
@@ -31,5 +33,20 @@ export async function lookUpCourseWeightsStep({
     today: now.toISOString().slice(0, "YYYY-MM-DD".length),
   });
 
-  await recordCourseWeights({ finding: data, goalId, lookup, provenance });
+  return { finding: data, goalId, lookup, provenance };
+}
+
+async function saveCourseWeightsStep(input: Parameters<typeof recordCourseWeights>[0]) {
+  "use step";
+  return checkedExamPublication(() => recordCourseWeights(input));
+}
+
+export async function lookUpCourseWeightsStep(
+  request: Parameters<typeof findCourseWeightsStep>[0],
+) {
+  const finding = await findCourseWeightsStep(request);
+
+  if (finding) {
+    await publishWithExamWords(() => saveCourseWeightsStep(finding), request.analytics, "later");
+  }
 }

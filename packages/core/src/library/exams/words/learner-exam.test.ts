@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { examStructureSchema } from "../blueprint-contract";
 import { getPassMarks } from "../pass-marks";
 import { readLearnerExamBlueprint } from "../read-exam-blueprint";
+import { addExamWords } from "./_test-utils/add-exam-words";
 import { EGE, EGE_PASS_MARK, EGE_ROW, EGE_WORDS } from "./_test-utils/ege-exam";
 import { MissingExamWordsError } from "./exam-words";
-import { addExamWords } from "./exam-words-store";
 import { loadLearnerBlueprint, toLearnerBlueprint } from "./learner-exam";
 
 async function egeFixture(words?: Record<string, string>) {

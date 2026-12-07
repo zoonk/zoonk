@@ -1,7 +1,7 @@
 import { getWorkflowMetadata } from "workflow";
-import { ensureExamWords } from "../research/exam-words";
+import { ensureExamWords } from "./exam-words";
 
-export async function repairExamWordsWorkflow(input: {
+export async function wordExamWorkflow(input: {
   examBlueprintId: string;
   language: string;
 }): Promise<void> {

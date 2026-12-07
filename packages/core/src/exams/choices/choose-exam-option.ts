@@ -1,8 +1,10 @@
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import "server-only";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
+import "server-only";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
+import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
+import { loadExamWords } from "../../library/exams/words/exam-words-store";
 import {
   loadLearnerBlueprint,
   readLearnerExamContent,
@@ -47,10 +49,29 @@ export async function findOfferedChoices({
 
   const { structure } = readLearnerExamContent(blueprint);
 
-  const offered = choices.flatMap((choice) => {
+  const offeredIn = (choice: ExamChoice) => {
     const options = findChosenOptions({ choice, structure });
-    return options ? [{ group: choice.group, subjects: options.map((option) => option.name) }] : [];
-  });
+    return options && { group: choice.group, subjects: options.map(({ name }) => name) };
+  };
+
+  const picked = choices.map((choice) => offeredIn(choice));
+
+  if (picked.every((choice) => choice !== null)) {
+    return picked;
+  }
+  // A form opened before the first wording still submits the names it showed.
+  const words = await loadExamWords({ examBlueprintId: blueprint.id, language: goal.language }, db);
+  const word = (text: string) => (Object.hasOwn(words, text) ? (words[text] ?? text) : text);
+
+  const offered = choices.flatMap(
+    (choice, index) =>
+      picked[index] ??
+      offeredIn({
+        group: word(choice.group),
+        subjects: choice.subjects.map((subject) => word(subject)),
+      }) ??
+      [],
+  );
 
   return offered.length === choices.length ? offered : null;
 }
@@ -101,6 +122,8 @@ export async function chooseExamOption({
   if (owned.status !== "ready") {
     return owned;
   }
+
+  await ensureGoalExamWords(owned.goal);
 
   return withPlanRetry(async () => {
     const context = await loadPlanAtToken(owned.goal.id, { timeZone: input.timeZone });

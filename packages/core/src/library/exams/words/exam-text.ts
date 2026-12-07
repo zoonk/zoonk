@@ -1,10 +1,10 @@
+import { isJsonObject } from "@zoonk/utils/json";
 import {
   type BlueprintContent,
   type ExamEdition,
   type ExamStructure,
   type TopicFrequency,
 } from "../blueprint-contract";
-import { type WritingSheet } from "../written-grading";
 
 /** What a string of an exam's record is, so a translator knows how a candidate would say it. */
 const EXAM_WORD_KINDS = [
@@ -107,30 +107,37 @@ function mapSubject(subject: Subject, name: Namer): Subject {
   });
 }
 
-function mapSheet(sheet: WritingSheet, name: Namer): WritingSheet {
-  const rule = <Rule extends { text: string }>(cited: Rule): Rule => ({
-    ...cited,
-    text: name("gradingRule")(cited.text),
+const SHEET_FIELDS: ReadonlyMap<string, ExamWordKind> = new Map([
+  ["criteria", "criterion"],
+  ["awards", "award"],
+  ["parts", "criterionPart"],
+  ...["combination", "conventions", "language", "limits", "rounding", "zeroing"].map(
+    (key) => [key, "gradingRule"] as const,
+  ),
+]);
+
+/** Both an exam task and its stored writing item carry this sheet, including older partial sheets. */
+export function mapWritingSheet<Row extends object>(sheet: Row, say: SayExamWord): Row {
+  const entry = (value: unknown, kind: ExamWordKind): unknown => {
+    if (Array.isArray(value)) {
+      return value.map((item: unknown) => entry(item, kind));
+    }
+
+    if (!isJsonObject(value)) {
+      return value;
+    }
+
+    const nested = kind === "criterion" ? mapWritingSheet(value, say) : value;
+    const text = value.text;
+    return isText(text) ? { ...nested, text: say({ kind, text }) ?? text } : nested;
+  };
+
+  const fields = Object.entries(sheet).flatMap(([key, value]): [string, unknown][] => {
+    const kind = SHEET_FIELDS.get(key);
+    return kind ? [[key, entry(value, kind)]] : [];
   });
 
-  return rewrite(sheet, {
-    combination: rule,
-    conventions: (rules) => rules.map((cited) => rule(cited)),
-    criteria: (criteria) =>
-      criteria.map((criterion) =>
-        rewrite(criterion, {
-          awards: (awards) =>
-            awards.map((award) => ({ ...award, text: name("award")(award.text) })),
-          parts: (parts) =>
-            parts.map((part) => ({ ...part, text: name("criterionPart")(part.text) })),
-          text: name("criterion"),
-        }),
-      ),
-    language: rule,
-    limits: (limits) => limits.map((cited) => rule(cited)),
-    rounding: rule,
-    zeroing: (rules) => rules.map((cited) => rule(cited)),
-  });
+  return { ...sheet, ...Object.fromEntries(fields) };
 }
 
 function mapSection({
@@ -149,7 +156,7 @@ function mapSection({
       tasks.map((task) =>
         rewrite(task, {
           description: name("task"),
-          grading: (sheet) => mapSheet(sheet, name),
+          grading: (sheet) => mapWritingSheet(sheet, say),
           subjects: (subjects) => subjects.map((subject) => name("subject")(subject)),
         }),
       ),
@@ -181,15 +188,23 @@ function mapScoring({
 function pastLookups(name: Namer): Rewrites<ExamStructure> {
   const subject = name("subject");
 
+  const caption = name("cutoffCaption");
+
+  const source = <Source extends { title: string | null }>(row: Source) => ({
+    ...row,
+    title: caption(row.title),
+  });
+
   return {
+    pastOptions: (past) => rewrite(past, { edition: caption, source }),
     pastQuestions: (past) => ({
-      ...past,
+      ...rewrite(past, { edition: caption, source }),
       subjects: past.subjects.map((counted) => ({ ...counted, name: subject(counted.name) })),
     }),
     pastTopicFrequency: (past) => ({
       ...past,
       subjects: past.subjects.map((counted) => ({
-        ...counted,
+        ...rewrite(counted, { source }),
         basis: name("basis")(counted.basis),
         name: subject(counted.name),
         topics: counted.topics.map((seen) => ({ ...seen, topic: name("topic")(seen.topic) })),

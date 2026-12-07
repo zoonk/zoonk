@@ -1,7 +1,75 @@
 import { isJsonObject } from "@zoonk/utils/json";
+import { formatExamName } from "../../../exams/exam-name";
+import { type ExamText, mapWritingSheet } from "./exam-text";
+import { type ExamWords } from "./exam-words";
 
 /** An exam's names as plans stored them, by the name each now has. */
-export type ExamRenames = ReadonlyMap<string, string>;
+type Names = ReadonlyMap<string, string>;
+export function examRenames({
+  exam,
+  before,
+  after,
+}: {
+  exam: ExamText;
+  before: ExamWords;
+  after: ExamWords;
+}) {
+  const prior = (text: string) => (Object.hasOwn(before, text) ? (before[text] ?? text) : text);
+  const next = (text: string) => (Object.hasOwn(after, text) ? (after[text] ?? text) : text);
+
+  const changes = (texts: readonly string[]) =>
+    new Map(
+      texts.filter((text) => prior(text) !== next(text)).map((text) => [prior(text), next(text)]),
+    );
+
+  const names = changes(Object.keys(after));
+
+  const resultName = (word: (text: string) => string) =>
+    formatExamName({ name: word(exam.name), role: exam.role && word(exam.role) });
+
+  const result = new Map([
+    [prior(exam.name), next(exam.name)],
+    [resultName(prior), resultName(next)],
+  ]);
+
+  const topics = new Map<string, Names>();
+
+  for (const subject of exam.structure.subjects) {
+    const words = changes([
+      ...subject.topics,
+      ...(subject.matrix ?? []),
+      ...(subject.topicGroups ?? []).flatMap((group) => [group.name, ...group.topics]),
+    ]);
+
+    for (const label of [subject.name, subject.shortName]) {
+      if (label) {
+        topics.set(prior(label), words);
+      }
+    }
+  }
+
+  const byOldTopic = Map.groupBy(
+    exam.structure.subjects
+      .flatMap((subject) => subject.topics)
+      .map((text) => ({ after: next(text), before: prior(text) })),
+    (pair) => pair.before,
+  );
+
+  const unambiguous = new Map(
+    [...byOldTopic].flatMap(([old, entries]) => {
+      const [first] = entries;
+
+      return first && entries.every((entry) => entry.after === first.after)
+        ? [[old, first.after] as const]
+        : [];
+    }),
+  );
+
+  topics.set("", unambiguous);
+  return { names, result, topics };
+}
+
+export type ExamRenames = ReturnType<typeof examRenames>;
 
 type Json = Record<string, unknown>;
 
@@ -15,11 +83,11 @@ const SETTING_NAME_LISTS = [
   "skippedAreas",
 ] as const;
 
-function renameText(value: unknown, names: ExamRenames): unknown {
+function renameText(value: unknown, names: Names): unknown {
   return typeof value === "string" ? (names.get(value) ?? value) : value;
 }
 
-function renameList(value: unknown, names: ExamRenames): unknown {
+function renameList(value: unknown, names: Names): unknown {
   return Array.isArray(value) ? value.map((item: unknown) => renameText(item, names)) : value;
 }
 
@@ -50,7 +118,10 @@ function renameRecord(value: unknown, change: (record: Json) => Json): unknown {
   return isJsonObject(value) ? change(value) : value;
 }
 
-function renameSkill(skill: Json, names: ExamRenames): Json {
+function renameSkill(skill: Json, { names, topics }: Pick<ExamRenames, "names" | "topics">): Json {
+  const subject = skill.subject ?? skill.area;
+  const scoped = topics.get(typeof subject === "string" ? subject : "") ?? topics.get("");
+
   const named = renameKeys({
     change: (value) => renameText(value, names),
     keys: ["area", "subject"],
@@ -58,7 +129,7 @@ function renameSkill(skill: Json, names: ExamRenames): Json {
   });
 
   const withTopics = renameKeys({
-    change: (value) => renameList(value, names),
+    change: (value) => (scoped ? renameList(value, scoped) : value),
     keys: ["topics"],
     record: named,
   });
@@ -67,7 +138,7 @@ function renameSkill(skill: Json, names: ExamRenames): Json {
     change: (domain) =>
       isJsonObject(domain)
         ? renameKeys({
-            change: (value) => renameText(value, names),
+            change: (value) => (scoped ? renameText(value, scoped) : value),
             keys: ["name"],
             record: domain,
           })
@@ -81,7 +152,10 @@ function renameSkill(skill: Json, names: ExamRenames): Json {
  * A plan graph, or an exam's shared one, with each area, subject, topic and syllabus heading under
  * its new name: taken, set-aside and extra skills alike.
  */
-export function renameGraphNames(graph: unknown, names: ExamRenames): unknown {
+export function renameGraphNames(
+  graph: unknown,
+  names: Pick<ExamRenames, "names" | "topics">,
+): unknown {
   return isJsonObject(graph)
     ? renameKeys({
         change: (skills) => renameEach(skills, (skill) => renameSkill(skill, names)),
@@ -91,7 +165,7 @@ export function renameGraphNames(graph: unknown, names: ExamRenames): unknown {
     : graph;
 }
 
-function renameChoice(choice: Json, names: ExamRenames): Json {
+function renameChoice(choice: Json, names: Names): Json {
   const grouped = renameKeys({
     change: (value) => renameText(value, names),
     keys: ["group"],
@@ -106,7 +180,7 @@ function renameChoice(choice: Json, names: ExamRenames): Json {
 }
 
 /** A plan's settings with its picks and its focused, skipped and reduced areas renamed. */
-export function renameSettingNames(settings: unknown, names: ExamRenames): unknown {
+export function renameSettingNames(settings: unknown, names: Names): unknown {
   if (!isJsonObject(settings)) {
     return settings;
   }
@@ -133,7 +207,7 @@ export function renameSettingNames(settings: unknown, names: ExamRenames): unkno
   });
 }
 
-function renameCriteria(record: Json, key: string, names: ExamRenames): Json {
+function renameCriteria(record: Json, key: string, names: Names): Json {
   return renameKeys({
     change: (criteria) =>
       renameEach(criteria, (criterion) =>
@@ -144,7 +218,7 @@ function renameCriteria(record: Json, key: string, names: ExamRenames): Json {
   });
 }
 
-function renameWritingPlacement(writing: Json, names: ExamRenames): Json {
+function renameWritingPlacement(writing: Json, names: Names): Json {
   const named = renameKeys({
     change: (value) => renameText(value, names),
     keys: ["part", "subject"],
@@ -161,7 +235,7 @@ function renameWritingPlacement(writing: Json, names: ExamRenames): Json {
   });
 }
 
-export function renameWritingNames(content: unknown, names: ExamRenames): unknown {
+export function renameWritingNames(content: unknown, names: Names): unknown {
   return renameRecord(content, (item) => {
     const withRubric = renameKeys({
       change: (rubric) =>
@@ -181,7 +255,9 @@ export function renameWritingNames(content: unknown, names: ExamRenames): unknow
         renameRecord(value, (writing) =>
           renameKeys({
             change: (grading) =>
-              renameRecord(grading, (sheet) => renameCriteria(sheet, "text", names)),
+              renameRecord(grading, (sheet) =>
+                mapWritingSheet(sheet, ({ text }) => names.get(text) ?? text),
+              ),
             keys: ["grading"],
             record: renameCriteria(renameWritingPlacement(writing, names), "name", names),
           }),
@@ -192,18 +268,28 @@ export function renameWritingNames(content: unknown, names: ExamRenames): unknow
   });
 }
 
-/** An exam's name as a result kept it: the name alone, or the name and the role after a comma. */
-export function renameResultName(examName: string, names: ExamRenames): string {
-  const whole = names.get(examName);
+export function renameWeightedSubjects(details: unknown, names: Names): unknown {
+  return renameRecord(details, (row) =>
+    renameKeys({
+      change: (weights) =>
+        renameRecord(weights, (record) => renameAreaRows(record, "subjects", names)),
+      keys: ["courseWeights"],
+      record: row,
+    }),
+  );
+}
 
-  if (whole !== undefined) {
-    return whole;
-  }
+function renameAreaRows(record: Json, key: string, names: Names) {
+  return renameKeys({
+    change: (rows) =>
+      renameEach(rows, (area) =>
+        renameKeys({ change: (name) => renameText(name, names), keys: ["name"], record: area }),
+      ),
+    keys: [key],
+    record,
+  });
+}
 
-  const [name, ...role] = examName.split(", ");
-  const rest = role.join(", ");
-
-  return name !== undefined && rest
-    ? `${names.get(name) ?? name}, ${names.get(rest) ?? rest}`
-    : examName;
+export function renameMockAreas(result: unknown, names: Names): unknown {
+  return renameRecord(result, (record) => renameAreaRows(record, "areas", names));
 }

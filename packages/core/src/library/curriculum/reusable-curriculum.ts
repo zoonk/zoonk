@@ -1,8 +1,9 @@
-import "server-only";
 import { createHash } from "node:crypto";
+import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type LanguageSkillGraph, type TransactionClient, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { getContentLocale } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
@@ -51,13 +52,15 @@ async function findSharedExam({
 }): Promise<GraphKey | null> {
   const { examBlueprintId, id, language } = inputs.goal;
 
-  if (!isSharedExamGraph({ inputs, scope }) || !examBlueprintId) {
+  const locale = getContentLocale(language);
+
+  if (!locale || !isSharedExamGraph({ inputs, scope }) || !examBlueprintId) {
     return null;
   }
 
   const goal = await prisma.goal.findUnique({ select: { details: true }, where: { id } });
 
-  return countFollowUps(goal?.details) > 0 ? null : { examBlueprintId, language };
+  return countFollowUps(goal?.details) > 0 ? null : { examBlueprintId, language: locale };
 }
 
 /** A graph is kept in a language only once the exam's every text has a wording in it. */

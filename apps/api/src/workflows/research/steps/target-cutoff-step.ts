@@ -3,15 +3,17 @@ import {
   findTargetCutoffLookup,
   recordTargetCutoff,
 } from "@zoonk/core/exams/cutoffs/target-cutoff-research";
+import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { publishWithExamWords } from "../publish-exam-words";
 
-export async function lookUpTargetCutoffStep({
+async function findTargetCutoffStep({
   analytics,
   goalId,
 }: {
   analytics: ResearchAnalytics;
   goalId: string;
-}): Promise<void> {
+}) {
   "use step";
 
   const now = new Date();
@@ -31,5 +33,18 @@ export async function lookUpTargetCutoffStep({
     today,
   });
 
-  await recordTargetCutoff({ finding: data, lookup, provenance });
+  return { finding: data, lookup, provenance };
+}
+
+async function saveTargetCutoffStep(input: Parameters<typeof recordTargetCutoff>[0]) {
+  "use step";
+  return checkedExamPublication(() => recordTargetCutoff(input));
+}
+
+export async function lookUpTargetCutoffStep(request: Parameters<typeof findTargetCutoffStep>[0]) {
+  const finding = await findTargetCutoffStep(request);
+
+  if (finding) {
+    await publishWithExamWords(() => saveTargetCutoffStep(finding), request.analytics, "later");
+  }
 }

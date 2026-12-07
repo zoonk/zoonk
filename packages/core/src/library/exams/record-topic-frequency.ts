@@ -7,6 +7,7 @@ import { lockPlanBlueprintWrite, writePlanInputs } from "../_utils/plan-input-wr
 import { examStructureSchema, topicFrequencySchema } from "./blueprint-contract";
 import { type PastTopicFrequency } from "./blueprint-past-contract";
 import { listUnratedSubjects, needsTopicFrequency } from "./topic-frequency";
+import { requireExamWording } from "./words/exam-publication";
 
 export type TopicFrequencyLookup = {
   board: string | null;
@@ -53,25 +54,27 @@ export async function recordTopicFrequency({
   examBlueprintId: string;
   subjects: PastTopicFrequency["subjects"];
 }): Promise<void> {
-  const blueprint = await prisma.examBlueprint.findUnique({
-    select: { structure: true },
-    where: { id: examBlueprintId },
-  });
-
-  const earlier = examStructureSchema.safeParse(blueprint?.structure).data?.pastTopicFrequency;
-  const found = new Set(subjects.map((subject) => subject.name));
-  const now = new Date();
-
-  const pastTopicFrequency: PastTopicFrequency = {
-    checkedAt: complete ? now.toISOString() : null,
-    subjects: [
-      ...(earlier?.subjects ?? []).filter((subject) => !found.has(subject.name)),
-      ...subjects,
-    ],
-  };
-
   await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, examBlueprintId);
+
+    const blueprint = await tx.examBlueprint.findUnique({
+      select: { structure: true },
+      where: { id: examBlueprintId },
+    });
+
+    const earlier = examStructureSchema.safeParse(blueprint?.structure).data?.pastTopicFrequency;
+    const found = new Set(subjects.map((subject) => subject.name));
+    const now = new Date();
+
+    const pastTopicFrequency: PastTopicFrequency = {
+      checkedAt: complete ? now.toISOString() : null,
+      subjects: [
+        ...(earlier?.subjects ?? []).filter((subject) => !found.has(subject.name)),
+        ...subjects,
+      ],
+    };
+
+    await requireExamWording(tx, examBlueprintId, { structure: { pastTopicFrequency } });
 
     await tx.$executeRaw`
       UPDATE exam_blueprints

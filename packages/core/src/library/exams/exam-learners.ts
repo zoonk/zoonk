@@ -15,6 +15,7 @@ import {
   refreshTestSummary,
 } from "../../learner/placement/_utils/test-sitting";
 import { getPlanState } from "../../plans/_utils/plan-context";
+import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { applyPlanOperations } from "../../plans/planner/plan-operations";
 import { isExamCountryOwed } from "../../view-models/onboarding/onboarding-steps";
 import { getReferenceSyllabusNeed } from "../curriculum/goal-curriculum-inputs";
@@ -144,35 +145,33 @@ export async function linkGoalToExamBlueprint({
   examBlueprintId: string;
   goalId: string;
 }): Promise<boolean> {
-  const [blueprint, goal] = await Promise.all([
-    prisma.examBlueprint.findUnique({
-      select: { country: true, id: true, language: true, ownerId: true, structure: true },
-      where: { id: examBlueprintId },
-    }),
-    prisma.goal.findUnique({ where: { id: goalId } }),
-  ]);
+  const goal = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
 
   if (!goal) {
     return false;
   }
 
-  const targetLanguage = blueprint ? readTestedLanguage(blueprint.structure) : null;
-
-  // The picks it saves are the exam's names as the learner reads them, never a missing word.
-  const read =
-    blueprint &&
-    (await toLearnerBlueprint({ blueprint, language: goal.language, wording: "store" }));
-
-  const structure = examStructureSchema.safeParse(read?.structure).data;
-
   return writeLearnerChange(
     { goalIds: [goalId], planInputs: true, userId: goal.userId },
     async (tx) => {
-      const current = await tx.goal.findUnique({ include: { plan: true }, where: { id: goalId } });
+      await lockSourceBlueprint(tx, examBlueprintId);
 
-      if (!current || (blueprint && isOtherCountryExam({ blueprint, goal: current }))) {
+      const [blueprint, current] = await Promise.all([
+        tx.examBlueprint.findUnique({ where: { id: examBlueprintId } }),
+        tx.goal.findUnique({ include: { plan: true }, where: { id: goalId } }),
+      ]);
+
+      if (!current || !blueprint || isOtherCountryExam({ blueprint, goal: current })) {
         return unchanged(false);
       }
+
+      const read = await toLearnerBlueprint(
+        { blueprint, language: current.language, wording: "store" },
+        tx,
+      );
+
+      const structure = examStructureSchema.safeParse(read.structure).data;
+      const targetLanguage = readTestedLanguage(blueprint.structure);
 
       const language =
         current.kind === "exam" && targetLanguage ? targetLanguage : current.targetLanguage;

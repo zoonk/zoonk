@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -8,6 +8,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { proposeNoticeChange } from "../../plans/notice-plan-change";
 import { fromIsoDate } from "../../plans/planner/plan-calendar";
@@ -109,6 +110,8 @@ export async function reportExamResult({
   if (goal.kind !== "exam") {
     return { status: "notExam" };
   }
+
+  await ensureGoalExamWords(goal);
 
   const blueprint = goal.examBlueprintId
     ? await loadLearnerBlueprint({

@@ -218,7 +218,7 @@ model ExamBlueprintWords {
   examBlueprint   ExamBlueprint @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade)
   language        String        @db.VarChar(10)
   words           Json          @default("{}")
-  repairedGoalIds String[]      @default([]) @map("repaired_goal_ids") @db.Uuid
+  wordedAt        DateTime?     @map("worded_at")
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at")
 
@@ -248,7 +248,7 @@ model ExamSkillGraph {
 
   @@unique([examBlueprintId, language], name: "blueprintLanguage")
   @@index([primaryCourseId])
-  @@map("exam_skill_graphs")
+  @@map("localized_exam_skill_graphs")
 }
 
 /// The first graph kept for a shared language goal's typed words and shared answers: every later

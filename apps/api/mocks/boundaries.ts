@@ -112,10 +112,9 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/research-plan": { generateExamResearchPlan: vi.fn() },
   "@zoonk/ai/tasks/research/source-change-notice": { generateSourceChangeNotice: vi.fn() },
   "@zoonk/ai/tasks/research/source-research-plan": { generateSourceResearchPlan: vi.fn() },
-  // Each text worded as its documents write it, unless a test says otherwise.
   "@zoonk/ai/tasks/research/translate-exam-words": {
     translateExamWords: vi.fn(async ({ lines }: { lines: readonly { text: string }[] }) => ({
-      data: { words: Object.fromEntries(lines.map(({ text }) => [text, text])) },
+      data: { words: Object.fromEntries(lines.map(({ text }) => [text, `Translated ${text}`])) },
     })),
   },
   "@zoonk/ai/tasks/research/upload-visibility": { classifyUploadVisibility: vi.fn() },

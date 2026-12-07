@@ -1,10 +1,111 @@
 import { prisma } from "@zoonk/db";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { EGE, EGE_ROW, EGE_WORDS } from "./_test-utils/ege-exam";
-import { addExamWords, loadExamWords } from "./exam-words-store";
+import { addExamWords } from "./_test-utils/add-exam-words";
+import { EGE, EGE_PASS_MARK, EGE_ROW, EGE_WORDS } from "./_test-utils/ege-exam";
+import { loadExamWords } from "./exam-words-store";
 
 describe(addExamWords, () => {
+  it("moves an existing goal's picks, weights, groups, mock history and result with its first words", async () => {
+    const exam = { ...EGE, name: "ЕГЭ, 2" };
+    const words = { ...EGE_WORDS, "ЕГЭ, 2": "EGE, 2" };
+    const { id: examBlueprintId } = await examBlueprintFixture({ ...EGE_ROW, name: exam.name });
+    const { id: userId } = await userFixture();
+
+    const goal = await goalFixture({
+      details: { courseWeights: { subjects: [{ name: "Алгебра", weight: 3 }] } },
+      examBlueprintId,
+      kind: "exam",
+      language: "en",
+      userId,
+    });
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: {
+        skills: [
+          {
+            area: "Алгебра",
+            lessons: 1,
+            name: "Solve",
+            phase: 0,
+            skillId: crypto.randomUUID(),
+            topics: ["Логарифмы"],
+          },
+          {
+            area: "Mathematical Methods",
+            lessons: 1,
+            name: "Use a vector",
+            phase: 0,
+            skillId: crypto.randomUUID(),
+            topics: ["Векторы"],
+          },
+        ],
+      },
+      settings: { examSubjects: ["Алгебра"] },
+    });
+
+    const result = await prisma.examResult.create({
+      data: { examBlueprintId, examName: "ЕГЭ, 2, Профильная математика", goalId: goal.id, userId },
+    });
+
+    const mock = await prisma.mockExam.create({
+      data: {
+        conditions: {},
+        examBlueprintId,
+        goalId: goal.id,
+        result: { areas: [{ name: "Алгебра", score: 3 }] },
+        sectionStartedAt: new Date(),
+        userId,
+      },
+    });
+
+    // The first translation can also be preparing a reading that removed a subject.
+    const incoming = {
+      ...exam,
+      structure: { ...exam.structure, subjects: exam.structure.subjects.slice(0, 1) },
+    };
+
+    await addExamWords({ exam: incoming, examBlueprintId, language: "en", words });
+
+    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+      graph: {
+        skills: [
+          { area: "Algebra", topics: ["Logarithms"] },
+          { area: "Geometry", topics: ["Vectors"] },
+        ],
+      },
+      settings: { examSubjects: ["Algebra"] },
+    });
+
+    await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+      details: { courseWeights: { subjects: [{ name: "Algebra", weight: 3 }] } },
+    });
+
+    await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
+      result: { areas: [{ name: "Algebra", score: 3 }] },
+    });
+
+    await expect(prisma.examResult.findUnique({ where: { id: result.id } })).resolves.toMatchObject(
+      { examName: "EGE, 2, Advanced Mathematics" },
+    );
+  });
+
+  it.each([
+    Object.fromEntries(Object.keys(EGE_WORDS).map((text) => [text, text])),
+    { [EGE_PASS_MARK]: "Minimum score: 72 out of 100 (27 last year)" },
+  ])("refuses unsupported wording before any plan can read it", async (words) => {
+    const { id: examBlueprintId } = await examBlueprintFixture(EGE_ROW);
+
+    await expect(
+      addExamWords({ exam: EGE, examBlueprintId, language: "en", words }),
+    ).rejects.toThrow();
+
+    await expect(loadExamWords({ examBlueprintId, language: "en" })).resolves.toStrictEqual({});
+  });
+
   it("keeps the wording a text already has, and adds the ones it lacked", async () => {
     const { id: examBlueprintId } = await examBlueprintFixture(EGE_ROW);
     const key = { exam: EGE, examBlueprintId, language: "en-US" };

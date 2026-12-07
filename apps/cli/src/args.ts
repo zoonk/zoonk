@@ -2,7 +2,6 @@ import { parseArgs } from "node:util";
 import { type AuditClipsCommand, auditClipsCommand } from "./audit-clips.ts";
 import { describeParseError, usageError } from "./errors.ts";
 import { EXAM_GOAL_ANSWERS, examGoalRepairCommand } from "./exam-goal-repair.ts";
-import { type ExamNameRepairCommand, examNameRepairCommand } from "./exam-name-repair.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { goalBreadthRepairCommand } from "./goal-breadth-repair.ts";
 import { commandUsage } from "./help.ts";
@@ -27,7 +26,6 @@ export type Command =
   | { name: "login"; repair?: true }
   | { name: "logout" }
   | AuditClipsCommand
-  | ExamNameRepairCommand
   | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
@@ -87,16 +85,12 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: 1, build: examGoalRepairCommand, options: ["apply", ...EXAM_GOAL_ANSWERS] },
   ],
   [
-    "staff repair-exam-names",
-    {
-      arguments: 0,
-      build: examNameRepairCommand,
-      options: ["after", "apply", "dry-run", "exam", "goal"],
-    },
-  ],
-  [
     "staff repair-goal-breadth",
     { arguments: 1, build: goalBreadthRepairCommand, options: ["apply", "breadth"] },
+  ],
+  [
+    "staff word-exams",
+    { arguments: 0, build: () => post("/staff/exam-wording-jobs", {}), options: [] },
   ],
   ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
   ["staff repair-warm-up", goalRepair("/staff/warm-up-repair")],

@@ -34,7 +34,7 @@ const UNIT_TABLES = {
   chapter: sql`library_chapters`,
   course: sql`courses`,
   examBlueprint: sql`exam_blueprints`,
-  examSkillGraph: sql`exam_skill_graphs`,
+  examSkillGraph: sql`localized_exam_skill_graphs`,
   item: sql`items`,
   itemSet: sql`item_sets`,
   languageSkillGraph: sql`language_skill_graphs`,

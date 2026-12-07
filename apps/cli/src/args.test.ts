@@ -19,6 +19,14 @@ function sentRequest(argv: string[]) {
 }
 
 describe(parseInvocation, () => {
+  it("starts the release exam wording sweep as a staff job", () => {
+    expect(sentRequest(["staff", "word-exams"])).toStrictEqual({
+      body: {},
+      method: "POST",
+      path: "/staff/exam-wording-jobs",
+    });
+  });
+
   it("requests repair authority only on an explicit login", () => {
     expect(parseInvocation(["login"]).command).toStrictEqual({ name: "login" });
 

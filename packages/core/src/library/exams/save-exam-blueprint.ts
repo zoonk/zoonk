@@ -26,6 +26,7 @@ import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 import { isSameNotice } from "./stored-facts";
 import { readOverStored } from "./stored-reading";
+import { requireExamWording } from "./words/exam-publication";
 import { withoutImplausibleWrittenCounts } from "./written-grading";
 import { withWrittenTaskKeys } from "./written-tasks";
 
@@ -204,26 +205,6 @@ async function prepareUpdatedBlueprint({
   return { board, changes, content, stored };
 }
 
-export async function readIncomingExamWords(
-  input: Pick<SaveExamBlueprintInput, "board" | "content" | "identity" | "notDownloaded">,
-) {
-  const current = await findExamBlueprintByKey({
-    identityKey: buildExamIdentityKey(input.identity),
-    language: input.identity.language,
-  });
-
-  if (!current) {
-    return null;
-  }
-
-  const { content } = await prepareUpdatedBlueprint({ current, input });
-
-  return {
-    examBlueprintId: current.id,
-    incoming: { ...content, name: current.name, role: current.role },
-  };
-}
-
 async function updateBlueprint({
   current,
   input,
@@ -235,6 +216,11 @@ async function updateBlueprint({
 
   const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, current.id);
+
+    await requireExamWording(tx, current.id, {
+      captions: input.notice ? [{ kind: "changeNotice", text: input.notice.message }] : [],
+      incoming: { ...content, name: current.name, role: current.role },
+    });
 
     const updated = await tx.examBlueprint.update({
       data: {

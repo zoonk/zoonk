@@ -239,7 +239,7 @@ export const examGraph = collectionHandler({
   op: "setGraph",
   rules: `${GRAPH_RULES} ${examGraphEffect.text}`,
   schema: graphSchema,
-  table: sql`exam_skill_graphs`,
+  table: sql`localized_exam_skill_graphs`,
   write: async (tx, id, value) => {
     const next = graphSchema.parse(value);
     await tx.examSkillGraph.update({ data: next, where: { id } });

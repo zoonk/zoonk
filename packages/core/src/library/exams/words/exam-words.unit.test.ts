@@ -43,6 +43,23 @@ describe(missingExamWords, () => {
 });
 
 describe(localizeExam, () => {
+  it("words the counted edition and its linked source title", () => {
+    const pastQuestions = {
+      checkedAt: "2026-10-10T00:00:00Z",
+      edition: "Основной период 2026",
+      source: { title: "Разбор экзамена", url: "https://example.com" },
+      subjects: [],
+    };
+
+    const exam = { ...EGE, structure: { ...EGE.structure, pastQuestions } };
+    const words = { "Основной период 2026": "Main sitting 2026", "Разбор экзамена": "Exam review" };
+
+    expect(localizeExam(exam, words).structure.pastQuestions).toMatchObject({
+      edition: "Main sitting 2026",
+      source: { title: "Exam review" },
+    });
+  });
+
   it("writes a name the same way everywhere it is a key", () => {
     const exam = localizeExam(EGE, EGE_WORDS);
     const [algebra, geometry] = exam.structure.subjects;

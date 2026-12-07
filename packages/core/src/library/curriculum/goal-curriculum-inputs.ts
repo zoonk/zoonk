@@ -31,7 +31,7 @@ import {
   toMaterialPages,
 } from "../sources/material-pages";
 import { type StartedCourse, toStartedCourse } from "./course-start-graph";
-import { type ExamWording, loadCurriculumGoal } from "./curriculum-goal";
+import { loadCurriculumGoal } from "./curriculum-goal";
 import { toExamOutline } from "./exam-curriculum-outline";
 import { getGoalCourseLevel } from "./goal-course-level";
 import { listGoalReferences } from "./goal-references";
@@ -228,14 +228,10 @@ function toSourceCourse(
   );
 }
 
-async function readCurriculumInputs({
-  goalId,
-  wording,
-}: {
-  goalId: string;
-  wording: ExamWording;
-}): Promise<GoalCurriculumInputs | null> {
-  const goal = await loadCurriculumGoal({ goalId, wording });
+export async function loadGoalCurriculumInputs(
+  goalId: string,
+): Promise<GoalCurriculumInputs | null> {
+  const goal = await loadCurriculumGoal(goalId);
 
   if (!goal || goal.kind === "explain") {
     return null;
@@ -333,17 +329,4 @@ async function readCurriculumInputs({
       kind: goal.kind,
     }),
   };
-}
-
-/** Internal workflow bridge: the public boundary must already have authorized the goal. */
-export function loadGoalCurriculumInputs(goalId: string): Promise<GoalCurriculumInputs | null> {
-  return readCurriculumInputs({ goalId, wording: "read" });
-}
-
-/**
- * The same inputs for the run that builds and saves the goal's graph: throws on exam text nobody
- * wrote in the goal's language yet, instead of building from the documents' wording.
- */
-export function loadGraphCurriculumInputs(goalId: string): Promise<GoalCurriculumInputs | null> {
-  return readCurriculumInputs({ goalId, wording: "store" });
 }

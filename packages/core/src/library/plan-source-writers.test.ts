@@ -110,7 +110,7 @@ const WRITE_OPERATIONS =
   "create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany";
 
 const PLANNER_TABLES =
-  "skills|skill_prerequisites|library_lessons|lesson_skills|library_chapters|chapter_lessons|chapter_skills|course_chapters|items|item_sets|exam_blueprints|exam_skill_graphs";
+  "skills|skill_prerequisites|library_lessons|lesson_skills|library_chapters|chapter_lessons|chapter_skills|course_chapters|items|item_sets|exam_blueprints|localized_exam_skill_graphs";
 
 const CLIENT_WRITE = new RegExp(
   String.raw`\b(?:prisma|tx|transaction)\.(${PLANNER_MODELS})\.(${WRITE_OPERATIONS})\b`,
