@@ -1,6 +1,6 @@
 import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
-import { ensureStoredExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
+import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { EGE_PHYSICS, EGE_PHYSICS_WRITTEN_MOCK } from "@zoonk/core/seed/ege-physics-exam";
 import { getSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { prisma } from "@zoonk/db";
@@ -256,7 +256,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
       }),
     );
 
-    await ensureStoredExamWords({ examBlueprintId: exam.id, language: "en" });
+    await ensureGoalExamWords({ examBlueprintId: exam.id, language: "en" });
 
     await expect(
       prisma.followUp.count({

@@ -1,26 +1,50 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
+import { isUnusableOutput } from "@zoonk/ai/unusable-output";
 import {
-  ensureGoalExamWordsById,
-  ensureStoredExamWords,
+  attemptExamWording,
   listExamWordLanguages,
   listOwedExamWords,
 } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { type ExamText } from "@zoonk/core/library/exams/words/exam-text";
+import { finishFailedExamWording } from "@zoonk/core/library/exams/words/exam-wording-claim";
 import { oweStoredExamPlacements } from "@zoonk/core/library/exams/words/owe-stored-exam-placements";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 
-export async function ensureExamWords({
-  wait,
-  ...input
-}: {
+type ForExam = {
   analytics: ResearchAnalytics;
   examBlueprintId: string;
   incoming?: ExamText;
   language: string;
   wait: CallWait;
-}) {
+};
+
+type ForGoal = { goalId: string; userId?: string };
+
+async function wordExamStep(input: ForExam | ForGoal, owner: string) {
   "use step";
-  return ensureStoredExamWords({ ...input, serviceTier: chooseServiceTier({ wait }) });
+
+  if ("wait" in input) {
+    const { wait, ...exam } = input;
+    return attemptExamWording({ ...exam, serviceTier: chooseServiceTier({ wait }) }, owner);
+  }
+
+  return attemptExamWording(input, owner);
+}
+
+async function finishFailedExamWordingStep(owner: string, unusable: boolean) {
+  "use step";
+  await finishFailedExamWording(owner, unusable);
+}
+
+export async function ensureExamWords(input: ForExam | ForGoal) {
+  const owner = crypto.randomUUID();
+
+  try {
+    return await wordExamStep(input, owner);
+  } catch (error) {
+    await finishFailedExamWordingStep(owner, isUnusableOutput(error));
+    throw error;
+  }
 }
 
 export async function listExamWordLanguagesStep(examBlueprintId: string): Promise<string[]> {
@@ -30,8 +54,7 @@ export async function listExamWordLanguagesStep(examBlueprintId: string): Promis
 }
 
 export async function ensureGoalExamWordsStep(goalId: string, userId?: string) {
-  "use step";
-  return ensureGoalExamWordsById(goalId, userId);
+  return ensureExamWords({ goalId, userId });
 }
 
 export async function listOwedExamWordsStep(after: string | null) {

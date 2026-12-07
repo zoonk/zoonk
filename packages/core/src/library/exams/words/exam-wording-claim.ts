@@ -7,8 +7,11 @@ const CLAIM_ABANDONED_MS = 300_000;
 const JOIN_DELAY_MS = 500;
 type Pair = { examBlueprintId: string; language: string };
 
-export async function withExamWordingClaim(pair: Pair, work: (owner: string) => Promise<boolean>) {
-  const owner = crypto.randomUUID();
+export async function withExamWordingClaim(
+  pair: Pair,
+  owner: string,
+  work: () => Promise<boolean>,
+) {
   const owned = { ...pair, wordingOwner: owner };
 
   const claim = () =>
@@ -18,6 +21,7 @@ export async function withExamWordingClaim(pair: Pair, work: (owner: string) => 
         ...pair,
         OR: [
           { wordingOwner: null },
+          { wordingOwner: owner },
           { updatedAt: { lt: new Date(Date.now() - CLAIM_ABANDONED_MS) } },
         ],
       },
@@ -43,9 +47,25 @@ export async function withExamWordingClaim(pair: Pair, work: (owner: string) => 
   }, CLAIM_HEARTBEAT_MS);
 
   try {
-    return await work(owner);
+    const result = await work();
+    await prisma.examBlueprintWords.updateMany({ data: { wordingOwner: null }, where: owned });
+    return result;
   } finally {
     clearInterval(heartbeat);
-    await prisma.examBlueprintWords.updateMany({ data: { wordingOwner: null }, where: owned });
+  }
+}
+
+/** Only the owner whose final attempt failed can close its claim. */
+export async function finishFailedExamWording(owner: string, unusable: boolean) {
+  const rows = await prisma.examBlueprintWords.updateManyAndReturn({
+    data: { wordingOwner: null, ...(unusable && { wordingFailedAt: new Date() }) },
+    select: { examBlueprintId: true, language: true },
+    where: { wordingOwner: owner },
+  });
+
+  for (const row of rows) {
+    if (unusable) {
+      logError("Exam wording was refused or failed validation after its final attempt", row);
+    }
   }
 }

@@ -5,6 +5,8 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { UnusableOutputError } from "../../unusable-output";
+import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import {
@@ -41,13 +43,6 @@ export type TranslateExamWordsParams = {
 };
 
 export type ExamWordTranslations = { words: Record<string, string> };
-
-class ExamWordTranslationError extends Error {
-  constructor(problems: readonly string[]) {
-    super(`An exam's translated words can't be used: ${problems.join("; ")}`);
-    this.name = "ExamWordTranslationError";
-  }
-}
 
 function buildSystemPrompt({
   language,
@@ -92,18 +87,22 @@ export async function translateExamWords({
   const { provenance, result } = await runTaskGeneration({
     analytics,
     generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+      failUnfinishedAnswer(
+        generateText({
+          instructions: systemPrompt,
+          model,
+          output: Output.object({ schema }),
+          prompt: userPrompt,
+          providerOptions,
+          reasoning,
+        }),
+      ),
     libraryInput: true,
     systemPrompt,
     task: "translate-exam-words",
   });
+
+  failFilteredAnswer(result);
 
   const { problems, words } = readExamWordTranslations({
     language,
@@ -113,7 +112,9 @@ export async function translateExamWords({
   });
 
   if (problems.length > 0) {
-    throw new ExamWordTranslationError(problems);
+    throw new UnusableOutputError(
+      `An exam's translated words can't be used: ${problems.join("; ")}`,
+    );
   }
 
   const data: ExamWordTranslations = { words };

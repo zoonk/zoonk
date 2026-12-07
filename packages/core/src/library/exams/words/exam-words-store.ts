@@ -1,4 +1,5 @@
 import "server-only";
+import { UnusableOutputError } from "@zoonk/ai/unusable-output";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { getContentLocale } from "@zoonk/utils/locale";
@@ -11,14 +12,6 @@ import { changedWordingProblems } from "./exam-word-problems";
 import { type ExamWords, toExamWords } from "./exam-words";
 import { lockExamLanguagePlans } from "./lock-exam-language";
 import { renameExamNames } from "./rename-exam-names";
-
-/** Its message carries no exam text: a notice read from a learner's own files is private. */
-class ExamWordProblemsError extends Error {
-  constructor(problems: readonly string[]) {
-    super(`${problems.length} of an exam's names would be taken for another in its new wording.`);
-    this.name = "ExamWordProblemsError";
-  }
-}
 
 export async function loadExamWords(
   { examBlueprintId, language }: { examBlueprintId: string; language: string },
@@ -93,7 +86,9 @@ export async function saveExamWords(
   ];
 
   if (problems.length > 0) {
-    throw new ExamWordProblemsError(problems);
+    throw new UnusableOutputError(
+      `${problems.length} of an exam's names would be taken for another in its new wording.`,
+    );
   }
 
   await tx.$executeRaw`

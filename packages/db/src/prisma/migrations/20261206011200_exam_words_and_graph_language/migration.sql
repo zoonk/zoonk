@@ -17,6 +17,8 @@ CREATE TABLE "exam_blueprint_words" (
     "registered" BOOLEAN NOT NULL DEFAULT true,
     "wording_due" BOOLEAN NOT NULL DEFAULT false,
     "wording_owner" UUID,
+    "wording_failed_at" TIMESTAMP(3),
+    "wording_input" TEXT,
     "worded_at" TIMESTAMP(3),
     "words" JSONB NOT NULL DEFAULT '{}',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

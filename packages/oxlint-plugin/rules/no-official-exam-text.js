@@ -38,7 +38,7 @@ const OFFICIAL_FILES = [
   "library/exams/record-subject-questions.ts",
   "library/exams/record-topic-frequency.ts",
   "library/exams/save-exam-blueprint.ts",
-  "library/exams/words/ensure-exam-words.ts",
+  "library/exams/words/exam-wording-input.ts",
   "library/exams/words/exam-publication.ts",
   "library/exams/words/learner-exam.ts",
   // Facts with no words in them: dates, a scale, the tested language, the exam's identity.

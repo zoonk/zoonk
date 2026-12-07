@@ -408,6 +408,7 @@
     "./library/exams/words/exam-publication": "./src/library/exams/words/exam-publication.ts",
     "./library/exams/words/exam-text": "./src/library/exams/words/exam-text.ts",
     "./library/exams/words/exam-word-problems": "./src/library/exams/words/exam-word-problems.ts",
+    "./library/exams/words/exam-wording-claim": "./src/library/exams/words/exam-wording-claim.ts",
     "./library/exams/words/exam-words": "./src/library/exams/words/exam-words.ts",
     "./library/exams/words/learner-exam": "./src/library/exams/words/learner-exam.ts",
     "./library/exams/words/owe-stored-exam-placements": "./src/library/exams/words/owe-stored-exam-placements.ts",

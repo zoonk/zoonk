@@ -220,6 +220,9 @@ model ExamBlueprintWords {
   words           Json          @default("{}")
   registered      Boolean       @default(true)
   wordingDue      Boolean       @default(false) @map("wording_due")
+  wordingFailedAt DateTime?     @map("wording_failed_at")
+  /// Fingerprint of the source lines and known translations used by the claimed attempt.
+  wordingInput    String?       @map("wording_input")
   wordingOwner    String?       @map("wording_owner") @db.Uuid
   wordedAt        DateTime?     @map("worded_at")
   createdAt       DateTime      @default(now()) @map("created_at")
