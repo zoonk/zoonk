@@ -5,7 +5,7 @@ import { prisma } from "@zoonk/db";
 import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import {
   auditClaimedClip,
@@ -15,9 +15,6 @@ import {
 } from "./audit-clips";
 import { readClipAudit, startClipAudit } from "./clip-audit-jobs";
 import { readClipAuditProposal } from "./clip-audit-proposals";
-
-vi.mock("@zoonk/ai/tasks/audio/check-clip-ending", () => ({ checkClipEnding: vi.fn() }));
-vi.mock("@zoonk/ai/tasks/audio/check-clip-reading", () => ({ checkClipReading: vi.fn() }));
 
 const listen = vi.mocked(checkClipEnding, { partial: true });
 const hearReading = vi.mocked(checkClipReading, { partial: true });
@@ -122,6 +119,14 @@ function revoiceFix(
 }
 
 describe("clip audit jobs", () => {
+  // An audit also takes the clips earlier files voiced without a date.
+  beforeAll(() =>
+    prisma.word.updateMany({
+      data: { audioGeneratedAt: new Date() },
+      where: { audioGeneratedAt: null },
+    }),
+  );
+
   beforeEach(async () => {
     const user = await userFixture({ role: "admin" });
 

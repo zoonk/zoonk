@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { toUTCMidnight } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, toUTCMidnight } from "@zoonk/utils/date";
 import { listMockClocks } from "../../exams/mocks/mock-plan";
 import { examStructureSchema } from "../../library/exams/blueprint-contract";
 import { buildPlan } from "../planner/build-plan";
@@ -10,7 +10,6 @@ import { parsePlanSettings } from "../planner/plan-state";
 import { planLibraryFixture } from "./plan-library";
 
 const FRIDAY = 5;
-const DAYS_PER_WEEK = 7;
 const START_DAYS_BEFORE_MOCK = 11;
 const EXAM_DAYS_AFTER_MOCK = 5;
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { isSinglePick } from "../../learner/_utils/choice-items";
 import { getItemAudienceFilter, getPublicItemFilter } from "../../library/items/item-field";
 import {
@@ -14,13 +14,15 @@ export async function listCheckpointQuestions({
   examBlueprintId,
   publicOnly = false,
   skillIds,
+  tx = prisma,
 }: {
   examBlueprintId: string | null;
   /** For a read with no learner: only public material (see `getPublicItemFilter`). */
   publicOnly?: boolean;
   skillIds: readonly string[];
+  tx?: TransactionClient;
 }): Promise<SessionItem[]> {
-  const items = await prisma.item.findMany({
+  const items = await tx.item.findMany({
     orderBy: { id: "asc" },
     where: {
       AND: [
@@ -41,15 +43,17 @@ export async function listCheckpointQuestions({
 export async function loadCheckpointCandidates({
   examBlueprintId,
   skillIds,
+  tx = prisma,
   userId,
 }: {
   examBlueprintId: string | null;
   skillIds: readonly string[];
+  tx?: TransactionClient;
   userId: string;
 }): Promise<CheckpointItemCandidate[]> {
-  const items = await listCheckpointQuestions({ examBlueprintId, skillIds });
+  const items = await listCheckpointQuestions({ examBlueprintId, skillIds, tx });
 
-  const seen = await prisma.attempt.groupBy({
+  const seen = await tx.attempt.groupBy({
     by: ["itemId"],
     where: { itemId: { in: items.map((item) => item.id) }, userId },
   });

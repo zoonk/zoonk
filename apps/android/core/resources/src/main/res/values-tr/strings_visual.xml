@@ -5,6 +5,7 @@
   "visual_chart_series_value": "6c487ce70ce83a9bd1977139bdb21598313777d0511d6bd8a68a80ee17ab8d39",
   "visual_chart_summary": "3d9ba3cd91d01199fbed0340d7ded29ce7f34ad4aadb685b0784f529a2e56e3c",
   "visual_example_data": "f140aa893ea4a6da5faf3b13ba0c2581124d52357dbd0a431e01405b755a9a6b",
+  "visual_map_enlarge": "7c4c23d7f785d35cb2684a272a5db8526ee6cd09a95c8c21e6b04f2c02b72221",
   "visual_plot_horizontal_axis": "b52dd00fbead4287123fd50d4b14a40872f115fbd4bb0577d76163a52509839f",
   "visual_plot_point": "f77348ac5d9de99d7fdd59f6adfc03716fd1c9c2378192b305aa81cfbe8dc57d",
   "visual_plot_reference_lines": "318fe6e21f5a8a24ad3cb89cf4fba981220fcad69414a81edd3ed3712889d752",
@@ -26,4 +27,6 @@
     <!-- One point of a plot read aloud: the horizontal axis's name (%1$s) and the point's value on it (%2$s), then the vertical axis's name (%3$s) and its value there (%4$s). -->
     <string name="visual_plot_point">%1$s %2$s, %3$s %4$s</string>
     <string name="visual_plot_reference_lines">Referans çizgileri</string>
+    <!-- The button at the end of a map's title row that opens the map full screen to zoom in. -->
+    <string name="visual_map_enlarge">Haritayı büyüt</string>
 </resources>

@@ -40,5 +40,27 @@ export const VIZ_GROUP: ColorGroup = {
       name: "viz-series-6",
       use: "A chart's sixth bars or line. Past six, the colors repeat drawn open: outlined bars, dashed lines with hollow points.",
     },
+    {
+      avoid: "Categories, which take the series colors; a lone highlight, which takes the accent.",
+      meaning: "A map's lowest range.",
+      name: "viz-step-1",
+      use: "The first of a map's ordered ranges. Two ranges use steps 2 and 4, three use 1, 3 and 5, four skip step 3.",
+    },
+    {
+      meaning: "A map's second range step.",
+      name: "viz-step-2",
+      use: "The ramp's second step: each step is a lightness step on the accent hue.",
+    },
+    {
+      meaning: "A map's middle range step.",
+      name: "viz-step-3",
+      use: "The ramp's third step, left out with four ranges so neighbors stay apart.",
+    },
+    { meaning: "A map's fourth range step.", name: "viz-step-4", use: "The ramp's fourth step." },
+    {
+      meaning: "A map's highest range.",
+      name: "viz-step-5",
+      use: "The last range: darkest in light, lightest in dark, so more always reads stronger.",
+    },
   ],
 };

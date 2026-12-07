@@ -8,12 +8,18 @@ import { itemSetSchema } from "./item-set";
 
 export const mockScoreNotesSchema = z
   .object({
+    counts: z
+      .enum(["points", "rawPoints", "rightAnswers"])
+      .meta({
+        description:
+          "What the mock's result counts: the notice's `points`, the `rawPoints` the real exam converts to `scale`, or `rightAnswers` where the notice states no points",
+      }),
     noticeScoring: z
       .string()
       .nullable()
       .meta({
         description:
-          "The notice's own sentence on how the exam is scored, where the mock only counts right answers",
+          "The notice's own sentence on how the exam is scored, where the mock can't score it that way",
       }),
     relative: z
       .boolean()
@@ -38,13 +44,13 @@ export const mockScoreNotesSchema = z
           .nullable()
           .meta({
             description:
-              "This mock's right answers on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise",
+              "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
           }),
       })
       .nullable()
       .meta({
         description:
-          "The exam's own score scale, shown beside the right answers; null for an exam without one or scored with item response theory",
+          "The exam's own score scale, shown beside the mock's result; null for an exam without one or scored with item response theory",
       }),
   })
   .meta({ id: "MockScoreNotes" });

@@ -42,6 +42,16 @@ const DISCIPLINES = {
 
 type Discipline = keyof typeof DISCIPLINES;
 
+const SUBJECT_OF: Record<Discipline, string | null> = {
+  biologia: "Biologia",
+  filosofia: "Filosofia",
+  fisica: "Física",
+  geografia: "Geografia",
+  historia: "História",
+  math: null,
+  quimica: "Química",
+};
+
 const AREA_OF: Record<Discipline, string> = {
   biologia: NATUREZA,
   filosofia: HUMANAS,
@@ -60,6 +70,7 @@ const SKILLS = (
       area: AREA_OF[discipline],
       name,
       skillId,
+      ...(SUBJECT_OF[discipline] && { subject: SUBJECT_OF[discipline] }),
     })),
   )
   .toSorted((a, b) => a.skillId.localeCompare(b.skillId));
@@ -68,19 +79,29 @@ function idsOf(...disciplines: Discipline[]): string[] {
   return disciplines.flatMap((discipline) => DISCIPLINES[discipline].map(([skillId]) => skillId));
 }
 
-function enemInput(request: string): PlanEditInput {
+function enemInput(request: string, { subjects = true } = {}): PlanEditInput {
   return {
     areas: [MATEMATICA, NATUREZA, HUMANAS],
     dailyMinutes: 180,
     goalKind: "exam",
     language: "pt",
     request,
-    skills: SKILLS,
+    skills: subjects ? SKILLS : SKILLS.map(({ subject: _subject, ...skill }) => skill),
     targetDate: "2026-11-08",
     today: TODAY,
     weekdayMinutes: [180, 180, 180, 180, 180, 180, 180],
   };
 }
+
+const HISTORIA = {
+  changes: [
+    {
+      areas: [HUMANAS],
+      kind: "focusAreas" as const,
+      parts: [{ area: HUMANAS, skillIds: idsOf("historia") }],
+    },
+  ],
+};
 
 export const FOCUS_PART_TEST_CASES: PlanEditTestCase[] = [
   {
@@ -99,17 +120,21 @@ export const FOCUS_PART_TEST_CASES: PlanEditTestCase[] = [
     ),
   },
   {
-    expected: {
-      changes: [
-        {
-          areas: [HUMANAS],
-          kind: "focusAreas",
-          parts: [{ area: HUMANAS, skillIds: idsOf("historia") }],
-        },
-      ],
-    },
+    expected: HISTORIA,
     id: "pt-focus-part-historia",
     userInput: enemInput("quero estudar mais história, é o que mais cai pra mim em humanas"),
+  },
+  {
+    expected: HISTORIA,
+    id: "pt-focus-part-historia-plain",
+    userInput: enemInput("quero estudar mais história"),
+  },
+  {
+    expected: HISTORIA,
+    id: "pt-focus-part-historia-no-subjects",
+    userInput: enemInput("quero estudar mais história, é o que mais cai pra mim", {
+      subjects: false,
+    }),
   },
   {
     expected: { changes: [{ areas: [NATUREZA], kind: "focusAreas", parts: [] }] },

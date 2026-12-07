@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { localDay } from "../../_utils/dates";
 import { t } from "../../_utils/localize";
 import { ENEM_AREAS } from "../../library/enem/enem-chapters";
@@ -7,7 +8,6 @@ import { type SeedAttempt, type SeedGoal, type SeedLearner } from "../types";
 import { anaGraph } from "./ana-graph";
 
 const TIME_ZONE = "America/Sao_Paulo";
-const DAYS_PER_WEEK = 7;
 /** Untitled, as the planner's mocks are: apps name them by number. */
 const FIRST_MOCK = "";
 

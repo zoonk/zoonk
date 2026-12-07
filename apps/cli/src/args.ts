@@ -91,6 +91,7 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   ["staff repair-goal-opening", goalRepair("/staff/goal-opening-repair")],
   ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
+  ["staff repair-language-start", goalRepair("/staff/language-start-repair")],
   ["staff repair-warm-up", goalRepair("/staff/warm-up-repair")],
   [
     "staff audit-clips",

@@ -28,6 +28,23 @@ export const planChangeResultSchema = z
     change: planChangeSchema
       .nullable()
       .meta({ description: "Null when the plan isn't built yet, or when nothing changed" }),
+    date: z.iso
+      .date()
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "With `cantMove`, when no daily time up to 240 minutes fits more of the subjects the change focuses on: the earliest end date found that does, at the learner's daily time; null otherwise",
+      }),
+    minutes: z
+      .int()
+      .positive()
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "With `cantMove`: the least daily time, in minutes and at most 240, at which the subjects the change focuses on get more lessons by the plan's date; null when no time up to 240 does, or for any other result",
+      }),
     reason: z
       .enum(["alreadyIn", "cantMove"])
       .nullable()

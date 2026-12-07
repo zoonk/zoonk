@@ -1,5 +1,6 @@
 import { formatWithUnit } from "@zoonk/utils/math-answer";
 import { formatTicks, getChartValueAxis, getPlotAxes } from "@zoonk/utils/plot-scale";
+import { mapAsList } from "../quality/map-visuals";
 import { type ChallengeContent } from "../steps/contract/challenge-content";
 import { placeChartUnit } from "../steps/contract/chart-unit";
 import {
@@ -153,6 +154,17 @@ function formatCategoryChart(visual: ChartVisual): string[] {
 }
 
 function formatVisual(visual: ChallengeVisual): string[] {
+  if (visual.kind === "map") {
+    const [title, ...classes] = mapAsList({ locale: "en", visual });
+
+    return [
+      `  Map: ${title}`,
+      ...classes.map((line) => `  ${line}`),
+      ...(visual.source ? [`  Source: ${visual.source}`] : []),
+      "  The learner sees each place colored by its class, with the legend; names and values show on a tap.",
+    ];
+  }
+
   return [
     `  Chart: ${visual.title}`,
     ...(visual.kind === "plot" ? formatPlot(visual) : formatCategoryChart(visual)),

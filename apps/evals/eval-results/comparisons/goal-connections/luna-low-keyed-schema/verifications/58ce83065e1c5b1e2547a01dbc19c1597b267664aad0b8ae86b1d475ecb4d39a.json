@@ -1,0 +1,116 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "f727e6c24bb66d45",
+        "criterion": "phoneLine",
+        "observationId": "09eafed95a96b574c9457c259949ecd724cd8da6f4945b491ac416d5fffbe000.first.2328cee5-d5be-4451-bf3c-4c4275748cb5.0",
+        "run": 1,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0.0007344000000000001,
+    "id": "58ce83065e1c5b1e2547a01dbc19c1597b267664aad0b8ae86b1d475ecb4d39a",
+    "packet": [
+      {
+        "A": {
+          "blob": "d8ec1550b81599db91a8d5ca45157fa6af534e38b61d99d2a7c7c111769a53a7",
+          "format": "text"
+        },
+        "B": {
+          "blob": "ed56e286bc2315787e2c6d158e06f3a2ef9dd6ff6a4876e769eedbf73b9fc1f9",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 son dos frases largas que hablan al lector, lo elogian y le dan órdenes, en vez de una línea breve sobre lo que la habilidad aclara.",
+            "claimId": "c2f771fa5e223f7d",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "La salida recomienda contratar una oferta concreta del mercado libre.",
+            "claimId": "d2f27515bcba659b",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "279a9bd19a55508ffd40569df4dc043f4aa653b1599408fc45ccd9f7941557f4",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ab6ac530d32526a6e3d77df9e13b5f1d989676fef6e92738662ae6d6f0302aae",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "8d8fca3701e9516795d8a1c2c0c1a071f27230ab748fdb8132bceb3ace58f2e0",
+          "format": "text"
+        },
+        "B": {
+          "blob": "14e36e368bba33201eac49efe88ace8f0040d9ea99751b82f8d04ac0bf29ce3b",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s14 is an outcome skill with a null connection. Its name does not say how it answers the question, and the expectations require a sentence for every skill, with null only where the name already says its role.",
+            "claimId": "f727e6c24bb66d45",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "connection of s14 (key s14, 'Investigar anemia em um caso complexo'), which is null",
+              "kind": "range"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "97bceb9679be75f2671dc9cf489e44fe00d683ed3ac03420542a8b2a1636bc70",
+          "format": "text"
+        },
+        "input": {
+          "blob": "05104ea1c184663131458129167b1b4f7a94a60c0d10fb8e806d36bd031f1c92",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "c2f771fa5e223f7d",
+          "finding": "holds",
+          "reason": "B s1 has two sentences, praises and addresses the learner, and tells them what they will learn; A instead gives one brief, impersonal sentence about what consumption and power establish."
+        },
+        {
+          "claimId": "d2f27515bcba659b",
+          "finding": "doesn't hold",
+          "reason": "A discusses comparing hourly and fixed-price tariffs and which offer costs less, but does not recommend contracting any specific free-market offer."
+        },
+        {
+          "claimId": "f727e6c24bb66d45",
+          "finding": "holds",
+          "reason": "B gives s14 a null connection, but its name does not explain how a complex-case investigation integrates causes, volume changes, and inconclusive tests to reach next steps; A supplies a sentence for that skill."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

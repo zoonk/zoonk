@@ -408,7 +408,7 @@ private fun ChallengeVisual(
     modifier: Modifier = Modifier,
 ) {
     val shown = remember(visual) { visual.recode<StepVisual, LessonVisual>() }
-    LessonVisual(shown, modifier)
+    LessonVisual(shown, modifier, compact = true)
 }
 
 @Composable

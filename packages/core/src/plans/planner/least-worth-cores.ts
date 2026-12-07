@@ -1,3 +1,4 @@
+import { keepFocusPaths, keepsReserved } from "./focus-paths";
 import { PLAN_EPSILON } from "./plan-precision";
 import { type PlanGraphSkill } from "./plan-state";
 import { type QueueUnit } from "./plan-units";
@@ -149,12 +150,15 @@ function listYieldingCarried({
 export function scheduleCoresFirst<TSchedule extends ScheduleOf>({
   carried = [],
   domains,
+  paths,
   schedulePending,
   units,
   worth,
 }: {
   carried?: readonly QueueUnit[];
   domains?: ReadonlyMap<string, NonNullable<PlanGraphSkill["domain"]>>;
+  /** Without exam worth, what a focus needs is all that ranks the cut. */
+  paths?: Parameters<typeof keepFocusPaths>[0]["paths"];
   schedulePending: (units: readonly QueueUnit[]) => TSchedule;
   units: readonly QueueUnit[];
   worth: Worth | null;
@@ -162,7 +166,26 @@ export function scheduleCoresFirst<TSchedule extends ScheduleOf>({
   const first = schedulePending(units);
 
   if (!worth) {
-    return { ...first, yielded: [] };
+    const focus = paths && keepFocusPaths({ dropped: first.dropped, paths, units });
+
+    if (!focus) {
+      return { ...first, yielded: [] };
+    }
+
+    const [widest = [], ...narrower] = focus.tries;
+    const planned = schedulePending(widest);
+
+    const reaches = (schedule: TSchedule) =>
+      keepsReserved({ dropped: schedule.dropped, reserved: focus.reserved });
+
+    const reached = reaches(planned)
+      ? planned
+      : narrower
+          .values()
+          .map((order) => schedulePending(order))
+          .find((schedule) => reaches(schedule));
+
+    return { ...(reached ?? planned), yielded: [] };
   }
 
   const missing = sumMissingCores(first.dropped);

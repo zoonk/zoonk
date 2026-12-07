@@ -1,6 +1,6 @@
-import { MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
 import { MINUTES_PER_DAY } from "../daily-minutes";
-import { DAYS_PER_WEEK, type LightWeek, type PlanSettings } from "./plan-state";
+import { type LightWeek, type PlanSettings } from "./plan-state";
 import { type DayShape, type PlanDay } from "./schedule-units";
 import { getWeekShape, isWeekend } from "./week-shape";
 

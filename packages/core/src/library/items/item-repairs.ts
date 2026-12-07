@@ -8,6 +8,7 @@ import { stripOptionLabels } from "../_utils/answer-options";
 import { dropEquivalentOptions } from "../_utils/option-checks";
 import { evaluateFormula } from "../activities/expression/evaluate-expression";
 import { isClose } from "../activities/templates/_utils/template-helpers";
+import { normalizeMapVisual } from "../quality/map-visuals";
 import { getValues } from "./_utils/math-values";
 import { mapItemWriting } from "./item-writing";
 
@@ -140,6 +141,14 @@ function repairAnswers({
   }
 }
 
+function repairMap({ item, language }: { item: GeneratedItem; language: string }) {
+  if (!("visual" in item) || item.visual?.kind !== "map") {
+    return {};
+  }
+
+  return { visual: normalizeMapVisual({ language, visual: item.visual }) };
+}
+
 export function repairItem<TItem extends GeneratedItem>({
   item,
   language,
@@ -153,5 +162,9 @@ export function repairItem<TItem extends GeneratedItem>({
     wrapBareLatex({ layout, text: repairMarkdown({ layout, text }) }),
   );
 
-  return { ...item, ...repairAnswers({ item: written, language, optionCount }) };
+  return {
+    ...item,
+    ...repairAnswers({ item: written, language, optionCount }),
+    ...repairMap({ item, language }),
+  };
 }

@@ -92,6 +92,7 @@ describe(parseInvocation, () => {
   it.each([
     ["repair-goal-opening", "/staff/goal-opening-repair"],
     ["repair-language-bands", "/staff/language-bands-repair"],
+    ["repair-language-start", "/staff/language-start-repair"],
     ["repair-warm-up", "/staff/warm-up-repair"],
   ])("previews %s by default and applies it with --apply", (command, path) => {
     expect(sentRequest(["staff", command, "goal-1"])).toStrictEqual({

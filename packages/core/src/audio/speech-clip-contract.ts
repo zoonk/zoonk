@@ -35,6 +35,12 @@ export const speechClipInputSchema = z.object({
 export type SpeechClipInput = z.input<typeof speechClipInputSchema>;
 
 export const speechClipSchema = z.object({
+  checking: z
+    .boolean()
+    .meta({
+      description:
+        "The clip was just voiced and is still being checked for speech or sound after its text. One that fails is voiced again, and asking again for the same text returns the new `url`",
+    }),
   durationMs: z
     .number()
     .int()

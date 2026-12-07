@@ -178,7 +178,15 @@ async function sitSpeakingPaper(goal: { id: string; userId: string }) {
     throw new Error(`Couldn't read the paper: ${read.status}`);
   }
 
-  return { section: read.section, writing };
+  return { mockId: mock.id, section: read.section, writing };
+}
+
+/** A mock's paper adds up only once its sitting ends. */
+function endSitting(mockId: string) {
+  return prisma.mockExam.update({
+    data: { finishedAt: new Date(), status: "finished" },
+    where: { id: mockId },
+  });
 }
 
 async function connect(conversationId: string) {
@@ -561,9 +569,9 @@ describe("exam speaking tasks", () => {
     ).resolves.toMatchObject({ windowCorrect: 4, windowTotal: 5 });
   });
 
-  it("starts a whole paper as one section and adds up its official points once every task is graded", async () => {
+  it("starts a whole paper as one section and adds up its official points once every task is graded and the sitting ends", async () => {
     const { goal } = await deleLearner();
-    const { section } = await sitSpeakingPaper(goal);
+    const { mockId, section } = await sitSpeakingPaper(goal);
 
     expect(section).toMatchObject({
       estimate: { complete: false, high: null, low: null, total: 25 },
@@ -592,6 +600,11 @@ describe("exam speaking tasks", () => {
       });
     }
 
+    await expect(getSpeakingSection(section.id)).resolves.toMatchObject({
+      section: { estimate: { complete: false, high: null, low: null, total: 25 } },
+    });
+
+    await endSitting(mockId);
     const finished = await getSpeakingSection(section.id);
 
     expect(finished).toMatchObject({
@@ -608,7 +621,7 @@ describe("exam speaking tasks", () => {
 
   it("says when a typed task leaves the paper without points: typing shows nothing of the voice", async () => {
     const { goal } = await deleLearner();
-    const { section } = await sitSpeakingPaper(goal);
+    const { mockId, section } = await sitSpeakingPaper(goal);
 
     vi.mocked(scoreSpeaking).mockImplementation(async ({ criteria }) => ({
       data: {
@@ -642,6 +655,8 @@ describe("exam speaking tasks", () => {
         runs: reviewRunsInline,
       });
     }
+
+    await endSitting(mockId);
 
     await expect(getSpeakingSection(section.id)).resolves.toMatchObject({
       section: { estimate: { complete: false, high: null, low: null, typed: true } },

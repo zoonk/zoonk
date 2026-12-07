@@ -91,6 +91,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
@@ -573,7 +574,7 @@ private fun whenText(challenge: Challenge): String? {
         when {
             days <= 0 -> stringResource(R.string.challenge_today)
             days == 1L -> stringResource(R.string.challenge_tomorrow)
-            days < DAYS_IN_A_WEEK -> formatDate(date, locale, DateStyle.Weekday)
+            days < DAYS_PER_WEEK -> formatDate(date, locale, DateStyle.Weekday)
             else -> formatDate(date, locale, DateStyle.WeekdayDay)
         }
     val time =
@@ -1024,5 +1025,3 @@ private fun StatusLine(
         Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     }
 }
-
-private const val DAYS_IN_A_WEEK = 7

@@ -1,16 +1,17 @@
 import "server-only";
 import { type Goal, type LessonQuestionThread, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { hasStoredTimeRunOutAway } from "../../exams/mocks/_utils/owned-mock";
-import { mockConditionsSchema } from "../../exams/mocks/mock-contract";
+import { findRunningMockId } from "../../exams/mocks/_utils/running-mock";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { getSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import { type SyllabusSubject } from "../../view-models/syllabus/syllabus-contract";
 import { type TutorTarget } from "../contract";
+import { type CallSubject, findCallSubject } from "./call-subject";
 import { type LibraryQuestionLesson, getLessonQuestionAccess } from "./question-access";
 
 export type TutorSubject =
+  | CallSubject
   | { chapterId: string; kind: "chapter"; language: string }
   | { conversationId: string; goal: Goal; kind: "plan"; language: string }
   | { item: { id: string; language: string }; kind: "item"; language: string }
@@ -93,29 +94,6 @@ async function findSyllabusSubject({
   );
 }
 
-async function isOnRunningMock({ itemId, userId }: { itemId: string; userId: string }) {
-  const mocks = await prisma.mockExam.findMany({
-    select: {
-      answers: { select: { answer: true } },
-      conditions: true,
-      sectionIndex: true,
-      sectionStartedAt: true,
-      status: true,
-    },
-    where: { status: "active", userId },
-  });
-
-  const now = Date.now();
-
-  return mocks.some(
-    (mock) =>
-      !hasStoredTimeRunOutAway({ mock, now }) &&
-      mockConditionsSchema
-        .safeParse(mock.conditions)
-        .data?.sections.some((section) => section.itemIds.includes(itemId)),
-  );
-}
-
 async function isOnRunningCheckpoint({ itemId, userId }: { itemId: string; userId: string }) {
   const blocks = await prisma.studySessionBlock.findMany({
     select: { payload: true },
@@ -127,17 +105,17 @@ async function isOnRunningCheckpoint({ itemId, userId }: { itemId: string; userI
 
 /** Never offer tutor help on questions in a running mock, or a checkpoint not yet finished. */
 async function findItemSubject({ itemId, userId }: { itemId: string; userId: string }) {
-  const [item, onRunningMock, onRunningCheckpoint] = await Promise.all([
+  const [item, runningMockId, onRunningCheckpoint] = await Promise.all([
     prisma.item.findFirst({
       select: { id: true, language: true },
       where: { id: itemId, skill: libraryRowsVisibleTo(userId) },
     }),
-    isOnRunningMock({ itemId, userId }),
+    findRunningMockId({ match: { itemId }, userId }),
     isOnRunningCheckpoint({ itemId, userId }),
   ]);
 
   return toAccess(
-    item && !onRunningMock && !onRunningCheckpoint
+    item && !runningMockId && !onRunningCheckpoint
       ? { item, kind: "item", language: item.language }
       : null,
   );
@@ -173,6 +151,8 @@ async function findMockSubject({
 
 function getLookupId(lookup: SubjectLookup): string {
   switch (lookup.kind) {
+    case "call":
+      return lookup.callId;
     case "chapter":
       return lookup.chapterId;
     case "item":
@@ -189,8 +169,14 @@ function getLookupId(lookup: SubjectLookup): string {
   }
 }
 
+async function findCallAccess({ callId, userId }: { callId: string; userId: string }) {
+  return toAccess(await findCallSubject({ callId, userId }));
+}
+
 function findSubject({ lookup, userId }: { lookup: SubjectLookup; userId: string }) {
   switch (lookup.kind) {
+    case "call":
+      return findCallAccess({ callId: lookup.callId, userId });
     case "chapter":
       return findChapterSubject({ chapterId: lookup.chapterId, userId });
     case "item":
@@ -234,6 +220,7 @@ function getThreadLookup(
     | "id"
     | "itemId"
     | "kind"
+    | "languageConversationId"
     | "libraryLessonId"
     | "mockExamId"
     | "subjectGoalId"
@@ -241,6 +228,10 @@ function getThreadLookup(
   >,
 ): SubjectLookup | null {
   const lookups = {
+    call: thread.languageConversationId && {
+      callId: thread.languageConversationId,
+      kind: "call" as const,
+    },
     chapter: thread.chapterId && { chapterId: thread.chapterId, kind: "chapter" as const },
     item: thread.itemId && { itemId: thread.itemId, kind: "item" as const },
     lesson: thread.libraryLessonId && { kind: "lesson" as const, lessonId: thread.libraryLessonId },
@@ -275,6 +266,8 @@ export function findThreadSubject({
 
 export function getSubjectThreadColumn(subject: TutorSubject) {
   switch (subject.kind) {
+    case "call":
+      return { languageConversationId: subject.call.id };
     case "chapter":
       return { chapterId: subject.chapterId };
     case "item":

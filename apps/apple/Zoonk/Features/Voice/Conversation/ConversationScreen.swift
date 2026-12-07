@@ -9,6 +9,7 @@ struct ConversationScreen: View {
   }
 
   @Environment(VoiceServices.self) private var voice
+  @Environment(AppRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
   /// A call in progress can't be swiped away: End hangs it up and saves it.
   @State private var isInCall = false
@@ -20,7 +21,7 @@ struct ConversationScreen: View {
 
   let source: Source
   /// A running mock's speaking task goes back to the mock without the call's own result: the mock's
-  /// result reads it.
+  /// result reads it once the sitting ends.
   var onSaved: (() -> Void)? = nil
 
   init(conversationId: String, onSaved: (() -> Void)? = nil) {
@@ -82,13 +83,26 @@ struct ConversationScreen: View {
   ) -> some View {
     ConversationLoad(
       conversationId: conversationId, callsRightAway: callsRightAway, isInCall: $isInCall,
-      checkpointBlockId: checkpointBlockId, day: $day, onSaved: onSaved
+      checkpointBlockId: checkpointBlockId, day: $day, onSaved: onSaved,
+      onRunningMock: openRunningMock
     ) { again in
       day = nil
       callsNow = false
       started = again
     }
     .id(conversationId)
+  }
+
+  /// Main's redirect: a finished task of a mock still running opens the mock, which it closes back
+  /// to when the mock opened it.
+  private func openRunningMock(_ mockId: String) {
+    if let onSaved {
+      onSaved()
+      return
+    }
+
+    router.dismissTask()
+    router.open(.mock(blockId: mockId))
   }
 }
 
@@ -101,6 +115,7 @@ private struct ConversationLoad: View {
   let checkpointBlockId: String?
   @Binding var day: DayResult?
   let onSaved: (() -> Void)?
+  let onRunningMock: (String) -> Void
   let onStartedAgain: (String) -> Void
 
   var body: some View {
@@ -125,7 +140,10 @@ private struct ConversationLoad: View {
       }
       .navigationTitle(untitledCall)
     case .loaded(let value):
-      if value.result != nil {
+      if value.runningMockId != nil {
+        RunningMockRedirect(resource: resource, onRunningMock: onRunningMock)
+          .navigationTitle(ConversationTitle(conversation: value).text)
+      } else if value.result != nil {
         ConversationResultView(conversation: value, day: day, onStartedAgain: onStartedAgain)
           .navigationTitle(ConversationTitle(conversation: value).text)
       } else {
@@ -150,6 +168,35 @@ private struct ConversationLoad: View {
 
   private var untitledCall: Text {
     Text("Conversation", tableName: "Voice", comment: "Names a call's screen until the call loads")
+  }
+}
+
+/// Sends the learner to the mock only from a read made on this visit, as main reads the call on
+/// every visit: an earlier read may predate the mock's end and bounce them back from its report.
+private struct RunningMockRedirect: View {
+  let resource: Resource<LanguageConversation>
+  let onRunningMock: (String) -> Void
+
+  var body: some View {
+    Group {
+      if case .failed = resource.freshState {
+        CallLoadFailed {
+          Task { await reread() }
+        }
+      } else {
+        ProgressView()
+      }
+    }
+    .task { await reread() }
+  }
+
+  private func reread() async {
+    resource.invalidate(rereadsWhileShown: false)
+    await resource.load()
+
+    if let mockId = resource.freshValue?.runningMockId {
+      onRunningMock(mockId)
+    }
   }
 }
 

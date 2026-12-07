@@ -74,6 +74,15 @@ const mergeStarts = (whole: AreaStart, part: AreaStart): AreaStart => ({
   after: earlier(whole.after, part.after),
   area: whole.area,
   before: earlier(whole.before, part.before),
+  ...(whole.leftOut && part.leftOut && { leftOut: true }),
+  ...(whole.leftOut &&
+    part.leftOut &&
+    whole.minutes &&
+    part.minutes && { minutes: Math.max(whole.minutes, part.minutes) }),
+  ...(whole.leftOut &&
+    part.leftOut &&
+    whole.date &&
+    part.date && { date: whole.date > part.date ? whole.date : part.date }),
 });
 
 const mergeLessons = (whole: AreaLessons, part: AreaLessons): AreaLessons => ({

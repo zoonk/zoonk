@@ -1,5 +1,5 @@
 import { type GoalKind } from "@zoonk/db";
-import { findAnnouncedSkillIds } from "./announced-lessons";
+import { listAnnouncedTopics } from "./announced-lessons";
 import {
   findBeyondNoticeBases,
   findBeyondNoticeSkillIds,
@@ -120,18 +120,6 @@ function arrangeExamUnits({
     : scheduleUndated({ days: input.days, units: arranged });
 }
 
-function listAnnouncedTopics({
-  announcements = [],
-  graph,
-  topics,
-}: Pick<RestInput, "announcements" | "graph" | "topics">): Set<string> {
-  const skillIds = findAnnouncedSkillIds({ announcements, skills: graph.skills });
-
-  return new Set(
-    [...skillIds].flatMap((skillId) => (topics.get(skillId) ?? []).map((topic) => topic.key)),
-  );
-}
-
 function scheduleWith({
   cadenced,
   input,
@@ -177,6 +165,7 @@ function scheduleWith({
         skill.domain ? [[skill.skillId, skill.domain] as const] : [],
       ),
     ),
+    paths: { focused: queue.focused, prerequisites: queue.prerequisites },
     schedulePending,
     units: splitStandIns(
       putCoresFirst(input.units, {

@@ -144,6 +144,7 @@ const topicResultSchema = z.object({
   area: z.string().nullable(),
   correct: z.int(),
   name: z.string(),
+  points: areaPointsShape.points,
   skillId: z.string(),
   total: z.int(),
 });

@@ -70,12 +70,14 @@ private struct PlanChangeRequest: Encodable {
 
 struct PlanChangeResult: Decodable {
   let change: AppliedPlanChange?
+  var date: String?
+  var minutes: Int?
   let reason: UnchangedReason?
   let status: String
 
   var outcome: PlanChangeOutcome {
     guard status == "applied" else {
-      return .unchanged(reason)
+      return .unchanged(reason, remedy: FocusRemedy(minutes: minutes, date: date))
     }
 
     guard let change else {

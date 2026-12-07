@@ -68,6 +68,9 @@ function toModelEffect(effect: PlanChangeView["effect"]): GoalTutorPlanChangeEff
         area: start.area,
         firstLessonNow: start.before,
         firstLessonWithChange: start.after,
+        ...(start.leftOut && { notInPlanByDate: true }),
+        ...(start.minutes && { fitsAtDailyMinutes: start.minutes }),
+        ...(start.date && { fitsByEndDate: start.date }),
       })),
     }),
     ...(areaEnds && {
@@ -109,6 +112,7 @@ export function toPlanChangeModelResult(
       return {
         leftOut: result.leftOut,
         minutes: result.minutes,
+        ...(result.date && { date: result.date }),
         ...(result.plannedTopic && { plannedTopic: result.plannedTopic }),
         reason: result.reason,
         status: "unchanged",

@@ -1,15 +1,16 @@
 "use client";
 
 import { getActivityBaseMap } from "@zoonk/core/library/activities/base-maps";
+import { type BaseMapDrawing } from "@zoonk/core/library/activities/base-maps/base-map-drawing";
+import { projectPlace } from "@zoonk/core/library/activities/base-maps/base-map-projection";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { useBaseMap } from "@zoonk/learn/maps/base-map-store";
+import { MAP_MAX_ASPECT, fitViewport } from "@zoonk/learn/maps/map-viewport";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { use, useState } from "react";
-import { type BaseMapDrawing } from "../_assets/base-maps/base-map-drawing";
-import { projectPlace } from "../_assets/base-maps/base-map-projection";
-import { loadBaseMap } from "../_assets/base-maps/load-base-map";
+import { useState } from "react";
 import {
   ACTIVITY_CARD_CLASS,
   ActivityCanvas,
@@ -18,7 +19,7 @@ import {
 } from "../_components/activity-canvas";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BaseMapView, MapFrame, type MapPin } from "./base-map-view";
-import { MAP_MAX_ASPECT, fitViewport, spreadPins } from "./map-viewport";
+import { spreadPins } from "./map-viewport";
 import { useBaseMapLabels, useBaseMapName, useBaseMapNote } from "./use-base-map-words";
 
 type MapExplorerProps = ActivityRendererProps<"mapExplorer">;
@@ -236,7 +237,7 @@ function MapUnavailable({ labelId }: { labelId: string }) {
 }
 
 export function MapExplorerActivity({ content, labelId }: MapExplorerProps) {
-  const drawing = use(loadBaseMap(content.fields.baseMapId));
+  const drawing = useBaseMap(content.fields.baseMapId);
 
   return drawing ? (
     <MapCanvas content={content} drawing={drawing} labelId={labelId} />

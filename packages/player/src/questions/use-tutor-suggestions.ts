@@ -10,9 +10,12 @@ function toOffered(suggestions: readonly LessonTutorSuggestion[]): OfferedSugges
 }
 
 export function useTutorSuggestions({
+  asksWhy = false,
   context,
   lessonSuggestions,
 }: {
+  /** Sent as the learner's own question, so it's answered for their goal and never shared. */
+  asksWhy?: boolean;
   context: LessonQuestionContext;
   lessonSuggestions: readonly LessonTutorSuggestion[];
 }): OfferedSuggestion[] {
@@ -24,11 +27,16 @@ export function useTutorSuggestions({
         { question: t("Walk me through this answer") },
         ...toOffered(lessonSuggestions.filter(({ id }) => id === "simpler")),
       ];
+    case "call":
+      return [];
     case "chapter":
       return [{ question: t("What will I be able to do after this chapter?") }];
     case "lesson":
     case "step":
-      return toOffered(lessonSuggestions);
+      return [
+        ...toOffered(lessonSuggestions),
+        ...(asksWhy ? [{ question: t("Why am I studying this?") }] : []),
+      ];
     case "mock":
       return [
         { question: t("What should I practice first?") },

@@ -211,7 +211,8 @@ private struct HookStepView: View {
   }
 }
 
-/// It leads with its picture, as main's read screens do; a spread has the picture on the facing page.
+/// It leads with its picture and follows its text with its chart or map, as main's read screens do;
+/// a spread has both on the facing page.
 private struct ExplanationStepView: View {
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
@@ -350,7 +351,7 @@ private struct CheckStepView: View {
       }
 
       if let visual = content.visual {
-        LessonVisualView(visual: visual)
+        LessonVisualView(visual: visual, isQuestion: true)
       }
 
       LessonQuestionText(text: content.question)
@@ -393,7 +394,7 @@ private struct TypedAnswerStepView: View {
       LessonQuestionText(text: content.question)
 
       if let visual = content.visual {
-        LessonVisualView(visual: visual)
+        LessonVisualView(visual: visual, isQuestion: true)
       }
     case .turn:
       let question = LessonQuestionParts(content.question).question
@@ -749,7 +750,7 @@ struct StepMedia: View {
       hero: hero, opens: opens)
 
     if let visual {
-      LessonVisualView(visual: visual)
+      LessonVisualView(visual: visual, isQuestion: asks)
     }
   }
 }

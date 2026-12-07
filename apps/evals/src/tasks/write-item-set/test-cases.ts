@@ -172,4 +172,28 @@ export const TEST_CASES: TestCase<unknown, WriteItemSetInput>[] = [
       ],
     },
   },
+  {
+    expectations: `One ENEM Ciências Humanas set in Brazilian Portuguese built on a thematic map: \`kind\` chart with a \`visual\` of kind \`map\` of Brazil's states or its five regions, from real published figures with \`source\` naming them and their year, or a case whose title says it's hypothetical with \`source\` null. Code checks the map's ids, names, classes and values against the drawing. 3 multiple-choice questions with 5 options each that need the map: which places fall in a class, how two regions compare, and a conclusion the map supports. At least one question's \`evidence\` is exactly a class's legend \`label\`; every other evidence is a class label, a region's name or a name with its value. Questions name places by name and classes by their labels, never by color or shade, and never ask for a number the map doesn't show.`,
+    id: "pt-enem-humanas-mapa-tematico",
+    userInput: {
+      examFormat: ENEM,
+      format: "multipleChoice",
+      language: "pt",
+      questionCount: 3,
+      skills: [
+        {
+          description:
+            "Ler a legenda de um mapa temático por faixas ou categorias e localizar os estados ou regiões de cada faixa.",
+          level: "intermediate",
+          name: "Ler mapas temáticos",
+        },
+        {
+          description:
+            "Relacionar a distribuição de um indicador no território brasileiro a desigualdades regionais.",
+          level: "intermediate",
+          name: "Desigualdades regionais no Brasil",
+        },
+      ],
+    },
+  },
 ];

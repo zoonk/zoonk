@@ -35,6 +35,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -126,14 +127,15 @@ class CheckpointCallModel(
 
 /**
  * `/checkpoint/{blockId}` on a language goal (main's checkpoint page): the unit's challenge is a
- * call. [otherwise] is the checkpoint's own screen when it isn't a call (the duel, or Plus's
- * challenge without one).
+ * call, whose result ends its bar with [ask]. [otherwise] is the checkpoint's own screen when it
+ * isn't a call (the duel, or Plus's challenge without one).
  */
 @Composable
 fun LanguageCheckpointCall(
     route: AppRoute.Checkpoint,
     app: AppContainer,
     navigator: AppNavigator,
+    ask: @Composable (TutorScope.Call) -> Unit,
     otherwise: @Composable () -> Unit,
 ) {
     val blockId = remember(route.blockId) { runCatching { UUID.fromString(route.blockId) }.getOrNull() }
@@ -166,7 +168,7 @@ fun LanguageCheckpointCall(
             navigator.closeTask()
             navigator.showRoot(AppTab.Today)
         },
-        conversation = { id, startWith -> ConversationEntry(id, app, exits, startWith) },
+        conversation = { id, startWith -> ConversationEntry(id, app, exits, ask, startWith) },
         blockSkip = skip,
         otherwise = otherwise,
     )

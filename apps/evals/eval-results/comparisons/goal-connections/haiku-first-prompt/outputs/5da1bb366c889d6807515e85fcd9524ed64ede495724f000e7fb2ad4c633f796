@@ -1,0 +1,134 @@
+{
+  "connections": [
+    {
+      "connection": "Define quando a anemia merece investigação, decidindo se a história e o exame devem seguir por esse caminho.",
+      "key": "s1",
+      "skill": "Suspeitar de anemia na insuficiência cardíaca"
+    },
+    {
+      "connection": "Separa pacientes com anemia dos demais pela hemoglobina, base para todo o restante da investigação.",
+      "key": "s2",
+      "skill": "Reconhecer anemia pela hemoglobina"
+    },
+    {
+      "connection": "Mostra se a anemia está confirmada e como ela se caracteriza, orientando os exames seguintes.",
+      "key": "s3",
+      "skill": "Interpretar o hemograma na anemia"
+    },
+    {
+      "connection": "Fornece pistas da origem da anemia, como perdas, alimentação ou medicamentos, que orientam as análises posteriores.",
+      "key": "s4",
+      "skill": "Colher a história da anemia cardíaca"
+    },
+    {
+      "connection": "Mostra quais sinais físicos sustentam a suspeita de anemia e de sangramento, sem descartar outras causas.",
+      "key": "s5",
+      "skill": "Examinar sinais relevantes à anemia"
+    },
+    {
+      "connection": "Mostra se as reservas de ferro estão baixas, base para decidir se há deficiência de ferro.",
+      "key": "s6",
+      "skill": "Interpretar marcadores de ferro"
+    },
+    {
+      "connection": "Permite dizer se há deficiência de ferro pelos critérios das diretrizes, mesmo quando não há anemia.",
+      "key": "s7",
+      "skill": "Identificar deficiência de ferro na insuficiência cardíaca"
+    },
+    {
+      "connection": "Ajuda a identificar se a função renal reduzida pode estar contribuindo para a anemia.",
+      "key": "s8",
+      "skill": "Avaliar função renal na anemia cardíaca"
+    },
+    {
+      "connection": "Reúne história, exame, hemograma, ferro e função renal para propor a primeira investigação do caso de anemia.",
+      "key": "s9",
+      "skill": "Investigar um caso inicial de anemia cardíaca"
+    },
+    {
+      "connection": "Indica se a medula responde à anemia, ajudando a separar causas de produção reduzida das de perda ou destruição.",
+      "key": "s10",
+      "skill": "Interpretar reticulócitos na anemia"
+    },
+    {
+      "connection": "Relaciona o tamanho das hemácias e os reticulócitos às hipóteses mais prováveis, sem fechar o diagnóstico.",
+      "key": "s11",
+      "skill": "Diferenciar padrões laboratoriais de anemia"
+    },
+    {
+      "connection": "Explica por que a inflamação pode limitar o ferro disponível mesmo com reservas normais.",
+      "key": "s12",
+      "skill": "Relacionar inflamação à disponibilidade de ferro"
+    },
+    {
+      "connection": "Permite separar falta real de ferro do ferro retido pela inflamação, o que muda a conduta.",
+      "key": "s13",
+      "skill": "Diferenciar deficiência de ferro e inflamação"
+    },
+    {
+      "connection": "Permite avaliar se a doença renal, com menor produção de eritropoietina, contribui para a anemia.",
+      "key": "s14",
+      "skill": "Investigar contribuição renal à anemia"
+    },
+    {
+      "connection": "Mostra quando pedir vitamina B12 e folato e como interpretá-los junto ao hemograma.",
+      "key": "s15",
+      "skill": "Investigar deficiência de B12 e folato"
+    },
+    {
+      "connection": "Ajuda a reconhecer destruição aumentada de hemácias, hipótese que muda os exames a pedir.",
+      "key": "s16",
+      "skill": "Investigar hemólise na anemia"
+    },
+    {
+      "connection": "Permite localizar perdas digestivas ou menstruais que podem explicar a anemia.",
+      "key": "s17",
+      "skill": "Investigar perdas sanguíneas na anemia"
+    },
+    {
+      "connection": "Permite checar se anticoagulantes ou antiagregantes contribuem para o sangramento ou para a anemia.",
+      "key": "s18",
+      "skill": "Avaliar medicamentos associados à anemia"
+    },
+    {
+      "connection": "Reúne deficiência de ferro, doença renal e outras causas para decidir por onde começar a investigação.",
+      "key": "s19",
+      "skill": "Priorizar causas de anemia cardíaca"
+    },
+    {
+      "connection": "Mostra quando a congestão pode alterar a hemoglobina, mascarando ou exagerando a anemia.",
+      "key": "s20",
+      "skill": "Interpretar hemoglobina na congestão"
+    },
+    {
+      "connection": "Ajuda a decidir o que fazer com ferritina e saturação limítrofes ou discordantes, considerando a inflamação.",
+      "key": "s21",
+      "skill": "Interpretar resultados discordantes de ferro"
+    },
+    {
+      "connection": "Permite decidir quais achados exigem investigação extra, em vez de atribuir a anemia só à insuficiência cardíaca.",
+      "key": "s22",
+      "skill": "Reconhecer anemia de múltiplas causas"
+    },
+    {
+      "connection": "Ajuda a decidir se e quando investigar o trato gastrointestinal, mesmo com pesquisa de sangue oculto negativa.",
+      "key": "s23",
+      "skill": "Direcionar investigação gastrointestinal da anemia"
+    },
+    {
+      "connection": "Permite identificar quando a anemia inexplicada exige avaliação hematológica especializada.",
+      "key": "s24",
+      "skill": "Reconhecer necessidade de avaliação hematológica"
+    },
+    {
+      "connection": "Permite reconhecer sangramento ativo ou instabilidade que exigem avaliação urgente antes da investigação completa.",
+      "key": "s25",
+      "skill": "Identificar urgência na anemia cardíaca"
+    },
+    {
+      "connection": "Reúne gravidade, congestão, resultados conflitantes e causas possíveis para priorizar exames e encaminhamentos.",
+      "key": "s26",
+      "skill": "Planejar investigação de anemia cardíaca complexa"
+    }
+  ]
+}

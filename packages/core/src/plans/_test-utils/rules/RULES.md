@@ -177,6 +177,12 @@ For a dated exam, turning `fullCourse` on keeps the schedule on or before the ex
 - **Reads:** `after.prerequisites`, `after.items`, `after.taughtBy` (the Library's lesson links).
 - **Code:** `checkPrerequisitesFirst`.
 
+### R51. A focus on a later area takes the shortest way into it
+
+- **Owner's words:** #3567 (28 Nov 2026): "When a learner focuses an area that builds on others and their time doesn't cover everything, the plan should give them the shortest way into it before their date: the lessons the focused area needs from earlier areas, and only those, at their core depth; then the focused area itself; the cut moves to unfocused areas the focus doesn't need." Exam plans already weigh focus in their cut (R11's ranking), so this is the same rule for plans without exam worth.
+- **Check:** in a dated plan that isn't an exam's, when cores are cut for time, the cut keeps each focused skill's core (all of it for a skill kept whole, an outcome) together with the cores it builds on (transitive prerequisites still to do), focused skills in teaching order, while that whole path fits in the time the cores had; the time left goes to the other cores in teaching order. Kept cores stay in teaching order, so R16 and R39 hold. A focused skill whose path doesn't fit stays out, and its path takes nothing. A focus may move the shown ends of the phases before the focused area when that brings more of it in (R6 lets a learner's change move them), and the card lists each moved end. A focused area still out shows on the card as not in the plan, with the least daily time up to 4 hours that brings it in, or else the earliest later end date found (none for an exam); a focus that moves nothing says the same, and its one action applies the focus with that time or date.
+- **Code:** `focus-areas.unit.test.ts` ("focusing on a later area that builds on earlier ones"), `focus-remedy.unit.test.ts`, `focus-later-area.test.ts`.
+
 ## D. Known topics and reviews
 
 ### R17. A topic is known only when its own taps make it near certain

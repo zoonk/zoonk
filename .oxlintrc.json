@@ -68,7 +68,7 @@
       "error",
       {
         "ignoreArrayIndexes": true,
-        "ignore": [-1, 0, 1, 2, 3, 7, 10, 12, 24, 30, 60, 100, 365, 1000, 1024, 3600, 86400]
+        "ignore": [-1, 0, 1, 2, 3, 10, 12, 24, 30, 60, 100, 365, 1000, 1024, 3600, 86400]
       }
     ],
     "eslint/no-ternary": "off",
@@ -450,7 +450,7 @@
       "rules": { "zoonk/motion-reduced-form": "error", "zoonk/story-not-dialog": "error" }
     },
     {
-      "files": ["packages/learn/src/mind-maps/mind-map-viewer.tsx"],
+      "files": ["packages/learn/src/_components/zoom-dialog.tsx"],
       "rules": { "zoonk/story-not-dialog": "off" }
     },
     {
