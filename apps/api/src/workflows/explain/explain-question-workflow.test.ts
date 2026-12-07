@@ -12,6 +12,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { getWorkflowWriteMock } from "../_test-utils/workflow-mock";
@@ -512,7 +513,7 @@ describe(explainQuestionWorkflow, () => {
     expect(start).not.toHaveBeenCalledWith(lessonImagesWorkflow, expect.anything());
   });
 
-  it("writes once more when an explanation fails its checks, then gives up without saving and counts the failure", async () => {
+  it("writes once more when an explanation fails its checks, then fails without saving and counts the failure", async () => {
     const { goal } = await explainGoal(`how do tides work? ${crypto.randomUUID()}`);
     const broken = explanation("Oceans");
 
@@ -522,9 +523,9 @@ describe(explainQuestionWorkflow, () => {
       taskResult({ ...broken, description: "" }, "openai/gpt-6-luna"),
     );
 
-    await expect(
-      explainQuestionWorkflow({ goalId: goal.id, platform: "android" }),
-    ).resolves.toMatchObject({ lessonId: null, status: "failed" });
+    await expect(explainQuestionWorkflow({ goalId: goal.id, platform: "android" })).rejects.toThrow(
+      StreamedRunFailureError,
+    );
 
     expect(generateQuickExplanation).toHaveBeenCalledTimes(2);
 
@@ -568,14 +569,10 @@ describe(explainQuestionWorkflow, () => {
     expect(getStreamedEvents()).toStrictEqual([{ status: "completed", step: "explanationReady" }]);
   });
 
-  it("reports a question whose goal no longer exists", async () => {
+  it("fails a question whose goal no longer exists", async () => {
     const goalId = crypto.randomUUID();
 
-    await expect(explainQuestionWorkflow({ goalId })).resolves.toStrictEqual({
-      goalId,
-      lessonId: null,
-      status: "missing",
-    });
+    await expect(explainQuestionWorkflow({ goalId })).rejects.toThrow(StreamedRunFailureError);
 
     expect(getStreamedEvents()).toStrictEqual([
       {

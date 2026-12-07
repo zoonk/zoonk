@@ -124,22 +124,13 @@ final class ExamStore {
     }
   }
 
-  /// A run that ends before the question is written fails the wait.
   func waitForWritingPrompt(generationId: String) async throws {
     guard let token = cache.session.authenticatedSession?.bearerToken else {
       throw APIError.unauthorized
     }
 
-    for try await event in api.clients.generationEvents(id: generationId, token: token) {
-      if event.status == "error" { throw APIError.unavailable }
-      if event.status == "completed",
-        ["writeWritingPrompt", "ready", "signUpRequired"].contains(event.step)
-      {
-        return
-      }
-    }
-
-    throw APIError.unavailable
+    try await api.clients.waitUntilWritten(
+      id: generationId, token: token, doneSteps: ["writeWritingPrompt", "ready", "signUpRequired"])
   }
 
   func write<Value: Sendable>(
