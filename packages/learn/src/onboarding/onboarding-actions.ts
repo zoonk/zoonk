@@ -240,6 +240,7 @@ export type OnboardingNavigation = {
    */
   showDraft: (draftId: string | null) => void;
   toExplanation: (goalId: string) => void;
+  toLesson: (href: string) => void;
   toStart: () => void;
   toSteps: (goalId: string) => void;
   toToday: () => void;

@@ -22,7 +22,7 @@ import {
 } from "./_utils/answered-step";
 import { type OnboardingActions, type OnboardingNavigation } from "./onboarding-actions";
 
-type LeaveControl = "close" | "menu";
+type LeaveControl = "close" | "lesson" | "menu";
 
 /**
  * The steps' state with their answers on their way: an answer shows the next screen at once and goes
@@ -34,7 +34,7 @@ export function useAnswerQueue({
   onboarding,
 }: {
   actions: Pick<OnboardingActions, "answer">;
-  navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
+  navigation: Pick<OnboardingNavigation, "replaceSteps" | "toLesson" | "toToday">;
   onboarding: OnboardingView;
 }) {
   const [state, setState] = useState<FlowState>(() => ({
@@ -46,12 +46,14 @@ export function useAnswerQueue({
 
   const [leaving, setLeaving] = useState<LeaveControl | null>(null);
   const leaveRequested = useRef(false);
+  const leaveTo = useRef<string | null>(null);
 
   // The router can keep this screen hidden for the next visit.
   useLayoutEffect(
     () => () => {
       if (leaveRequested.current) {
         leaveRequested.current = false;
+        leaveTo.current = null;
         setLeaving(null);
       }
     },
@@ -90,6 +92,7 @@ export function useAnswerQueue({
       }
 
       leaveRequested.current = false;
+      leaveTo.current = null;
       setLeaving(null);
 
       if (outcome?.status === "dayTooShort" || outcome?.status === "refused") {
@@ -119,10 +122,25 @@ export function useAnswerQueue({
   }, [state.queue, state.view.goal.id]);
 
   const leave = useEffectEvent(() => {
-    if (!goBackToApp()) {
+    if (leaveTo.current) {
+      navigation.toLesson(leaveTo.current);
+    } else if (!goBackToApp()) {
       navigation.toToday();
     }
   });
+
+  // Answers go out only while setup is on screen, so leaving waits for them; after a failed or
+  // refused save it goes at once and drops what didn't save, which the next visit asks again.
+  const requestLeave = (control: LeaveControl) => {
+    if (state.queue.failed || state.queue.refused) {
+      visit.current += 1;
+      out.current = null;
+      setState((previous) => ({ ...previous, queue: EMPTY_QUEUE }));
+    }
+
+    leaveRequested.current = true;
+    setLeaving(control);
+  };
 
   const drained = state.queue.answers.length === 0;
 
@@ -156,10 +174,6 @@ export function useAnswerQueue({
       out.current = null;
       setState((previous) => ({ ...previous, queue: EMPTY_QUEUE }));
     },
-    /**
-     * Leaving waits for the answers on their way. Once one failed or was refused, it goes now: what
-     * didn't save is asked again next time, so a learner with no network is never held here.
-     */
     leaveControl: (control: LeaveControl, disabled: boolean) => ({
       busy: leaving === control,
       disabled: disabled || leaving !== null,
@@ -168,16 +182,21 @@ export function useAnswerQueue({
           return;
         }
 
-        if (state.queue.failed || state.queue.refused) {
-          visit.current += 1;
-          out.current = null;
-          setState((previous) => ({ ...previous, queue: EMPTY_QUEUE }));
-        }
-
-        leaveRequested.current = true;
-        setLeaving(control);
+        requestLeave(control);
       },
     }),
+    /** Lesson 1 opens from a question once the answers before it are saved, as leaving does. */
+    lessonOpening: {
+      busy: leaving === "lesson",
+      open: (href: string) => {
+        if (leaveRequested.current) {
+          return;
+        }
+
+        leaveTo.current = href;
+        requestLeave("lesson");
+      },
+    },
     leaving: leaving !== null,
     retry: () => setState(retryAnswers),
     setState,

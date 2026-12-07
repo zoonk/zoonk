@@ -327,7 +327,7 @@ export function StepsFlow({
               onViewChange={(view) => setState((previous) => ({ ...previous, view }))}
               pending={pending}
               plan={{ buddy, initialPlan: pagePlan, planActions }}
-              profile={profile}
+              profile={{ ...profile, lessonOpening: queue.lessonOpening }}
               routes={routes}
               run={generation}
               schedule={{

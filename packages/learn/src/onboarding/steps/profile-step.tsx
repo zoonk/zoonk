@@ -57,8 +57,18 @@ function initialDraft({
   return draft;
 }
 
-/** The answer on screen goes out as the lesson opens: answers save behind the screen. */
-function LessonOffer({ answer, href }: { answer: (() => void) | null; href: string }) {
+export type LessonOpening = { busy: boolean; open: (href: string) => void };
+
+/** The answer on screen joins the others, and the lesson opens once they're saved. */
+function LessonOffer({
+  answer,
+  href,
+  opening,
+}: {
+  answer: (() => void) | null;
+  href: string;
+  opening: LessonOpening;
+}) {
   const t = useExtracted();
 
   return (
@@ -69,9 +79,14 @@ function LessonOffer({ answer, href }: { answer: (() => void) | null; href: stri
           buttonVariants({ variant: "link" }),
           "inline-flex min-h-11 items-center gap-1",
         )}
+        busy={opening.busy}
         href={href}
         lessonWritten
-        onClick={() => answer?.()}
+        onNavigate={(event) => {
+          event.preventDefault();
+          answer?.();
+          opening.open(href);
+        }}
       >
         {t("Start")}
         <ChevronRightIcon aria-hidden="true" data-icon="inline-end" />
@@ -83,6 +98,7 @@ function LessonOffer({ answer, href }: { answer: (() => void) | null; href: stri
 function ProfileStep({
   jobPrefill,
   lessonHref,
+  lessonOpening,
   memoryEnabled,
   onAnswer,
   onConditions,
@@ -93,6 +109,7 @@ function ProfileStep({
   jobPrefill: string | null;
   /** Set while the first lesson is ready to open. */
   lessonHref: string | null;
+  lessonOpening: LessonOpening;
   memoryEnabled: boolean;
   onAnswer: (input: OnboardingAnswerInput) => Promise<boolean>;
   /** The picks stay on the device, only to check rows on the supports screen that follows. */
@@ -125,7 +142,13 @@ function ProfileStep({
       canContinue={input !== null}
       description={description}
       notice={
-        lessonHref && <LessonOffer answer={input ? () => void send() : null} href={lessonHref} />
+        lessonHref && (
+          <LessonOffer
+            answer={input ? () => void send() : null}
+            href={lessonHref}
+            opening={lessonOpening}
+          />
+        )
       }
       onContinue={() => void send()}
       onSkip={() => {
@@ -173,6 +196,7 @@ export function useProfileStepState(state: FlowState): ProfileStepState {
 
 export function ProfileStepScreen({
   lessonHref,
+  lessonOpening,
   onAnswer,
   onConditions,
   pending,
@@ -182,6 +206,7 @@ export function ProfileStepScreen({
   view,
 }: ProfileStepState & {
   lessonHref: string | null;
+  lessonOpening: LessonOpening;
   onAnswer: (input: OnboardingAnswerInput) => Promise<boolean>;
   pending: boolean;
   step: ProfileQuestionView["id"];
@@ -195,6 +220,7 @@ export function ProfileStepScreen({
       <ProfileStep
         jobPrefill={getProfileJobPrefill(getString(view.goal.details, "role"))}
         lessonHref={lessonHref}
+        lessonOpening={lessonOpening}
         memoryEnabled={view.profile.memoryEnabled}
         onAnswer={onAnswer}
         onConditions={onConditions}
