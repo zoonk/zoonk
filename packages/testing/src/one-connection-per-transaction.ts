@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { prisma } from "@zoonk/db";
-import { afterEach } from "vitest";
+import { afterAll, afterEach } from "vitest";
 
 type OpenTransaction = { open: boolean };
 
@@ -50,16 +50,18 @@ function watchRawQueries() {
   for (const key of RAW_QUERIES) {
     const run: unknown = Reflect.get(prisma, key);
 
-    if (typeof run === "function") {
-      Reflect.set(prisma, key, function watched(this: unknown, ...args: unknown[]): unknown {
-        if (this === prisma) {
-          report(key);
-        }
-
-        const result: unknown = Reflect.apply(run, this, args);
-        return result;
-      });
+    if (typeof run !== "function") {
+      throw new TypeError(`Prisma's client has no ${key} to watch`);
     }
+
+    Reflect.set(prisma, key, function watched(this: unknown, ...args: unknown[]): unknown {
+      if (this === prisma) {
+        report(key);
+      }
+
+      const result: unknown = Reflect.apply(run, this, args);
+      return result;
+    });
   }
 }
 
@@ -99,15 +101,23 @@ watchModels();
 watchRawQueries();
 watchTransactions();
 
-/** Fails a test whose code queries through the shared client while it holds a transaction open. */
-export function allowOneConnectionPerTransaction(): void {
-  afterEach(() => {
-    const [first] = secondConnections.splice(0);
+function throwFirst() {
+  const [first] = secondConnections.splice(0);
 
-    if (first) {
-      throw first;
-    }
-  });
+  if (first) {
+    throw first;
+  }
+}
+
+/**
+ * Fails a test, or a file's own cleanup, whose code queries through the shared client while it holds
+ * a transaction open.
+ */
+export function allowOneConnectionPerTransaction(): void {
+  afterEach(throwFirst);
+
+  // Files share workers, so a file's cleanup must not fail the next file's first test.
+  afterAll(throwFirst);
 }
 
 /** Runs `request` as another request would, for a test that races one against an open transaction. */
