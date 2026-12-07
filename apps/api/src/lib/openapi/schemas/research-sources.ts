@@ -249,7 +249,12 @@ export const createResearchRequestSchema = z
 export const researchResourceSchema = z
   .object({
     id: z.string().min(1).meta({ description: "Research run ID" }),
-    result: researchResultSchema.nullable().meta({ description: "Set once the run completed" }),
+    result: researchResultSchema
+      .nullable()
+      .meta({
+        description:
+          "Set once the run completed; null again once the run's data passes storage retention (days after it ended)",
+      }),
     status: generationResourceSchema.shape.status,
   })
   .meta({ id: "Research" });
