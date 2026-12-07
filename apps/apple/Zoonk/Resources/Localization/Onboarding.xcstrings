@@ -11358,65 +11358,6 @@
         }
       }
     },
-    "One last question, then you'll see it." : {
-      "comment" : "Under \"Your plan is ready\" when the time question comes before the plan",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur noch eine Frage, dann siehst du ihn."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una última pregunta y podrás verlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une dernière question, puis tu le verras."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un’ultima domanda, poi lo vedrai."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後の質問に答えると、学習計画が見られます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "마지막 질문에 답하면 계획을 볼 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeszcze jedno pytanie i zobaczysz plan."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Só mais uma pergunta e você vai ver seu plano."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son bir soru kaldı, sonra planını göreceksin."
-          }
-        }
-      }
-    },
     "One moment. Try again in a few seconds." : {
       "comment" : "The learner is sending goals too quickly",
       "localizations" : {
@@ -15962,7 +15903,7 @@
       }
     },
     "Start" : {
-      "comment" : "Opens the goal's first lesson, written before its plan\nOpens the plan's first step\nStarts a musicianship goal\nStarts the test the learner picked",
+      "comment" : "Opens the plan's first step\nStarts a musicianship goal\nStarts the test the learner picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26927,7 +26868,12 @@
           }
         }
       }
-    }
+    },
+    "Go to Today" : {},
+    "Lesson 1" : {},
+    "One last question" : {},
+    "Start lesson 1" : {},
+    "Then you'll see your plan." : {}
   },
   "version" : "1.0"
 }
