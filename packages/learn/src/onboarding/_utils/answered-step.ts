@@ -145,13 +145,22 @@ export function answerStep({
   step: OnboardingStep;
   waits?: boolean;
 }): FlowState {
-  if (state.current !== step || state.queue.waitingOn !== null) {
+  if (state.current !== step) {
+    return state;
+  }
+
+  const { answers, failed, waitingOn } = state.queue;
+
+  if (
+    waitingOn !== null &&
+    !(failed && answers.some((answer) => answer.id === waitingOn && answer.step === step))
+  ) {
     return state;
   }
 
   const { id, queue } = enqueue({ input, queue: state.queue, step });
 
-  if (waits) {
+  if (waits || waitingOn !== null) {
     return { ...state, queue: { ...queue, waitingOn: id } };
   }
 

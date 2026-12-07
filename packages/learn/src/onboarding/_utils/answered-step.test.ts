@@ -140,6 +140,23 @@ describe("answers that change the questions ahead", () => {
 });
 
 describe("a save that doesn't land", () => {
+  it("replaces a failed waiting answer with the correction and waits for that to save", () => {
+    const reason = { question: "reason", reason: "certificate" } as const;
+    const waiting = answer(start(["reason", "level", "schedule"]), reason, true);
+    const sent = findAnswerToSend(waiting.queue);
+    const failed = failAnswer(markSending({ id: sent?.id ?? 0, state: waiting }));
+    const correction = { question: "reason", reason: "travel" } as const;
+
+    const corrected = answer(failed, correction, true);
+    const next = findAnswerToSend(corrected.queue);
+
+    expect(corrected.current).toBe("reason");
+    expect(next?.input).toStrictEqual(correction);
+    expect(corrected.queue.answers).toHaveLength(1);
+    expect(corrected.queue.waitingOn).toBe(next?.id);
+    expect(saveNext(corrected, ["level", "schedule"]).current).toBe("level");
+  });
+
   it("keeps the learner where they are and sends nothing until they try again", () => {
     const onStudies = answer(start(["level", "studies", "watch"]), level);
     const sent = findAnswerToSend(onStudies.queue);
