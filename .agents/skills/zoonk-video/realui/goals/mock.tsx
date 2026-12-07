@@ -2,7 +2,7 @@
 import { MockScreen } from "@repo/packages/learn/src/mock/mock-screen.tsx";
 import { type ComponentProps } from "react";
 import { actions } from "../learn/common";
-import { story, type Lang } from "../story";
+import { areaColor, story, type Lang } from "../story";
 import { Learn, NOOP } from "./shell";
 
 type Props = ComponentProps<typeof MockScreen>;
@@ -36,6 +36,7 @@ function sections(lang: Lang, running: boolean): Mock["sections"] {
     return [
       {
         breakAfterMinutes: null,
+        colorKey: null,
         essays: 0,
         index: 0,
         minutes: 300,
@@ -52,6 +53,7 @@ function sections(lang: Lang, running: boolean): Mock["sections"] {
   return [
     {
       breakAfterMinutes: 10,
+      colorKey: areaColor(lang, mock.areas[0][0]),
       essays: 0,
       index: 0,
       minutes: 32,
@@ -63,6 +65,7 @@ function sections(lang: Lang, running: boolean): Mock["sections"] {
     },
     {
       breakAfterMinutes: null,
+      colorKey: areaColor(lang, mock.areas[1][0]),
       essays: 0,
       index: 1,
       minutes: 35,
@@ -150,6 +153,7 @@ function result(lang: Lang): NonNullable<Mock["result"]> {
 
   return {
     areas: mock.areas.map(([name, areaLow, areaHigh], index) => ({
+      colorKey: areaColor(lang, name),
       correct: rights[index] ?? 0,
       name,
       score: {

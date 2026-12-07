@@ -5,11 +5,12 @@ description: Use when asked for a Zoonk product, launch, feature, promo or socia
 
 # Zoonk videos
 
-A Zoonk video shows the real product, says only what the code backs, and ships in both of the brand's languages: global channels in US English, Brazil's in Brazilian Portuguese, each asset in `en-US/` and `pt-BR/`. The studio in this folder renders the app's own components with either locale's catalog and makes three kinds, each with its own steps:
+A Zoonk video shows the real product, says only what the code backs, and ships in both of the brand's languages: global channels in US English, Brazil's in Brazilian Portuguese, each asset in `en-US/` and `pt-BR/`. The studio in this folder renders the app's own components with either locale's catalog and makes four kinds, each with its own steps:
 
 - **A film** (a launch film, a promo, a social cut): captured screens animated in HTML with narration, music and the app's own sounds. Follow [films](references/films.md).
 - **A post image:** a stage places live components on a canvas, one in focus and one behind it. Follow [social stills](references/social-stills.md).
 - **A silent demo clip:** the same stage in one continuous shot. Follow [feature demos](references/feature-demo.md).
+- **A numbers card:** one measured result as a before-and-after chart, for a post whose point is a number. Follow [numbers cards](references/numbers-cards.md).
 
 ## Set up the studio
 
