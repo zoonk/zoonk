@@ -35,6 +35,7 @@
   "today_earlier_lessons": "c14acfa863fc7318a2079ae19070554729e5a7d7317c487c09aaf6c84dcd75ab",
   "today_exam_choice_choose": "5bf76a08297b29f5482a62ed9760977b002feeda8dcda4f65a03f9115b83597f",
   "today_exam_in_days": "1fe301aca628e30f406da649868c0aaae80fbd4d9895c15dff4fcf39da567df9",
+  "today_exam_in_days_estimate": "07edf5d68ddcad610c989309d5f2a816eb5db1504d980145fbc74bce617d4f8b",
   "today_finished_goal": "41298a94ec8b4493addb1d7752e6d77505ddbec6b62a3a8ab3a82ea05459cc65",
   "today_fit_time_left": "9ff2359170295355c2c318ae5e1914932c9fa1a3dcb5c97f779da3a2860bdca4",
   "today_get_lessons": "df59bf8d2a5b71ea318789166fc2565ad94920d50e99e89f7181cf37aaf386d6",
@@ -164,6 +165,12 @@
         <item quantity="one">%1$s em %2$d dia</item>
         <item quantity="many">%1$s em %2$d dias</item>
         <item quantity="other">%1$s em %2$d dias</item>
+    </plurals>
+    <!-- Under Today's title in an exam's last weeks: the exam's name and about how many days until its likely date. -->
+    <plurals name="today_exam_in_days_estimate">
+        <item quantity="one">%1$s em ~%2$d dia</item>
+        <item quantity="many">%1$s em ~%2$d dias</item>
+        <item quantity="other">%1$s em ~%2$d dias</item>
     </plurals>
     <string name="today_shorter_day">Um dia mais curto</string>
     <string name="today_shorter_day_note">Seu plano reserva tempo para o simulado de %1$s.</string>

@@ -28,7 +28,7 @@
   "exam_date_tag_day_not_set": "c010a871b01179b433bb5b7d62231680f2b711cbee514ed5048bc6639bc4a043",
   "exam_date_tag_day_not_set_detail": "6dff36e68a5feff47b3deae12f5e89e4fe5aa734eff5aee6d77f9c49e26b1253",
   "exam_date_tag_estimated": "4a0bc91cd2a99b778531671a31571a65999af507db8d7b66192befc79ac56f2b",
-  "exam_date_tag_estimated_detail": "ab310859365634c1556ebde98d9c9d857e14ed45eb087a567b9c82f6252e8a98",
+  "exam_date_tag_estimated_detail": "20915e3d6c964875020ce3feaca703d5b32d75d0cb53aacc308dc6fbc39cc769",
   "exam_day_time": "d837a667cc6cd56abdfbdbc25ab6846eaa5eb32ba5301a4081858e10d5bcbb2b",
   "exam_days": "3674b507e88e844fe86b1583296c4d91320de761c8e49c63ec3dee97e74d8140",
   "exam_did_you_pass": "d2e8d17e887a74004edae3099ede903d567ae152571e28907a735d4d274aeac5",
@@ -132,7 +132,7 @@
     <string name="exam_add_result">Sonucunu ekle</string>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">Tahmini tarihler</string>
-    <string name="exam_date_tag_estimated_detail">Önceki sınavlara göre tahmin edildi. Resmî tarihler açıklanınca sana haber vereceğiz.</string>
+    <string name="exam_date_tag_estimated_detail">Resmî tarihler henüz açıklanmadı. Açıklandığında sana haber vereceğiz.</string>
     <!-- A tappable label under the exam's month; tapping it shows exam_date_tag_day_not_set_detail. -->
     <string name="exam_date_tag_day_not_set">Gün henüz belli değil</string>
     <string name="exam_date_tag_day_not_set_detail">Gün belli olunca sana haber vereceğiz.</string>

@@ -213,9 +213,12 @@ private fun PlanEndReadout(
             ?.let { ChronoUnit.DAYS.between(plan.today, it.toJavaLocalDate()).toInt() }
             ?.takeIf { it >= 0 && !(isPaused && !isExam) }
 
-    if (days != null && (isExam || !schedule.targetDateEstimated)) {
+    val countdown = goalCountdown(days, schedule.targetDateEstimated)
+
+    if (countdown != null && (isExam || !schedule.targetDateEstimated)) {
         Readout(
-            if (days == 0) stringResource(R.string.plan_today) else pluralStringResource(R.plurals.plan_days_left, days, days),
+            countdown.text,
+            modifier = Modifier.clearAndSetSemantics { contentDescription = countdown.spoken },
             style = style,
         )
         return

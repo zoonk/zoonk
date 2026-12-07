@@ -426,12 +426,18 @@ struct TodayDayView: View {
       )
     }
 
-    if let exam = view.exam, exam.stage == .finalStretch, let days = view.goal.daysLeft {
-      return Text(
-        "\(exam.examName) in \(days) days", tableName: "Today",
-        comment:
-          "Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it"
-      )
+    if let exam = view.exam, exam.stage == .finalStretch, let days = view.goal.daysLeft, days > 0 {
+      return view.goal.dateEstimated
+        ? Text(
+          "\(exam.examName) in ~\(days) days", tableName: "Today",
+          comment:
+            "Under Today's title in an exam's last weeks: the exam's name, like ENEM, and about how many days until its likely date"
+        )
+        : Text(
+          "\(exam.examName) in \(days) days", tableName: "Today",
+          comment:
+            "Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it"
+        )
     }
 
     return nil

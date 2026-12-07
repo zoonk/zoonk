@@ -75,12 +75,22 @@ private struct GoalPlanView: View {
 }
 
 /// Main's `daysLeftText`: the days left to a date, one way on every screen. An estimated date's
-/// count is marked "~60 days left" and read "About 60 days left".
+/// count is marked "~60 days left" and read "About 60 days left", and never says the day is here.
 func daysLeftText(_ days: Int, estimated: Bool) -> (shown: String, spoken: String) {
   guard estimated else {
-    let line = String(
-      localized: "\(days) days left", table: "Plan",
-      locale: .appLanguage, comment: "How many days are left until the goal's date")
+    let line =
+      days == 0
+      ? String(
+        localized: "The day is here", table: "Plan", locale: .appLanguage,
+        comment: "A goal whose target date is today")
+      : String(
+        localized: "\(days) days left", table: "Plan",
+        locale: .appLanguage, comment: "How many days are left until the goal's date")
+    return (line, line)
+  }
+
+  guard days > 0 else {
+    let line = String(localized: "Day not set yet", table: "Plan", locale: .appLanguage)
     return (line, line)
   }
 

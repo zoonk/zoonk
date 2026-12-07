@@ -522,7 +522,7 @@ private struct ExamDateTag: View {
         String(
           localized: "Estimated dates", table: "Exam", comment: "Tag after estimated exam dates"),
         String(
-          localized: "From past editions. We'll tell you when the official dates are out.",
+          localized: "The official dates aren't out yet. We'll tell you when they are.",
           table: "Exam", comment: "Opened from the Estimated dates tag")
       )
       : nil

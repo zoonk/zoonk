@@ -64,7 +64,10 @@ internal fun PlanDateRow(
     }
 }
 
-/** The row's value: the day the learner or the exam set, else the month the plan finishes. */
+/**
+ * The row's value: the day the learner or the exam set, "~" when it's the exam's likely day. An exam without one never
+ * shows the month its plan finishes, which isn't the exam's date.
+ */
 @Composable
 private fun finishValue(
     page: PlanPageState,
@@ -74,10 +77,14 @@ private fun finishValue(
     val schedule = page.plan.schedule
     val target = asked ?: schedule.targetDate?.toJavaLocalDate()
 
-    if (target != null && (asked != null || !schedule.targetDateEstimated)) {
+    if (target != null) {
         val month = schedule.targetDateNamedMonth && asked == null
-        return formatDate(target, locale, if (month) DateStyle.MonthShort else DateStyle.Short)
+        val date = formatDate(target, locale, if (month) DateStyle.MonthShort else DateStyle.Short)
+        val estimated = schedule.targetDateEstimated && !month && asked == null
+        return if (estimated) stringResource(R.string.plan_date_estimate, date) else date
     }
+
+    if (page.isExam) return stringResource(R.string.plan_row_to_be_confirmed)
     val finish = shownFinish(page) as? PlanForecast.On ?: return null
     return formatDate(finish.date, locale, DateStyle.MonthShort)
 }

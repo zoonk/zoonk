@@ -249,15 +249,10 @@ struct PlanEndReadout: View {
     let isExam = context.goal.kind == .exam
 
     if let days = daysLeft, isExam || !plan.schedule.targetDateEstimated {
-      FigureLine(
-        days == 0
-          ? AttributedString(
-            localized: "**Today**", table: "Plan",
-            comment: "The Plan's readout on the goal's own day")
-          : AttributedString(
-            localized: "**\(days)** days left", table: "Plan",
-            comment: "The days left to the goal's date on the Plan, the number drawn large"),
-        figure: .readout)
+      let estimated = plan.schedule.targetDateEstimated
+
+      FigureLine(readout(days: days, estimated: estimated), figure: .readout)
+        .accessibilityLabel(Text(verbatim: daysLeftText(days, estimated: estimated).spoken))
     } else if let finish = plan.roadmapFinish(isExam: isExam) {
       HStack(alignment: .firstTextBaseline, spacing: 6) {
         Image(systemName: "flag")
@@ -278,6 +273,21 @@ struct PlanEndReadout: View {
 
   private var daysLeft: Int? {
     context.plan.daysLeft(isExam: context.goal.kind == .exam, isPaused: context.isPaused)
+  }
+
+  /// `daysLeftText`'s words, with the count drawn large.
+  private func readout(days: Int, estimated: Bool) -> AttributedString {
+    if days > 0 {
+      return estimated
+        ? AttributedString(
+          localized: "**~\(days)** days left", table: "Plan",
+          comment: "The days left to the exam's likely date on the Plan, the number drawn large")
+        : AttributedString(
+          localized: "**\(days)** days left", table: "Plan",
+          comment: "The days left to the goal's date on the Plan, the number drawn large")
+    }
+
+    return AttributedString(daysLeftText(days, estimated: estimated).shown)
   }
 }
 

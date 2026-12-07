@@ -384,6 +384,7 @@
   "plan_reviews_of_every_topic": "0a8852a8b1e8291a2258f4c9cf2189ec52e86996394868a4ad572f697e48901e",
   "plan_right_answers": "b82d3b2a187464ba36bf3ab14ec4bb2e0c5b8ecd379cd779b406cc51ffa1904f",
   "plan_roadmap_you_finish": "9098bc5d8c5a81229bdf61bd81c2579e1ec8af62402ece385e1b2836df52c8f4",
+  "plan_row_to_be_confirmed": "d4156636de3d46fa1db07cb1082eba7addb3c056fbd206b5d28e51f4d594991f",
   "plan_save": "bfe7bd58174f2064ae04ec29e778dab8a0b5175dc11ecf9c7fb864b66c286e9b",
   "plan_save_failed": "1465488f3df58bc810dd67a9ea969d432f1d4717b7d633a09d72edd89683b859",
   "plan_score_band": "ac7854b5af0736f7853d17fc54bf1c7c2a1686a5a13749375a771c9d30d53cf4",
@@ -544,6 +545,7 @@
         <item quantity="other">Noch etwa %d Tage</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <string name="plan_row_to_be_confirmed">Noch nicht bestätigt</string>
     <string name="plan_date_estimate_spoken">Etwa %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Endet am %1$s</string>

@@ -16,9 +16,10 @@ struct PlanDateSection: View {
     let schedule = plan.schedule
     let isExam = goal.kind == .exam
     let namedMonth = schedule.targetDateNamedMonth && schedule.targetDate != nil
+    let estimated = schedule.targetDateEstimated && !namedMonth && schedule.targetDate != nil
     let stored = schedule.targetDate.flatMap(PlanDate.date)
-    // A named month's first day isn't a day the learner chose.
-    let day = namedMonth ? nil : stored
+    // A named month's first day and an exam's likely day aren't days the learner chose.
+    let day = namedMonth || estimated ? nil : stored
     let bounds = Self.bounds(today: plan.today)
 
     Section {
@@ -39,6 +40,8 @@ struct PlanDateSection: View {
           LabeledContent {
             if namedMonth, let date = schedule.targetDate {
               Text(PlanDate.text(date, today: plan.today, month: true))
+            } else if estimated, let date = schedule.targetDate {
+              Text(PlanDate.goalText(date, month: false, estimated: true))
             } else if isExam {
               Text("To be confirmed", tableName: "Plan")
             } else {

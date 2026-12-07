@@ -384,6 +384,7 @@
   "plan_reviews_of_every_topic": "e888f38b69a2bdf28d2833a5fbd46c1feb9e8e6a474a0f2e74fa21e08436b5bb",
   "plan_right_answers": "45a1cd5a233951800051ee9b8c77c86769732f7ad63e5d8271d22f29beec7a7f",
   "plan_roadmap_you_finish": "f54c8583162f489547714c1d38d49bf041cf52e65894cba1d60a41395db974e4",
+  "plan_row_to_be_confirmed": "6808732a6bad5c80eaa6487c166dd11e5edc21386706b0ab9b84172c20ed1530",
   "plan_save": "b65f16ae80661a87ecfaef5f76d4a7f8bb556a1e254e3521950adcea0d16a399",
   "plan_save_failed": "9b54e71281970e5230b4034f6259e6b3f5beb6baf159acf9f0a2a7ebf8c515aa",
   "plan_score_band": "a21d856bb6321a2071d2139c0dadc06ba831ba021513419ebb11e7e7a51b5256",
@@ -541,6 +542,7 @@
         <item quantity="other">あと約%d日</item>
     </plurals>
     <string name="plan_date_estimate">%1$sごろ</string>
+    <string name="plan_row_to_be_confirmed">未確定</string>
     <string name="plan_date_estimate_spoken">%1$sごろ</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">%1$sに終了</string>

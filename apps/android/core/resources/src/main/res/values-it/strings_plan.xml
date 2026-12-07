@@ -384,6 +384,7 @@
   "plan_reviews_of_every_topic": "86529545c0f9201ef2bdb7bfdaa67625df58b5bb6625181242de5240020b797a",
   "plan_right_answers": "c4698720f3e4684e4b74cf4e29ca86fed81371b9ef774e201fcabadd5cc92053",
   "plan_roadmap_you_finish": "12708a66521a2378104a838c275efe7c2979325867b57806a820c470fa07009d",
+  "plan_row_to_be_confirmed": "e5db9241a3097fe400855e08bc202f9aad29f90247aba69fe3f7868331aff300",
   "plan_save": "803d34012863967f21e1c50fa0a9cb2c6d8e1209cb0c6970b2c24fe84512b39f",
   "plan_save_failed": "a236b52c95cf8195667e18ef3be6dcd3fd9890ded88bc0ea2bec732a86069e43",
   "plan_score_band": "bafc7ea68c849a17a1b33fa816f63a0b2bc1450e37b8171aadb100d59e79ed60",
@@ -547,6 +548,7 @@
         <item quantity="other">Mancano circa %d giorni</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <string name="plan_row_to_be_confirmed">Da confermare</string>
     <string name="plan_date_estimate_spoken">Circa %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Termina il %1$s</string>

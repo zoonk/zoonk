@@ -384,6 +384,7 @@
   "plan_reviews_of_every_topic": "90c1cfca2373d2f3cd7fe2f6205f97b1b65c52c98cb4b68c7ef972f1c2eb4a88",
   "plan_right_answers": "c63b0a08528d99d3a6221eff3bbb2c96e0a8a0308b8e722e2dad49a670fd9712",
   "plan_roadmap_you_finish": "184e8361060eadb95d692d08e9d284feabb2f896f1e6d11f6e70c95c8c4e1b36",
+  "plan_row_to_be_confirmed": "c9d64a36048b3473f7cfc7e0854cdd9091c86c9c470a3fa61dda36058368432c",
   "plan_save": "81c0d1d1d4445de88d065a12e0ee82ca4b6b1cca12f2394c6ea3642ce9bd7c67",
   "plan_save_failed": "ca361adcb523a0a75080453e0abc4631bcf84367e89357b1365b88dca9b7e9dc",
   "plan_score_band": "ccc2c89acf384f50f4a6cd9ddfbc27f563e4b239ce4dd950ee7400e729d4f7e2",
@@ -547,6 +548,7 @@
         <item quantity="other">Il reste environ %d jours</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <string name="plan_row_to_be_confirmed">À confirmer</string>
     <string name="plan_date_estimate_spoken">Environ %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Fin le %1$s</string>

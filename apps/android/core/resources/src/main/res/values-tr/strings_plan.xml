@@ -384,6 +384,7 @@
   "plan_reviews_of_every_topic": "73dbcdeae2c447738b00798c5d82c0c14c6b381dfd944ab4fdf17ceffea9f0e9",
   "plan_right_answers": "995ba18212bacb8027af0340c4b045594d55ec3a27e14b72ed2ccf3cb03024b9",
   "plan_roadmap_you_finish": "480af1d82569e6af6a057504a97eab513e308eb7ddf05ff42a1b6a63c16edead",
+  "plan_row_to_be_confirmed": "bf9a177e40c7b92583af1f4aa48b961aa163050737fcdba47e5f544fe6412c9f",
   "plan_save": "22325f6a3e515eed577e2199ee85be063ed8b6b7134cf0f21205c65d9de4c9ff",
   "plan_save_failed": "f1e5a42d6a44689dd16ef9af30c02b0fdf4958f5d0de2a4bbb740b84cf0fcc4c",
   "plan_score_band": "26af7161575ecc8d72e4b1c3e031b6e2984197b8d643cd947ac25a22b8a667ed",
@@ -544,6 +545,7 @@
         <item quantity="other">Yaklaşık %d gün kaldı</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <string name="plan_row_to_be_confirmed">Henüz kesinleşmedi</string>
     <string name="plan_date_estimate_spoken">Yaklaşık %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">%1$s tarihinde biter</string>

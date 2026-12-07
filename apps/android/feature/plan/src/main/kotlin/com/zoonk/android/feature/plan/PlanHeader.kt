@@ -332,7 +332,7 @@ private fun sharePlanUrl(
 
 /**
  * The days left to a goal's date, as the Plan and the goal menu write them: "~364 days left" for an
- * estimated date, "The day is here" on it, nothing once it has passed.
+ * estimated date, "The day is here" on it (never on an estimated one), nothing once it has passed.
  */
 @Composable
 fun goalCountdown(
@@ -345,7 +345,8 @@ fun goalCountdown(
         }
 
         days == 0 -> {
-            PlanDateWords(stringResource(R.string.plan_day_is_here), stringResource(R.string.plan_day_is_here))
+            val words = stringResource(if (estimated) R.string.exam_date_tag_day_not_set else R.string.plan_day_is_here)
+            PlanDateWords(words, words)
         }
 
         estimated -> {

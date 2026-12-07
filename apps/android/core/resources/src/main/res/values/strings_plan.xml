@@ -15,6 +15,7 @@
         <item quantity="other">About %d days left</item>
     </plurals>
     <string name="plan_date_estimate">~%1$s</string>
+    <string name="plan_row_to_be_confirmed">To be confirmed</string>
     <string name="plan_date_estimate_spoken">About %1$s</string>
     <!-- When a phase of the plan ends. %1$s is a day, like "Dec 12". -->
     <string name="plan_ends">Ends %1$s</string>
