@@ -181,7 +181,7 @@ struct AdjustPlanSheet: View {
 
     return SwiftUI.Section {
       if missing == nil {
-        Toggle(
+        SettingToggle(
           isOn: Binding(
             get: { on },
             set: { on in
@@ -190,16 +190,11 @@ struct AdjustPlanSheet: View {
               if !on, shape.weekend != nil {
                 editor.run { await setWeekend(shape.weekdays) }
               }
-            })
-        ) {
-          Label {
-            Text(
-              "Different time on weekends", tableName: "Plan",
-              comment: "Setting: Saturday and Sunday get their own study time")
-          } icon: {
-            Image(systemName: "sofa")
-          }
-        }
+            }),
+          title: Text(
+            "Different time on weekends", tableName: "Plan",
+            comment: "Setting: Saturday and Sunday get their own study time"),
+          systemImage: "sofa")
 
         if on {
           Picker(
@@ -221,6 +216,7 @@ struct AdjustPlanSheet: View {
           } label: {
             Text("Weekend time", tableName: "Plan")
           }
+          .layoutCellControl("picker")
         }
       }
     }

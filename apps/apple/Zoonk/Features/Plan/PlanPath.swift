@@ -861,10 +861,7 @@ struct PlanStudyPlaceRows: View {
     if tabBarPlacement?.listsStudyPlaces != true, let places = learner.summary.value?.places {
       if places.savedLessons {
         PageLink(route: .savedLessons) {
-          Label {
-            Text(
-              "Saved lessons", tableName: "Plan")
-          } icon: {
+          ListRow(Text("Saved lessons", tableName: "Plan")) {
             Image(systemName: AppTab.savedLessons.systemImage)
           }
         }
@@ -872,21 +869,21 @@ struct PlanStudyPlaceRows: View {
 
       if places.completedLessons {
         PageLink(route: .completedLessons) {
-          Label {
+          ListRow(
             Text(
               "Completed lessons", tableName: "Plan",
               comment: "Opens the page of the lessons the learner finished")
-          } icon: {
-            Image(systemName: "clock.arrow.circlepath")
+          ) {
+            Image(systemName: AppTab.completedLessons.systemImage)
           }
         }
       }
 
       if places.mindMaps {
         PageLink(route: .mindMaps()) {
-          Label {
+          ListRow(
             Text("Mind maps", tableName: "Plan", comment: "Opens the goal's mind maps")
-          } icon: {
+          ) {
             Image(systemName: LearnKind.mindMap.systemImage)
           }
         }

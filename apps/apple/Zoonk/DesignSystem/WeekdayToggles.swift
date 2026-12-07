@@ -37,6 +37,7 @@ struct WeekdayToggles: View {
         }
       }
       .frame(maxWidth: Self.widest)
+      .layoutCellControl("toggles")
       .frame(maxWidth: .infinity, alignment: .leading)
       .measuresRow($width)
     } else {

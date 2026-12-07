@@ -20,7 +20,7 @@ struct AdjustPlanSections: View {
         NavigationLink {
           PlanBasesView(editor: editor, goal: goal, plan: plan, bases: bases)
         } label: {
-          Text(planBasesSummary(bases))
+          ListRow(Text(planBasesSummary(bases)))
         }
       } header: {
         SectionTitle(
@@ -281,6 +281,7 @@ private struct PlanActivitiesSection: View {
           }
         }
       }
+      .layoutCellControl("chips")
     } header: {
       SectionTitle(
         Text(
@@ -379,11 +380,7 @@ private struct PlanToolsSection: View {
         Button {
           choosing = tool
         } label: {
-          LabeledContent {
-            Text(answer(tool))
-          } label: {
-            Text(tool.name).foregroundStyle(.primary)
-          }
+          ListRow(Text(tool.name), description: Text(answer(tool)))
         }
         .accessibilityHint(
           tool.choice == nil

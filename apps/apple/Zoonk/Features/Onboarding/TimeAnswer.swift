@@ -55,6 +55,7 @@ struct TimeAnswer: View {
     .typeStyle(.body)
     .buttonStyle(.outline)
     .controlSize(.small)
+    .layoutSectionText(lineWords.map { Text($0) })
     .opacity(updating ? 0.5 : 1)
     .announcesStatus(line.isBusy || updating ? nil : lineWords)
   }

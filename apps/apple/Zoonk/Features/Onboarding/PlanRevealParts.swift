@@ -24,6 +24,7 @@ struct RevealReadouts: View {
         PhasesMeter(phases: context.plan.meterPhases)
       }
     }
+    .layoutBlock(.readout)
   }
 
   /// The time a day, big; a week that isn't the same every day says which days or the weekend's
