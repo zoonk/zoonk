@@ -282,7 +282,7 @@ class PlanRevealStepFlowTest {
         navigator.open(SETUP)
 
         rule.onNodeWithText(appString(R.string.onboarding_reveal_lesson_one)).assertExists()
-        rule.onNodeWithText("How birds use sound").performScrollTo().performClick()
+        rule.onNodeWithText("Mean, median and mode").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(lesson, navigator.currentRoute)
 
