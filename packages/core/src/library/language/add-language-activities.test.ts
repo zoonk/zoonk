@@ -1,4 +1,4 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   type LanguageLessonActivities,
   generateLanguageLesson,
@@ -11,6 +11,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
+import { voicedClip } from "../../audio/_test-utils/clip-voice";
 import { signInProposer } from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { proposeContentFix } from "../../staff/content-fixes/propose-content-fix";
 import { readLessonActivitiesJob, startLessonActivitiesJob } from "../../staff/lesson-activities";
@@ -27,12 +28,10 @@ import {
   languageLessonDraft,
   languagePatternTable,
 } from "./_test-utils/language-lesson-draft";
+import { publishLanguageDraft } from "./_test-utils/publish-language-draft";
 import { buildLanguageLessonSteps } from "./_utils/language-lesson-steps";
 import { checkLanguageDraft } from "./add-language-activities";
-import {
-  publishLanguageLessonDraft,
-  writeLanguageLessonDraft,
-} from "./write-language-lesson-content";
+import { writeLanguageLessonDraft } from "./write-language-lesson-content";
 
 type Draft = ReturnType<typeof languageLessonDraft>;
 
@@ -69,15 +68,9 @@ function uniqueDraft(): Draft {
 async function publishedLesson(draft: Draft) {
   storeBlobUploads();
 
-  vi.mocked(generateLanguageAudio).mockResolvedValue({
-    data: {
-      audio: new Uint8Array([1, 2, 3]),
-      durationMs: 900,
-      format: "mp3",
-      provenance: { ...PROVENANCE, runId: "speech-run" },
-    },
-    error: null,
-  });
+  vi.mocked(voiceClipWithModel).mockResolvedValue(
+    voicedClip({ ...PROVENANCE, runId: "speech-run" }),
+  );
 
   vi.mocked(generateLanguageLesson).mockResolvedValueOnce({
     data: draft,
@@ -102,7 +95,7 @@ async function publishedLesson(draft: Draft) {
     throw new Error("Expected the fixture lesson to be drafted");
   }
 
-  await publishLanguageLessonDraft({ draft: written.draft, lessonId: lesson.id, workflowRunId });
+  await publishLanguageDraft({ draft: written.draft, lessonId: lesson.id, workflowRunId });
   return lesson;
 }
 

@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { prisma } from "@zoonk/db";
 import {
   languageLessonFixture,
@@ -9,6 +9,7 @@ import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-conte
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
+import { SPEECH_PROVENANCE, mockClipVoice, voicedClip } from "../../audio/_test-utils/clip-voice";
 import {
   approve,
   optionsFor,
@@ -17,9 +18,9 @@ import {
   signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
-import { SPEECH_PROVENANCE, mockVoice } from "./_test-utils/mock-fix-voice";
+import { recordFixClip } from "./_test-utils/mock-fix-voice";
 import { clipMediaKey, readContentFixMedia } from "./media-schema";
-import { listPendingFixMedia, recordFixClip, recordFixMedia } from "./prepare-content-fix-media";
+import { listPendingFixMedia, recordFixMedia } from "./prepare-content-fix-media";
 import { proposeContentFix } from "./propose-content-fix";
 import { updateLessonsShowing } from "./update-lessons-showing";
 
@@ -43,7 +44,7 @@ async function proposeVoiceAndApprove(input: unknown) {
   await signInProposer();
   const fix = await proposeFix(input);
 
-  mockVoice();
+  mockClipVoice();
   await voiceContentFix({ fixId: fix.id });
 
   const { key } = await signInApprover();
@@ -132,7 +133,7 @@ describe("word and sentence fixes", () => {
 
     await expect(optionsFor(fix.id)).resolves.toStrictEqual({ status: "changed" });
 
-    mockVoice();
+    mockClipVoice();
     await voiceContentFix({ fixId: fix.id });
 
     const voiced = await prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } });
@@ -212,21 +213,13 @@ describe("word and sentence fixes", () => {
       where: { id: fix.id },
     });
 
-    mockVoice();
+    mockClipVoice();
 
-    await vi.mocked(generateLanguageAudio).withImplementation(
+    await vi.mocked(voiceClipWithModel).withImplementation(
       async ({ text }) =>
         text === second.text
-          ? { data: null, error: new Error("The speech provider is unavailable") }
-          : {
-              data: {
-                audio: new Uint8Array([1, 2, 3]),
-                durationMs: 900,
-                format: "mp3",
-                provenance: SPEECH_PROVENANCE,
-              },
-              error: null,
-            },
+          ? { reason: "The speech provider is unavailable", status: "unavailable" }
+          : voicedClip(),
       async () => {
         const attempt = await Promise.allSettled([
           recordFixClip({ fixId: fix.id, need: second }),
@@ -255,8 +248,10 @@ describe("word and sentence fixes", () => {
       { need: second, result: { key: second.key, url: expect.stringContaining("lease") } },
     ]);
 
+    const voicedTexts = vi.mocked(voiceClipWithModel).mock.calls.map(([input]) => input.text);
+
     expect(stored.mediaOwedAt).toBeNull();
-    expect(generateLanguageAudio).toHaveBeenCalledTimes(3);
+    expect(voicedTexts.filter((text) => text === first.text)).toHaveLength(1);
     await expect(optionsFor(fix.id)).resolves.toMatchObject({ status: "ready" });
   });
 
@@ -307,7 +302,7 @@ describe("word and sentence fixes", () => {
       reason: "The clip says another word.",
     });
 
-    mockVoice();
+    mockClipVoice();
     await voiceContentFix({ fixId: fix.id });
 
     await prisma.word.update({
@@ -375,7 +370,7 @@ describe("word and sentence fixes", () => {
       reason: "The lesson teaches the noun for a rented place.",
     });
 
-    mockVoice();
+    mockClipVoice();
     await voiceContentFix({ fixId: fix.id });
 
     await prisma.word.update({

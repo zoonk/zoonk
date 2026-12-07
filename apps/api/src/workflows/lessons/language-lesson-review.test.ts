@@ -1,4 +1,4 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   type LanguageLessonContent,
   fixLanguageLesson,
@@ -124,10 +124,7 @@ function readLesson(lessonId: string) {
 
 describe("a language lesson's review", () => {
   beforeEach(() => {
-    vi.mocked(generateLanguageAudio).mockResolvedValue({
-      data: null,
-      error: new Error("No voice"),
-    });
+    vi.mocked(voiceClipWithModel).mockResolvedValue({ reason: "No voice", status: "rejected" });
   });
 
   it("reviews the screens as learners will see them before publishing the lesson", async () => {

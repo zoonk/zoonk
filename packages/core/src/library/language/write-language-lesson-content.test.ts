@@ -1,4 +1,4 @@
-import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson";
 import { prisma } from "@zoonk/db";
 import {
@@ -16,14 +16,13 @@ import { wordFixture, wordPronunciationFixture } from "@zoonk/testing/fixtures/w
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
+import { voicedClip } from "../../audio/_test-utils/clip-voice";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { STEP_CONTRACT_VERSION, parseStepContent } from "../steps/contract/step-contract";
 import { languageLessonDraft } from "./_test-utils/language-lesson-draft";
-import {
-  publishLanguageLessonDraft,
-  writeLanguageLessonDraft,
-} from "./write-language-lesson-content";
+import { publishLanguageDraft } from "./_test-utils/publish-language-draft";
+import { writeLanguageLessonDraft } from "./write-language-lesson-content";
 
 type Draft = ReturnType<typeof languageLessonDraft>;
 
@@ -36,7 +35,7 @@ async function writeAndPublishLanguageLesson(
     return written;
   }
 
-  const published = await publishLanguageLessonDraft({ ...input, draft: written.draft });
+  const published = await publishLanguageDraft({ ...input, draft: written.draft });
   return { status: published ? "published" : "notClaimed" };
 }
 
@@ -95,15 +94,7 @@ const SPEECH_PROVENANCE = {
 function mockAudio() {
   storeBlobUploads();
 
-  vi.mocked(generateLanguageAudio).mockResolvedValue({
-    data: {
-      audio: new Uint8Array([1, 2, 3]),
-      durationMs: 900,
-      format: "mp3",
-      provenance: SPEECH_PROVENANCE,
-    },
-    error: null,
-  });
+  vi.mocked(voiceClipWithModel).mockResolvedValue(voicedClip(SPEECH_PROVENANCE));
 }
 
 async function claimLanguageLesson(attrs: {
@@ -375,7 +366,7 @@ describe(writeLanguageLessonDraft, () => {
       workflowRunId: forPortuguese.workflowRunId,
     });
 
-    const firstLessonClips = vi.mocked(generateLanguageAudio).mock.calls.map(([call]) => call.text);
+    const firstLessonClips = vi.mocked(voiceClipWithModel).mock.calls.map(([call]) => call.text);
 
     mockDraft({
       ...draft,
@@ -387,7 +378,7 @@ describe(writeLanguageLessonDraft, () => {
       workflowRunId: forSpanish.workflowRunId,
     });
 
-    const allClips = vi.mocked(generateLanguageAudio).mock.calls.map(([call]) => call.text);
+    const allClips = vi.mocked(voiceClipWithModel).mock.calls.map(([call]) => call.text);
 
     expect(firstLessonClips).not.toContain(rentText);
     expect(allClips).toStrictEqual(firstLessonClips);
@@ -566,7 +557,7 @@ describe(writeLanguageLessonDraft, () => {
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
     const voiced = vi
-      .mocked(generateLanguageAudio)
+      .mocked(voiceClipWithModel)
       .mock.calls.map(([call]) => call.text.toLowerCase());
 
     expect(voiced).not.toContain(key);
@@ -669,7 +660,7 @@ describe(writeLanguageLessonDraft, () => {
 
     expect(exercises.find((exercise) => exercise.kind === "vocabulary")?.word?.word).toBe(taught);
 
-    const voiced = vi.mocked(generateLanguageAudio).mock.calls.map(([call]) => call.text);
+    const voiced = vi.mocked(voiceClipWithModel).mock.calls.map(([call]) => call.text);
 
     expect(voiced).toContain(taught);
     expect(voiced.map((text) => text.toLowerCase())).not.toContain(bankTile.toLowerCase());

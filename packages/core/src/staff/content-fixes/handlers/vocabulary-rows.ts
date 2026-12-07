@@ -291,8 +291,13 @@ async function applySet(
   }
 
   const voiced =
-    typeof text === "string" && stored.clip
-      ? clipData({ after: stored.clip.after, context, model: stored.model, row, text })
+    typeof text === "string"
+      ? {
+          audioFailures: 0,
+          ...(stored.clip
+            ? clipData({ after: stored.clip.after, context, model: stored.model, row, text })
+            : {}),
+        }
       : {};
 
   if (typeof text === "string") {

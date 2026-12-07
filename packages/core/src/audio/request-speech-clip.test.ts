@@ -133,7 +133,7 @@ describe(requestSpeechClip, () => {
     expect(again).toStrictEqual(first);
 
     expect(generateLanguageAudio).toHaveBeenCalledExactlyOnceWith({
-      analytics: { contentScope: "shared", distinctId: learner.id },
+      analytics: { contentScope: "shared", distinctId: learner.id, traceId: expect.any(String) },
       checkEnding: false,
       language: "it",
       text,
@@ -250,7 +250,13 @@ describe(requestSpeechClip, () => {
     ).resolves.toMatchObject({ ownerId: learner.id, prompt: text, visibility: "private" });
 
     expect(generateLanguageAudio).toHaveBeenCalledWith(
-      expect.objectContaining({ analytics: { contentScope: "personal", distinctId: learner.id } }),
+      expect.objectContaining({
+        analytics: {
+          contentScope: "personal",
+          distinctId: learner.id,
+          traceId: expect.any(String),
+        },
+      }),
     );
 
     const shared = await requestSpeechClip({ language: "it", text });

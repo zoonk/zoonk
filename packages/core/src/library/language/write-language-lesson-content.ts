@@ -15,7 +15,6 @@ import { type LibraryProvenance } from "../_utils/library-rows";
 import { finishLibraryGeneration } from "../claims/generation-claim";
 import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
 import { cleanLanguageLesson } from "./_utils/clean-language-lesson";
-import { fillMissingAudio } from "./_utils/language-audio";
 import { listDroppedLanguageActivities } from "./_utils/language-lesson-activities";
 import {
   type LanguageLessonInputs,
@@ -28,6 +27,7 @@ import {
   saveBankWords,
   saveSharedVocabulary,
 } from "./_utils/shared-vocabulary";
+import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
 type Analytics = Parameters<typeof generateLanguageLesson>[0]["analytics"];
 
@@ -97,9 +97,11 @@ export function cleanWrittenLanguageLesson({
   return cleaned.words.length === 0 || cleaned.sentences.length < MIN_SENTENCES ? null : cleaned;
 }
 
+export type LanguageLessonRows = Omit<Parameters<typeof saveLanguageLesson>[0], "workflowRunId">;
+
 /**
- * Saves the lesson's shared words and sentences, the tiles its screens show and their audio, and
- * returns the rows a version of the lesson saves.
+ * Saves the lesson's shared words and sentences and the tiles its screens show, and returns the
+ * rows a version of the lesson saves and those still to voice.
  */
 async function storeLanguageLesson({
   content,
@@ -111,7 +113,7 @@ async function storeLanguageLesson({
   inputs: LanguageLessonInputs;
   lessonId: string;
   provenance: LibraryProvenance;
-}): Promise<Omit<Parameters<typeof saveLanguageLesson>[0], "workflowRunId">> {
+}): Promise<{ rows: LanguageLessonRows; silent: SilentRow[] }> {
   const organization = await getSharedOrganization();
 
   const shared = await saveSharedVocabulary({
@@ -142,21 +144,23 @@ async function storeLanguageLesson({
     ),
   });
 
-  await fillMissingAudio({
-    orgSlug: organization.slug,
+  const silent = await listLessonSilentAudio({
     sentenceIds: stored.sentenceIds,
     targetLanguage: inputs.targetLanguage,
     wordIds: [...shared.wordIdsByText.values(), ...bankWordIds.values()],
   });
 
   return {
-    content: stored.content,
-    lessonId,
-    provenance,
-    sentenceIds: stored.sentenceIds,
-    skillId: inputs.skillId,
-    steps,
-    wordIds: stored.wordIds,
+    rows: {
+      content: stored.content,
+      lessonId,
+      provenance,
+      sentenceIds: stored.sentenceIds,
+      skillId: inputs.skillId,
+      steps,
+      wordIds: stored.wordIds,
+    },
+    silent,
   };
 }
 
@@ -231,22 +235,32 @@ export async function writeLanguageLessonDraft({
   return { draft: { inputs, lesson, provenance: written.provenance }, status: "drafted" };
 }
 
-/** Internal workflow bridge: false when `workflowRunId` no longer holds the lesson's content claim. */
-export async function publishLanguageLessonDraft({
+/**
+ * Internal workflow bridge, before the lesson's audio is voiced: saves its shared words and
+ * sentences once, so the version saved after the audio reads the same rows.
+ */
+export function storeLanguageLessonDraft({
   draft,
   lessonId,
-  workflowRunId,
 }: {
   draft: LanguageLessonDraft;
   lessonId: string;
-  workflowRunId: string;
-}): Promise<boolean> {
-  const rows = await storeLanguageLesson({
+}): Promise<{ rows: LanguageLessonRows; silent: SilentRow[] }> {
+  return storeLanguageLesson({
     content: draft.lesson,
     inputs: draft.inputs,
     lessonId,
     provenance: draft.provenance,
   });
+}
 
+/** Internal workflow bridge: false when `workflowRunId` no longer holds the lesson's content claim. */
+export function publishLanguageLessonRows({
+  rows,
+  workflowRunId,
+}: {
+  rows: LanguageLessonRows;
+  workflowRunId: string;
+}): Promise<boolean> {
   return saveLanguageLesson({ ...rows, workflowRunId });
 }

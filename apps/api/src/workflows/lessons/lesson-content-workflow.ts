@@ -18,6 +18,7 @@ import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
 import { markAndDraw } from "./mark-and-draw";
+import { publishLanguageDraft } from "./publish-language-draft";
 import { readLessonData } from "./read-lesson-data";
 import { readLessonLaws } from "./read-lesson-laws";
 import { admitLessonContentStep, claimLessonContentStep } from "./steps/claim-lesson-content-step";
@@ -25,7 +26,6 @@ import { failLessonContentStep } from "./steps/fail-lesson-content-step";
 import {
   fixLanguageDraftStep,
   holdBackLanguageDraftStep,
-  publishLanguageDraftStep,
   reviewLanguageDraftStep,
 } from "./steps/language-draft-steps";
 import { lessonProgressStep } from "./steps/lesson-progress-step";
@@ -167,7 +167,7 @@ async function reviewLanguageDraft({
   const problems = await reviewLanguageDraftStep(stage, input.lessonId);
 
   if (problems.length === 0) {
-    return publishLanguageDraftStep({ draft, input });
+    return publishLanguageDraft({ draft, input });
   }
 
   const fix = await fixLanguageDraftStep({ problems, stage });
@@ -176,7 +176,7 @@ async function reviewLanguageDraft({
     return holdBackLanguageDraftStep({ draft, input, problems });
   }
 
-  return publishLanguageDraftStep({ draft: fix.status === "fixed" ? fix.draft : draft, input });
+  return publishLanguageDraft({ draft: fix.status === "fixed" ? fix.draft : draft, input });
 }
 
 async function writeLesson(input: WriteInput): Promise<LessonWriteOutcome> {
