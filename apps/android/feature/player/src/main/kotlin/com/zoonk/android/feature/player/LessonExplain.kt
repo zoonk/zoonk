@@ -30,6 +30,7 @@ import com.zoonk.android.feature.player.steps.LessonCitation
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.player.steps.splitQuestionData
 import com.zoonk.android.ui.components.AnswerDiffKind
+import com.zoonk.android.ui.components.AnswerDiffText
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DiffKind
 import com.zoonk.android.ui.components.DiffLine
@@ -37,7 +38,6 @@ import com.zoonk.android.ui.components.DiffLines
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.answerDiffText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 
@@ -83,7 +83,7 @@ fun LessonExplain(
         val prefix = stringResource(R.string.verdict_right_answer)
         if (answer is BarAnswer.Diff) {
             val said = answer.parts.filter { it.kind != AnswerDiffKind.Wrong }.joinToString("") { it.text }
-            Text(answerDiffText(answer.parts), Modifier.clearAndSetSemantics { contentDescription = "$prefix $said" }, style = answerStyle)
+            AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = "$prefix $said" }, style = answerStyle)
         } else if (right != null) {
             RichText(
                 text = right,
@@ -185,8 +185,7 @@ private fun KeyPoints(keyPoints: List<AnswerKeyPoint>) {
             style = MaterialTheme.typography.titleSmall,
         )
         keyPoints.forEach { point ->
-            val described =
-                stringResource(if (point.met) R.string.player_key_point_stated else R.string.player_key_point_missing, point.text)
+            val described = "${stringResource(if (point.met) R.string.player_stated else R.string.verdict_missing)} ${point.text}"
             Row(Modifier.clearAndSetSemantics { contentDescription = described }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(
                     painterResource(if (point.met) R.drawable.ic_check else R.drawable.ic_remove),

@@ -119,6 +119,11 @@ export type UnderstoodGoalView = {
   contentCountry?: GoalContentCountry | null;
   suggested?: SuggestedCountry[];
   countryDependent?: boolean;
+  /**
+   * An exam the app asks whose it is: the countries its name could belong to, offered first. The
+   * goal keeps the stored card's list, never one a client sends.
+   */
+  examCountries?: string[];
   /** Stored public cutoff only; null when prior research has not found it. */
   cutoff: TargetCutoff | null;
   draft: GoalDraft;

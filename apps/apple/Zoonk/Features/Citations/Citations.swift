@@ -9,11 +9,9 @@ enum CitationLabel {
 
     return unit == "slide"
       ? String(
-        localized: "\(title), slide \(String(page))", table: "Citations",
-        comment: "Where something comes from in the learner's material: a deck's slide")
+        localized: "\(title), slide \(String(page))", table: "Citations")
       : String(
-        localized: "\(title), page \(String(page))", table: "Citations",
-        comment: "Where something comes from in the learner's material: a document's page")
+        localized: "\(title), page \(String(page))", table: "Citations")
   }
 }
 
@@ -68,10 +66,9 @@ struct SourcesChip: View {
     } label: {
       Label {
         Text(
-          "Sources\u{00A0}· Checked \(PlanDate.moment(checkedAt, .rowMonth, year: .always))",
+          "Sources · Checked \(PlanDate.moment(checkedAt, .rowMonth, year: .always))",
           tableName: "Citations",
-          comment:
-            "Opens a source. \"Checked\" agrees with plural \"Sources\". Date like \"May 2026\".")
+          comment: "{date} is a month and year, like \"May 2026\".")
       } icon: {
         if !dynamicTypeSize.isAccessibilitySize {
           Image(systemName: "book")
@@ -117,8 +114,7 @@ private struct SourceDetails: View {
           Link(destination: url) {
             Label {
               Text(
-                "Open the source", tableName: "Citations",
-                comment: "Opens the public source in the browser")
+                "Open the source", tableName: "Citations")
             } icon: {
               Image(systemName: "arrow.up.right.square")
             }
@@ -137,12 +133,12 @@ private struct SourceDetails: View {
 
     if let publisher, !publisher.isEmpty {
       return Text(
-        "\(publisher)\u{00A0}· Checked \(day)", tableName: "Citations",
-        comment: "A source's publisher and when it was last checked. Date like \"May 5, 2026\".")
+        "\(publisher) · Checked \(day)", tableName: "Citations",
+        comment: "{date} is a full date, like \"May 5, 2026\".")
     }
 
     return Text(
       "Checked \(day)", tableName: "Citations",
-      comment: "When a source was last checked. The date is a full date, like \"May 5, 2026\".")
+      comment: "{date} is a full date, like \"May 5, 2026\".")
   }
 }

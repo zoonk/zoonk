@@ -7,6 +7,7 @@ import {
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { findWrittenTaskSubjects } from "@zoonk/ai/tasks/research/find-written-task-subjects";
+import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -35,6 +36,11 @@ vi.mock("@zoonk/ai/tasks/research/find-written-task-subjects", async (importOrig
   findWrittenTaskSubjects: vi.fn(),
 }));
 
+vi.mock("@zoonk/ai/tasks/research/read-subject-topics", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readSubjectTopics: vi.fn(),
+}));
+
 vi.mock("@zoonk/ai/tasks/research/check-exam-reading", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   checkExamReading: vi.fn(),
@@ -57,6 +63,11 @@ describe("blueprint extraction durability", () => {
 
     vi.mocked(extractQuestionFormats).mockResolvedValue(taskResult(extraction.formats));
     vi.mocked(findWrittenTaskSubjects).mockResolvedValue(taskResult([]));
+
+    vi.mocked(readSubjectTopics).mockImplementation(async ({ subject }) => {
+      const { matrix = [], topicHeadings = [], topics = [] } = extraction.subjects[subject] ?? {};
+      return taskResult({ matrix, topicHeadings, topics });
+    });
 
     vi.mocked(checkExamReading).mockResolvedValue(
       taskResult({ missingSubjects: [], statedCounts: [] }),

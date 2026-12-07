@@ -9,6 +9,9 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.GradeOutcome
+import com.zoonk.android.feature.audio.PendingTakeDisputes
+import com.zoonk.android.feature.audio.SpokenTakes
+import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.toGradeOutcome
 import com.zoonk.android.feature.player.DayChoices
@@ -29,6 +32,7 @@ import com.zoonk.android.feature.player.steps.forThisApp
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.practice.DrillStage
+import com.zoonk.android.feature.practice.Graded
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunControls
 import com.zoonk.android.feature.practice.RunPhase
@@ -49,6 +53,7 @@ import com.zoonk.api.models.MistakePracticeFeedback
 import com.zoonk.api.models.MistakePracticePracticeInnerQuestionsInner
 import com.zoonk.api.models.MistakeStatus
 import com.zoonk.api.models.TrueFalseLabels
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -111,6 +116,10 @@ data class PracticeState(
     val again: AgainLoad = AgainLoad.Idle,
     val lesson: LessonPlayerState? = null,
     val lessonGrade: MistakePracticeFeedback? = null,
+    /** The spoken take in view while its wrong verdict shows, which the learner can say they said right. */
+    val dispute: TakeDispute? = null,
+    /** The questions whose take the learner said they said right: neither right nor wrong. */
+    val disputed: Set<Int> = emptySet(),
 ) {
     /** A day block's completion failed and hasn't got through since: the run waits on "Try again". */
     val unsaved: Boolean get() = end == null && finishFailures > 0
@@ -122,9 +131,12 @@ data class PracticeState(
     val offersAgain: Boolean
         get() = end?.summary?.hasMorePractice == true && again != AgainLoad.NothingLeft
 
-    /** The run's own answers, so a batch whose answers counted nothing new still shows how it went. */
+    /** The run's own answers, so a batch whose answers counted nothing new still shows how it went; a disputed take counts neither way. */
     val score: MomentScore
-        get() = MomentScore(run.answers.size, run.answers.values.count { it.isCorrect })
+        get() {
+            val counted = run.answers.filterKeys { it !in disputed }.values
+            return MomentScore(counted.size, counted.count { it.isCorrect })
+        }
 }
 
 /** "Practice again" reads a fresh batch in the same scope; [NothingLeft] when it came back empty. */
@@ -141,6 +153,8 @@ class MistakePracticeViewModel(
     /** A day block's run and the steps of its session, so its end goes on to the day's next stop. */
     private val sessionId: UUID? = null,
     steps: SessionSteps? = null,
+    /** Where "I said it right" goes. */
+    private val takes: SpokenTakes? = null,
 ) : ViewModel(),
     RunControls {
     internal val sessionMover = if (sessionId != null && steps != null) SessionMover(steps, viewModelScope) else null
@@ -187,6 +201,7 @@ class MistakePracticeViewModel(
     private val attempts = mutableMapOf<Int, UUID>()
     private var lessonSent: Triple<LessonStepAnswer?, Long, UUID>? = null
     private var spokenSent: Triple<ByteArray, Long, UUID>? = null
+    private val disputes = PendingTakeDisputes()
 
     override val canRetry: Boolean get() = sent != null
 
@@ -284,6 +299,7 @@ class MistakePracticeViewModel(
         val attemptId = attempts.getOrPut(current.run.index) { UUID.randomUUID() }
 
         viewModelScope.launch {
+            if (!settleDisputesForSession()) return@launch
             val (question, answer, _, duration) = submission
             when (val result = store.answer(key, mistakeId, question.itemId, showing, answer, duration, attemptId, current.answerIds)) {
                 is MutationResult.Done -> {
@@ -321,6 +337,7 @@ class MistakePracticeViewModel(
                         ),
                     lesson = restoreLesson(it.read, index),
                     lessonGrade = null,
+                    dispute = null,
                 )
             }
         }
@@ -368,6 +385,7 @@ class MistakePracticeViewModel(
                 .map(UUID::fromString)
         mutableState.update { it?.copy(finishing = true) }
         viewModelScope.launch {
+            if (!settleDisputesForSession()) return@launch
             val counts = answerIds.isNotEmpty() || key.blockId != null
             val summary = if (counts) (store.finish(key, answerIds, leftOut) as? MutationResult.Done)?.value else null
             // Each answer was counted as it came, so a count that didn't get through still ends the run, except a
@@ -440,6 +458,7 @@ class MistakePracticeViewModel(
                     ),
             )
         viewModelScope.launch {
+            if (!settleDisputesForSession()) return@launch
             when (val result = store.answerLesson(key, task.mistakeId, task.step.id, input, duration, attemptId, current.answerIds)) {
                 is MutationResult.Done -> lessonAnswered(task, result.value)
                 is MutationResult.Failed -> lessonFailed()
@@ -462,6 +481,7 @@ class MistakePracticeViewModel(
         val held =
             spokenSent?.takeIf { it.first.contentEquals(recording.audio) }
                 ?: Triple(recording.audio, now() - shownAt, UUID.randomUUID()).also { spokenSent = it }
+        if (!settleDisputesForSession()) return GradeOutcome.Obsolete
         val outcome = store.speak(key, task.mistakeId, task.step.id, recording, held.third, current.answerIds, held.second).toGradeOutcome()
         return when (outcome) {
             is GradeOutcome.Graded -> {
@@ -473,6 +493,11 @@ class MistakePracticeViewModel(
                     val spoken = task.step.content as? StepContent.SpokenAnswer
                     val result = spoken?.let { outcome.value.toStepResult(it.content.targetText).copy(isCorrect = feedback.isCorrect) }
                     lessonAnswered(task, feedback, result)
+                    val dispute =
+                        outcome.value.disputeId
+                            ?.takeIf { takes != null }
+                            ?.let { TakeDispute(it, recording) }
+                    mutableState.update { it?.copy(dispute = dispute) }
                     GradeOutcome.Graded(Unit)
                 }
             }
@@ -543,6 +568,36 @@ class MistakePracticeViewModel(
         }
     }
 
+    /**
+     * "I said it right" on the take in view: once the server takes it back, it's neither right nor wrong in the run, and the
+     * end waits for it. The take's id stays among the run's answers, which the server resolves at the end.
+     */
+    fun disputeTake() {
+        val current = mutableState.value ?: return
+        val dispute = current.dispute ?: return
+        val takes = takes ?: return
+        val task = current.read.tasks.getOrNull(current.run.index) as? MistakePracticeTask.Lesson ?: return
+        val index = current.run.index
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            disputes.dispute(dispute, takes) {
+                mutableState.update { it?.uncount(index, task.step.id) }
+            }
+        }
+    }
+
+    private suspend fun settleDisputesForSession(): Boolean {
+        val session = sessions.current
+        disputes.await()
+        return sessions.current == session
+    }
+
+    /** "Send recording" under "Not counted": the take's own bytes, which Continue never waits for. */
+    fun sendTakeRecording() {
+        val dispute = mutableState.value?.dispute ?: return
+        val takes = takes ?: return
+        viewModelScope.launch { dispute.sendRecording(takes) }
+    }
+
     fun lessonFailed(recording: Boolean = false) {
         mutableState.update { state ->
             state?.copy(
@@ -582,6 +637,27 @@ class MistakePracticeViewModel(
     }
 
     private fun updateRun(change: (QuestionRun) -> QuestionRun) = mutableState.update { it?.copy(run = change(it.run)) }
+}
+
+/** A take the learner said they said right is neither right nor wrong, as an honest "I don't know" is. */
+private fun PracticeState.uncount(
+    index: Int,
+    stepId: String,
+): PracticeState {
+    val lesson = lesson?.takeIf { run.index == index }
+    val result = lesson?.results?.get(stepId)
+    return copy(
+        run = run.copy(answers = run.answers + (index to Graded(isCorrect = false, blank = true))),
+        disputed = disputed + index,
+        lesson =
+            if (lesson != null &&
+                result != null
+            ) {
+                lesson.copy(results = lesson.results + (stepId to result.copy(disputed = true)))
+            } else {
+                this.lesson
+            },
+    )
 }
 
 /** An honest "I don't know" is neither right nor wrong. */

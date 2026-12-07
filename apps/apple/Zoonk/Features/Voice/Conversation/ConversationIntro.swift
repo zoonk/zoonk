@@ -165,7 +165,7 @@ struct ConversationIntro<Footer: View>: View {
       } header: {
         SectionTitle(
           Text(
-            "What to get across", tableName: "Voice", comment: "The call's goals, before it starts")
+            "What to get across", tableName: "Voice")
         )
       } footer: {
         note
@@ -221,14 +221,12 @@ struct CallStartFooter: View {
 
   static var lockedTitle: Text {
     Text(
-      "This call needs a subscription", tableName: "Voice",
-      comment: "A free learner tried a language plan's challenge call")
+      "This call needs a subscription", tableName: "Voice")
   }
 
   static var lockedLine: Text {
     Text(
-      "Your plan goes on without it.", tableName: "Voice",
-      comment: "Under a challenge call that needs a subscription")
+      "Your plan goes on without it.", tableName: "Voice")
   }
 
   var body: some View {
@@ -250,9 +248,9 @@ struct CallButtonTitle: View {
 
   var body: some View {
     if let callee {
-      Text("Call \(callee)", tableName: "Voice", comment: "Starts a live call with the character")
+      Text("Call \(callee)", tableName: "Voice")
     } else {
-      Text("Start call", tableName: "Voice", comment: "Starts a live call")
+      Text("Start call", tableName: "Voice")
     }
   }
 }
@@ -267,7 +265,7 @@ struct CallMicrophoneOff: View {
 
   static var title: Text {
     Text(
-      "Your microphone is off", tableName: "Voice", comment: "The learner blocked the microphone")
+      "Your microphone is off", tableName: "Voice")
   }
 
   static func text(name: String) -> Text {
@@ -287,7 +285,7 @@ struct CallMicrophoneOff: View {
     .buttonStyle(.outline)
 
     Button(action: onType) {
-      Text("Type instead", tableName: "Voice", comment: "Does the call by typing")
+      Text("Type instead", tableName: "Voice")
     }
     .buttonStyle(.mainAction)
   }
@@ -298,8 +296,7 @@ private struct SoundNote: View {
   var body: some View {
     Label {
       Text(
-        "Turn your sound on.", tableName: "Voice",
-        comment: "Before a call: what it needs from the learner's device")
+        "Turn your sound on.", tableName: "Voice")
     } icon: {
       Image(systemName: "speaker.wave.2")
     }

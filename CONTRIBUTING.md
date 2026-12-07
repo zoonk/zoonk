@@ -1,11 +1,16 @@
 # Contributing
 
-We're not accepting pull requests from external contributors right now, including pull requests for open issues. Please don't open one; it won't be merged.
+We welcome pull requests that:
 
-You can still help shape Zoonk:
+- **Fix an open issue with the Todo status.** Pick one from the [Todo issues](https://github.com/zoonk/zoonk/issues?q=is%3Aissue%20is%3Aopen%20status%3ATodo). Other statuses mean someone is already on it or it's parked.
+- **Fix a bug.**
+- **Make Zoonk faster.** Show the numbers before and after in the pull request.
 
-- **Found a bug?** [Open an issue](#reporting-bugs).
-- **Have a feature request or feedback?** [Start a discussion](#suggesting-features-and-sharing-feedback).
+For a big feature, [start a discussion](#suggesting-features-and-sharing-feedback) first, so we can agree on the approach before you build it.
+
+Before you open a pull request, read [AGENTS.md](AGENTS.md) for how the codebase works and the checks to run. It's written for AI agents, and it works just as well for people.
+
+You can also help by [reporting bugs](#reporting-bugs) and [sharing ideas](#suggesting-features-and-sharing-feedback).
 
 ## Reporting bugs
 

@@ -68,7 +68,7 @@ struct FormulaModelCanvas: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(
           Text(
-            "What-if events", tableName: "ActivitiesCharts", comment: "A group of what-if switches")
+            "What-if events", tableName: "ActivitiesCharts")
         )
       }
 
@@ -77,8 +77,7 @@ struct FormulaModelCanvas: View {
       if let compared = view.compared {
         Text(
           "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
-          tableName: "ActivitiesCharts",
-          comment: "An output at a marked value, like Savings at 10 years: $1,600"
+          tableName: "ActivitiesCharts"
         )
         .typeStyle(.data)
         .foregroundStyle(.vizHighlight)
@@ -256,7 +255,7 @@ struct FormulaModelCanvas: View {
           ? Text(
             "With the what-ifs", tableName: "ActivitiesCharts", comment: "Legend of the solid curve"
           )
-          : Text("Now", tableName: "ActivitiesCharts", comment: "Legend of the solid curve")
+          : Text("Now", tableName: "ActivitiesCharts")
       }
       HStack(spacing: 6) {
         Path { $0.addLines([CGPoint(x: 0, y: 1), CGPoint(x: 16, y: 1)]) }
@@ -264,11 +263,9 @@ struct FormulaModelCanvas: View {
           .frame(width: 16, height: 2)
         kind == .whatIf
           ? Text(
-            "Before", tableName: "ActivitiesCharts",
-            comment: "Legend of the dashed curve before the what-ifs")
+            "Before", tableName: "ActivitiesCharts")
           : Text(
-            "At the start", tableName: "ActivitiesCharts",
-            comment: "Legend of the dashed curve where sliders started")
+            "At the start", tableName: "ActivitiesCharts")
       }
     }
     .typeStyle(.meta)
@@ -338,18 +335,17 @@ struct FormulaModelCanvas: View {
     var parts = [
       String(
         localized: "Sliders and a chart of \(view.charted.label) across \(view.axis.label).",
-        table: "ActivitiesCharts", comment: "A formula model, for VoiceOver")
+        table: "ActivitiesCharts")
     ]
 
     if let events = fields.events, !events.isEmpty {
       parts.append(
         view.activeLabels.isEmpty
           ? String(
-            localized: "No what ifs switched on.", table: "ActivitiesCharts",
-            comment: "For VoiceOver")
+            localized: "No what ifs switched on.", table: "ActivitiesCharts")
           : String(
             localized: "What ifs switched on: \(view.activeLabels.joined(separator: ", ")).",
-            table: "ActivitiesCharts", comment: "For VoiceOver"))
+            table: "ActivitiesCharts"))
     }
 
     parts += readouts.map { item in
@@ -368,8 +364,7 @@ struct FormulaModelCanvas: View {
         String(
           localized:
             "For comparison, at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)) it's \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit)).",
-          table: "ActivitiesCharts",
-          comment: "A marked comparison on a model's chart, for VoiceOver"))
+          table: "ActivitiesCharts"))
     }
 
     return parts.joinedSentences()

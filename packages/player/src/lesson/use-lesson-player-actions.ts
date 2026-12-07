@@ -2,6 +2,7 @@
 
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
+import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
 import { type Dispatch, useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
 import { isServerGradedAnswer } from "./_utils/lesson-steps";
@@ -140,12 +141,13 @@ export function useLessonPlayerActions({
   writeExampleLines,
 }: ActionsInput) {
   const lessonRun = useLessonRun({ adapters, dispatch, lesson });
-  const { ensureRun, resendUnsaved } = lessonRun;
+  const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
 
   const { gradeOnServer, recordInBackground, submitSpokenAnswer } = useStepGrading({
     ...lessonRun,
     adapters,
     dispatch,
+    ensureRun: lessonRun.ensureRunForAnswer,
     state,
   });
 
@@ -220,6 +222,24 @@ export function useLessonPlayerActions({
         writeExampleLines();
         dispatch({ type: "continue" });
       },
+      // Kept pending, so the lesson's end and the next answer reach the server after the dispute.
+      disputeSpokenAnswer: (stepId) => {
+        const dispute = state.results[stepId]?.dispute;
+        const request = adapters.spokenTakes?.dispute;
+
+        if (!dispute || !request) {
+          return;
+        }
+
+        void keepDispute(
+          disputeSpokenTake({
+            dispute,
+            request,
+            update: (next) =>
+              dispatch({ dispute: next, stepId, takeId: dispute.takeId, type: "disputeChanged" }),
+          }),
+        );
+      },
       dontKnow: (stepId) => {
         writeExampleLines();
 
@@ -265,10 +285,13 @@ export function useLessonPlayerActions({
       tryAgain: () => dispatch({ type: "tryAgain" }),
     }),
     [
+      adapters.spokenTakes,
       check,
       dispatch,
       ensureRun,
+      keepDispute,
       resendUnsaved,
+      state.results,
       state.run.status,
       state.notice,
       state.steps,

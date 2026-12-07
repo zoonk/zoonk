@@ -119,7 +119,10 @@ private struct MindMapsPage: View {
             Button {
               router.open(.mindMapStudy(goalId: goal.id, tab: shown))
             } label: {
-              Text("Study maps", tableName: "MindMaps")
+              Text(
+                "Study maps", tableName: "MindMaps",
+                comment:
+                  "Button on the Mind maps page that starts studying its maps.")
             }
             .buttonStyle(.mainAction)
             .keyboardShortcut(.defaultAction)
@@ -266,9 +269,7 @@ private struct MindMapCreateSection: View {
     Section {
       if offer.stop == nil, showsLessonsNote {
         Text(
-          "Creating maps counts toward your free lessons.", tableName: "MindMaps",
-          comment:
-            "Over the chapters without a map, for a free learner when a chapter's lessons aren't written yet"
+          "Creating maps counts toward your free lessons.", tableName: "MindMaps"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
@@ -312,8 +313,7 @@ private struct MindMapCreateSection: View {
               Task { await store.createAll(goalId: goalId) }
             } label: {
               Text(
-                "Create all", tableName: "MindMaps",
-                comment: "Makes every chapter map one tap can start now")
+                "Create all", tableName: "MindMaps")
             }
             .buttonStyle(.outline)
             .controlSize(.large)
@@ -432,8 +432,7 @@ private struct MindMapCreateSection: View {
     case .unreachable:
       FailureLine(
         message: LocalizedStringResource(
-          "We couldn't reach the server. Check your connection.", table: "MindMaps",
-          comment: "Asking for a map didn't reach the server"))
+          "We couldn't reach the server. Check your connection.", table: "MindMaps"))
     case .stopped(let limit) where limit.resource == .mindMap:
       LimitNotice(limit: limit.limit, kind: .mindMaps, allowance: stopAllowance(limit))
     case .stopped(let limit):
@@ -588,7 +587,7 @@ private struct MindMapSavedTab: View {
         ForEach(gone) { save in
           UnavailableSaveRow(
             title: save.title,
-            remove: Text("Remove", tableName: "MindMaps", comment: "Removes a saved map"),
+            remove: Text("Remove", tableName: "MindMaps"),
             spoken: Text(
               "Remove \(save.title) from saved maps", tableName: "MindMaps",
               comment: "What screen readers say for Remove, naming the map.")
@@ -603,8 +602,7 @@ private struct MindMapSavedTab: View {
       } header: {
         SectionTitle(
           Text(
-            "No longer available", tableName: "MindMaps",
-            comment: "Saved maps that can't open in this goal anymore"))
+            "No longer available", tableName: "MindMaps"))
       }
     }
   }
@@ -705,7 +703,7 @@ private struct SavedKind: View {
       case .chapter:
         Text(
           "Chapter map", tableName: "MindMaps",
-          comment: "A kind of mind map: one for a whole chapter")
+          comment: "A kind of mind map: one for a whole chapter.")
       case .lesson:
         Text(LessonMapView.name)
       }

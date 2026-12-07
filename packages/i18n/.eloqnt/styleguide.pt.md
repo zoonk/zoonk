@@ -39,6 +39,7 @@
 - “prerequisite”: “base”, not “pré-requisito”
 - “Brain Power”: “Poder Mental”
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “PM”
+- “count” (an answer toward the learner’s score): “contar” (“Não contou”, “Essa resposta já contou”), never “contabilizar”
 - “score”, including an exam's “band”: “pontuação”, not “nota” or “faixa”; the admission cut-off stays “nota de corte”
 - “again”, including “Retry”: “de novo”, not “novamente”
 - “listening”: “escuta”

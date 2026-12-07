@@ -1523,8 +1523,20 @@
         element["part"] = "text"
         element["textRole"] = block == .readout ? "facts" : "title"
         element["text"] = record.text.flatMap(Self.words)
+        let column = cell.map { ($0.contentStart, $0.contentEnd) } ?? pageColumn(of: record)
+        element["column"] = [Self.round(column.0), Self.round(column.1)]
       }
       return element
+    }
+
+    /// Outside a list, a page's words keep the page margin inside the room of what they're drawn
+    /// on: a sheet's frame, or the window less its safe area.
+    private func pageColumn(of record: LayoutRegistry.Record) -> (CGFloat, CGFloat) {
+      let sheet = record.surface.flatMap { id in
+        records.first { $0.id == id && surfaces[id] != "page" }?.record.frame
+      }
+      let room = sheet ?? window.bounds.inset(by: window.safeAreaInsets)
+      return (room.minX + pageMargin, room.maxX - pageMargin)
     }
 
     /// A row with no chevron keeps the room its group's chevrons take, the gap before them

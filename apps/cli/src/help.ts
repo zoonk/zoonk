@@ -68,6 +68,11 @@ Shared clip audit
                                            another word, another language's sounds, or speech around the text.
                                            Write revoice proposals and an audit report to <dir>.
 
+Disputed recordings
+  staff disputed-takes                     Every labeled disputed recording still kept, its audio as
+                                           base64, for eval:spoken-grading to hold in memory.
+                                           A learner's voice: never save the output.
+
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>
                                            For published lessons written before lessons practised

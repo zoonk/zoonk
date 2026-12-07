@@ -1,24 +1,11 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
-import { readLessonProgressRuns } from "../learner/facts/lesson-progress-runs";
+import { readLessonProgressAnswers } from "../learner/facts/lesson-progress-runs";
 import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { getSession } from "../users/get-session";
-import { type ProgressAttempt, loadProgressAnswers } from "./_utils/lesson-runs";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { type LibraryLessonRun } from "./contract";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
-
-async function readProgressAttempts({
-  lessonId,
-  userId,
-}: {
-  lessonId: string;
-  userId: string;
-}): Promise<ProgressAttempt[]> {
-  const id = lessonId.toLowerCase();
-  const [first] = await readLessonProgressRuns(userId, id);
-  return first ? loadProgressAnswers({ lessonId: id, since: first.startedAt, userId }) : [];
-}
 
 export async function getLessonVisit({
   lessonId,
@@ -35,14 +22,16 @@ export async function getLessonVisit({
 
   const userId = session.user.id;
 
-  const [attempts, played, saved] = await Promise.all([
-    readProgressAttempts({ lessonId, userId }),
+  const [{ attempts, takes }, played, saved] = await Promise.all([
+    readLessonProgressAnswers(userId, lessonId.toLowerCase()),
     getPlayableLibraryLesson({ lessonId }),
     readSavedLessonIds(userId),
   ]);
 
   const lesson = played?.status === "ready" ? played.lesson : null;
-  const resume = await restoreRunAnswers({ attempts, lesson, userId });
+
+  const resume = await restoreRunAnswers({ attempts, lesson, takes, userId });
+
   return { resume, saved: saved.has(lessonId.toLowerCase()) };
 }
 
@@ -53,6 +42,15 @@ export async function hasStartedLesson({ lessonId }: { lessonId: string }): Prom
   }
 
   const session = await getSession();
-  const attempts = session ? await readProgressAttempts({ lessonId, userId: session.user.id }) : [];
-  return attempts.length > 0;
+
+  if (!session) {
+    return false;
+  }
+
+  const { attempts, takes } = await readLessonProgressAnswers(
+    session.user.id,
+    lessonId.toLowerCase(),
+  );
+
+  return attempts.length + takes.length > 0;
 }

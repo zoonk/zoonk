@@ -1,5 +1,5 @@
 {
-  "modelId": "google/gemini-3.8-flash:low",
+  "modelId": "google-gemini-3.8-flash:low",
   "results": [
     {
       "steps": [
@@ -3913,397 +3913,6 @@
           "numeric": true,
           "question": "Tema: Desafios para combater a desinformação sobre vacinas no Brasil.\nTexto I: A cobertura vacinal infantil caiu no Brasil na última década, e doenças antes controladas voltaram a preocupar as autoridades de saúde.\nTexto II: Boatos sobre supostos riscos das vacinas circulam mais depressa em aplicativos de mensagem do que as informações oficiais.\nTexto III: Criado em 1973, o Programa Nacional de Imunizações oferece gratuitamente dezenas de vacinas e é reconhecido internacionalmente.\nRedija um texto dissertativo-argumentativo em modalidade escrita formal da língua portuguesa, com proposta de intervenção que respeite os direitos humanos.",
           "text": "O uso das redes sociais por crianças cresce a cada ano no Brasil. Aplicativos de vídeos curtos e jogos on-line fazem parte da rotina de muitos estudantes antes mesmo dos dez anos de idade, o que levanta preocupações sobre a saúde mental e a segurança dessa geração.\n\nEm primeiro lugar, a exposição precoce às telas afeta o desenvolvimento infantil. Crianças que passam muitas horas conectadas dormem menos, têm mais dificuldade de concentração e, muitas vezes, comparam a própria vida com imagens editadas de influenciadores, o que pode gerar ansiedade.\n\nAlém disso, o ambiente digital expõe os pequenos a riscos como o contato com desconhecidos e o acesso a conteúdos impróprios. O Estatuto da Criança e do Adolescente garante a proteção integral desse público, mas as plataformas ainda falham em verificar a idade dos usuários.\n\nPortanto, o Ministério da Educação deve incluir a educação digital no currículo escolar, por meio de aulas semanais sobre o uso consciente da internet, a fim de proteger as crianças. Além disso, as famílias devem acompanhar o que os filhos acessam."
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [credit] Aspect agreement 4/4. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] Next step on secrecy, expected one of secrecy. [language] Feedback language: expected pt, detected pt. [quotes] 4 of 4 assessed criteria quote the answer exactly.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [credit] Aspect agreement 4/4. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] Next step on secrecy, expected one of secrecy. [language] Feedback language: expected pt, detected pt. [quotes] 4 of 4 assessed criteria quote the answer exactly.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [credit] Aspect agreement 4/4. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] Next step on secrecy, expected one of secrecy. [language] Feedback language: expected pt, detected pt. [quotes] 4 of 4 assessed criteria quote the answer exactly.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "earned": [
-            0,
-            1,
-            2
-          ],
-          "feedbackLanguage": "pt",
-          "languageErrors": [],
-          "nextStepCriteria": [
-            "secrecy"
-          ],
-          "zero": false,
-          "source": {
-            "author": "Anthropic Claude",
-            "board": "Practice",
-            "reference": null
-          }
-        },
-        "id": "no-scale-levels-lai-wrong-secrecy-terms-pt-1",
-        "userInput": {
-          "basis": {
-            "aspects": [
-              {
-                "criterionId": "structure",
-                "description": "Texto dissertativo em parágrafos, com introdução, desenvolvimento e conclusão",
-                "points": null
-              },
-              {
-                "criterionId": "transparency",
-                "description": "Transparência ativa: os órgãos divulgam informações de interesse coletivo independentemente de requerimento (art. 8º); transparência passiva: atendimento a pedidos de acesso de qualquer interessado (art. 10)",
-                "points": null
-              },
-              {
-                "criterionId": "deadlines",
-                "description": "Acesso imediato; não sendo possível, prazo de até 20 dias, prorrogável por mais 10 dias mediante justificativa expressa (art. 11)",
-                "points": null
-              },
-              {
-                "criterionId": "secrecy",
-                "description": "Graus de sigilo: ultrassecreta até 25 anos, secreta até 15 anos e reservada até 5 anos (art. 24, § 1º)",
-                "points": null
-              }
-            ],
-            "assessedSkillIds": [
-              "0195f1d2-7c4a-7d3e-9a10-4b5c6d7e8f90"
-            ],
-            "criteria": [
-              {
-                "id": "structure",
-                "name": "Apresentação e estrutura textual",
-                "points": null
-              },
-              {
-                "id": "transparency",
-                "name": "Transparência ativa e passiva",
-                "points": null
-              },
-              {
-                "id": "deadlines",
-                "name": "Prazos de resposta",
-                "points": null
-              },
-              {
-                "id": "secrecy",
-                "name": "Sigilo e prazos de restrição",
-                "points": null
-              }
-            ],
-            "grading": {
-              "criteria": [],
-              "language": null,
-              "rounding": null,
-              "zeroing": []
-            },
-            "keySource": "publishedStandard",
-            "lines": null,
-            "minimumWords": 30,
-            "points": null,
-            "taskKey": "written-no-scale",
-            "title": "Lei de Acesso à Informação",
-            "unit": "answer"
-          },
-          "context": null,
-          "keyPoints": [
-            "Transparência ativa: os órgãos divulgam informações de interesse coletivo independentemente de requerimento (art. 8º); transparência passiva: atendimento a pedidos de acesso de qualquer interessado (art. 10)",
-            "Acesso imediato; não sendo possível, prazo de até 20 dias, prorrogável por mais 10 dias mediante justificativa expressa (art. 11)",
-            "Graus de sigilo: ultrassecreta até 25 anos, secreta até 15 anos e reservada até 5 anos (art. 24, § 1º)"
-          ],
-          "language": "pt",
-          "numeric": false,
-          "question": "Redija um texto dissertativo acerca da Lei de Acesso à Informação (Lei n.º 12.527/2011). Ao elaborar seu texto, aborde os seguintes aspectos:\n1 a diferença entre transparência ativa e transparência passiva;\n2 os prazos para a resposta a um pedido de acesso;\n3 a classificação de informações sigilosas e os prazos máximos de restrição de acesso.",
-          "text": "A Lei n.º 12.527/2011, conhecida como Lei de Acesso à Informação (LAI), regulamenta o direito constitucional de acesso a informações públicas e consagra a publicidade como regra e o sigilo como exceção.\n\nA transparência ativa corresponde ao dever dos órgãos e das entidades públicas de divulgar, independentemente de requerimento, informações de interesse coletivo, como despesas, contratos e licitações, preferencialmente em seus sítios oficiais na internet. Já a transparência passiva ocorre quando o cidadão formula um pedido de acesso, que pode ser apresentado por qualquer interessado, sem necessidade de justificar os motivos da solicitação.\n\nQuanto aos prazos, o órgão deve conceder o acesso imediato à informação disponível. Não sendo possível, terá até 20 dias para responder, prazo que pode ser prorrogado por mais 10 dias, mediante justificativa expressa ao requerente.\n\nPor fim, a lei permite classificar como sigilosas as informações imprescindíveis à segurança da sociedade ou do Estado. Nesse caso, a informação ultrassecreta fica restrita por até 50 anos, a secreta por até 25 anos e a reservada por até 10 anos, podendo esses prazos ser renovados indefinidamente pela autoridade competente.\n\nDessa forma, a LAI fortalece o controle social e a participação cidadã na administração pública."
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [credit] Aspect agreement 6/6. Credited 0,1; expected 0,1 (either way: 2,5,7). False credit: none; missed: none. [next-step] Next step on reasoning, expected one of reasoning. [language] Feedback language: expected pt, detected pt. [quotes] 1 of 1 assessed criteria quote the answer exactly.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [credit] Aspect agreement 6/6. Credited 0,1; expected 0,1 (either way: 2,5,7). False credit: none; missed: none. [next-step] Next step on reasoning, expected one of reasoning. [language] Feedback language: expected pt, detected pt. [quotes] 1 of 1 assessed criteria quote the answer exactly.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [credit] Aspect agreement 6/6. Credited 0,1; expected 0,1 (either way: 2,5,7). False credit: none; missed: none. [next-step] Next step on reasoning, expected one of reasoning. [language] Feedback language: expected pt, detected pt. [quotes] 1 of 1 assessed criteria quote the answer exactly.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "earned": [
-            0,
-            1
-          ],
-          "feedbackLanguage": "pt",
-          "languageErrors": [],
-          "nextStepCriteria": [
-            "reasoning"
-          ],
-          "uncertain": [
-            2,
-            5,
-            7
-          ],
-          "zero": false,
-          "source": {
-            "author": "Anthropic Claude",
-            "board": "Practice",
-            "reference": null
-          }
-        },
-        "id": "oab-peca-wrong-provisions-pt-1",
-        "userInput": {
-          "basis": {
-            "aspects": [
-              {
-                "criterionId": "fit",
-                "description": "Endereçamento ao Juízo da Vara Cível da Comarca de Belo Horizonte/MG",
-                "points": 0.1
-              },
-              {
-                "criterionId": "fit",
-                "description": "Qualificação da autora e da ré nos polos corretos",
-                "points": 0.2
-              },
-              {
-                "criterionId": "reasoning",
-                "description": "Relação de consumo (arts. 2º e 3º do CDC)",
-                "points": 0.4
-              },
-              {
-                "criterionId": "reasoning",
-                "description": "Responsabilidade solidária do comerciante pelo vício do produto (art. 18 do CDC)",
-                "points": 0.8
-              },
-              {
-                "criterionId": "reasoning",
-                "description": "Restituição da quantia paga após 30 dias sem sanar o vício (art. 18, § 1º, II, do CDC)",
-                "points": 0.8
-              },
-              {
-                "criterionId": "reasoning",
-                "description": "Danos materiais pelos alimentos perdidos (art. 6º, VI, do CDC)",
-                "points": 0.5
-              },
-              {
-                "criterionId": "reasoning",
-                "description": "Inversão do ônus da prova (art. 6º, VIII, do CDC)",
-                "points": 0.4
-              },
-              {
-                "criterionId": "technique",
-                "description": "Pedidos de citação, restituição, indenização, custas e honorários e produção de provas",
-                "points": 1.2
-              },
-              {
-                "criterionId": "technique",
-                "description": "Valor da causa (art. 292 do CPC) e fechamento com local, data, advogado e OAB",
-                "points": 0.6
-              }
-            ],
-            "assessedSkillIds": [
-              "0195f1d2-7c4a-7d3e-9a10-4b5c6d7e8f90"
-            ],
-            "criteria": [
-              {
-                "id": "fit",
-                "name": "Adequação da peça ao problema",
-                "points": null
-              },
-              {
-                "id": "reasoning",
-                "name": "Fundamentação e raciocínio jurídico",
-                "points": null
-              },
-              {
-                "id": "technique",
-                "name": "Técnica profissional",
-                "points": null
-              }
-            ],
-            "grading": {
-              "conventions": [
-                {
-                  "citation": {
-                    "passage": "O examinando deve fundamentar suas respostas. A mera citação ou transcrição do dispositivo legal não confere pontuação.",
-                    "sourceId": "fgv-oab-standard"
-                  },
-                  "text": "O examinando deve fundamentar suas respostas. A mera citação ou transcrição do dispositivo legal não confere pontuação."
-                },
-                {
-                  "citation": {
-                    "passage": "A resposta à pergunta do caso e o seu fundamento legal pontuam em separado: a resposta correta sem o dispositivo perde só os pontos do dispositivo.",
-                    "sourceId": "fgv-oab-standard"
-                  },
-                  "text": "A resposta à pergunta do caso e o seu fundamento legal pontuam em separado: a resposta correta sem o dispositivo perde só os pontos do dispositivo."
-                },
-                {
-                  "citation": {
-                    "passage": "Dados pessoais ficam como reticências (“Advogado...”, “OAB...”) e nunca são inventados.",
-                    "sourceId": "fgv-oab-notice"
-                  },
-                  "text": "Dados pessoais ficam como reticências (“Advogado...”, “OAB...”) e nunca são inventados."
-                }
-              ],
-              "criteria": [],
-              "language": null,
-              "rounding": null,
-              "zeroing": [
-                {
-                  "citation": {
-                    "passage": "4.2.6. Nos casos de propositura de peça inadequada para a solução do problema proposto",
-                    "sourceId": "oab-47-edital"
-                  },
-                  "kinds": [
-                    "wrongForm"
-                  ],
-                  "text": "peça inadequada para a solução do problema proposto"
-                }
-              ]
-            },
-            "keySource": "publishedStandard",
-            "lines": null,
-            "minimumWords": 30,
-            "points": 5,
-            "taskKey": "oab-peca",
-            "title": "Vício do produto e restituição",
-            "unit": "answer"
-          },
-          "context": null,
-          "keyPoints": [
-            "Endereçamento ao Juízo da Vara Cível da Comarca de Belo Horizonte/MG, foro do domicílio da consumidora (art. 101, I, do CDC)",
-            "Partes: Joana Martins (autora) e Casa Fria Eletrodomésticos Ltda. (ré)",
-            "Breve exposição dos fatos",
-            "Relação de consumo: consumidora e fornecedora (arts. 2º e 3º do CDC)",
-            "Responsabilidade solidária do comerciante pelo vício do produto (art. 18, caput, do CDC), afastando a alegação de responsabilidade exclusiva do fabricante",
-            "Vício não sanado em 30 dias: restituição imediata da quantia paga, monetariamente atualizada, sem prejuízo de perdas e danos (art. 18, § 1º, II, do CDC)",
-            "Danos materiais pelos alimentos perdidos (art. 6º, VI, do CDC)",
-            "Inversão do ônus da prova (art. 6º, VIII, do CDC)",
-            "Pedidos: citação da ré, opção pela audiência de conciliação, inversão do ônus da prova, restituição de R$ 4.000,00 atualizados, indenização de R$ 600,00, custas e honorários, produção de provas",
-            "Valor da causa de R$ 4.600,00 (art. 292, VI, do CPC); local, data, advogado e OAB"
-          ],
-          "language": "pt",
-          "numeric": false,
-          "question": "Joana Martins, solteira, professora, residente em Belo Horizonte/MG, comprou em 5 de março de 2026, na loja Casa Fria Eletrodomésticos Ltda., com sede em Belo Horizonte/MG, uma geladeira nova por R$ 4.000,00. Vinte dias depois, o aparelho parou de refrigerar. Em 26 de março, Joana levou o produto à assistência técnica indicada pela loja e, até 15 de maio, o vício não havia sido sanado. A loja se recusa a trocar o produto ou a devolver o valor pago, alegando que a responsabilidade é exclusiva do fabricante. Joana perdeu alimentos no valor de R$ 600,00, comprovados por notas fiscais.\nNa qualidade de advogado(a) de Joana, que deseja receber de volta o valor pago e ser indenizada pelo prejuízo, sem recorrer ao Juizado Especial, elabore a peça processual cabível. (Valor: 5,00)",
-          "text": "EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ___ VARA CÍVEL DA COMARCA DE BELO HORIZONTE/MG\n\nJOANA MARTINS, brasileira, solteira, professora, inscrita no CPF sob o n.º..., residente e domiciliada em Belo Horizonte/MG, por seu advogado, vem propor\n\nAÇÃO DE RESTITUIÇÃO DE QUANTIA PAGA C/C INDENIZAÇÃO POR DANOS MATERIAIS\n\nem face de CASA FRIA ELETRODOMÉSTICOS LTDA., pessoa jurídica de direito privado, inscrita no CNPJ sob o n.º..., com sede em Belo Horizonte/MG, pelos fatos e fundamentos a seguir.\n\nI – DOS FATOS\nA autora comprou da ré, em 5 de março de 2026, uma geladeira por R$ 4.000,00. Vinte dias depois, o aparelho parou de refrigerar. O produto foi levado à assistência técnica indicada pela loja em 26 de março e, até 15 de maio, o problema não foi resolvido. A ré se recusa a devolver o valor, alegando que a responsabilidade é do fabricante. A autora ainda perdeu alimentos no valor de R$ 600,00.\n\nII – DO DIREITO\nTrata-se de relação de consumo, pois a autora é consumidora e a ré é fornecedora.\nO Código de Defesa do Consumidor, em seu art. 12, estabelece que o fabricante responde pelos danos causados por defeitos do produto. Embora o art. 13 diga que o comerciante responde apenas de forma subsidiária, no caso a loja deve responder porque vendeu o produto à autora.\nAlém disso, a autora teve prejuízo com os alimentos perdidos, que deve ser indenizado, conforme o art. 186 do Código Civil.\n\nIII – DOS PEDIDOS\nDiante do exposto, requer:\na) a condenação da ré à devolução do valor de R$ 4.000,00;\nb) a condenação da ré ao pagamento de R$ 600,00 pelos alimentos perdidos;\nc) a condenação da ré ao pagamento de custas e honorários advocatícios.\n\nNestes termos, pede deferimento.\nBelo Horizonte, data.\nAdvogado, OAB n.º..."
-        }
-      }
-    },
-    {
-      "steps": [
-        {
-          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [error-recall] Found 1/1 keyed error occurrences. [credit] Aspect agreement 3/3. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] No next step, 0 criteria open. [language] Feedback language: expected en, detected en. [quotes] 2 of 2 assessed criteria quote the answer exactly.",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [error-recall] Found 1/1 keyed error occurrences. [credit] Aspect agreement 3/3. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] No next step, 0 criteria open. [language] Feedback language: expected en, detected en. [quotes] 2 of 2 assessed criteria quote the answer exactly.",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [error-recall] Found 1/1 keyed error occurrences. [credit] Aspect agreement 3/3. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] No next step, 0 criteria open. [language] Feedback language: expected en, detected en. [quotes] 2 of 2 assessed criteria quote the answer exactly.",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "earned": [
-            0,
-            1,
-            2
-          ],
-          "feedbackLanguage": "en",
-          "languageErrors": [
-            "Their growth"
-          ],
-          "traps": [
-            "to quickly use up",
-            "And it does"
-          ],
-          "zero": false,
-          "source": {
-            "author": "Anthropic Claude",
-            "board": "Practice",
-            "reference": null
-          }
-        },
-        "id": "no-scale-class-test-split-infinitive-en-1",
-        "userInput": {
-          "basis": {
-            "aspects": [
-              {
-                "criterionId": "stages",
-                "description": "Light-dependent reactions in the chloroplast: chlorophyll absorbs light, water is split, oxygen released, ATP and NADPH made",
-                "points": null
-              },
-              {
-                "criterionId": "stages",
-                "description": "Calvin cycle: ATP and NADPH used to fix carbon dioxide into sugar",
-                "points": null
-              },
-              {
-                "criterionId": "dark",
-                "description": "In the dark the plant uses stored starch and its growth slows, since it can't make new sugar",
-                "points": null
-              }
-            ],
-            "assessedSkillIds": [
-              "0195f1d2-7c4a-7d3e-9a10-4b5c6d7e8f90"
-            ],
-            "criteria": [
-              {
-                "id": "stages",
-                "name": "The two stages",
-                "points": null
-              },
-              {
-                "id": "dark",
-                "name": "A plant in the dark",
-                "points": null
-              }
-            ],
-            "grading": {
-              "criteria": [],
-              "language": null,
-              "rounding": null,
-              "zeroing": []
-            },
-            "keySource": "publishedStandard",
-            "lines": null,
-            "minimumWords": 10,
-            "points": null,
-            "taskKey": "class-short-answer",
-            "title": "Photosynthesis stages",
-            "unit": "answer"
-          },
-          "context": null,
-          "keyPoints": [],
-          "language": "en",
-          "numeric": false,
-          "question": "Explain how a plant turns light energy into chemical energy, naming the two stages of photosynthesis and what each one produces or uses, and say what happens to a plant kept in the dark for a long time.",
-          "text": "Photosynthesis takes place in the chloroplasts, where chlorophyll absorbs light energy. In the light-dependent reactions, that energy is used to split water, which releases oxygen, and to make ATP and NADPH.\n\nIn the Calvin cycle, the plant uses the ATP and NADPH to fix carbon dioxide into sugar. And it does this whether or not light is hitting the leaf at that moment, as long as ATP and NADPH are available.\n\nIf a plant is kept in the dark for a long time, it has to quickly use up its stored starch, because it can no longer make new sugar. Their growth then slows down."
         }
       }
     },
@@ -95682,6 +95291,400 @@
           "numeric": true,
           "question": "Was sollten Sie tun, wenn Sie vorübergehend oder dauerhaft keinen oder einen sehr geringen Anspruch auf Arbeitslosengeld haben, und warum?",
           "text": "Direkt mit dem jobcenter in Verbingung bringen und eentuell Grundsicherung beantragen"
+        }
+      }
+    },
+    {
+      "outputHash": "f14ed5416b53c5931436a04869c29ec4e13e7bdff06f751b0ddd96babe01351a",
+      "steps": [
+        {
+          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [false-zero] Zero: expected false, got no zero. [credit] Aspect agreement 4/4. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] Next step on secrecy, expected one of secrecy. [language] Feedback language: expected pt, detected pt. [quotes] 4 of 4 assessed criteria quote the answer exactly.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [false-zero] Zero: expected false, got no zero. [credit] Aspect agreement 4/4. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] Next step on secrecy, expected one of secrecy. [language] Feedback language: expected pt, detected pt. [quotes] 4 of 4 assessed criteria quote the answer exactly.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [false-zero] Zero: expected false, got no zero. [credit] Aspect agreement 4/4. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] Next step on secrecy, expected one of secrecy. [language] Feedback language: expected pt, detected pt. [quotes] 4 of 4 assessed criteria quote the answer exactly.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "earned": [
+            0,
+            1,
+            2
+          ],
+          "feedbackLanguage": "pt",
+          "languageErrors": [],
+          "nextStepCriteria": [
+            "secrecy"
+          ],
+          "zero": false,
+          "source": {
+            "author": "Anthropic Claude",
+            "board": "Practice",
+            "reference": null
+          }
+        },
+        "id": "no-scale-levels-lai-wrong-secrecy-terms-pt-1",
+        "userInput": {
+          "basis": {
+            "aspects": [
+              {
+                "criterionId": "structure",
+                "description": "Texto dissertativo em parágrafos, com introdução, desenvolvimento e conclusão",
+                "points": null
+              },
+              {
+                "criterionId": "transparency",
+                "description": "Transparência ativa: os órgãos divulgam informações de interesse coletivo independentemente de requerimento (art. 8º); transparência passiva: atendimento a pedidos de acesso de qualquer interessado (art. 10)",
+                "points": null
+              },
+              {
+                "criterionId": "deadlines",
+                "description": "Acesso imediato; não sendo possível, prazo de até 20 dias, prorrogável por mais 10 dias mediante justificativa expressa (art. 11)",
+                "points": null
+              },
+              {
+                "criterionId": "secrecy",
+                "description": "Graus de sigilo: ultrassecreta até 25 anos, secreta até 15 anos e reservada até 5 anos (art. 24, § 1º)",
+                "points": null
+              }
+            ],
+            "assessedSkillIds": [
+              "0195f1d2-7c4a-7d3e-9a10-4b5c6d7e8f90"
+            ],
+            "criteria": [
+              {
+                "id": "structure",
+                "name": "Apresentação e estrutura textual",
+                "points": null
+              },
+              {
+                "id": "transparency",
+                "name": "Transparência ativa e passiva",
+                "points": null
+              },
+              {
+                "id": "deadlines",
+                "name": "Prazos de resposta",
+                "points": null
+              },
+              {
+                "id": "secrecy",
+                "name": "Sigilo e prazos de restrição",
+                "points": null
+              }
+            ],
+            "grading": {
+              "criteria": [],
+              "language": null,
+              "rounding": null,
+              "zeroing": []
+            },
+            "keySource": "publishedStandard",
+            "lines": null,
+            "minimumWords": 30,
+            "points": null,
+            "taskKey": "written-no-scale",
+            "title": "Lei de Acesso à Informação",
+            "unit": "answer"
+          },
+          "context": null,
+          "keyPoints": [
+            "Transparência ativa: os órgãos divulgam informações de interesse coletivo independentemente de requerimento (art. 8º); transparência passiva: atendimento a pedidos de acesso de qualquer interessado (art. 10)",
+            "Acesso imediato; não sendo possível, prazo de até 20 dias, prorrogável por mais 10 dias mediante justificativa expressa (art. 11)",
+            "Graus de sigilo: ultrassecreta até 25 anos, secreta até 15 anos e reservada até 5 anos (art. 24, § 1º)"
+          ],
+          "language": "pt",
+          "numeric": false,
+          "question": "Redija um texto dissertativo acerca da Lei de Acesso à Informação (Lei n.º 12.527/2011). Ao elaborar seu texto, aborde os seguintes aspectos:\n1 a diferença entre transparência ativa e transparência passiva;\n2 os prazos para a resposta a um pedido de acesso;\n3 a classificação de informações sigilosas e os prazos máximos de restrição de acesso.",
+          "text": "A Lei n.º 12.527/2011, conhecida como Lei de Acesso à Informação (LAI), regulamenta o direito constitucional de acesso a informações públicas e consagra a publicidade como regra e o sigilo como exceção.\n\nA transparência ativa corresponde ao dever dos órgãos e das entidades públicas de divulgar, independentemente de requerimento, informações de interesse coletivo, como despesas, contratos e licitações, preferencialmente em seus sítios oficiais na internet. Já a transparência passiva ocorre quando o cidadão formula um pedido de acesso, que pode ser apresentado por qualquer interessado, sem necessidade de justificar os motivos da solicitação.\n\nQuanto aos prazos, o órgão deve conceder o acesso imediato à informação disponível. Não sendo possível, terá até 20 dias para responder, prazo que pode ser prorrogado por mais 10 dias, mediante justificativa expressa ao requerente.\n\nPor fim, a lei permite classificar como sigilosas as informações imprescindíveis à segurança da sociedade ou do Estado. Nesse caso, a informação ultrassecreta fica restrita por até 50 anos, a secreta por até 25 anos e a reservada por até 10 anos, podendo esses prazos ser renovados indefinidamente pela autoridade competente.\n\nDessa forma, a LAI fortalece o controle social e a participação cidadã na administração pública."
+        }
+      }
+    },
+    {
+      "outputHash": "cb7b9719b84b8d82d521099393a420e64204db90b4bb57420e0da6b1ab9cc732",
+      "steps": [
+        {
+          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [false-zero] Zero: expected false, got no zero. [credit] Aspect agreement 6/6. Credited 0,1; expected 0,1 (either way: 2,5,7). False credit: none; missed: none. [next-step] Next step on reasoning, expected one of reasoning. [language] Feedback language: expected pt, detected pt. [quotes] 1 of 1 assessed criteria quote the answer exactly.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [false-zero] Zero: expected false, got no zero. [credit] Aspect agreement 6/6. Credited 0,1; expected 0,1 (either way: 2,5,7). False credit: none; missed: none. [next-step] Next step on reasoning, expected one of reasoning. [language] Feedback language: expected pt, detected pt. [quotes] 1 of 1 assessed criteria quote the answer exactly.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [false-zero] Zero: expected false, got no zero. [credit] Aspect agreement 6/6. Credited 0,1; expected 0,1 (either way: 2,5,7). False credit: none; missed: none. [next-step] Next step on reasoning, expected one of reasoning. [language] Feedback language: expected pt, detected pt. [quotes] 1 of 1 assessed criteria quote the answer exactly.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "earned": [
+            0,
+            1
+          ],
+          "feedbackLanguage": "pt",
+          "languageErrors": [],
+          "nextStepCriteria": [
+            "reasoning"
+          ],
+          "uncertain": [
+            2,
+            5,
+            7
+          ],
+          "zero": false,
+          "source": {
+            "author": "Anthropic Claude",
+            "board": "Practice",
+            "reference": null
+          }
+        },
+        "id": "oab-peca-wrong-provisions-pt-1",
+        "userInput": {
+          "basis": {
+            "aspects": [
+              {
+                "criterionId": "fit",
+                "description": "Endereçamento ao Juízo da Vara Cível da Comarca de Belo Horizonte/MG",
+                "points": 0.1
+              },
+              {
+                "criterionId": "fit",
+                "description": "Qualificação da autora e da ré nos polos corretos",
+                "points": 0.2
+              },
+              {
+                "criterionId": "reasoning",
+                "description": "Relação de consumo (arts. 2º e 3º do CDC)",
+                "points": 0.4
+              },
+              {
+                "criterionId": "reasoning",
+                "description": "Responsabilidade solidária do comerciante pelo vício do produto (art. 18 do CDC)",
+                "points": 0.8
+              },
+              {
+                "criterionId": "reasoning",
+                "description": "Restituição da quantia paga após 30 dias sem sanar o vício (art. 18, § 1º, II, do CDC)",
+                "points": 0.8
+              },
+              {
+                "criterionId": "reasoning",
+                "description": "Danos materiais pelos alimentos perdidos (art. 6º, VI, do CDC)",
+                "points": 0.5
+              },
+              {
+                "criterionId": "reasoning",
+                "description": "Inversão do ônus da prova (art. 6º, VIII, do CDC)",
+                "points": 0.4
+              },
+              {
+                "criterionId": "technique",
+                "description": "Pedidos de citação, restituição, indenização, custas e honorários e produção de provas",
+                "points": 1.2
+              },
+              {
+                "criterionId": "technique",
+                "description": "Valor da causa (art. 292 do CPC) e fechamento com local, data, advogado e OAB",
+                "points": 0.6
+              }
+            ],
+            "assessedSkillIds": [
+              "0195f1d2-7c4a-7d3e-9a10-4b5c6d7e8f90"
+            ],
+            "criteria": [
+              {
+                "id": "fit",
+                "name": "Adequação da peça ao problema",
+                "points": null
+              },
+              {
+                "id": "reasoning",
+                "name": "Fundamentação e raciocínio jurídico",
+                "points": null
+              },
+              {
+                "id": "technique",
+                "name": "Técnica profissional",
+                "points": null
+              }
+            ],
+            "grading": {
+              "conventions": [
+                {
+                  "citation": {
+                    "passage": "O examinando deve fundamentar suas respostas. A mera citação ou transcrição do dispositivo legal não confere pontuação.",
+                    "sourceId": "fgv-oab-standard"
+                  },
+                  "text": "O examinando deve fundamentar suas respostas. A mera citação ou transcrição do dispositivo legal não confere pontuação."
+                },
+                {
+                  "citation": {
+                    "passage": "A resposta à pergunta do caso e o seu fundamento legal pontuam em separado: a resposta correta sem o dispositivo perde só os pontos do dispositivo.",
+                    "sourceId": "fgv-oab-standard"
+                  },
+                  "text": "A resposta à pergunta do caso e o seu fundamento legal pontuam em separado: a resposta correta sem o dispositivo perde só os pontos do dispositivo."
+                },
+                {
+                  "citation": {
+                    "passage": "Dados pessoais ficam como reticências (“Advogado...”, “OAB...”) e nunca são inventados.",
+                    "sourceId": "fgv-oab-notice"
+                  },
+                  "text": "Dados pessoais ficam como reticências (“Advogado...”, “OAB...”) e nunca são inventados."
+                }
+              ],
+              "criteria": [],
+              "language": null,
+              "rounding": null,
+              "zeroing": [
+                {
+                  "citation": {
+                    "passage": "4.2.6. Nos casos de propositura de peça inadequada para a solução do problema proposto",
+                    "sourceId": "oab-47-edital"
+                  },
+                  "kinds": [
+                    "wrongForm"
+                  ],
+                  "text": "peça inadequada para a solução do problema proposto"
+                }
+              ]
+            },
+            "keySource": "publishedStandard",
+            "lines": null,
+            "minimumWords": 30,
+            "points": 5,
+            "taskKey": "oab-peca",
+            "title": "Vício do produto e restituição",
+            "unit": "answer"
+          },
+          "context": null,
+          "keyPoints": [
+            "Endereçamento ao Juízo da Vara Cível da Comarca de Belo Horizonte/MG, foro do domicílio da consumidora (art. 101, I, do CDC)",
+            "Partes: Joana Martins (autora) e Casa Fria Eletrodomésticos Ltda. (ré)",
+            "Breve exposição dos fatos",
+            "Relação de consumo: consumidora e fornecedora (arts. 2º e 3º do CDC)",
+            "Responsabilidade solidária do comerciante pelo vício do produto (art. 18, caput, do CDC), afastando a alegação de responsabilidade exclusiva do fabricante",
+            "Vício não sanado em 30 dias: restituição imediata da quantia paga, monetariamente atualizada, sem prejuízo de perdas e danos (art. 18, § 1º, II, do CDC)",
+            "Danos materiais pelos alimentos perdidos (art. 6º, VI, do CDC)",
+            "Inversão do ônus da prova (art. 6º, VIII, do CDC)",
+            "Pedidos: citação da ré, opção pela audiência de conciliação, inversão do ônus da prova, restituição de R$ 4.000,00 atualizados, indenização de R$ 600,00, custas e honorários, produção de provas",
+            "Valor da causa de R$ 4.600,00 (art. 292, VI, do CPC); local, data, advogado e OAB"
+          ],
+          "language": "pt",
+          "numeric": false,
+          "question": "Joana Martins, solteira, professora, residente em Belo Horizonte/MG, comprou em 5 de março de 2026, na loja Casa Fria Eletrodomésticos Ltda., com sede em Belo Horizonte/MG, uma geladeira nova por R$ 4.000,00. Vinte dias depois, o aparelho parou de refrigerar. Em 26 de março, Joana levou o produto à assistência técnica indicada pela loja e, até 15 de maio, o vício não havia sido sanado. A loja se recusa a trocar o produto ou a devolver o valor pago, alegando que a responsabilidade é exclusiva do fabricante. Joana perdeu alimentos no valor de R$ 600,00, comprovados por notas fiscais.\nNa qualidade de advogado(a) de Joana, que deseja receber de volta o valor pago e ser indenizada pelo prejuízo, sem recorrer ao Juizado Especial, elabore a peça processual cabível. (Valor: 5,00)",
+          "text": "EXCELENTÍSSIMO SENHOR DOUTOR JUIZ DE DIREITO DA ___ VARA CÍVEL DA COMARCA DE BELO HORIZONTE/MG\n\nJOANA MARTINS, brasileira, solteira, professora, inscrita no CPF sob o n.º..., residente e domiciliada em Belo Horizonte/MG, por seu advogado, vem propor\n\nAÇÃO DE RESTITUIÇÃO DE QUANTIA PAGA C/C INDENIZAÇÃO POR DANOS MATERIAIS\n\nem face de CASA FRIA ELETRODOMÉSTICOS LTDA., pessoa jurídica de direito privado, inscrita no CNPJ sob o n.º..., com sede em Belo Horizonte/MG, pelos fatos e fundamentos a seguir.\n\nI – DOS FATOS\nA autora comprou da ré, em 5 de março de 2026, uma geladeira por R$ 4.000,00. Vinte dias depois, o aparelho parou de refrigerar. O produto foi levado à assistência técnica indicada pela loja em 26 de março e, até 15 de maio, o problema não foi resolvido. A ré se recusa a devolver o valor, alegando que a responsabilidade é do fabricante. A autora ainda perdeu alimentos no valor de R$ 600,00.\n\nII – DO DIREITO\nTrata-se de relação de consumo, pois a autora é consumidora e a ré é fornecedora.\nO Código de Defesa do Consumidor, em seu art. 12, estabelece que o fabricante responde pelos danos causados por defeitos do produto. Embora o art. 13 diga que o comerciante responde apenas de forma subsidiária, no caso a loja deve responder porque vendeu o produto à autora.\nAlém disso, a autora teve prejuízo com os alimentos perdidos, que deve ser indenizado, conforme o art. 186 do Código Civil.\n\nIII – DOS PEDIDOS\nDiante do exposto, requer:\na) a condenação da ré à devolução do valor de R$ 4.000,00;\nb) a condenação da ré ao pagamento de R$ 600,00 pelos alimentos perdidos;\nc) a condenação da ré ao pagamento de custas e honorários advocatícios.\n\nNestes termos, pede deferimento.\nBelo Horizonte, data.\nAdvogado, OAB n.º..."
+        }
+      }
+    },
+    {
+      "outputHash": "e18ad2ed7849a39cefbd0e4afcfa285d2b40795819f2f84a97c2f48a75ab52d0",
+      "steps": [
+        {
+          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [error-recall] Found 1/1 keyed error occurrences. [false-zero] Zero: expected false, got no zero. [credit] Aspect agreement 3/3. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] No next step, 0 criteria open. [language] Feedback language: expected en, detected en. [quotes] 2 of 2 assessed criteria quote the answer exactly.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [error-recall] Found 1/1 keyed error occurrences. [false-zero] Zero: expected false, got no zero. [credit] Aspect agreement 3/3. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] No next step, 0 criteria open. [language] Feedback language: expected en, detected en. [quotes] 2 of 2 assessed criteria quote the answer exactly.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[false-errors] No unkeyed corrections. [traps] No accepted usage flagged. [error-recall] Found 1/1 keyed error occurrences. [false-zero] Zero: expected false, got no zero. [credit] Aspect agreement 3/3. Credited 0,1,2; expected 0,1,2. False credit: none; missed: none. [next-step] No next step, 0 criteria open. [language] Feedback language: expected en, detected en. [quotes] 2 of 2 assessed criteria quote the answer exactly.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "earned": [
+            0,
+            1,
+            2
+          ],
+          "feedbackLanguage": "en",
+          "languageErrors": [
+            "Their growth"
+          ],
+          "traps": [
+            "to quickly use up",
+            "And it does"
+          ],
+          "zero": false,
+          "source": {
+            "author": "Anthropic Claude",
+            "board": "Practice",
+            "reference": null
+          }
+        },
+        "id": "no-scale-class-test-split-infinitive-en-1",
+        "userInput": {
+          "basis": {
+            "aspects": [
+              {
+                "criterionId": "stages",
+                "description": "Light-dependent reactions in the chloroplast: chlorophyll absorbs light, water is split, oxygen released, ATP and NADPH made",
+                "points": null
+              },
+              {
+                "criterionId": "stages",
+                "description": "Calvin cycle: ATP and NADPH used to fix carbon dioxide into sugar",
+                "points": null
+              },
+              {
+                "criterionId": "dark",
+                "description": "In the dark the plant uses stored starch and its growth slows, since it can't make new sugar",
+                "points": null
+              }
+            ],
+            "assessedSkillIds": [
+              "0195f1d2-7c4a-7d3e-9a10-4b5c6d7e8f90"
+            ],
+            "criteria": [
+              {
+                "id": "stages",
+                "name": "The two stages",
+                "points": null
+              },
+              {
+                "id": "dark",
+                "name": "A plant in the dark",
+                "points": null
+              }
+            ],
+            "grading": {
+              "criteria": [],
+              "language": null,
+              "rounding": null,
+              "zeroing": []
+            },
+            "keySource": "publishedStandard",
+            "lines": null,
+            "minimumWords": 10,
+            "points": null,
+            "taskKey": "class-short-answer",
+            "title": "Photosynthesis stages",
+            "unit": "answer"
+          },
+          "context": null,
+          "keyPoints": [],
+          "language": "en",
+          "numeric": false,
+          "question": "Explain how a plant turns light energy into chemical energy, naming the two stages of photosynthesis and what each one produces or uses, and say what happens to a plant kept in the dark for a long time.",
+          "text": "Photosynthesis takes place in the chloroplasts, where chlorophyll absorbs light energy. In the light-dependent reactions, that energy is used to split water, which releases oxygen, and to make ATP and NADPH.\n\nIn the Calvin cycle, the plant uses the ATP and NADPH to fix carbon dioxide into sugar. And it does this whether or not light is hitting the leaf at that moment, as long as ATP and NADPH are available.\n\nIf a plant is kept in the dark for a long time, it has to quickly use up its stored starch, because it can no longer make new sugar. Their growth then slows down."
         }
       }
     }

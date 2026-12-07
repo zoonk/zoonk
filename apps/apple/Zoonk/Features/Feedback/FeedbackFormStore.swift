@@ -38,8 +38,7 @@ final class FeedbackFormStore {
     email = self.defaultEmail
     if isSaveReport {
       message = String(
-        localized: "I couldn't save my answers.", table: "Feedback",
-        comment: "Editable starting message when reporting repeated answer save failures")
+        localized: "I couldn't save my answers.", table: "Feedback")
     }
   }
 

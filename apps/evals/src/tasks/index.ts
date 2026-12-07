@@ -94,6 +94,7 @@ import { planRoutineFitTask } from "./plan-routine-fit/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
 import { readProductPagesTask } from "./read-product-pages/task";
+import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
 import { setupLessonOutlineTask } from "./setup-lesson-outline/task";
@@ -160,6 +161,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       findChoiceOptionsTask,
       extractExamBlueprintTask,
       extractQuestionFormatsTask,
+      readSubjectTopicsTask,
       findWrittenTaskSubjectsTask,
       findDomainSharesTask,
       readWrittenGradingTask,

@@ -45,7 +45,7 @@ struct ExamSpeakingSections: View {
             }
           } else {
             row(item.criterion) {
-              Text("Not rated", tableName: "Voice", comment: "A criterion without an estimate")
+              Text("Not rated", tableName: "Voice")
                 .foregroundStyle(.mutedForeground)
             }
           }
@@ -58,8 +58,7 @@ struct ExamSpeakingSections: View {
       } footer: {
         SectionFooter {
           Text(
-            "An estimate, not an official score.", tableName: "Voice",
-            comment: "An exam task's estimate isn't official")
+            "An estimate, not an official score.", tableName: "Voice")
         }
       }
 
@@ -79,12 +78,12 @@ struct ExamSpeakingSections: View {
         } header: {
           SectionTitle(
             Text(
-              "Work on this first", tableName: "Voice", comment: "The criterion to work on first"))
+              "Work on this first", tableName: "Voice"))
         }
       }
     } else {
       Section {
-        Text("This task has no estimate", tableName: "Voice", comment: "An ungraded exam task")
+        Text("This task has no estimate", tableName: "Voice")
           .typeStyle(.body.weight(.semibold))
       }
     }
@@ -101,14 +100,13 @@ struct ExamSpeakingSections: View {
       notes.append(
         String(
           localized: "You typed your replies, so this estimate leaves out how you sound.",
-          table: "Voice", comment: "A speaking estimate from typed replies"))
+          table: "Voice"))
     }
 
     if feedback.brief {
       notes.append(
         String(
-          localized: "You didn't say much, so this estimate is rough.", table: "Voice",
-          comment: "A speaking estimate from a short answer"))
+          localized: "You didn't say much, so this estimate is rough.", table: "Voice"))
     }
 
     return notes
@@ -126,8 +124,7 @@ struct ExamSpeakingSections: View {
     }
 
     return String(
-      localized: "On these scales, \(band) is the \(task.level.rawValue) level.", table: "Voice",
-      comment: "Which band of the exam's scales is its level")
+      localized: "On these scales, \(band) is the \(task.level.rawValue) level.", table: "Voice")
   }
 
   private func row<Trailing: View>(
@@ -159,19 +156,17 @@ struct ExamSpeakingSections: View {
           case .unrecognized: EmptyView()
           case .at:
             Text(
-              "At \(task.level.rawValue)", tableName: "Voice", comment: "An estimate at the level"
+              "At \(task.level.rawValue)", tableName: "Voice"
             )
             .foregroundStyle(.successText)
           case .near:
             Text(
-              "Near \(task.level.rawValue)", tableName: "Voice",
-              comment: "An estimate near the level"
+              "Near \(task.level.rawValue)", tableName: "Voice"
             )
             .foregroundStyle(.mutedForeground)
           case .below:
             Text(
-              "Below \(task.level.rawValue)", tableName: "Voice",
-              comment: "An estimate below the level"
+              "Below \(task.level.rawValue)", tableName: "Voice"
             )
             .foregroundStyle(.mutedForeground)
           }
@@ -179,7 +174,7 @@ struct ExamSpeakingSections: View {
       }
       .typeStyle(.meta)
       if isFocus {
-        Text("Focus", tableName: "Voice", comment: "The criterion to work on first").chip()
+        Text("Focus", tableName: "Voice").chip()
       }
     }
   }
@@ -211,8 +206,7 @@ struct SpeakingMockSections: View {
       } footer: {
         SectionFooter {
           Text(
-            "An estimate from one short mock, not an official score.", tableName: "Voice",
-            comment: "A speaking mock's band isn't official")
+            "An estimate from one short mock, not an official score.", tableName: "Voice")
         }
       }
 
@@ -233,7 +227,7 @@ struct SpeakingMockSections: View {
               }
             } else {
               LabeledContent {
-                Text("Not rated", tableName: "Voice", comment: "A criterion without an estimate")
+                Text("Not rated", tableName: "Voice")
               } label: {
                 name(key, isFocus: key == mock.focus)
               }
@@ -241,13 +235,13 @@ struct SpeakingMockSections: View {
           }
         } header: {
           SectionTitle(
-            Text("By criterion", tableName: "Voice", comment: "A speaking mock's criteria"))
+            Text("By criterion", tableName: "Voice"))
         } footer: {
           SectionFooter {
             if mock.expected.contains(where: { key in !mock.grades.contains { $0.key == key } }) {
               Text(
                 "You typed your replies, so this estimate leaves out how you sound.",
-                tableName: "Voice", comment: "A speaking estimate from typed replies")
+                tableName: "Voice")
             }
           }
         }
@@ -260,7 +254,7 @@ struct SpeakingMockSections: View {
           } header: {
             SectionTitle(
               Text(
-                "Work on this first", tableName: "Voice", comment: "The criterion to work on first")
+                "Work on this first", tableName: "Voice")
             )
           }
         }
@@ -268,11 +262,10 @@ struct SpeakingMockSections: View {
     } else {
       Section {
         VStack(alignment: .leading, spacing: 4) {
-          Text("This mock has no score", tableName: "Voice", comment: "An ungraded speaking mock")
+          Text("This mock has no score", tableName: "Voice")
             .typeStyle(.body.weight(.semibold))
           Text(
-            "Try another one when you're ready.", tableName: "Voice",
-            comment: "Under an ungraded speaking mock"
+            "Try another one when you're ready.", tableName: "Voice"
           )
           .foregroundStyle(.mutedForeground)
         }
@@ -291,8 +284,7 @@ struct SpeakingMockSections: View {
       (
         (feedback.overall.bandLow, feedback.overall.bandHigh),
         String(
-          localized: "Estimated band, from 0 to 9", table: "Voice",
-          comment: "The IELTS speaking mock's band scale"),
+          localized: "Estimated band, from 0 to 9", table: "Voice"),
         Components.Schemas.LanguageIeltsSpeakingMockFeedback.CriteriaPayloadPayload
           .CriterionPayload.allCases.filter { $0 != .unrecognized }.map(\.rawValue),
         feedback.criteria.map {
@@ -306,8 +298,7 @@ struct SpeakingMockSections: View {
       (
         (feedback.overall.bandLow, feedback.overall.bandHigh),
         String(
-          localized: "Estimated band, from 1 to 6", table: "Voice",
-          comment: "The TOEFL speaking mock's band scale"),
+          localized: "Estimated band, from 1 to 6", table: "Voice"),
         Components.Schemas.LanguageToeflSpeakingMockFeedback.CriteriaPayloadPayload
           .CriterionPayload.allCases.filter { $0 != .unrecognized }.map(\.rawValue),
         feedback.criteria.map {
@@ -327,7 +318,7 @@ struct SpeakingMockSections: View {
       Text(speakingCriterionName(key, officialName: nil))
         .typeWeight(.medium)
       if isFocus {
-        Text("Focus", tableName: "Voice", comment: "The criterion to work on first").chip()
+        Text("Focus", tableName: "Voice").chip()
       }
     }
   }
@@ -373,12 +364,12 @@ enum SpeakingEstimateText {
       return String(
         localized:
           "\(span(points.low.formatted(number), points.high.formatted(number))) of \(points.max.formatted(number)) points",
-        table: "Voice", comment: "An estimate in the points its bands give, of the line's most")
+        table: "Voice")
     case .SpeakingBandEstimate(let band):
       return String(
         localized:
           "\(span(band.low.formatted(number), band.high.formatted(number))) of \(band.max.formatted(number))",
-        table: "Voice", comment: "An estimated band of the scale's highest")
+        table: "Voice")
     }
   }
 

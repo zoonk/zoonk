@@ -35,8 +35,7 @@ struct GradedAtEndRun: View {
           Text(hint(question)).typeStyle(.note).foregroundStyle(.mutedForeground)
           Spacer()
           Text(
-            "\(shown + 1) of \(total)", tableName: "Practice",
-            comment: "Where a test is: question n of total."
+            "\(shown + 1) of \(total)", tableName: "Practice"
           )
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
@@ -53,8 +52,7 @@ struct GradedAtEndRun: View {
           )
           .typeStyle(.section)
           Text(
-            "Finish to see how it went.", tableName: "Practice",
-            comment: "Under the title of a block opened again with every answer in."
+            "Finish to see how it went.", tableName: "Practice"
           )
           .foregroundStyle(.mutedForeground)
         }
@@ -103,7 +101,7 @@ struct GradedAtEndRun: View {
         PracticeActionRow {
           QuestionDontKnowButton(
             title: LocalizedStringResource(
-              "I don't know yet", table: "Practice", comment: "Answers a question as not known yet."
+              "I don't know yet", table: "Practice"
             ),
             isBusy: isPending && sentBy == .notSure,
             isDisabled: locked
@@ -112,9 +110,9 @@ struct GradedAtEndRun: View {
           PracticeMainButton(
             title: index + 1 >= total
               ? LocalizedStringResource(
-                "Finish", table: "Practice", comment: "Sends a test's answers to be graded.")
+                "Finish", table: "Practice")
               : LocalizedStringResource(
-                "Next", table: "Practice", comment: "Moves to a test's next question."),
+                "Next", table: "Practice"),
             isBusy: isPending && sentBy == .check,
             isDisabled: picked == nil || locked
           ) {
@@ -128,7 +126,7 @@ struct GradedAtEndRun: View {
         // Answers kept on the device from a send that didn't go through: they go as the same test.
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Finish", table: "Practice", comment: "Sends a test's answers to be graded."),
+            "Finish", table: "Practice"),
           isBusy: isPending
         ) { onFinish(answers) }
       } else if upcomingEnded, failures == 0 || isPending {
@@ -270,8 +268,7 @@ struct PracticeQuestionsPreparingView: View {
         Text(
           isWriting
             ? LocalizedStringResource(
-              "Getting your test ready", table: "Practice",
-              comment: "Title while a test's questions are written.") : title
+              "Getting your test ready", table: "Practice") : title
         )
         .typeStyle(.section)
         .accessibilityFocused($focus, equals: .title)
@@ -309,8 +306,7 @@ struct PracticeQuestionsPreparingView: View {
         if !isWriting, limit?.letsTry(at: now) ?? true {
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Start the test", table: "Practice",
-              comment: "Asks for a test's questions and starts it."),
+              "Start the test", table: "Practice"),
             isBusy: isStarting, action: start
           )
           .accessibilityFocused($focus, equals: .start)

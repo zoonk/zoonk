@@ -86,6 +86,9 @@ export type {
   SkillPrerequisite,
   Source,
   SourceChangeNotice,
+  SpokenTake,
+  SpokenTakeLabel,
+  SpokenTakeSurface,
   Step,
   StepExampleLine,
   StepOptionPicture,
@@ -166,6 +169,7 @@ export type {
 } from "./generated/prisma/models/LessonQuestion";
 export type { LessonQuestionThreadGetPayload } from "./generated/prisma/models/LessonQuestionThread";
 export type { ProductWhereInput } from "./generated/prisma/models/Product";
+export type { SpokenTakeWhereInput } from "./generated/prisma/models/SpokenTake";
 export type { StepWhereInput } from "./generated/prisma/models/Step";
 
 // Historical mock writing charges remain in the ledger and still count toward actual spend.

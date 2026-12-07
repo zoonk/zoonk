@@ -26,6 +26,7 @@ export type Command =
   | { name: "login"; repair?: true }
   | { name: "logout" }
   | AuditClipsCommand
+  | { name: "disputedTakes" }
   | LessonActivitiesCommand
   | { name: "request"; note?: Note; request: ApiRequest; shape?: OutputShape };
 
@@ -98,6 +99,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     "staff audit-clips",
     { arguments: 1, build: auditClipsCommand, options: ["out", "voiced-before"] },
   ],
+  ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
   [
     "staff lesson-activities",
     { arguments: "any", build: lessonActivitiesCommand, options: ["ids-file", "out", "resume"] },

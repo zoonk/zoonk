@@ -15,16 +15,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -36,16 +44,21 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.drawWordBox
+import com.zoonk.android.ui.richtext.withWordBoxRoom
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -68,27 +81,71 @@ fun VerdictBar(
     }
 }
 
+/**
+ * The verdict's line: its mark, the word, and what ends it ([end]: a count, a streak, the notebook's mark). Beside an [action]
+ * the word stays whole, and an action too wide for what's left takes the next line, at its end (main's header).
+ */
 @Composable
 fun VerdictHeader(
     word: String,
     modifier: Modifier = Modifier,
+    action: @Composable () -> Unit = {},
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val tone = LocalVerdictTone.current
 
-    Row(
-        modifier.fillMaxWidth().heightIn(min = VERDICT_MARK),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        VerdictMark(tone)
-        Text(
-            text = word,
-            modifier = Modifier.weight(1f).semantics { heading() },
-            color = tone.wordColor(),
-            style = MaterialTheme.zoonkType.verdictLabel,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, content = end)
+    Layout(
+        contents =
+            listOf(
+                { VerdictMark(tone) },
+                {
+                    Text(
+                        text = word,
+                        modifier = Modifier.semantics { heading() },
+                        color = tone.wordColor(),
+                        style = MaterialTheme.zoonkType.verdictLabel,
+                    )
+                },
+                {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(END_GAP),
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = end,
+                    )
+                },
+                { Box { action() } },
+            ),
+        modifier = modifier.fillMaxWidth().heightIn(min = VERDICT_MARK),
+    ) { (mark, text, ending, act), constraints ->
+        val width = constraints.maxWidth
+        val gap = 8.dp.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val markPlaceable = mark.single().measure(loose)
+        val endPlaceable = ending.single().measure(loose)
+        val actionWide = act.single().maxIntrinsicWidth(Constraints.Infinity)
+        val endRoom = if (endPlaceable.width > 0) gap + endPlaceable.width else 0
+        val actionGap = if (endPlaceable.width > 0) END_GAP.roundToPx() else gap
+        val actionRoom = if (actionWide > 0) actionGap + actionWide else 0
+        val wordRoom = (width - markPlaceable.width - gap - endRoom).coerceAtLeast(0)
+        val beside = text.single().maxIntrinsicWidth(Constraints.Infinity) + actionRoom <= wordRoom
+        val wordPlaceable = text.single().measure(loose.copy(maxWidth = if (beside) wordRoom - actionRoom else wordRoom))
+        val actionPlaceable = act.single().measure(loose)
+        val line = listOf(markPlaceable, wordPlaceable, endPlaceable) + if (beside) listOf(actionPlaceable) else emptyList()
+        val lineHeight = line.maxOf { it.height }
+        val under = actionWide > 0 && !beside
+        val height = if (under) lineHeight + gap + actionPlaceable.height else lineHeight
+
+        layout(width, height.coerceAtLeast(constraints.minHeight)) {
+            fun Placeable.inLine(x: Int) = placeRelative(x, (lineHeight - this.height) / 2)
+            markPlaceable.inLine(0)
+            wordPlaceable.inLine(markPlaceable.width + gap)
+            endPlaceable.inLine((if (beside) width - actionRoom else width) - endPlaceable.width)
+            if (under) {
+                actionPlaceable.placeRelative(width - actionPlaceable.width, lineHeight + gap)
+            } else {
+                actionPlaceable.inLine(width - actionPlaceable.width)
+            }
+        }
     }
 }
 
@@ -123,6 +180,29 @@ private fun VerdictMark(tone: FeedbackTone) {
                 tint = MaterialTheme.colorScheme.background,
             )
         }
+    }
+}
+
+/**
+ * A quiet action at the end of the verdict's line ([VerdictHeader]'s `action`), such as "I said it right": small muted words,
+ * underlined. It keeps the line's height, since Compose answers a tap within the minimum touch target around a smaller
+ * control. [busy] holds it while what it asked is out.
+ */
+@Composable
+fun VerdictHeaderAction(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    busy: Boolean = false,
+) {
+    BusyContent(busy) {
+        Text(
+            text = label,
+            modifier = modifier.busyClickable(busy, onClick = onClick),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium, textDecoration = TextDecoration.Underline),
+        )
     }
 }
 
@@ -212,17 +292,56 @@ fun VerdictAnswer(
     spoken: String? = null,
 ) {
     val prefix = stringResource(R.string.verdict_right_answer)
-    val text = answerDiffText(parts)
+    AnswerDiffText(
+        parts,
+        modifier.padding(top = 12.dp).clearAndSetSemantics {
+            contentDescription = spoken ?: "$prefix ${parts.spoken()}"
+        },
+        style = verdictAnswerStyle(),
+        maxLines = ANSWER_LINES,
+    )
+}
+
+/**
+ * A sentence the learner wrote, built or said, against the right one (main's `VerdictBarStruck` and `VerdictBarFix`): what
+ * they got wrong struck, and what replaces it in a rounded band, which follows it onto the next line.
+ */
+@Composable
+fun AnswerDiffText(
+    parts: List<AnswerDiffPart>,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    val fixes = remember(parts) { parts.fixes() }
+    val text = withWordBoxRoom(answerDiffText(parts), fixes)
+    val band = MaterialTheme.colorScheme.tertiary.copy(alpha = FIX_TINT)
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         text = text,
         modifier =
-            modifier.padding(top = 12.dp).clearAndSetSemantics {
-                contentDescription = spoken ?: "$prefix ${parts.spoken()}"
+            modifier.drawBehind {
+                val laid = layout ?: return@drawBehind
+                fixes.forEach { (start, end) -> drawWordBox(laid, start, end, band) }
             },
-        style = verdictAnswerStyle(),
-        maxLines = ANSWER_LINES,
+        style = style,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
+        onTextLayout = { layout = it },
     )
+}
+
+/** Where each fix's words start and end in [answerDiffText], without the spaces around them. */
+private fun List<AnswerDiffPart>.fixes(): List<Pair<Int, Int>> {
+    var end = 0
+    return mapNotNull { part ->
+        val start = end
+        end += part.text.length
+        if (part.kind != AnswerDiffKind.Right || part.text.isBlank()) return@mapNotNull null
+        val lead = part.text.length - part.text.trimStart().length
+        val trail = part.text.length - part.text.trimEnd().length
+        start + lead to end - trail
+    }
 }
 
 /** What a screen reader says for a diff: the right sentence, which is what the learner needs to hear. */
@@ -237,14 +356,10 @@ private fun Modifier.answerPrefix(
 ): Modifier = clearAndSetSemantics { contentDescription = "$prefix $text" }
 
 @Composable
-fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
+private fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
     val struck =
         SpanStyle(color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.LineThrough)
-    val fix =
-        SpanStyle(
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
-            background = MaterialTheme.colorScheme.tertiaryContainer,
-        )
+    val fix = SpanStyle(color = MaterialTheme.colorScheme.onTertiaryContainer)
     return buildAnnotatedString {
         parts.forEach { part ->
             when (part.kind) {
@@ -255,6 +370,9 @@ fun answerDiffText(parts: List<AnswerDiffPart>): AnnotatedString {
         }
     }
 }
+
+/** Main's `bg-success/15` behind a fix. */
+private const val FIX_TINT = 0.15f
 
 @Composable
 private fun verdictAnswerStyle(): TextStyle =
@@ -369,6 +487,7 @@ private fun FeedbackTone.glyph(): Int =
 
 /** Main's `size-5` verdict mark: about 20 at the default text size. */
 private val VERDICT_MARK = 20.dp
+private val END_GAP = 12.dp
 private const val ANSWER_LINES = 3
 private const val REASON_LINES = 4
 private const val SHORT_SCREEN_EMS = 36

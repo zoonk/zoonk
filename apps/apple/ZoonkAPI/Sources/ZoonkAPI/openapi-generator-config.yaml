@@ -106,6 +106,7 @@ filter:
     - deleteMemoryFact
     - dismissGoalUploadRequest
     - dismissMistakePattern
+    - disputeSpokenTake
     - endLanguageConversationConnection
     - endMockBreak
     - estimateCoursePlan
@@ -231,6 +232,7 @@ filter:
     - openMistakeLesson
     - openStudyBlock
     - setStudyBlockSkipped
+    - shareSpokenTakeRecording
     - openStudyDay
     - practiceMistakePattern
     - previewGoalResume

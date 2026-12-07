@@ -115,8 +115,7 @@ private struct ChanceSimulationView: View {
 
         if case .choice = context.check, context.phase != .explore {
           Text(
-            "Your guess: \(guess.map(percentText) ?? "–")", tableName: "ActivitiesCharts",
-            comment: "The learner's guess next to a simulation"
+            "Your guess: \(guess.map(percentText) ?? "–")", tableName: "ActivitiesCharts"
           )
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
@@ -154,8 +153,7 @@ private struct ChanceSimulationView: View {
       .overlay {
         if !isRunning {
           Text(
-            "Pick your guess, then check it to run the simulation.", tableName: "ActivitiesCharts",
-            comment: "Before a simulation runs"
+            "Pick your guess, then check it to run the simulation.", tableName: "ActivitiesCharts"
           )
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
@@ -192,15 +190,14 @@ private struct ChanceSimulationView: View {
   private var runsLabel: String {
     String(
       localized: "\(ActivityNumberFormat.format(Double(fields.runs))) runs of \(fields.trialLabel)",
-      table: "ActivitiesCharts",
-      comment: "How many times a random trial runs, like 1,000 runs of 10 flips")
+      table: "ActivitiesCharts")
   }
 
   private func finished(share: Double) -> String {
     String(
       localized:
         "\(runsLabel): \(fields.hitLabel) came up in \(percentText(share)) of them.",
-      table: "ActivitiesCharts", comment: "A finished simulation, for VoiceOver")
+      table: "ActivitiesCharts")
   }
 
   private var exactChance: String {
@@ -215,7 +212,7 @@ private struct ChanceSimulationView: View {
     } label: {
       Label {
         Text(
-          "Run again", tableName: "ActivitiesCharts", comment: "Runs a simulation with a new seed")
+          "Run again", tableName: "ActivitiesCharts")
       } icon: {
         Image(systemName: "arrow.counterclockwise")
       }
@@ -250,8 +247,8 @@ private struct ChanceSimulationView: View {
           ChartsAxis.bottomLabel(value: Double(outcome)) {
             if isBinary {
               ChanceModel.isHit(fields.model, outcome)
-                ? Text("Yes", tableName: "ActivitiesCharts", comment: "A run that hit")
-                : Text("No", tableName: "ActivitiesCharts", comment: "A run that missed")
+                ? Text("Yes", tableName: "ActivitiesCharts")
+                : Text("No", tableName: "ActivitiesCharts")
             } else {
               Text(verbatim: ActivityNumberFormat.format(Double(outcome)))
             }
@@ -272,8 +269,7 @@ private struct ChanceSimulationView: View {
           .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
           .annotation(position: .top, alignment: .trailing) {
             Text(
-              "Your guess: \(percentText(guess))", tableName: "ActivitiesCharts",
-              comment: "The learner's guess next to a simulation"
+              "Your guess: \(percentText(guess))", tableName: "ActivitiesCharts"
             )
             .typeStyle(.small)
             .foregroundStyle(isGuessRight ? Color.successText : .destructiveText)
@@ -389,7 +385,7 @@ private struct SamplingSimulationView: View {
     let peak = run?.peak ?? 1
     let sizeLabel =
       fields.sizeLabel
-      ?? String(localized: "Sample size", table: "ActivitiesCharts", comment: "A slider's label")
+      ?? String(localized: "Sample size", table: "ActivitiesCharts")
 
     ChartsCanvas {
       // The population first, so the margin's sentence ends on its own number.
@@ -443,8 +439,7 @@ private struct SamplingSimulationView: View {
           .lineStyle(StrokeStyle(lineWidth: 2))
           .annotation(position: .top) {
             Text(
-              "True value: \(valueText(truth, digits: digits))", tableName: "ActivitiesCharts",
-              comment: "The population's real value on a sampling chart"
+              "True value: \(valueText(truth, digits: digits))", tableName: "ActivitiesCharts"
             )
             .typeStyle(.small.weight(.medium))
             .foregroundStyle(.vizHighlight)
@@ -553,8 +548,7 @@ private struct SamplingSimulationView: View {
 
   private var marginHeader: some View {
     Text(
-      "95% of samples land within", tableName: "ActivitiesCharts",
-      comment: "Above a sampling simulation's margin of error"
+      "95% of samples land within", tableName: "ActivitiesCharts"
     )
     .typeStyle(.note)
     .foregroundStyle(.mutedForeground)
@@ -579,7 +573,7 @@ private struct SamplingSimulationView: View {
     String(
       localized:
         "\(ActivityNumberFormat.format(Double(fields.runs))) samples of \(ActivityNumberFormat.format(Double(size)))",
-      table: "ActivitiesCharts", comment: "A finished sampling run")
+      table: "ActivitiesCharts", comment: "{size} is how many items each sample has.")
   }
 
   private func progress(shown: Int, isDone: Bool) -> some View {
@@ -589,7 +583,7 @@ private struct SamplingSimulationView: View {
       } else {
         Text(
           "Running \(ActivityNumberFormat.format(Double(shown))) of \(ActivityNumberFormat.format(Double(fields.runs)))…",
-          tableName: "ActivitiesCharts", comment: "A sampling run filling in"
+          tableName: "ActivitiesCharts"
         )
         .accessibilityHidden(true)
       }
@@ -604,7 +598,7 @@ private struct SamplingSimulationView: View {
     } label: {
       Label {
         Text(
-          "Run again", tableName: "ActivitiesCharts", comment: "Runs a simulation with a new seed")
+          "Run again", tableName: "ActivitiesCharts")
       } icon: {
         Image(systemName: "arrow.counterclockwise")
       }
@@ -660,8 +654,7 @@ struct SamplingExplain: View {
 
     return VStack(alignment: .leading, spacing: 8) {
       Text(
-        "What the math says", tableName: "ActivitiesCharts",
-        comment: "Title above the expected margins"
+        "What the math says", tableName: "ActivitiesCharts"
       )
       .typeStyle(.body.weight(.medium))
       .foregroundStyle(.mutedForeground)
@@ -682,7 +675,7 @@ struct SamplingExplain: View {
 
       Text(
         "From \(ActivityNumberFormat.format(Double(smallest))) to \(ActivityNumberFormat.format(Double(largest))), the margin shrinks to \(ActivityNumberFormat.format(ratio * 100, unit: "%", digits: 1)) of its size.",
-        tableName: "ActivitiesCharts", comment: "How much a margin of error shrinks as samples grow"
+        tableName: "ActivitiesCharts"
       )
       .typeStyle(.body)
       .foregroundStyle(.mutedForeground)

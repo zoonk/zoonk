@@ -201,6 +201,7 @@ describe("exact lesson mistake practice", () => {
 
     const grade = {
       attemptId: crypto.randomUUID(),
+      disputeId: null,
       explanation: null,
       isCorrect: true,
       score: 1,
@@ -236,6 +237,7 @@ describe("exact lesson mistake practice", () => {
 
     const grade = {
       attemptId: crypto.randomUUID(),
+      disputeId: null,
       explanation: null,
       isCorrect: true,
       score: 1,
@@ -292,6 +294,7 @@ describe("exact lesson mistake practice", () => {
 
     const grade = {
       attemptId: crypto.randomUUID(),
+      disputeId: null,
       explanation: null,
       isCorrect: true,
       score: 1,
