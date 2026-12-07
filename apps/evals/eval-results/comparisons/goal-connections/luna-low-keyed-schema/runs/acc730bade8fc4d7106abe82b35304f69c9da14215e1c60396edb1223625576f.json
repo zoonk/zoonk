@@ -1,0 +1,19 @@
+{
+  "caseId": "en-shallow-foundations-expansive-clay-seismic",
+  "challenger": {
+    "costUsd": 0.00041759999999999996,
+    "durationMs": 4359.587000000001,
+    "hash": "6c8b5cd6ed9c5cce85376b7a66f1ba5acfa8d767a3e0fc3f544e128cf1e12299",
+    "systemPromptHash": "675ed9960892961bc060c6e1472c0e805d82a6c3a9d9099bcc7fce036fef91f8",
+    "userPromptHash": "dc51d458e066a3aa40d025e43e358618cc0e5fe3b96146e72747801273901530"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.0003872,
+    "durationMs": 4182.050541999999,
+    "hash": "54e380471b44d2e497d5a1fbb536f2c8be0d0588f227c6ab3b1a8e5b2478d60c",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "dc51d458e066a3aa40d025e43e358618cc0e5fe3b96146e72747801273901530"
+  },
+  "run": 2
+}

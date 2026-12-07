@@ -17,14 +17,12 @@ enum MusicLabels {
 
     if shown.contains("♯") {
       return String(
-        localized: "\(letter) sharp", table: "ActivitiesMusic",
-        comment: "A note name read aloud, like “F sharp”")
+        localized: "\(letter) sharp", table: "ActivitiesMusic")
     }
 
     if shown.contains("♭") {
       return String(
-        localized: "\(letter) flat", table: "ActivitiesMusic",
-        comment: "A note name read aloud, like “E flat”")
+        localized: "\(letter) flat", table: "ActivitiesMusic")
     }
 
     return letter
@@ -32,7 +30,7 @@ enum MusicLabels {
 
   static func spokenList(_ names: [String]) -> String {
     names.isEmpty
-      ? String(localized: "none", table: "ActivitiesMusic", comment: "No notes are on the keys")
+      ? String(localized: "none", table: "ActivitiesMusic")
       : names.map(spoken).formatted(.list(type: .and, width: .narrow))
   }
 
@@ -42,32 +40,25 @@ enum MusicLabels {
     return switch quality {
     case .augmented:
       String(
-        localized: "\(note) augmented", table: "ActivitiesMusic",
-        comment: "A chord's name: its root note, then augmented")
+        localized: "\(note) augmented", table: "ActivitiesMusic")
     case .diminished:
       String(
-        localized: "\(note) diminished", table: "ActivitiesMusic",
-        comment: "A chord's name: its root note, then diminished")
+        localized: "\(note) diminished", table: "ActivitiesMusic")
     case .dominant7:
       String(
-        localized: "\(note) dominant seventh", table: "ActivitiesMusic",
-        comment: "A chord's name: its root note, then dominant seventh")
+        localized: "\(note) dominant seventh", table: "ActivitiesMusic")
     case .major:
       String(
-        localized: "\(note) major", table: "ActivitiesMusic",
-        comment: "A chord's name: its root note, then major")
+        localized: "\(note) major", table: "ActivitiesMusic")
     case .major7:
       String(
-        localized: "\(note) major seventh", table: "ActivitiesMusic",
-        comment: "A chord's name: its root note, then major seventh")
+        localized: "\(note) major seventh", table: "ActivitiesMusic")
     case .minor:
       String(
-        localized: "\(note) minor", table: "ActivitiesMusic",
-        comment: "A chord's name: its root note, then minor")
+        localized: "\(note) minor", table: "ActivitiesMusic")
     case .minor7:
       String(
-        localized: "\(note) minor seventh", table: "ActivitiesMusic",
-        comment: "A chord's name: its root note, then minor seventh")
+        localized: "\(note) minor seventh", table: "ActivitiesMusic")
     }
   }
 
@@ -76,37 +67,32 @@ enum MusicLabels {
   static func string(_ index: Int) -> String {
     if index == 0 {
       return String(
-        localized: "Low E string", table: "ActivitiesMusic",
-        comment: "The thickest guitar string, read aloud")
+        localized: "Low E string", table: "ActivitiesMusic")
     }
 
     if index == Guitar.tuning.count - 1 {
       return String(
-        localized: "High E string", table: "ActivitiesMusic",
-        comment: "The thinnest guitar string, read aloud")
+        localized: "High E string", table: "ActivitiesMusic")
     }
 
     let note = spoken(stringNames[index])
     return String(
-      localized: "\(note) string", table: "ActivitiesMusic",
-      comment: "A guitar string named by its open note, like “A string”")
+      localized: "\(note) string", table: "ActivitiesMusic")
   }
 
   static func position(fret: Int?, midi: Int?) -> String {
     guard let fret, let midi else {
       return String(
-        localized: "Not played", table: "ActivitiesMusic",
-        comment: "A guitar string left silent (muted)")
+        localized: "Not played", table: "ActivitiesMusic")
     }
 
     let note = spoken(MusicNotes.midiToNote(midi))
 
     return fret == 0
       ? String(
-        localized: "Open, \(note)", table: "ActivitiesMusic",
-        comment: "A guitar string played open, with the note it sounds")
+        localized: "Open, \(note)", table: "ActivitiesMusic")
       : String(
         localized: "Fret \(fret), \(note)", table: "ActivitiesMusic",
-        locale: .appLanguage, comment: "A fret on a guitar string, with the note it sounds")
+        locale: .appLanguage)
   }
 }

@@ -61,15 +61,15 @@ export const checkClipEndingTask: Task<ClipEndingInput, ClipEndingCheck, ClipEnd
     "Hear whether a text-to-speech clip says anything before or after its text, such as a voice finishing a phrase left open (labeled clips)",
   generate: checkClip,
   id: "check-clip-ending",
-  latencyBudget: { p50: 3, p95: 5 },
   name: "Check clip ending",
   priorities: {
     distribution: "shared",
-    first: "cost",
+    first: "quality",
     reads: "Code voices a clip again when it says more than its text",
     reason:
-      "A yes or no that code checks on every new word or phrase clip; a learner can wait on it",
-    waits: "Mostly prepared ahead; a learner tapping a new phrase waits on it",
+      "A missed addition plays to every learner who taps that phrase, and a check costs a fraction of a cent",
+    waits:
+      "Nobody: clips voiced ahead are checked in their workflow, and one a learner asks for is checked after it plays",
   },
   score: scoreCheck,
   testCases: TEST_CASES,

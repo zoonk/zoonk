@@ -1,0 +1,13 @@
+{
+  "caseId": "en-term-p-hacking",
+  "challenger": {
+    "costUsd": 0.00095654,
+    "durationMs": 7570.031958,
+    "hash": "596b1be8647d01ed03de2549f7c7f779d5c3e9fbb3663fa42c5fb7d8d36ab75b",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "c8a9f884a882dac4693c8da9f0ba7dc11e0fb34281abad6b626d50d3a0cc7ffb"
+  },
+  "failures": [],
+  "incumbent": null,
+  "run": 2
+}

@@ -1,10 +1,11 @@
 import "server-only";
 import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type Goal, prisma } from "@zoonk/db";
-import { getString } from "@zoonk/utils/json";
+import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getTaughtRegion, getVarietyName } from "@zoonk/utils/language-regions";
 import { loadExamNoticeFacts } from "../../exams/_utils/exam-notice-facts";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
+import { readLanguageAim } from "../../language/aims/language-aims";
 import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
@@ -177,6 +178,10 @@ async function loadRecentMistakes(goal: Goal): Promise<NonNullable<PlanScopeCont
 }
 
 function getGoalTarget(goal: Goal): string | null {
+  if (goal.kind === "language") {
+    return isJsonObject(goal.details) ? readLanguageAim(goal.details) : null;
+  }
+
   const parts = ["targetScore", "targetCourse", "targetPosition"].flatMap(
     (field) => getString(goal.details, field)?.trim() || [],
   );

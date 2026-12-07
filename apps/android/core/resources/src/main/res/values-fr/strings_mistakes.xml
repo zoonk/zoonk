@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "mistakes_cause_gap": "a777fb378d4f90b1c225cd90695e3bff33bb7c1f9560f8d775ba4488e61837ca",
+  "mistakes_cause_gap": "f53b7895f1cd7c75f87e2c804bd0d55e17cd2ccacf09ea9bf23e48b5fd6aaacc",
   "mistakes_cause_guess": "917effe4becbf114975ceabc2421d58d2a9d7d08bb3cb29238ef0832d59ea511",
   "mistakes_cause_misread": "d7931cd9da9a60ee8c80f75c10fec8dd48da8f445d273565bf2d751961ca79fa",
   "mistakes_cause_time": "0838baba4f57ea7c35df6768f3547cd498f5e1ccd1a56c2b7af1697d0862e45b",
@@ -37,7 +37,6 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Corriger tes erreurs</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">Quitter. Tes réponses sont prises en compte.</string>
     <string name="mistakes_nothing_title">Rien à corriger</string>
     <string name="mistakes_notebook_title">Carnet d’erreurs</string>
@@ -52,29 +51,30 @@
     <string name="mistakes_to_fix_count">%1$s à corriger</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">%1$s corrigées</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">À corriger</string>
-    <!-- The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corrigées</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Autres questions</string>
     <string name="mistakes_empty_open">Rien à corriger pour le moment. Les erreurs de tes leçons et révisions apparaissent ici.</string>
     <string name="mistakes_empty_fixed">Les erreurs que tu corriges en les révisant apparaissent ici.</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Afficher plus</string>
     <string name="mistakes_more_failed">Le chargement a échoué. Réessaie.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
-    <string name="mistakes_cause_gap">Tu ne le savais pas</string>
+    <string name="mistakes_cause_gap">Je ne le savais pas</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Question mal lue</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">Piège</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">Manque de temps</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">Réponse au hasard</string>
     <string name="mistakes_practice_topic">S’entraîner sur ce sujet</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->
     <string name="mistakes_practice_later_day">Cette question reviendra un autre jour pour vérifier que tu la connais bien.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Recommencer</string>
-    <!-- The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Terminé</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">Cette erreur nécessite la dernière version de Zoonk</string>

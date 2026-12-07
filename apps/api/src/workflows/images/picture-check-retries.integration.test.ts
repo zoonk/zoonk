@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { del } from "@vercel/blob";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
@@ -15,6 +16,11 @@ import {
   sceneFor,
 } from "./_test-utils/image-results";
 import { pictureChecksWorkflow } from "./picture-checks-workflow";
+
+vi.mock("@vercel/blob", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  del: vi.fn(),
+}));
 
 vi.mock("@zoonk/ai/tasks/images/image-check", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -131,6 +137,55 @@ describe("picture check durability", () => {
     expect(generateLessonImage).toHaveBeenCalledTimes(4);
     await expect(prisma.mediaAsset.findUnique({ where: { id: asset.id } })).resolves.toBeNull();
   });
+
+  it.each([
+    [
+      "fails its own check",
+      async () => ({ data: { ...passedCheck.data, passed: false, problems: ["still no hand"] } }),
+    ],
+    [
+      "has a check that runs out of retries",
+      async () => {
+        throw new Error("Gateway unavailable");
+      },
+    ],
+  ])(
+    "takes a rejected picture out of use and deletes its redraw when the redraw %s",
+    async (_, recheck) => {
+      const asset = await mediaAssetFixture({
+        checkOwedAt: new Date(),
+        scene: sceneFor(`a skin section ${randomUUID()}`),
+        url: `${STORED}${randomUUID()}.webp`,
+      });
+
+      serveStoredPictures();
+
+      vi.mocked(checkLessonImage)
+        .mockResolvedValueOnce({
+          data: { ...passedCheck.data, passed: false, problems: ["no hand"] },
+        } as never)
+        .mockImplementation(recheck as never);
+
+      vi.mocked(generateImageScene).mockResolvedValue({
+        data: sceneFor(`a hand with a small cut ${randomUUID()}`),
+      } as never);
+
+      vi.mocked(generateLessonImage).mockResolvedValue({
+        data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
+        prompt: "test prompt",
+        provenance: imageProvenance,
+      } as never);
+
+      const redrawUrl = `${STORED}${randomUUID()}-redraw.webp`;
+      vi.mocked(uploadImage).mockResolvedValue({ data: redrawUrl, error: null });
+
+      const run = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
+
+      await expect(run.returnValue).resolves.toStrictEqual({ passed: 0, removed: 1, replaced: 0 });
+      expect(del).toHaveBeenCalledExactlyOnceWith(redrawUrl);
+      await expect(prisma.mediaAsset.findUnique({ where: { id: asset.id } })).resolves.toBeNull();
+    },
+  );
 
   it("checks a picture once when a second run starts checking it while the first still is", async () => {
     const asset = await mediaAssetFixture({

@@ -22,6 +22,7 @@ export type LessonWritingContext = Pick<
   | "chapterTitle"
   | "country"
   | "courseTitle"
+  | "data"
   | "exams"
   | "language"
   | "level"
@@ -110,6 +111,7 @@ export async function runLessonQualityGate({
   const checked = checkWrittenLesson({
     allowActivityFallback,
     chapterLessons: context.chapterLessons,
+    data: context.data,
     language: context.language,
     lesson,
     level: context.level,

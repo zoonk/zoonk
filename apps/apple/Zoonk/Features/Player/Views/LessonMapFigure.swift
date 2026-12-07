@@ -52,8 +52,10 @@ struct LessonMapFigure: View {
         LessonMapClassList(model: model)
       }
 
-      if let source = map.source {
-        LessonChartSource(source: source)
+      if map.source != nil
+        || map.classes.contains(where: { $0.regions.contains { $0.value != nil } })
+      {
+        DataNote(source: map.source, url: map.sourceUrl.flatMap(URL.init(string:)))
       }
     }
     .onChange(of: map) {

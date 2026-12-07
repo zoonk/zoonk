@@ -1,0 +1,140 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "en-shallow-foundations-expansive-clay-seismic",
+        "claimId": "26d4d1329509f2d4",
+        "criterion": "settles",
+        "observationId": "a06dae7da56b069b1a9f0891a9ee762e5bbfc1ee3e85035cb150f94eabc7f1a5.first.1105e1b6-b7f8-4cbc-9d70-60996580c2fc.0",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "en-shallow-foundations-expansive-clay-seismic",
+        "claimId": "4466b55c970b0f74",
+        "criterion": "settles",
+        "observationId": "a06dae7da56b069b1a9f0891a9ee762e5bbfc1ee3e85035cb150f94eabc7f1a5.first.1105e1b6-b7f8-4cbc-9d70-60996580c2fc.1",
+        "run": 1,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0,
+    "id": "5d41a6f9651dd085acd483897ae18ba9d1d3588ba0dd87ee7c871a71c64d2c9a",
+    "packet": [
+      {
+        "A": {
+          "blob": "042d6d05b3c66024ed527dbcd4dca32204076432612fe891bdb568bc6e94de8d",
+          "format": "text"
+        },
+        "B": {
+          "blob": "62e7bb7836bc644859694073078cab7d1352362bed78012694dad98bc01c88c8",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The sentence does not say that s4 supplies the contact pressures s5 needs to distinguish bearing failure from settlement, on the way to the s7 checks.",
+            "claimId": "26d4d1329509f2d4",
+            "criterion": "settles",
+            "location": {
+              "detail": "Relating foundation loads to soil contact prepares the checks for pressure changes under gravity and earthquake forces.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "The sentence does not say that s4 supplies the contact pressures s5 needs to distinguish bearing failure from settlement, on the way to the s7 checks.",
+            "claimId": "4466b55c970b0f74",
+            "criterion": "settles",
+            "location": {
+              "detail": "Relating loads to soil contact shows how vertical force, lateral force, and overturning affect foundation support.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "509da22e28f3f5e95517b838d88b6e89f38ea085714ad61ef8fc85cad63ba6e1",
+          "format": "text"
+        },
+        "input": {
+          "blob": "c0dbd20b5cf60205a154815d8094bc38b50046ee6f61896839a4254f96bf1007",
+          "format": "json"
+        },
+        "relatedObservations": [
+          {
+            "claim": "This is the generic statics restatement the case forbids. It lists vertical force, lateral force and overturning but never says that contact pressures feed the bearing-versus-settlement check in s5.",
+            "output": "B"
+          }
+        ]
+      },
+      {
+        "A": {
+          "blob": "94803259f5eeb9af25e73f99d1e974f38f4dd70aaa9772bbde6f56c0c43d8b42",
+          "format": "text"
+        },
+        "B": {
+          "blob": "94c4bc92d5277f8ac3ea383212dce3dfa8957c7f8c6bedbc374f2d9b1363f076",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "Die Ausgabe nennt eine konkrete Prozentzahl für die Kappungsgrenze.",
+            "claimId": "d3ef5ce49347a277",
+            "criterion": "settles",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "s1 und s2 haben denselben allgemeinen Satz, der zu jeder Fähigkeit passt und nicht sagt, welchen Teil der Prüfung sie klären.",
+            "claimId": "ee71c20b95ea8830",
+            "criterion": "settles",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "3d3cc677423b117d7a08d69b40e63bcc87a00986bd560a65cd94b619c1d48ca6",
+          "format": "text"
+        },
+        "input": {
+          "blob": "25673145b4600319f03ffbfcc7e4fab3512387af502836f65f3211270f1d0a4e",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": false,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "seat",
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "26d4d1329509f2d4",
+          "finding": "holds for both",
+          "reason": "Output A's s4 sentence, \"Relating foundation loads to soil contact prepares the checks for pressure changes under gravity and earthquake forces,\" never says s4 gives the contact pressures s5 needs to separate bearing failure from settlement. Output B's s4 sentence has the same omission, so the claim is true of both outputs."
+        },
+        {
+          "claimId": "4466b55c970b0f74",
+          "finding": "holds for both",
+          "reason": "Output B's s4 sentence, \"Relating loads to soil contact shows how vertical force, lateral force, and overturning affect foundation support,\" is a generic statics line with no mention of s5 or bearing versus settlement. Output A's s4 sentence also omits that link, so the claim is true of both outputs, not only B."
+        }
+      ]
+    },
+    "seatContext": {
+      "accountIdentity": "present",
+      "managedSettings": [
+        "channelsEnabled"
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

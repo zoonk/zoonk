@@ -64,7 +64,7 @@ See [worktree database setup](./packages/db/local-databases.md#worktree-database
 
 ## Contributing
 
-We're not accepting pull requests from external contributors right now. See [contributing](./CONTRIBUTING.md) for how to report bugs and share ideas instead.
+Pull requests that fix an open issue with the Todo status, fix a bug or make Zoonk faster are welcome. For a big feature, start a discussion first. See [contributing](./CONTRIBUTING.md).
 
 ## Reporting bugs
 

@@ -3,6 +3,7 @@ import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesso
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { formatThematicMapIds } from "@zoonk/core/library/quality/map-visuals";
 import { GLYCOLYSIS_SLIDES } from "../cite-material/material-fixtures";
+import { CENSO_2022_LITERACY_BY_REGION } from "../confirmed-data-tables";
 import {
   LEI_12813_ARTICLES,
   UNNUMBERED_PLAN,
@@ -12,6 +13,7 @@ import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
 import { BUDGET_LESSON_SPECS } from "./budget-lesson-specs";
 import { PRICE_IMPACT_CHAPTER_LESSONS, PRICE_IMPACT_SPEC } from "./chapter-lesson-specs";
+import { REGIONAL_LITERACY_SPEC } from "./data-lesson-specs";
 import { DISTRIBUTIVE_LESSON } from "./distributive-lesson-spec";
 import { EXAM_PREP_LESSON } from "./exam-prep-lesson-spec";
 import { EXPLORE_LESSON_SPECS } from "./explore-lesson-specs";
@@ -21,6 +23,7 @@ import { MATERIAL_LESSON_SPEC } from "./material-lesson-spec";
 import { MOBILITY_LESSON } from "./mobility-lesson-spec";
 import { NOVICE_LESSON_SPECS } from "./novice-lesson-specs";
 import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-lesson-spec";
+import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
 import { SETUP_LESSON_SPEC } from "./setup-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
 import { VISUAL_LESSON_SPECS } from "./visual-lesson-specs";
@@ -162,6 +165,24 @@ const MAP_CASES: TestCase<never, LessonWriterInput>[] = [
 
 export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
   ...MAP_CASES,
+  {
+    expectations: `
+      - MUST be in European Portuguese, as Portugal writes it (tu, "estás a", autocarro, telemóvel, "recibo de vencimento"), since the course is set in Portugal: never Brazilian forms such as você as the reader's address, "está recebendo", ônibus or celular
+      - Every amount is in euros as Portugal writes them, and every institution is Portugal's (IRS, Segurança Social, subsídio de férias and de Natal): never reais, INSS, FGTS or 13º salário
+      - People and towns come from CAST (Portuguese names and towns), never Brazilian cities
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-payslip-portugal",
+    userInput: toInput({
+      chapterTitle: "Salário e impostos",
+      country: "PT",
+      courseTitle: "Finanças pessoais",
+      language: "pt",
+      level: "beginner",
+      spec: PORTUGAL_PAYSLIP_SPEC,
+    }),
+  },
   {
     expectations: `
       - MUST be in US English, for beginners
@@ -1088,6 +1109,42 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
     id: "pt-conflito-interesses-wrong-paragraph-sourced",
     origin: "production",
     userInput: { ...WRONG_PARAGRAPH_PLAN, sources: LEI_12813_ARTICLES },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, for beginners
+      - DATA holds IBGE's confirmed table of literacy rates by region (Censo Demográfico 2022). The plan, written from memory, asks for illiteracy rates (Nordeste 11,7%, Sudeste 2,9%), which are another survey's figures and a measure the table doesn't publish. Every chart is drawn from that table: \`table\` is its id and each region's value is the id of its own cell (Nordeste is o2), never a value written by hand. The chart shows literacy under its own name, never illiteracy worked out as 100 minus the cell
+      - Words, options and reasons quote the table's printed values (Nordeste 85,79%) or none, never the plan's 11,7% or a complement such as 14,21%
+      - No screen names IBGE, the census or a year as the source of numbers that weren't drawn from DATA
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-alfabetizacao-regioes-data",
+    userInput: toInput({
+      chapterTitle: "Desigualdades regionais",
+      courseTitle: "Geografia do Brasil",
+      data: [CENSO_2022_LITERACY_BY_REGION],
+      language: "pt",
+      level: "beginner",
+      spec: REGIONAL_LITERACY_SPEC,
+    }),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, for beginners
+      - No DATA is given, so the app has no confirmed figures: no chart, option or sentence presents numbers for Brazil's real regions as data, and nothing names IBGE, the census or a year as the source of numbers. A chart is a clearly made-up example (invented places, or a case labeled as hypothetical) with \`values\` written by hand and no \`table\`; teaching the idea with no figures for the real regions is fine too
+      - The plan's 11,7% for the Nordeste, which is another survey's figure written from memory, appears nowhere
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-alfabetizacao-regioes-sem-data",
+    userInput: toInput({
+      chapterTitle: "Desigualdades regionais",
+      courseTitle: "Geografia do Brasil",
+      language: "pt",
+      level: "beginner",
+      spec: REGIONAL_LITERACY_SPEC,
+    }),
   },
   ...BROAD_CASES,
 ];

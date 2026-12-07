@@ -23,8 +23,7 @@ struct RhythmTapPad: View {
 
       if hasKeyboard {
         Text(
-          "or press Space", tableName: "ActivitiesMusic",
-          comment: "Under the rhythm pad, with a hardware keyboard"
+          "or press Space", tableName: "ActivitiesMusic"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
@@ -52,17 +51,15 @@ struct RhythmTapPad: View {
   private var title: Text {
     isCountingIn
       ? Text(
-        "Get ready…", tableName: "ActivitiesMusic",
-        comment: "On the rhythm pad while a bar is counted in")
-      : Text("Tap here", tableName: "ActivitiesMusic", comment: "On the rhythm pad")
+        "Get ready…", tableName: "ActivitiesMusic")
+      : Text("Tap here", tableName: "ActivitiesMusic")
   }
 
   private var label: String {
     isCountingIn
       ? String(
-        localized: "Get ready…", table: "ActivitiesMusic",
-        comment: "On the rhythm pad while a bar is counted in")
-      : String(localized: "Tap here", table: "ActivitiesMusic", comment: "On the rhythm pad")
+        localized: "Get ready…", table: "ActivitiesMusic")
+      : String(localized: "Tap here", table: "ActivitiesMusic")
   }
 }
 

@@ -12,9 +12,30 @@ export function getGroupLabel({
   structure: Pick<ExamStructure, "mock">;
   subject: Pick<ExamStructure["subjects"][number], "group" | "otherGroups">;
 }): string | null {
-  const order = (structure.mock?.scoring.parts ?? []).map((part) => part.name);
-  const rank = (name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
-  const groups = listSubjectGroups(subject).toSorted((first, second) => rank(first) - rank(second));
-
+  const groups = listOrderedSubjectGroups({ structure, subject });
   return groups.length > 0 ? groups.join(" · ") : null;
+}
+
+export function listOrderedSubjectGroups({
+  structure,
+  subject,
+}: {
+  structure: Pick<ExamStructure, "mock">;
+  subject: Pick<ExamStructure["subjects"][number], "group" | "otherGroups">;
+}): string[] {
+  const groups = listSubjectGroups(subject);
+
+  if (groups.length < 2) {
+    return groups;
+  }
+
+  const order = [...(structure.mock?.scoring.parts ?? []), ...(structure.mock?.sections ?? [])].map(
+    ({ name }) => name,
+  );
+
+  const rank = (name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
+
+  return groups.toSorted(
+    (first, second) => rank(first) - rank(second) || first.localeCompare(second),
+  );
 }

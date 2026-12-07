@@ -11,7 +11,7 @@
   "activities_geometry_board_area_total": "350e3d6226d38a5daed96fb35c995d12a281bb43cac1ab68aa5d5688d08a6e77",
   "activities_geometry_board_back_to_start": "c97745f75212d63d100b065bca803abdda7d5562da0e2a4acdaf2fcdc9a5b88f",
   "activities_geometry_board_corner": "47179d6a4081fac2ae5ce9f7eea1d7d68e2d3f4e4df48ed73a834a0afe30c659",
-  "activities_geometry_board_corner_value": "674d1aaaf3ef9cacc80f818d9ac9fc65dafe9e4052c5771ab717cdb562425ec9",
+  "activities_geometry_board_corner_value": "ef0c3e2d6e67a3f7ee766d92d825680c32d4846acb49f808568fa35578f69153",
   "activities_geometry_board_fan": "7a3893a62caf6b7e1b33d00292fb24f7942594561c1ee7f3d5d0e642dbfdd4bf",
   "activities_geometry_board_full_turn": "33aa956ad7a33587e599bd81ee216cbe5a390f07fb3da37d2457c9bdbfdaba6e",
   "activities_geometry_board_move_down": "4bb3387c102b44fff83202f238903afdb553da412756aa4baeae09a3fb3a1e2a",
@@ -22,7 +22,7 @@
   "activities_geometry_board_shape": "fd708825ed29ed1b3e4af6f0badac53ad3565906cc11046982841a5371f2be5a",
   "activities_geometry_board_sides": "4f4f9b34cfbacd89d6c052889f32e1ed3b7761b55e7f050e1b395d9926e670eb",
   "activities_geometry_board_sides_total": "88098ebd45a03f5decfbdbede6a51dcab74f1c93a1cced376844c7c05f857428",
-  "activities_geometry_board_squares": "2f7d5bba53946663894d6fc3ad3acf11ee337b9f2d1c56e5c73230184d937e9f",
+  "activities_geometry_board_squares": "fd3384cd834b723ac0a1bb1b52086baea023b8ed863ad1e23c31607d3af38196",
   "activities_geometry_board_squares_total": "6553d4d43054c224b30ab7817dc3199c18b40de467e72f49d88d3895c84e99a4",
   "activities_geometry_board_straight_line": "4db2d5e4a1bfd0ca1471d5912ae05a971c6e83ede1905a71ea47ff777b3e05ed",
   "activities_geometry_cos": "2fa296984dea3d1486b5929e68cdc4ef7face7ac448a86a1cb0ddc74950c09ce",
@@ -41,45 +41,45 @@
   "activities_geometry_line_axis_down": "5cbce9ba64b0f77dd891fa2dfd36dff0a14e72ead392ca83f264535842297532",
   "activities_geometry_line_axis_same": "045ab8e078284152d37eb968ed7475cf29c496448ce31a8b5cd499da9d6417f7",
   "activities_geometry_line_axis_up": "7b3f9d3dc0f55a40b467fa28c253602df842fc6dba59c3c9298a0f936e8e2d06",
-  "activities_geometry_line_before": "e27c4994ebe79651f3406b9a834ab518dddfca27d280a51d18586b1afb116f4e",
-  "activities_geometry_line_description": "244bdb0476c5e6996b707f4c74b4419ac8e60050af1f66c84ae3be2c455deb52",
+  "activities_geometry_line_before": "60dc55afa9823201507639ffd03e8112120e660bfabf58cd51602f287f08df58",
+  "activities_geometry_line_description": "c52e574b2fad9d68c6db1a3bc48c4ab315386f841ae9b5bac1a100222b6f184e",
   "activities_geometry_line_hint_sideways": "8c136657816c40a4aee724fc4204bc2b9030eae3b965a5c71424a452e0520e64",
   "activities_geometry_line_hint_up_down": "d1f00b7c0ad2a183fb9f231451d363524960de7fb3bfa69ff793f5ecbc6baa4d",
-  "activities_geometry_line_move": "e93a8dab712c1e2bb46ecbb74ddcca9601bc5282b7f83546593de8e2292d9401",
-  "activities_geometry_line_moved_down": "b7fb6a33742bacb44d9b65f5dbf052ab1471c5d902e642af01b795b1e68a447b",
-  "activities_geometry_line_moved_left": "432fdabc97295562cb07416c71db48fccc1f5bb36c535b150844a9a05355d8d2",
-  "activities_geometry_line_moved_right": "a734e5f559b23ae81475a66c4e047dc328cd8522cbfcc9693cf3f5778c5074bc",
-  "activities_geometry_line_moved_up": "2239d3e930e82d899350cdd563b95a3a5d27e5b7315bcd395a2ef2aae06c3692",
+  "activities_geometry_line_move": "73404014ff08e8af7cfb419e569474bfd24b3f9afb46570403d98705b1013d48",
+  "activities_geometry_line_moved_down": "398d48520e221e742f9d3bb0f6eeb16dd7084aebbd653cdca9490df3ef958fe3",
+  "activities_geometry_line_moved_left": "cb55a8cb37c5750be0c3ce055d5361e4fb7a2b47551f964aa214d064bb4e82e3",
+  "activities_geometry_line_moved_right": "c9cff18d4a08b066ee9381808b7952dcd270980b7bb7746e25fd3cca12c0573b",
+  "activities_geometry_line_moved_up": "714a41f3dce2e948b04d3374f34e4e378b010160c841585538f72f45944a7fb1",
   "activities_geometry_line_new_crossing": "126d5aac4431d519b308470ee32187fc25419e9094cc89321f017565434aca69",
-  "activities_geometry_line_unmoved": "e78ce8d205836f1c0f63e046b5bac8bb6a86194499e03fbb20a24b1c105e6f91",
-  "activities_geometry_line_unmoved_line": "d3d483a0966498aed1e1bfe6af0bda87f27dfa39f3c4b347d325abdcd89bf773",
-  "activities_geometry_line_what_happened": "7f4b871ddef0df2722d274339a5fe3147b38d4101f071acb651eff0caf0d1b5d",
-  "activities_geometry_molecule_add": "d3945b8271049a48b9d6871021c72c712ed9abd23a22cf3c9909a713170e328f",
-  "activities_geometry_molecule_add_bonded": "b310b6fc4a296de183f7e3898289201cf5bf726093e66f1dca8ef98275a8012b",
+  "activities_geometry_line_unmoved": "2c286e1cb6e7c5a2e0db1866259b7cff5c59fedb5d6169ffd55bb0e7d26a17e6",
+  "activities_geometry_line_unmoved_line": "05715ce12d5c6bcc827d414fd50ac9a6515e76935e8485db6b35904b3cd936fb",
+  "activities_geometry_line_what_happened": "1837a8b2529d2b862d23a973c123dd01467a7efbead238a2dc26a17932fe2c99",
+  "activities_geometry_molecule_add": "42425d6909e60195fbcab0c00148e17a30b204f97c876a78b3c4faca1e0b3254",
+  "activities_geometry_molecule_add_bonded": "35c51061dc9d3cfe5d887a6bee1bf10a734fb974bf4d956979684297bebc7b61",
   "activities_geometry_molecule_added": "7bbb65ed7ce1269a0573e198ef04de836c5378ece84b2f6647d9eb20be145a6e",
-  "activities_geometry_molecule_added_bonded": "f8093675dd9bdeb2d39bf6e47f87c88c2f03fc040474129d81f09b026f0ccbe5",
+  "activities_geometry_molecule_added_bonded": "085c44125e589eb8f74c5dd1ab5fc45e23b94a6fbd3abec5bbfc8d20c6e73d1d",
   "activities_geometry_molecule_atom": "4a94a161db00684c20294bd6bf65de56dc9e537f4dfc7456296ba061023c78fe",
   "activities_geometry_molecule_atom_bonds": "cf4401af97d6f138d8e2859b2dc7fd359cb40a11132c94df44ee2d52ee0079f6",
   "activities_geometry_molecule_bonds": "95d1cee27cde057415e6174f1614879625e5112d65c447180c3208a17564bc16",
   "activities_geometry_molecule_bonds_in_all": "e92e3fb1a224ae088becc9d1d926df01020800f41708497b854bfebbc88ca01e",
-  "activities_geometry_molecule_build": "9e7b3e465979d17384f70ef08dfdcf2163058244e5389f2d0e7bb19fa1d1c146",
+  "activities_geometry_molecule_build": "b8da5491c8a7c0d42a023c09445e8252fee6280c2045cb9980e3513b8002ef08",
   "activities_geometry_molecule_built": "79e53b576872b594daf4c97dd0cd1bfffc89f764fb023950e2ea9a72f58597c7",
   "activities_geometry_molecule_double_bond": "d65bfdb5e854930cad3c12e89992d92943bd2bd312631b3e2c18c6161e848ae9",
-  "activities_geometry_molecule_example": "1b5af93a96ae3fd081844959c7b7877105368c3888e38e1cce7e9522b41cda33",
+  "activities_geometry_molecule_example": "397259a658313e4714a981b0be82f8572746569f650f389f3e289666cebe2987",
   "activities_geometry_molecule_full": "592a0a6f13c5071f87524a8bf2f1c7332974e63ac0b9371e376a7289a7057aaf",
   "activities_geometry_molecule_loose": "e000d6f8205b0391dea8597bf99c5b17788a13193bd297500aeff9b5ce83d574",
   "activities_geometry_molecule_no_bond": "6baab9f90a6a4bddcf4798a12c793e266170b436c7e3ed704681df6979128ab2",
   "activities_geometry_molecule_none_selected": "fce2fcc5429ac65ce3b9cb7a1810fb655f972b8cd71516805477c89dcb75b26b",
   "activities_geometry_molecule_open": "acedd2f821e1709544dae0588aa3766dd98ee69f6626d7908cc55891b98b6c80",
-  "activities_geometry_molecule_over": "596d6e62454e29ce6e6023f9a98aa3dc85e1d421a961e3270ba5d3f0e04f7200",
-  "activities_geometry_molecule_remove": "897312a857d81cbf3f36cf06bf659a7653e2c96bc539073319b65c58dc366b71",
+  "activities_geometry_molecule_over": "9f81e2e90ae97acba162fc44215974355323d6796d034607a0aeb41ef4211bc2",
+  "activities_geometry_molecule_remove": "127fe5545d223a636686308312c2de23bb083e47ebc8544ac0bc256b17ddeebc",
   "activities_geometry_molecule_remove_selected": "26a641e2d8a9d98d20c3998bfc4b24cc4b1d62ed9c70182b327ff5755435af5d",
-  "activities_geometry_molecule_removed": "c61d39b01bd40fbaf3ce4746f9c1f0b902502b1afa96f108d973e5ebed8f14bd",
+  "activities_geometry_molecule_removed": "d9de5162b0ba1557812fcfda9e9bb82380cf07800860e797f82a52c1cd90f77f",
   "activities_geometry_molecule_select_hint": "15b36d430f93db158356f2c9b6601158c6cd23c26bc27a90117fcafb96a8fb3e",
   "activities_geometry_molecule_selected": "263c5b697b7ba496714fb8df5e4630ab72925ee7729755dcdf989b26917b71d2",
-  "activities_geometry_molecule_selected_hint": "506a195e570206b284848b6fe5d0cb35f24dcd990fc8564b5d540e76eeb05c9a",
+  "activities_geometry_molecule_selected_hint": "a89b715233d47735b1eaa147c723542fd51d440cd207b6cc9fa7d1bee668fc2e",
   "activities_geometry_molecule_single_bond": "8efab867e4cc296066e6ce963de2077e6e65d7b4608798b797719ad816810246",
-  "activities_geometry_molecule_start": "af97deb52be36580a79a2f3ae8caf57c45d93316f0d8407d9517bb2fe60222a7",
+  "activities_geometry_molecule_start": "00f4c093941403d0f06b0df3ca32bb30eabf9d39a6b512c3b78248e004834d28",
   "activities_geometry_molecule_target": "b659252cc92abe08c227498fe4c140c29bb4d2b299e4fb3bcdb2783d7ec08ccd",
   "activities_geometry_molecule_triple_bond": "a6f8222e036454831f379967f2550aefec01adf9c0f4f180dffa88bfa05a8798",
   "activities_geometry_molecule_undo": "c1c81a45b96fb000fa850b46a2a340c2a7fdee66708b6049a2f5caee02a2e5e5",
@@ -89,45 +89,33 @@
   "activities_geometry_tan": "aefccab50977295197944e1c73a5ecd53cf934ddd7895de03ac22cc96595da4b",
   "activities_geometry_undefined": "0beaa356f3c5c9f5af3a624ac8623116d918f78517964242c0fe161e8d163ab0",
   "activities_geometry_unit_circle_as_turns": "f46c8b540ea4c650b9f90f00386f60f93d8a2e01abac647c9c64596c874e7b2c",
-  "activities_geometry_unit_circle_asks": "32f7f406155bf0ae1d06c4d1242d923202adaf03054fdc4f1f7ecbbcbc655c0f",
-  "activities_geometry_unit_circle_description": "d1bbf90864e886a3305368dd26f9676bc85fcb3e6cb4c185905cdc8663acff26",
+  "activities_geometry_unit_circle_asks": "719f66e4c1a92621f7612ad984355f57f9493206875c55584b82dd542c3fce9e",
+  "activities_geometry_unit_circle_description": "f7c252b632e5a69215cbdd11de2b079a16a548165089de96866de076daa67e41",
   "activities_geometry_unit_circle_point": "8995caa52e4fc85b6b6e922f6c9f510ed5c5a162bfaae9b0c2b5f2e55f4f37c7",
   "activities_geometry_unit_circle_value": "77e609c0c0ff33fdfb42d868726e88d695ec4997455ef0a93afb06c18cca8077"
 }
 -->
 <resources>
     <string name="activities_geometry_badge_turn_it">돌리기</string>
-    <!-- The unit circle's draggable point, for TalkBack. -->
     <string name="activities_geometry_unit_circle_point">원 위의 점</string>
     <!-- The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_value">%1$s. %2$s</string>
-    <!-- The unit circle, for TalkBack: the angle, then the values at it, like "sin = 0.5, cos = 0.87". -->
-    <string name="activities_geometry_unit_circle_description">반지름이 1인 원의 %1$s 위치에 점이 있어요. 점의 높이는 사인, 중심에서 점까지의 가로 거리는 코사인이에요: %2$s.</string>
-    <!-- The checked angle on a unit circle, for TalkBack, like "The question asks about 30°, where sin = 0.5." -->
-    <string name="activities_geometry_unit_circle_asks">문제에서 묻는 %1$s 각도에서는 %2$s = %3$s 관계가 성립해요.</string>
-    <!-- Above the sine and cosine waves. -->
+    <string name="activities_geometry_unit_circle_description">반지름이 1인 원 위의 %1$s 위치에 점이 있어요. 점의 높이는 사인 값이고, 중심에서 가로로 떨어진 거리는 코사인 값이에요: %2$s.</string>
+    <string name="activities_geometry_unit_circle_asks">문제에서 묻는 각도는 %1$s이고, 이때 %2$s = %3$s 관계가 성립해요.</string>
     <string name="activities_geometry_unit_circle_as_turns">점이 회전할 때</string>
-    <!-- Short name of sine ("sen" in Portuguese and Spanish). -->
     <string name="activities_geometry_sin">sin</string>
-    <!-- Short name of cosine. -->
     <string name="activities_geometry_cos">cos</string>
-    <!-- Short name of tangent. -->
     <string name="activities_geometry_tan">tan</string>
-    <!-- A tangent that doesn't exist, at 90°. -->
     <string name="activities_geometry_undefined">정의되지 않음</string>
-    <!-- An angle in radians, like "2.5 rad". -->
     <string name="activities_geometry_radians">%1$s rad</string>
     <string name="activities_geometry_badge_drag_corner">꼭짓점 끌기</string>
-    <!-- A movable corner of a shape, for TalkBack, like "Corner A". -->
     <string name="activities_geometry_board_corner">꼭짓점 %1$s</string>
-    <!-- Where a corner is, then what the board measures, like "At 1, 3. Angles: 72°, 45°, 63°." -->
-    <string name="activities_geometry_board_corner_value">좌표 %1$s, %2$s. %3$s</string>
+    <string name="activities_geometry_board_corner_value">좌표: %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
     <string name="activities_geometry_board_move_left">왼쪽으로 이동</string>
     <string name="activities_geometry_board_move_right">오른쪽으로 이동</string>
     <string name="activities_geometry_board_move_up">위로 이동</string>
     <string name="activities_geometry_board_move_down">아래로 이동</string>
-    <!-- Puts a shape's corners back where they started. -->
     <string name="activities_geometry_board_back_to_start">처음 위치로 되돌리기</string>
     <!-- A geometry board, for TalkBack. -->
     <plurals name="activities_geometry_board_shape">
@@ -136,28 +124,20 @@
     <plurals name="activities_geometry_board_moving">
         <item quantity="other">꼭짓점 %1$d개가 움직여요.</item>
     </plurals>
-    <!-- A shape's angles, like "72°, 45°, 63°". -->
     <string name="activities_geometry_board_angles">각도: %1$s.</string>
     <string name="activities_geometry_board_angles_total">각도: %1$s, 합계: %2$s.</string>
-    <!-- A shape's side lengths, like "4, 4.2, 3.2". -->
     <string name="activities_geometry_board_sides">변의 길이: %1$s.</string>
     <string name="activities_geometry_board_sides_total">변의 길이: %1$s, 둘레: %2$s.</string>
     <string name="activities_geometry_board_area_total">넓이: %1$s.</string>
-    <!-- The areas of the squares on a right triangle's two shorter sides, like "9, 16". -->
-    <string name="activities_geometry_board_squares">짧은 두 변에 그린 정사각형의 넓이: %1$s.</string>
+    <string name="activities_geometry_board_squares">짧은 두 변에 그린 정사각형: %1$s.</string>
     <string name="activities_geometry_board_squares_total">짧은 두 변에 그린 정사각형: %1$s. 가장 긴 변에 그린 정사각형: %2$s.</string>
-    <!-- Above a shape's angles drawn side by side. -->
     <string name="activities_geometry_board_fan">꼭짓점 부분을 떼어 나란히 놓아 보세요</string>
-    <!-- What a triangle's three angles side by side make. -->
     <string name="activities_geometry_board_straight_line">일직선</string>
-    <!-- What a four-sided shape's angles side by side make. -->
     <string name="activities_geometry_board_full_turn">한 바퀴</string>
-    <!-- Before a shape's area, like "Area 6". -->
     <string name="activities_geometry_board_area">넓이</string>
     <string name="activities_geometry_badge_build_it">만들기</string>
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">목표: %1$s</string>
-    <!-- The molecule built so far, like "Built: CO". -->
     <string name="activities_geometry_molecule_built">만든 분자: %1$s</string>
     <!-- An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>
@@ -177,85 +157,57 @@
     <string name="activities_geometry_element_phosphorus">인</string>
     <string name="activities_geometry_element_sulfur">황</string>
     <string name="activities_geometry_element_silicon">규소</string>
-    <!-- An element button, for TalkBack, like "Add Carbon". -->
-    <string name="activities_geometry_molecule_add">%1$s 추가</string>
-    <!-- An element button while an atom is selected, like "Add Oxygen bonded to Carbon 1". -->
-    <string name="activities_geometry_molecule_add_bonded">%1$s 추가하고 %2$s에 결합하기</string>
+    <string name="activities_geometry_molecule_add">%1$s 추가하기</string>
+    <string name="activities_geometry_molecule_add_bonded">%1$s을(를) 추가해 %2$s에 결합하기</string>
     <!-- How many bonds an element makes, under its symbol. -->
     <plurals name="activities_geometry_molecule_bonds">
         <item quantity="other">결합 %1$d개</item>
     </plurals>
     <string name="activities_geometry_molecule_undo">실행 취소</string>
-    <!-- Removes the selected atom, like "Remove Oxygen 2". -->
-    <string name="activities_geometry_molecule_remove">%1$s 제거</string>
+    <string name="activities_geometry_molecule_remove">%1$s 삭제하기</string>
     <string name="activities_geometry_molecule_remove_selected">선택한 원자 삭제하기</string>
-    <string name="activities_geometry_molecule_start">원소를 눌러 분자를 시작하세요.</string>
-    <!-- An atom with too many bonds, like "Oxygen 1 has more bonds than it can make." -->
-    <string name="activities_geometry_molecule_over">%1$s의 결합 수가 최대 개수를 넘었어요.</string>
+    <string name="activities_geometry_molecule_start">분자를 만들려면 원소를 선택하세요.</string>
+    <string name="activities_geometry_molecule_over">%1$s의 결합 수가 최대치를 넘었어요.</string>
     <plurals name="activities_geometry_molecule_open">
         <item quantity="other">원자 %1$d개에 남아 있는 결합 자리가 점으로 표시돼요.</item>
     </plurals>
     <string name="activities_geometry_molecule_full">모든 원자의 결합 자리가 채워졌어요.</string>
-    <!-- Like "Carbon 1 is selected. Tap another atom to bond them, or an element to add one bonded to it." -->
-    <string name="activities_geometry_molecule_selected_hint">%1$s을(를) 선택했어요. 다른 원자를 눌러 서로 결합시키거나, 원소를 눌러 선택한 원자에 결합한 새 원자를 추가하세요.</string>
+    <string name="activities_geometry_molecule_selected_hint">%1$s을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요.</string>
     <string name="activities_geometry_molecule_select_hint">원자를 눌러 선택하세요.</string>
-    <!-- Said to TalkBack after adding an atom, like "Added Carbon 1." -->
     <string name="activities_geometry_molecule_added">%1$s을(를) 추가했어요.</string>
-    <!-- Said to TalkBack after adding a bonded atom, like "Added Oxygen 1, bonded to Carbon 1." -->
-    <string name="activities_geometry_molecule_added_bonded">%1$s을(를) 추가하고 %2$s에 결합시켰어요.</string>
+    <string name="activities_geometry_molecule_added_bonded">%1$s을(를) 추가해 %2$s에 결합했어요.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->
     <string name="activities_geometry_molecule_no_bond">%1$s와(과) %2$s: 결합이 없어요.</string>
     <string name="activities_geometry_molecule_single_bond">%1$s와(과) %2$s: 단일 결합이에요.</string>
     <string name="activities_geometry_molecule_double_bond">%1$s와(과) %2$s: 이중 결합이에요.</string>
     <string name="activities_geometry_molecule_triple_bond">%1$s와(과) %2$s: 삼중 결합이에요.</string>
-    <!-- Said to TalkBack after removing an atom, like "Removed Oxygen 2." -->
-    <string name="activities_geometry_molecule_removed">%1$s을(를) 제거했어요.</string>
-    <!-- Said to TalkBack after undoing a change. -->
+    <string name="activities_geometry_molecule_removed">%1$s을(를) 삭제했어요.</string>
     <string name="activities_geometry_molecule_undone">되돌렸어요.</string>
-    <!-- Said to TalkBack after selecting an atom, like "Carbon 1 selected." -->
     <string name="activities_geometry_molecule_selected">%1$s을(를) 선택했어요.</string>
     <string name="activities_geometry_molecule_none_selected">선택한 항목이 없어요.</string>
-    <!-- The molecule builder, for TalkBack, like "Build CO₂." -->
-    <string name="activities_geometry_molecule_build">%1$s을(를) 만들어 보세요.</string>
-    <!-- An atom without bonds, for TalkBack, like "Hydrogen 3 has no bonds." -->
+    <string name="activities_geometry_molecule_build">%1$s 분자를 만드세요.</string>
     <string name="activities_geometry_molecule_loose">%1$s에 결합이 없어요.</string>
-    <!-- Above a complete molecule shown after checking. -->
-    <string name="activities_geometry_molecule_example">정답 예시</string>
+    <string name="activities_geometry_molecule_example">올바른 분자 구조 예시</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
         <item quantity="other">결합은 총 %1$d개예요. 이중 결합은 두 개로 세요.</item>
     </plurals>
-    <!-- The badge of an activity where the learner drags a line on a chart; "curve" as in a supply or demand curve. -->
     <string name="activities_geometry_badge_move_curve">선 옮기기</string>
-    <!-- A line's draggable handle on a chart, for TalkBack, like "Move the line Supply". -->
-    <string name="activities_geometry_line_move">%1$s 선 옮기기</string>
-    <!-- A line on a chart that the learner hasn't dragged, like "Supply hasn't moved." -->
-    <string name="activities_geometry_line_unmoved_line">%1$s(이)가 움직이지 않았어요.</string>
-    <!-- A line on a chart dragged to the right, like "Supply moved right." -->
-    <string name="activities_geometry_line_moved_right">%1$s(이)가 오른쪽으로 이동했어요.</string>
-    <!-- A line on a chart dragged to the left, like "Supply moved left." -->
-    <string name="activities_geometry_line_moved_left">%1$s(이)가 왼쪽으로 이동했어요.</string>
-    <!-- A line on a chart dragged up, like "Cost moved up." -->
-    <string name="activities_geometry_line_moved_up">%1$s(이)가 위로 이동했어요.</string>
-    <!-- A line on a chart dragged down, like "Cost moved down." -->
-    <string name="activities_geometry_line_moved_down">%1$s(이)가 아래로 이동했어요.</string>
-    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: up". -->
+    <string name="activities_geometry_line_move">%1$s 선 이동하기</string>
+    <string name="activities_geometry_line_unmoved_line">%1$s은(는) 이동하지 않았어요.</string>
+    <string name="activities_geometry_line_moved_right">%1$s은(는) 오른쪽으로 이동했어요.</string>
+    <string name="activities_geometry_line_moved_left">%1$s은(는) 왼쪽으로 이동했어요.</string>
+    <string name="activities_geometry_line_moved_up">%1$s은(는) 위로 이동했어요.</string>
+    <string name="activities_geometry_line_moved_down">%1$s은(는) 아래로 이동했어요.</string>
+    <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move. -->
     <string name="activities_geometry_line_axis_up">%1$s: 증가</string>
-    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: down". -->
+    <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move. -->
     <string name="activities_geometry_line_axis_down">%1$s: 감소</string>
-    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: no change". -->
     <string name="activities_geometry_line_axis_same">%1$s: 변화 없음</string>
-    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves sideways. -->
     <string name="activities_geometry_line_hint_sideways">손잡이를 잡고 선을 좌우로 옮기세요.</string>
-    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves up and down. -->
     <string name="activities_geometry_line_hint_up_down">손잡이를 잡고 선을 위아래로 옮기세요.</string>
-    <!-- Beside the dashed line showing where a line was before the learner moved it. -->
-    <string name="activities_geometry_line_before">이동 전</string>
-    <!-- Beside the dashed line showing how the line really moved, after checking the answer. -->
-    <string name="activities_geometry_line_what_happened">실제 변화</string>
-    <!-- A chart of two lines, for TalkBack: the lines' names, then the vertical axis against the horizontal one, like "A chart of two lines, Supply and Demand, with Price per dozen against Eggs sold." -->
-    <string name="activities_geometry_line_description">%1$s와(과) %2$s 두 선이 있는 그래프예요. 세로축에는 %3$s, 가로축에는 %4$s 값이 표시돼요.</string>
-    <!-- A chart of two lines, for TalkBack, before the learner moves either. -->
-    <string name="activities_geometry_line_unmoved">아직 두 선 모두 이동하지 않았어요.</string>
-    <!-- After checking, for TalkBack: the value where the two lines now cross, like "The new crossing is at 250." -->
+    <string name="activities_geometry_line_before">변경 전</string>
+    <string name="activities_geometry_line_what_happened">결과</string>
+    <string name="activities_geometry_line_description">두 선 %1$s와(과) %2$s의 그래프로, 세로축에 %3$s, 가로축에 %4$s 값이 표시돼요.</string>
+    <string name="activities_geometry_line_unmoved">아직 어느 선도 움직이지 않았어요.</string>
     <string name="activities_geometry_line_new_crossing">새 교점은 %1$s에 있어요.</string>
 </resources>

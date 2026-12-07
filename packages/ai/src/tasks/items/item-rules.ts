@@ -18,6 +18,7 @@ import typedSpokenRules from "./item-rules/typed-spoken.prompt.md";
 import { GENERATED_ITEM_SCHEMAS, type ItemFormat } from "./item-schemas";
 
 export type ItemRulesScope = {
+  data?: boolean;
   formats: readonly ItemFormat[];
   field: boolean;
   /** The learner's language, which sets the length targets. */
@@ -79,6 +80,7 @@ function pictureRulesFor({
 }
 
 function buildItemRules({
+  data = false,
   field,
   formats,
   languageGoal,
@@ -101,8 +103,10 @@ function buildItemRules({
   return selectPromptVariants({
     template: rules,
     variants: {
+      data,
       languageGoal,
       mock,
+      noData: !data,
       numericEntry,
       onePick: !severalPicks,
       practice: !mock,

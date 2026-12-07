@@ -9,41 +9,50 @@ const checkSchema = z.union([
   z.object({
     conclusion: z.string().nullable(),
     name: z.string(),
+    startedAt: z.string().nullable().optional(),
     status: z.string(),
     workflowName: z.string().nullable(),
   }),
 ]);
+
+type RollupCheck = z.infer<typeof checkSchema>;
 
 const prSchema = z.object({
   baseRefName: z.string(),
   body: z.string(),
   closingIssuesReferences: z.array(z.object({ number: z.number() })),
   createdAt: z.string(),
+  headRefName: z.string(),
   headRefOid: z.string(),
   isDraft: z.boolean(),
   mergeable: z.string(),
   number: z.number(),
   state: z.string(),
   statusCheckRollup: z.array(checkSchema),
+  title: z.string(),
   url: z.string(),
 });
 
 type Check = { name: string; outcome: "failed" | "passed" | "running"; workflow?: string };
 
 export type PrFacts = {
+  baseRef: string;
   body: string;
   checks: Check[];
   closesIssues: boolean;
   conflicts: boolean;
+  headRef: string;
   headSha: string;
   isDraft: boolean;
   number: number;
   open: boolean;
+  readyAt: string;
   requiredChecks: string[];
   reviewersNotStarted: string[];
   reviewersWorking: string[];
   runningWorkflows: string[];
   secondsSinceReviewRequested: number;
+  title: string;
   unresolvedThreads: number;
   url: string;
 };
@@ -64,7 +73,36 @@ function statusOutcome(state: string): Check["outcome"] {
   return state === "PENDING" || state === "EXPECTED" ? "running" : "failed";
 }
 
-function checkOutcome(check: z.infer<typeof checkSchema>): Check {
+type CheckRun = Exclude<RollupCheck, { context: string }>;
+
+/** A run that hasn't finished is the newest; a finished one is ordered by when it started. */
+function startOf(run: CheckRun): string {
+  return run.status === "COMPLETED" ? (run.startedAt ?? "") : "~";
+}
+
+/**
+ * Each check's latest run, as GitHub's merge box shows it. A workflow that runs again on the same
+ * commit (the PR title check runs on every title edit) leaves its earlier run in the rollup, where
+ * an old failure or cancellation would otherwise still count against the commit.
+ */
+export function latestChecks(rollup: RollupCheck[]): RollupCheck[] {
+  const runs = new Map<string, CheckRun>();
+
+  for (const check of rollup) {
+    if (!("context" in check)) {
+      const key = `${check.workflowName}\n${check.name}`;
+      const seen = runs.get(key);
+
+      if (!seen || startOf(check) >= startOf(seen)) {
+        runs.set(key, check);
+      }
+    }
+  }
+
+  return [...rollup.filter((check) => "context" in check), ...runs.values()];
+}
+
+function checkOutcome(check: RollupCheck): Check {
   if ("context" in check) {
     return { name: check.context, outcome: statusOutcome(check.state) };
   }
@@ -148,12 +186,12 @@ export function codexReviewOf(
   };
 }
 
-async function gh(args: string[]): Promise<string> {
+export async function gh(args: string[]): Promise<string> {
   const { stdout } = await execFileAsync("gh", args, { encoding: "utf8" });
   return stdout;
 }
 
-function repositoryOf(url: string): string {
+export function repositoryOf(url: string): string {
   return new URL(url).pathname.split("/").slice(1, 3).join("/");
 }
 
@@ -186,7 +224,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
         "view",
         ...(pr ? [pr] : []),
         "--json",
-        "baseRefName,body,closingIssuesReferences,createdAt,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,url",
+        "baseRefName,body,closingIssuesReferences,createdAt,headRefName,headRefOid,isDraft,mergeable,number,state,statusCheckRollup,title,url",
       ]),
     ),
   );
@@ -243,6 +281,8 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
     .filter(Boolean)
     .map((line) => issueCommentSchema.parse(JSON.parse(line)));
 
+  const readyTimes = readyOutput.split("\n").filter(Boolean);
+
   const codexRequested = codexRequestedAt({
     comments,
     openedAt: view.createdAt,
@@ -250,7 +290,7 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
       .map((run) => run.createdAt)
       .toSorted()
       .at(0),
-    readyTimes: readyOutput.split("\n").filter(Boolean),
+    readyTimes,
   });
 
   const codex = codexReviewOf(comments, codexRequested);
@@ -270,22 +310,26 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
       ? ["Codex"]
       : [];
 
-  const checks = view.statusCheckRollup.map((check) => checkOutcome(check));
+  const checks = latestChecks(view.statusCheckRollup).map((check) => checkOutcome(check));
 
   return {
+    baseRef: view.baseRefName,
     body: view.body,
     checks,
     closesIssues: view.closingIssuesReferences.length > 0,
     conflicts: view.mergeable === "CONFLICTING",
+    headRef: view.headRefName,
     headSha: view.headRefOid,
     isDraft: view.isDraft,
     number: view.number,
     open: view.state === "OPEN",
+    readyAt: readyTimes.toSorted().at(-1) ?? view.createdAt,
     requiredChecks,
     reviewersNotStarted: codex.started || reviewersWorking.length > 0 ? [] : ["Codex"],
     reviewersWorking,
     runningWorkflows: runs.filter((run) => run.status !== "completed").map((run) => run.name),
     secondsSinceReviewRequested: Math.round((Date.now() - codexRequested) / 1000),
+    title: view.title,
     unresolvedThreads,
     url: view.url,
   };

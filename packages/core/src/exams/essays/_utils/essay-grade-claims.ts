@@ -1,16 +1,15 @@
 import "server-only";
 import { setTimeout as wait } from "node:timers/promises";
 import { type Attempt, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { ANSWER_GRADE_CLAIM_TTL_MS } from "../../../learner/_utils/answer-grade-rules";
 import { getWritingAttemptId } from "./writing-attempt-id";
 
 const CLAIM_LOCK_NAMESPACE = 51_883;
 
-const CLAIM_TTL_MS = 360_000;
-
 const CLAIM_POLL_MS = 500;
 
 function getLiveSince(now: Date): Date {
-  return new Date(now.getTime() - CLAIM_TTL_MS);
+  return new Date(now.getTime() - ANSWER_GRADE_CLAIM_TTL_MS);
 }
 
 async function lockClaims(transaction: TransactionClient, userId: string): Promise<void> {

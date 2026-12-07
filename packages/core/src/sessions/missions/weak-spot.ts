@@ -1,14 +1,12 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { type findActiveSubscription } from "../../auth/subscription";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { getAreaPreparations } from "../../preparation/area-preparation";
 import { type MissionFactBlock, toBlockPick } from "./block-candidates";
 import { MISSION_RULES, type MissionPick } from "./catalog";
-
-const WEEK_DAYS = 7;
 
 export async function weakSpotCandidate({
   blocks,
@@ -50,7 +48,7 @@ export async function weakSpotCandidate({
   const areas = getAreaPreparations({
     ...inputs,
     now,
-    weekAgo: new Date(now.getTime() - WEEK_DAYS * MS_PER_DAY),
+    weekAgo: new Date(now.getTime() - MS_PER_WEEK),
   });
 
   const area = areas.areas.find(

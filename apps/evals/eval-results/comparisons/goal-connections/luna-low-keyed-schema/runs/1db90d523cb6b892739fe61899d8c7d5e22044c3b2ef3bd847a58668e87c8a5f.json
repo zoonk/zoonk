@@ -1,0 +1,19 @@
+{
+  "caseId": "pt-anemia-insuficiencia-cardiaca",
+  "challenger": {
+    "costUsd": 0.0006614749999999999,
+    "durationMs": 5823.4435,
+    "hash": "970fa5572e19564781fe273f17c159a61adead69daa686156b216df79d35ab1f",
+    "systemPromptHash": "675ed9960892961bc060c6e1472c0e805d82a6c3a9d9099bcc7fce036fef91f8",
+    "userPromptHash": "b5de683c10885ec40d94e06b91691712503949b0980ff109e5593beb98ca1853"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.0006115000000000001,
+    "durationMs": 6259.520209,
+    "hash": "93c45dfa117ecac4e8049fdfc9437c405c63df8b80cf9c95fd336b69088a78a1",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "b5de683c10885ec40d94e06b91691712503949b0980ff109e5593beb98ca1853"
+  },
+  "run": 1
+}

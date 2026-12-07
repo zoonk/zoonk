@@ -597,6 +597,63 @@
     }
   },
   {
+    "id": "activity-combinationGrid-filled",
+    "missed": {
+      "answer": { "cells": ["Pp", "pp", "pp", "pp"], "kind": "grid" },
+      "kind": "activity"
+    },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "kind": "choice",
+          "options": [
+            {
+              "id": "o0",
+              "isCorrect": false,
+              "reason": "That's the white share when both parents are Pp. Here one parent is pp.",
+              "text": "1 in 4",
+              "value": 0.25
+            },
+            {
+              "id": "o1",
+              "isCorrect": true,
+              "reason": "2 of the 4 squares are pp, and only pp grows white.",
+              "text": "1 in 2",
+              "value": 0.5
+            },
+            {
+              "id": "o2",
+              "isCorrect": false,
+              "reason": "That's the purple share when both parents are Pp.",
+              "text": "3 in 4",
+              "value": 0.75
+            }
+          ],
+          "question": "What share of the seeds grow white flowers?"
+        },
+        "fields": {
+          "columns": { "label": "White parent", "values": ["p", "p"] },
+          "rows": { "label": "Purple parent", "values": ["P", "p"] },
+          "rule": "alleles",
+          "title": "Flower color",
+          "traits": { "dominant": "Purple", "recessive": "White" }
+        },
+        "prompt": "Cross a purple Pp pea with a white pp pea.",
+        "template": "combinationGrid"
+      },
+      "id": "preview-activity-combinationGrid",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
     "id": "activity-labeledDiagram",
     "missed": {
       "answer": {
@@ -800,6 +857,38 @@
   {
     "id": "activity-codeRunner",
     "missed": { "answer": { "kind": "output", "output": "0" }, "kind": "activity" },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "range(1, 101) stops before 101, so the loop adds 1 through 100 and prints 5050.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "editableLines": [2],
+          "expectedOutput": "5050",
+          "language": "python",
+          "mistakes": [{ "feedback": "range stops before its end.", "output": "4950" }],
+          "solution": "total = 0\nfor n in range(1, 101):\n    total += n\nprint(total)",
+          "starterCode": "total = 0\nfor n in range(1, 100):\n    total += n\nprint(total)"
+        },
+        "prompt": "Fix the loop so it adds every whole number from 1 to 100.",
+        "template": "codeRunner"
+      },
+      "id": "preview-activity-codeRunner",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
+    "id": "activity-codeRunner-starterRun",
+    "missed": { "answer": { "kind": "output", "output": "4950" }, "kind": "activity" },
     "step": {
       "citation": null,
       "content": {
@@ -1491,6 +1580,57 @@
     }
   },
   {
+    "id": "activity-sourceComparison-wrongMark",
+    "missed": { "answer": { "ids": ["p2", "p1b"], "kind": "selection" }, "kind": "activity" },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "Each writer says the other side fired first: the captain blames the regulars, the officer the rebels.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "markPrompt": "Mark one phrase in each account.",
+          "sources": [
+            {
+              "author": "A colonial captain",
+              "citation": { "title": "Deposition of John Parker", "year": 1775 },
+              "date": "April 1775",
+              "excerpt": "The regulars fired on us without any provocation.",
+              "id": "parker",
+              "passages": [
+                { "id": "p1", "isTarget": true, "text": "The regulars fired on us" },
+                { "id": "p1b", "isTarget": false, "text": "without any provocation." }
+              ]
+            },
+            {
+              "author": "A British officer",
+              "citation": { "title": "Report of John Pitcairn", "year": 1775 },
+              "date": "April 1775",
+              "excerpt": "Some of the rebels fired first from behind a wall.",
+              "id": "pitcairn",
+              "passages": [
+                { "id": "p2", "isTarget": true, "text": "the rebels fired first" },
+                { "id": "p2b", "isTarget": false, "text": "from behind a wall." }
+              ]
+            }
+          ]
+        },
+        "prompt": "Mark who each eyewitness says fired first.",
+        "template": "sourceComparison"
+      },
+      "id": "preview-activity-sourceComparison",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
     "id": "activity-timeline",
     "missed": { "answer": { "ids": ["moon", "cleo"], "kind": "order" }, "kind": "activity" },
     "step": {
@@ -1712,9 +1852,43 @@
     }
   },
   {
+    "id": "activity-combinationGrid-fillTheSquare",
+    "missed": {
+      "answer": { "cells": ["pp", "Pp", "pp", "pp"], "kind": "grid" },
+      "kind": "activity"
+    },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "Each square takes one allele from each parent.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "columns": { "label": "White parent", "values": ["p", "p"] },
+          "rows": { "label": "Purple parent", "values": ["P", "p"] },
+          "rule": "alleles",
+          "title": "Flower color",
+          "traits": { "dominant": "Purple", "recessive": "White" }
+        },
+        "prompt": "Cross a purple Pp pea with a white pp pea.",
+        "template": "combinationGrid"
+      },
+      "id": "preview-activity-combinationGrid-fillTheSquare",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
     "id": "activity-combinationGrid-timesTable",
     "missed": {
-      "answer": { "cells": ["4", "6", "3", "6", "9", "4", "8", "12"], "kind": "grid" },
+      "answer": { "cells": ["4", "4", "6", "3", "6", "9", "4", "8", "12"], "kind": "grid" },
       "kind": "activity"
     },
     "step": {

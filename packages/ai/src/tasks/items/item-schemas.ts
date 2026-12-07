@@ -1,7 +1,7 @@
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { imageRequestSchema } from "../images/image-request-schema";
-import { lessonVisualSchema } from "../visuals/visual-schema";
+import { writtenVisualSchema } from "../visuals/visual-schema";
 
 /** Matches the `ItemFormat` database enum. */
 const ITEM_FORMATS = [
@@ -56,7 +56,7 @@ export const numericEntrySchema = z.object({
 
 export type NumericEntry = z.infer<typeof numericEntrySchema>;
 
-const visual = lessonVisualSchema.nullable();
+const visual = writtenVisualSchema.nullable();
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the situation and question come before the answers. */
 const multipleChoiceItem = z.object({

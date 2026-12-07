@@ -1,3 +1,4 @@
+import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import {
   type ChartVisual,
@@ -11,6 +12,9 @@ import { formatWithUnit } from "@zoonk/utils/math-answer";
 import { normalizeString, replaceEmDashes, segmentWords } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { findUnrenderedText } from "@zoonk/utils/unrendered-text";
+import { drawWrittenVisual } from "../quality/_utils/drawn-visuals";
+import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
+import { type DataTables } from "../quality/_utils/table-cells";
 import { getChartProblems } from "../quality/_utils/visual-references";
 import { normalizeMapVisual } from "../quality/map-visuals";
 
@@ -31,8 +35,8 @@ function repairVisual({
   visual,
 }: {
   language: string;
-  visual: LessonVisual | null;
-}): LessonVisual | null {
+  visual: WrittenItemSet["visual"];
+}): WrittenItemSet["visual"] {
   return visual?.kind === "map" ? normalizeMapVisual({ language, visual }) : visual;
 }
 
@@ -58,17 +62,35 @@ export function repairWrittenItemSet({
   };
 }
 
+export type DrawnItemSet = Omit<WrittenItemSet, "visual"> & { visual: LessonVisual | null };
+
+/** A stimulus that names a source it wasn't drawn from, or cells it can't draw, fails the set. */
+export function drawWrittenItemSet({ set, tables }: { set: WrittenItemSet; tables: DataTables }): {
+  problems: string[];
+  set: DrawnItemSet;
+  table: ConfirmedDataTable | null;
+} {
+  if (!set.visual) {
+    return { problems: [], set: { ...set, visual: null }, table: null };
+  }
+
+  const drawn = drawWrittenVisual({ tables, visual: set.visual });
+
+  return { problems: drawn.problems, set: { ...set, visual: drawn.visual }, table: drawn.table };
+}
+
 function normalizeEvidence(text: string): string {
   return normalizeString(text).replace(/[.…]+$/u, "");
 }
 
-function checkStimulus({ language, set }: { language: string; set: WrittenItemSet }): string[] {
+function checkStimulus({ language, set }: { language: string; set: DrawnItemSet }): string[] {
   const words = segmentWords(set.text).length;
   const limits = WORD_LIMITS[set.kind];
 
   return [
     set.kind === "chart" && !set.visual && "A chart set has no chart.",
     set.visual ? getChartProblems({ language, visual: set.visual }) : [],
+    findUnboundSourceCredit({ texts: [set.title ?? "", set.text], visual: set.visual }),
     set.kind !== "chart" && findPlaceholderText(set.text),
     words < limits.min && `The ${set.kind} has ${words} words, fewer than ${limits.min}.`,
     words > limits.max && `The ${set.kind} has ${words} words, more than ${limits.max}.`,
@@ -165,7 +187,7 @@ function hasEvidence({
 }: {
   evidence: string;
   language: string;
-  set: WrittenItemSet;
+  set: DrawnItemSet;
 }): boolean {
   const visual = set.visual;
   const quoted = normalizeEvidence(evidence);
@@ -189,7 +211,7 @@ function checkQuestion({
 }: {
   language: string;
   question: WrittenItemSet["questions"][number];
-  set: WrittenItemSet;
+  set: DrawnItemSet;
   skillCount: number;
 }): string[] {
   return [
@@ -208,7 +230,7 @@ export function checkWrittenItemSet({
   skillCount,
 }: {
   language: string;
-  set: WrittenItemSet;
+  set: DrawnItemSet;
   skillCount: number;
 }): ItemSetCheck {
   const questions = set.questions.map((question) =>

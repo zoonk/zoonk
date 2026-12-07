@@ -3,12 +3,12 @@
 {
   "questions_correct": "dd1a0e63ea70646e75930076d1b83692b0ad037fc27ac147ff92e5216303943c",
   "questions_dont_know_yet": "d71fcb0b55415b7b9f168ac94a043d1ce28aae0a84514b2a4dd9450209a1d34e",
-  "questions_drill_no_guessing": "5acfde2f7461f0587ad11309107ba5758b6ceb421fd653c93cd9ddf832429658",
+  "questions_drill_no_guessing": "925efa881bd487407a624c23db4057720af2c169eee1e2d261899e705fc01889",
   "questions_drill_not_sure": "e030ccffcbfaea93ef84aaf6ab7674d350c45931cb158ea96d4c7759d33db7d4",
   "questions_drill_not_sure_praise": "78f8f8d4e3f126bfb114f4ccff54fc5de1990ec50fa138dbf5e82c2d9820b9c1",
   "questions_drill_open_lesson": "6bb6957d5fd122c6a30802eacc461471a9a8ac2eaf0db060a64b157aa772d037",
   "questions_drill_redo": "c4351570328c5307cbf4ab2e01bcef30bde19cc1710b313d6c72831fa617f37b",
-  "questions_drill_spot_the_trap": "6e91ebaff6f6938c838d9522d3f5fcd0b876db911099b394f44d9d8bebc88d3d",
+  "questions_drill_spot_the_trap": "eb9f265ddff1ea87dd539856881e6460cdb918f7b7de3b625c74c7aa7cd5ce4c",
   "questions_drill_start": "7c565608d2ac13fe4360f2d20b21d0368d4ffba91671fab56a83d3f58f205419",
   "questions_drill_trap": "88c96f0974a860560d30231b5f3d0457c6f9e659ac36fa3478ff4a7865d69fe2",
   "questions_entry_decimals": "a4aaadf164b9ae8c45dd267bfad9f5a94fda06709511a005c276c2c32108df41",
@@ -35,7 +35,7 @@
   "questions_place_right": "340f7233ff2d4031ae9acaeb99bacf1cc48c565c0bb89a5c158c32c2a45d168d",
   "questions_place_wrong": "51e5cf95fb542a3db3665f88e0b8d883db56a0804c09c08be843c88382f600e9",
   "questions_placement_note": "8a1fd72bdc8e970a1d55728a32fb424f6098d27147a4e926459b873307b55912",
-  "questions_quoted_source": "435c2c9a578d2ab629c3c384b866e72ffb103f9578259fc81990e321d8724f47",
+  "questions_quoted_source": "4f737f4bfaa63eb0a46d0fdf2863f473da34f70dd06f9018176d01941cee095b",
   "questions_read_again": "f597e45e8ecf55495e0f3ac218cdf94772fa864ce45eaab0aafd4f60590c5768",
   "questions_result": "07e82c87677694881bd451fb8b6148182e2b0996b66cf4b07760c274d7ed6792",
   "questions_right": "9b10dbf6d9c437b0430f7fe9e067cbf5702484bdb818d4bf6aa5b2cd4ea44238",
@@ -93,7 +93,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_left_blank">Keine Antwort</string>
     <string name="questions_dont_know_yet">Das weiß ich noch nicht</string>
     <string name="questions_right_answer">Richtige Antwort: %1$s</string>
-    <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Ergebnis</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
@@ -108,10 +107,9 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_map">Frage %1$d von %2$d auf dieser Karte</string>
     <string name="questions_set_place_text">Frage %1$d von %2$d zu diesem Text</string>
     <string name="questions_placement_note">Wir stimmen deinen Plan genauer ab. Eine falsche Antwort wird hier nicht als Fehler gespeichert.</string>
-    <!-- %1$s names the exam and year the question was printed in. -->
-    <string name="questions_quoted_source">Frage aus einer früheren Prüfung · %1$s</string>
-    <string name="questions_drill_spot_the_trap">Hier versteckt sich eine Falle. Finde sie, bevor du antwortest.</string>
-    <string name="questions_drill_no_guessing">Antworte nur, wenn du sicher bist. Es ist okay zu sagen, dass du unsicher bist.</string>
+    <string name="questions_quoted_source">Frage aus einer früheren Prüfung · %1$s</string>
+    <string name="questions_drill_spot_the_trap">Hier gibt es eine Falle. Finde sie, bevor du antwortest.</string>
+    <string name="questions_drill_no_guessing">Antworte nur, wenn du dir sicher bist. Es ist okay zu sagen, dass du unsicher bist.</string>
     <string name="questions_drill_start">Fragen starten</string>
     <string name="questions_drill_not_sure_praise">Gut entschieden. Zu sagen, dass du unsicher bist, ist besser als zu raten.</string>
     <string name="questions_drill_trap">Die Falle:</string>

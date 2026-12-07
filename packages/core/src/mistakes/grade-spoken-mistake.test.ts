@@ -12,7 +12,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { judgeHears } from "../_test-utils/pronunciation-judge";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
@@ -21,7 +21,9 @@ import { getUsageRule } from "../entitlements/limits";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
 import { gradeSpokenAnswer } from "../library/language/grade-spoken-answer";
 import { matchSpokenAnswer } from "../library/language/spoken-answer-match";
+import { moveOnFromHeldTakes } from "../spoken-takes/_test-utils/move-on";
 import { answerMistakePractice } from "./answer-mistake-practice";
+import { finishMistakePractice } from "./finish-mistake-practice";
 import { getMistakePractice } from "./get-mistake-practice";
 import { loadMistakeReplay } from "./mistake-replay";
 
@@ -325,6 +327,15 @@ describe("Original notebook questions", () => {
     await expect(record(recording)).resolves.toStrictEqual(first);
     expect(gradingTranscriptions()).toHaveLength(1);
     await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(1);
+    await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(0);
+
+    const heldId = first.status === "graded" ? first.grade.disputeId : null;
+    assert(heldId);
+
+    await expect(
+      finishMistakePractice({ answerIds: [heldId], blockId: block.id, timeZone: "UTC" }),
+    ).resolves.toMatchObject({ status: "ready" });
+
     await expect(prisma.attempt.count({ where: { userId } })).resolves.toBe(1);
 
     await expect(
@@ -338,6 +349,8 @@ describe("Original notebook questions", () => {
 
     expect(gradingTranscriptions()).toHaveLength(2);
     await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(2);
+
+    await moveOnFromHeldTakes(userId);
 
     const [attempts, skillStates] = await Promise.all([
       prisma.attempt.findMany({ orderBy: { answeredAt: "asc" }, where: { userId } }),

@@ -6,7 +6,7 @@ import { buildProviderOptions } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { CHALLENGE_MODELS } from "./challenge-models";
-import { type ChallengePlan, getChallengeSystemPrompt } from "./challenge-plan";
+import { type BoundChallengePlan, getChallengeSystemPrompt } from "./challenge-plan";
 import { describePlanForScript } from "./challenge-plan-paths";
 import { type ChallengeCaseParams, challengePanelSchema } from "./challenge-schema";
 import promptTemplate from "./challenge-script.prompt.md";
@@ -17,7 +17,7 @@ function idEnum(ids: readonly string[]) {
 }
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what's said before a pick comes before the choices and what follows them. */
-function buildChallengeScriptSchema(plan: ChallengePlan) {
+function buildChallengeScriptSchema(plan: BoundChallengePlan) {
   const from = idEnum(plan.team.map((slot) => slot.id)) ?? z.string();
   const meter = idEnum(plan.meters.map((item) => item.id)) ?? z.string();
   const skill = idEnum(plan.skills.map((item) => item.id)) ?? z.string();
@@ -78,11 +78,11 @@ export type ChallengeScriptParams = Pick<
   | "speed"
   | "variant"
   | "useFallback"
-> & { plan: ChallengePlan };
+> & { plan: BoundChallengePlan };
 
 function buildUserPrompt({ plan, ...params }: ChallengeScriptParams): string {
   return [
-    `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
+    `LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}`,
     formatLocalContext({ country: params.country, language: params.language }).trim(),
     `LEVEL: ${params.level}`,
     `COURSE_TITLE: ${params.courseTitle}`,

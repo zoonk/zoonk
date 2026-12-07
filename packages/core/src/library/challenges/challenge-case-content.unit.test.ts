@@ -22,11 +22,25 @@ function withStrongestFirst(written: WrittenCase): WrittenCase {
 }
 
 function choiceIdsByNode(written: WrittenCase): string[][] {
-  const { content } = checkWrittenChallenge({ language: "en", variant: "work", written });
+  const { content } = checkWrittenChallenge({
+    language: "en",
+    tables: [],
+    variant: "work",
+    written,
+  });
+
   return content?.nodes.map((node) => node.choices.map((choice) => choice.id)) ?? [];
 }
 
 describe(checkWrittenChallenge, () => {
+  it("refuses a source credit on a challenge without a visual", () => {
+    const written = { ...writtenChallengeCaseFixture(), summary: ["Quelle: IBGE"] };
+
+    expect(
+      checkWrittenChallenge({ language: "de", tables: [], variant: "work", written }).problems,
+    ).toStrictEqual([expect.stringContaining("Quelle: IBGE")]);
+  });
+
   it("round-trips a decision's plot and leaves other decisions without a visual", () => {
     const written = writtenChallengeCaseFixture();
 
@@ -34,6 +48,7 @@ describe(checkWrittenChallenge, () => {
 
     const { content } = checkWrittenChallenge({
       language: "en",
+      tables: [],
       variant: "work",
       written: {
         ...written,
@@ -61,6 +76,7 @@ describe(checkWrittenChallenge, () => {
 
     const missing = checkWrittenChallenge({
       language: "de",
+      tables: [],
       variant: "work",
       written: { ...written, nodes },
     });
@@ -77,7 +93,8 @@ describe(checkWrittenChallenge, () => {
     };
 
     expect(
-      checkWrittenChallenge({ language: "de", variant: "work", written: withChart }).problems,
+      checkWrittenChallenge({ language: "de", tables: [], variant: "work", written: withChart })
+        .problems,
     ).toStrictEqual([]);
 
     const endings = withChart.endings.map((ending, index) =>
@@ -85,8 +102,12 @@ describe(checkWrittenChallenge, () => {
     );
 
     expect(
-      checkWrittenChallenge({ language: "de", variant: "work", written: { ...withChart, endings } })
-        .problems,
+      checkWrittenChallenge({
+        language: "de",
+        tables: [],
+        variant: "work",
+        written: { ...withChart, endings },
+      }).problems,
     ).toStrictEqual([expect.stringContaining("the ending shows neither")]);
   });
 
@@ -102,6 +123,7 @@ describe(checkWrittenChallenge, () => {
 
     const { problems } = checkWrittenChallenge({
       language,
+      tables: [],
       variant: "work",
       written: { ...written, nodes },
     });
@@ -135,6 +157,7 @@ describe(checkWrittenChallenge, () => {
 
     const checked = checkWrittenChallenge({
       language: "pt",
+      tables: [],
       variant: "work",
       written: withMap(misplaced),
     });
@@ -154,8 +177,12 @@ describe(checkWrittenChallenge, () => {
     };
 
     expect(
-      checkWrittenChallenge({ language: "pt", variant: "work", written: withMap(unknown) })
-        .problems,
+      checkWrittenChallenge({
+        language: "pt",
+        tables: [],
+        variant: "work",
+        written: withMap(unknown),
+      }).problems,
     ).toStrictEqual([
       expect.stringContaining(
         'Decision "start": The map\'s region "BR-SP" (São Paulo) isn\'t on the `brazil-regions` map',
@@ -170,8 +197,12 @@ describe(checkWrittenChallenge, () => {
     );
 
     expect(
-      checkWrittenChallenge({ language: "pt", variant: "work", written: { ...written, nodes } })
-        .problems,
+      checkWrittenChallenge({
+        language: "pt",
+        tables: [],
+        variant: "work",
+        written: { ...written, nodes },
+      }).problems,
     ).toStrictEqual([expect.stringContaining("points at a chart or map but shows none")]);
   });
 
@@ -179,7 +210,13 @@ describe(checkWrittenChallenge, () => {
     "rejects a one-line drawing in learner text (%s)",
     (drawing) => {
       const written = { ...writtenChallengeCaseFixture(), summary: [drawing] };
-      const checked = checkWrittenChallenge({ language: "en", variant: "work", written });
+
+      const checked = checkWrittenChallenge({
+        language: "en",
+        tables: [],
+        variant: "work",
+        written,
+      });
 
       expect(checked.content).toBeNull();
       expect(checked.problems).toStrictEqual([expect.stringContaining("with characters")]);
@@ -188,7 +225,13 @@ describe(checkWrittenChallenge, () => {
 
   it("doesn't keep the strongest choice first in every decision", () => {
     const written = withStrongestFirst(writtenChallengeCaseFixture());
-    const { content } = checkWrittenChallenge({ language: "en", variant: "work", written });
+
+    const { content } = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "work",
+      written,
+    });
 
     expect(written.nodes.every((node) => node.choices[0]?.quality === "strong")).toBe(true);
 
@@ -245,7 +288,12 @@ describe(checkWrittenChallenge, () => {
       panels: [{ ...panel, metrics: [plot] }],
     };
 
-    const checked = checkWrittenChallenge({ language: "en", variant: "work", written: drawn });
+    const checked = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "work",
+      written: drawn,
+    });
 
     expect(checked.content).toBeNull();
 

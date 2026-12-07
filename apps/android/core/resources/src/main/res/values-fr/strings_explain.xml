@@ -9,11 +9,11 @@
   "explain_load_failed": "1c7253fc32a876c6ede27d523c6a1199d83a54fee96c88995a95de06f00d2136",
   "explain_now_you_know": "fb2da0e3164c50585e5057ba2c110e928b1cf25f4557919d3d2477fb90ac7e0a",
   "explain_one_question": "ed8ef4a0e0d3bfb194dcac9d8eaa30e3611a63198c206f50047cbf9a873d6d66",
-  "explain_phase_find": "720e80d3934384e9e787f04bba40837c413bf81a0b3c8d903260bd1a70dc6de8",
-  "explain_phase_find_line": "91d08fadcf3c56b47d46f08a2c9353b876b5e696568f601d8b798cd51a557100",
+  "explain_phase_find": "8bed8df8a60178a3f1be6e1fa797054604b53aa88252b722d33ed535e90c2353",
+  "explain_phase_find_line": "6dcaeec501109137528d22a2e6878d7fdd0693c9dfa4828cedd8a1782dc3ce02",
   "explain_phase_read": "9839519e1ea39f0e838a89eb94c173ba31e68b4bfba20bccbeb24f1a1e6db1db",
   "explain_phase_read_line": "bf19a0fa15702a0e4c470b3b4880090395f02a2c75303cea61a4354e5a83a5cb",
-  "explain_phase_write": "67cc2226eb7a28a734b082d0930315a17542568a0bd15a5253e4f3d8c27e461f",
+  "explain_phase_write": "0748d4fbf66a5d8e38b7a519b66df29e3685188f4d27535b15015ce2e53cfe94",
   "explain_phase_write_line": "cb70042f3399f52b1795df871e7385a2d3203614298655797219bb25af3e6a5c",
   "explain_phase_write_review": "15b2594e1bbd4e15bc147d61596796725d10754100a5433eaaafe150c25083cc",
   "explain_quick": "725ca3d9983f520e52749f63437b6f7bf62a7b89f4723c2f96b639a887728fa9",
@@ -29,9 +29,9 @@
     <string name="explain_writing">Préparation de ton explication</string>
     <string name="explain_phase_read">Lecture de ta question</string>
     <string name="explain_phase_read_line">Lecture de ta question…</string>
-    <string name="explain_phase_find">Vérification des questions déjà posées</string>
-    <string name="explain_phase_find_line">Recherche d’une explication adaptée…</string>
-    <string name="explain_phase_write">Préparation d’environ 5 courts écrans</string>
+    <string name="explain_phase_find">Vérification si la question a déjà été posée</string>
+    <string name="explain_phase_find_line">Recherche d’une explication correspondante…</string>
+    <string name="explain_phase_write">Préparation d’environ 5 écrans courts</string>
     <string name="explain_phase_write_line">Préparation de l’écran %1$d…</string>
     <string name="explain_phase_write_review">Vérification des faits…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->

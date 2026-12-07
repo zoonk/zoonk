@@ -31,6 +31,7 @@ sealed interface LessonVisual {
         val unit: String? = null,
         val axisStart: Double? = null,
         val source: String? = null,
+        val sourceUrl: String? = null,
     ) : LessonVisual {
         @Serializable
         enum class Kind {
@@ -71,6 +72,7 @@ sealed interface LessonVisual {
         val yUnit: String? = null,
         val references: List<Reference> = emptyList(),
         val source: String? = null,
+        val sourceUrl: String? = null,
     ) : LessonVisual {
         @Serializable
         enum class Mark {
@@ -117,6 +119,7 @@ sealed interface LessonVisual {
         val classes: List<Class>,
         val unit: String? = null,
         val source: String? = null,
+        val sourceUrl: String? = null,
     ) : LessonVisual {
         @Serializable
         enum class Scale {

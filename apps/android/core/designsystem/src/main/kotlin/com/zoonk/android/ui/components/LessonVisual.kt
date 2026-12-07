@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,7 +48,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.format.formatVisualValue
 import com.zoonk.android.ui.format.isAttachedUnit
 import com.zoonk.android.ui.format.moneyUnit
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -82,17 +81,17 @@ private fun ChartVisual(
     visual: LessonVisual.Chart,
     modifier: Modifier,
 ) {
-    ChartCard(visual.title, visual.source, modifier) {
+    ChartCard(visual.title, modifier) {
         if (visual.series.size > 1) Legend(visual)
         Plot(visual)
+        DataNote(visual.source, url = visual.sourceUrl)
     }
 }
 
-/** A chart's card: its title, the drawing and the data's source; [action] is one button at the end of the title's row, such as a map's enlarge button. */
+/** A chart's card: its title and content; [action] is one button at the end of the title's row, such as a map's enlarge button. */
 @Composable
 internal fun ChartCard(
     title: String,
-    source: String?,
     modifier: Modifier,
     action: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
@@ -109,13 +108,6 @@ internal fun ChartCard(
                 action?.let { Box(Modifier.align(Alignment.TopEnd).offset(x = ACTION_PULL, y = -ACTION_PULL)) { it() } }
             }
             content()
-            source?.let {
-                Text(
-                    text = stringResource(R.string.visual_source, it),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
         }
     }
 }
@@ -247,7 +239,7 @@ private fun chartSummary(
             visual.categories.mapIndexed { index, category ->
                 val values =
                     visual.series.joinToString(", ") { series ->
-                        val value = formatAmount(series.values.getOrElse(index) { 0.0 }, locale, visual.unit)
+                        val value = formatVisualValue(series.values.getOrElse(index) { 0.0 }, locale, visual.unit)
                         if (visual.series.size > 1) resources.getString(R.string.visual_chart_series_value, series.name, value) else value
                     }
                 resources.getString(R.string.visual_chart_point, category, values)
@@ -306,9 +298,14 @@ private fun plotLayout(
 
     val categoryLines =
         if (visual.chart == LessonVisual.Chart.Kind.Bar) {
-            uprightBarLabels(band, visual.categories, labelWidth)
-                ?.takeIf { barsFitSideBySide(band, visual.series.size, with(text.density) { 1.dp.toPx() }) }
-                ?.let { CategoryLabels(it, 1) }
+            uprightBarLabels(
+                band = band,
+                categories = visual.categories,
+                series = visual.series.size,
+                widestValue = axis.widestValue,
+                dp = with(text.density) { 1.dp.toPx() },
+                width = labelWidth,
+            )?.let { CategoryLabels(it, 1) }
         } else {
             categoryLabels(band, visual.categories, labelWidth)
         }
@@ -336,7 +333,16 @@ private class ValueAxis(
             ticks.zip(formatTicks(ticks, text.locale, unit = visual.numberUnit).map(text::label))
         }
 
-    val valueLabels = visual.series.map { series -> series.values.map { text.value(formatAmount(it, text.locale, visual.numberUnit)) } }
+    val valueLabels =
+        visual.series.map { series ->
+            series.values.map {
+                text.value(
+                    formatVisualValue(it, text.locale, visual.numberUnit),
+                )
+            }
+        }
+
+    val widestValue = valueLabels.flatten().maxOfOrNull { it.size.width } ?: 0
 }
 
 private class UprightLayout(
@@ -375,25 +381,15 @@ private class UprightLayout(
     val group = band * GROUP_SHARE
     val barWidth = group / visual.series.size
 
-    /** Main's rule: a bar's value stands over it only while bars are wide enough that neighbors' values don't touch. */
     val valueLabels: List<List<TextLayoutResult>>? =
-        axis.valueLabels.takeIf { labels ->
-            val bars = visual.chart == LessonVisual.Chart.Kind.Bar
-            val room = if (bars) barWidth else band
-            val wideEnough =
-                if (bars) {
-                    barWidth >= with(text.density) { MIN_LABEL_WIDTH.toPx() }
-                } else {
-                    visual.series.size == 1 &&
-                        band >= with(text.density) { MIN_POINT_LABEL_BAND.toPx() }
-                }
-            wideEnough && labels.flatten().all { it.size.width <= room }
+        axis.valueLabels.takeIf {
+            visual.chart == LessonVisual.Chart.Kind.Bar ||
+                (visual.series.size == 1 && band >= with(text.density) { MIN_POINT_LABEL_BAND.toPx() } && axis.widestValue <= band)
         }
 
     fun center(index: Int): Float = left + band * index + band / 2
 }
 
-/** Bars on their side, each full name above its category's bars, for names that don't fit under upright bars. */
 private class SidewaysLayout(
     val visual: LessonVisual.Chart,
     val width: Float,
@@ -405,7 +401,7 @@ private class SidewaysLayout(
     val names = visual.categories.map { text.wrappedLabel(it, width) }
 
     val valueLabels: List<List<TextLayoutResult>>? =
-        axis.valueLabels.takeIf { labels -> (labels.flatten().maxOfOrNull { it.size.width } ?: 0) + gap <= width * VALUE_SHARE }
+        axis.valueLabels.takeIf { axis.widestValue + gap <= width * VALUE_SHARE }
 
     // Grows with the font, so a large font's value labels beside neighboring bars don't overlap.
     val thickness = max(with(text.density) { SIDEWAYS_BAR.toPx() }, (valueLabels?.flatten()?.maxOf { it.size.height } ?: 0) - barGap)
@@ -621,25 +617,16 @@ fun categoryLabels(
     return CategoryLabels(categories.map { wrapLabel(it, band * step, width) }, step)
 }
 
-/**
- * Upright bars share their category's band, so each series thins them; under [MIN_BAR_WIDTH] they're
- * slivers, and the chart lays its bars on their side instead (main's `fitsBarsSideBySide`). [dp] is one dp in pixels.
- */
-fun barsFitSideBySide(
-    band: Float,
-    series: Int,
-    dp: Float,
-): Boolean = band * GROUP_SHARE / series - 2 * BAR_INSET.value * dp >= MIN_BAR_WIDTH.value * dp
-
-/**
- * Each bar's name wrapped to stand under it, or null when one can't: a word wider than the bar, or more
- * than two lines. Every bar must keep its name, so such a chart lays its bars on their side instead.
- */
-fun uprightBarLabels(
+internal fun uprightBarLabels(
     band: Float,
     categories: List<String>,
+    series: Int,
+    widestValue: Int,
+    dp: Float,
     width: (String) -> Float,
 ): List<List<String>>? {
+    val barWidth = band * GROUP_SHARE / series
+    if (barWidth < MIN_BAR_VALUE_WIDTH.value * dp || widestValue > barWidth) return null
     if (categories.flatMap(::labelWords).any { width(it.trim()) > band }) return null
     return categories.map { wrapLabel(it, band, width) }.takeIf { labels -> labels.all { it.size <= UPRIGHT_NAME_LINES } }
 }
@@ -738,8 +725,7 @@ private val TIMELINE_DOT = 12.dp
 
 private const val GROUP_SHARE = 0.68f
 private val BAR_INSET = 1.dp
-private val MIN_BAR_WIDTH = 4.dp
-private val MIN_LABEL_WIDTH = 30.dp
+private val MIN_BAR_VALUE_WIDTH = 30.dp
 private val MIN_POINT_LABEL_BAND = 45.dp
 
 private const val UPRIGHT_NAME_LINES = 2

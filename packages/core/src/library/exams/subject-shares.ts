@@ -1,21 +1,18 @@
 import { isInPart, listSubjectGroups } from "@zoonk/utils/exam-groups";
-import { getSubjectShareFallback } from "../../exams/_utils/subject-share-fallback";
+import { sumKnown } from "../../exams/_utils/sum-known";
 import { listCountedSubjects } from "../../exams/choices/choice-groups";
 import { type ExamStructure, type ScoredPart } from "./blueprint-contract";
-import { coversSubject } from "./final-share-cover";
+import { coversPlace } from "./final-share-cover";
+import { type ShareTerm, listTermWeights, splitTerm } from "./final-share-weights";
 import { getPartMaxPoints } from "./part-points";
-import { getSubjectPoints } from "./subject-points";
+import { listSubjectParts } from "./subject-membership";
+import { type SubjectPlace, listScoredSubjectPlaces, listSubjectPlaces } from "./subject-places";
+import { findQualifyingPlace } from "./subject-questions";
 
 type Subject = ExamStructure["subjects"][number];
 
 const PERCENT = 100;
 
-type ShareGroup = { parts: readonly string[]; share: number; term: boolean };
-
-/**
- * The qualifying test that asks the subject, when no test that counts does: one named after it, or
- * the one that asks it when every test that asks it is qualifying.
- */
 function findQualifyingPart({
   structure,
   subject,
@@ -23,14 +20,11 @@ function findQualifyingPart({
   structure: ExamStructure;
   subject: Subject;
 }): ScoredPart | null {
-  const parts = structure.mock?.scoring.parts ?? [];
-  const qualifying = (name: string) => parts.find((part) => part.qualifying && part.name === name);
-  const groups = listSubjectGroups(subject).map((name) => qualifying(name));
-  const [first] = groups;
-
-  return (
-    qualifying(subject.name) ?? (first && groups.every((part) => part !== undefined) ? first : null)
+  const parts = listSubjectParts(subject).map((part) =>
+    findQualifyingPlace({ part, structure, subject }),
   );
+
+  return parts.every((part) => part !== undefined) ? (parts[0] ?? null) : null;
 }
 
 /** A qualifying test's subject adds nothing to the final score, but its minimum can eliminate. */
@@ -60,77 +54,71 @@ function getPassShare({ part, structure }: { part: ScoredPart; structure: ExamSt
   return max ? Math.min(1, minimum.value / max) : 1;
 }
 
-/**
- * A subject's own stated weight is a share of its own where no term of the final score covers it;
- * inside a term it counts when it fits the term's share (`splitTerm`).
- */
-function listShareGroups(structure: ExamStructure): ShareGroup[] {
-  const terms = structure.mock?.scoring.finalShares ?? [];
+function getTermMembers({
+  parts,
+  places,
+  structure,
+}: {
+  parts: readonly string[];
+  places: ReadonlyMap<Subject, SubjectPlace[]>;
+  structure: ExamStructure;
+}) {
+  const coveredPlaces = (subject: Subject) =>
+    places.get(subject)?.filter(({ part }) => coversPlace({ part, parts, subject })) ?? [];
 
-  const own = structure.subjects.flatMap((subject) =>
-    subject.weight !== null && !terms.some((term) => coversSubject({ parts: term.parts, subject }))
-      ? [{ parts: [subject.name], share: subject.weight, term: false }]
-      : [],
+  return [...places.keys()].flatMap((subject) => {
+    const own = coveredPlaces(subject);
+    const parent = structure.subjects.find((member) => member.name === subject.partOf);
+    const inherits = listSubjectGroups(subject).length === 0;
+
+    const nested =
+      inherits && parent && coveredPlaces(parent).length > 0 ? (places.get(subject) ?? []) : [];
+
+    const covered = own.length > 0 ? own : nested;
+
+    return covered.length > 0 ? [{ places: covered, subject }] : [];
+  });
+}
+
+function listShareTerms({
+  counted,
+  places,
+  structure,
+}: {
+  counted: ReadonlySet<Subject>;
+  places: ReadonlyMap<Subject, SubjectPlace[]>;
+  structure: ExamStructure;
+}): ShareTerm[] {
+  return (structure.mock?.scoring.finalShares ?? []).map(({ parts, share }) => {
+    const members = getTermMembers({ parts, places, structure });
+    return { counted: members.filter(({ subject }) => counted.has(subject)), members, share };
+  });
+}
+
+function splitShareTerms(structure: ExamStructure) {
+  const scoring = structure.subjects.filter(
+    (subject) => !isQualifyingSubject({ structure, subject }),
   );
 
-  return [...terms.map((term) => ({ parts: term.parts, share: term.share, term: true })), ...own];
+  const counted = new Set(listCountedSubjects(structure));
+
+  const places = new Map(
+    scoring.map((subject) => [subject, listScoredSubjectPlaces({ structure, subject })]),
+  );
+
+  const terms = listShareTerms({ counted, places, structure });
+  const weights = listTermWeights({ subjects: scoring, terms });
+
+  const contributions = terms.map((term) =>
+    splitTerm({ term, weights: weights.get(term) ?? new Map() }),
+  );
+
+  return { contributions, counted, places, scoring, terms };
 }
 
-/** Rounded weights, such as 0.33 and 0.17 of a 0.5 term, can miss its share by a little. */
-const SHARE_TOLERANCE = 0.01;
-
-/**
- * The weights a term's subjects state count when they fit its share, and the rest of the share goes
- * to its other subjects by points. Weights past the share, or leaving part of it to no subject,
- * contradict the term, so it splits by points.
- */
-function splitTerm({ members, share }: { members: readonly Subject[]; share: number }) {
-  const weighed = members.filter((member) => member.weight !== null);
-  const others = members.filter((member) => member.weight === null);
-  const remainder = share - weighed.reduce((sum, member) => sum + (member.weight ?? 0), 0);
-
-  const fits =
-    weighed.length > 0 &&
-    remainder >= -SHARE_TOLERANCE &&
-    (others.length > 0 || remainder <= SHARE_TOLERANCE);
-
-  return fits
-    ? { byPoints: others, pool: Math.max(0, remainder), weighed: true }
-    : { byPoints: members, pool: share, weighed: false };
-}
-
-function getShareInGroup({
-  group,
-  members,
-  points,
-  rest,
-  subject,
-}: {
-  group: ShareGroup | null;
-  members: readonly Subject[];
-  points: ReadonlyMap<Subject, number | null>;
-  rest: number;
-  subject: Subject;
-}): number | null {
-  const own = points.get(subject) ?? null;
-
-  if (!group) {
-    const total = members.reduce((sum, member) => sum + (points.get(member) ?? 0), 0);
-    return own !== null && total > 0 ? (rest * own) / total : null;
-  }
-
-  const split = group.term
-    ? splitTerm({ members, share: group.share })
-    : { byPoints: members, pool: group.share, weighed: false };
-
-  if (split.weighed && subject.weight !== null) {
-    return subject.weight;
-  }
-
-  const shared = split.byPoints.map((member) => points.get(member) ?? null);
-  const fallback = getSubjectShareFallback(shared);
-  const total = shared.reduce<number>((sum, value) => sum + (value ?? fallback), 0);
-  return total > 0 ? (split.pool * (own ?? fallback)) / total : null;
+/** What each subject takes of each final-score term, in the order of `finalShares`. */
+export function listTermShares(structure: ExamStructure): ReadonlyMap<Subject, number | null>[] {
+  return splitShareTerms(structure).contributions;
 }
 
 /**
@@ -139,34 +127,63 @@ function getShareInGroup({
  * points are unknown.
  */
 export function listSubjectShares(structure: ExamStructure): (number | null)[] {
-  const groups = listShareGroups(structure);
-  const rest = Math.max(0, 1 - groups.reduce((sum, group) => sum + group.share, 0));
+  const { contributions, counted, places, scoring, terms } = splitShareTerms(structure);
 
-  const groupOf = (subject: Subject) =>
-    groups.find((group) => coversSubject({ parts: group.parts, subject })) ?? null;
+  const uncovered = scoring.filter((subject) =>
+    contributions.every((shares) => !shares.has(subject)),
+  );
 
-  const counted = listCountedSubjects(structure).filter(
-    (subject) => !isQualifyingSubject({ structure, subject }),
+  const ownWeights = uncovered.filter((subject) => subject.weight !== null);
+  const other = uncovered.filter((subject) => subject.weight === null);
+
+  const rest = Math.max(
+    0,
+    1 -
+      terms.reduce((sum, term) => sum + term.share, 0) -
+      ownWeights.reduce((sum, subject) => sum + (subject.weight ?? 0), 0),
   );
 
   const points = new Map(
-    structure.subjects.map((subject) => [subject, getSubjectPoints({ structure, subject })]),
+    scoring.map((subject) => [
+      subject,
+      sumKnown(places.get(subject)?.map((place) => place.points) ?? []),
+    ]),
   );
 
+  const total = other.reduce(
+    (sum, subject) => sum + (counted.has(subject) ? (points.get(subject) ?? 0) : 0),
+    0,
+  );
+
+  const getUncoveredShare = (subject: Subject): number | null => {
+    const own = points.get(subject) ?? null;
+    return subject.weight ?? (own !== null && total > 0 ? (rest * own) / total : null);
+  };
+
+  // A subject counted inside an uncovered parent takes the parent's share by its points, weighted or not.
+  const getNestedShare = (subject: Subject, parent: Subject): number | null => {
+    const own = points.get(subject) ?? null;
+    const pool = points.get(parent) ?? null;
+    const share = getUncoveredShare(parent);
+    return own !== null && pool && share !== null ? (share * own) / pool : null;
+  };
+
   return structure.subjects.map((subject) => {
-    if (isQualifyingSubject({ structure, subject })) {
+    if (!places.has(subject)) {
       return 0;
     }
 
-    const group = groupOf(subject);
+    const shares = contributions.flatMap((term) => term.get(subject) ?? []);
 
-    return getShareInGroup({
-      group,
-      members: counted.filter((member) => groupOf(member) === group),
-      points,
-      rest,
-      subject,
-    });
+    if (contributions.some((term) => term.has(subject))) {
+      return shares.length > 0 ? shares.reduce((sum, share) => sum + share, 0) : null;
+    }
+
+    const parent = uncovered.find((member) => member.name === subject.partOf);
+
+    return parent && !counted.has(subject) && subject.weight === null
+      ? getNestedShare(subject, parent)
+      : getUncoveredShare(subject);
   });
 }
 
@@ -218,8 +235,20 @@ function retestsCountedSubjects({
 export function listPlanShares(structure: ExamStructure): (number | null)[] {
   const shares = listSubjectShares(structure);
   const counted = new Set(listCountedSubjects(structure));
-  const points = structure.subjects.map((subject) => getSubjectPoints({ structure, subject }));
   const parts = structure.subjects.map((subject) => findQualifyingPart({ structure, subject }));
+
+  const points = structure.subjects.map((subject, index) => {
+    const places = listSubjectPlaces({ structure, subject });
+    const part = parts[index];
+
+    return part
+      ? (places.find(
+          (place) => findQualifyingPlace({ part: place.part, structure, subject }) === part,
+        )?.points ?? null)
+      : sumKnown(
+          listScoredSubjectPlaces({ places, structure, subject }).map((place) => place.points),
+        );
+  });
 
   const total = structure.subjects.reduce(
     (sum, subject, index) => sum + (counted.has(subject) ? (points[index] ?? 0) : 0),

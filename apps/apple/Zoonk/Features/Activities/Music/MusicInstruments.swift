@@ -9,8 +9,8 @@ struct MusicCanvas<Content: View>: View {
     let soundNote =
       audio.isUnavailable
       ? String(
-        localized: "The sound couldn't play. You can still see every note.",
-        table: "ActivitiesMusic", comment: "Under an instrument when the device couldn't play sound"
+        localized: "The sound couldn't load. You can still see every note.",
+        table: "ActivitiesMusic"
       )
       : nil
 

@@ -114,12 +114,10 @@ private struct LabeledDiagramCanvas: View {
         ActivityCaption(
           activeNumber.map {
             Text(
-              "Tap a name for spot \($0), or drag it onto any spot.", tableName: "Activities",
-              comment: "Above the names to put on a picture's numbered spots")
+              "Pick a name for spot \($0), or drag it onto any spot.", tableName: "Activities")
           }
             ?? Text(
-              "Every spot has a name. Tap a spot to change it.", tableName: "Activities",
-              comment: "Every numbered spot of a picture has a name")
+              "Every spot has a name. Pick a spot to change it.", tableName: "Activities")
         )
         .opacity(isChecked ? 0 : 1)
         .accessibilityHidden(isChecked)
@@ -154,8 +152,7 @@ private struct LabeledDiagramCanvas: View {
     .accessibilityLabel(
       activeNumber.map {
         Text(
-          "Put \(name) on spot \($0)", tableName: "Activities",
-          comment: "VoiceOver: puts a name on the open numbered spot of a picture")
+          "Put \(name) on spot \($0)", tableName: "Activities")
       } ?? Text(verbatim: name)
     )
     .accessibilityActions {
@@ -187,15 +184,31 @@ private struct LabeledDiagramCanvas: View {
 
         VStack(alignment: .leading, spacing: 2) {
           if isChecked {
-            // The right name beside the struck one, on the spot's own line.
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-              Text(placed ?? "—")
-                .strikethrough(mark == .wrong)
-              if mark == .wrong {
-                Text(slot.label)
-                  .typeWeight(.semibold)
-                  .foregroundStyle(Color.primary)
+            // The name keeps its weight, so it wraps as it did before the check.
+            let name = Text(placed ?? "—")
+              .typeWeight(.medium)
+              .strikethrough(mark == .wrong)
+
+            if mark == .wrong {
+              let correction = Text(slot.label)
+                .typeWeight(.semibold)
+                .foregroundStyle(Color.primary)
+
+              // The right name beside the struck one, or on its own line under it where the two
+              // don't fit on the spot's line: only then does the row grow.
+              ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                  name
+                  correction
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                  name
+                  correction
+                }
               }
+            } else {
+              name
             }
           } else if let placed {
             Text(placed)
@@ -204,8 +217,7 @@ private struct LabeledDiagramCanvas: View {
             Group {
               if isActive {
                 Text(
-                  "Pick a name", tableName: "Activities",
-                  comment: "The numbered spot waiting for a name")
+                  "Pick a name", tableName: "Activities")
               } else {
                 Text(verbatim: "")
               }
@@ -258,8 +270,7 @@ private struct LabeledDiagramCanvas: View {
         comment: "VoiceOver: a numbered spot and its name")
     }
       ?? Text(
-        "Spot \(slot.key): empty", tableName: "Activities",
-        comment: "VoiceOver: a numbered spot with no name")
+        "Spot \(slot.key): empty", tableName: "Activities")
   }
 
   private func select(_ key: String) {
@@ -273,8 +284,7 @@ private struct LabeledDiagramCanvas: View {
     context.setAnswer(answer(placements))
     announcePolitely(
       String(
-        localized: "\(name) taken off.", table: "Activities",
-        comment: "VoiceOver, after a name is taken off a spot"))
+        localized: "\(name) taken off.", table: "Activities"))
   }
 
   private func place(_ name: String, on key: String) {
@@ -290,8 +300,7 @@ private struct LabeledDiagramCanvas: View {
     context.setAnswer(answer(next))
     announcePolitely(
       String(
-        localized: "\(name) on spot \(key).", table: "Activities",
-        comment: "VoiceOver, after a name is put on a spot"))
+        localized: "\(name) on spot \(key).", table: "Activities"))
   }
 
   private func answer(_ placements: [String: String]) -> ActivityAnswer? {
@@ -337,13 +346,7 @@ private struct LabeledDiagramExplain: View {
             .foregroundStyle(.destructiveText)
         } title: {
           Text(Self.correction(mixUp))
-            .accessibilityLabel(
-              Text(
-                "Your answer: \(mixUp.placed), correct answer: \(mixUp.label)",
-                tableName: "Activities",
-                comment:
-                  "VoiceOver in Explain: a name the learner put on the wrong spot, then the right one"
-              ))
+            .accessibilityLabel(Text(verbatim: Self.spoken(mixUp)))
         } note: {
           LessonRichText(mixUp.feedback)
         }
@@ -356,5 +359,11 @@ private struct LabeledDiagramExplain: View {
     placed.strikethroughStyle = .single
     placed.foregroundColor = .mutedForeground
     return placed + AttributedString(" " + mixUp.label)
+  }
+
+  private static func spoken(_ mixUp: LabeledDiagramFields.SpotMixUp) -> String {
+    let yours = String(localized: "Your answer:", table: "Activities")
+    let right = String(localized: "Correct answer:", table: "Activities")
+    return "\(yours) \(mixUp.placed) \(right) \(mixUp.label)"
   }
 }

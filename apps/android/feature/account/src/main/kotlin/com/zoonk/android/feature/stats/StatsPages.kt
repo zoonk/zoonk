@@ -72,6 +72,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.color
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -1015,7 +1016,6 @@ private const val PERCENT = 100.0
 private const val DASH = "–"
 private const val LEVELS_PER_BELT = 10L
 private const val SCORE_WINDOW_DAYS = 90
-private const val DAYS_PER_WEEK = 7
 private const val ENERGY_DAYS = 30
 private const val ENERGY_PAST = 0.4f
 private const val BAR_MIN_SHARE = 0.02f

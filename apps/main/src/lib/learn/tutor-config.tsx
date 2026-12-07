@@ -19,12 +19,14 @@ const renderMemoryUpdate: NonNullable<TutorNavigation["renderMemoryUpdate"]> = (
 /** Visitors and guests see the sign-up prompt: the tutor isn't part of a guest's allowance. */
 export function useTutorConfig({
   appLinks,
+  asksWhy = false,
   buddy,
   canAsk,
   cards = null,
   suggestions,
 }: {
   appLinks?: TutorNavigation["appLinks"];
+  asksWhy?: boolean;
   buddy: LessonTutorConfig["buddy"];
   canAsk: boolean;
   cards?: MainTutorCards | null;
@@ -34,6 +36,7 @@ export function useTutorConfig({
 
   return useMemo(
     () => ({
+      asksWhy,
       buddy,
       canAsk,
       connection: {
@@ -52,6 +55,6 @@ export function useTutorConfig({
       },
       suggestions,
     }),
-    [appLinks, buddy, canAsk, cards, loginHref, suggestions],
+    [appLinks, asksWhy, buddy, canAsk, cards, loginHref, suggestions],
   );
 }

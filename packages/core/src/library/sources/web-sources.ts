@@ -5,7 +5,7 @@ import { getSourceIdentitySearch } from "../identity/kinds/source-identity";
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import { toRegistrableDomain } from "../products/product-keys";
 import { READABLE_SOURCE_FILTER } from "./_utils/readable-sources";
-import { PermanentDocumentError, fetchDocument } from "./fetch-document";
+import { type FetchedDocument, PermanentDocumentError, fetchDocument } from "./fetch-document";
 import { getSourceValidUntil } from "./freshness-schedule";
 import { hashDocument, hashFirstReading, parseDocument } from "./parse-document";
 import { retitleFileNameSource } from "./retitle-source";
@@ -31,9 +31,7 @@ export type StoreWebSourceInput = {
   acceptUrl?: (url: string) => boolean;
 };
 
-export async function fetchAndParse(url: string, topic?: SourceTopic) {
-  const document = await fetchDocument(url);
-
+export async function parseFetchedWebDocument(document: FetchedDocument, topic?: SourceTopic) {
   const parsed = await parseDocument({
     bytes: document.bytes,
     charset: document.charset,
@@ -42,12 +40,19 @@ export async function fetchAndParse(url: string, topic?: SourceTopic) {
   });
 
   return {
-    contentHash: hashDocument({ bytes: document.bytes, text: parsed.text }),
+    contentHash: hashDocument({
+      bytes: document.bytes,
+      text: topic === "dataArtifact" ? null : parsed.text,
+    }),
     contentType: document.contentType,
     document,
     parsed,
     url: document.url,
   };
+}
+
+export async function fetchAndParse(url: string, topic?: SourceTopic) {
+  return parseFetchedWebDocument(await fetchDocument(url), topic);
 }
 
 /** Only a source an older reader stored needs the first reading's hash to tell a re-read apart. */
@@ -106,6 +111,7 @@ function saveChangedContent({
 }): Promise<WebSource> {
   return prisma.$transaction(async (tx) => {
     const owed = await oweSourceChangeNotice({
+      contentHash: content.contentHash,
       firstReadingHash,
       sourceId,
       text: content.extractedText,
@@ -121,8 +127,11 @@ function saveChangedContent({
   });
 }
 
-export async function storeWebSource(input: StoreWebSourceInput): Promise<WebSource> {
-  const fetched = await fetchAndParse(input.url, input.topic);
+export async function storeWebSource(
+  input: StoreWebSourceInput,
+  prepared?: Awaited<ReturnType<typeof parseFetchedWebDocument>>,
+): Promise<WebSource> {
+  const fetched = prepared ?? (await fetchAndParse(input.url, input.topic));
 
   if (input.acceptUrl && !input.acceptUrl(fetched.url)) {
     throw new PermanentDocumentError(
@@ -130,7 +139,8 @@ export async function storeWebSource(input: StoreWebSourceInput): Promise<WebSou
     );
   }
 
-  const identityKey = buildSourceIdentityKey({ contentHash: null, url: fetched.url });
+  const urlKey = buildSourceIdentityKey({ contentHash: null, url: fetched.url });
+  const identityKey = input.topic === "dataArtifact" ? `data-artifact:${urlKey}` : urlKey;
   const where = { languageIdentity: { identityKey, language: input.language } };
   const now = new Date();
 

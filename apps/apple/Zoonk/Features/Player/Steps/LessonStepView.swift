@@ -37,7 +37,7 @@ struct LessonStepView: View {
         step: step, state: state, context: context, part: part,
         cantTalk: Binding(get: { store.cantTalkToday }, set: { store.cantTalkToday = $0 }),
         cantListen: Binding(get: { store.cantListenToday }, set: { store.cantListenToday = $0 }),
-        team: store.challengeTeam, waitForRun: { await store.ensureRun() },
+        team: store.challengeTeam, waitForRun: { await store.ensureRunForAnswer() },
         studySessionId: { store.studySessionId })
       if part == .turn, step.kind == .check || step.kind == .typedAnswer {
         ExplainFirstButton(state: state, store: store)
@@ -176,7 +176,6 @@ private struct HookStepView: View {
       StepMedia(step: step, visual: content.visual, asks: true, opens: true)
       LessonQuestionText(text: question)
     } else {
-      // A read screen leads with its picture; a spread has it on the facing page.
       if !isPaneSplit {
         StepMedia(step: step, visual: nil, hero: true)
       }
@@ -291,7 +290,7 @@ private struct WorkedExampleStepView: View {
   @ViewBuilder
   private var problem: some View {
     Chip(
-      Text("Worked example", tableName: "Player", comment: "Label above a worked example"),
+      Text("Worked example", tableName: "Player"),
       systemImage: "list.number")
 
     LessonScreenText(title: content.title, text: content.problem, marks: step.marks)
@@ -388,8 +387,7 @@ private struct TypedAnswerStepView: View {
       if content.isOwnWords {
         Chip(
           Text(
-            "In your own words", tableName: "Player",
-            comment: "Above a question answered in a few sentences"),
+            "In your own words", tableName: "Player"),
           systemImage: "pencil.line")
       }
 
@@ -428,8 +426,8 @@ struct LessonAnswerField: View {
 
   private var prompt: Text {
     isNumber
-      ? Text("Your answer", tableName: "Player", comment: "Placeholder of a number answer")
-      : Text("Write your answer", tableName: "Player", comment: "Placeholder of a written answer")
+      ? Text("Your answer", tableName: "Player")
+      : Text("Write your answer", tableName: "Player")
   }
 
   var body: some View {
@@ -644,9 +642,7 @@ private struct SpokenAnswerStepView: View {
         if mode == .speak {
           Label {
             Text(
-              "I can't talk now", tableName: "Player",
-              comment:
-                "Answers a spoken screen by listening instead; without a listening version the lesson leaves it out"
+              "I can't talk now", tableName: "Player"
             )
           } icon: {
             Image(systemName: "mic.slash")
@@ -654,7 +650,7 @@ private struct SpokenAnswerStepView: View {
         } else {
           Label {
             Text(
-              "I can talk now", tableName: "Player", comment: "Goes back to answering out loud")
+              "I can talk now", tableName: "Player")
           } icon: {
             Image(systemName: "mic")
           }
@@ -667,8 +663,7 @@ private struct SpokenAnswerStepView: View {
         mode == .speak && listening != nil && !cantListen
           ? Text(
             LocalizedStringResource(
-              "listenInstead", defaultValue: "Listen", table: "Player",
-              comment: "After \"I can't talk now\": the spoken screen is answered by listening"))
+              "listenInstead", defaultValue: "Listen", table: "Player"))
           : Text(verbatim: ""))
     }
   }
@@ -712,7 +707,7 @@ private struct SummaryStepView: View {
   let content: SummaryContent
 
   var body: some View {
-    Text("Summary", tableName: "Player", comment: "Title of a lesson's summary screen")
+    Text("Summary", tableName: "Player")
       .typeStyle(.pageTitle)
       .accessibilityAddTraits(.isHeader)
 

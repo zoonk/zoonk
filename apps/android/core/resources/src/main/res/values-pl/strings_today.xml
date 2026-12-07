@@ -13,6 +13,7 @@
   "study_block_skip_lesson": "faa13d4d239157132bd3912a9280d72960d93d0f2c1ef9d807dc9dc5abfbab48",
   "study_block_skip_practice": "153d30824a8e7147e0e3637da629d8cd5122738613b4df8d3d38a37546c16652",
   "study_block_skip_review": "641b5eb44d31d6eb9ed8f867444ddcb9035f4545054e415e39ee510311197bfd",
+  "study_block_skip_unit_call": "90e49f6cd60e7cf85e01c13ecaf971a6edc0630c293e878045ba7f6cf6ff0f66",
   "study_block_skip_writing": "6cc0749b9737c870dee23e5d836a0acd3d84fdc3357dc82585656d1a35bd2d0f",
   "today_add_to_today": "9534c74430271e6a9ebb9344ff3ffddc510c1a61d80e4f3b1a0f691443dfef3f",
   "today_adjust_your_plan": "8e3a5c0dfd3221cac8857c4c5b4bbf695818a2231cc6ad69cdcb48fd248e491d",
@@ -375,6 +376,8 @@
     <string name="study_block_skip_review">Pomiń tę powtórkę na dziś</string>
     <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
     <string name="study_block_skip_writing">Pomiń pisanie na dziś</string>
+    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
+    <string name="study_block_skip_unit_call">Pomiń tę rozmowę</string>
     <string name="study_block_put_back">Przywróć na dziś</string>
     <string name="today_step_more_options">Więcej opcji: %1$s</string>
     <string name="today_nothing_left">Na dziś nic już nie zostało</string>

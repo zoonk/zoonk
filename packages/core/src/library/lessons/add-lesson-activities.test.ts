@@ -8,18 +8,28 @@ import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-acti
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
+import {
+  approve,
+  proposeFix,
+  signInApprover,
+  signInProposer,
+} from "../../staff/content-fixes/_test-utils/content-fix-steps";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
+import { createSourceChangeNotice } from "../sources/content-review-flags";
 import { draftLessonActivities } from "./_test-utils/draft-lesson-activities";
 import {
   type LessonActivitiesDraftState,
   advanceLessonActivitiesDraft,
   saveLessonActivitiesDraft,
 } from "./add-lesson-activities";
+import { CURRENT_STEPS } from "./lesson-versions";
 
 /** The temperature lesson's check right after its worked example. */
 const PRACTICE = 3;
@@ -54,7 +64,7 @@ function runner(expectedOutput = "2") {
   };
 }
 
-function revisedSpec(): LessonSpec {
+function revisedSpec(template: string): LessonSpec {
   const spec = temperatureSpec();
 
   return {
@@ -63,8 +73,7 @@ function revisedSpec(): LessonSpec {
       index === PRACTICE
         ? {
             ...screen,
-            activityTemplate: "codeRunner",
-            brief: "Fix the line that adds the rise to −3 so it prints 2.",
+            activityTemplate: template,
             kind: "activity",
             visual: null,
             visualKind: "template",
@@ -78,7 +87,10 @@ function planResult(
   changes: PlannedActivityChange[] = [{ activityTemplate: "codeRunner", index: PRACTICE }],
 ) {
   return {
-    data: { changes, spec: changes.length > 0 ? revisedSpec() : temperatureSpec() },
+    data: {
+      changes,
+      spec: changes[0] ? revisedSpec(changes[0].activityTemplate) : temperatureSpec(),
+    },
     provenance: provenance("openai/gpt-6.1-sol"),
     systemPrompt: "",
     usage: {} as never,
@@ -90,13 +102,10 @@ function mockPlan(changes?: PlannedActivityChange[]) {
   vi.mocked(planLessonActivities).mockResolvedValueOnce(planResult(changes));
 }
 
-function mockWrite(content: object) {
+function mockWrite(content: object, template = "codeRunner") {
   vi.mocked(writeLessonActivities).mockResolvedValueOnce({
     data: [
-      {
-        index: PRACTICE,
-        screen: { content: JSON.stringify(content), kind: "activity", template: "codeRunner" },
-      },
+      { index: PRACTICE, screen: { content: JSON.stringify(content), kind: "activity", template } },
     ],
     provenance: provenance(),
     systemPrompt: "",
@@ -205,6 +214,92 @@ describe(advanceLessonActivitiesDraft, () => {
     });
 
     expect(writeLessonActivities).not.toHaveBeenCalled();
+  });
+
+  it("flags the lesson when the source of an approved activity changes", async () => {
+    const { chartReader } = activityContentFixtures;
+
+    const observations = chartReader.fields.points.map(({ x, y }) => ({
+      column: null,
+      id: String(x),
+      printed: String(y),
+      row: String(x),
+      status: "value",
+      value: y,
+    }));
+
+    const [{ lesson }, table] = await Promise.all([
+      publishLesson(),
+      dataTableFixture({ observations, unit: "ppm" }),
+    ]);
+
+    const { sourceHash, sourceId } = table;
+
+    if (!sourceId || !sourceHash) {
+      throw new Error("Expected a confirmed table");
+    }
+
+    await lessonDataTableFixture({ dataTableId: table.id, lessonId: lesson.id });
+    mockPlan([{ activityTemplate: "chartReader", index: PRACTICE }]);
+
+    mockWrite(
+      { ...chartReader, data: { observations: observations.map(({ id }) => id), table: table.id } },
+      "chartReader",
+    );
+
+    mockReview();
+
+    const draft = await draftLessonActivities({ lessonId: lesson.id });
+
+    if (draft.status !== "drafted") {
+      throw new Error(draft.reason);
+    }
+
+    await signInProposer();
+
+    const fix = await proposeFix({
+      changes: [{ id: lesson.id, model: "Lesson", setScreens: draft.setScreens }],
+      reason: draft.reason,
+    });
+
+    const { key } = await signInApprover();
+
+    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
+
+    await expect(
+      prisma.step.findFirstOrThrow({
+        select: { sources: { select: { contentHash: true, sourceId: true } } },
+        where: { ...CURRENT_STEPS, kind: "activity", lessonId: lesson.id },
+      }),
+    ).resolves.toStrictEqual({ sources: [{ contentHash: sourceHash, sourceId }] });
+
+    const notice = await prisma.$transaction(async (tx) => {
+      const contentHash = "updated-table-hash";
+      await tx.source.update({ data: { contentHash }, where: { id: sourceId } });
+
+      return createSourceChangeNotice({
+        data: {
+          contentHash,
+          examBlueprintId: null,
+          fields: [],
+          generatedAt: new Date(),
+          language: "en",
+          message: "The data table has been revised.",
+          model: "test",
+          previousHash: sourceHash,
+          promptVersion: "test",
+          runId: randomUUID(),
+          sourceId,
+        },
+        tx,
+      });
+    });
+
+    await expect(
+      prisma.contentReviewFlag.count({ where: { lessonId: lesson.id, noticeId: notice.id } }),
+    ).resolves.toBe(1);
   });
 
   it("writes an activity again once when its program fails, with what failed", async () => {

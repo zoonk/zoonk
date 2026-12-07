@@ -1,4 +1,4 @@
-import { type MapRegion, type MapVisual } from "@zoonk/ai/tasks/visuals/visual-schema";
+import { type ExampleMap, type MapRegion } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { normalizeString } from "@zoonk/utils/string";
 import { type BaseMapRegionIndex } from "../activities/base-maps/base-map-index";
 import {
@@ -24,7 +24,7 @@ function describeRegion(region: MapRegion): string {
   return `"${region.id}" (${region.name})`;
 }
 
-function getIdProblems(visual: MapVisual): string[] {
+function getIdProblems(visual: ExampleMap): string[] {
   const index = getIndex(visual.baseMapId);
   const known = new Map(index.regions.map((region) => [region.id, region]));
   const regions = visual.classes.flatMap((item) => item.regions);
@@ -70,7 +70,7 @@ function getKnownNames({
   return [region.name, ...(local ? [local] : [])].map((name) => normalizeString(name));
 }
 
-function getNameProblems({ language, visual }: { language: string; visual: MapVisual }): string[] {
+function getNameProblems({ language, visual }: { language: string; visual: ExampleMap }): string[] {
   const index = getIndex(visual.baseMapId);
   const country = !SUBDIVISION_MAPS.has(visual.baseMapId);
   const displayNames = getDisplayNames(language);
@@ -104,7 +104,7 @@ function getNameProblems({ language, visual }: { language: string; visual: MapVi
   );
 }
 
-function getRepeatProblems(visual: MapVisual): string[] {
+function getRepeatProblems(visual: ExampleMap): string[] {
   const entries = visual.classes.flatMap((item) =>
     item.regions.map((region) => ({ label: item.label, region })),
   );
@@ -122,7 +122,7 @@ function getRepeatProblems(visual: MapVisual): string[] {
   });
 }
 
-function getClassCountProblems(visual: MapVisual): string[] {
+function getClassCountProblems(visual: ExampleMap): string[] {
   const limits = visual.scale === "ranges" ? RANGE_CLASSES : CATEGORY_CLASSES;
   const count = visual.classes.length;
 
@@ -135,7 +135,7 @@ function getClassCountProblems(visual: MapVisual): string[] {
   ];
 }
 
-function getLabelProblems(visual: MapVisual): string[] {
+function getLabelProblems(visual: ExampleMap): string[] {
   const labels = visual.classes.map((item) => normalizeString(item.label));
 
   return [
@@ -148,7 +148,7 @@ function getLabelProblems(visual: MapVisual): string[] {
 
 const AMOUNT_LABEL = /\d\s*%|\d\s*[–-]\s*\d|[<>≤≥]\s*\d/u;
 
-function getScaleProblems(visual: MapVisual): string[] {
+function getScaleProblems(visual: ExampleMap): string[] {
   const labels = visual.classes.map((item) => item.label);
 
   const readsAsRanges =
@@ -163,7 +163,7 @@ function getScaleProblems(visual: MapVisual): string[] {
     : [];
 }
 
-function getLimitShapeProblems(visual: MapVisual): string[] {
+function getLimitShapeProblems(visual: ExampleMap): string[] {
   const limits = visual.classes.map((item) => item.upTo);
 
   if (visual.scale === "categories") {
@@ -197,7 +197,7 @@ function getLimitShapeProblems(visual: MapVisual): string[] {
       ];
 }
 
-function getValueProblems(visual: MapVisual): string[] {
+function getValueProblems(visual: ExampleMap): string[] {
   const regions = visual.classes.flatMap((item) => item.regions);
   const valued = regions.filter((region) => region.value !== null);
 
@@ -216,7 +216,7 @@ function getValueProblems(visual: MapVisual): string[] {
   ].filter((problem) => typeof problem === "string");
 }
 
-function getPlacementProblems(visual: MapVisual): string[] {
+function getPlacementProblems(visual: ExampleMap): string[] {
   if (!canPlaceByValue(visual, visual.classes)) {
     return [];
   }
@@ -243,7 +243,7 @@ function getPlacementProblems(visual: MapVisual): string[] {
   );
 }
 
-function getCoverageProblems(visual: MapVisual): string[] {
+function getCoverageProblems(visual: ExampleMap): string[] {
   if (visual.scale !== "ranges" || !SUBDIVISION_MAPS.has(visual.baseMapId)) {
     return [];
   }
@@ -267,7 +267,7 @@ export function getMapProblems({
   visual,
 }: {
   language: string;
-  visual: MapVisual;
+  visual: ExampleMap;
 }): string[] {
   return [
     ...getIdProblems(visual),

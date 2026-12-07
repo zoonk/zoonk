@@ -24,7 +24,7 @@ extension AppRoute {
       LocalizedStringResource("An extra mock exam", table: "Mock")
     case .speaking:
       LocalizedStringResource(
-        "Speaking practice", table: "Voice", comment: "Speaking practice page title")
+        "Speaking practice", table: "Voice")
     default:
       studyTab?.title ?? AppTab.plan.title
     }

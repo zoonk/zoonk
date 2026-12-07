@@ -6262,7 +6262,7 @@
     },
     "/steps/{stepId}/spoken-answers": {
       "post": {
-        "description": "Grades a \"say it out loud\" screen: transcribes the recording as said, compares it with the expected sentence word by word, explains at most two words that didn't match in the learner's language (shared with everyone who says the same thing) and records the answer. An answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded and returned without recording an attempt, mistake, pronunciation review or language evidence; `attemptId` then identifies the saved answer that closed the screen. An accent never blocks progress. The audio is only used for grading and never kept.",
+        "description": "Grades a \"say it out loud\" screen: transcribes the recording as said, compares it with the expected sentence word by word, explains at most two words that didn't match in the learner's language (shared with everyone who says the same thing) and records the answer. An answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded and returned without recording an attempt, mistake, pronunciation review or language evidence; `attemptId` then identifies the saved answer that closed the screen. A wrong take is held instead of recorded, with its `disputeId`, until the learner's next step in the lesson counts it (or an hour passes), so `POST /spoken-takes/{takeId}/dispute` can take it back. An accent never blocks progress. The audio is only used for grading, and kept only if the learner disputes the take and sends it.",
         "operationId": "createSpokenAnswer",
         "security": [
           {
@@ -9429,7 +9429,7 @@
         "tags": [
           "Language"
         ],
-        "description": "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. The audio is never kept.",
+        "description": "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. A wrong take is held, with its `disputeId`, until the word is said again, the round ends or an hour passes, so `POST /spoken-takes/{takeId}/dispute` can take it back. The audio is kept only if the learner disputes the take and sends it.",
         "operationId": "answerPronunciationReview",
         "summary": "Say a review's sentence",
         "parameters": [
@@ -9563,7 +9563,7 @@
         "tags": [
           "Language"
         ],
-        "description": "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger. Repeating it returns the same result.",
+        "description": "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger, after its last held take. Repeating it returns the same result.",
         "operationId": "completePronunciationRound",
         "summary": "Finish a pronunciation round",
         "parameters": [
@@ -9753,6 +9753,184 @@
           },
           "503": {
             "description": "`SPEECH_UNAVAILABLE`: no voice could read the text this time; try again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spoken-takes/{takeId}/dispute": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Language"
+        ],
+        "description": "The learner said a take right that was heard as wrong, in a lesson, a notebook replay or a pronunciation review. Takes the grade's `disputeId`. A disputed take never counts: no answer, notebook mistake, word to practice, language evidence or lower score comes from it. A due pronunciation review moves to the start of the learner's next local day and keeps its stage and last reviewed time. Help used to grade it stays used. A take counts when the learner moves on without disputing it, and a dispute that arrives after that answers `counted` and changes nothing. Repeating it answers the same. `404` for a take that isn't the learner's, was heard as right, or no longer exists.",
+        "operationId": "disputeSpokenTake",
+        "summary": "Dispute a spoken take",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "takeId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The `disputeId` of a graded take"
+            },
+            "required": true,
+            "description": "The `disputeId` of a graded take"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the take counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpokenTakeDispute"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/spoken-takes/{takeId}/recording": {
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Language"
+        ],
+        "description": "The learner agreed to send a disputed take's recording so our team can listen to it and improve how speech is checked. Only the bytes that were graded are kept, in private storage, for 90 days after the dispute or until the account is deleted, and never to train a model. At most 20 recordings are kept per learner at once. Repeating it answers the same. `INVALID_AUDIO` for a file that isn't a recording or isn't the one graded. `404` for a take that isn't the learner's, isn't disputed or is no longer kept, as when it's deleted while its recording is sent.",
+        "operationId": "shareSpokenTakeRecording",
+        "summary": "Send a disputed take's recording",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "takeId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The `disputeId` of a graded take"
+            },
+            "required": true,
+            "description": "The `disputeId` of a graded take"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SpokenTakeRecordingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Whether the recording was kept",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpokenTakeRecording"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
             "content": {
               "application/json": {
                 "schema": {
@@ -11388,7 +11566,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ],
               "x-zoonk-closed-enum": true
             },
@@ -11775,7 +11954,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ],
               "x-zoonk-closed-enum": true
             },
@@ -12081,7 +12261,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ],
               "x-zoonk-closed-enum": true
             },
@@ -12375,7 +12556,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ],
               "x-zoonk-closed-enum": true
             },
@@ -12614,6 +12796,289 @@
         }
       }
     },
+    "/language-conversations/{conversationId}/questions": {
+      "get": {
+        "description": "The current learner's private questions about one of the learner's finished calls.",
+        "operationId": "getLanguageConversationQuestionThread",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get the current learner's question thread about one of the learner's finished calls",
+        "tags": [
+          "Language"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Live conversation ID"
+            },
+            "required": true,
+            "description": "Live conversation ID"
+          },
+          {
+            "in": "query",
+            "name": "contextKind",
+            "schema": {
+              "description": "Filter by context kind; use lesson for the completion conversation",
+              "type": "string",
+              "enum": [
+                "lesson",
+                "step",
+                "answer",
+                "item",
+                "chapter",
+                "plan",
+                "mock",
+                "subject",
+                "call"
+              ],
+              "x-zoonk-closed-enum": true
+            },
+            "description": "Filter by context kind; use lesson for the completion conversation"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Opaque cursor returned in nextCursor",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Opaque cursor returned in nextCursor"
+          },
+          {
+            "in": "query",
+            "name": "mistakeId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stepId",
+            "schema": {
+              "description": "Return questions and answer explanations for this step only; pagination uses the same filter",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Return questions and answer explanations for this step only; pagination uses the same filter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 50 questions ordered chronologically within the page; omitting the cursor returns the newest page, or null before the first question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/LessonQuestionThread"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Asks the tutor about one of the learner's finished calls. `context` is `{ kind: \"call\" }`: the buddy sees the call's result as the learner sees it: its situation, character and goals, with what each goal asked for and the review's note on each one missed, the stars or the estimates, and the review's phrases, words and tips. The call's audio and transcript aren't kept, so it never sees them. With the call's own goal (never another one the learner has open), it also sees that goal's plan and can propose changes to it, as in the plan's conversation; a call whose goal was deleted is asked about alone. Each call is its own conversation. Only a completed call whose result the learner can read can be asked about: a call not made yet, a checkpoint without Plus or a task of a mock sitting still running is 404. A completed exam speaking task outside a mock stays readable without Plus. The question counts against the learner's tutor allowance when it's asked, and its answer doesn't count again; a question the allowance refuses isn't saved (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SIGN_UP_REQUIRED`, `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), so the learner can send it again once the allowance is back. A first question about a lesson screen that someone already asked there doesn't count. Answer it with `POST /v1/questions/{questionId}/answers`.",
+        "operationId": "createLanguageConversationQuestion",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Ask a question about one of the learner's finished calls",
+        "tags": [
+          "Language"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Live conversation ID"
+            },
+            "required": true,
+            "description": "Live conversation ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLessonQuestionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Durable pending question, with the day's missions it completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedLessonQuestion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Subscription required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The tutor allowance asks the learner to slow down or come back after the limit resets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/lessons/{lessonId}/questions": {
       "get": {
         "description": "The current learner's private questions about a Library lesson.",
@@ -12657,7 +13122,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ],
               "x-zoonk-closed-enum": true
             },
@@ -13012,7 +13478,8 @@
                 "chapter",
                 "plan",
                 "mock",
-                "subject"
+                "subject",
+                "call"
               ],
               "x-zoonk-closed-enum": true
             },
@@ -13336,7 +13803,7 @@
     },
     "/questions/{questionId}/answers": {
       "post": {
-        "description": "Claims a pending or failed question and returns one grounded answer as an AI SDK UI message stream, whatever the question is about (a lesson, chapter, plan or mock). `lessonId` in the question routes is a Library lesson. A first question about a lesson screen that someone already asked there streams the saved shared answer right away, without counting against the allowance or reading memory. Otherwise the answer counts against the learner's tutor allowance once per question, so a question the allowance admitted when it was asked doesn't count again (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), and reads the learner's memory. Its `finish` event comes once the answer is saved, so the answer is done and the learner can ask again; a `data-memory` part may follow with what the exchange changed in memory (each change's `action`, `fact` and `previous` with `id` and `statement`), which `POST /v1/me/memory/change-reversals` undoes. In a goal's conversation with the buddy, a `data-plan-change` part carries the plan change the answer proposed (a `PlanChange` waiting for the learner's OK) as soon as it's saved; the question's `planChange` holds it too. A `data-plan-changes-replaced` part follows it with the `ids` of earlier proposals it replaced because it changes the same thing (their status is now `replaced`). When the buddy only acted (a plan change or an app tool) and wrote nothing, the answer is a short confirmation of what it put under it. The streamed text is provisional: right before `finish`, a `data-saved-answer` part carries the answer as it was saved (`answer`), its links checked, and replaces it. Only that text and answers read back from the questions routes link anything: a buddy answer links only the in-app paths of the web app it was given (pages such as `/today` or `/plan`, `/session?block={id}` for one of today's blocks, `/challenge/{planItemId}`), and the lesson tutor's only web addresses. Links in the streamed text are unchecked.",
+        "description": "Claims a pending or failed question and returns one grounded answer as an AI SDK UI message stream, whatever the question is about (a lesson, chapter, plan, mock or call). `lessonId` in the question routes is a Library lesson. A first question about a lesson screen that someone already asked there streams the saved shared answer right away, without counting against the allowance or reading memory. Otherwise the answer counts against the learner's tutor allowance once per question, so a question the allowance admitted when it was asked doesn't count again (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), and reads the learner's memory. Its `finish` event comes once the answer is saved, so the answer is done and the learner can ask again; a `data-memory` part may follow with what the exchange changed in memory (each change's `action`, `fact` and `previous` with `id` and `statement`), which `POST /v1/me/memory/change-reversals` undoes. In a goal's conversation with the buddy, a `data-plan-change` part carries the plan change the answer proposed (a `PlanChange` waiting for the learner's OK) as soon as it's saved; the question's `planChange` holds it too. A `data-plan-changes-replaced` part follows it with the `ids` of earlier proposals it replaced because it changes the same thing (their status is now `replaced`). When the buddy only acted (a plan change or an app tool) and wrote nothing, the answer is a short confirmation of what it put under it. The streamed text is provisional: right before `finish`, a `data-saved-answer` part carries the answer as it was saved (`answer`), its links checked, and replaces it. Only that text and answers read back from the questions routes link anything: a buddy answer links only the in-app paths of the web app it was given (pages such as `/today` or `/plan`, `/session?block={id}` for one of today's blocks, `/challenge/{planItemId}`), and the lesson tutor's only web addresses. Links in the streamed text are unchecked.",
         "operationId": "createLessonQuestionAnswer",
         "security": [
           {
@@ -26800,6 +27267,132 @@
         }
       }
     },
+    "/study-sessions/{sessionId}/blocks/{blockId}/say-it-answers": {
+      "post": {
+        "description": "Checks the answer to an active block's say-it on its listening screen (`sayIt.lesson.step.listening`), in place of saying it out loud. It uses no help and is the say-it's one answer, recorded as learning like the block's questions.",
+        "operationId": "createStudySayItAnswer",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Answer a say-it by listening",
+        "tags": [
+          "Study sessions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sessionId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Study session ID"
+            },
+            "required": true,
+            "description": "Study session ID"
+          },
+          {
+            "in": "path",
+            "name": "blockId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Study session block ID"
+            },
+            "required": true,
+            "description": "Study session block ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SayItListeningInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonStepCheckResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already answered or block not started. Error codes: ALREADY_ANSWERED, BLOCK_NOT_ACTIVE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The answer isn't one to the say-it's listening screen. Error code: INVALID_ITEM.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/study-sessions/{sessionId}/blocks/{blockId}/starts": {
       "post": {
         "description": "Starts or resumes a block. A phase challenge waits for earlier lessons in the same session to be completed or skipped, as its `waitReason` says. Other blocks can open in any order, including lessons, review, practice, weekly challenges and mocks. The session's first start records where the learner stands, so its end can say what changed. Starting a mind map review with the map-review feature token freezes its deck. Other starts prepare the session's next lessons on the server.",
@@ -28774,13 +29367,13 @@
             "maxLength": 4096
           },
           "attemptId": {
-            "description": "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice.",
+            "description": "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice and a say-it.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "blockId": {
-            "description": "The day block for notebook practice",
+            "description": "The day block for notebook practice. Without `mistakeId`, the practice or review block whose say-it this recording answers (`sayIt`), sent with `studySessionId`",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -29355,6 +29948,20 @@
         "required": [
           "language",
           "text"
+        ]
+      },
+      "SpokenTakeRecordingRequest": {
+        "type": "object",
+        "properties": {
+          "audio": {
+            "type": "string",
+            "format": "binary",
+            "contentEncoding": "binary",
+            "description": "The same recording that was graded, byte for byte: WebM (Opus) or MP4 and M4A (AAC), up to 2 MB and a minute"
+          }
+        },
+        "required": [
+          "audio"
         ]
       },
       "LearningProfileUpdate": {
@@ -30874,6 +31481,9 @@
             "$ref": "#/components/schemas/PlanOperationSetAim"
           },
           {
+            "$ref": "#/components/schemas/PlanOperationSetLanguageFocus"
+          },
+          {
             "$ref": "#/components/schemas/PlanOperationSetAreaStart"
           },
           {
@@ -31666,6 +32276,9 @@
             "$ref": "#/components/schemas/OnboardingDraftEditTargetRegion"
           },
           {
+            "$ref": "#/components/schemas/OnboardingDraftEditLanguageFocus"
+          },
+          {
             "$ref": "#/components/schemas/OnboardingDraftEditStudyTime"
           }
         ],
@@ -32370,6 +32983,54 @@
         ],
         "additionalProperties": false
       },
+      "SayItListeningInput": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/LessonStepAnswer"
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Your id for this answer: sent again with it (a retry), it's recorded once"
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Milliseconds from showing the question to the answer; anything over an hour counts as an hour"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "cantTalk",
+              "noMicrophone",
+              "helpRefused"
+            ],
+            "description": "Why the learner listened instead of speaking: they can't talk today (`cantTalk`), the device has no microphone they can use (`noMicrophone`), or a spoken answer's check was refused for its help limit (`helpRefused`)",
+            "x-zoonk-closed-enum": true
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The say-it's speaking screen (`sayIt.step.id`)"
+          },
+          "timeZone": {
+            "description": "The device's IANA timezone. The learner's day follows the goal's stored timezone; this one is used only when the goal has none, then UTC",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "attemptId",
+          "durationMs",
+          "reason",
+          "stepId"
+        ],
+        "additionalProperties": false
+      },
       "StudySessionSummaryVisitInput": {
         "type": "object",
         "properties": {
@@ -32411,6 +33072,17 @@
           "status"
         ],
         "additionalProperties": false
+      },
+      "WritingZeroKind": {
+        "type": "string",
+        "enum": [
+          "blank",
+          "offTopic",
+          "wrongForm",
+          "tooFewLines",
+          "copiedSupport",
+          "identification"
+        ]
       },
       "WritingRange": {
         "type": "object",
@@ -33112,6 +33784,47 @@
                   "additionalProperties": {}
                 }
               },
+              "disputedTakes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "deletesAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "description": "When the take and any recording of it are deleted"
+                    },
+                    "disputedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "language": {
+                      "type": "string",
+                      "description": "The language the sentence is in"
+                    },
+                    "recordingUrl": {
+                      "nullable": true,
+                      "description": "The kept recording, which opens with the learner's own session; null when it wasn't sent",
+                      "type": "string"
+                    },
+                    "sentence": {
+                      "type": "string",
+                      "description": "The sentence the learner said"
+                    }
+                  },
+                  "required": [
+                    "deletesAt",
+                    "disputedAt",
+                    "language",
+                    "recordingUrl",
+                    "sentence"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Spoken takes the learner said were heard wrong"
+              },
               "levels": {
                 "type": "array",
                 "items": {
@@ -33143,13 +33856,14 @@
             },
             "required": [
               "calls",
+              "disputedTakes",
               "levels",
               "mistakePatterns",
               "pronunciationReviews",
               "words"
             ],
             "additionalProperties": false,
-            "description": "Language levels, words, pronunciation reviews, calls and mistake patterns"
+            "description": "Language levels, words, pronunciation reviews, calls, mistake patterns and disputed spoken takes"
           },
           "learnerModel": {
             "type": "object",
@@ -33648,23 +34362,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ],
-                  "additionalProperties": false
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -33676,7 +34373,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ],
               "additionalProperties": false
@@ -34932,23 +35628,6 @@
               "exam"
             ]
           },
-          "lessonVariety": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string"
-              },
-              "region": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "language",
-              "region"
-            ],
-            "additionalProperties": false
-          },
           "rebuild": {
             "type": "string",
             "enum": [
@@ -34972,7 +35651,6 @@
           "name",
           "editable",
           "kind",
-          "lessonVariety",
           "rebuild",
           "source"
         ],
@@ -35901,6 +36579,9 @@
             "description": "A language goal's phase or final boss: the unit's live call, which asks no questions (`questions` is 0). Free learners see the same call with `locked` true. A language goal's weekly challenge is a live call on the learner's current unit too, when its day was built for a Plus learner who speaks at A2 or above; it has no pass mark (`passMark` is null) and finishing it completes it. Null for every other challenge",
             "type": "object",
             "properties": {
+              "characterName": {
+                "type": "string"
+              },
               "goals": {
                 "nullable": true,
                 "description": "What to get across; null until the unit's call is written",
@@ -37716,6 +38397,32 @@
         ],
         "additionalProperties": false
       },
+      "VisualDrawnFrom": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "sourceHash": {
+            "type": "string"
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "table",
+          "sourceHash",
+          "observations"
+        ],
+        "additionalProperties": false
+      },
       "LessonVisual": {
         "anyOf": [
           {
@@ -39284,23 +39991,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ],
-                  "additionalProperties": false
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -39312,7 +40002,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ],
               "additionalProperties": false
@@ -39631,29 +40320,11 @@
           },
           "name": {
             "type": "string"
-          },
-          "lessonVariety": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string"
-              },
-              "region": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "language",
-              "region"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
           "code",
-          "name",
-          "lessonVariety"
+          "name"
         ],
         "additionalProperties": false
       },
@@ -40686,7 +41357,7 @@
                 },
                 "group": {
                   "nullable": true,
-                  "description": "The notice's group for the subject, such as its basic knowledge part (P1); null when the notice has none",
+                  "description": "Names of the notice's parts that test the subject, joined when there are several. Null when the notice has none.",
                   "type": "string"
                 },
                 "level": {
@@ -41884,6 +42555,9 @@
             "$ref": "#/components/schemas/PlanOperationOutputSetAim"
           },
           {
+            "$ref": "#/components/schemas/PlanOperationOutputSetLanguageFocus"
+          },
+          {
             "$ref": "#/components/schemas/PlanOperationOutputSetAreaStart"
           },
           {
@@ -42019,6 +42693,13 @@
             "description": "False when the sentence was corrected after the learner started the lesson: the take wasn't scored or saved and counts neither way. Absent when it was scored",
             "type": "boolean"
           },
+          "disputeId": {
+            "nullable": true,
+            "description": "Set when the take was heard as wrong and hasn't counted yet: `POST /spoken-takes/{disputeId}/dispute` takes it back when the learner said it right. Null for a right take, or one that already counted or wasn't scored",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "explanation": {
             "nullable": true,
             "description": "What we heard and how to say the words that didn't match",
@@ -42060,6 +42741,7 @@
         },
         "required": [
           "attemptId",
+          "disputeId",
           "explanation",
           "isCorrect",
           "score",
@@ -44975,7 +45657,7 @@
           },
           "result": {
             "nullable": true,
-            "description": "Null until the call ends",
+            "description": "Null until the call ends. While `runningMockId` is set, `feedback` is null: a mock's tasks are graded once its sitting ends",
             "type": "object",
             "properties": {
               "brainPower": {
@@ -45024,6 +45706,13 @@
               "stars"
             ],
             "additionalProperties": false
+          },
+          "runningMockId": {
+            "nullable": true,
+            "description": "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a scheduled mock's block id, an anytime mock's own id); null once it ends, and for any other call",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "situation": {
             "type": "string"
@@ -45082,6 +45771,7 @@
           "objectives",
           "openingLine",
           "result",
+          "runningMockId",
           "situation",
           "status",
           "targetLanguage",
@@ -45125,6 +45815,40 @@
             ],
             "x-zoonk-closed-enum": true
           },
+          "missedGoals": {
+            "default": [],
+            "description": "A note on each goal the learner didn't reach. Empty when they reached every goal, and on calls reviewed before notes were written",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "better": {
+                  "type": "string",
+                  "description": "A line that would have reached the goal, at the call's level"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "The goal's `label`, one of `objectives`"
+                },
+                "said": {
+                  "nullable": true,
+                  "description": "The learner's closest attempt, copied from one thing they said; null when nothing they said tried it",
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string",
+                  "description": "What was missing, in the learner's language"
+                }
+              },
+              "required": [
+                "better",
+                "label",
+                "said",
+                "why"
+              ],
+              "additionalProperties": false
+            }
+          },
           "pronunciation": {
             "type": "array",
             "items": {
@@ -45161,6 +45885,7 @@
           "encouragement",
           "improve",
           "kind",
+          "missedGoals",
           "pronunciation",
           "wentWell"
         ],
@@ -45692,7 +46417,7 @@
           },
           "result": {
             "nullable": true,
-            "description": "Null until the call ends",
+            "description": "Null until the call ends. While `runningMockId` is set, `feedback` is null: a mock's tasks are graded once its sitting ends",
             "type": "object",
             "properties": {
               "brainPower": {
@@ -45741,6 +46466,13 @@
               "stars"
             ],
             "additionalProperties": false
+          },
+          "runningMockId": {
+            "nullable": true,
+            "description": "The mock sitting still running that this completed exam task is part of, by the id the mock's routes take (a scheduled mock's block id, an anytime mock's own id); null once it ends, and for any other call",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "situation": {
             "type": "string"
@@ -45880,6 +46612,7 @@
           "objectives",
           "openingLine",
           "result",
+          "runningMockId",
           "situation",
           "status",
           "targetLanguage",
@@ -46296,6 +47029,13 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "disputeId": {
+            "nullable": true,
+            "description": "Set when the take was heard as wrong and hasn't counted yet: `POST /spoken-takes/{disputeId}/dispute` takes it back when the learner said it right. Null for a right take, or one that already counted or wasn't scored",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "isCorrect": {
             "type": "boolean",
             "description": "Every occurrence of the word was heard as expected"
@@ -46310,6 +47050,7 @@
         },
         "required": [
           "attemptId",
+          "disputeId",
           "isCorrect",
           "pieces"
         ],
@@ -46459,6 +47200,10 @@
       "SpeechClip": {
         "type": "object",
         "properties": {
+          "checking": {
+            "type": "boolean",
+            "description": "The clip was just voiced and is still being checked for speech or sound after its text. One that fails is voiced again, and asking again for the same text returns the new `url`"
+          },
           "durationMs": {
             "nullable": true,
             "description": "How long the clip plays, when known",
@@ -46481,6 +47226,7 @@
           }
         },
         "required": [
+          "checking",
           "durationMs",
           "id",
           "language",
@@ -46488,6 +47234,49 @@
         ],
         "additionalProperties": false,
         "description": "A clip of the text read aloud in its language, shared by everyone who asks for it, or the learner's own when they asked for their own words (`personal`)"
+      },
+      "SpokenTakeDispute": {
+        "type": "object",
+        "properties": {
+          "recording": {
+            "type": "string",
+            "enum": [
+              "wanted",
+              "notWanted"
+            ],
+            "description": "`wanted` when the disputed take's recording can be sent with `POST /spoken-takes/{takeId}/recording` for our team to listen to and improve how speech is checked. `notWanted` when the take counted, the learner already has 20 recordings kept, or recordings can't be kept right now"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "disputed",
+              "counted"
+            ],
+            "description": "`disputed`: the take doesn't count; no answer, mistake, word to practice or lower score comes from it. `counted`: the take had already counted when the dispute arrived and stays as graded"
+          }
+        },
+        "required": [
+          "recording",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "SpokenTakeRecording": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "stored",
+              "notWanted"
+            ],
+            "description": "`stored`: the recording is kept for our team, until 90 days after the dispute or until the account is deleted. `notWanted`: it wasn't kept, because the learner already has 20 recordings kept, the take was disputed more than 24 hours ago, or recordings can't be kept right now"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
       },
       "AllowanceResponse": {
         "type": "object",
@@ -47207,23 +47996,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ],
-                  "additionalProperties": false
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -47235,7 +48007,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ],
               "additionalProperties": false
@@ -47523,6 +48294,30 @@
             "$ref": "#/components/schemas/ActivityDataSource"
           }
         ]
+      },
+      "ActivityDrawnFrom": {
+        "type": "object",
+        "properties": {
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceHash": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "observations",
+          "sourceHash",
+          "table"
+        ],
+        "additionalProperties": false,
+        "description": "The confirmed table and its cells the values were copied from, in the order the template lists its values"
       },
       "KeyboardTarget": {
         "oneOf": [
@@ -47816,6 +48611,10 @@
             "nullable": true,
             "description": "What the learner's answer reads as: the picked option's text, the typed text or what a recording heard. Null when there's nothing to show",
             "type": "string"
+          },
+          "disputed": {
+            "description": "Set on a spoken take the learner said they said right (`POST /spoken-takes/{takeId}/dispute`): the screen is answered, but the take counts neither way, so it's no miss, mistake or break in a streak. `checked` and `isCorrect` are false. Always true when present; absent on every other answer",
+            "type": "boolean"
           }
         },
         "required": [
@@ -48749,6 +49548,11 @@
             "type": "boolean",
             "description": "A full review: every topic, in place of a mock the plan doesn't have"
           },
+          "goalConnection": {
+            "nullable": true,
+            "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
+            "type": "string"
+          },
           "hasWritingDraft": {
             "description": "The writing block has nonblank saved text for an admission that has not been graded",
             "type": "boolean"
@@ -49003,6 +49807,7 @@
           "estimatedMinutes",
           "extra",
           "fullReview",
+          "goalConnection",
           "id",
           "kind",
           "lesson",
@@ -54478,6 +55283,11 @@
       "ChapterLesson": {
         "type": "object",
         "properties": {
+          "goalConnection": {
+            "nullable": true,
+            "description": "On a goal that asks one narrow question: what this lesson's skill settles in it. Set only on the lesson the learner would open next in the chapter (the `next` one, or else the first not `done`). Null otherwise",
+            "type": "string"
+          },
           "lessonId": {
             "type": "string",
             "format": "uuid",
@@ -54524,6 +55334,7 @@
           }
         },
         "required": [
+          "goalConnection",
           "lessonId",
           "minutes",
           "plan",
@@ -56057,6 +56868,10 @@
           "access": {
             "type": "object",
             "properties": {
+              "callsRequirePlus": {
+                "description": "Language goals only: whether the plan's calls (a unit's call, a phase's call) need a subscription. Absent for other goals",
+                "type": "boolean"
+              },
               "mocksRequirePlus": {
                 "type": "boolean"
               }
@@ -56521,6 +57336,15 @@
               {
                 "$ref": "#/components/schemas/LanguageAim"
               }
+            ]
+          },
+          "languageFocus": {
+            "description": "Language goals not studied for a certificate only: `conversation` when the plan leans toward speaking with people, `balanced` when it gives every skill alike; the plan change `setLanguageFocus` changes it. Null for other goals",
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
             ]
           },
           "notice": {
@@ -57337,6 +58161,69 @@
                 },
                 "title": {
                   "type": "string"
+                },
+                "unitCall": {
+                  "type": "object",
+                  "properties": {
+                    "block": {
+                      "description": "The pending or active study block holding this call today, when accessible",
+                      "type": "object",
+                      "properties": {
+                        "blockId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "sessionId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "blockId",
+                        "sessionId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "characterName": {
+                      "type": "string"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    },
+                    "minutes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991,
+                      "description": "Minutes the call lasts"
+                    },
+                    "planItemId": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "scenarioTitle": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "todo",
+                        "done",
+                        "skipped"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "locked",
+                    "minutes",
+                    "planItemId",
+                    "state"
+                  ],
+                  "additionalProperties": false
                 },
                 "writing": {
                   "type": "boolean",
@@ -63015,6 +63902,25 @@
                 "name": {
                   "type": "string"
                 },
+                "points": {
+                  "description": "Absent from mocks graded before it was recorded",
+                  "type": "object",
+                  "properties": {
+                    "asked": {
+                      "type": "number",
+                      "description": "What its questions were worth, in points"
+                    },
+                    "earned": {
+                      "type": "number",
+                      "description": "Points earned, a wrong answer losing its penalty, so it can be negative; equals `correct` where a wrong answer costs nothing and every question is worth 1"
+                    }
+                  },
+                  "required": [
+                    "asked",
+                    "earned"
+                  ],
+                  "additionalProperties": false
+                },
                 "skillId": {
                   "type": "string"
                 },
@@ -63239,9 +64145,18 @@
       "MockScoreNotes": {
         "type": "object",
         "properties": {
+          "counts": {
+            "type": "string",
+            "enum": [
+              "points",
+              "rawPoints",
+              "rightAnswers"
+            ],
+            "description": "What the mock's result counts: the notice's `points`, the `rawPoints` the real exam converts to `scale`, or `rightAnswers` where the notice states no points"
+          },
           "noticeScoring": {
             "nullable": true,
-            "description": "The notice's own sentence on how the exam is scored, where the mock only counts right answers",
+            "description": "The notice's own sentence on how the exam is scored, where the mock can't score it that way",
             "type": "string"
           },
           "relative": {
@@ -63250,7 +64165,7 @@
           },
           "scale": {
             "nullable": true,
-            "description": "The exam's own score scale, shown beside the right answers; null for an exam without one or scored with item response theory",
+            "description": "The exam's own score scale, shown beside the mock's result; null for an exam without one or scored with item response theory",
             "type": "object",
             "properties": {
               "max": {
@@ -63271,7 +64186,7 @@
               },
               "score": {
                 "nullable": true,
-                "description": "This mock's right answers on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise",
+                "description": "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
                 "type": "number"
               }
             },
@@ -63286,6 +64201,7 @@
           }
         },
         "required": [
+          "counts",
           "noticeScoring",
           "relative",
           "scale"
@@ -63355,7 +64271,7 @@
               "typed"
             ],
             "additionalProperties": false,
-            "description": "The estimated points on the paper's own total once every task is graded, never an official score"
+            "description": "The estimated points on the paper's own total once every task is graded and, for a mock's paper, its sitting has ended; never an official score. Until then `complete` is false and `low` and `high` are null"
           },
           "id": {
             "type": "string",
@@ -63812,6 +64728,13 @@
               }
             ]
           },
+          "examCountries": {
+            "description": "Exam goals the app asks whose exam it is: ISO 3166-1 alpha-2 codes of the countries the exam's name could belong to, offered first in that question. The goal takes it from the stored card, never from a request",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "examDates": {
             "type": "array",
             "items": {
@@ -63827,6 +64750,14 @@
               {
                 "$ref": "#/components/schemas/LanguageAim"
               }
+            ]
+          },
+          "languageFocus": {
+            "description": "Language goals not studied for a certificate only: `conversation` when the plan leans toward speaking with people, `balanced` when it gives every skill alike. Read from the words; edit it with field languageFocus. The goal takes it from the stored card, never from a request. Absent for other goals",
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
             ]
           },
           "regionChoices": {
@@ -63850,23 +64781,6 @@
                 "name": {
                   "type": "string"
                 },
-                "lessonVariety": {
-                  "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "language": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "language",
-                    "region"
-                  ],
-                  "additionalProperties": false
-                },
                 "tag": {
                   "nullable": true,
                   "type": "string",
@@ -63878,7 +64792,6 @@
               "required": [
                 "code",
                 "name",
-                "lessonVariety",
                 "tag"
               ],
               "additionalProperties": false
@@ -64213,23 +65126,6 @@
                     "name": {
                       "type": "string"
                     },
-                    "lessonVariety": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "language": {
-                          "type": "string"
-                        },
-                        "region": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "language",
-                        "region"
-                      ],
-                      "additionalProperties": false
-                    },
                     "tag": {
                       "nullable": true,
                       "type": "string",
@@ -64241,7 +65137,6 @@
                   "required": [
                     "code",
                     "name",
-                    "lessonVariety",
                     "tag"
                   ],
                   "additionalProperties": false
@@ -65532,6 +66427,11 @@
                   "type": "boolean",
                   "description": "A full review: every topic, in place of a mock the plan doesn't have"
                 },
+                "goalConnection": {
+                  "nullable": true,
+                  "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
+                  "type": "string"
+                },
                 "hasWritingDraft": {
                   "description": "The writing block has nonblank saved text for an admission that has not been graded",
                   "type": "boolean"
@@ -65781,6 +66681,7 @@
                 "estimatedMinutes",
                 "extra",
                 "fullReview",
+                "goalConnection",
                 "kind",
                 "lesson",
                 "lessonId",
@@ -67359,15 +68260,7 @@
                                     "kinds": {
                                       "type": "array",
                                       "items": {
-                                        "type": "string",
-                                        "enum": [
-                                          "blank",
-                                          "offTopic",
-                                          "wrongForm",
-                                          "tooFewLines",
-                                          "copiedSupport",
-                                          "identification"
-                                        ]
+                                        "$ref": "#/components/schemas/WritingZeroKind"
                                       }
                                     },
                                     "maxLines": {
@@ -67771,6 +68664,58 @@
                   "items": {
                     "type": "string",
                     "minLength": 1
+                  }
+                },
+                "partNumbers": {
+                  "description": "What the notice states for the subject in each counted part it sits in, one entry per part",
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "citation": {
+                        "type": "object",
+                        "properties": {
+                          "passage": {
+                            "type": "string"
+                          },
+                          "sourceId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "passage",
+                          "sourceId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxPoints": {
+                        "nullable": true,
+                        "description": "The most the subject can earn in the part; null when the notice doesn't say",
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      },
+                      "part": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "One of the subject's `group` or `otherGroups`"
+                      },
+                      "questions": {
+                        "nullable": true,
+                        "description": "The subject's questions in the part; null when the notice doesn't say",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "citation",
+                      "maxPoints",
+                      "part",
+                      "questions"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "partOf": {
@@ -69195,6 +70140,15 @@
               "additionalProperties": false
             }
           },
+          "sayIt": {
+            "description": "For a goal focused on conversation: a sentence to say out loud in place of some of the block's questions, answered once (POST /v1/steps/{stepId}/spoken-answers with `blockId` and `studySessionId`, or its listening screen with POST /v1/study-sessions/{sessionId}/blocks/{blockId}/say-it-answers). Null or absent for other blocks",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyBlockSayIt"
+              }
+            ]
+          },
           "trueFalseLabels": {
             "$ref": "#/components/schemas/TrueFalseLabels"
           }
@@ -69204,6 +70158,78 @@
           "hints",
           "questions",
           "trueFalseLabels"
+        ],
+        "additionalProperties": false
+      },
+      "StudyBlockSayIt": {
+        "type": "object",
+        "properties": {
+          "answered": {
+            "nullable": true,
+            "description": "Its one answer, out loud or on its listening screen; null until given",
+            "type": "object",
+            "properties": {
+              "isCorrect": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "isCorrect"
+            ],
+            "additionalProperties": false
+          },
+          "lesson": {
+            "type": "object",
+            "properties": {
+              "language": {
+                "type": "string"
+              },
+              "lessonId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "overview",
+                  "beginner",
+                  "intermediate",
+                  "advanced"
+                ]
+              },
+              "step": {
+                "$ref": "#/components/schemas/PlayableLibraryStep"
+              },
+              "targetLanguage": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "language",
+              "lessonId",
+              "level",
+              "step",
+              "targetLanguage"
+            ],
+            "additionalProperties": false,
+            "description": "The lesson speaking screen (`step.kind` `spokenAnswer`) the learner met, with its listening version (`step.listening`)"
+          },
+          "replacesItemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "The block's questions it takes the place of. They stay in `questions` for apps that don't know this field"
+          }
+        },
+        "required": [
+          "answered",
+          "lesson",
+          "replacesItemIds"
         ],
         "additionalProperties": false
       },
@@ -73296,7 +74322,8 @@
               "chapter",
               "plan",
               "mock",
-              "subject"
+              "subject",
+              "call"
             ],
             "x-zoonk-closed-enum": true
           }
@@ -73846,6 +74873,32 @@
         "additionalProperties": false,
         "description": "Language goals only: the level the course goes up to (`languageAim`'s choices on the plan). The plan studies the situations up to that level, sized to the hours it takes from the learner's level, and re-plans from today; it can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason notLanguage for other goals"
       },
+      "PlanOperationSetLanguageFocus": {
+        "type": "object",
+        "properties": {
+          "focus": {
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setLanguageFocus"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "focus",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Language goals not studied for a certificate only (the plan's `languageFocus` isn't null): `conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Re-plans from today; it can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason notLanguage for other goals"
+      },
       "PlanOperationSetAreaStart": {
         "type": "object",
         "properties": {
@@ -74311,6 +75364,39 @@
             "description": "One of the goal's `regionChoices`, or null for none",
             "type": "string",
             "pattern": "^[A-Z]{2}$"
+          }
+        },
+        "required": [
+          "field",
+          "goal",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "OnboardingDraftEditLanguageFocus": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "languageFocus"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "goal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Which goal of the card, in order: 0 is the main goal"
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
+            ],
+            "description": "`conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Only for a goal whose card has `languageFocus`; 422 for others",
+            "x-zoonk-closed-enum": true
           }
         },
         "required": [
@@ -75665,6 +76751,18 @@
               "persists"
             ]
           },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroReason": {
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "nullable": true,
+            "type": "string"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -75828,6 +76926,18 @@
               "persists"
             ]
           },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroReason": {
+            "nullable": true,
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "type": "string"
+          },
           "content": {
             "$ref": "#/components/schemas/WritingRange"
           },
@@ -75895,22 +77005,6 @@
           },
           "total": {
             "$ref": "#/components/schemas/WritingRange"
-          },
-          "zeroKind": {
-            "type": "string",
-            "enum": [
-              "blank",
-              "offTopic",
-              "wrongForm",
-              "tooFewLines",
-              "copiedSupport",
-              "identification"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "zeroReason": {
-            "nullable": true,
-            "type": "string"
           }
         },
         "required": [
@@ -75919,13 +77013,13 @@
           "ignoredFrom",
           "nextStep",
           "progress",
+          "zeroReason",
           "content",
           "deduction",
           "kind",
           "max",
           "rows",
-          "total",
-          "zeroReason"
+          "total"
         ]
       },
       "CatalogLessonFirstScreenUnknown": {
@@ -76388,8 +77482,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -76401,8 +77510,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "ItemSetVisualChart": {
         "type": "object",
@@ -76477,8 +77585,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -76652,8 +77775,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -76782,8 +77920,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -76795,8 +77948,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "LessonVisualChart": {
         "type": "object",
@@ -76871,8 +78023,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -77046,8 +78213,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -77830,6 +79012,7 @@
               "setBaseChoices",
               "fitLessons",
               "setAim",
+              "setLanguageFocus",
               "setAreaStart",
               "setExtras",
               "addSkills",
@@ -78352,6 +79535,31 @@
         "additionalProperties": false,
         "description": "Language goals only: the level the course goes up to (`languageAim`'s choices on the plan). The plan studies the situations up to that level, sized to the hours it takes from the learner's level, and re-plans from today; it can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason notLanguage for other goals"
       },
+      "PlanOperationOutputSetLanguageFocus": {
+        "type": "object",
+        "properties": {
+          "focus": {
+            "type": "string",
+            "enum": [
+              "conversation",
+              "balanced"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setLanguageFocus"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "focus",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Language goals not studied for a certificate only (the plan's `languageFocus` isn't null): `conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Re-plans from today; it can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason notLanguage for other goals"
+      },
       "PlanOperationOutputSetAreaStart": {
         "type": "object",
         "properties": {
@@ -78436,6 +79644,7 @@
               "setBaseChoices",
               "fitLessons",
               "setAim",
+              "setLanguageFocus",
               "setAreaStart",
               "setExtras",
               "addSkills",
@@ -78935,6 +80144,10 @@
                 "description": "For listening, the message's recording; null while it's being made (audioPending) or when it couldn't be: then ask for it with POST /speech-clips when the learner plays it",
                 "type": "object",
                 "properties": {
+                  "checking": {
+                    "type": "boolean",
+                    "description": "The clip was just voiced and is still being checked for speech or sound after its text. One that fails is voiced again, and asking again for the same text returns the new `url`"
+                  },
                   "durationMs": {
                     "nullable": true,
                     "description": "How long the clip plays, when known",
@@ -78957,6 +80170,7 @@
                   }
                 },
                 "required": [
+                  "checking",
                   "durationMs",
                   "id",
                   "language",
@@ -79040,6 +80254,10 @@
                 "description": "For listening, the message's recording; null while it's being made (audioPending) or when it couldn't be: then ask for it with POST /speech-clips when the learner plays it",
                 "type": "object",
                 "properties": {
+                  "checking": {
+                    "type": "boolean",
+                    "description": "The clip was just voiced and is still being checked for speech or sound after its text. One that fails is voiced again, and asking again for the same text returns the new `url`"
+                  },
                   "durationMs": {
                     "nullable": true,
                     "description": "How long the clip plays, when known",
@@ -79062,6 +80280,7 @@
                   }
                 },
                 "required": [
+                  "checking",
                   "durationMs",
                   "id",
                   "language",
@@ -79453,6 +80672,11 @@
       "PlayableLibraryLessonResponseReady": {
         "type": "object",
         "properties": {
+          "goalConnection": {
+            "nullable": true,
+            "description": "What this lesson settles in the question the signed-up learner's active goal asks, when that goal asks one narrow question; null otherwise",
+            "type": "string"
+          },
           "lesson": {
             "type": "object",
             "properties": {
@@ -79592,6 +80816,7 @@
           }
         },
         "required": [
+          "goalConnection",
           "lesson",
           "status",
           "tutorSuggestions"
@@ -86668,8 +87893,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -86681,8 +87921,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "PlayableLibraryStepChallengeContentNodesItemVisualChart": {
         "type": "object",
@@ -86757,8 +87996,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -86882,8 +88136,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -86917,8 +88186,8 @@
           },
           "source": {
             "nullable": true,
-            "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
           }
         },
         "required": [
@@ -87302,8 +88571,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -87315,8 +88599,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "PlayableLibraryStepCheckContentVisualChart": {
         "type": "object",
@@ -87391,8 +88674,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -87566,8 +88864,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -91512,8 +92825,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -91525,8 +92853,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "PlayableLibraryStepExplanationContentVisualChart": {
         "type": "object",
@@ -91601,8 +92928,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -91776,8 +93118,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -92185,8 +93542,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -92198,8 +93570,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "PlayableLibraryStepHookContentGuessVisualChart": {
         "type": "object",
@@ -92274,8 +93645,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -92449,8 +93835,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -92649,8 +94050,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -92662,8 +94078,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "PlayableLibraryStepHookContentTextVisualChart": {
         "type": "object",
@@ -92738,8 +94153,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -92913,8 +94343,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -93639,8 +95084,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -93652,8 +95112,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "PlayableLibraryStepTypedAnswerContentVisualChart": {
         "type": "object",
@@ -93728,8 +95187,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -93903,8 +95377,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -94271,8 +95760,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -94284,8 +95788,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "PlayableLibraryStepWorkedExampleContentVisualChart": {
         "type": "object",
@@ -94360,8 +95863,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -94535,8 +96053,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -95030,6 +96563,13 @@
       "ActivityDataSource": {
         "type": "object",
         "properties": {
+          "drawnFrom": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityDrawnFrom"
+              }
+            ]
+          },
           "source": {
             "type": "object",
             "properties": {
@@ -98773,6 +100313,33 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "unitCall": {
+            "type": "object",
+            "properties": {
+              "chapterId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "characterName": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "scenarioTitle": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "chapterId",
+              "minutes"
+            ],
+            "additionalProperties": false
+          },
           "weeklyActivity": {
             "type": "string",
             "enum": [
@@ -98835,6 +100402,33 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "unitCall": {
+            "type": "object",
+            "properties": {
+              "chapterId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "characterName": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991
+              },
+              "scenarioTitle": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "chapterId",
+              "minutes"
+            ],
+            "additionalProperties": false
           },
           "weeklyActivity": {
             "type": "string",
@@ -99181,7 +100775,8 @@
               "chapter",
               "plan",
               "mock",
-              "subject"
+              "subject",
+              "call"
             ],
             "x-zoonk-closed-enum": true
           }
@@ -99259,6 +100854,7 @@
               "plan",
               "mock",
               "subject",
+              "call",
               "step",
               "answer",
               "__unknown_api_union_tag__"
@@ -99673,23 +101269,6 @@
           },
           "languageFlag": {
             "type": "string"
-          },
-          "lessonVariety": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string"
-              },
-              "region": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "language",
-              "region"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
@@ -99697,8 +101276,7 @@
           "countryName",
           "goalId",
           "kind",
-          "languageFlag",
-          "lessonVariety"
+          "languageFlag"
         ],
         "additionalProperties": false
       },
@@ -100858,8 +102436,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -100871,8 +102464,7 @@
           "classes",
           "source"
         ],
-        "additionalProperties": false,
-        "description": "A thematic map of values or categories by country, state, or geographic region"
+        "additionalProperties": false
       },
       "MistakeSnapshotVisualChart": {
         "type": "object",
@@ -100947,8 +102539,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -101122,8 +102729,23 @@
           },
           "source": {
             "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
             "type": "string",
-            "description": "Aim for 120 characters or fewer."
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
           }
         },
         "required": [
@@ -103500,6 +105122,18 @@
             ],
             "additionalProperties": false
           },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroReason": {
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "nullable": true,
+            "type": "string"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -103666,6 +105300,18 @@
             ],
             "additionalProperties": false
           },
+          "zeroKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingZeroKind"
+              }
+            ]
+          },
+          "zeroReason": {
+            "nullable": true,
+            "description": "The exam's rule that gives this answer a zero, in the notice's words",
+            "type": "string"
+          },
           "content": {
             "$ref": "#/components/schemas/WritingRangeOutput"
           },
@@ -103734,21 +105380,6 @@
           },
           "total": {
             "$ref": "#/components/schemas/WritingRangeOutput"
-          },
-          "zeroKind": {
-            "type": "string",
-            "enum": [
-              "blank",
-              "offTopic",
-              "wrongForm",
-              "tooFewLines",
-              "copiedSupport",
-              "identification"
-            ]
-          },
-          "zeroReason": {
-            "nullable": true,
-            "type": "string"
           }
         },
         "required": [
@@ -103757,13 +105388,13 @@
           "ignoredFrom",
           "nextStep",
           "progress",
+          "zeroReason",
           "content",
           "deduction",
           "kind",
           "max",
           "rows",
-          "total",
-          "zeroReason"
+          "total"
         ],
         "additionalProperties": false
       },

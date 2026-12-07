@@ -4,8 +4,8 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type CheckpointKind } from "../../sessions/brain-power";
 import { getSession } from "../../users/get-session";
-import { withConversationAccess } from "./_utils/conversation-access";
-import { type ConversationRow, toConversationView } from "./_utils/conversation-view";
+import { deliverConversationView } from "./_utils/conversation-access";
+import { type ConversationRow } from "./_utils/conversation-view";
 import { type LanguageConversationView } from "./conversation-contract";
 
 export type OwnedConversation = {
@@ -59,12 +59,9 @@ export async function getLanguageConversation(
     return { status: "unauthorized" };
   }
 
-  const owned = await findOwnedConversation({ conversationId, userId: session.user.id });
-
-  const conversation = await withConversationAccess(
-    owned ? toConversationView(owned) : null,
-    owned?.row.studyBlockId,
-  );
+  const userId = session.user.id;
+  const owned = await findOwnedConversation({ conversationId, userId });
+  const conversation = await deliverConversationView({ owned, userId });
 
   if (!conversation) {
     return { status: "notFound" };

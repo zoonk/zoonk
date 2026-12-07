@@ -40,8 +40,7 @@ private struct MapExplorerDrawing<Content: View>: View {
       content(map, baseMap.places)
     } else {
       Text(
-        "This map can't be shown. Continue to the next screen.", tableName: "Activities",
-        comment: "A map activity whose map isn't available"
+        "This map can't be shown. Continue to the next screen.", tableName: "Activities"
       )
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
@@ -84,8 +83,7 @@ private struct MapExplorerCanvas: View {
         Spacer()
         ActivityCaption(
           Text(
-            "\(visited.count) of \(fields.places.count) explored", tableName: "Activities",
-            comment: "How many places of a map the learner has looked at"))
+            "\(visited.count) of \(fields.places.count) explored", tableName: "Activities"))
       }
 
       drawing(width: width)
@@ -413,63 +411,144 @@ private func streetPositions(_ path: Path) -> [CGPoint] {
 private enum MapWords {
   static func name(_ id: String) -> Text {
     switch id {
-    case "africa": Text("Map of Africa", tableName: "Activities", comment: "A base map's name")
+    case "africa": Text("Map of Africa", tableName: "Activities")
     case "americas":
-      Text("Map of the Americas", tableName: "Activities", comment: "A base map's name")
-    case "asia": Text("Map of Asia", tableName: "Activities", comment: "A base map's name")
+      Text("Map of the Americas", tableName: "Activities")
+    case "asia": Text("Map of Asia", tableName: "Activities")
     case "brazil-states":
-      Text("Map of Brazil by state", tableName: "Activities", comment: "A base map's name")
-    case "europe": Text("Map of Europe", tableName: "Activities", comment: "A base map's name")
+      Text("Map of Brazil by state", tableName: "Activities")
+    case "europe": Text("Map of Europe", tableName: "Activities")
     case "europe-1914":
-      Text("Map of Europe in 1914", tableName: "Activities", comment: "A base map's name")
+      Text("Map of Europe in 1914", tableName: "Activities")
     case "london-1854":
-      Text("Map of Soho, London, in 1854", tableName: "Activities", comment: "A base map's name")
+      Text("Map of Soho, London, in 1854", tableName: "Activities")
     case "roman-empire-117":
       Text(
-        "Map of the Roman Empire in 117 CE", tableName: "Activities", comment: "A base map's name")
+        "Map of the Roman Empire in 117 CE", tableName: "Activities",
+        comment:
+          "A map's name: the Roman Empire in the year 117 AD.")
     case "usa-states":
       Text(
-        "Map of the United States by state", tableName: "Activities", comment: "A base map's name")
+        "Map of the United States by state", tableName: "Activities")
     case "world-continents":
-      Text("World map of the continents", tableName: "Activities", comment: "A base map's name")
-    default: Text("World map", tableName: "Activities", comment: "A base map's name")
+      Text("World map of the continents", tableName: "Activities")
+    default: Text("World map", tableName: "Activities")
     }
   }
 
   static func note(_ id: String) -> Text? {
     switch id {
     case "europe-1914", "roman-empire-117":
-      Text("Borders are simplified.", tableName: "Activities", comment: "Under a historical map")
+      Text("Borders are simplified.", tableName: "Activities")
     case "london-1854":
       Text(
-        "Simplified street plan, after John Snow's 1854 map.", tableName: "Activities",
-        comment: "Under the 1854 map of Soho, London")
+        "Simplified street plan, after John Snow's 1854 map.", tableName: "Activities")
     default: nil
     }
   }
 
   static func label(key: String?, text: String) -> Text {
     switch key {
-    case "africa": Text("Africa", tableName: "Activities", comment: "A map label")
-    case "antarctica": Text("Antarctica", tableName: "Activities", comment: "A map label")
-    case "asia": Text("Asia", tableName: "Activities", comment: "A map label")
-    case "austriaHungary": Text("Austria-Hungary", tableName: "Activities", comment: "A map label")
-    case "europe": Text("Europe", tableName: "Activities", comment: "A map label")
-    case "france": Text("France", tableName: "Activities", comment: "A map label")
-    case "germanEmpire": Text("German Empire", tableName: "Activities", comment: "A map label")
-    case "italy": Text("Italy", tableName: "Activities", comment: "A map label")
-    case "northAmerica": Text("North America", tableName: "Activities", comment: "A map label")
-    case "oceania": Text("Oceania", tableName: "Activities", comment: "A map label")
-    case "ottomanEmpire": Text("Ottoman Empire", tableName: "Activities", comment: "A map label")
-    case "parthianEmpire": Text("Parthian Empire", tableName: "Activities", comment: "A map label")
-    case "romanEmpire": Text("Roman Empire", tableName: "Activities", comment: "A map label")
-    case "russianEmpire": Text("Russian Empire", tableName: "Activities", comment: "A map label")
-    case "serbia": Text("Serbia", tableName: "Activities", comment: "A map label")
-    case "southAmerica": Text("South America", tableName: "Activities", comment: "A map label")
-    case "spain": Text("Spain", tableName: "Activities", comment: "A map label")
-    case "tripleAlliance": Text("Triple Alliance", tableName: "Activities", comment: "A map label")
-    case "tripleEntente": Text("Triple Entente", tableName: "Activities", comment: "A map label")
-    case "unitedKingdom": Text("United Kingdom", tableName: "Activities", comment: "A map label")
+    case "africa":
+      Text(
+        "Africa", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "antarctica":
+      Text(
+        "Antarctica", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "asia":
+      Text(
+        "Asia", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "austriaHungary":
+      Text(
+        "Austria-Hungary", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "europe":
+      Text(
+        "Europe", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "france":
+      Text(
+        "France", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "germanEmpire":
+      Text(
+        "German Empire", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "italy":
+      Text(
+        "Italy", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "northAmerica":
+      Text(
+        "North America", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "oceania":
+      Text(
+        "Oceania", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "ottomanEmpire":
+      Text(
+        "Ottoman Empire", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "parthianEmpire":
+      Text(
+        "Parthian Empire", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "romanEmpire":
+      Text(
+        "Roman Empire", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "russianEmpire":
+      Text(
+        "Russian Empire", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "serbia":
+      Text(
+        "Serbia", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "southAmerica":
+      Text(
+        "South America", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "spain":
+      Text(
+        "Spain", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
+    case "tripleAlliance":
+      Text(
+        "Triple Alliance", tableName: "Activities",
+        comment:
+          "A historical alliance on a map of Europe in 1914: use its usual name in your language.")
+    case "tripleEntente":
+      Text(
+        "Triple Entente", tableName: "Activities",
+        comment:
+          "A historical alliance on a map of Europe in 1914: use its usual name in your language.")
+    case "unitedKingdom":
+      Text(
+        "United Kingdom", tableName: "Activities",
+        comment:
+          "A place labeled on a map: use its usual name in your language.")
     default: Text(verbatim: text)
     }
   }

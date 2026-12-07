@@ -6,6 +6,7 @@ import { type MapVisual } from "@zoonk/core/library/steps/contract/step-contract
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Suspense, useId, useState } from "react";
+import { DataNote } from "../_components/data-note";
 import { useBaseMap } from "../maps/base-map-store";
 import { SIDE_LEGEND_MIN_ASPECT, mapClassTones, mapCrop, mapEntries } from "../maps/map-classes";
 import { ChartFigure } from "./chart-frame";
@@ -18,6 +19,16 @@ import {
   MapReadout,
   type MapSelection,
 } from "./map-parts";
+
+function MapDataNote({ visual }: { visual: MapVisual }) {
+  const hasValues = visual.classes.some((item) =>
+    item.regions.some((region) => region.value !== null),
+  );
+
+  return visual.source || hasValues ? (
+    <DataNote source={visual.source} url={visual.sourceUrl} />
+  ) : null;
+}
 
 function MapFigure({
   compact,
@@ -39,7 +50,6 @@ function MapFigure({
         <MapEnlargeButton readoutId={readoutId} state={drawing ? { ...state, drawing } : null} />
       }
       slot="map-visual"
-      source={visual.source}
       title={visual.title}
     >
       <div className="@container flex flex-col gap-3">
@@ -72,6 +82,7 @@ function MapFigure({
         </div>
         <MapReadout id={readoutId} state={state} />
       </div>
+      <MapDataNote visual={visual} />
     </ChartFigure>
   );
 }
@@ -83,8 +94,9 @@ function LoadedMap(props: Omit<Parameters<typeof MapFigure>[0], "drawing">) {
   return drawing ? (
     <MapFigure {...props} drawing={drawing} />
   ) : (
-    <ChartFigure slot="map-visual" source={visual.source} title={visual.title}>
+    <ChartFigure slot="map-visual" title={visual.title}>
       <MapAsList visual={visual} />
+      <MapDataNote visual={visual} />
     </ChartFigure>
   );
 }
@@ -105,13 +117,9 @@ export function MapVisualView({
 
   if (!index) {
     return (
-      <ChartFigure
-        className={className}
-        slot="map-visual"
-        source={visual.source}
-        title={visual.title}
-      >
+      <ChartFigure className={className} slot="map-visual" title={visual.title}>
         <MapAsList visual={visual} />
+        <MapDataNote visual={visual} />
       </ChartFigure>
     );
   }

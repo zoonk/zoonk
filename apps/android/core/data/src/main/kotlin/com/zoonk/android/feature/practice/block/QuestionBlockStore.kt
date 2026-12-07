@@ -9,15 +9,21 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
+import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.CheckpointQuestionsInnerAnswered
+import com.zoonk.api.models.LessonStepAnswer
+import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.QuestionAnswer
+import com.zoonk.api.models.SayItListeningInput
+import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
+import com.zoonk.api.models.StudyBlockSayItAnswered
 import com.zoonk.api.models.StudySessionTimeZone
 import java.util.UUID
 
@@ -43,6 +49,23 @@ interface QuestionBlockApi {
         key: BlockKey,
         timeZone: String,
     ): StudyBlockCompletion
+
+    /** The block's say-it said out loud: graded once for the block, so a repeat gets the saved grade. */
+    suspend fun speakSayIt(
+        session: AuthenticatedSession,
+        key: BlockKey,
+        stepId: UUID,
+        recording: VoiceRecording,
+        attemptId: UUID,
+        timeZone: String,
+    ): SpokenAnswerGrade
+
+    /** The block's say-it answered on its listening screen, which uses no help. */
+    suspend fun listenSayIt(
+        session: AuthenticatedSession,
+        key: BlockKey,
+        input: SayItListeningInput,
+    ): LessonStepCheckResult
 }
 
 class LiveQuestionBlockApi(
@@ -70,6 +93,32 @@ class LiveQuestionBlockApi(
             .studySessions
             .createStudyBlockCompletion(key.sessionId, key.blockId, StudySessionTimeZone(timeZone))
     }
+
+    override suspend fun speakSayIt(
+        session: AuthenticatedSession,
+        key: BlockKey,
+        stepId: UUID,
+        recording: VoiceRecording,
+        attemptId: UUID,
+        timeZone: String,
+    ) = perform {
+        api.streamingClients(session).language.createSpokenAnswer(
+            stepId = stepId,
+            durationMs = recording.durationMs,
+            audio = recording.part(),
+            micStartupMs = recording.micStartupMs,
+            attemptId = attemptId,
+            blockId = key.blockId,
+            studySessionId = key.sessionId,
+            timeZone = timeZone,
+        )
+    }
+
+    override suspend fun listenSayIt(
+        session: AuthenticatedSession,
+        key: BlockKey,
+        input: SayItListeningInput,
+    ) = perform { api.streamingClients(session).studySessions.createStudySayItAnswer(key.sessionId, key.blockId, input) }
 }
 
 /** A session's question blocks: each block's questions by [BlockKey], and the writes that play them. */
@@ -106,11 +155,56 @@ class QuestionBlockStore(
             )
         }
 
+    suspend fun speakSayIt(
+        key: BlockKey,
+        stepId: String,
+        recording: VoiceRecording,
+        attemptId: UUID,
+    ): MutationResult<SpokenAnswerGrade> =
+        cache.mutate(invalidating = ANSWERED, replacing = { listOfNotNull(sayItAnswered(key, it.isCorrect)) }) { session ->
+            api.speakSayIt(session, key, UUID.fromString(stepId), recording, attemptId, timeZone())
+        }
+
+    /** [reason] is why the learner listened instead of speaking: `cantTalk`, `noMicrophone` or `helpRefused`. */
+    suspend fun listenSayIt(
+        key: BlockKey,
+        stepId: String,
+        answer: LessonStepAnswer,
+        attemptId: UUID,
+        durationMs: Long,
+        reason: SayItListeningInput.Reason,
+    ): MutationResult<LessonStepCheckResult> =
+        cache.mutate(invalidating = ANSWERED, replacing = { listOfNotNull(sayItAnswered(key, it.isCorrect)) }) { session ->
+            api.listenSayIt(
+                session,
+                key,
+                SayItListeningInput(
+                    answer,
+                    attemptId,
+                    durationMs.coerceAtMost(MAX_DURATION_MS),
+                    reason,
+                    UUID.fromString(stepId),
+                    timeZone(),
+                ),
+            )
+        }
+
+    /** The block keeps its own read with the say-it answered, so reopening it resumes past it. */
+    private fun sayItAnswered(
+        key: BlockKey,
+        isCorrect: Boolean,
+    ) = blocks[key].let { block ->
+        (block.state.value as? LoadState.Loaded)?.value?.let { detail ->
+            detail.sayIt?.let { block.replacing(detail.copy(sayIt = it.copy(answered = StudyBlockSayItAnswered(isCorrect)))) }
+        }
+    }
+
     suspend fun finish(key: BlockKey): MutationResult<StudyBlockCompletion> =
         cache.mutate(invalidating = FINISHED) { session -> api.finish(session, key, timeZone()) }
 
     private companion object {
         val ANSWERED = setOf(DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)
+        const val MAX_DURATION_MS = 3_600_000L
         val FINISHED = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)
     }
 }

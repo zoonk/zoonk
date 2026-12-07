@@ -36,6 +36,7 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -115,7 +116,7 @@ private fun PatternTableActivity(props: ActivityProps) {
                                 else -> {
                                     val stem = blankStem(fields.choices, row.answer)
                                     Box(contentAlignment = Alignment.CenterStart) {
-                                        BlankRoom(stem, fields.choices)
+                                        BlankRoom(stem, fields.choices, row.answer.removePrefix(stem))
                                         if (props.isChecked) {
                                             InColumnWidth { CheckedBlank(stem, filled["$index"], expected["$index"]) }
                                         } else {
@@ -350,20 +351,59 @@ private fun BlankFace(
 }
 
 /**
- * Size the cell for every ending so picking one moves no column or row.
+ * Size the cell for every ending, and for every ending checked against [right], so picking one or checking it moves no
+ * column or row. The checked pair wraps in the width the column already has, so its room is height only.
  */
 @Composable
 private fun BlankRoom(
     stem: String,
     choices: List<String>,
+    right: String,
 ) {
     Layout(
-        content = { (listOf(null) + choices).forEach { BlankFace(stem, it, isActive = false, modifier = Modifier.blankSize()) } },
+        contents =
+            listOf(
+                { (listOf(null) + choices).forEach { BlankFace(stem, it, isActive = false, modifier = Modifier.blankSize()) } },
+                { choices.forEach { CheckedBlank(stem, it, right) } },
+            ),
         modifier = Modifier.reservesRoom(),
-    ) { measurables, constraints ->
-        val sizes = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-        layout(sizes.maxOf { it.width }, sizes.maxOf { it.height }) {}
+        measurePolicy = BlankRoomPolicy,
+    )
+}
+
+private object BlankRoomPolicy : MultiContentMeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<List<Measurable>>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val (faces, checked) = measurables
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val sized = faces.map { it.measure(loose) }
+        val width = sized.maxOf { it.width }
+        val pairs = checked.map { it.measure(loose.copy(maxWidth = if (loose.hasBoundedWidth) loose.maxWidth else width)) }
+        val height = (sized + pairs).maxOf { it.height }
+        return layout(width, height) {}
     }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<List<IntrinsicMeasurable>>,
+        height: Int,
+    ) = measurables.first().maxOf { it.minIntrinsicWidth(height) }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<List<IntrinsicMeasurable>>,
+        height: Int,
+    ) = measurables.first().maxOf { it.maxIntrinsicWidth(height) }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<List<IntrinsicMeasurable>>,
+        width: Int,
+    ) = measurables.flatten().maxOf { it.minIntrinsicHeight(width) }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<List<IntrinsicMeasurable>>,
+        width: Int,
+    ) = measurables.flatten().maxOf { it.maxIntrinsicHeight(width) }
 }
 
 /**
@@ -405,7 +445,7 @@ private fun CheckedBlank(
 ) {
     val right = chosen != null && chosen == expected
     val colors = MaterialTheme.colorScheme
-    val correction = stringResource(R.string.activities_pattern_correct, stem + expected.orEmpty())
+    val correction = "${stringResource(R.string.activities_correct_answer)} $stem${expected.orEmpty()}"
     Text(
         buildAnnotatedString {
             withStyle(

@@ -15,6 +15,7 @@ object MapVisualFixtures {
             scale = Scale.Ranges,
             unit = "%",
             source = "IBGE, Censo 2022",
+            sourceUrl = "https://sidra.ibge.gov.br/tabela/9543",
             classes =
                 listOf(
                     Class(
@@ -78,7 +79,7 @@ object MapVisualFixtures {
             baseMapId = "brazil-states",
             scale = Scale.Ranges,
             unit = null,
-            source = "PNUD, Atlas do Desenvolvimento Humano",
+            source = null,
             classes =
                 listOf(
                     Class(
@@ -136,7 +137,7 @@ object MapVisualFixtures {
             baseMapId = "usa-states",
             scale = Scale.Categories,
             unit = null,
-            source = "NIST",
+            source = null,
             classes =
                 listOf(
                     Class(
@@ -236,7 +237,7 @@ object MapVisualFixtures {
             baseMapId = "brazil-regions",
             scale = Scale.Ranges,
             unit = "%",
-            source = "IBGE, PNAD Contínua 2022",
+            source = null,
             classes =
                 listOf(
                     Class(

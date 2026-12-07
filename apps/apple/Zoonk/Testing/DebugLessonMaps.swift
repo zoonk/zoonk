@@ -14,6 +14,7 @@
         "scale": "ranges",
         "unit": "%",
         "source": "IBGE, Censo 2022",
+        "sourceUrl": "https://sidra.ibge.gov.br/tabela/9543",
         "classes": [
           {"label": "Até 5%", "upTo": 5, "regions": [
             {"id": "BR-MS", "name": "Mato Grosso do Sul", "value": 4.8},
@@ -62,7 +63,8 @@
         "baseMapId": "americas",
         "scale": "ranges",
         "unit": null,
-        "source": "PNUD, Relatório de Desenvolvimento Humano 2023/2024",
+        "source": null,
+        "sourceUrl": null,
         "classes": [
           {"label": "Médio", "upTo": null, "regions": [
             {"id": "BO", "name": "Bolívia", "value": null},
@@ -94,7 +96,8 @@
         "baseMapId": "usa-states",
         "scale": "categories",
         "unit": null,
-        "source": "NIST",
+        "source": null,
+        "sourceUrl": null,
         "classes": [
           {"label": "Leste", "upTo": null, "regions": [
             {"id": "US-CT", "name": "Connecticut", "value": null},
@@ -172,7 +175,8 @@
         "baseMapId": "brazil-regions",
         "scale": "ranges",
         "unit": "%",
-        "source": "IBGE, PNAD Contínua 2022",
+        "source": null,
+        "sourceUrl": null,
         "classes": [
           {"label": "Até 6%", "upTo": 6, "regions": [
             {"id": "BR-CO", "name": "Centro-Oeste", "value": 4.2},

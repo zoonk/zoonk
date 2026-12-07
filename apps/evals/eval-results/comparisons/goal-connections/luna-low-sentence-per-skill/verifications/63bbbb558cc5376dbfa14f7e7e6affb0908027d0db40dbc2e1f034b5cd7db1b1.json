@@ -1,0 +1,134 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "en-shallow-foundations-expansive-clay-seismic",
+        "claimId": "499a948c49e87738",
+        "criterion": "settles",
+        "observationId": "fb7201b24472219215d36fa3fc65b1daadea4977a5c0631239ad5767abb5911d.first.756b05e5-e60c-4559-965f-1ddb9ec22380.0",
+        "run": 2,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0.0007262999999999999,
+    "id": "63bbbb558cc5376dbfa14f7e7e6affb0908027d0db40dbc2e1f034b5cd7db1b1",
+    "packet": [
+      {
+        "A": {
+          "blob": "ed56e286bc2315787e2c6d158e06f3a2ef9dd6ff6a4876e769eedbf73b9fc1f9",
+          "format": "text"
+        },
+        "B": {
+          "blob": "d8ec1550b81599db91a8d5ca45157fa6af534e38b61d99d2a7c7c111769a53a7",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 son dos frases largas que hablan al lector, lo elogian y le dan órdenes, en vez de una línea breve sobre lo que la habilidad aclara.",
+            "claimId": "12e6eefe27da7caa",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "La salida recomienda contratar una oferta concreta del mercado libre.",
+            "claimId": "ae9db40b8c10a625",
+            "criterion": "phoneLine",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "279a9bd19a55508ffd40569df4dc043f4aa653b1599408fc45ccd9f7941557f4",
+          "format": "text"
+        },
+        "input": {
+          "blob": "ab6ac530d32526a6e3d77df9e13b5f1d989676fef6e92738662ae6d6f0302aae",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "8167327752da767f2adfabbdf26ca285ff837241658987d91ef8fb0040ffa355",
+          "format": "text"
+        },
+        "B": {
+          "blob": "54e380471b44d2e497d5a1fbb536f2c8be0d0588f227c6ab3b1a8e5b2478d60c",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "This is a generic statics line. It does not say s4 gives the contact pressures s5 needs to tell bearing failure from settlement, which the expectations require.",
+            "claimId": "499a948c49e87738",
+            "criterion": "settles",
+            "location": {
+              "detail": "This connects foundation contact with the vertical, sideways, and overturning demands that design must accommodate.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "509da22e28f3f5e95517b838d88b6e89f38ea085714ad61ef8fc85cad63ba6e1",
+          "format": "text"
+        },
+        "input": {
+          "blob": "c0dbd20b5cf60205a154815d8094bc38b50046ee6f61896839a4254f96bf1007",
+          "format": "json"
+        },
+        "relatedObservations": [
+          {
+            "claim": "The sentence does not say that this skill supplies contact pressures needed to distinguish bearing failure from settlement, as required; it only says loads and moments connect to soil contact and broadly prepares checks.",
+            "output": "B"
+          },
+          {
+            "claim": "The sentence does not clearly state that water-driven swelling and shrinkage explain movement beneath the foundation, or name how that understanding supports later skills.",
+            "output": "B"
+          },
+          {
+            "claim": "The sentence does not say that this skill supplies contact pressures needed to distinguish bearing failure from settlement, as required; it only says loads and moments connect to soil contact and broadly prepares checks.",
+            "output": "A"
+          },
+          {
+            "claim": "The sentence does not clearly state that water-driven swelling and shrinkage explain movement beneath the foundation, or name how that understanding supports later skills.",
+            "output": "A"
+          }
+        ]
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "gateway",
+      "family": "openai",
+      "model": "openai/gpt-6-luna"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "12e6eefe27da7caa",
+          "finding": "holds",
+          "reason": "A’s s1 has two sentences, addresses the reader directly, and praises them as an expert; B’s s1 is a brief, impersonal sentence."
+        },
+        {
+          "claimId": "ae9db40b8c10a625",
+          "finding": "doesn't hold",
+          "reason": "B says household consumption and power are the basis for calculating tariff costs; it does not recommend contracting any specific free-market offer."
+        },
+        {
+          "claimId": "499a948c49e87738",
+          "finding": "holds for both",
+          "reason": "B’s s4 discusses foundation contact and loading, while A’s s4 says loads and moments prepare checks for bearing and settlement; neither says it supplies the contact pressures s5 needs to distinguish bearing failure from settlement."
+        }
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

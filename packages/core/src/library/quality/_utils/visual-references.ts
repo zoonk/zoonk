@@ -1,7 +1,7 @@
 import {
-  type ChartVisual,
-  type LessonVisual,
-  type PlotVisual,
+  type TableChart,
+  type TablePlot,
+  type WrittenVisual,
 } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { removeCode } from "@zoonk/utils/code-fence";
 import { findMarkdownTables, findRaggedTableRows } from "@zoonk/utils/markdown-table";
@@ -64,11 +64,15 @@ export function pointsAtFigure({
   );
 }
 
+type ValuedVisual = Exclude<WrittenVisual, TableChart | TablePlot>;
+type ChartVisual = Extract<ValuedVisual, { kind: "chart" }>;
+type PlotVisual = Extract<ValuedVisual, { kind: "plot" }>;
+
 export type ShownVisuals = {
   explores?: boolean;
   hasImage: boolean;
   texts: readonly string[];
-  visual: LessonVisual | null;
+  visual: ValuedVisual | null;
 };
 
 const SHOWS: Readonly<Record<VisualKind, (shown: ShownVisuals) => boolean>> = {
@@ -165,7 +169,7 @@ export function getChartProblems({
   visual,
 }: {
   language: string;
-  visual: LessonVisual;
+  visual: ValuedVisual;
 }): string[] {
   if (visual.kind === "map") {
     return getMapProblems({ language, visual: normalizeMapVisual({ language, visual }) });

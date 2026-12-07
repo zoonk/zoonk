@@ -1,0 +1,17 @@
+
+      - MUST be in US English
+      - A term: p-hacking
+      - s1 (Recognize p-hacking) is the opening skill and its name is the goal, but s3 and s5 build on it, so it needs a sentence that adds something: the pattern it spots (analysis choices shaped by the wish for a significant result) that the later skills break down
+      - s2 (Interpret p-values and significance thresholds) is a definition that invites filler: a good sentence says why the term needs it, such as that p-hacking chases the threshold, so knowing what a p-value does and doesn't mean shows why that misleads (s3, s5, s6)
+      - A sentence calling a p-value the probability that the hypothesis is true is a factual error
+      - s10, s11 and s12 have no later skills here, and each still says what it does for the question (how preregistration, multiple-comparison adjustments and transparency limit or expose p-hacking); a sentence saying adjustments repair undisclosed searching is a factual error
+      - s13 is the outcome: judging a study for signs of p-hacking without claiming to know the authors' intent
+      
+  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
+  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
+  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
+  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
+  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
+  - Don't evaluate JSON formatting
+
+    

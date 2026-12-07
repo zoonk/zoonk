@@ -171,7 +171,10 @@ internal fun MapVisual(
 
     if (map == null) {
         if (maps != null) LaunchedEffect(visual.baseMapId) { maps.prepare(listOf(visual.baseMapId)) }
-        ChartCard(visual.title, visual.source, modifier) { MapAsList(visual) }
+        ChartCard(visual.title, modifier) {
+            MapAsList(visual)
+            MapDataNote(visual)
+        }
         return
     }
 
@@ -192,7 +195,7 @@ internal fun MapFigureCard(
     onEnlarge: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ChartCard(figure.visual.title, figure.visual.source, modifier, action = { EnlargeButton(onEnlarge) }) {
+    ChartCard(figure.visual.title, modifier, action = { EnlargeButton(onEnlarge) }) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val aspect = figure.crop.height / figure.crop.width
             val large = isLargeText()
@@ -221,6 +224,15 @@ internal fun MapFigureCard(
                 if (pick is MapPick.Region) MapReadout(figure, pick, columns)
             }
         }
+        MapDataNote(figure.visual)
+    }
+}
+
+@Composable
+private fun MapDataNote(visual: LessonVisual.Map) {
+    val hasValues = visual.classes.any { mapClass -> mapClass.regions.any { it.value != null } }
+    if (visual.source != null || hasValues) {
+        DataNote(visual.source, url = visual.sourceUrl)
     }
 }
 

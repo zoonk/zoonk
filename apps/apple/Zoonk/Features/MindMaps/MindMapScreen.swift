@@ -18,8 +18,7 @@ struct MindMapScreen: View {
         .navigationTitle(
           map.value.map { Text($0.title) }
             ?? Text(
-              "Mind map", tableName: "MindMaps",
-              comment: "Names a chapter's mind map screen until the map loads")
+              "Mind map", tableName: "MindMaps")
         )
         .loads(map, refreshable: false)
         .toolbarTitleDisplayMode(.inline)
@@ -29,7 +28,7 @@ struct MindMapScreen: View {
               dismiss()
             } label: {
               Label {
-                Text("Close", tableName: "MindMaps", comment: "Closes the full-screen mind map")
+                Text("Close", tableName: "MindMaps")
               } icon: {
                 Image(systemName: "xmark")
               }
@@ -82,7 +81,7 @@ struct MindMapScreen: View {
             Toggle(isOn: $showsOutline) {
               Label {
                 Text(
-                  "As text", tableName: "MindMaps", comment: "Shows the map's outline in words")
+                  "As text", tableName: "MindMaps")
               } icon: {
                 Image(systemName: "text.alignleft")
               }
@@ -250,8 +249,7 @@ struct ZoomableRemoteImage: View {
         ZoomableImage(
           image: image, showsControls: true,
           imageLabel: Text(
-            "Mind map of \(title)", tableName: "MindMaps",
-            comment: "Spoken label of a map's picture")
+            "Mind map of \(title)", tableName: "MindMaps")
         )
         .toolbar {
           ToolbarItem(placement: .primaryAction) {

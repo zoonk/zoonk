@@ -56,8 +56,10 @@ export const REVIEW: readonly AnswerMark[] = [
   "right",
 ];
 
+const WRONG_EVERY = 7;
+
 export const MANY: readonly AnswerMark[] = Array.from({ length: 30 }, (_, index) =>
-  index % 7 === 3 ? "wrong" : "right",
+  index % WRONG_EVERY === 3 ? "wrong" : "right",
 );
 
 export function BrainPower({ arrives, points }: { arrives: boolean; points: number }) {

@@ -18,6 +18,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.SocketEffect
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -83,6 +84,43 @@ class TutorApiTest {
             assertEquals(BLOCK, context["blockId"]!!.jsonPrimitive.content)
             assertEquals(TutorTurn.Status.Pending, asked.turn.status)
             assertEquals(TutorTurn.About.Answer, asked.turn.about)
+        }
+
+    /** Each call keeps its own conversation, whatever its result shows; its questions read back as about the call, not the plan. */
+    @Test
+    fun aCallsQuestionsGoToItsOwnConversation() =
+        runTest {
+            val scope = TutorScope.Call(CALL, GOAL, TutorScope.Call.Kind.Practice(feedback = null))
+            val reviewed =
+                scope.copy(
+                    kind = TutorScope.Call.Kind.Practice(TutorScope.Call.Feedback(missedGoal = true, fix = true, word = "café")),
+                )
+            server.enqueue(
+                json(
+                    """{"questions":[${question(
+                        status = "completed",
+                        context = """{"kind":"call"}""",
+                    )}],"hasMore":false,"id":"$CONVERSATION","lessonId":null,"nextCursor":null}""",
+                ),
+            )
+            server.enqueue(json(question(status = "pending", context = """{"kind":"call"}""", created = true)))
+
+            val thread = api.thread(reviewed.thread, cursor = null, ana)
+            val asked = api.ask(scope, "Why?", suggestion = null, REQUEST, ana).turn
+
+            assertEquals(scope.thread, reviewed.thread)
+            assertNotEquals(scope.thread, scope.copy(callId = OTHER_CALL).thread)
+            val read = server.takeRequest()
+            assertEquals("/v1/language-conversations/$CALL/questions", read.url.encodedPath)
+            assertEquals("call", read.url.queryParameter("contextKind"))
+            val sent = server.takeRequest()
+            assertEquals("POST", sent.method)
+            assertEquals("/v1/language-conversations/$CALL/questions", sent.url.encodedPath)
+            val context = Json.parseToJsonElement(sent.body!!.utf8()).jsonObject["context"]!!.jsonObject
+            assertEquals(mapOf("kind" to "call"), context.mapValues { it.value.jsonPrimitive.content })
+            assertEquals(listOf(TutorTurn.About.Call), thread?.turns?.map { it.about })
+            assertEquals(TutorTurn.About.Call, asked.about)
+            assertEquals(scope.topic, asked.topic)
         }
 
     @Test
@@ -205,5 +243,7 @@ class TutorApiTest {
         const val QUESTION = "5f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
         const val FACT = "8f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
         const val REQUEST = "9f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
+        const val CALL = "af1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
+        const val OTHER_CALL = "bf1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f"
     }
 }

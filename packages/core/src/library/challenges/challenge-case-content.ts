@@ -1,5 +1,8 @@
 import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
+import { checkDrawnVisual } from "../quality/_utils/drawn-visuals";
+import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
+import { type DataTables } from "../quality/_utils/table-cells";
 import {
   drawsWithCharacters,
   getChartProblems,
@@ -143,24 +146,29 @@ function chartTexts(visual: ChallengeVisual): string[] {
 
 function getWrittenVisualProblems({
   language,
+  tables,
   written,
 }: {
   language: string;
+  tables: DataTables;
   written: WrittenChallengeCase;
 }): string[] {
   const pointsAtChart = (text: string) => pointsAtFigure({ kind: "data", language, text });
   const visuals = written.nodes.flatMap(({ visual }) => (visual ? [visual] : []));
 
-  const texts = [
-    ...getChallengeEditableTexts(written),
-    ...visuals.flatMap((visual) => chartTexts(visual)),
-  ];
+  const editableTexts = getChallengeEditableTexts(written);
+  const credit = findUnboundSourceCredit({ texts: editableTexts });
+  const texts = [...editableTexts, ...visuals.flatMap((visual) => chartTexts(visual))];
 
   const decisions = written.nodes.flatMap(({ id, choices, messages, prompt, visual }) => {
     if (visual) {
-      return getChartProblems({ language, visual }).map(
-        (problem) => `Decision "${id}": ${problem}`,
-      );
+      const visualCredit = findUnboundSourceCredit({ texts: [], visual });
+
+      return [
+        ...checkDrawnVisual({ tables, visual }),
+        ...getChartProblems({ language, visual }),
+        ...(visualCredit ? [visualCredit] : []),
+      ].map((problem) => `Decision "${id}": ${problem}`);
     }
 
     const decisionTexts = [
@@ -187,6 +195,7 @@ function getWrittenVisualProblems({
   return [
     ...decisions,
     ...endings,
+    ...(credit ? [credit] : []),
     ...(texts.some((text) => drawsWithCharacters(text))
       ? [
           "The challenge draws a chart or diagram with characters: use a decision's visual for data and keep the words plain.",
@@ -214,10 +223,12 @@ function normalizeChallengeMaps({
 
 export function checkWrittenChallenge({
   language,
+  tables,
   variant,
   written,
 }: {
   language: string;
+  tables: DataTables;
   variant: ChallengeLessonSpec["variant"];
   written: WrittenChallengeCase;
 }) {
@@ -230,7 +241,7 @@ export function checkWrittenChallenge({
 
   const problems = [
     ...getMultilineMetricProblems(normalized),
-    ...getWrittenVisualProblems({ language, written: normalized }),
+    ...getWrittenVisualProblems({ language, tables, written: normalized }),
   ];
 
   if (!parsed.success) {

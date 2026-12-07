@@ -1,0 +1,17 @@
+
+      - MUST be in Brazilian Portuguese
+      - A money question: choosing between Tesouro IPCA+ and Tesouro Prefixado
+      - s1 is the question's first simple case, its name already says how it answers the goal, and no later skill builds on it: null is fine, and so is a sentence that adds something beyond its name
+      - s2 (Distinguir juros nominais e reais) is the same Library skill a plan about the Selic uses: here its sentence is about these two bonds (one pays a nominal rate, the other a real rate on top of inflation, so comparing them needs the difference), never the Selic or monetary policy, and it differs from what that plan would say
+      - s4 (Calcular a inflação implícita) shows the inflation at which the two bonds pay the same, which the decision in s6 turns on; no formula or number
+      - s5: selling before maturity can change either bond's result; a sentence saying one of them can't lose value overclaims
+      - s6 is the outcome; no sentence recommends a bond or promises a return
+      
+  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
+  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
+  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
+  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
+  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
+  - Don't evaluate JSON formatting
+
+    

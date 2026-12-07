@@ -1,6 +1,5 @@
 import { MS_PER_DAY } from "@zoonk/utils/date";
-
-const FINAL_WEEK_DAYS = 7;
+import { EXAM_WEEK_DAYS } from "../exam-week";
 
 export function pickWrittenTestDays({
   sectionMinutes,
@@ -29,7 +28,7 @@ export function pickWrittenTestDays({
   }
 
   const midpoint = (first.instant + end) / 2;
-  const finalWeek = end - FINAL_WEEK_DAYS * MS_PER_DAY;
+  const finalWeek = end - EXAM_WEEK_DAYS * MS_PER_DAY;
   const feasible = days.filter((day) => day.minutes >= sectionMinutes);
   const last = feasible.findLast((day) => day.instant >= finalWeek);
 

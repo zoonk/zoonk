@@ -124,6 +124,7 @@ export type MockLeftOut = {
 };
 
 export type MockScoreNotes = {
+  counts: "points" | "rawPoints" | "rightAnswers";
   noticeScoring: string | null;
   relative: boolean;
   scale: {

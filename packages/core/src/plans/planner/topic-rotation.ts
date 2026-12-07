@@ -1,13 +1,22 @@
+import { type CourseLevel } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { isStandInUnit } from "./plan-item-rules";
 import { type QueueUnit } from "./plan-units";
 import { splitStandIns } from "./stand-in-parts";
 import { CHAPTER_LESSONS } from "./stand-in-size";
 
-const OPEN_TOPICS = 3;
+export const OPEN_TOPICS = 3;
 const TURN_LESSONS = 2;
 
-type Topic = { skillId: string; stays: QueueUnit[][]; stayed: number };
+type Topic = { held: boolean; skillId: string; stays: QueueUnit[][]; stayed: number };
+
+export type TalkFirst = {
+  bands: ReadonlyMap<string, CourseLevel>;
+  reach: number;
+  spokenSkillIds: ReadonlySet<string>;
+  startLessonId: string | null;
+  startedSkillIds: ReadonlySet<string>;
+};
 
 type Stay = { taken: number; topic: Topic; units: QueueUnit[] };
 
@@ -24,15 +33,69 @@ function listStays(units: readonly QueueUnit[]): QueueUnit[][] {
   ];
 }
 
+function isHeld({ talkFirst, units }: { talkFirst?: TalkFirst; units: readonly QueueUnit[] }) {
+  return units.some(
+    (unit) =>
+      unit.inProgress === true ||
+      talkFirst?.startedSkillIds.has(unit.skillId ?? "") === true ||
+      (unit.lessonId !== null && unit.lessonId === talkFirst?.startLessonId),
+  );
+}
+
+function pickNext({
+  isReady,
+  talkFirst,
+  waiting,
+}: {
+  isReady: (topic: Topic) => boolean;
+  talkFirst?: TalkFirst;
+  waiting: readonly Topic[];
+}): Topic | undefined {
+  const first = waiting.find((topic) => isReady(topic));
+
+  if (!first || !talkFirst || first.stayed > 0 || talkFirst.spokenSkillIds.has(first.skillId)) {
+    return first;
+  }
+
+  const band = talkFirst.bands.get(first.skillId);
+
+  const reachable = waiting.slice(
+    waiting.indexOf(first),
+    waiting.indexOf(first) + talkFirst.reach + 1,
+  );
+
+  const spoken = reachable.find(
+    (topic) =>
+      topic.stayed === 0 &&
+      talkFirst.spokenSkillIds.has(topic.skillId) &&
+      talkFirst.bands.get(topic.skillId) === band &&
+      isReady(topic),
+  );
+
+  if (!spoken) {
+    return first;
+  }
+
+  const passed = reachable.slice(0, reachable.indexOf(spoken));
+  return passed.some((topic) => topic.held) ? first : spoken;
+}
+
 function rotatePhase({
   prerequisites,
+  talkFirst,
   units,
 }: {
   prerequisites: ReadonlyMap<string, readonly string[]>;
+  talkFirst?: TalkFirst;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
   const topics = [...Map.groupBy(units, (unit) => unit.skillId ?? "")].map(
-    ([skillId, own]): Topic => ({ skillId, stayed: 0, stays: listStays(own) }),
+    ([skillId, own]): Topic => ({
+      held: isHeld({ talkFirst, units: own }),
+      skillId,
+      stayed: 0,
+      stays: listStays(own),
+    }),
   );
 
   const bySkill = new Map(topics.map((topic) => [topic.skillId, topic]));
@@ -50,7 +113,7 @@ function rotatePhase({
   const fill = () => {
     while (open.length < OPEN_TOPICS) {
       const next =
-        waiting.find((topic) => isReady(topic)) ?? (open.length === 0 ? waiting[0] : undefined);
+        pickNext({ isReady, talkFirst, waiting }) ?? (open.length === 0 ? waiting[0] : undefined);
 
       if (!next) {
         return;
@@ -99,9 +162,11 @@ function rotatePhase({
 function rotateOrder({
   order,
   prerequisites,
+  talkFirst,
 }: {
   order: readonly QueueUnit[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
+  talkFirst?: TalkFirst;
 }): QueueUnit[] {
   const runs = order.reduce<QueueUnit[][]>((list, unit) => {
     const run = list.at(-1);
@@ -118,7 +183,9 @@ function rotateOrder({
   }, []);
 
   return runs.flatMap((run) =>
-    run[0]?.kind === "lesson" && run[0].skillId ? rotatePhase({ prerequisites, units: run }) : run,
+    run[0]?.kind === "lesson" && run[0].skillId
+      ? rotatePhase({ prerequisites, talkFirst, units: run })
+      : run,
   );
 }
 
@@ -126,20 +193,23 @@ function rotateOrder({
  * A language phase teaches three topics at a time, two lessons each in turn, each staying for one
  * chapter before the next topic takes its place; every topic comes back on later rounds with its
  * next chapter. The turns come from the plan's whole `order`, finished lessons included, so a
- * re-plan lays `units`, what's left, out in the turns it already had.
+ * re-plan lays `units`, what's left, out in the turns it already had. Under `talkFirst`, only topics not
+ * started yet change places, so a late focus or tag moves only lessons not begun.
  */
 export function rotateTopics({
   order,
   prerequisites,
+  talkFirst,
   units,
 }: {
   order: readonly QueueUnit[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
+  talkFirst?: TalkFirst;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
   const pending = Map.groupBy(splitStandIns(units), (unit) => unit.key);
 
-  const placed = rotateOrder({ order, prerequisites }).flatMap((slot) => {
+  const placed = rotateOrder({ order, prerequisites, talkFirst }).flatMap((slot) => {
     const next = pending.get(slot.key)?.shift();
     return next ? [next] : [];
   });

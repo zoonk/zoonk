@@ -9,6 +9,8 @@ extension EnvironmentValues {
 /// Each sheet sets one for as long as it's up, so two compare equal and don't redraw the rows.
 struct PlanSheetOpen: Equatable {
   let open: (AppRoute) -> Void
+  /// Opens the subscription once the sheet is closed.
+  let subscribe: () -> Void
 
   static func == (lhs: Self, rhs: Self) -> Bool { true }
 }

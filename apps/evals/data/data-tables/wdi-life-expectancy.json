@@ -1,0 +1,42 @@
+[
+  {
+    "page": 1,
+    "pages": 1,
+    "per_page": 50,
+    "total": 3,
+    "sourceid": "2",
+    "lastupdated": "2026-11-11"
+  },
+  [
+    {
+      "indicator": { "id": "SP.DYN.LE00.IN", "value": "Life expectancy at birth, total (years)" },
+      "country": { "id": "DE", "value": "Germany" },
+      "countryiso3code": "DEU",
+      "date": "2022",
+      "value": 80.6080487804878,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 0
+    },
+    {
+      "indicator": { "id": "SP.DYN.LE00.IN", "value": "Life expectancy at birth, total (years)" },
+      "country": { "id": "ES", "value": "Spain" },
+      "countryiso3code": "ESP",
+      "date": "2022",
+      "value": 83.1341463414634,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 0
+    },
+    {
+      "indicator": { "id": "SP.DYN.LE00.IN", "value": "Life expectancy at birth, total (years)" },
+      "country": { "id": "FR", "value": "France" },
+      "countryiso3code": "FRA",
+      "date": "2022",
+      "value": 82.1292682926829,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 0
+    }
+  ]
+]

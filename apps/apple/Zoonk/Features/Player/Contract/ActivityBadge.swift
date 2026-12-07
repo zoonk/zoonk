@@ -40,16 +40,13 @@ enum ActivityBadge: Sendable {
     switch self {
     case .beforeAfter:
       LocalizedStringResource(
-        "Before and after", table: "Player",
-        comment: "What the learner does in an activity, named above its prompt")
+        "Before and after", table: "Player")
     case .dragCorner:
       LocalizedStringResource(
-        "Drag a corner", table: "Player",
-        comment: "What the learner does in an activity, named above its prompt")
+        "Drag a corner", table: "Player")
     case .earTraining:
       LocalizedStringResource(
-        "Ear training", table: "Player",
-        comment: "What the learner does in an activity, named above its prompt")
+        "Ear training", table: "Player")
     case .estimateFirst:
       LocalizedStringResource(
         "Your guess counts", table: "Player",
@@ -58,28 +55,22 @@ enum ActivityBadge: Sendable {
       )
     case .moveLine:
       LocalizedStringResource(
-        "Move a line", table: "Player",
-        comment: "What the learner does in an activity, named above its prompt")
+        "Move a line", table: "Player")
     case .predictFirst:
       LocalizedStringResource(
-        "Predict first", table: "Player",
-        comment: "What the learner does in an activity, named above its prompt")
+        "Predict first", table: "Player")
     case .stepByStep:
       LocalizedStringResource(
-        "Step by step", table: "Player",
-        comment: "What the learner does in an activity, named above its prompt")
+        "Step by step", table: "Player")
     case .stepThrough:
       LocalizedStringResource(
-        "Step through", table: "Player",
-        comment: "What the learner does in an activity, named above its prompt")
+        "Step through", table: "Player")
     case .tapAlong:
       LocalizedStringResource(
-        "Tap along", table: "Player",
-        comment: "What the learner does in an activity, named above its prompt")
+        "Tap along", table: "Player")
     case .turnIt:
       LocalizedStringResource(
-        "Turn it", table: "Player",
-        comment: "What the learner does in an activity, named above its prompt")
+        "Turn it", table: "Player")
     }
   }
 

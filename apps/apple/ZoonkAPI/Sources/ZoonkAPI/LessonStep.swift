@@ -428,6 +428,7 @@ public struct LessonChart: Codable, Hashable, Sendable {
   public let categories: [String]
   public let series: [Series]
   public let source: String?
+  public let sourceUrl: String?
 }
 
 /// A thematic map: each region the lesson names, colored by its class. Ranges run low to high, each
@@ -472,10 +473,11 @@ public struct LessonMapVisual: Codable, Hashable, Sendable {
   public let unit: String?
   public let classes: [MapClass]
   public let source: String?
+  public let sourceUrl: String?
 
   public init(
     title: String, baseMapId: String, scale: Scale, unit: String?, classes: [MapClass],
-    source: String?
+    source: String?, sourceUrl: String? = nil
   ) {
     self.title = title
     self.baseMapId = baseMapId
@@ -483,6 +485,7 @@ public struct LessonMapVisual: Codable, Hashable, Sendable {
     self.unit = unit
     self.classes = classes
     self.source = source
+    self.sourceUrl = sourceUrl
   }
 }
 
@@ -516,6 +519,7 @@ public struct LessonPlot: Codable, Hashable, Sendable {
   public let series: [Series]
   public let references: [Reference]
   public let source: String?
+  public let sourceUrl: String?
 }
 
 public struct LessonTimeline: Codable, Hashable, Sendable {

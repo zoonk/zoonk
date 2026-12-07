@@ -1,5 +1,26 @@
 import SwiftUI
 
+/// A catalog page's title, at the top of its hero: the page's heading, which tells the bar when
+/// it leaves the screen.
+struct HeroTitle: View {
+  let title: String
+
+  init(_ title: String) {
+    self.title = title
+  }
+
+  var body: some View {
+    let text = Text(title)
+
+    text
+      .typeStyle(.heroTitle)
+      .fixedSize(horizontal: false, vertical: true)
+      .layoutBlock(.heading, text: text)
+      .accessibilityAddTraits(.isHeader)
+      .heroTitle()
+  }
+}
+
 extension View {
   /// The screen frame for a page that heads itself with `PageHeader`: it names the page for the next
   /// page's Back, VoiceOver and the iPad and iPhone Duo bars, and the bar shows the name once the

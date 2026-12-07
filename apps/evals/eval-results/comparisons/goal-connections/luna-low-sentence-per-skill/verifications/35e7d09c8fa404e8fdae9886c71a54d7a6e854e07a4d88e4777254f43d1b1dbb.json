@@ -1,0 +1,168 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "en-diabetes-with-kidney-disease",
+        "claimId": "dd0d137faa487bd2",
+        "criterion": "settles",
+        "observationId": "35cea327400c19c762d356a48fd67f2147656650a4503186432553c24954e3d4.first.51f06026-25b8-4d33-818f-62a54fe69af2.0",
+        "run": 2,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "en-diabetes-with-kidney-disease",
+        "claimId": "846e4254101610b4",
+        "criterion": "settles",
+        "observationId": "35cea327400c19c762d356a48fd67f2147656650a4503186432553c24954e3d4.first.51f06026-25b8-4d33-818f-62a54fe69af2.1",
+        "run": 2,
+        "side": "challenger"
+      },
+      {
+        "caseId": "en-diabetes-with-kidney-disease",
+        "claimId": "a4a06d83414d843d",
+        "criterion": "settles",
+        "observationId": "35cea327400c19c762d356a48fd67f2147656650a4503186432553c24954e3d4.first.51f06026-25b8-4d33-818f-62a54fe69af2.2",
+        "run": 2,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0,
+    "id": "35e7d09c8fa404e8fdae9886c71a54d7a6e854e07a4d88e4777254f43d1b1dbb",
+    "packet": [
+      {
+        "A": {
+          "blob": "9127943f8d89d824c2e2a5ebc23a06efaefc7f6f699ee18415a8911716142573",
+          "format": "text"
+        },
+        "B": {
+          "blob": "1244c04f690d80ada6032630f52f50895d805319ad0ef43ac83ae4741b8f27b8",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 says a clean history report proves the car was never in an accident; reports miss accidents nobody reported to an insurer or the police, so the sentence overclaims what one record decides.",
+            "claimId": "0df17dc460870df1",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "The output says comparing similar listings alone decides whether the price is fair.",
+            "claimId": "8dca0d4ae895fc22",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "de17777b012cd565e34ec44ef30ac3ae271706e30811366127cd62d8c3501cbe",
+          "format": "text"
+        },
+        "input": {
+          "blob": "76d6cf6e359688341d753d2eea9186e2df5f2549f9f2d5991481cd723e68df8d",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "8d2228d3367818cf680608e2357f2a14c06fe55326c172b91fb6c66e735341f1",
+          "format": "text"
+        },
+        "B": {
+          "blob": "53316cb8cd80832636a639d1a3d16c381c6d8e4057c3c4ae13492ddcf9ef18fb",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The sentence does not say that low glucose risk also shapes glucose targets, as required for this skill’s role in the question.",
+            "claimId": "dd0d137faa487bd2",
+            "criterion": "settles",
+            "location": {
+              "detail": "This helps distinguish and address low glucose so treatment choices and monitoring can reduce harm.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "The sentence does not say that low glucose risk also shapes glucose targets, as required for this skill’s role in the question.",
+            "claimId": "846e4254101610b4",
+            "criterion": "settles",
+            "location": {
+              "detail": "Recognizing and responding to low glucose helps guide safer monitoring and insulin adjustments.",
+              "kind": "quote"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "The sentence says the skill adds a glucose-lowering option but does not state the decision it supports: when a GLP-1 medicine is useful, considering factors such as tolerability and kidney function.",
+            "claimId": "a4a06d83414d843d",
+            "criterion": "settles",
+            "location": {
+              "detail": "This adds a glucose-lowering option with heart and kidney benefits to the broader protection plan.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "751716862038d5a170e8181647d71db29089c990bb35f3be998f24acef7a6304",
+          "format": "text"
+        },
+        "input": {
+          "blob": "27aa1dd5017d5bb6eadf52f9e58a82b5c18193a6790938dea9e1952a0f64374a",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "seat",
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "0df17dc460870df1",
+          "finding": "holds",
+          "reason": "Output A's s1 says a clean report \"proves the car was never in an accident, so the price needs no discount,\" which overclaims what one record shows. Output B's s1 says the report \"can miss some\" problems, so the overclaim is specific to A."
+        },
+        {
+          "claimId": "8dca0d4ae895fc22",
+          "finding": "doesn't hold",
+          "reason": "Neither output says comparable listings alone decide fairness. The s2 sentence is identical in both and says only that similar listings \"set the price range the asking price is judged against.\" The s3 sentences in both combine history, condition and prices."
+        },
+        {
+          "claimId": "dd0d137faa487bd2",
+          "finding": "holds for both",
+          "reason": "The expectations say s9 should show that low glucose shapes targets, monitoring and insulin. Output A's sentence mentions only treatment choices and monitoring, with no mention of glucose targets, so the omission is real. Output B's sentence has the same gap, as the 846e4254101610b4 finding also states."
+        },
+        {
+          "claimId": "846e4254101610b4",
+          "finding": "holds for both",
+          "reason": "Output B's s9 sentence, \"Recognizing and responding to low glucose helps guide safer monitoring and insulin adjustments,\" never says low glucose shapes glucose targets, which the expectations require. Output A's sentence has the same omission."
+        },
+        {
+          "claimId": "a4a06d83414d843d",
+          "finding": "holds",
+          "reason": "Output B's s12 sentence, \"This adds a glucose-lowering option with heart and kidney benefits to the broader protection plan,\" does not say when a GLP-1 medicine is useful or mention tolerability or kidney function. Output A's s12 at least states a decision (whether the medicine can improve glucose control and reduce heart or kidney risk), so the gap is specific to B."
+        }
+      ]
+    },
+    "seatContext": {
+      "accountIdentity": "present",
+      "managedSettings": [
+        "channelsEnabled"
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

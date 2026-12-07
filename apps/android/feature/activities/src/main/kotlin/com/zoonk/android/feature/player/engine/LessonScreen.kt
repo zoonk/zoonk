@@ -8,7 +8,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Check, Confirm, Continue, Next, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
+enum class PrimaryLabel { Check, Confirm, Continue, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -49,10 +49,9 @@ private const val MATCH_PAIRS = "matchPairs"
 private fun LessonAnswer?.isReady(): Boolean = this != null && (writtenText?.isNotBlank() ?: true)
 
 private fun LessonPlayerState.readLabel(step: LessonStep): PrimaryLabel {
-    if (step.content is StepContent.Unsupported) return PrimaryLabel.Continue
     val worked = step.content as? StepContent.WorkedExample
     if (worked != null && (revealed[step.id] ?: 1) < worked.content.steps.size) return PrimaryLabel.NextStep
-    return if (position == queue.size - 1 && !isMapAhead) PrimaryLabel.Continue else PrimaryLabel.Next
+    return PrimaryLabel.Continue
 }
 
 private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
@@ -104,12 +103,14 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
 
 private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     val stepId = queue[index]
-    val verdict = if (queue.indexOf(stepId) == index) firstVerdicts[stepId] else results[stepId]?.isCorrect
+    val isFirstCopy = queue.indexOf(stepId) == index
+    val verdict = if (isFirstCopy) firstVerdicts[stepId] else results[stepId]?.isCorrect
+    val shown = if (isFirstCopy) firstAttempts[stepId]?.result ?: results[stepId] else results[stepId]
 
     return when (verdict) {
         null -> TaskSegment.Read
         true -> TaskSegment.Right
-        false -> TaskSegment.Wrong
+        false -> if ((shown?.score ?: 0.0) > 0.0) TaskSegment.Almost else TaskSegment.Wrong
     }
 }
 
@@ -121,7 +122,7 @@ private fun LessonPlayerState.segment(index: Int): TaskSegment {
 
     return when {
         inView -> TaskSegment.Current
-        toPlay -> TaskSegment.Ahead
+        toPlay -> if (queue.indexOf(id) == index) TaskSegment.Ahead else TaskSegment.Returns
         else -> passedSegment(index)
     }
 }

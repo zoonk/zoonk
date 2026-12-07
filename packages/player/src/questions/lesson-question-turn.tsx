@@ -30,10 +30,13 @@ function QuestionContextLabel({
 }) {
   const t = useExtracted();
   const isModule = useModuleSubject();
+  const { call } = useLessonQuestionNavigation();
 
   switch (context.kind) {
     case "answer":
       return t("About your answer");
+    case "call":
+      return call?.turnLabel;
     case "chapter":
       return t("About this chapter");
     case "lesson":

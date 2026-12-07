@@ -1,6 +1,6 @@
 import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 
-type ZeroKind = Extract<WritingResult, { kind: "points" }>["zeroKind"];
+type ZeroKind = WritingResult["zeroKind"];
 
 export type NextStep =
   | { kind: "done" }
@@ -50,12 +50,8 @@ export function getNextStep({ grade, text }: { grade: WritingResult; text: strin
   const step = grade.nextStep;
   const kind = step?.kind;
 
-  if (kind === "zero" || (grade.kind === "points" && grade.zeroReason !== null)) {
-    return {
-      kind: "zero",
-      text: step?.text ?? "",
-      zeroKind: grade.kind === "points" ? grade.zeroKind : undefined,
-    };
+  if (kind === "zero" || grade.zeroReason) {
+    return { kind: "zero", text: step?.text ?? "", zeroKind: grade.zeroKind };
   }
 
   if (kind === "short" || kind === "limit") {

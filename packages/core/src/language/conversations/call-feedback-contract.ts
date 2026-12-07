@@ -10,6 +10,28 @@ export const callFeedbackSchema = z
       .nullable()
       .meta({ description: "The one thing to fix, with what the learner said and a better way" }),
     kind: z.literal("call"),
+    missedGoals: z
+      .array(
+        z.object({
+          better: z
+            .string()
+            .meta({ description: "A line that would have reached the goal, at the call's level" }),
+          label: z.string().meta({ description: "The goal's `label`, one of `objectives`" }),
+          said: z
+            .string()
+            .nullable()
+            .meta({
+              description:
+                "The learner's closest attempt, copied from one thing they said; null when nothing they said tried it",
+            }),
+          why: z.string().meta({ description: "What was missing, in the learner's language" }),
+        }),
+      )
+      .default([])
+      .meta({
+        description:
+          "A note on each goal the learner didn't reach. Empty when they reached every goal, and on calls reviewed before notes were written",
+      }),
     pronunciation: z
       .array(z.object({ respelling: z.string(), tip: z.string(), word: z.string() }))
       .meta({

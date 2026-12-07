@@ -4,10 +4,12 @@ import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { type ImageAnalytics } from "../media/_utils/draw-library-image";
 import { drawItemImage, getItemImageRequest, loadItemImageScope } from "../media/item-images";
+import { type DataTables, toTableSourceVersion } from "../quality/_utils/table-cells";
 import { type SourceVersion, reconcileItemReviewFlags } from "../sources/content-review-flags";
 import { type KeyCheckedItem, type KeyedFormat } from "./check-item-keys";
 import { type CheckedItem, toCheckedItem } from "./item-checks";
 import { type ItemAnswerFormat, toStoredItem } from "./item-content";
+import { drawItemVisual } from "./item-visuals";
 
 export type RejectedItem = { index: number; problems: string[] };
 
@@ -31,12 +33,33 @@ type ItemRows = {
 
 const PICTURE_FAILED = "Its picture couldn't be drawn, so the question can't be asked.";
 
+type StoredEntry = CheckedItem & { mediaAssetId: string | null; tableSource: SourceVersion | null };
+
+async function reconcileItemSources(
+  transaction: Parameters<Parameters<typeof writePlanInputs>[0]>[0],
+  stored: readonly { id: string; source: SourceVersion | null }[],
+) {
+  const bySource = Map.groupBy(
+    stored.filter((entry) => entry.source !== null),
+    (entry) => `${entry.source?.sourceId}:${entry.source?.contentHash}`,
+  );
+
+  await Promise.all(
+    [...bySource.values()].flatMap((group) => {
+      const source = group[0]?.source;
+      const itemIds = group.map((entry) => entry.id);
+
+      return source ? [reconcileItemReviewFlags(transaction, { itemIds, source })] : [];
+    }),
+  );
+}
+
 async function storeBatch({
   entries,
   pictured,
   rows,
 }: {
-  entries: readonly (CheckedItem & { mediaAssetId: string | null })[];
+  entries: readonly StoredEntry[];
   pictured: boolean;
   rows: ItemRows;
 }): Promise<Item[]> {
@@ -65,24 +88,24 @@ async function storeBatch({
       skillIds: [skillId],
     });
 
+    const sources = entries.map((entry) => source ?? entry.tableSource);
+
     const created = await transaction.item.createManyAndReturn({
-      data: entries.map(({ item, mediaAssetId }) => ({
+      data: entries.map(({ item, mediaAssetId }, index) => ({
         ...toStoredItem(item, { ...answerFormat, citesSource: shared.sourceCitation !== null }),
         ...shared,
         mediaAssetId,
         skillId,
-        sourceHash: source?.contentHash ?? null,
-        sourceId: source?.sourceId ?? null,
+        sourceHash: sources[index]?.contentHash ?? null,
+        sourceId: sources[index]?.sourceId ?? null,
         ...toProvenanceData(provenance),
       })),
     });
 
-    if (source) {
-      await reconcileItemReviewFlags(transaction, {
-        itemIds: created.map((item) => item.id),
-        source,
-      });
-    }
+    await reconcileItemSources(
+      transaction,
+      created.map((item, index) => ({ id: item.id, source: sources[index] ?? null })),
+    );
 
     return created;
   });
@@ -95,7 +118,7 @@ async function drawPictures({
   skillId,
 }: {
   analytics?: ImageAnalytics;
-  entries: readonly CheckedItem[];
+  entries: readonly (CheckedItem & { tableSource: SourceVersion | null })[];
   language: string;
   skillId: string;
 }) {
@@ -138,6 +161,7 @@ export async function createItems({
   source = null,
   sourceCitation = null,
   optionLanguage = null,
+  tables = [],
 }: ItemAnswerFormat &
   ItemsToStore & {
     analytics?: ImageAnalytics;
@@ -152,12 +176,29 @@ export async function createItems({
     sourceCitation?: string | null;
     /** A language goal's options are in the practiced language, so their numbers are read its way. */
     optionLanguage?: string | null;
+    tables?: DataTables;
   }): Promise<{ created: Item[]; rejected: RejectedItem[]; unchecked: string[] }> {
   const answerFormat = { entry, select };
 
-  const checked = items.map((item, index) =>
-    toCheckedItem({ answerFormat, format, index, item, language, optionCount, optionLanguage }),
-  );
+  const checked = items.map((written, index) => {
+    const drawn = drawItemVisual({ item: written, tables });
+
+    const item = toCheckedItem({
+      answerFormat,
+      format,
+      index,
+      item: drawn.item,
+      language,
+      optionCount,
+      optionLanguage,
+    });
+
+    return {
+      ...item,
+      problems: [...drawn.problems, ...item.problems],
+      tableSource: drawn.table ? toTableSourceVersion(drawn.table) : null,
+    };
+  });
 
   const passing = checked.filter((checkedItem) => checkedItem.problems.length === 0);
 

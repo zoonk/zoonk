@@ -9,6 +9,7 @@ import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { formatLocalContext } from "../_utils/language-context";
+import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { readsNoviceRules } from "../_utils/novice-rules";
@@ -17,6 +18,7 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
+import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import activityRules from "./activities.prompt.md";
 import {
   LESSON_SCREEN_KINDS,
@@ -115,6 +117,7 @@ export type LessonSpecParams = {
   activityTemplates: ActivityTemplateOption[];
   material?: string;
   sources?: string;
+  data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
   /** The branded product a product course's lesson teaches people to use. */
   product?: PromptProduct | null;
@@ -148,10 +151,12 @@ function buildSystemPrompt(params: LessonSpecParams): string {
   const prompt = selectPromptVariants({
     template: systemPrompt,
     variants: {
+      data: Boolean(params.data?.length),
       deepening: Boolean(params.deepening),
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
       material: Boolean(params.material),
+      noData: !params.data?.length,
       novice,
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),
@@ -183,7 +188,7 @@ function buildUserPrompt(params: LessonSpecParams): string {
   };
 
   return `
-    LANGUAGE: ${getPromptLanguageName({ language: params.language })}
+    LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
     VERB_FORM: ${getVerbForm(params.language)}
 ${formatLocalContext(place)}
     ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}
@@ -197,7 +202,7 @@ ${formatLocalContext(place)}
     OUTLINE_SKILLS: ${formatList(params.skills ?? [])}
     CHAPTER_LESSONS: ${formatChapterLessons(params.chapterLessons)}
     ACTIVITY_TEMPLATES: ${formatList(templates)}
-${formatLessonDocuments({ material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}${params.deepening ? `\n${formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective })}` : ""}  `;
+${formatLessonDocuments({ data: formatDataTables(params.data ?? []), material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}${params.deepening ? `\n${formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective })}` : ""}  `;
 }
 
 async function planLesson(params: LessonSpecParams) {

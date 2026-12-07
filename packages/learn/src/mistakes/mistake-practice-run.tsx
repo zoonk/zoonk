@@ -25,6 +25,7 @@ import { usePreloadMath } from "../rich-text/use-preload-math";
 import { FailedMoment } from "../session/failed-moment";
 import { QuestionBlockHeader } from "../session/question-block/question-block-header";
 import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../session/study-block-skip-menu";
+import { useSpokenDisputeNote } from "../speech/spoken-dispute";
 import { type LessonHref } from "./drill/drill-types";
 import {
   type PracticeEntry,
@@ -130,9 +131,12 @@ function PracticeBar({
   const { phase } = run.state;
   const checkNote = useCheckNote({ checking: phase.kind === "checking" });
   const placedNote = usePlacedMainActionNote();
+  const disputeNote = useSpokenDisputeNote(phase.kind === "feedback" ? phase.dispute : null);
 
   return (
-    <TaskActionBar note={phase.kind === "answerFailed" ? null : (checkNote ?? placedNote)}>
+    <TaskActionBar
+      note={phase.kind === "answerFailed" ? null : (checkNote ?? disputeNote ?? placedNote)}
+    >
       {phase.kind === "answerFailed" && (
         <AnswersSaveError failures={run.state.failures} onRetry={run.retry} />
       )}

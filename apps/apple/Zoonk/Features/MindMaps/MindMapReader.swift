@@ -62,7 +62,7 @@ struct MindMapReader: View {
       .taskClose {
         Button(role: .close, action: close) {
           Label {
-            Text("Close", tableName: "MindMaps", comment: "Closes the full-screen mind map")
+            Text("Close", tableName: "MindMaps")
           } icon: {
             Image(systemName: "xmark")
           }
@@ -247,8 +247,7 @@ struct MindMapReader: View {
         StateMessage {
           Label {
             Text(
-              "This map isn't available anymore.", tableName: "MindMaps",
-              comment: "A saved lesson map that's no longer in the goal")
+              "This map isn't available anymore.", tableName: "MindMaps")
           } icon: {
             KindMark(kind: .mindMap)
           }
@@ -277,7 +276,7 @@ struct MindMapReader: View {
         finish(review)
       } label: {
         Label {
-          Text("Finish review", tableName: "MindMaps", comment: "Completes the map review")
+          Text("Finish review", tableName: "MindMaps")
         } icon: {
           Image(systemName: "checkmark.circle")
         }
@@ -290,8 +289,7 @@ struct MindMapReader: View {
     } label: {
       Label {
         Text(
-          "Start from the first map", tableName: "MindMaps",
-          comment: "Goes back to the deck's first map")
+          "Start from the first map", tableName: "MindMaps")
       } icon: {
         Image(systemName: "arrow.uturn.backward")
       }
@@ -303,7 +301,7 @@ struct MindMapReader: View {
         router.open(.chapter(chapterId: current.chapterId))
       } label: {
         Label {
-          Text("Open chapter", tableName: "MindMaps", comment: "Opens the map's chapter page")
+          Text("Open chapter", tableName: "MindMaps")
         } icon: {
           Image(systemName: "book.pages")
         }
@@ -314,7 +312,7 @@ struct MindMapReader: View {
           router.open(.lesson(lessonId: lessonId))
         } label: {
           Label {
-            Text("Open lesson", tableName: "MindMaps", comment: "Opens the map's lesson")
+            Text("Open lesson", tableName: "MindMaps")
           } icon: {
             Image(systemName: "play")
           }
@@ -344,7 +342,7 @@ struct MindMapReader: View {
         Button {
           move(to: cards[index + 1])
         } label: {
-          Text("Next", tableName: "MindMaps", comment: "Goes to the deck's next map")
+          Text("Next", tableName: "MindMaps")
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -360,7 +358,7 @@ struct MindMapReader: View {
         close()
       }
     } label: {
-      Text("Done", tableName: "MindMaps", comment: "Closes the reader after the last map")
+      Text("Done", tableName: "MindMaps")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
@@ -500,8 +498,7 @@ private struct ChapterMapPage: View {
               }
 
             Text(
-              "Tap the map to zoom in", tableName: "MindMaps",
-              comment: "Under a map's picture: tapping it opens the picture to zoom"
+              "Tap the map to zoom in", tableName: "MindMaps"
             )
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
@@ -518,14 +515,13 @@ private struct ChapterMapPage: View {
       .id(shown)
       .safeAreaBar(edge: .top) {
         Picker(selection: $shown) {
-          Text("Map", tableName: "MindMaps", comment: "Shows a map as its picture")
+          Text("Map", tableName: "MindMaps")
             .tag(Shown.map)
-          Text("Text", tableName: "MindMaps", comment: "Shows a map as text")
+          Text("Text", tableName: "MindMaps")
             .tag(Shown.text)
         } label: {
           Text(
-            "Show the map as", tableName: "MindMaps",
-            comment: "Names the switch between a map's picture and its text")
+            "Show the map as", tableName: "MindMaps")
         }
         .pickerStyle(.segmented)
         .fixedSize()
@@ -536,8 +532,7 @@ private struct ChapterMapPage: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           Text(
-            "Its picture had mistakes, so here's the mind map as text.", tableName: "MindMaps",
-            comment: "A map whose picture failed its check, shown as its outline"
+            "Its picture had mistakes, so here's the mind map as text.", tableName: "MindMaps"
           )
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
@@ -574,8 +569,7 @@ private struct ChapterMapPage: View {
     .buttonStyle(.plain)
     .accessibilityLabel(
       Text(
-        "Mind map of \(map.title)", tableName: "MindMaps",
-        comment: "Spoken label of a map's picture")
+        "Mind map of \(map.title)", tableName: "MindMaps")
     )
     .accessibilityHint(
       Text(
@@ -613,7 +607,7 @@ private struct MindMapZoom: View {
             dismiss()
           } label: {
             Label {
-              Text("Close", tableName: "MindMaps", comment: "Closes the full-screen mind map")
+              Text("Close", tableName: "MindMaps")
             } icon: {
               Image(systemName: "xmark")
             }

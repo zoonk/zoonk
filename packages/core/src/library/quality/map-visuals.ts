@@ -1,7 +1,7 @@
 import {
+  type ExampleMap,
   type MapClass,
   type MapRegion,
-  type MapVisual,
   THEMATIC_BASE_MAP_IDS,
 } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { formatWithUnit } from "@zoonk/utils/math-answer";
@@ -51,11 +51,11 @@ function dropRepeats(regions: readonly MapRegion[]): MapRegion[] {
   );
 }
 
-function hasAllValues(visual: MapVisual): boolean {
+function hasAllValues(visual: ExampleMap): boolean {
   return visual.classes.every((item) => item.regions.every((region) => region.value !== null));
 }
 
-export function hasAnyValue(visual: MapVisual): boolean {
+export function hasAnyValue(visual: ExampleMap): boolean {
   return visual.classes.some((item) => item.regions.some((region) => region.value !== null));
 }
 
@@ -99,7 +99,7 @@ export function findClassFor({
   return classes[last]?.upTo === null ? last : -1;
 }
 
-export function canPlaceByValue(visual: MapVisual, classes: readonly MapClass[]): boolean {
+export function canPlaceByValue(visual: ExampleMap, classes: readonly MapClass[]): boolean {
   const limits = getLimits(classes);
 
   return (
@@ -151,13 +151,13 @@ function sortRegions({
 }
 
 /** Repairs only what has one reading: id spelling, repeats, order, misplaced values. */
-export function normalizeMapVisual({
+export function normalizeMapVisual<TVisual extends ExampleMap>({
   language,
   visual,
 }: {
   language: string;
-  visual: MapVisual;
-}): MapVisual {
+  visual: TVisual;
+}): TVisual {
   const resolved = visual.classes.map((item) => ({
     ...item,
     regions: dropRepeats(
@@ -202,7 +202,7 @@ function formatRegion({
     : `${region.name} ${formatWithUnit({ locale, unit, value: region.value })}`;
 }
 
-export function mapAsList({ locale, visual }: { locale: string; visual: MapVisual }): string[] {
+export function mapAsList({ locale, visual }: { locale: string; visual: ExampleMap }): string[] {
   return [
     visual.title,
     ...visual.classes.map(

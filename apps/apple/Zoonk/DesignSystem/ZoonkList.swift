@@ -34,7 +34,6 @@ struct ZoonkList<Content: View>: View {
     .scrollEdgeEffectStyle(isInSheet ? .hard : .automatic, for: .top)
     .modifier(ListRowTrailingHost())
     .listStyle(.plain)
-    .listSectionSpacing(listSectionGap)
     .environment(\.defaultMinListRowHeight, 44)
     .pageColumn()
     .headsPage()
@@ -76,9 +75,61 @@ struct ZoonkList<Content: View>: View {
         } footer: {
           section.footer
         }
-        .listSectionSeparator(.hidden)
+        .sectionTraits(section.containerValues)
       }
     }
+  }
+}
+
+/// What a section sets on itself, kept for the section `ZoonkList` builds again from its rows, which
+/// the system's `listSection…` modifiers on the original section never reach.
+private struct SectionMargins {
+  let edges: Edge.Set
+  let length: CGFloat?
+}
+
+private struct SectionSeparator {
+  let visibility: Visibility
+  let edges: VerticalEdge.Set
+}
+
+extension ContainerValues {
+  @Entry fileprivate var sectionSpacing: ListSectionSpacing?
+  @Entry fileprivate var sectionMargins: SectionMargins?
+  @Entry fileprivate var sectionSeparator: SectionSeparator?
+}
+
+extension View {
+  /// `listSectionSpacing(_:)` for a section of a `ZoonkList`. The list gives half of it above the
+  /// section and half below, so the room between two sections is the mean of theirs.
+  func sectionSpacing(_ spacing: ListSectionSpacing) -> some View {
+    containerValue(\.sectionSpacing, spacing)
+  }
+
+  func sectionSpacing(_ spacing: CGFloat) -> some View {
+    sectionSpacing(.custom(spacing))
+  }
+
+  /// `listSectionMargins(_:_:)` for a section of a `ZoonkList`.
+  func sectionMargins(_ edges: Edge.Set = .all, _ length: CGFloat?) -> some View {
+    containerValue(\.sectionMargins, SectionMargins(edges: edges, length: length))
+  }
+
+  /// `listSectionSeparator(_:edges:)` for a section of a `ZoonkList`, whose sections otherwise draw
+  /// none.
+  func sectionSeparator(_ visibility: Visibility, edges: VerticalEdge.Set = .all) -> some View {
+    containerValue(\.sectionSeparator, SectionSeparator(visibility: visibility, edges: edges))
+  }
+
+  fileprivate func sectionTraits(_ values: ContainerValues) -> some View {
+    let separator = values.sectionSeparator
+
+    return
+      self
+      .listSectionSeparator(.hidden, edges: separator.map { .all.subtracting($0.edges) } ?? .all)
+      .listSectionSeparator(separator?.visibility ?? .hidden, edges: separator?.edges ?? [])
+      .listSectionSpacing(values.sectionSpacing ?? .custom(listSectionGap))
+      .listSectionMargins(values.sectionMargins?.edges ?? [], values.sectionMargins?.length)
   }
 }
 

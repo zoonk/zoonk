@@ -37,7 +37,6 @@ import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunQuestion
-import com.zoonk.android.feature.practice.RunSegments
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
@@ -112,7 +111,7 @@ fun QuestionBlock(
     val viewModel =
         viewModel(
             key = "block:$blockId:${runAccount(app)}",
-        ) { QuestionBlockViewModel(key, app.questionBlocks, app.studyOpener, app.focusTests) }
+        ) { QuestionBlockViewModel(key, app.questionBlocks, app.studyOpener, app.focusTests, app.todayChoices, app.sessions) }
     val skip = studyBlockSkip(app, navigator, key.sessionId, select = { it.id == key.blockId })
     CompositionLocalProvider(LocalStudyBlockSkip provides skip) {
         QuestionBlockContent(viewModel, app, navigator, onClose, onLeave, finished)
@@ -145,9 +144,10 @@ internal fun QuestionBlockContent(
                 return
             }
 
-            val read = remember(state.value) { viewModel.questions(state.value) }
-            LaunchedEffect(read) { viewModel.begin(read.questions) }
+            LaunchedEffect(state.value) { viewModel.begin(state.value) }
+            val shownRead by viewModel.read.collectAsStateWithLifecycle()
             val run by viewModel.state.collectAsStateWithLifecycle()
+            val read = shownRead ?: return
             run?.let { shown ->
                 val phase = shown.phase
                 when {
@@ -298,9 +298,15 @@ internal fun Runner(
     val question = questions.getOrNull(run.index)
     var saved by rememberDraft()
     val draft = saved.answerFor(run.index, question)
+    val sayIt by viewModel.sayIt.collectAsStateWithLifecycle()
 
     if (run.phase == RunPhase.Finishing) {
         BlockFinished(null, detail.isReview, viewModel, onClose, navigator::open)
+        return
+    }
+
+    sayIt?.takeIf { run.index == read.sayItIndex }?.let { state ->
+        SayItStep(read, run, state, viewModel, app, navigator, onClose)
         return
     }
 
@@ -321,10 +327,11 @@ internal fun Runner(
         onClose = onClose,
         mainAction = mainAction,
         report = runReportTarget("question-block", question, run),
-        progress = { RunSegments(questions, run) },
+        progress = { BlockSegments(read, run, sayIt) },
         actions = {
             BlockActions(read, run, question, draft, viewModel, ask, openLesson = { navigator.open(AppRoute.Lesson(it)) }, saveReport::open)
         },
+        closeLabel = stringResource(R.string.practice_leave_saved),
         verdict = questionRunVerdict(run.checked(question, detail.trueFalseWords), run.index, { viewModel.next(questions) }, ask),
     ) { part, inlineSet, _ ->
         if (run.phase == RunPhase.FinishReady) {

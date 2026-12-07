@@ -3,7 +3,7 @@ import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { describe, expect, it } from "vitest";
 import { writtenItemSet } from "./_test-utils/generated-items";
-import { checkWrittenItemSet, repairWrittenItemSet } from "./item-set-checks";
+import { checkWrittenItemSet, drawWrittenItemSet, repairWrittenItemSet } from "./item-set-checks";
 
 const CHART = {
   axisStart: null,
@@ -12,11 +12,14 @@ const CHART = {
   chart: "bar" as const,
   kind: "chart" as const,
   series: [{ name: "Main branch", values: [300, 400] }],
-  source: null,
   title: "Library visits",
   unit: null,
   valueLabel: "Visits",
 };
+
+function drawn(set: WrittenItemSet) {
+  return drawWrittenItemSet({ set, tables: [] }).set;
+}
 
 function checkVisualEvidence(visual: WrittenItemSet["visual"], evidence: string[]) {
   const set = writtenItemSet({ kind: "chart", text: "", visual });
@@ -24,7 +27,7 @@ function checkVisualEvidence(visual: WrittenItemSet["visual"], evidence: string[
 
   return checkWrittenItemSet({
     language: "pt",
-    set: { ...set, questions: evidence.map((quote) => ({ ...first!, evidence: quote })) },
+    set: drawn({ ...set, questions: evidence.map((quote) => ({ ...first!, evidence: quote })) }),
     skillCount: 2,
   });
 }
@@ -70,24 +73,32 @@ describe(repairWrittenItemSet, () => {
       third!.evidence,
     ]);
 
-    expect(checkWrittenItemSet({ language: "en", set: repaired, skillCount: 2 })).toStrictEqual({
-      questions: [[], [], []],
-      set: [],
-    });
+    expect(
+      checkWrittenItemSet({ language: "en", set: drawn(repaired), skillCount: 2 }),
+    ).toStrictEqual({ questions: [[], [], []], set: [] });
   });
 });
 
 describe(checkWrittenItemSet, () => {
+  it("refuses a source credit in a text stimulus", () => {
+    const written = writtenItemSet();
+    const set = drawn({ ...written, text: `${written.text}\n\nSource: IBGE` });
+
+    expect(checkWrittenItemSet({ language: "en", set, skillCount: 2 }).set).toContainEqual(
+      expect.stringContaining("Source: IBGE"),
+    );
+  });
+
   it("rejects a question on a skill not asked for, or whose evidence the passage doesn't hold", () => {
     const set = writtenItemSet();
     const [first, second, third] = set.questions;
 
     const check = checkWrittenItemSet({
       language: "en",
-      set: {
+      set: drawn({
         ...set,
         questions: [{ ...first!, skill: 3 }, { ...second!, evidence: "Visits doubled." }, third!],
-      },
+      }),
       skillCount: 2,
     });
 
@@ -211,7 +222,6 @@ describe(checkWrittenItemSet, () => {
       ],
       kind: "map" as const,
       scale: "ranges" as const,
-      source: null,
       title: "Gasto por pessoa",
       unit: "USD",
     };
@@ -252,14 +262,19 @@ describe(checkWrittenItemSet, () => {
     expect(
       checkWrittenItemSet({
         language: "en",
-        set: writtenItemSet({ text: "Visits rose by a third. Weekday visits stayed the same." }),
+        set: drawn(
+          writtenItemSet({ text: "Visits rose by a third. Weekday visits stayed the same." }),
+        ),
         skillCount: 2,
       }).set,
     ).toContain("The text has 10 words, fewer than 90.");
 
     expect(
-      checkWrittenItemSet({ language: "en", set: writtenItemSet({ kind: "chart" }), skillCount: 2 })
-        .set,
+      checkWrittenItemSet({
+        language: "en",
+        set: drawn(writtenItemSet({ kind: "chart" })),
+        skillCount: 2,
+      }).set,
     ).toContain("A chart set has no chart.");
   });
 });

@@ -174,12 +174,12 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             }
             SandboxRunBar(
                 isExploring = props.isExploring,
+                isLocked = props.isLocked || props.isChecked,
                 canRun =
-                    !props.isChecked &&
-                        query.text
-                            .toString()
-                            .jsTrim()
-                            .isNotEmpty(),
+                    query.text
+                        .toString()
+                        .jsTrim()
+                        .isNotEmpty(),
                 hasRun = run != null,
                 isRunning = editorRun.isRunning,
                 onRun = ::runQuery,
