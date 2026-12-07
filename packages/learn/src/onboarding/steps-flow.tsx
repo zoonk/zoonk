@@ -39,7 +39,6 @@ import { FirstLessonReadContext } from "./onboarding-host";
 import { OnboardingRailProvider } from "./onboarding-rail";
 import { OnboardingStepScreen } from "./onboarding-step-screen";
 import { PlanReceipt } from "./plan-receipt";
-import { StaleTapGuard } from "./stale-tap-guard";
 import { StepsBarEnd } from "./start-over-menu";
 import { PlanStartNoticeProvider } from "./steps/plan-start-notice";
 import { useProfileStepState } from "./steps/profile-step";
@@ -277,60 +276,58 @@ export function StepsFlow({
 
   return (
     <StepsFlowFrame actions={actions} generation={generation} setState={setState} state={state}>
-      <StaleTapGuard screen={state.current}>
-        <OnboardingFrame
-          bar={{
-            end: isPlan ? null : (
-              <StepsBarEnd
-                canSkipAll={profile.progress?.canSkipAll ?? false}
-                disabled={restart.pending || waitingOnAnswer}
-                onSkipProfile={(forever) => void answer({ forever, question: "skipProfile" })}
-                profile={isProfile}
-                onStartOver={restart.startOver}
-              />
-            ),
-            middle: stepBarProgress(shown),
-            // Answers change in "Adjust" now, not by going back through the questions.
-            onBack: state.history.length > 0 && !isPlan && !waitingOnAnswer ? back : undefined,
-          }}
-          failure={
-            restart.failed ? (
-              <StepSaveError dayTooShort={null} />
-            ) : (
-              <StepFailure onRetry={queue.retry} state={state} />
-            )
-          }
+      <OnboardingFrame
+        bar={{
+          end: isPlan ? null : (
+            <StepsBarEnd
+              canSkipAll={profile.progress?.canSkipAll ?? false}
+              disabled={restart.pending || waitingOnAnswer}
+              onSkipProfile={(forever) => void answer({ forever, question: "skipProfile" })}
+              profile={isProfile}
+              onStartOver={restart.startOver}
+            />
+          ),
+          middle: stepBarProgress(shown),
+          // Answers change in "Adjust" now, not by going back through the questions.
+          onBack: state.history.length > 0 && !isPlan && !waitingOnAnswer ? back : undefined,
+        }}
+        failure={
+          restart.failed ? (
+            <StepSaveError dayTooShort={null} />
+          ) : (
+            <StepFailure onRetry={queue.retry} state={state} />
+          )
+        }
+      >
+        {/* Placement follows the run itself, so only the questions say it stopped. */}
+        <PlanStartNoticeProvider
+          run={showDots && state.current !== "placement" ? generation : null}
         >
-          {/* Placement follows the run itself, so only the questions say it stopped. */}
-          <PlanStartNoticeProvider
-            run={showDots && state.current !== "placement" ? generation : null}
-          >
-            {isWaitingForAnswers(state) ? (
-              <AnswersWait failed={state.queue.failed} onRetry={queue.retry} />
-            ) : (
-              <OnboardingStepScreen
-                actions={actions}
-                isGuest={isGuest}
-                onAnswer={answer}
-                onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
-                onViewChange={(view) => setState((previous) => ({ ...previous, view }))}
-                pending={waitingOnAnswer || restart.pending}
-                plan={{ buddy, initialPlan: pagePlan, planActions }}
-                profile={profile}
-                routes={routes}
-                run={generation}
-                schedule={{
-                  draft: pickScheduleDraft({ kept: scheduleDraft, state }),
-                  onChangeDate: changeDate,
-                }}
-                step={state.current}
-                toToday={navigation.toToday}
-                view={shown.view}
-              />
-            )}
-          </PlanStartNoticeProvider>
-        </OnboardingFrame>
-      </StaleTapGuard>
+          {isWaitingForAnswers(state) ? (
+            <AnswersWait failed={state.queue.failed} onRetry={queue.retry} />
+          ) : (
+            <OnboardingStepScreen
+              actions={actions}
+              isGuest={isGuest}
+              onAnswer={answer}
+              onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
+              onViewChange={(view) => setState((previous) => ({ ...previous, view }))}
+              pending={waitingOnAnswer || restart.pending}
+              plan={{ buddy, initialPlan: pagePlan, planActions }}
+              profile={profile}
+              routes={routes}
+              run={generation}
+              schedule={{
+                draft: pickScheduleDraft({ kept: scheduleDraft, state }),
+                onChangeDate: changeDate,
+              }}
+              step={state.current}
+              toToday={navigation.toToday}
+              view={shown.view}
+            />
+          )}
+        </PlanStartNoticeProvider>
+      </OnboardingFrame>
     </StepsFlowFrame>
   );
 }

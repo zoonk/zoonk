@@ -21,7 +21,6 @@ import {
 import { OnboardingScreenPage, OnboardingSectionFrame } from "./onboarding-page";
 import { useOnboardingRail } from "./onboarding-rail";
 import { OnboardingTaskScreen } from "./onboarding-task";
-import { useStaleTapCapture } from "./stale-tap-guard";
 import { PlanStartNotice, usePlanStartFailure } from "./steps/plan-start-notice";
 
 export { OnboardingEmbedded, OnboardingPage, OnboardingTask } from "./onboarding-host";
@@ -257,17 +256,28 @@ export function OnboardingActions({ children, ...props }: ActionsProps) {
   );
 }
 
+/**
+ * The next screen's actions sit where the last one's were, so a double tap's second tap would press
+ * the next screen's button. Only taps that come as a double tap are dropped: keyboard, assistive and
+ * one-at-a-time presses always count.
+ */
+function ignoreRepeatTap(event: React.MouseEvent) {
+  if (event.detail > 1) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+
 /** `OnboardingActions` around a row of the screen's own, such as a question's. */
 export function OnboardingBottomBar({ children, failed = false, note }: ActionsProps) {
   const { failure } = useOnboardingScreen();
   const planFailure = usePlanStartFailure();
-  const staleTap = useStaleTapCapture();
   const said = failure || failed || note || planFailure;
   const Bar = useOnboardingHost()?.kind === "task" ? TaskActionBar : BottomBar;
 
   return (
     <Bar
-      {...staleTap}
+      onClickCapture={ignoreRepeatTap}
       note={
         said && (
           <div className="flex flex-col gap-2">
