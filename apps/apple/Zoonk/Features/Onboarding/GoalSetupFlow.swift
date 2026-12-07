@@ -1,0 +1,240 @@
+import Foundation
+import Observation
+
+/// What a saved answer says of the setup: the goal it's for and the steps it still lists.
+struct SetupReply: Equatable, Sendable {
+  let goalID: String
+  let steps: [Components.Schemas.OnboardingStep]
+
+  init(goalID: String, steps: [Components.Schemas.OnboardingStep]) {
+    self.goalID = goalID
+    self.steps = steps
+  }
+
+  init(_ view: GoalOnboarding) {
+    self.init(goalID: view.goal.id, steps: view.steps)
+  }
+}
+
+/// Setup's answers and where the learner is, above the step screens so a fold or a rotation never
+/// loses an answer. Answers go out one at a time, oldest first, each with a deadline. Once setup
+/// closes, the answer out finishes and the rest aren't sent.
+@MainActor
+@Observable
+final class GoalSetupFlow {
+  typealias Send = @MainActor (OnboardingAnswer, String) async throws -> SetupReply
+
+  private(set) var answers: SetupAnswers
+  /// When the screen shown came on from a touch on the bar, which a second touch may follow.
+  private(set) var shownByTouchAt: ContinuousClock.Instant?
+
+  @ObservationIgnored private let send: Send
+  @ObservationIgnored private let deadline: Duration
+  @ObservationIgnored private var isSending = false
+  @ObservationIgnored private var touchedAt: ContinuousClock.Instant?
+  /// Start over drops the answers not sent, and a reply still on its way changes nothing.
+  @ObservationIgnored private var round = 0
+
+  init(answers: SetupAnswers, deadline: Duration = .seconds(15), send: @escaping Send) {
+    self.answers = answers
+    self.deadline = deadline
+    self.send = send
+  }
+
+  /// `step` is the screen that sent it: one no longer shown answers nothing. `waits`: the step
+  /// decides what follows (core's `decidesWhatFollows`), so it stays until saved.
+  func answer(
+    _ input: [String: Any], for step: Components.Schemas.OnboardingStep,
+    steps: [Components.Schemas.OnboardingStep], waits: Bool, at now: ContinuousClock.Instant = .now
+  ) {
+    guard let answer = Self.decode(input) else {
+      assertionFailure("Setup sent an answer the contract doesn't take: \(input)")
+      return
+    }
+
+    let shown = answers.current
+
+    answers.answer(
+      answer, for: step, skipsProfile: input["question"] as? String == "skipProfile",
+      waits: waits, steps: steps)
+
+    if answers.current != shown {
+      shownByTouchAt = SecondTap.isTouchPress(touchedAt: touchedAt, at: now) ? now : nil
+    }
+
+    sendNext()
+  }
+
+  /// A touch began on setup's screen.
+  func touched(at now: ContinuousClock.Instant = .now) {
+    touchedAt = now
+  }
+
+  /// A press on the bar that's the second touch of a tap that just moved the screen on.
+  func ignoresBarPress(at now: ContinuousClock.Instant = .now) -> Bool {
+    SecondTap.ignores(
+      byTouch: SecondTap.isTouchPress(touchedAt: touchedAt, at: now),
+      shownByTouchAt: shownByTouchAt, at: now)
+  }
+
+  func retry() {
+    answers.retry()
+    sendNext()
+  }
+
+  func open(_ step: Components.Schemas.OnboardingStep) {
+    answers.open(step)
+    shownByTouchAt = nil
+  }
+
+  /// Start over: the answers not sent yet are dropped, and the reply of the one out changes nothing.
+  func abandon() {
+    round += 1
+    answers.queue = AnswerQueue(nextID: answers.queue.nextID)
+  }
+
+  func back(returns: (Components.Schemas.OnboardingStep) -> Bool) {
+    guard !answers.isWaiting else {
+      return
+    }
+
+    answers.back(returns: returns)
+    shownByTouchAt = nil
+  }
+
+  private func sendNext() {
+    guard !isSending, let next = answers.answerToSend else {
+      return
+    }
+
+    isSending = true
+    answers.markSending(next.id)
+
+    let goalID = answers.goalID
+    let send = send
+    let deadline = deadline
+    let sentIn = round
+
+    Task { [weak self] in
+      let outcome: Result<SetupReply, Error>
+
+      do {
+        outcome = .success(
+          try await Self.withDeadline(deadline) { try await send(next.answer, goalID) })
+      } catch {
+        outcome = .failure(error)
+      }
+
+      // Setup closed: the answer out finished, and the rest stay unsent.
+      guard let self else {
+        return
+      }
+
+      self.isSending = false
+
+      guard self.round == sentIn else {
+        return
+      }
+
+      self.settle(next.id, outcome)
+      self.sendNext()
+    }
+  }
+
+  private func settle(_ id: Int, _ outcome: Result<SetupReply, Error>) {
+    let shown = answers.current
+
+    defer {
+      if answers.current != shown {
+        shownByTouchAt = nil
+      }
+    }
+
+    switch outcome {
+    case .success(let reply):
+      answers.save(id, goalID: reply.goalID, steps: reply.steps)
+    case .failure(let refusal as OnboardingError) where refusal.isAnswer:
+      answers.refuse(id, because: refusal)
+    case .failure:
+      answers.fail()
+    }
+  }
+
+  /// Past the deadline the request is cancelled and the save counts as failed at once, even when
+  /// the request takes a while to stop.
+  private static func withDeadline<Value: Sendable>(
+    _ deadline: Duration, _ work: @escaping @MainActor () async throws -> Value
+  ) async throws -> Value {
+    let race = DeadlineRace<Value>()
+
+    return try await withCheckedThrowingContinuation { continuation in
+      race.continuation = continuation
+
+      let request = Task { @MainActor in
+        do {
+          race.finish(.success(try await work()))
+        } catch {
+          race.finish(.failure(error))
+        }
+      }
+
+      race.timer = Task { @MainActor in
+        guard (try? await Task.sleep(for: deadline)) != nil else {
+          return
+        }
+
+        request.cancel()
+        race.finish(.failure(OnboardingError.failed(.network)))
+      }
+    }
+  }
+
+  private static func decode(_ input: [String: Any]) -> OnboardingAnswer? {
+    guard let data = try? JSONSerialization.data(withJSONObject: input) else {
+      return nil
+    }
+
+    return try? JSONDecoder().decode(OnboardingAnswer.self, from: data)
+  }
+}
+
+/// Two quick touches on Continue answer one screen and press the same place on the next. Only a
+/// touch right after a touch moved the screen on is ignored; a keyboard, Switch Control or
+/// VoiceOver press always counts.
+enum SecondTap {
+  static let window = Duration.milliseconds(400)
+  /// A press longer than this after its touch began came from somewhere else, such as a keyboard.
+  static let pressLength = Duration.seconds(2)
+
+  static func isTouchPress(
+    touchedAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
+  ) -> Bool {
+    guard let touchedAt else {
+      return false
+    }
+
+    return now - touchedAt < pressLength
+  }
+
+  static func ignores(
+    byTouch: Bool, shownByTouchAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
+  ) -> Bool {
+    guard byTouch, let shownByTouchAt else {
+      return false
+    }
+
+    return now - shownByTouchAt < window
+  }
+}
+
+@MainActor
+private final class DeadlineRace<Value: Sendable> {
+  var continuation: CheckedContinuation<Value, Error>?
+  var timer: Task<Void, Never>?
+
+  func finish(_ result: Result<Value, Error>) {
+    timer?.cancel()
+    continuation?.resume(with: result)
+    continuation = nil
+  }
+}

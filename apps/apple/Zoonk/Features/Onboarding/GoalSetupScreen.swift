@@ -10,7 +10,7 @@ struct GoalSetupScreen: View {
   }
 }
 
-/// A screen that comes back shows the same step, since each answer is saved.
+/// A screen that comes back shows the step after the last answer saved.
 struct GoalSetupContent: View {
   /// Inside the start flow, starting over goes back to its box; opened on its own, the start flow opens.
   var onStartOver: (() -> Void)?
@@ -30,7 +30,7 @@ struct GoalSetupContent: View {
     Group {
       switch resource.state {
       case .loaded(let view):
-        GoalSteps(view: view, onStartOver: onStartOver) { goalID = $0 }
+        GoalSteps(view: view, store: onboarding, onStartOver: onStartOver) { goalID = $0 }
           .id(view.goal.id)
       case .failed:
         GoalLoadFailure {
@@ -152,6 +152,7 @@ extension SetupProgress {
 }
 
 private struct GoalSteps: View {
+  /// The server's latest view: each answer's reply and every read of it.
   let view: GoalOnboarding
   let onStartOver: (() -> Void)?
   /// "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal.
@@ -162,46 +163,51 @@ private struct GoalSteps: View {
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(WarmUpStore.self) private var warmUps
-  @State private var history: [Components.Schemas.OnboardingStep]
-  /// A step the learner went Back to, or opened from a later one; nil follows the next step the
-  /// server says.
-  @State private var revisiting: Components.Schemas.OnboardingStep?
+  @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+  @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+  @State private var flow: GoalSetupFlow
   @State private var scheduleDraft: ScheduleQuestion.Draft?
-  @State private var isSaving = false
-  @State private var failures = GoalSetupFailures()
-  /// Why the last save was refused, when the answer itself was.
-  @State private var refusal: OnboardingError?
   @State private var confirmingStartOver = false
-  /// Lesson 1, set once the answer saved before it lands. This screen opens it while it's there, so
-  /// a Setup closed meanwhile keeps the answer and opens nothing.
-  @State private var savedBeforeLesson: String?
   /// Start over's request, cancelled if the screen goes away first, so it never acts after.
-  private var startingOver: VisitRequest<Bool> { failures.startingOver }
+  @State private var startingOver = VisitRequest<Bool>()
   @State private var conditionPicks: [String] = []
+  /// The screen shown was reached by Back, so it opens on the learner's own answer.
+  @State private var cameBack = false
+  @State private var reportsSaveProblem = false
   /// An open test's bar: its answers are final, so the bar keeps only ✕, as main's test task does.
   @State private var testTop: TestTop?
 
   init(
     view: GoalOnboarding,
+    store: OnboardingStore,
     onStartOver: (() -> Void)?,
     onGoalMoved: @escaping (String) -> Void
   ) {
     self.view = view
     self.onStartOver = onStartOver
     self.onGoalMoved = onGoalMoved
-    _history = State(initialValue: Self.answeredSteps(view))
+    _flow = State(
+      initialValue: GoalSetupFlow(
+        answers: SetupAnswers(
+          goalID: view.goal.id, steps: view.steps, history: Self.answeredSteps(view))
+      ) { answer, goalID in
+        SetupReply(try await store.answer(answer, goalID: goalID))
+      })
     planFacts = PlanFact.all(
       of: view.goal, today: GoalDate.today(now: .now, timeZone: view.goal.timezone))
   }
 
   private var step: Components.Schemas.OnboardingStep {
-    revisiting ?? view.steps.first ?? .plan
+    flow.answers.current
   }
 
-  private var previousStepIndex: Int? {
-    history.lastIndex { previous in
-      previous != step && (previous != .followUps || !view.followUps.isEmpty)
-    }
+  /// Follow-ups the server no longer asks aren't a screen to go back to.
+  private func returns(to step: Components.Schemas.OnboardingStep) -> Bool {
+    step != .followUps || !view.followUps.isEmpty
+  }
+
+  private var canGoBack: Bool {
+    flow.answers.canGoBack(returns: returns)
   }
 
   @ViewBuilder private var moreActions: some View {
@@ -214,9 +220,9 @@ private struct GoalSteps: View {
         Text("Your answers are kept", tableName: "Onboarding", comment: "Under Finish later")
       }
 
-      if SetupProgress.showsSkipAll(current: step, steps: view.steps) {
+      if SetupProgress.showsSkipAll(current: step, steps: stepsAhead) {
         Button {
-          answer(["question": "skipProfile"])
+          answer(["forever": false, "question": "skipProfile"], for: step)
         } label: {
           Text(
             "Skip all", tableName: "AboutYou",
@@ -229,7 +235,7 @@ private struct GoalSteps: View {
 
       if step.profileQuestion != nil {
         Button {
-          answer(["forever": true, "question": "skipProfile"])
+          answer(["forever": true, "question": "skipProfile"], for: step)
         } label: {
           Text(
             "Don't ask me these again", tableName: "AboutYou",
@@ -249,26 +255,48 @@ private struct GoalSteps: View {
         Text("Clears your answers", tableName: "Onboarding", comment: "Under Start over")
       }
     }
-    .disabled(isSaving)
+    .disabled(flow.answers.isWaiting || startingOver.isRunning)
+  }
+
+  /// The steps ahead as the learner sees them: those whose answers are on their way are done.
+  private var stepsAhead: [Components.Schemas.OnboardingStep] {
+    flow.answers.stepsAhead(view.steps)
   }
 
   private var progress: SetupProgress? {
-    SetupProgress(current: step, history: history, steps: view.steps)
+    SetupProgress(current: step, history: flow.answers.history, steps: stepsAhead)
   }
 
   var body: some View {
-    StepScreen(
-      step: step, view: view, isSaving: isSaving, failed: failures.failed,
-      refusal: refusal,
-      scheduleDraft: scheduleDraft,
-      profile: profile,
-      onAnswer: { answer($0) },
-      onChangeDate: changeDate,
-      onPlacementDone: finishPlacement,
-      onStartLesson: startLesson,
-      onPickConditions: { conditionPicks = $0 }
-    )
+    // The screen's own step: a press that lands after it was replaced answers nothing.
+    let shown = step
+
+    Group {
+      if flow.answers.waitsForAnswers {
+        GateWait(note: note)
+      } else {
+        StepScreen(
+          step: step, view: view, sent: flow.answers.sentHere, note: note,
+          isWaiting: flow.answers.isWaiting,
+          scheduleDraft: scheduleDraft ?? ScheduleQuestion.Draft(sent: flow.answers.sentHere),
+          profile: profile,
+          onAnswer: { answer($0, for: shown) },
+          onChangeDate: changeDate,
+          onPlacementDone: { try await finishPlacement($0, for: shown) },
+          onStartLesson: { startLesson($0, for: shown) },
+          onPickConditions: { conditionPicks = $0 }
+        )
+      }
+    }
     .environment(\.onboardingAside, .planSoFar(planFacts))
+    // VoiceOver and Switch Control press for the learner: their presses always count.
+    .environment(
+      \.setupBarTouches,
+      SetupBarTouches { [flow] now in
+        !voiceOver && !switchControl && flow.ignoresBarPress(at: now)
+      }
+    )
+    .background(TouchDownRecorder { [flow] in flow.touched() })
     .id(step)
     .navigationBarBackButtonHidden()
     // The dashes or a test's progress take the title's place; without either, no title shows.
@@ -292,7 +320,7 @@ private struct GoalSteps: View {
       moreActions
     }
     .toolbar {
-      if previousStepIndex != nil, step != .plan, testTop == nil {
+      if canGoBack, step != .plan, testTop == nil {
         ToolbarItem(placement: .navigation) {
           Button(action: back) {
             Label {
@@ -301,7 +329,7 @@ private struct GoalSteps: View {
               Image(systemName: "chevron.backward")
             }
           }
-          .disabled(isSaving)
+          .disabled(flow.answers.isWaiting)
         }
       }
 
@@ -312,7 +340,7 @@ private struct GoalSteps: View {
       }
 
       // As on main, Back takes the ✕'s place once there's a step to go back to; "Finish later" stays in the menu.
-      if previousStepIndex == nil || step == .plan || testTop != nil {
+      if !canGoBack || step == .plan || testTop != nil {
         ToolbarItem(placement: .cancellationAction) {
           TestClose(top: testTop) { router.dismissTask() }
         }
@@ -338,15 +366,36 @@ private struct GoalSteps: View {
     }
     .onDisappear {
       startingOver.leave()
-      isSaving = false
     }
-    .onChange(of: savedBeforeLesson) { _, lesson in
-      if let lesson {
-        savedBeforeLesson = nil
-        router.open(.lesson(lessonId: lesson))
-      }
+    .onChange(of: flow.answers.goalID) { _, goalID in
+      onGoalMoved(goalID)
     }
+    .feedbackSheet(
+      isPresented: $reportsSaveProblem,
+      context: FeedbackContext(screen: "answers-save-error", reportType: .saveFailure),
+      isReport: true
+    )
     .taskThroughPush(id: view.generationId) { await preloadDeck() }
+  }
+
+  /// What the bar says of the answers on the screen shown: a save that didn't reach the server,
+  /// with the way to send it again, or why this screen's answer wasn't taken.
+  private var note: SetupNote? {
+    if startingOver.outcome == true {
+      return .didntSave
+    }
+
+    if let refused = flow.answers.refusedHere {
+      return .refused(refused.refusal)
+    }
+
+    guard flow.answers.queue.failed else {
+      return nil
+    }
+
+    return .unsent(
+      failures: flow.answers.queue.failures, retry: flow.retry,
+      report: { reportsSaveProblem = true })
   }
 
   /// While the learner answers, so the quiz is there as soon as a wait opens.
@@ -364,42 +413,27 @@ private struct GoalSteps: View {
     await warmUps.deck(id: deckID).load()
   }
 
-  /// One answer saves at a time; a save that fails keeps the learner on this screen with what they
-  /// picked.
-  private func answer(_ input: [String: Any], beforeLesson lesson: String? = nil) {
-    guard !isSaving else {
-      return
-    }
-
-    isSaving = true
-    failures.clear()
-
-    Task {
-      defer { isSaving = false }
-
-      do {
-        try await save(input)
-        savedBeforeLesson = lesson
-      } catch is CancellationError {
-      } catch {
-        failures.answerFailed = true
-        refusal = error as? OnboardingError
-      }
-    }
+  /// The next screen shows on the same press while the answer saves, unless the answer decides what
+  /// follows.
+  private func answer(_ input: [String: Any], for step: Components.Schemas.OnboardingStep) {
+    startingOver.outcome = nil
+    cameBack = false
+    flow.answer(
+      input, for: step, steps: view.steps, waits: view.decidesWhatFollows.contains(step))
   }
 
-  /// Lesson 1 from an About you screen, after saving its answer when it holds one. The questions
-  /// not reached yet are asked when the learner comes back.
-  private func startLesson(_ input: [String: Any]?) {
+  /// Lesson 1 from an About you screen opens at once; its answer saves on the way, and the
+  /// questions not reached yet are asked when the learner comes back.
+  private func startLesson(_ input: [String: Any]?, for step: Components.Schemas.OnboardingStep) {
     guard let lesson = view.firstLesson else {
       return
     }
 
     if let input {
-      answer(input, beforeLesson: lesson.id)
-    } else {
-      router.open(.lesson(lessonId: lesson.id))
+      answer(input, for: step)
     }
+
+    router.open(.lesson(lessonId: lesson.id))
   }
 
   /// The About you screen on show, with what it opens on.
@@ -421,7 +455,7 @@ private struct GoalSteps: View {
         draft.text = role
         context.jobFromEarlierAnswer = true
       }
-    case .learningSupport where revisiting == nil && history.last == .conditions:
+    case .learningSupport where !cameBack && flow.answers.history.last == .conditions:
       context.prechecked = draft.precheck(for: conditionPicks)
     default:
       break
@@ -441,61 +475,36 @@ private struct GoalSteps: View {
     return role?.isEmpty == false ? String(role?.prefix(80) ?? "") : nil
   }
 
-  private func finishPlacement(_ attemptId: String?) async throws {
-    isSaving = true
-    defer { isSaving = false }
-
-    var answer: [String: Any] = ["question": "placement"]
-    answer["attemptId"] = attemptId
-    try await save(answer)
-  }
-
-  private func save(_ input: [String: Any]) async throws {
-    let answered = step
-    let answer = try JSONDecoder().decode(
-      OnboardingAnswer.self, from: JSONSerialization.data(withJSONObject: input))
-    let updated = try await onboarding.answer(answer, goalID: view.goal.id)
-    history.append(answered)
-    revisiting = nil
-
-    // Reaching a screen already in the history returns to it as it was, so Back skips the
-    // questions opened from it.
-    if let seen = history.firstIndex(of: updated.steps.first ?? .plan) {
-      history.removeSubrange(seen...)
-    }
-
-    if updated.goal.id != view.goal.id {
-      onGoalMoved(updated.goal.id)
-    }
+  /// The test's own answers are saved; the step's answer goes on its way like any other.
+  private func finishPlacement(_ attemptId: String?, for step: Components.Schemas.OnboardingStep)
+    async throws
+  {
+    var input: [String: Any] = ["question": "placement"]
+    input["attemptId"] = attemptId
+    answer(input, for: step)
   }
 
   private func back() {
-    guard let index = previousStepIndex else {
-      return
-    }
-    let previous = history[index]
-    history.removeSubrange(index...)
-
     // What the time question kept for a date change is stale once the learner leaves it by Back.
     if step == .schedule {
       scheduleDraft = nil
     }
 
-    failures.clear()
-    revisiting = previous
+    startingOver.outcome = nil
+    cameBack = true
+    flow.back(returns: returns)
   }
 
   /// Back returns to the time question, and so does the date's answer, after any question it raises.
   private func changeDate(_ draft: ScheduleQuestion.Draft) {
     scheduleDraft = draft
-    history.append(step)
-    failures.clear()
-    revisiting = .targetDate
+    startingOver.outcome = nil
+    cameBack = false
+    flow.open(.targetDate)
   }
 
   private func startOver() async -> Bool? {
-    isSaving = true
-    defer { if !Task.isCancelled { isSaving = false } }
+    flow.abandon()
 
     do {
       try await onboarding.startOver(goalIDs: view.goalIds.isEmpty ? [view.goal.id] : view.goalIds)
@@ -533,6 +542,72 @@ private struct GoalSteps: View {
   }
 }
 
+/// What setup's bar says of an answer on the screen shown: why it was refused, or main's
+/// `AnswersSaveError` for answers that didn't reach the server, with the way to send them again.
+@MainActor
+struct SetupNote {
+  private enum Kind {
+    case refused(String)
+    case unsent(failures: Int, retry: () -> Void, report: () -> Void)
+  }
+
+  private let kind: Kind
+
+  static func refused(_ refusal: OnboardingError) -> SetupNote {
+    SetupNote(kind: .refused(words(for: refusal)))
+  }
+
+  static var didntSave: SetupNote {
+    SetupNote(kind: .refused(notSaved))
+  }
+
+  static func unsent(failures: Int, retry: @escaping () -> Void, report: @escaping () -> Void)
+    -> SetupNote
+  {
+    SetupNote(kind: .unsent(failures: failures, retry: retry, report: report))
+  }
+
+  static var notSaved: String {
+    String(
+      localized: "That didn't save. Try again.", table: "Onboarding",
+      comment: "A change couldn't be saved")
+  }
+
+  var barNote: BarNote {
+    switch kind {
+    case .refused(let words):
+      BarNote(words)
+    case .unsent(let failures, let retry, let report):
+      BarNote {
+        PracticeSaveError(failures: failures, onReport: report, retry: retry)
+      }
+    }
+  }
+
+  private static func words(for refusal: OnboardingError) -> String {
+    guard case .dayTooShort(let minutes, let goals) = refusal else {
+      return notSaved
+    }
+
+    return String(
+      localized:
+        "Choose at least \(planDurationText(minutes: Double(minutes))) a day for your \(goals) goals.",
+      table: "Onboarding",
+      locale: .appLanguage, comment: "The day's time is shorter than the goals typed together need")
+  }
+}
+
+/// A screen that reads the server, while the answers before it save; a save that didn't reach
+/// the server says so over the bar, with the way to send it again.
+private struct GateWait: View {
+  let note: SetupNote?
+
+  var body: some View {
+    StepLoading()
+      .bottomBar(note: note.map(\.barNote)) {}
+  }
+}
+
 /// What an About you step opens on.
 private struct ProfileStepModel {
   let question: ProfileQuestionView
@@ -543,9 +618,11 @@ private struct ProfileStepModel {
 private struct StepScreen: View {
   let step: Components.Schemas.OnboardingStep
   let view: GoalOnboarding
-  let isSaving: Bool
-  let failed: Bool
-  let refusal: OnboardingError?
+  /// What the learner sent for this screen, still on its way or refused.
+  let sent: OnboardingAnswer?
+  let note: SetupNote?
+  /// An answer that decides what follows is saving: its button spins until it's saved.
+  let isWaiting: Bool
   let scheduleDraft: ScheduleQuestion.Draft?
   let profile: ProfileStepModel?
   let onAnswer: ([String: Any]) -> Void
@@ -558,11 +635,11 @@ private struct StepScreen: View {
     if let profile {
       ProfileStep(
         view: view, question: profile.question, context: profile.context, draft: profile.draft,
-        isSaving: isSaving, failed: failed, onAnswer: onAnswer, onStartLesson: onStartLesson,
-        onPickConditions: onPickConditions
+        onAnswer: onAnswer, onStartLesson: onStartLesson, onPickConditions: onPickConditions
       )
       .onboardingColumn()
       .questionShown(step, of: view)
+      .sendsAnswer(isSaving: isWaiting, note: note)
     } else {
       screen
     }
@@ -596,16 +673,14 @@ private struct StepScreen: View {
       PlanStep(view: view)
     case .schedule:
       ScheduleQuestion(
-        view: view, draft: scheduleDraft, isSaving: isSaving, failed: failed, refusal: refusal,
-        onAnswer: onAnswer, onChangeDate: onChangeDate
+        view: view, draft: scheduleDraft, onAnswer: onAnswer, onChangeDate: onChangeDate
       )
+      .sendsAnswer(isSaving: isWaiting, note: note)
     default:
-      QuestionStep(
-        step: step, view: view, subject: subject, isSaving: isSaving, failed: failed,
-        onAnswer: onAnswer
-      )
-      .onboardingColumn()
-      .questionShown(step, of: view)
+      QuestionStep(step: step, view: view, subject: subject, onAnswer: onAnswer)
+        .onboardingColumn()
+        .questionShown(step, of: view)
+        .sendsAnswer(isSaving: isWaiting, note: note)
     }
   }
 
@@ -635,18 +710,5 @@ extension View {
             goalID: view.goal.id, onboardingID: view.onboardingID, question: step.rawValue),
           at: .now))
     }
-  }
-}
-
-@MainActor
-@Observable
-final class GoalSetupFailures {
-  var answerFailed = false
-  let startingOver = VisitRequest<Bool>()
-  var failed: Bool { answerFailed || startingOver.outcome == true }
-
-  func clear() {
-    answerFailed = false
-    startingOver.outcome = nil
   }
 }

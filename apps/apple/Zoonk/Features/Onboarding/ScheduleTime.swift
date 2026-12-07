@@ -74,31 +74,22 @@ enum ScheduleTime {
     found?.suggested?.minutes
   }
 
-  /// Nil while the first time is still being worked out: no other time is shown in its place. The time
-  /// follows the suggestion as the days change only when the screen started on one; `settled` says
-  /// none is coming (no date, or asking failed), so the screen's own time shows, as it does when core
-  /// says the screen `startsOnRecommended` (a learner who asked for shorter days).
+  /// The time follows the plan's suggestion while the learner hasn't picked one, where the screen
+  /// started on one. Until the plan's first answer the screen's own time shows, so there's always a
+  /// time to save, as there is when core says the screen `startsOnRecommended` (a learner who asked
+  /// for shorter days).
   static func shownMinutes(
     fallback: Int,
     startsOnRecommended: Bool,
     first: TimeToCover?,
     found: TimeToCover?,
-    picked: Int?,
-    settled: Bool
-  ) -> Int? {
+    picked: Int?
+  ) -> Int {
     if let picked {
       return picked
     }
 
-    if startsOnRecommended {
-      return fallback
-    }
-
-    guard let first else {
-      return settled ? fallback : nil
-    }
-
-    guard let firstSuggested = suggestedMinutes(first) else {
+    guard !startsOnRecommended, let firstSuggested = suggestedMinutes(first) else {
       return fallback
     }
 
@@ -127,22 +118,18 @@ enum ScheduleTime {
     return answers.compactMap(\.suggested).first { $0.minutes == minutes }?.split
   }
 
-  /// The time shown is a suggestion it follows, still the one for the days before: Continue waits
-  /// for the new one.
+  /// The time shown is the one the suggestion will replace: before the plan's first answer for a
+  /// goal that `follows` it (a dated one), or the suggestion for the days before a change. It shows
+  /// dimmed; Continue still saves it.
   static func waitsForSuggestion(
-    startsOnRecommended: Bool, failed: Bool, first: TimeToCover?, found: TimeToCover?, picked: Int?
+    startsOnRecommended: Bool, failed: Bool, first: TimeToCover?, follows: Bool,
+    found: TimeToCover?, picked: Int?
   ) -> Bool {
-    picked == nil && !startsOnRecommended && found == nil && !failed
-      && suggestedMinutes(first) != nil
-  }
+    guard picked == nil, found == nil, !failed, !startsOnRecommended else {
+      return false
+    }
 
-  /// Continue saves only a time the learner picked, or one the screen has finished working out.
-  static func waitsToSave(line: Line, picked: Int?) -> Bool {
-    picked == nil && line.isBusy
-  }
-
-  static func canContinue(hasDays: Bool, minutes: Int?, line: Line, picked: Int?) -> Bool {
-    hasDays && minutes != nil && !waitsToSave(line: line, picked: picked)
+    return first == nil ? follows : suggestedMinutes(first) != nil
   }
 
   /// While the line is worked out again, the last one stays in place, marked as updating.
@@ -194,11 +181,5 @@ enum ScheduleTime {
     }
 
     return found.suggested.map { .suggests($0) } ?? .quiet
-  }
-
-  /// Only a goal without a date asks what the time picked gets it: a dated goal's line is about
-  /// the suggestion.
-  static func asksAboutTime(dated: Bool, minutes: Int?) -> Bool {
-    !dated && minutes != nil
   }
 }
