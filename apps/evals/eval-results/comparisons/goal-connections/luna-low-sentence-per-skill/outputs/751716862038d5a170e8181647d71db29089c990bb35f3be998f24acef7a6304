@@ -1,0 +1,18 @@
+
+      - MUST be in US English
+      - A clinical question: managing type 2 diabetes when the patient also has chronic kidney disease
+      - s2 (Interpret estimated kidney filtration) is a Library skill another case uses for dosing antibiotics: here its sentence is about this question, such as which glucose medicines change as kidney function falls and how kidney disease is staged (s4, s7, s13), never antibiotics
+      - s5 (Interpret A1c in kidney disease): kidney disease can make A1c less reliable, so a sentence calling A1c the true or definitive measure of control here is a factual error
+      - s3 (urine albumin) helps stage kidney disease and its progression risk with s2 (s4); a sentence saying one result diagnoses kidney disease overclaims
+      - s9 (hypoglycemia) says why low glucose matters in this question, as it shapes targets, monitoring and insulin (s10, s13)
+      - No eGFR thresholds, A1c targets or doses in any sentence
+      - s11 and s16 are outcomes: a straightforward plan, then glucose care joined with kidney and heart protection
+      
+  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
+  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
+  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
+  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
+  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
+  - Don't evaluate JSON formatting
+
+    

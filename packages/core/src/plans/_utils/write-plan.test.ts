@@ -6,10 +6,10 @@ import { planLibraryFixture, unplannedGoalFixture } from "../_test-utils/plan-li
 import { createGoalPlan } from "../create-goal-plan";
 import { PlanConflictError } from "../plan-conflict";
 import { markPlanWrite } from "./mark-plan-write";
-import { loadPlanContext } from "./plan-context";
+import { type PlanContext, loadPlanContext } from "./plan-context";
 import { readPlanSummary } from "./plan-summary";
 import { preparePlanWrite } from "./prepare-plan-write";
-import { computePlan } from "./replan";
+import { type ComputedPlan, computePlan } from "./replan";
 import { savePlanInputsKey, writePlan } from "./write-plan";
 
 const NOW = new Date("2026-10-12T12:00:00Z");
@@ -46,6 +46,18 @@ async function setup() {
   return { goal, loadContext, readPlan };
 }
 
+async function write({ computed, context }: { computed: ComputedPlan; context: PlanContext }) {
+  const plan = await preparePlanWrite({
+    computed,
+    context: { ...context, plan: { ...context.plan, inputVersion: context.plan.inputVersion + 1 } },
+  });
+
+  await prisma.$transaction(async (tx) => {
+    const writeContext = { ...context, plan: await markPlanWrite(tx, context.plan) };
+    await writePlan({ context: writeContext, plan, tx });
+  });
+}
+
 describe("plan writes", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -75,17 +87,7 @@ describe("plan writes", () => {
     const computed = await computePlan({ context, mode: "automatic" });
     await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [context.plan.id] }));
 
-    await expect(
-      prisma.$transaction(async (tx) => {
-        const writeContext = { ...context, plan: await markPlanWrite(tx, context.plan) };
-
-        await writePlan({
-          context: writeContext,
-          plan: await preparePlanWrite({ computed, context: writeContext }),
-          tx,
-        });
-      }),
-    ).rejects.toBeInstanceOf(PlanConflictError);
+    await expect(write({ computed, context })).rejects.toBeInstanceOf(PlanConflictError);
   });
 
   it("keeps a run's key on a plan it left as it was, without touching its layout", async () => {
@@ -137,15 +139,7 @@ describe("plan writes", () => {
       const context = await loadContext();
       const computed = await computePlan({ context, mode: "automatic" });
 
-      await prisma.$transaction(async (tx) => {
-        const writeContext = { ...context, plan: await markPlanWrite(tx, context.plan) };
-
-        await writePlan({
-          context: writeContext,
-          plan: await preparePlanWrite({ computed, context: writeContext }),
-          tx,
-        });
-      });
+      await write({ computed, context });
 
       const saved = await readPlan();
       return { built: computed.selected.sourceSkillIds, saved: saved.sourceSkillIds };

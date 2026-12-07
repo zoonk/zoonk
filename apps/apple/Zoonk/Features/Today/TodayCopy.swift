@@ -46,6 +46,8 @@ struct BlockChallenge {
   let mock: Bool
   let rematch: Bool
   let weekly: Bool
+  /// A unit's call, named by who the learner calls.
+  var unitCall: UnitCallName?
 }
 
 extension NamedBlock {
@@ -71,6 +73,10 @@ extension NamedBlock {
     if let challenge {
       if challenge.mock {
         return String(localized: "Mock exam", table: "Today", comment: "A mock exam block")
+      }
+
+      if let unitCall = challenge.unitCall {
+        return unitCall.title
       }
 
       if challenge.weekly && isCall {
@@ -219,8 +225,17 @@ extension StudyBlock: NamedBlock {
 
   var challenge: BlockChallenge? {
     checkpoint.map {
-      BlockChallenge(call: $0.call, mock: $0.mock, rematch: $0.rematch, weekly: $0.isWeekly)
+      BlockChallenge(
+        call: $0.call, mock: $0.mock, rematch: $0.rematch, weekly: $0.isWeekly,
+        unitCall: $0.unitCall.map {
+          UnitCallName(characterName: $0.characterName, scenarioTitle: $0.scenarioTitle)
+        })
     }
+  }
+
+  /// A unit's call says where it happens beside who the learner calls, once both are written.
+  var unitCallSituation: String? {
+    challenge?.unitCall?.situation
   }
 
   var hasCapsules: Bool {
@@ -315,11 +330,15 @@ extension StudyBlock {
         ? String(
           localized: "Short lesson before the rematch", table: "Today",
           comment: "A lesson before a challenge's rematch")
-        : canDo
+        : goalConnection ?? canDo
     }
 
     if kind == .produce {
       return writingLine ?? subject ?? canDo
+    }
+
+    if challenge?.unitCall != nil {
+      return unitCallSituation
     }
 
     if isWeeklyCall {

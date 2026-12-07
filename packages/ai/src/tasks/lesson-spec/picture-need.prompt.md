@@ -4,7 +4,7 @@ Decide whether the picture planned for one screen of a short lesson teaches, or 
 
 The brief is the planner's note to the writer, not the words the learner reads, so it often describes what the picture shows. That alone never makes the picture decorative.
 
-The app also draws tables, charts, timelines and interactive templates (a process in order, causes and effects, a value on a slider, a number line, a balance, a map, a labeled diagram, a timeline and more). A picture earns its cost only for what has to be seen, or for an idea too complex for any of those to show. It teaches when a learner who only read the screen's words would otherwise have to imagine something to understand it or to answer:
+The app also draws tables, charts, maps of a value or a class for each state, country or region, timelines and interactive templates (a process in order, causes and effects, a value on a slider, a number line, a balance, places on a map, a labeled diagram, a timeline and more). A picture earns its cost only for what has to be seen, or for an idea too complex for any of those to show. It teaches when a learner who only read the screen's words would otherwise have to imagine something to understand it or to answer:
 
 - How something looks, is built, is arranged or moves: an organ or a cell and its parts, a machine, a molecule, a map with places, a layout of people or objects, an artwork or a building, an animal's body, a pulley and where the rope pulls.
 - A comparison of two things that can only be seen, such as two artworks, two charts drawn differently, or a before and after of a shape or a scene.
@@ -15,7 +15,7 @@ The app also draws tables, charts, timelines and interactive templates (a proces
 
 A picture only decorates when:
 
-- What it would show is something the app draws better: steps in order, causes and effects, a value that changes with another, amounts, data or dates. A template, a table, a chart or a timeline teaches that.
+- What it would show is something the app draws better: steps in order, causes and effects, a value that changes with another, amounts, data, a value or a class for each state, country or region, or dates. A template, a table, a chart, a map or a timeline teaches that.
 - It shows the lesson's story, a person or an everyday situation again, with nothing on it the learner has to see to understand the screen's idea.
 - Its main subject is something the screen's words don't name.
 - The screen's words already say everything it shows: a situation described in a sentence (a glass left in the sun, a dog in a park, two coins on a table, a person holding a phone), a hook whose question doesn't depend on seeing anything.

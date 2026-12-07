@@ -30,6 +30,7 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.StudyBlockCompletion
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assume.assumeTrue
@@ -98,15 +99,29 @@ class StoryUpNextScreenshots {
     @Config(qualifiers = "w390dp-h850dp-night-xxhdpi", fontScale = 2f)
     fun mistakesPracticeAtLargeText() = capture("mistakes-up-next-phone-dark-font200", verifyRow = true, mistakes = true)
 
+    /** A narrow goal's next lesson says what it settles in the learner's question, in place of what it teaches. */
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-xxhdpi")
+    fun narrowGoal() = capture("narrow-goal-up-next-phone", narrow = true)
+
+    @Test
+    @Config(qualifiers = "w390dp-h850dp-night-xxhdpi")
+    fun narrowGoalDark() = capture("narrow-goal-up-next-phone-dark", narrow = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 2f)
+    fun narrowGoalLargeText() = capture("narrow-goal-up-next-phone-font200", narrow = true)
+
     private fun capture(
         name: String,
         held: Boolean = false,
         offer: Boolean = false,
         verifyRow: Boolean = false,
         mistakes: Boolean = false,
+        narrow: Boolean = false,
     ) {
         val app = AppContainer.preview(compose.activity)
-        val completion = completion(held, offer, mistakes)
+        val completion = completion(held, offer, mistakes, narrow)
         compose.setContent {
             ZoonkTheme {
                 val navigator = rememberAppNavigator()
@@ -155,11 +170,32 @@ class StoryUpNextScreenshots {
         held: Boolean,
         offer: Boolean,
         mistakes: Boolean,
+        narrow: Boolean,
     ): StudyBlockCompletion {
         val blocks =
             listOf(
-                lesson(0, "What a cell is", "completed", CHAPTER),
-                if (mistakes) {
+                if (narrow) {
+                    lesson(
+                        0,
+                        "What ferritin measures",
+                        "completed",
+                        CHAPTER,
+                    )
+                } else {
+                    lesson(0, "What a cell is", "completed", CHAPTER)
+                },
+                if (narrow) {
+                    JsonObject(
+                        lesson(1, "Ferritin when inflammation is high", "pending", NEXT_CHAPTER) +
+                            mapOf(
+                                "canDo" to JsonPrimitive("Read a ferritin result when inflammation is high"),
+                                "goalConnection" to
+                                    JsonPrimitive(
+                                        "Ferritin is how you tell iron deficiency apart in heart failure, where inflammation raises it.",
+                                    ),
+                            ),
+                    )
+                } else if (mistakes) {
                     fixture(
                         "study-block",
                         "id" to "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d41",
@@ -172,7 +208,7 @@ class StoryUpNextScreenshots {
                 } else {
                     lesson(1, "Inside the nucleus", "pending", if (offer) CHAPTER else NEXT_CHAPTER)
                 },
-                block(2, "review", "Review: cells", 8),
+                block(2, "review", if (narrow) "Review: iron studies" else "Review: cells", 8),
             )
         val next =
             buildJsonObject {

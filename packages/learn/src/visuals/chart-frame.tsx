@@ -1,41 +1,39 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LinearScale } from "@zoonk/utils/plot-scale";
-import { useExtracted } from "next-intl";
 import { SURFACE_CLASS } from "../_components/surface";
 import { LABEL_GAP } from "./_utils/chart-layout";
 import { type ChartSize, LABEL_FONT_SIZE } from "./_utils/use-chart-size";
 
 export function ChartFigure({
+  action,
   children,
   className,
   slot,
-  source,
   title,
 }: {
+  action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   slot: string;
-  source: string | null;
   title: string;
 }) {
-  const t = useExtracted();
-
   return (
     <figure
       aria-label={title}
-      className={cn(SURFACE_CLASS, "flex w-full flex-col gap-3 p-4", className)}
+      className={cn(SURFACE_CLASS, "relative flex w-full flex-col gap-3 p-4", className)}
       data-slot={slot}
     >
       {/* The figure's name already announces the title. */}
-      <figcaption aria-hidden="true" className="text-foreground text-sm font-semibold text-balance">
+      <figcaption
+        aria-hidden="true"
+        className={cn("text-foreground text-sm font-semibold text-balance", action && "pe-10")}
+      >
         {title}
       </figcaption>
 
-      {children}
+      {action && <div className="absolute inset-e-2 top-2">{action}</div>}
 
-      {source && (
-        <p className="text-muted-foreground text-xs">{t("Source: {source}", { source })}</p>
-      )}
+      {children}
     </figure>
   );
 }
@@ -97,10 +95,6 @@ export function ValueGrid({
   });
 }
 
-/**
- * Inside a challenge's conversation log, a screen reader announces a new chart by its title alone;
- * its data waits until the learner moves through it.
- */
 export function ScreenReaderData({ children }: { children: React.ReactNode }) {
   return (
     <div aria-live="off" className="sr-only">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@zoonk/ui/components/badge";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FileTextIcon, RepeatIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -63,5 +64,20 @@ export function DraftMark({ isNext }: { isNext: boolean }) {
     >
       <FileTextIcon className="size-4" />
     </span>
+  );
+}
+
+/** Work past the day's list: it never counts toward the day's progress. */
+export function ExtraTag() {
+  const t = useExtracted();
+
+  return (
+    <Badge className="font-sans" variant="outline">
+      {t({
+        description:
+          "Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.",
+        message: "Extra",
+      })}
+    </Badge>
   );
 }

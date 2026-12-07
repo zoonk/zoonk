@@ -7,33 +7,37 @@ enum LessonScreenSuggestion {
 
 /// Goals can have several plan threads. Other subjects have one thread per learner.
 model LessonQuestionThread {
-  id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId          String           @map("user_id") @db.Uuid
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind            TutorThreadKind  @default(lesson)
-  libraryLessonId String?          @map("library_lesson_id") @db.Uuid
-  libraryLesson   Lesson?          @relation(fields: [libraryLessonId], references: [id], onDelete: SetNull)
-  chapterId       String?          @map("chapter_id") @db.Uuid
-  chapter         Chapter?         @relation(fields: [chapterId], references: [id], onDelete: SetNull)
-  goalId          String?          @map("goal_id") @db.Uuid
-  goal            Goal?            @relation("GoalQuestionThreads", fields: [goalId], references: [id], onDelete: Cascade)
-  subjectGoalId   String?          @map("subject_goal_id") @db.Uuid
-  subjectGoal     Goal?            @relation("SubjectQuestionThreads", fields: [subjectGoalId], references: [id], onDelete: Cascade)
+  id                     String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId                 String                @map("user_id") @db.Uuid
+  user                   User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind                   TutorThreadKind       @default(lesson)
+  libraryLessonId        String?               @map("library_lesson_id") @db.Uuid
+  libraryLesson          Lesson?               @relation(fields: [libraryLessonId], references: [id], onDelete: SetNull)
+  chapterId              String?               @map("chapter_id") @db.Uuid
+  chapter                Chapter?              @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  goalId                 String?               @map("goal_id") @db.Uuid
+  goal                   Goal?                 @relation("GoalQuestionThreads", fields: [goalId], references: [id], onDelete: Cascade)
+  subjectGoalId          String?               @map("subject_goal_id") @db.Uuid
+  subjectGoal            Goal?                 @relation("SubjectQuestionThreads", fields: [subjectGoalId], references: [id], onDelete: Cascade)
   /// Stable within its goal's syllabus.
-  subjectKey      String?          @map("subject_key")
-  itemId          String?          @map("item_id") @db.Uuid
-  item            Item?            @relation(fields: [itemId], references: [id], onDelete: SetNull)
-  mockExamId      String?          @map("mock_exam_id") @db.Uuid
-  mockExam        MockExam?        @relation(fields: [mockExamId], references: [id], onDelete: Cascade)
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at")
-  questions       LessonQuestion[]
+  subjectKey             String?               @map("subject_key")
+  itemId                 String?               @map("item_id") @db.Uuid
+  item                   Item?                 @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  mockExamId             String?               @map("mock_exam_id") @db.Uuid
+  mockExam               MockExam?             @relation(fields: [mockExamId], references: [id], onDelete: Cascade)
+  /// A finished call: its result is what the learner asks about.
+  languageConversationId String?               @map("language_conversation_id") @db.Uuid
+  languageConversation   LanguageConversation? @relation(fields: [languageConversationId], references: [id], onDelete: Cascade)
+  createdAt              DateTime              @default(now()) @map("created_at")
+  updatedAt              DateTime              @default(now()) @updatedAt @map("updated_at")
+  questions              LessonQuestion[]
 
   @@unique([userId, libraryLessonId], name: "userLibraryLessonQuestionThread")
   @@unique([userId, chapterId], name: "userChapterQuestionThread")
   @@unique([userId, mockExamId], name: "userMockQuestionThread")
   @@unique([userId, subjectGoalId, subjectKey], name: "userSubjectQuestionThread")
   @@unique([userId, itemId], name: "userItemQuestionThread")
+  @@unique([userId, languageConversationId], name: "userCallQuestionThread")
   @@index([libraryLessonId])
   @@index([chapterId])
   @@index([goalId])
@@ -41,6 +45,7 @@ model LessonQuestionThread {
   @@index([subjectGoalId])
   @@index([itemId])
   @@index([mockExamId])
+  @@index([languageConversationId])
   @@map("lesson_question_threads")
 }
 

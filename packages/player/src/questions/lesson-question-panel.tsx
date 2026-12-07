@@ -19,6 +19,7 @@ import { QuestionComposer } from "./lesson-question-composer";
 import {
   type LessonQuestionNavigation,
   LessonQuestionNavigationContext,
+  useLessonQuestionNavigation,
 } from "./lesson-question-navigation";
 import { useLessonQuestionController } from "./lesson-question-provider";
 import { QuestionThread } from "./lesson-question-thread";
@@ -33,12 +34,15 @@ function LessonQuestionPanelDescription({
 }) {
   const t = useExtracted();
   const isModule = useModuleSubject();
+  const { call } = useLessonQuestionNavigation();
 
   switch (context.kind) {
     case "answer":
       return t("Ask about your answer");
     case "step":
       return t("Ask about this screen");
+    case "call":
+      return call?.description;
     case "chapter":
       return t("Ask questions about this chapter");
     case "lesson":

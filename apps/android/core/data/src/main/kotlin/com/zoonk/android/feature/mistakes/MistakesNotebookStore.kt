@@ -10,6 +10,8 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.api.apis.MistakesApi.StatusListCurrentUserMistakes
 import com.zoonk.api.models.GoalMistakePattern
 import com.zoonk.api.models.MistakeList
@@ -41,6 +43,7 @@ interface NotebookApi {
 
 class LiveNotebookApi(
     private val api: ApiClients,
+    private val maps: BaseMaps,
 ) : NotebookApi {
     override suspend fun openLesson(
         session: AuthenticatedSession,
@@ -60,7 +63,7 @@ class LiveNotebookApi(
             timeZone = timeZone,
             cursor = cursor,
         )
-    }
+    }.let { maps.prepareFor(it) }
 
     override suspend fun pattern(
         session: AuthenticatedSession,

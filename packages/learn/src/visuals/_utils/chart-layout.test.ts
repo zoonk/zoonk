@@ -18,6 +18,13 @@ const visual: ChartVisual = {
   valueLabel: "Letters",
 };
 
+function seriesOf(count: number) {
+  return Array.from({ length: count }, (_, index) => ({
+    name: `Series ${String(index + 1)}`,
+    values: [35, 36, 40],
+  }));
+}
+
 const REGIONS = ["Norte", "Nordeste", "Sudeste", "Sul", "Centro-Oeste"];
 
 /** How wide the chart draws inside its card on a 320 and a 390 px phone. */
@@ -54,6 +61,14 @@ function valueLabelEdges({ layout, value }: { layout: RowLayout; value: number }
 }
 
 describe(getLayout, () => {
+  it("lays bars on their side when several series leave too little room for values", () => {
+    const lines: ChartVisual = { ...visual, chart: "line", series: seriesOf(12) };
+
+    expect(layoutFor({ ...visual, series: seriesOf(2) }, WIDE).orientation).toBe("vertical");
+    expect(layoutFor({ ...visual, series: seriesOf(12) }, WIDE).orientation).toBe("horizontal");
+    expect(layoutFor(lines, WIDE).orientation).toBe("vertical");
+  });
+
   it("widens the axis so a long tick label isn't cut off", () => {
     const layout = columns(
       getLayout({
@@ -90,6 +105,26 @@ describe(getLayout, () => {
       "10.3K",
       "10.4K",
     ]);
+  });
+
+  it("lays the published bars sideways when the names fit but the percentages do not", () => {
+    const chart = {
+      ...visual,
+      categories: REGIONS,
+      series: [{ name: "Literacy rate", values: [91.84, 85.79, 96.08, 96.55, 94.94] }],
+    };
+
+    const layout = (width: number) =>
+      getLayout({
+        formatTick: (value) => `${value}%`,
+        formatValue: (value) => `${value}%`,
+        textWidth: (label, weight) => label.length * (weight === "medium" ? 8 : 6),
+        visual: chart,
+        width,
+      });
+
+    expect(layout(360)).toMatchObject({ orientation: "horizontal", showValues: true });
+    expect(layout(520).orientation).toBe("vertical");
   });
 
   it("runs a negative bar left of zero, with its value on the left inside the chart", () => {

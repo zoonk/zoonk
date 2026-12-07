@@ -10,11 +10,55 @@ final class FittingScrollView: UIScrollView {
   }
 }
 
-struct ZoomableImage: UIViewRepresentable {
+struct ZoomableImage: View {
   let image: UIImage
+  var showsControls = false
+  var imageLabel: Text?
+  @State private var zoom = ImageZoom()
+
+  var body: some View {
+    VStack(spacing: 0) {
+      if let imageLabel {
+        ZoomableImageCanvas(image: image, zoom: zoom)
+          .ignoresSafeArea(edges: .bottom)
+          .accessibilityElement()
+          .accessibilityLabel(imageLabel)
+          .accessibilityAddTraits(.isImage)
+      } else {
+        ZoomableImageCanvas(image: image, zoom: zoom)
+          .ignoresSafeArea(edges: .bottom)
+      }
+      if showsControls {
+        ZoomControls(
+          scale: zoom.scale, canFit: zoom.scale > 1, maxScale: zoom.maximumScale,
+          onZoomOut: { zoom.set(zoom.scale / 1.6) },
+          onFit: { zoom.set(1) },
+          onZoomIn: { zoom.set(zoom.scale * 1.6) }
+        )
+        .padding(.vertical, 8)
+      }
+    }
+  }
+}
+
+@MainActor @Observable
+private final class ImageZoom {
+  var scale = 1.0
+  var maximumScale = 4.0
+  @ObservationIgnored weak var scrollView: UIScrollView?
+
+  func set(_ value: Double) {
+    scrollView?.setZoomScale(min(max(value, 1), maximumScale), animated: false)
+  }
+}
+
+private struct ZoomableImageCanvas: UIViewRepresentable {
+  let image: UIImage
+  let zoom: ImageZoom
 
   func makeUIView(context: Context) -> FittingScrollView {
     let scrollView = FittingScrollView()
+    zoom.scrollView = scrollView
     scrollView.delegate = context.coordinator
     scrollView.showsHorizontalScrollIndicator = false
     scrollView.showsVerticalScrollIndicator = false
@@ -50,19 +94,25 @@ struct ZoomableImage: UIViewRepresentable {
   }
 
   func makeCoordinator() -> Coordinator {
-    Coordinator()
+    Coordinator(zoom: zoom)
   }
 
   @MainActor
   final class Coordinator: NSObject, UIScrollViewDelegate {
     weak var imageView: UIImageView?
     private var fittedSize: CGSize = .zero
+    private let zoom: ImageZoom
+
+    init(zoom: ImageZoom) {
+      self.zoom = zoom
+    }
 
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
       imageView
     }
 
     func scrollViewDidZoom(_ scrollView: UIScrollView) {
+      zoom.scale = scrollView.zoomScale
       center(in: scrollView)
     }
 
@@ -89,6 +139,8 @@ struct ZoomableImage: UIViewRepresentable {
       scrollView.contentSize = imageView.frame.size
       scrollView.minimumZoomScale = 1
       scrollView.maximumZoomScale = max(4, 1 / scale)
+      zoom.maximumScale = scrollView.maximumZoomScale
+      zoom.scale = scrollView.zoomScale
       center(in: scrollView)
     }
 

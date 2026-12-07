@@ -1,11 +1,10 @@
 import { SEED_LEARNERS_TODAY, getSeedFact, getSeedLearner } from "@/datasets/seed-learners";
 import { type TestCase } from "@/lib/types";
 import { type PlanEditInput } from "@zoonk/ai/tasks/plans/plan-edit-intent";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type ExpectedChange, type PlanEditExpected } from "./scorer";
 
 type PlanEditTestCase = TestCase<PlanEditExpected, PlanEditInput>;
-
-const DAYS_PER_WEEK = 7;
 
 const PLAN_CATEGORIES = new Set(["goals", "routine"]);
 

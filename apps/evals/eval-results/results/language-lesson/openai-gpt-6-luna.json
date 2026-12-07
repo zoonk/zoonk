@@ -95,94 +95,6 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The sentences and translations are natural and accurate. However, “O verbo vem depois do cômodo ou de ‘they’” is presented as an unrestricted rule, despite the lesson’s questions placing “is/are” before the room. This false rule triggers the maximum score of 5.",
-          "score": 5,
-          "label": "Accuracy",
-          "weight": 30
-        },
-        {
-          "categoryId": "pairAwareness",
-          "reasoning": "The single-r respellings and instructions contrasting English r with the r in “rato” are useful for Brazilian learners, and no extra syllables are evident. However, “dhâ” fails the explicit requirement to retain “th” in “the”. The bathroom tip gives tongue placement but does not explain voicing for the two different th sounds in the phrase, while the bedroom tip leaves its article’s th unexplained.",
-          "score": 6,
-          "label": "Written for this language pair",
-          "weight": 20
-        },
-        {
-          "categoryId": "situationAndLevel",
-          "reasoning": "The vocabulary and short exchanges fit A1 learners locating rooms in a new home. Known words are reused rather than retaught as vocabulary. Coverage is somewhat narrow: upstairs/downstairs are practiced, but the expected “next to” relationship is absent.",
-          "score": 8,
-          "label": "Situation and level",
-          "weight": 20
-        },
-        {
-          "categoryId": "practiceDesign",
-          "reasoning": "The is/are examples and practice consistently test singular versus plural agreement, and each blank has one correct answer. Distractors are distinct from the answers, and the Portuguese speaking prompts support relevant communication. The writing answer set is incomplete because it excludes the common correct “Where’s the bathroom?”.",
-          "score": 8,
-          "label": "Practice design",
-          "weight": 20
-        },
-        {
-          "categoryId": "style",
-          "reasoning": "Portuguese wording is generally natural and concise, target-language fields remain in English, and sentence punctuation follows the tile requirements. The final summary item is a grammar instruction rather than a statement of something the learner can now say.",
-          "score": 8,
-          "label": "Language and style",
-          "weight": 10
-        }
-      ],
-      "judge": {
-        "modelId": "openai/gpt-6-astra",
-        "usage": {
-          "cacheReadTokens": 0,
-          "cacheWriteTokens": 0,
-          "inputTokens": 3189,
-          "outputTokens": 944,
-          "reasoningTokens": 233
-        }
-      },
-      "steps": [
-        {
-          "conclusion": "Both article-containing respellings use “dhâ” for “the”, violating the explicit requirement to preserve “th”. The pronunciation guidance also does not distinguish voiced “th” in “the” from unvoiced “th” in “bathroom”. The grammar tip states without qualification that the verb follows the room or “they”, which is false for the lesson’s “Where is/are” questions.",
-          "kind": "majorErrors",
-          "score": 6
-        },
-        {
-          "conclusion": "The writing answers omit the common correct contraction “Where’s the bathroom?”. The final summary line describes a grammar rule rather than something the learner can now say. Location language covers floors but not the expected nearby-room relationship “next to”.",
-          "kind": "minorErrors",
-          "score": 8
-        },
-        {
-          "conclusion": "Give separate voiced and unvoiced “th” instructions with matching respellings, and explicitly distinguish statement word order from question word order. Add a short “next to” exchange, accept the contracted writing answer, and make the final summary describe an achievable communication task.",
-          "kind": "potentialImprovements",
-          "score": 8
-        }
-      ],
-      "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Words with \"th\" (\"the bathroom\", \"the third floor\") keep \"th\" in their respelling (\"BÉTH-rum\"), never \"f\", \"d\" or \"t\" (\"BÉ-frum\" teaches the mistake), and their tips say how to make the sound. Every respelling agrees with its tip. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
-        "id": "pt-en-a1-th-sounds-1",
-        "userInput": {
-          "knownWords": [
-            "the house",
-            "the kitchen",
-            "Where is"
-          ],
-          "learnerLanguage": "pt",
-          "lessonCanDo": "Perguntar e dizer onde ficam os cômodos de uma casa",
-          "lessonDescription": "Pergunte onde fica o banheiro e entenda a resposta",
-          "lessonTitle": "Onde fica o banheiro?",
-          "level": "A1",
-          "targetLanguage": "en",
-          "unitCanDos": [
-            "Conhecer a casa nova",
-            "Perguntar onde ficam as coisas"
-          ],
-          "unitTitle": "Uma casa nova"
-        }
-      }
-    },
-    {
-      "categoryScores": [
-        {
-          "categoryId": "accuracy",
           "reasoning": "The English sentences are grammatical, natural in US English, and accurately translated. The explanations of “could you” plus the base verb, “didn't catch”, and “rephrase” are correct. No wrong-translation, ungrammatical-sentence, false-rule, or wrong-variant cap is triggered.",
           "score": 10,
           "label": "Accuracy",
@@ -1310,6 +1222,95 @@
             "Ask how much something costs"
           ],
           "unitTitle": "Eating out in Hong Kong"
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "The English sentences are natural and their translations preserve the meanings. The unqualified claim “O verbo vem depois do cômodo ou de ‘they’” is nevertheless false for the location questions taught here. The correct word order in the examples does not fix the rule, so the false-rule cap applies.",
+          "score": 5,
+          "label": "Accuracy",
+          "weight": 30
+        },
+        {
+          "categoryId": "pairAwareness",
+          "reasoning": "“Dhâ” uses an unnecessary, unfamiliar letter combination where the specified Brazilian-readable approximation is “dâ.” It is not the explicitly capped “THE” spelling and adds no syllable. The lesson does preserve voiceless “th” in “BÉTH-rum,” explains tongue placement, and uses a single “r” with a useful contrast to the Brazilian pronunciation of “rato.”",
+          "score": 7,
+          "label": "Written for this language pair",
+          "weight": 20
+        },
+        {
+          "categoryId": "situationAndLevel",
+          "reasoning": "Bathroom and bedroom questions and short floor directions fit the new-home situation and A1 level. “Where is” is reused in context rather than listed as new vocabulary. The omission of “next to” narrows the location answers to floors and leaves out a useful spatial relation named in the expectations.",
+          "score": 8,
+          "label": "Situation and level",
+          "weight": 20
+        },
+        {
+          "categoryId": "practiceDesign",
+          "reasoning": "The singular/plural examples and blanks test the same agreement pattern, with one right choice per blank. However, the conversational task has no dialogue, triggering the cap of 7. The writing key excludes the common contraction “Where’s,” and the second speaking prompt does not cue “upstairs.”",
+          "score": 7,
+          "label": "Practice design",
+          "weight": 20
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The Brazilian Portuguese is generally concise and natural, and the sentence tiles correctly retain question marks without decorative final periods. Two summary lines identify useful things to say; the third gives an agreement rule instead.",
+          "score": 8,
+          "label": "Language and style",
+          "weight": 10
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 3355,
+          "outputTokens": 708,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "a1487a074603566cab2cd8c76833ee26f37f8fabe9e268c3bc2d29b1c5335128",
+      "steps": [
+        {
+          "conclusion": "The tip says the verb comes after the room or “they” without limiting that rule to statements. Following it would give the wrong word order for the lesson’s central question, “Where is the bathroom?” The lesson also lacks a dialogue in which the learner hears a location question and chooses an appropriate reply.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Both room names use “dhâ” rather than the requested “dâ” for “the.” The writing exercise omits the common correct answer “Where’s the bathroom?”, and the second speaking prompt asks for the bathroom’s location without telling the learner which location to convey. The last summary line states a grammar rule rather than something the learner can now say.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Include “next to” to give the learner a way to locate a room on the same floor. For example, cue the learner in Portuguese that the bathroom is beside the bedroom, then have them give that direction in English.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"dâ\", \"DÊS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
+        "id": "pt-en-a1-th-sounds-1",
+        "userInput": {
+          "knownWords": [
+            "the house",
+            "the kitchen",
+            "Where is"
+          ],
+          "learnerLanguage": "pt",
+          "lessonCanDo": "Perguntar e dizer onde ficam os cômodos de uma casa",
+          "lessonDescription": "Pergunte onde fica o banheiro e entenda a resposta",
+          "lessonTitle": "Onde fica o banheiro?",
+          "level": "A1",
+          "targetLanguage": "en",
+          "unitCanDos": [
+            "Conhecer a casa nova",
+            "Perguntar onde ficam as coisas"
+          ],
+          "unitTitle": "Uma casa nova"
         }
       }
     }

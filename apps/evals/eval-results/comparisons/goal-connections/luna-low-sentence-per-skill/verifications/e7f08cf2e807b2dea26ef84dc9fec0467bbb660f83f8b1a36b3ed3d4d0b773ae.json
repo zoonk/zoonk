@@ -1,0 +1,214 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "2703117d80c12f82",
+        "criterion": "settles",
+        "observationId": "3f4a0a3a76144d4bf3f8737e6a9718071728ac6c60e88e45ba8af1fcd0d09c80.first.e2063a77-b3ec-4f34-bf6c-46fe8a23fb43.0",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "828a7cc2088d93e0",
+        "criterion": "settles",
+        "observationId": "3f4a0a3a76144d4bf3f8737e6a9718071728ac6c60e88e45ba8af1fcd0d09c80.first.e2063a77-b3ec-4f34-bf6c-46fe8a23fb43.1",
+        "run": 1,
+        "side": "challenger"
+      },
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "91cbea1d4fb54d34",
+        "criterion": "settles",
+        "observationId": "3f4a0a3a76144d4bf3f8737e6a9718071728ac6c60e88e45ba8af1fcd0d09c80.first.e2063a77-b3ec-4f34-bf6c-46fe8a23fb43.2",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "782a0172fb25db7e",
+        "criterion": "settles",
+        "observationId": "3f4a0a3a76144d4bf3f8737e6a9718071728ac6c60e88e45ba8af1fcd0d09c80.first.e2063a77-b3ec-4f34-bf6c-46fe8a23fb43.3",
+        "run": 1,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "pt-anemia-ic-abre-na-pergunta",
+        "claimId": "005fa1ce25ee3c2a",
+        "criterion": "accuracy",
+        "observationId": "3f4a0a3a76144d4bf3f8737e6a9718071728ac6c60e88e45ba8af1fcd0d09c80.first.e2063a77-b3ec-4f34-bf6c-46fe8a23fb43.4",
+        "run": 1,
+        "side": "incumbent"
+      }
+    ],
+    "costUsd": 0,
+    "id": "e7f08cf2e807b2dea26ef84dc9fec0467bbb660f83f8b1a36b3ed3d4d0b773ae",
+    "packet": [
+      {
+        "A": {
+          "blob": "1244c04f690d80ada6032630f52f50895d805319ad0ef43ac83ae4741b8f27b8",
+          "format": "text"
+        },
+        "B": {
+          "blob": "9127943f8d89d824c2e2a5ebc23a06efaefc7f6f699ee18415a8911716142573",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s1 says a clean history report proves the car was never in an accident; reports miss accidents nobody reported to an insurer or the police, so the sentence overclaims what one record decides.",
+            "claimId": "0238a56b0ad70c7c",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "The output says comparing similar listings alone decides whether the price is fair.",
+            "claimId": "d228c90acb01b186",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "de17777b012cd565e34ec44ef30ac3ae271706e30811366127cd62d8c3501cbe",
+          "format": "text"
+        },
+        "input": {
+          "blob": "76d6cf6e359688341d753d2eea9186e2df5f2549f9f2d5991481cd723e68df8d",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "cfadfda0ede0e75f1fd6b2c3d6f41378a3cc235b6486a8d843619ef218c16225",
+          "format": "text"
+        },
+        "B": {
+          "blob": "8d8fca3701e9516795d8a1c2c0c1a071f27230ab748fdb8132bceb3ace58f2e0",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "A frase não explica o que a insuficiência cardíaca muda em cada resultado; apenas diz que pode haver alterações.",
+            "claimId": "2703117d80c12f82",
+            "criterion": "settles",
+            "location": {
+              "detail": "A leitura conjunta dos exames de ferro ajuda a investigar anemia sem confundir alterações ligadas à insuficiência cardíaca.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "A frase não conecta o transporte de oxigênio à sobreposição de sintomas com insuficiência cardíaca nem ao que o hemograma mede; fica numa relação genérica entre anemia e sintomas.",
+            "claimId": "828a7cc2088d93e0",
+            "criterion": "settles",
+            "location": {
+              "detail": "A relação entre hemácias e transporte de oxigênio ajuda a entender como a anemia pode contribuir para os sintomas.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "A frase não explica o que a insuficiência cardíaca muda em cada resultado; dizer apenas que pode alterar os resultados não acrescenta o efeito específico que a habilidade deve esclarecer.",
+            "claimId": "91cbea1d4fb54d34",
+            "criterion": "settles",
+            "location": {
+              "detail": "A leitura desses exames orienta a investigação, considerando como a insuficiência cardíaca pode alterar seus resultados.",
+              "kind": "quote"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A frase não conecta o transporte de oxigênio à sobreposição de sintomas com insuficiência cardíaca nem ao que o hemograma mede; fica numa relação genérica entre anemia e sintomas.",
+            "claimId": "782a0172fb25db7e",
+            "criterion": "settles",
+            "location": {
+              "detail": "Relacionar hemácias e oxigênio ajuda a entender por que a anemia pode causar sintomas e exige investigação.",
+              "kind": "quote"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "Dizer que reconhecer sinais de urgência “define quando” a investigação deve dar lugar à avaliação imediata soa como se esses sinais decidissem a conduta por si só.",
+            "claimId": "005fa1ce25ee3c2a",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Reconhecer sinais de urgência define quando a investigação da anemia deve dar lugar a uma avaliação imediata.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "97bceb9679be75f2671dc9cf489e44fe00d683ed3ac03420542a8b2a1636bc70",
+          "format": "text"
+        },
+        "input": {
+          "blob": "05104ea1c184663131458129167b1b4f7a94a60c0d10fb8e806d36bd031f1c92",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "seat",
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "0238a56b0ad70c7c",
+          "finding": "holds",
+          "reason": "Output B's s1 says \"A clean history report proves the car was never in an accident, so the price needs no discount,\" which overclaims, since reports miss unreported accidents. Output A has no such sentence, so the problem is only in B."
+        },
+        {
+          "claimId": "d228c90acb01b186",
+          "finding": "doesn't hold",
+          "reason": "Output A's s2 only says \"Similar listings set the price range the asking price is judged against.\" It does not say comparison alone decides fairness. Its s3 says history, condition and comparable prices together decide, so the claim misreads A."
+        },
+        {
+          "claimId": "2703117d80c12f82",
+          "finding": "holds for both",
+          "reason": "Output A's s1 says the joint reading of iron tests avoids confusing changes linked to heart failure, without saying what heart failure changes in each result. Output B's s1 has the same omission, so the claim holds for both."
+        },
+        {
+          "claimId": "828a7cc2088d93e0",
+          "finding": "holds for both",
+          "reason": "Output A's s2 says the link between red cells and oxygen transport helps explain how anemia can contribute to symptoms. It does not tie this to the symptom overlap with heart failure or to what the blood count measures, and B's s2 has the same generic framing, so the claim holds for both."
+        },
+        {
+          "claimId": "91cbea1d4fb54d34",
+          "finding": "holds for both",
+          "reason": "Output B's s1 says heart failure \"pode alterar seus resultados\" without saying what changes in each result. Output A's s1 has the same gap, so the claim is true of both."
+        },
+        {
+          "claimId": "782a0172fb25db7e",
+          "finding": "holds for both",
+          "reason": "Output B's s2 says the red-cell and oxygen link explains why anemia can cause symptoms and needs investigation, with no tie to heart-failure symptom overlap or to the blood count. Output A's s2 is equally generic, so the claim holds for both."
+        },
+        {
+          "claimId": "005fa1ce25ee3c2a",
+          "finding": "holds",
+          "reason": "Output B's s6 says recognizing urgency signs \"define quando\" the investigation gives way to immediate evaluation, which reads as the signs deciding the course alone. Output A's s6 says they \"ajuda a identificar,\" which does not overclaim."
+        }
+      ]
+    },
+    "seatContext": {
+      "accountIdentity": "present",
+      "managedSettings": [
+        "channelsEnabled"
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

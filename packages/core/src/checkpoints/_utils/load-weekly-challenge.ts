@@ -1,6 +1,6 @@
-import { type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { type Goal, type PlanItem, type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { type findActiveSubscription } from "../../auth/subscription";
 import { loadWeeklyOutline } from "../../exams/mocks/_utils/plan-weekly-mock";
 import { loadScheduledMock } from "../../exams/mocks/_utils/scheduled-mock";
@@ -8,6 +8,7 @@ import { countPlannedQuestions } from "../../exams/mocks/mock-plan";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
+import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
 import { type MockIdentity, findScheduledMock } from "../../plans/planner/mock-identity";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { getItemKey } from "../../plans/planner/plan-items";
@@ -26,8 +27,6 @@ import { isPastPlusOnlyMock } from "../plus-only-mock";
 import { loadCheckpointCandidates } from "./checkpoint-candidates";
 import { findLastCheckpointResult } from "./checkpoint-results";
 import { isWeeklyCall } from "./weekly-call";
-
-const WEEK_DAYS = 7;
 
 export const WEEKLY_CHALLENGE_KINDS = ["checkpoint", "mock"] as const satisfies PlanItem["kind"][];
 
@@ -54,7 +53,7 @@ export function findNextWeeklyItem<Item extends WeeklyItem>({
   const phaseWeeks = listPhaseFightWeeks(items);
 
   return items.find((item) => {
-    if (!isWeeklyChallengeItem(item) || item.status !== "todo") {
+    if (!isWeeklyChallengeItem(item) || item.status !== "todo" || readUnitCallFact(item.facts)) {
       return false;
     }
 
@@ -127,16 +126,18 @@ async function loadMockItems({
 export async function loadWeekSkillIds({
   now,
   skillIds,
+  tx = prisma,
   userId,
 }: {
   now: Date;
   skillIds: readonly string[];
+  tx?: TransactionClient;
   userId: string;
 }): Promise<string[]> {
-  const rows = await prisma.attempt.groupBy({
+  const rows = await tx.attempt.groupBy({
     by: ["skillId"],
     where: {
-      answeredAt: { gte: new Date(now.getTime() - WEEK_DAYS * MS_PER_DAY) },
+      answeredAt: { gte: new Date(now.getTime() - MS_PER_WEEK) },
       skillId: { in: [...skillIds] },
       userId,
     },
@@ -152,17 +153,26 @@ export async function loadMixedItems({
   now,
   skillIds,
   target,
+  tx,
   userId,
 }: {
   examBlueprintId: string | null;
   now: Date;
   skillIds: readonly string[];
   target?: number;
+  tx?: TransactionClient;
   userId: string;
 }) {
-  const weekSkills = await loadWeekSkillIds({ now, skillIds, userId });
+  const weekSkills = await loadWeekSkillIds({ now, skillIds, tx, userId });
   const asked = weekSkills.length > 0 ? weekSkills : skillIds;
-  const candidates = await loadCheckpointCandidates({ examBlueprintId, skillIds: asked, userId });
+
+  const candidates = await loadCheckpointCandidates({
+    examBlueprintId,
+    skillIds: asked,
+    tx,
+    userId,
+  });
+
   const itemIds = selectCheckpointItems({ candidates, skillIds: asked, target });
 
   return {

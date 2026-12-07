@@ -1,0 +1,39 @@
+{
+  "connections": [
+    {
+      "connection": "Sorts out which antibiotics the kidneys clear, so only those need a kidney-based dose check.",
+      "key": "s1",
+      "skill": "Identify antibiotics cleared by the kidneys"
+    },
+    {
+      "connection": "Explains what a filtration estimate measures and where it falls short, feeding the clearance and unstable-function steps.",
+      "key": "s2",
+      "skill": "Interpret estimated kidney filtration"
+    },
+    {
+      "connection": "Gives the clearance figure that dosing references use, and shows when it differs from filtration estimates.",
+      "key": "s3",
+      "skill": "Estimate creatinine clearance for drug dosing"
+    },
+    {
+      "connection": "Helps tell when kidney function is changing, so a single estimate cannot safely set the dose.",
+      "key": "s4",
+      "skill": "Recognize unstable kidney function"
+    },
+    {
+      "connection": "Turns kidney function into a changed dose or interval, the core adjustment the final case builds on.",
+      "key": "s5",
+      "skill": "Apply renal dose adjustments"
+    },
+    {
+      "connection": "Weighs underdosing failure against toxicity from buildup, especially early, to decide how cautious first doses should be.",
+      "key": "s6",
+      "skill": "Balance underdosing and toxicity risks"
+    },
+    {
+      "connection": "Brings together kidney function, drug clearance, infection severity and monitoring to reach a patient-specific antibiotic regimen.",
+      "key": "s7",
+      "skill": "Adjust an antibiotic regimen for a patient case"
+    }
+  ]
+}

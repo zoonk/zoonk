@@ -1,10 +1,14 @@
 import { type WrittenChallengeCase } from "@zoonk/ai/tasks/challenge/challenge-schema";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
+import { checkDrawnVisual } from "../quality/_utils/drawn-visuals";
+import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
+import { type DataTables } from "../quality/_utils/table-cells";
 import {
   drawsWithCharacters,
   getChartProblems,
   pointsAtFigure,
 } from "../quality/_utils/visual-references";
+import { normalizeMapVisual } from "../quality/map-visuals";
 import {
   type ChallengeVisual,
   describeContentIssues,
@@ -113,6 +117,16 @@ function getMultilineMetricProblems(written: WrittenChallengeCase): string[] {
 }
 
 function chartTexts(visual: ChallengeVisual): string[] {
+  if (visual.kind === "map") {
+    return [
+      visual.title,
+      ...visual.classes.flatMap((item) => [
+        item.label,
+        ...item.regions.map((region) => region.name),
+      ]),
+    ];
+  }
+
   const names = visual.series.map(({ name }) => name);
 
   const labels =
@@ -132,22 +146,29 @@ function chartTexts(visual: ChallengeVisual): string[] {
 
 function getWrittenVisualProblems({
   language,
+  tables,
   written,
 }: {
   language: string;
+  tables: DataTables;
   written: WrittenChallengeCase;
 }): string[] {
-  const pointsAtChart = (text: string) => pointsAtFigure({ kind: "chart", language, text });
+  const pointsAtChart = (text: string) => pointsAtFigure({ kind: "data", language, text });
   const visuals = written.nodes.flatMap(({ visual }) => (visual ? [visual] : []));
 
-  const texts = [
-    ...getChallengeEditableTexts(written),
-    ...visuals.flatMap((visual) => chartTexts(visual)),
-  ];
+  const editableTexts = getChallengeEditableTexts(written);
+  const credit = findUnboundSourceCredit({ texts: editableTexts });
+  const texts = [...editableTexts, ...visuals.flatMap((visual) => chartTexts(visual))];
 
   const decisions = written.nodes.flatMap(({ id, choices, messages, prompt, visual }) => {
     if (visual) {
-      return getChartProblems(visual).map((problem) => `Decision "${id}": ${problem}`);
+      const visualCredit = findUnboundSourceCredit({ texts: [], visual });
+
+      return [
+        ...checkDrawnVisual({ tables, visual }),
+        ...getChartProblems({ language, visual }),
+        ...(visualCredit ? [visualCredit] : []),
+      ].map((problem) => `Decision "${id}": ${problem}`);
     }
 
     const decisionTexts = [
@@ -158,7 +179,7 @@ function getWrittenVisualProblems({
 
     return decisionTexts.some((text) => pointsAtChart(text))
       ? [
-          `Decision "${id}" points at a chart but shows none: give that decision a chart or remove the reference.`,
+          `Decision "${id}" points at a chart or map but shows none: give that decision one or remove the reference.`,
         ]
       : [];
   });
@@ -166,7 +187,7 @@ function getWrittenVisualProblems({
   const endings = written.endings.flatMap(({ id, outcome }) =>
     pointsAtChart(outcome)
       ? [
-          `Ending "${id}" points at a chart: name the result in words, since the ending has no chart.`,
+          `Ending "${id}" points at a chart or map: name the result in words, since the ending shows neither.`,
         ]
       : [],
   );
@@ -174,6 +195,7 @@ function getWrittenVisualProblems({
   return [
     ...decisions,
     ...endings,
+    ...(credit ? [credit] : []),
     ...(texts.some((text) => drawsWithCharacters(text))
       ? [
           "The challenge draws a chart or diagram with characters: use a decision's visual for data and keep the words plain.",
@@ -182,20 +204,44 @@ function getWrittenVisualProblems({
   ];
 }
 
+function normalizeChallengeMaps({
+  language,
+  written,
+}: {
+  language: string;
+  written: WrittenChallengeCase;
+}): WrittenChallengeCase {
+  return {
+    ...written,
+    nodes: written.nodes.map((node) =>
+      node.visual?.kind === "map"
+        ? { ...node, visual: normalizeMapVisual({ language, visual: node.visual }) }
+        : node,
+    ),
+  };
+}
+
 export function checkWrittenChallenge({
   language,
+  tables,
   variant,
   written,
 }: {
   language: string;
+  tables: DataTables;
   variant: ChallengeLessonSpec["variant"];
   written: WrittenChallengeCase;
 }) {
-  const parsed = safeParseStepContent("challenge", toChallengeContent({ variant, written }));
+  const normalized = normalizeChallengeMaps({ language, written });
+
+  const parsed = safeParseStepContent(
+    "challenge",
+    toChallengeContent({ variant, written: normalized }),
+  );
 
   const problems = [
-    ...getMultilineMetricProblems(written),
-    ...getWrittenVisualProblems({ language, written }),
+    ...getMultilineMetricProblems(normalized),
+    ...getWrittenVisualProblems({ language, tables, written: normalized }),
   ];
 
   if (!parsed.success) {

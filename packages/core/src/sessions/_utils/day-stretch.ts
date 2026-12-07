@@ -252,6 +252,7 @@ export function orderDayBlocks<
   const ranks = [
     "mistakes",
     "review",
+    "unitCall",
     "writtenPlacement",
     "reinforcement",
     "stretch",
@@ -269,6 +270,10 @@ export function orderDayBlocks<
 
     if (block.kind === "review") {
       return "review";
+    }
+
+    if (payload.checkpoint?.unitCall) {
+      return "unitCall";
     }
 
     if (payload.writingPlacement) {

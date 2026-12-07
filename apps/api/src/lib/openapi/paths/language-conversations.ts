@@ -1,7 +1,6 @@
 import {
   completedLanguageConversationSchema,
   languageConversationCompletionInputSchema,
-  languageConversationConnectInputSchema,
   languageConversationObjectiveCheckInputSchema,
   languageConversationObjectiveCheckSchema,
   languageConversationSetupSchema,
@@ -10,6 +9,7 @@ import {
   liveCallSdpInputSchema,
   liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
+import { languageConversationConnectInputSchema } from "@zoonk/core/language/conversations/live-call-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { contentWritingResponse } from "../schemas/content-writing";
 import {

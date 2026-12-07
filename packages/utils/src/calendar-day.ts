@@ -1,7 +1,5 @@
-import { MS_PER_DAY } from "./date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "./date";
 import { getDateInTimeZone } from "./time-zone";
-
-const DAYS_PER_WEEK = 7;
 
 export function getIsoDay({ now, timeZone }: { now: Date; timeZone: string }): string {
   return getDateInTimeZone({ date: now, timeZone }).toISOString().slice(0, 10);

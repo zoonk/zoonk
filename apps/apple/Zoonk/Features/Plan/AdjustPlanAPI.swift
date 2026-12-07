@@ -6,6 +6,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
   case dailyMinutes(Int)
   /// The subjects to focus on: they come first and get more depth.
   case focusAreas([String])
+  case languageFocus(LanguageFocus)
   /// An operation the API offered as it is (a fit offer's), sent back unchanged.
   case operation(JSONValue)
   case baseChoices([(skillId: String, choice: BaseChoice)])
@@ -40,6 +41,7 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case bias
     case cadence
     case choices
+    case focus
     case fullCourse
     case kind
     case minutes
@@ -70,6 +72,9 @@ enum PlanEdit: Encodable, Equatable, Sendable {
     case .focusAreas(let areas):
       try container.encode("focusAreas", forKey: .kind)
       try container.encode(areas, forKey: .areas)
+    case .languageFocus(let focus):
+      try container.encode("setLanguageFocus", forKey: .kind)
+      try container.encode(focus, forKey: .focus)
     case .baseChoices(let choices):
       try container.encode("setBaseChoices", forKey: .kind)
       try container.encode(
@@ -133,6 +138,12 @@ struct PlanEffect: Decodable, Equatable, Sendable {
     let after: String?
     let area: String
     let before: String?
+    /// With `leftOut`, when no daily time up to 4 hours brings it in: the end date that does.
+    var date: String?
+    /// It still has no lesson: its lessons don't fit by the plan's date, even with the focus.
+    var leftOut: Bool?
+    /// With `leftOut`, the least daily time that brings it in.
+    var minutes: Int?
   }
 
   struct ReviewFirst: Decodable, Equatable, Sendable {
@@ -237,7 +248,8 @@ enum PlanChangeOutcome: Equatable, Sendable {
   /// Saved without moving a lesson (a focus taken back): the plan is read again.
   case saved
   case invalid
-  case unchanged(UnchangedReason?)
+  /// `remedy`: what fits more of the subjects a focus names, with `cantMove`.
+  case unchanged(UnchangedReason?, remedy: FocusRemedy? = nil)
   /// It set back by hand what the latest change set, so core undid that change (`undoSetBack`).
   case undone
 }
@@ -246,6 +258,30 @@ enum PlanChangeOutcome: Equatable, Sendable {
 enum UnchangedReason: String, Decodable, Sendable {
   case alreadyIn
   case cantMove
+}
+
+/// What fits more of a focus that doesn't fit: the least daily time, or else a later end date.
+enum FocusRemedy: Equatable, Sendable {
+  case minutes(Int)
+  case date(String)
+
+  init?(minutes: Int?, date: String?) {
+    if let minutes {
+      self = .minutes(minutes)
+    } else if let date {
+      self = .date(date)
+    } else {
+      return nil
+    }
+  }
+
+  /// The change that applies it, sent with the focus it brings in.
+  var edit: PlanEdit {
+    switch self {
+    case .minutes(let minutes): .dailyMinutes(minutes)
+    case .date(let date): .targetDate(date)
+    }
+  }
 }
 
 struct PlanBasesAdvice: Decodable, Equatable, Sendable {

@@ -11,7 +11,6 @@
   "onboarding_aim_beyond": "81a2b42f15eb6ced7174651146f3b23552d89fe2db77ee9fa5291ea7db18a31a",
   "onboarding_aim_by_month": "8c18223bb3fd179ba0ec3a64456ff27d00b04796521e40660da67a698b9e851d",
   "onboarding_aim_change": "3917b4a0202f421cd6b4bf35763df80ac30301a5ac660f7ac23f0a42b9fdd1f0",
-  "onboarding_aim_description": "f085f2b4e875003f31a7bcc5b19d401f948de823112156e345960efe602fa29b",
   "onboarding_aim_fluent": "0616eaf8f3de8b4cf6ba42014520cc73955fffa20c2021d95d9df58c3d345eaa",
   "onboarding_aim_from_advanced": "f21e2aa64ce6cded51b14529a2ec81809857deaf65cbca6ede1f33b33baad179",
   "onboarding_aim_from_basic": "a3cb6ae7c086cd26aed77be9da435c47dfb5db0a24fe8bc600cc7c72d588275a",
@@ -757,7 +756,6 @@
     <string name="onboarding_aim_from_advanced">İleri seviyeden, günde %1$s</string>
     <string name="onboarding_aim_from_level">%1$s düzeyinden, günde %2$s</string>
     <string name="onboarding_reason_choices">Bu dili öğrenme nedenin</string>
-    <string name="onboarding_aim_description">Kursunun hedef seviyesi, planının süresini belirler.</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
     <string name="onboarding_variety_title">Ülke</string>
     <!-- Under the title of the sheet choosing the country whose way of speaking a language goal follows; %1$s is the language as lessons teach it, such as "Spanish (Mexico)", lowercase mid-sentence where the language needs it. -->

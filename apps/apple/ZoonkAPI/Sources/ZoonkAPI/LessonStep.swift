@@ -366,6 +366,7 @@ public struct LessonBasis: Codable, Hashable, Sendable {
 /// still plays.
 public enum LessonVisual: Codable, Hashable, Sendable {
   case chart(LessonChart)
+  case map(LessonMapVisual)
   case plot(LessonPlot)
   case timeline(LessonTimeline)
   case unknown
@@ -379,6 +380,7 @@ public enum LessonVisual: Codable, Hashable, Sendable {
 
     switch kind {
     case "chart": self = .chart(try LessonChart(from: decoder))
+    case "map": self = .map(try LessonMapVisual(from: decoder))
     case "plot": self = .plot(try LessonPlot(from: decoder))
     case "timeline": self = .timeline(try LessonTimeline(from: decoder))
     default: self = .unknown
@@ -392,6 +394,9 @@ public enum LessonVisual: Codable, Hashable, Sendable {
     case .chart(let chart):
       try container.encode("chart", forKey: .kind)
       try chart.encode(to: encoder)
+    case .map(let map):
+      try container.encode("map", forKey: .kind)
+      try map.encode(to: encoder)
     case .plot(let plot):
       try container.encode("plot", forKey: .kind)
       try plot.encode(to: encoder)
@@ -423,6 +428,65 @@ public struct LessonChart: Codable, Hashable, Sendable {
   public let categories: [String]
   public let series: [Series]
   public let source: String?
+  public let sourceUrl: String?
+}
+
+/// A thematic map: each region the lesson names, colored by its class. Ranges run low to high, each
+/// holding values up to its `upTo`; categories keep the source's legend order.
+public struct LessonMapVisual: Codable, Hashable, Sendable {
+  public struct Region: Codable, Hashable, Sendable {
+    public let id: String
+    public let name: String
+    public let value: Double?
+
+    public init(id: String, name: String, value: Double?) {
+      self.id = id
+      self.name = name
+      self.value = value
+    }
+  }
+
+  public struct MapClass: Codable, Hashable, Sendable {
+    public let label: String
+    public let upTo: Double?
+    public let regions: [Region]
+
+    public init(label: String, upTo: Double?, regions: [Region]) {
+      self.label = label
+      self.upTo = upTo
+      self.regions = regions
+    }
+  }
+
+  /// A scale this build doesn't know draws as categories, each class its own color.
+  public enum Scale: String, Codable, Hashable, Sendable {
+    case ranges, categories
+
+    public init(from decoder: any Decoder) throws {
+      self = Scale(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .categories
+    }
+  }
+
+  public let title: String
+  public let baseMapId: String
+  public let scale: Scale
+  public let unit: String?
+  public let classes: [MapClass]
+  public let source: String?
+  public let sourceUrl: String?
+
+  public init(
+    title: String, baseMapId: String, scale: Scale, unit: String?, classes: [MapClass],
+    source: String?, sourceUrl: String? = nil
+  ) {
+    self.title = title
+    self.baseMapId = baseMapId
+    self.scale = scale
+    self.unit = unit
+    self.classes = classes
+    self.source = source
+    self.sourceUrl = sourceUrl
+  }
 }
 
 public struct LessonPlot: Codable, Hashable, Sendable {
@@ -455,6 +519,7 @@ public struct LessonPlot: Codable, Hashable, Sendable {
   public let series: [Series]
   public let references: [Reference]
   public let source: String?
+  public let sourceUrl: String?
 }
 
 public struct LessonTimeline: Codable, Hashable, Sendable {

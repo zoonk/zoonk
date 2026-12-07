@@ -45,9 +45,11 @@ import {
 } from "@zoonk/learn/session/session-types";
 import { StoryReadback } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
+import { useCanSayIt } from "@zoonk/player/lesson/can-say-it";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useEffect, useEffectEvent, useTransition } from "react";
+import { LazySessionSayIt, SayItStepPreload } from "./lazy-say-it-step";
 import { SESSION_EXIT_HREF } from "./session-exit";
 
 export function SessionBlockClient({
@@ -67,6 +69,7 @@ export function SessionBlockClient({
   const questionTutor = useQuestionTutor(tutor);
   const ids = { blockId: detail.block.id, sessionId: session.id };
   const firstUnanswered = detail.questions.find((question) => question.answered === null)?.itemId;
+  const canSayIt = useCanSayIt();
 
   useEffect(() => {
     endDayEntry();
@@ -107,6 +110,7 @@ export function SessionBlockClient({
         sessionId: session.id,
       })}
     >
+      <SayItStepPreload holdsSayIt={canSayIt && detail.sayIt !== null} />
       <QuestionBlock
         actions={{
           answer: (input) => sendStudyAnswer({ ...ids, ...input }),
@@ -123,6 +127,11 @@ export function SessionBlockClient({
         exitHref={SESSION_EXIT_HREF}
         key={`${detail.block.id}:${firstUnanswered ?? "answered"}`}
         lessonHref={lessonHref}
+        renderSayIt={
+          canSayIt
+            ? (props) => <LazySessionSayIt {...props} {...ids} refresh={() => router.refresh()} />
+            : undefined
+        }
         tutor={questionTutor}
       />
     </TaskStudyBlockSkip>

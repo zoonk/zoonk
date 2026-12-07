@@ -1,4 +1,5 @@
 import Foundation
+import HTTPTypes
 import OpenAPIRuntime
 
 enum APIError: Error, Equatable, Sendable {
@@ -13,10 +14,12 @@ extension APIClientFactory {
     token: String?,
     sendingNull keys: [String] = [],
     body: Data? = nil,
+    headers: HTTPFields = [:],
     operation: (Client) async throws -> Output
   ) async throws -> Output {
     do {
-      return try await operation(makeClient(token: token, sendingNull: keys, body: body))
+      return try await operation(
+        makeClient(token: token, sendingNull: keys, body: body, headers: headers))
     } catch {
       throw apiError(from: error)
     }

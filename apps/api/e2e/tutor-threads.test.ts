@@ -17,6 +17,7 @@ import {
   planFixture,
   planItemFixture,
 } from "@zoonk/testing/fixtures/goals";
+import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -105,6 +106,45 @@ async function createModulesGoal(userId: string) {
   return goal;
 }
 
+function callQuestionsPath(conversationId: string) {
+  return `/v1/language-conversations/${conversationId}/questions`;
+}
+
+function callFixture({ status, userId }: { status: "completed" | "ready"; userId: string }) {
+  return prisma.languageConversation.create({
+    data: {
+      feedback:
+        status === "completed"
+          ? {
+              encouragement: "You asked about the apartment.",
+              improve: null,
+              kind: "call",
+              missedGoals: [
+                {
+                  better: "Can I see it on Saturday at ten?",
+                  label: "Book a viewing",
+                  said: "Can I see it on Saturday?",
+                  why: "Você pediu para ver, mas não combinou um horário.",
+                },
+              ],
+              pronunciation: [],
+              wentWell: ["Is it still available?"],
+            }
+          : undefined,
+      kind: "practice",
+      language: "pt",
+      level: "A2",
+      minutes: 2,
+      objectivesMet: status === "completed" ? ["Is it available?"] : [],
+      scenario: RENTING_SCENARIO,
+      status,
+      targetLanguage: "en",
+      titleSnapshot: RENTING_SCENARIO.title,
+      userId,
+    },
+  });
+}
+
 async function createMockBlock({ api, userId }: { api: APIRequestContext; userId: string }) {
   const { goal } = await createExamGoal(userId);
 
@@ -135,6 +175,7 @@ test.describe("Tutor threads beyond lessons", () => {
       `/v1/goals/${id}/subjects/law/questions`,
       `/v1/items/${id}/questions`,
       `/v1/mocks/${id}/questions`,
+      `/v1/language-conversations/${id}/questions`,
     ];
 
     const responses = await Promise.all([
@@ -526,6 +567,54 @@ test.describe("Tutor threads beyond lessons", () => {
     });
 
     await api.dispose();
+  });
+
+  test("asks about a finished call only, each call its own conversation", async () => {
+    const [{ api, userId }, other] = await Promise.all([
+      createBearerLearner({ baseURL, prefix: "tutor-call" }),
+      createBearerLearner({ baseURL, prefix: "tutor-call-other" }),
+    ]);
+
+    const [ready, first, second, othersCall] = await Promise.all([
+      callFixture({ status: "ready", userId }),
+      callFixture({ status: "completed", userId }),
+      callFixture({ status: "completed", userId }),
+      callFixture({ status: "completed", userId: other.userId }),
+    ]);
+
+    const refused = await Promise.all([
+      ask({ api, context: { kind: "call" }, path: callQuestionsPath(ready.id) }),
+      api.get(callQuestionsPath(ready.id)),
+      ask({ api, context: { kind: "call" }, path: callQuestionsPath(othersCall.id) }),
+      api.get(callQuestionsPath(othersCall.id)),
+      ask({ api, context: { kind: "mock" }, path: callQuestionsPath(first.id) }),
+    ]);
+
+    expect(refused.map((response) => response.status())).toStrictEqual([404, 404, 404, 404, 422]);
+
+    const question = await readCreated(
+      await ask({
+        api,
+        context: { kind: "call" },
+        path: callQuestionsPath(first.id),
+        question: "Why didn't I get every goal across?",
+      }),
+    );
+
+    expect(question.context).toStrictEqual({ kind: "call" });
+
+    const [firstThread, secondThread] = await Promise.all([
+      api.get(callQuestionsPath(first.id)),
+      api.get(callQuestionsPath(second.id)),
+    ]);
+
+    expect(lessonQuestionThreadResponseSchema.parse(await firstThread.json())).toMatchObject({
+      questions: [{ id: question.id }],
+    });
+
+    expect(lessonQuestionThreadResponseSchema.parse(await secondThread.json())).toBeNull();
+
+    await Promise.all([api.dispose(), other.api.dispose()]);
   });
 
   test("answers a tutor's suggestion on a screen from its shared answer when it's asked, without a new generation", async () => {

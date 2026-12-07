@@ -1,4 +1,5 @@
 import { isCountryCode } from "@zoonk/utils/countries";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
 import {
@@ -9,7 +10,6 @@ import {
   type UnderstoodGoalKind,
 } from "./understood-goal";
 
-const DAYS_PER_WEEK = 7;
 const MAX_GOALS = 3;
 const MAX_FOLLOW_UPS = 2;
 /** The learner's app sends the title back to POST /goals, which takes up to 120 characters. */
@@ -230,6 +230,7 @@ function normalizeGoal({
     ...cleanExamFields({ goal, targetDate }),
     institution: cleanText(goal.institution),
     kind: goal.kind,
+    languageFocus: goal.kind === "language" ? (goal.languageFocus ?? undefined) : undefined,
     level: cleanText(goal.level),
     nativeLanguage: goal.kind === "language" ? cleanNativeLanguage(goal.nativeLanguage) : undefined,
     ownLevel: goal.ownLevel ?? undefined,

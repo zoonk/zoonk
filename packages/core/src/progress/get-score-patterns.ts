@@ -1,5 +1,6 @@
-import "server-only";
 import { type DailyProgress, prisma } from "@zoonk/db";
+import "server-only";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import {
   type ProgressHistoryOptions,
   dailyProgressInWindow,
@@ -44,7 +45,6 @@ type HourScoreRow = {
 
 type AnswerTotals = { correctAnswers: number; incorrectAnswers: number };
 
-const WEEKDAY_COUNT = 7;
 const TIME_PERIOD_COUNT = 4;
 const HOURS_PER_TIME_PERIOD = 6;
 
@@ -135,7 +135,7 @@ async function readWeekdayTotals({
       startDate,
     });
 
-    return Array.from({ length: WEEKDAY_COUNT }, (_, dayOfWeek) =>
+    return Array.from({ length: DAYS_PER_WEEK }, (_, dayOfWeek) =>
       weekdayDailyTotals({ dayOfWeek, rows }),
     );
   }
@@ -242,7 +242,7 @@ function getCompleteTimePattern({
 
 /** Missing categories have zero answer counts, which is not a measured zero-percent score. */
 function completeScorePatterns(patterns: ScorePatternsData): ScorePatternsData {
-  const weekdays = Array.from({ length: WEEKDAY_COUNT }, (_, dayOfWeek) =>
+  const weekdays = Array.from({ length: DAYS_PER_WEEK }, (_, dayOfWeek) =>
     getCompleteWeekdayPattern({ dayOfWeek, patterns: patterns.weekdays }),
   );
 

@@ -1,4 +1,5 @@
 import { type Step, type TransactionClient } from "@zoonk/db";
+import { loadLessonDataTables } from "../../../../library/data-tables/load-data-tables";
 import { CURRENT_STEPS } from "../../../../library/lessons/lesson-versions";
 import { snapshotSchema } from "./schema";
 
@@ -12,7 +13,13 @@ function provenanceOf({
 }
 
 export async function readLessonScreens(db: TransactionClient, id: string) {
-  const lesson = await db.lesson.findUnique({
+  const lesson = await findLessonScreens(db, id);
+
+  return lesson && { ...toScreenLesson(lesson), tables: await loadLessonDataTables(id, db) };
+}
+
+async function findLessonScreens(db: TransactionClient, id: string) {
+  return db.lesson.findUnique({
     select: {
       language: true,
       sentences: { include: { sentence: true }, orderBy: { position: "asc" } },
@@ -36,11 +43,9 @@ export async function readLessonScreens(db: TransactionClient, id: string) {
     },
     where: { id },
   });
+}
 
-  if (!lesson) {
-    return null;
-  }
-
+function toScreenLesson(lesson: NonNullable<Awaited<ReturnType<typeof findLessonScreens>>>) {
   const before = snapshotSchema.parse({
     screens: lesson.steps.map((step) => ({
       ...step,

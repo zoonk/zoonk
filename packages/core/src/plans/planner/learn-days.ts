@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getCheckpointMinutes } from "../../checkpoints/checkpoint-minutes";
 import { WEEKLY_TRICKSTER_QUESTIONS } from "../../checkpoints/checkpoint-rules";
 import { getMockWeeks, isMockWeek } from "./mock-days";
@@ -10,7 +11,7 @@ import {
   toIsoDate,
 } from "./plan-calendar";
 import { getDayLearningShare } from "./plan-phases";
-import { DAYS_PER_WEEK, type PracticeBias } from "./plan-state";
+import { type PracticeBias } from "./plan-state";
 import { DEFAULT_LESSON_MINUTES } from "./plan-units";
 import { type DayShape, type FixedEvent } from "./schedule-units";
 import { mockEvent } from "./short-exam-plan";

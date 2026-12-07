@@ -199,8 +199,10 @@ describe(restorePlan, () => {
       },
     });
 
-    await prisma.$transaction(async (tx) =>
-      savePlanSnapshot({ changeId: change.id, context: await loadContext(), tx }),
+    const saved = await loadContext();
+
+    await prisma.$transaction((tx) =>
+      savePlanSnapshot({ changeId: change.id, context: saved, tx }),
     );
 
     await prisma.planItem.delete({ where: { id: short.id } });

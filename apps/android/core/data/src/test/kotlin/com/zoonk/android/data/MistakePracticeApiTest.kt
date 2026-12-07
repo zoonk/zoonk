@@ -1,5 +1,6 @@
 package com.zoonk.android.data
 
+import com.zoonk.android.feature.maps.UnreachableBaseMaps
 import com.zoonk.android.feature.mistakes.LiveMistakesApi
 import com.zoonk.android.feature.mistakes.PracticeKey
 import kotlinx.coroutines.test.runTest
@@ -22,7 +23,7 @@ class MistakePracticeApiTest {
                         .body("""{"practice":[],"trueFalseLabels":"trueFalse"}""")
                         .build(),
                 )
-                val api = LiveMistakesApi(ApiClients(server.url("/v1/"), apiHttpClient()))
+                val api = LiveMistakesApi(ApiClients(server.url("/v1/"), apiHttpClient()), UnreachableBaseMaps)
                 api.practice(AuthenticatedSession("ana", "token", "local"), PracticeKey(null, null), "UTC")
                 val request = requireNotNull(server.takeRequest(5, TimeUnit.SECONDS))
                 assertEquals("true", request.url.queryParameter("includeAllFormats"))

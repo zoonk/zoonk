@@ -1,7 +1,5 @@
-import { MS_PER_DAY } from "./date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "./date";
 import { getDateInTimeZone } from "./time-zone";
-
-export const CONTRIBUTION_CALENDAR_DAYS_PER_WEEK = 7;
 
 const FIRST_DAY_OF_MONTH = 1;
 const PREVIOUS_CALENDAR_WEEKS = 52;
@@ -31,13 +29,8 @@ export function getContributionCalendarDates({
 }
 
 export function groupContributionCalendarDaysByWeek<Day>(days: Day[]): Day[][] {
-  return Array.from(
-    { length: Math.ceil(days.length / CONTRIBUTION_CALENDAR_DAYS_PER_WEEK) },
-    (_, weekIndex) =>
-      days.slice(
-        weekIndex * CONTRIBUTION_CALENDAR_DAYS_PER_WEEK,
-        (weekIndex + 1) * CONTRIBUTION_CALENDAR_DAYS_PER_WEEK,
-      ),
+  return Array.from({ length: Math.ceil(days.length / DAYS_PER_WEEK) }, (_, weekIndex) =>
+    days.slice(weekIndex * DAYS_PER_WEEK, (weekIndex + 1) * DAYS_PER_WEEK),
   );
 }
 
@@ -63,7 +56,7 @@ export function getContributionCalendarKeyboardStartDate<Day extends { date: Dat
 
 function getContributionCalendarStartDate(visibleEndDate: Date): Date {
   const daysBeforeCurrentWeek =
-    visibleEndDate.getUTCDay() + PREVIOUS_CALENDAR_WEEKS * CONTRIBUTION_CALENDAR_DAYS_PER_WEEK;
+    visibleEndDate.getUTCDay() + PREVIOUS_CALENDAR_WEEKS * DAYS_PER_WEEK;
 
   return new Date(visibleEndDate.getTime() - daysBeforeCurrentWeek * MS_PER_DAY);
 }

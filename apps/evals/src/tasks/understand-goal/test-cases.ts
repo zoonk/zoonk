@@ -402,8 +402,40 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       goals: [{ kind: "language", targetLanguage: "ja", targetScore: /^B1$/u }],
       route: "goals",
     },
+    goal: "I want to learn Japanese to keep my mind sharp as I get older",
+    language: "en",
+  }),
+  testCase("en-language-manga-b2", {
+    expected: {
+      goals: [{ kind: "language", targetLanguage: "ja", targetScore: /^B2$/u }],
+      route: "goals",
+    },
     goal: "I want to learn Japanese so I can read manga without translations",
     language: "en",
+  }),
+  testCase("en-language-podcasts-b2", {
+    expected: {
+      goals: [{ kind: "language", targetLanguage: "de", targetScore: /^B2$/u }],
+      route: "goals",
+    },
+    goal: "I want to be able to follow German podcasts",
+    language: "en",
+  }),
+  testCase("en-language-podcasts-and-trip-b2", {
+    expected: {
+      goals: [{ kind: "language", targetLanguage: "de", targetScore: /^B2$/u }],
+      route: "goals",
+    },
+    goal: "I studied German before and want to understand podcasts, plus travel to Berlin",
+    language: "en",
+  }),
+  testCase("pt-language-series-b2", {
+    expected: {
+      goals: [{ kind: "language", targetLanguage: "en", targetScore: /^B2$/u }],
+      route: "goals",
+    },
+    goal: "quero entender séries em inglês sem legenda",
+    language: "pt",
   }),
   testCase("pt-exam-enem-medicina-ufmg", {
     expected: {
@@ -1010,5 +1042,93 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: { goals: [{ breadth: "field", kind: "learn" }], route: "goals" },
     goal: "Quiero aprender Excel",
     language: "es",
+  }),
+  testCase("en-focus-hold-conversations", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "es" }],
+      route: "goals",
+    },
+    goal: "I want to be able to hold conversations in Spanish",
+    language: "en",
+  }),
+  testCase("en-focus-talk-with-partners-family", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "it" }],
+      route: "goals",
+    },
+    goal: "Learn Italian so I can talk with my partner's family",
+    language: "en",
+  }),
+  testCase("pt-focus-conversar-com-nativos", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "en" }],
+      route: "goals",
+    },
+    goal: "Quero aprender inglês para conversar com nativos",
+    language: "pt",
+  }),
+  testCase("fr-focus-parler-avec-collegues", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "de" }],
+      route: "goals",
+    },
+    goal: "Je veux apprendre l'allemand pour parler avec mes collègues",
+    language: "fr",
+  }),
+  testCase("es-focus-practicar-hablar", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "fr" }],
+      route: "goals",
+    },
+    goal: "Quiero practicar hablar francés",
+    language: "es",
+  }),
+  testCase("de-focus-mit-nachbarn-sprechen", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "conversation", targetLanguage: "pt" }],
+      route: "goals",
+    },
+    goal: "Ich möchte Portugiesisch lernen, um mit meinen Nachbarn zu sprechen",
+    language: "de",
+  }),
+  testCase("en-focus-only-the-language", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "es" }],
+      route: "goals",
+    },
+    goal: "Learn Spanish",
+    language: "en",
+  }),
+  testCase("en-focus-understand-podcasts", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "fr" }],
+      route: "goals",
+    },
+    goal: "I want to understand French podcasts",
+    language: "en",
+  }),
+  testCase("en-focus-speaks-but-needs-writing", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "pt" }],
+      route: "goals",
+    },
+    goal: "I can speak Portuguese but I need help writing it",
+    language: "en",
+  }),
+  testCase("en-focus-no-speaking-needed", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "ja" }],
+      route: "goals",
+    },
+    goal: "I don't need to speak Japanese, I just want to read manga",
+    language: "en",
+  }),
+  testCase("pt-focus-nao-quero-falar", {
+    expected: {
+      goals: [{ kind: "language", languageFocus: "balanced", targetLanguage: "de" }],
+      route: "goals",
+    },
+    goal: "Quero aprender alemão para ler, não preciso falar",
+    language: "pt",
   }),
 ];

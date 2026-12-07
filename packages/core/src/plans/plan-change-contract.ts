@@ -13,6 +13,8 @@ export const NOTICE_SOURCE = "notice";
 
 export const PHASE_DATES_SOURCE = "phaseDates";
 
+export const BALANCED_LANGUAGE_SOURCE = "unitCallSkips";
+
 /** The database's statuses, listed here so clients can parse a change. */
 const PLAN_CHANGE_STATUSES = ["proposed", "applied", "declined", "undone", "replaced"] as const;
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { isSinglePick } from "../../learner/_utils/choice-items";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
 import { type SessionItem, parseSessionItem } from "../../sessions/_utils/session-items";
@@ -17,16 +17,18 @@ function isDuelQuestion(item: SessionItem): boolean {
 export async function listRecordingSets({
   examBlueprintId,
   skillIds,
+  tx = prisma,
   userId,
 }: {
   examBlueprintId: string | null;
   skillIds: readonly string[];
+  tx?: TransactionClient;
   userId: string | null;
 }): Promise<RecordingSet[]> {
-  const sets = await listItemSetsForSkills({ examBlueprintId, skillIds, userId });
+  const sets = await listItemSetsForSkills({ examBlueprintId, skillIds, tx, userId });
   const recordings = sets.filter((set) => set.kind === "audio");
 
-  const rows = await prisma.item.findMany({
+  const rows = await tx.item.findMany({
     where: { id: { in: recordings.flatMap((set) => set.items.map((item) => item.id)) } },
   });
 
@@ -48,13 +50,15 @@ export async function listRecordingSets({
 export async function loadBossRecordingItems({
   examBlueprintId,
   skillIds,
+  tx,
   userId,
 }: {
   examBlueprintId: string | null;
   skillIds: readonly string[];
+  tx?: TransactionClient;
   userId: string;
 }): Promise<string[]> {
-  return pickWholeRecordingSets(await listRecordingSets({ examBlueprintId, skillIds, userId }));
+  return pickWholeRecordingSets(await listRecordingSets({ examBlueprintId, skillIds, tx, userId }));
 }
 
 export function countBlockRecordings(itemIds: readonly string[]): Promise<number> {

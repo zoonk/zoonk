@@ -10,6 +10,7 @@ import com.zoonk.android.data.withBearer
 import com.zoonk.api.ApiJson
 import com.zoonk.api.apis.ChaptersApi
 import com.zoonk.api.apis.ExamsApi
+import com.zoonk.api.apis.LanguageApi
 import com.zoonk.api.apis.LessonsApi
 import com.zoonk.api.apis.PlansApi
 import com.zoonk.api.apis.StudySessionsApi
@@ -164,6 +165,14 @@ internal class LiveTutorApi(
                             mistakeId = key.mistakeId?.id,
                         )
                     }
+
+                    is TutorThreadKey.Call -> {
+                        clients.language.getLanguageConversationQuestionThread(
+                            conversationId = key.callId.id,
+                            contextKind = LanguageApi.ContextKindGetLanguageConversationQuestionThread.CALL,
+                            cursor = page,
+                        )
+                    }
                 }
             }
         return thread?.let(::thread)
@@ -195,6 +204,7 @@ internal class LiveTutorApi(
                     is TutorScope.Step -> clients.lessons.createLessonQuestion(scope.lessonId.id, request)
                     is TutorScope.Answer -> clients.lessons.createLessonQuestion(scope.lessonId.id, request)
                     is TutorScope.Item -> clients.studySessions.createItemQuestion(scope.itemId.id, request)
+                    is TutorScope.Call -> clients.language.createLanguageConversationQuestion(scope.callId.id, request)
                 }
             }
         return AskedQuestion(turn(created), created.missionMoment)
@@ -375,6 +385,10 @@ private val TutorScope.context: LessonQuestionContextInput
                 screen(LessonQuestionContextInputKind.Kind.MOCK)
             }
 
+            is TutorScope.Call -> {
+                screen(LessonQuestionContextInputKind.Kind.CALL)
+            }
+
             is TutorScope.Lesson -> {
                 LessonQuestionContextInput.LessonQuestionContextInputLessonValue(
                     LessonQuestionContextInputLesson(
@@ -506,6 +520,7 @@ private fun about(context: LessonQuestionContext): TutorTurn.About =
                 LessonQuestionContextKind.Kind.PLAN -> TutorTurn.About.Plan
                 LessonQuestionContextKind.Kind.MOCK -> TutorTurn.About.Mock
                 LessonQuestionContextKind.Kind.SUBJECT -> TutorTurn.About.Subject
+                LessonQuestionContextKind.Kind.CALL -> TutorTurn.About.Call
             }
         }
     }

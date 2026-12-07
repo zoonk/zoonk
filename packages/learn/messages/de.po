@@ -257,6 +257,17 @@ msgctxt "_BQlil"
 msgid "Daily study time"
 msgstr "Tägliche Lernzeit"
 
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "Beispielzahlen, keine echten Daten"
+
+#: src/_components/data-note.tsx
+#: src/onboarding/understood/understood-source-link.tsx
+msgctxt "_gUYR-"
+msgid "Source: {source}"
+msgstr "Quelle: {source}"
+
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.vjhiy6"
 msgid "{days, plural, one {~# day left} other {~# days left}}"
@@ -902,9 +913,9 @@ msgstr "Das wurde nicht gespeichert. Versuch es noch einmal."
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
-#: src/mind-maps/mind-map-viewer.tsx
 #: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
@@ -1396,6 +1407,26 @@ msgstr "Lernzeit am Wochenende"
 msgctxt "f4Zmb7"
 msgid "Different time on weekends"
 msgstr "Andere Lerndauer am Wochenende"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "Mxc7gH"
+msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
+msgstr "Ziehe zwei Finger zusammen oder auseinander, scrolle oder nutze + und - zum Zoomen; ziehe die Ansicht oder nutze die Pfeile zum Verschieben."
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "_UnJ3S"
+msgid "Zoom out"
+msgstr "Verkleinern"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "5s6Fcu"
+msgid "Fit to screen"
+msgstr "An Bildschirm anpassen"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "xbi38c"
+msgid "Zoom in"
+msgstr "Vergrößern"
 
 #: src/_utils/count-of.ts
 #: src/journey/preparation/use-preparation-parts.ts
@@ -2295,9 +2326,11 @@ msgctxt "oTjSo7"
 msgid "What to get across"
 msgstr "Was du vermitteln sollst"
 
+#. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #. A week's live voice call in the language being learned, a lesson with no pass mark.
 #. The name of a study step: the week's live voice call in the language being learned.
 #: src/challenge/challenge-call-intro.tsx
+#: src/language-aim/language-focus-words.ts
 #: src/language/conversation/conversation-labels.ts
 #: src/language/conversation/conversation-live.tsx
 #: src/session/use-block-copy.ts
@@ -5064,6 +5097,7 @@ msgid ", up next"
 msgstr ", als Nächstes"
 
 #: src/journey/path-phase-row.tsx
+#: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
 #: src/session/session-queue.tsx
@@ -5439,11 +5473,49 @@ msgctxt "vzHrGX"
 msgid "Here's what to study next."
 msgstr "Das lernst du als Nächstes."
 
+#: src/journey/unit-call-row.tsx
+#: src/today/today-block-row.tsx
+msgctxt "bUQLj8"
+msgid ", skipped"
+msgstr ", übersprungen"
+
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
 msgctxt "OIMmZ8"
 msgid "How far do you want to go?"
 msgstr "Wie weit möchtest du kommen?"
+
+#. A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "r0q_a1"
+msgid "Balanced"
+msgstr "Ausgewogen"
+
+#. Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription.
+#: src/language-aim/language-focus-words.ts
+msgctxt "mUFo4P"
+msgid "More speaking: practice you say out loud. A short call after each unit needs a subscription."
+msgstr "Mehr Sprechen: Übungen zum Lautsprechen. Ein kurzes Gespräch nach jeder Einheit ist nur mit einem Abo möglich."
+
+#. Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud.
+#: src/language-aim/language-focus-words.ts
+msgctxt "P-v23D"
+msgid "More speaking: a short call after each unit and practice you say out loud"
+msgstr "Mehr Sprechen: ein kurzes Gespräch nach jeder Einheit und Übungen zum Lautsprechen"
+
+#. Titles the choice of what a language plan practices most: conversation, or every skill evenly.
+#: src/language-aim/language-focus-words.ts
+msgctxt "8hQwmQ"
+msgid "What to practice most"
+msgstr "Was du am meisten üben möchtest"
+
+#: src/language-aim/language-focus.tsx
+#: src/onboarding/understood/understood-aim-picker.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/understood-row.tsx
+msgctxt "C9D4Tz"
+msgid "Edit {field}"
+msgstr "{field} bearbeiten"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "DV8li2"
@@ -5735,7 +5807,9 @@ msgctxt "l3VAtp"
 msgid "The call didn't start. Try again in a moment."
 msgstr "Das Gespräch konnte nicht gestartet werden. Versuch es gleich noch einmal."
 
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/call-intro-footer.tsx
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "7YNWfY"
 msgid "Call {name}"
 msgstr "Gespräch mit {name} starten"
@@ -5945,7 +6019,9 @@ msgctxt "WPHuGO"
 msgid "Unit challenge"
 msgstr "Einheiten-Herausforderung"
 
+#. A short live voice call after a unit whose character and situation aren't written yet.
 #: src/language/conversation/conversation-labels.ts
+#: src/language/conversation/use-unit-call-name.ts
 msgctxt "waQKY7"
 msgid "Practice call"
 msgstr "Übungsgespräch"
@@ -7279,26 +7355,6 @@ msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
 msgstr "Mindmap {title} gespeichert"
 
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "_UnJ3S"
-msgid "Zoom out"
-msgstr "Verkleinern"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "5s6Fcu"
-msgid "Fit to screen"
-msgstr "An Bildschirm anpassen"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "xbi38c"
-msgid "Zoom in"
-msgstr "Vergrößern"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "Mxc7gH"
-msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-msgstr "Ziehe zwei Finger zusammen oder auseinander, scrolle oder nutze + und - zum Zoomen; ziehe die Ansicht oder nutze die Pfeile zum Verschieben."
-
 #. Button on the Mind maps page that starts studying its maps.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Ktc-vQ"
@@ -8129,10 +8185,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "Die praktische Prüfung kann nicht Teil einer Probeprüfung sein."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "Das war eine kürzere Probeprüfung, deshalb war {name} nicht dabei."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "{name} gibt es nur in vollständigen Probeprüfungen."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8155,6 +8212,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "Etwa {score} auf der Prüfungsskala von {min} bis {max}."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "Diese Probeprüfung zeigt deine Punkte."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "Diese Probeprüfung zeigt deine Rohpunkte, bevor sie bei der echten Prüfung umgerechnet werden."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "Diese Probeprüfung zeigt, wie viele Fragen du richtig beantwortet hast."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "So wird das in der echten Prüfung bewertet: {rule}"
@@ -8163,11 +8235,6 @@ msgstr "So wird das in der echten Prüfung bewertet: {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "In der echten Prüfung wird dein Rang unter allen Teilnehmenden bestimmt."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "Diese Probeprüfung zeigt, wie viele Fragen du richtig beantwortet hast."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8536,6 +8603,12 @@ msgstr "Gesunken von {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "Gestiegen von {before}"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Rohpunkte"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -9998,13 +10071,6 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "Fächer, die du schon gut kennst"
 
-#: src/onboarding/understood/understood-aim-picker.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/understood-row.tsx
-msgctxt "C9D4Tz"
-msgid "Edit {field}"
-msgstr "{field} bearbeiten"
-
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
 msgid "{year}, to be confirmed"
@@ -10115,12 +10181,6 @@ msgstr "So haben wir dich verstanden"
 msgctxt "GFj9pN"
 msgid "These goals share your daily time."
 msgstr "Diese Ziele teilen sich deine tägliche Lernzeit."
-
-#: src/onboarding/understood/understood-source-link.tsx
-#: src/visuals/chart-frame.tsx
-msgctxt "_gUYR-"
-msgid "Source: {source}"
-msgstr "Quelle: {source}"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "YC2aql"
@@ -10371,6 +10431,16 @@ msgid "Added to your plan"
 msgstr "Deinem Plan hinzugefügt"
 
 #: src/plan-diff/use-change-rows.ts
+msgctxt "HNBTD7"
+msgid "Fits at {time} a day"
+msgstr "Passt bei {time} Lernzeit pro Tag"
+
+#: src/plan-diff/use-change-rows.ts
+msgctxt "WviXKR"
+msgid "Fits with an end date of {date}"
+msgstr "Passt mit Enddatum {date}"
+
+#: src/plan-diff/use-change-rows.ts
 msgctxt "Yv-EZa"
 msgid "Plan ends"
 msgstr "Plan endet"
@@ -10611,6 +10681,31 @@ msgctxt "pt_Ckx"
 msgid "Study exam strategy too?"
 msgstr "Prüfungsstrategie auch lernen?"
 
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "9zhrfm"
+msgid "Nothing changed. All {areas} lessons are already in your plan."
+msgstr "Nichts geändert. Alle Lektionen zu {areas} sind bereits in deinem Plan."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "xA81r5"
+msgid "Nothing changed. To fit more of {areas}, move your end date."
+msgstr "Nichts hat sich geändert. Damit mehr von {areas} in deinen Plan passt, verschieb dein Enddatum."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "G4PbI_"
+msgid "Nothing changed. To fit more of {areas}, study longer each day."
+msgstr "Nichts geändert. Damit mehr zu {areas} in deinen Plan passt, lerne täglich länger."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "h-q-oq"
+msgid "Study {time} a day"
+msgstr "Täglich {time} lernen"
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "J1n0If"
+msgid "Move end date to {date}"
+msgstr "Enddatum auf {date} verschieben"
+
 #. Link that opens the Focus test, for a learner who has not taken it.
 #: src/plan/plan-focus-test.tsx
 msgctxt "rSLsxO"
@@ -10634,16 +10729,6 @@ msgstr "Enthält {parts}"
 msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Nur {part}"
-
-#: src/plan/plan-focus.tsx
-msgctxt "9zhrfm"
-msgid "Nothing changed. All {areas} lessons are already in your plan."
-msgstr "Nichts geändert. Alle Lektionen zu {areas} sind bereits in deinem Plan."
-
-#: src/plan/plan-focus.tsx
-msgctxt "G4PbI_"
-msgid "Nothing changed. To fit more of {areas}, study longer each day."
-msgstr "Nichts geändert. Damit mehr zu {areas} in deinen Plan passt, lerne täglich länger."
 
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx
@@ -11018,6 +11103,12 @@ msgctxt "m8Su88"
 msgid "Move your exam date to around {date}?"
 msgstr "Deinen Prüfungstermin auf etwa den {date} verschieben?"
 
+#. Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units.
+#: src/plan/use-change-sentence.ts
+msgctxt "8CYih_"
+msgid "You skipped most of your calls lately."
+msgstr "Du hast in letzter Zeit die meisten deiner Gespräche übersprungen."
+
 #: src/plan/use-change-sentence.ts
 msgctxt "KoD1U9"
 msgid "Done. Today's lessons changed too."
@@ -11192,6 +11283,18 @@ msgctxt "Rbgsrw"
 msgid "Study up to {level}?"
 msgstr "Bis {level} lernen?"
 
+#. Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud.
+#: src/plan/use-operation-question.ts
+msgctxt "qzofsr"
+msgid "Practice conversation most?"
+msgstr "Möchtest du vor allem Gespräche üben?"
+
+#. Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly.
+#: src/plan/use-operation-question.ts
+msgctxt "e2b5Nz"
+msgid "Practice reading, listening, writing and speaking evenly?"
+msgstr "Möchtest du Lesen, Hören, Schreiben und Sprechen gleichmäßig üben?"
+
 #: src/plan/use-operation-question.ts
 msgctxt "1zOEec"
 msgid "Take exam strategy out of your plan?"
@@ -11359,6 +11462,16 @@ msgstr "Ab jetzt mehr Erklärungen."
 msgctxt "0Ar6uy"
 msgid "You now study up to {level}."
 msgstr "Du lernst jetzt bis zum Level {level}."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "69u3lp"
+msgid "Your plan now practices conversation most."
+msgstr "Dein Plan übt jetzt vor allem Gespräche."
+
+#: src/plan/use-operation-statement.ts
+msgctxt "64eyfz"
+msgid "Your plan now practices reading, listening, writing and speaking evenly."
+msgstr "Dein Plan übt jetzt Lesen, Hören, Schreiben und Sprechen gleichmäßig."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"
@@ -12030,6 +12143,11 @@ msgid "Question {position, number} of {count, number} on this case"
 msgstr "Frage {position, number} von {count, number} zu diesem Fall"
 
 #: src/questions/item-set-stimulus.tsx
+msgctxt "R6ohrT"
+msgid "Question {position, number} of {count, number} on this map"
+msgstr "Frage {position, number} von {count, number} auf dieser Karte"
+
+#: src/questions/item-set-stimulus.tsx
 msgctxt "GN0N5F"
 msgid "Question {position, number} of {count, number} on this chart"
 msgstr "Frage {position, number} von {count, number} zu diesem Diagramm"
@@ -12512,6 +12630,11 @@ msgid "Chart"
 msgstr "Diagramm"
 
 #: src/session/question-block/block-aside.tsx
+msgctxt "zuqMfZ"
+msgid "Map"
+msgstr "Karte"
+
+#: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
 msgid "Text"
 msgstr "Text"
@@ -12789,6 +12912,12 @@ msgstr "Diese Übung heute überspringen"
 msgctxt "mTTGVX"
 msgid "Skip this review for today"
 msgstr "Diese Wiederholung heute überspringen"
+
+#. A menu item that skips the short live call after a unit. It doesn't come back another day.
+#: src/session/study-block-skip-menu.tsx
+msgctxt "AsEGDY"
+msgid "Skip this call"
+msgstr "Gespräch überspringen"
 
 #. A menu item that takes a writing exercise, or an exam's written answer, off today's study plan.
 #: src/session/study-block-skip-menu.tsx
@@ -13642,20 +13771,9 @@ msgid "Keep learning"
 msgstr "Weiterlernen"
 
 #: src/today/today-block-row.tsx
-msgctxt "bUQLj8"
-msgid ", skipped"
-msgstr ", übersprungen"
-
-#: src/today/today-block-row.tsx
 msgctxt "3ojf5v"
 msgid ", locked until more free lessons come back"
 msgstr ", gesperrt, bis wieder mehr kostenlose Lektionen verfügbar sind"
-
-#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
-#: src/today/today-block-row.tsx
-msgctxt "pE58D7"
-msgid "Extra"
-msgstr "Extra"
 
 #: src/today/today-change-notice.tsx
 msgctxt "ZoDO4s"
@@ -14011,6 +14129,12 @@ msgctxt "0cmsKD"
 msgid "Your draft is saved"
 msgstr "Dein Entwurf ist gespeichert"
 
+#. Tags a row of today's study list the learner added after the day's list, which doesn't count toward the day's progress.
+#: src/today/today-title-marks.tsx
+msgctxt "pE58D7"
+msgid "Extra"
+msgstr "Extra"
+
 #: src/today/today-up-next.tsx
 msgctxt "oAkgEE"
 msgid "Up next in your plan"
@@ -14108,6 +14232,11 @@ msgstr "{dateKind, select, month {Beginnt im {start}} other {Beginnt am {start}}
 msgctxt "83fmM5"
 msgid "{dateKind, select, month {{count} · starts in {start}} other {{count} · starts {start}}}"
 msgstr "{dateKind, select, month {{count} · beginnt im {start}} other {{count} · beginnt am {start}}}"
+
+#: src/visuals/map-enlarged.tsx
+msgctxt "jCJVuW"
+msgid "Enlarge map"
+msgstr "Karte vergrößern"
 
 #: src/visuals/plot-visual.tsx
 msgctxt "VlX3Tz"

@@ -1,3 +1,5 @@
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
+
 type GoalUnderstandingRoute = "explain" | "goals" | "instrument" | "unclear" | "unsafe";
 export type UnderstoodGoalKind = "exam" | "language" | "learn";
 type UnderstoodOwnLevel = "advanced" | "basic" | "intermediate" | "none";
@@ -32,6 +34,7 @@ export type RawUnderstoodGoal = {
   followUps: string[];
   institution: string | null;
   kind: UnderstoodGoalKind;
+  languageFocus: LanguageFocus | null;
   level: string | null;
   nativeLanguage: string | null;
   ownLevel: UnderstoodOwnLevel | null;
@@ -99,6 +102,7 @@ export type UnderstoodGoal = {
   examYear?: number;
   institution?: string;
   kind: UnderstoodGoalKind;
+  languageFocus?: LanguageFocus;
   level?: string;
   nativeLanguage?: string;
   ownLevel?: UnderstoodOwnLevel;

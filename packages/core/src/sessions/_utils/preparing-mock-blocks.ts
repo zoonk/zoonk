@@ -1,5 +1,6 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { isScheduledPaperComplete } from "../../exams/mocks/_utils/mock-complete";
 import { loadMockEssays } from "../../exams/mocks/_utils/mock-essays";
 import { planWeeklyMock } from "../../exams/mocks/_utils/plan-weekly-mock";
@@ -12,12 +13,14 @@ import { type DayBlockInput } from "./day-block-view";
 export async function loadPreparingMockPositions({
   blocks,
   blueprint,
+  client = prisma,
   goal,
   localDate,
 }: {
   blocks: readonly (Pick<DayBlockInput, "kind" | "payload"> &
     Partial<Pick<DayBlockInput, "position" | "status">>)[];
   blueprint?: ExamBlueprint | null;
+  client?: TransactionClient;
   goal: Goal | null;
   localDate: Date;
 }): Promise<Set<number>> {
@@ -48,12 +51,18 @@ export async function loadPreparingMockPositions({
     return new Set();
   }
 
-  const [exam, savedPlan] = await Promise.all([
-    blueprint === undefined && goal.examBlueprintId
-      ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
-      : blueprint,
-    prisma.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId: goal.id } }),
-  ]);
+  const [exam, savedPlan] = await readDatabaseFacts(
+    client,
+    () =>
+      blueprint === undefined && goal.examBlueprintId
+        ? client.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+        : blueprint,
+    () =>
+      client.plan.findUnique({
+        select: { graph: true, settings: true },
+        where: { goalId: goal.id },
+      }),
+  );
 
   const structure = readScheduledStructure({
     blueprint: exam ?? null,
@@ -73,16 +82,18 @@ export async function loadPreparingMockPositions({
       }).length > 0,
   );
 
-  const essays = asksWriting ? await loadMockEssays({ goal, userId: goal.userId }) : [];
+  const essays = asksWriting ? await loadMockEssays({ client, goal, userId: goal.userId }) : [];
 
-  const positions = await Promise.all(
-    mocks.map(async ({ position, identity, skillIds, written }) => {
+  const positions = await readDatabaseFacts(
+    client,
+    ...mocks.map(({ position, identity, skillIds, written }) => async () => {
       if (written) {
         const shape = { day: identity?.day ?? null, kind: "written" };
         return hasMockWriting({ essays, shape, structure }) ? [] : [position];
       }
 
       const plan = await planWeeklyMock({
+        client,
         goal,
         graph: savedPlan?.graph,
         identity,

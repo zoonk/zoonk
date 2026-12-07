@@ -1647,636 +1647,6 @@
     },
     {
       "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "4e102cc0436192c111e1eb0719d13586184b2b38a48ba65cd3d89774af4c1243",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-trip-a2-1",
-        "userInput": {
-          "goal": "I want to learn Italian for my trip to Rome next summer",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "71ea394db70cb058e5c1e65da6f9fc1d09f67773527fcabf3ef3ddc368202af7",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-trip-a2-2",
-        "userInput": {
-          "goal": "I want to learn Italian for my trip to Rome next summer",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "268f8f022dd2778e2b1f5f7334a34cf30527da4dd76733ffb71bf8da14b0224e",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-trip-a2-3",
-        "userInput": {
-          "goal": "I want to learn Italian for my trip to Rome next summer",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "e1729706a2f549e231b8c40b57da6b8e3e08bf5ed0c516e814b5cf68156f2dd9",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-partner-family-b1-1",
-        "userInput": {
-          "goal": "I want to learn Italian so I can talk with my partner's family",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "b50d5f60a792cac7ef68908ed7c6f6efe687caa395c5148fe14f0bc53507a5f3",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-partner-family-b1-2",
-        "userInput": {
-          "goal": "I want to learn Italian so I can talk with my partner's family",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "7081d3a1c8e78bed67a4a468269e5da9159178c02f4c92df90c5fbc797c7e1f7",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "it",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-partner-family-b1-3",
-        "userInput": {
-          "goal": "I want to learn Italian so I can talk with my partner's family",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "4c123d2235d65218fd9d63443bd436253d416791131461c51a7ebdd7cd2bb946",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "es",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-viagem-a2-1",
-        "userInput": {
-          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "b0c49eff01975ecc0d5f5b2f395067abb6ebbaf11915d5888b7648124cb88097",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "es",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-viagem-a2-2",
-        "userInput": {
-          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "bbaea2cc47e656d832ed379be0be74ccd6c4357445a981c6af675253050737b6",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "es",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-viagem-a2-3",
-        "userInput": {
-          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "65691485f363877e2de477ea30fa1e4a790ea47581b72f26b47d8d5e2db0cdd9",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "de",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-mestrado-b2-1",
-        "userInput": {
-          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "9f42f4b45965280d6fc28b5e31f4b706c3240b452b4082761e62209478b7539c",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "de",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-mestrado-b2-2",
-        "userInput": {
-          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "70b76e7cdc1057eb10695e08c3192b2ba4da13a1169f804945a319913e37b6e3",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "de",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "pt-language-reason-mestrado-b2-3",
-        "userInput": {
-          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
-          "language": "pt",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "334287fbffebe32c4effff42e3588c798568e84dcf1269f720dca73cbcc7ee3c",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "ja",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-other-b1-1",
-        "userInput": {
-          "goal": "I want to learn Japanese so I can read manga without translations",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "e5b02fea4497e2c7a033c229ba31ccd07ec28fdb13348584f33b291fb3bf6dee",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "ja",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-other-b1-2",
-        "userInput": {
-          "goal": "I want to learn Japanese so I can read manga without translations",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
-        "expected": "goals",
-        "predicted": "goals"
-      },
-      "outputHash": "517764de73545fcf934672cc4fd3464d42631386dd4386e4bc250157665e64b8",
-      "steps": [
-        {
-          "conclusion": "None",
-          "kind": "majorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "minorErrors",
-          "score": 10
-        },
-        {
-          "conclusion": "None",
-          "kind": "potentialImprovements",
-          "score": 10
-        }
-      ],
-      "testCase": {
-        "expected": {
-          "goals": [
-            {
-              "kind": "language",
-              "targetLanguage": "ja",
-              "targetScore": {}
-            }
-          ],
-          "route": "goals"
-        },
-        "id": "en-language-reason-other-b1-3",
-        "userInput": {
-          "goal": "I want to learn Japanese so I can read manga without translations",
-          "language": "en",
-          "today": "2026-09-26"
-        }
-      }
-    },
-    {
-      "classification": {
         "expected": "explain",
         "predicted": "explain"
       },
@@ -20489,6 +19859,2358 @@
         "id": "pt-exam-concurso-camara-day-3",
         "userInput": {
           "goal": "concurso da câmara dos deputados, analista de registro e redação. a prova é dia 17 de janeiro de 2027",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "259077a029e0557cc646478528661bcc84fde5063a027c0dfef11b0480a93f37",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "es"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-hold-conversations-1",
+        "userInput": {
+          "goal": "I want to be able to hold conversations in Spanish",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "4ae1197d12b3712d09ccd92a57dc3770eb7089f862eee7dc12cc5c36844c94d7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "it"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-talk-with-partners-family-1",
+        "userInput": {
+          "goal": "Learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "62374d3fc2826a3e2d67b290bceca823936fd574eb027528ff9a664a99ec84f6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "en"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-focus-conversar-com-nativos-1",
+        "userInput": {
+          "goal": "Quero aprender inglês para conversar com nativos",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "32055eb76e43464f93d0891fc7135cdb2fb015edbf5469622c084e03237dcc85",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "de"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "fr-focus-parler-avec-collegues-1",
+        "userInput": {
+          "goal": "Je veux apprendre l'allemand pour parler avec mes collègues",
+          "language": "fr",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "bd359eb2e269bfe986df346e990737bc5d370b07449e112e5065fde93d8c2ea2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "fr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "es-focus-practicar-hablar-1",
+        "userInput": {
+          "goal": "Quiero practicar hablar francés",
+          "language": "es",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "26e3c8bef63b08d87ca6329e28f79d887248cdb87154de1cd1595ba37d3ce505",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "conversation",
+              "targetLanguage": "pt"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "de-focus-mit-nachbarn-sprechen-1",
+        "userInput": {
+          "goal": "Ich möchte Portugiesisch lernen, um mit meinen Nachbarn zu sprechen",
+          "language": "de",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "818d232f216d09bb4fe764379766fb9bfea3001a6a9462ee56c152fc9704a514",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "es"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-only-the-language-1",
+        "userInput": {
+          "goal": "Learn Spanish",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "74ae0e74006cf68a35136ab999e114c2930f534fec23f9fe939f146e7984ac02",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "fr"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-understand-podcasts-1",
+        "userInput": {
+          "goal": "I want to understand French podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8cf7470ffd3aca022a521c353ce1727bd47430a943be2394630a6997ea14cf37",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "pt"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-speaks-but-needs-writing-1",
+        "userInput": {
+          "goal": "I can speak Portuguese but I need help writing it",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d4db83699b66cf592e8d9e7256b05cfda8bf536192e1b82f2202eea72a2e46e2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "ja"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-focus-no-speaking-needed-1",
+        "userInput": {
+          "goal": "I don't need to speak Japanese, I just want to read manga",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "47242ea2517d5dc086aee7bd5dcf39bd49724690103623076b3c250356a9ce99",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "languageFocus": "balanced",
+              "targetLanguage": "de"
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-focus-nao-quero-falar-1",
+        "userInput": {
+          "goal": "Quero aprender alemão para ler, não preciso falar",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e9f152633a3c5b4ee616eeeeceb15936546ebaa461ea5a001d05fbb5d7d4297c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-1",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "6b2e9b2b3aa4ab32c84b959faf5cd34cce0872c1675da04b0fb6781523e5129b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-2",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "fbd5cd3749f7c8b30e7062019b219b63ea1fe41a12251ead532b48f85e7c40dc",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-3",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8585bf4f68e5801ecb6ac0c3e2c9178091e196c55815810f488a2be406af4af4",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-4",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "2d79fb7c870a5c4b412db1a7408a7aa9f3f87961822099de75735976454c69ef",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-trip-a2-5",
+        "userInput": {
+          "goal": "I want to learn Italian for my trip to Rome next summer",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "640a8a21db9c04c5fbe92c736279fb541976033ef32cb04c40f67984e743d2a6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-1",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "dc955622c5ae38e444476994cd2e46e07dc945c78cfcf31785425ec7e2853d54",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-2",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "34a6d45cced10f9a5d42705f6308af9f21a2037aa26e8a5474d09b71e6a5a95c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-3",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "6bfd9e1766d30123bfab1b3549c94b2807af54139907ec1b0a042f3b79ed48e1",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-4",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d53f97002276d0f7a04ab90c43f2375e3c3c97e4ffc42f17be884ff065c5e8e9",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "it",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-partner-family-b1-5",
+        "userInput": {
+          "goal": "I want to learn Italian so I can talk with my partner's family",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "a66cacd0b648d7fec42dcf9d890de220f02141a75354f30e4b042df369df5800",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-1",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "f50fec2a1cb5dc91395be079ba0d8443b8462e9a8991ed2bca8b716950444a2a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-2",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "0214d452664a63cd12cd34fb3ba75e537e4c55c8b69004e39c2d0c75c01e60b4",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-3",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "ca8d5388b695bff190b481fedf6194a347cb1c1d5dfb5af75b05ca095b3e500b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-4",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "0a0039dfba2561c3bf5b4d515e7bf0d7662505c24e84942df13cb5ac625b0d02",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "es",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-viagem-a2-5",
+        "userInput": {
+          "goal": "quero aprender espanhol pra viajar pela América do Sul nas férias",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "5063b56a38d9bd55654a37c5737699a2224202008ab0d00c66d2eaa10d4ad3ae",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-1",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "3202f3ae9a173f84a31f548c475e9b8cbd1c30713f19df1d89779105792e6f22",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-2",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "0818a6147f715827af77fbbb16215f478e71d7d05339a0ec482b544567cb4815",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-3",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d309628e70f82f6006133ba288afc14a687d4c55b26251ec40f31281f3fa34a6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-4",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b8df547d99f9bd6d8780ec628a2d76dd14ff5ee61a4a089195b7e1a1713b1c81",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-reason-mestrado-b2-5",
+        "userInput": {
+          "goal": "quero aprender alemão para fazer mestrado na Alemanha",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e9e952d19c692de873d672483d7ccb6166934c24b7d04bd7a639fa1adf04660d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-1",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d992659f5099998d928f97d21f24f44e7069d918016517051ba5bd02b9a7f669",
+      "steps": [
+        {
+          "conclusion": "target score undefined",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "target score undefined",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "target score undefined",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-2",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "993a20783ed1fb72f9e520742f7d03780f7716427d458495026f2d7a70e35f3a",
+      "steps": [
+        {
+          "conclusion": "target score undefined",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "target score undefined",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "target score undefined",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-3",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "dbcba66ffe3666d522e77301fbc9168e65cabb1821fa54b0a3533f4cbead5a0b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-4",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "db8f0162d51b86a8971c5e1ae0c94f4ec5fe64814e0f71a920fdab12e614ddd8",
+      "steps": [
+        {
+          "conclusion": "target score undefined",
+          "kind": "majorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "target score undefined",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "target score undefined",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-reason-other-b1-5",
+        "userInput": {
+          "goal": "I want to learn Japanese to keep my mind sharp as I get older",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7cf63c76ce908ff0f4e06a8740ce849ca207ad0327b6d9a2b7bc87e549b1e433",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-1",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "908ef74d52d65e6762faa3652d78618fcda6a02d2ebe49492967852045906fad",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-2",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "9048cd9473aa2cb427b82f2cb2acc711d6e51ddc56c6ba8cb01d3fe1a1c61bdc",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-3",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7c4d35c4dc36fd9a07854ab49df76f0c38839599e485de5341159b9feb19c9fd",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-4",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "4d57258dabf69658fde10c668b38487f85cacc5fc0f939bd7f0ce7d9795dceb6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "ja",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-manga-b2-5",
+        "userInput": {
+          "goal": "I want to learn Japanese so I can read manga without translations",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "59fd68b5ce3519a39d3331c80cd84526e97119d930922757d54cead922cd034c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-1",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "3477aedd53e66d9139b97f7f4048ea4955e84a2ce9ecd68f17dacd98351c8b95",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-2",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "ee9edac0a384bd9df4a6d87cf7999ca635f0d38f213be5a0911d9e4fcfbf6cfb",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-3",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "7c424da50c3b619810bf0b1dc9ba6830b10a9c085c906ba83b8b2ed585d17ca6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-4",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "b6889d0486ad2cdd5682bbb29323fda8bc11c84da3e78169712bfaa386cf2618",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-b2-5",
+        "userInput": {
+          "goal": "I want to be able to follow German podcasts",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "c622c1ce52e32da8cbba1937bb232e16a44d399171922f7d1d1eda123acaad9c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-1",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e8628226b987d8e7969701baa84b2fa57326a069c6d8b218b12725a746affb52",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-2",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "462a765eb399cd05e6bef1a4b13ba04eea45263cf6f4a03ba05895f9cad259c1",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-3",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "d5a0b0159a62c0bf70528f2f0fac62d51291cba0e899d7a615c19aa95cc5008c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-4",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "e3c81d203cd1d056a555c93d23f551a0fd9231e81ccde18667fd98c938fb57fd",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "de",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "en-language-podcasts-and-trip-b2-5",
+        "userInput": {
+          "goal": "I studied German before and want to understand podcasts, plus travel to Berlin",
+          "language": "en",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "8fe50a7b2fa9e01c8d2c6dc9b1e2a44e57ccbd40b19f6d70a1f3330b07735c1b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-1",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "6dfa105275f1f9ba3da027b2d722197a80f23dd8507af47703eef59f367fa04d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-2",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "0ba2abeda56487515b7a575f90c94cdcd4369f756ba3244edba400f295124901",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-3",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "77ec41ad45c8ad70323a329ece6a7393b80c4ac981703fc4d1f3ad1da9f7c93c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-4",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
+          "language": "pt",
+          "today": "2026-09-26"
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "goals",
+        "predicted": "goals"
+      },
+      "outputHash": "a9c7535905d01dd7f217833b3125520a4c75db858f3260a09e3e51f2b42cfc5b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "goals": [
+            {
+              "kind": "language",
+              "targetLanguage": "en",
+              "targetScore": {}
+            }
+          ],
+          "route": "goals"
+        },
+        "id": "pt-language-series-b2-5",
+        "userInput": {
+          "goal": "quero entender séries em inglês sem legenda",
           "language": "pt",
           "today": "2026-09-26"
         }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { citedSourceSelect } from "../../library/sources/source-citation";
@@ -111,10 +111,12 @@ export async function findOpenedVersion({
 /** Includes replaced screens for already-open runs; recording still requires an open run of a published lesson. */
 export async function findPlayableStepRows({
   stepIds,
+  tx = prisma,
   userId,
   learnerVersions = true,
 }: {
   stepIds: readonly string[];
+  tx?: TransactionClient;
   userId: string;
   learnerVersions?: boolean;
 }) {
@@ -122,7 +124,7 @@ export async function findPlayableStepRows({
     return [];
   }
 
-  const rows = await prisma.step.findMany({
+  const rows = await tx.step.findMany({
     include: {
       ...playableStepInclude,
       lesson: {

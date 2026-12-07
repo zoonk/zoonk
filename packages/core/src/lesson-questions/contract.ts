@@ -19,7 +19,7 @@ const MAX_LESSON_QUESTION_STEP_NUMBER = 2_147_483_647;
 
 const lessonQuestionThreadCursorSchema = uuidSchema();
 
-const SCREEN_CONTEXT_KINDS = ["chapter", "plan", "mock", "subject"] as const;
+const SCREEN_CONTEXT_KINDS = ["chapter", "plan", "mock", "subject", "call"] as const;
 
 /** Send id as suggestion; the server stores the question in the same localized words. */
 export const lessonTutorSuggestionSchema = z
@@ -163,7 +163,9 @@ export type LessonQuestionScreenKind = (typeof SCREEN_CONTEXT_KINDS)[number];
 export type LessonScreenSuggestion = z.infer<typeof lessonTutorSuggestionSchema>["id"];
 export type LessonTutorSuggestion = z.infer<typeof lessonTutorSuggestionSchema>;
 
+/** A call's `callId` is the language conversation's id: a plan target's `conversationId` is a Buddy thread's. */
 export type TutorTarget =
+  | { callId: string; kind: "call" }
   | { chapterId: string; kind: "chapter" }
   | { conversationId: string; goalId: string; kind: "plan" }
   | { goalId: string; kind: "subject"; subjectKey: string }

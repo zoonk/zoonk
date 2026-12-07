@@ -40,6 +40,21 @@ internal const val FULL_POINTS =
     {"asked":10,"earned":8,"max":10,"met":true,"minimum":{"unit":"percent","value":50},"projected":null,"short":null,"name":"Libras","qualifying":true}],
     "unjudged":[{"minimum":{"unit":"points","value":20},"name":"Discursive test"}]}"""
 
+/** What core sends with a result in the notice's points. */
+internal const val POINTS_NOTES = """"scoreNotes":{"counts":"points","noticeScoring":null,"relative":false,"scale":null}"""
+
+/** A scaled exam's primary points (ЕГЭ physics: 12 tasks at 1 point, 8 at 2), before the real exam converts them. */
+internal const val RAW_POINTS =
+    """"points":{"asked":28,"earned":16,"max":28,"met":null,"minimum":null,"projected":null,"short":null,"parts":[],"unjudged":[]},
+    "areas":[{"correct":6,"name":"Mechanics","colorKey":"math","points":{"asked":14,"earned":9},"score":null,"secondsPerQuestion":95,"targetSecondsPerQuestion":null,"total":10},
+    {"correct":5,"name":"Electrodynamics","colorKey":"science","points":{"asked":14,"earned":7},"score":null,"secondsPerQuestion":80,"targetSecondsPerQuestion":null,"total":10}],
+    "topics":[{"area":"Mechanics","correct":6,"name":"Kinematics","points":{"asked":14,"earned":9},"skillId":"s1","total":10},
+    {"area":"Electrodynamics","correct":5,"name":"Circuits","points":{"asked":14,"earned":7},"skillId":"s2","total":10}],"correct":11,"total":20"""
+
+internal const val RAW_POINTS_NOTES =
+    """"scoreNotes":{"counts":"rawPoints","noticeScoring":null,"relative":false,
+    "scale":{"max":100,"min":0,"name":"100-point scale","passScore":null,"score":null}}"""
+
 internal fun writtenPoints(
     standing: String,
     range: String?,

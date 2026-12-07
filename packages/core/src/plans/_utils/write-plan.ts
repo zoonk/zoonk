@@ -4,6 +4,7 @@ import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { clearChangedTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { keepSummaryCurrent } from "../../learner/placement/_utils/test-sitting";
+import { keepGoalConnections } from "../goal-connections";
 import { PlanConflictError } from "../plan-conflict";
 import { type PlanPhase, type PlanState } from "../planner/plan-state";
 import { applyStartsToNewLessons } from "./apply-starts-to-new-lessons";
@@ -129,11 +130,14 @@ export async function writePlan({
   plan: PlanWrite;
   tx: TransactionClient;
 }): Promise<void> {
+  const explained = keepGoalConnections({ current: context.state.graph, next: plan.state.graph });
+
   const count = await tx.$executeRaw`
     UPDATE plans SET
+      connections_checked_at = CASE WHEN ${explained.owesNew} THEN NULL ELSE connections_checked_at END,
       covered_share = ${plan.coveredShare},
       estimate_hours = ${plan.estimateHours},
-      graph = ${toJsonb(plan.state.graph)}::jsonb,
+      graph = ${toJsonb(explained.graph)}::jsonb,
       inputs_key = ${plan.inputsKey},
       phases = ${toJsonb(plan.phases)}::jsonb,
       settings = ${toJsonb(plan.state.settings)}::jsonb,

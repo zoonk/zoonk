@@ -98,6 +98,7 @@
           GallerySection(id: "mindMaps", title: "Mind map rows") { MindMapRows() }
           GallerySection(id: "planDates", title: "Plan path dates") { PlanPathDates() }
           GallerySection(id: "charts", title: "Lesson charts") { LessonCharts() }
+          GallerySection(id: "maps", title: "Lesson maps") { LessonMaps() }
         }
         .navigationTitle(Text(verbatim: "Design system"))
         .barTitleAfterHero("Design system")
@@ -241,6 +242,33 @@
     }
   }
 
+  /// Each fixture map in a lesson, the tall one as a question's stimulus, and one whose drawing
+  /// doesn't exist, as a failed load shows it.
+  private struct LessonMaps: View {
+    @Environment(BaseMapStore.self) private var maps: BaseMapStore?
+
+    private static let missing: LessonMapVisual = {
+      let map = DebugLessonMaps.literacyByRegion
+      return LessonMapVisual(
+        title: map.title, baseMapId: "missing-map", scale: map.scale, unit: map.unit,
+        classes: map.classes, source: map.source)
+    }()
+
+    var body: some View {
+      VStack(alignment: .leading, spacing: 32) {
+        ForEach(Array(DebugLessonMaps.all.enumerated()), id: \.offset) { _, map in
+          LessonVisualView(visual: .map(map))
+        }
+
+        LessonVisualView(visual: .map(DebugLessonMaps.literacy), isQuestion: true)
+        LessonVisualView(visual: .map(Self.missing))
+      }
+      .task {
+        await maps?.load(Set((DebugLessonMaps.all + [Self.missing]).map(\.baseMapId)))
+      }
+    }
+  }
+
   private struct ColorRoleSwatches: View {
     private let roles: [(String, Color)] = [
       ("background", Color(.background)), ("card", .card), ("muted", .muted),
@@ -253,6 +281,8 @@
       ("kind-map", LearnKind.mindMap.color), ("viz-accent", .vizAccent),
       ("viz-highlight", .vizHighlight), ("viz-secondary", .vizSecondary),
       ("viz-series-4", .vizSeries4), ("viz-series-5", .vizSeries5), ("viz-series-6", .vizSeries6),
+      ("viz-step-1", .vizStep1), ("viz-step-2", .vizStep2), ("viz-step-3", .vizStep3),
+      ("viz-step-4", .vizStep4), ("viz-step-5", .vizStep5),
     ]
 
     var body: some View {
@@ -809,7 +839,7 @@
         }
 
         ForEach(Array(Self.challengeDays.enumerated()), id: \.offset) { _, when in
-          PlanChallengeLabel(when: when, explains: false, isLanguage: false)
+          PlanChallengeLabel(when: when, isLanguage: false)
         }
 
         ForEach(Array(Self.finishDays.enumerated()), id: \.offset) { _, when in

@@ -1,0 +1,18 @@
+
+      - MUST be in Brazilian Portuguese
+      - A clinical question: how heart failure changes the investigation of anemia
+      - s2 (Reconhecer anemia pela hemoglobina) is a definition that invites filler: a good sentence says it confirms there is anemia at all, the first fact s3 and s20 work from, never "a hemoglobina é importante"
+      - s6 (Interpretar marcadores de ferro) is an indirect step: it says what ferritin and transferrin saturation measure so that s7 can apply heart failure's own criteria and s12 can tell inflammation apart
+      - s7, s12, s13 and s21: in heart failure, inflammation raises ferritin, so a sentence saying a normal ferritin rules out iron deficiency, or that one iron test settles it alone, is a factual error; cut-off values don't belong in a sentence
+      - s20 (Interpretar hemoglobina na congestão): fluid can dilute hemoglobin, so the skill keeps dilution from being read as anemia; a sentence saying hemoglobin means nothing in heart failure overclaims
+      - s9, s19 and s26 are outcomes: each names what it brings together (history, exam, blood count, iron and kidney tests) and the answer it reaches (a first workup, priorities among causes, a plan for a complex case), and the three differ
+      - No sentence diagnoses or recommends a treatment
+      
+  - One entry per skill; each sentence says what that skill settles in the goal's question (which case it tells apart, which step of the answer it decides, which mistake it prevents), true of that skill alone, in about 15 words
+  - A skill marked "needed by" says what those later skills need from it; an "outcome" skill names the earlier parts it brings together and the answer it reaches
+  - No numbers, cut-offs, doses or rules the lessons teach, and nothing that says one test, sign or rule decides the answer by itself
+  - About the skill and the question, never to the learner (no "you", no instructions, no praise), in plain words a newcomer follows
+  - Null only for a skill whose name already says how it answers the question, never for one marked "needed by"
+  - Don't evaluate JSON formatting
+
+    

@@ -1,6 +1,6 @@
 import { expect } from "vitest";
-import { type Locator } from "vitest/browser";
-import { press } from "./activity-player";
+import { type Locator, page } from "vitest/browser";
+import { focusOn, press } from "./activity-player";
 
 const MAX_TABS = 40;
 
@@ -62,4 +62,43 @@ export async function tabTo(target: TabTarget) {
     target instanceof HTMLElement ? `the <${target.localName}> it was given` : target.selector;
 
   throw new Error(`Tab never reached ${name}`);
+}
+
+/**
+ * Moves an item of a sortable list between positions (from 1) with Space and the arrows. dnd-kit
+ * announces a lift before it listens for arrows, which it starts in a zero-delay timer, so this
+ * waits for a timer queued after that one: an arrow pressed sooner is lost.
+ */
+export async function moveWithKeyboard({
+  from,
+  item,
+  to,
+}: {
+  from: number;
+  item: string;
+  to: number;
+}) {
+  const status = page.getByRole("status").filter({ hasText: item });
+  const direction = Math.sign(to - from);
+
+  await focusOn(page.getByRole("button", { exact: true, name: item }));
+  await press("Space");
+
+  await expect.element(status).toMatchTextContent(`${item} is over position ${from}.`);
+
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
+  for (let position = from + direction; position !== to + direction; position += direction) {
+    // oxlint-disable-next-line no-await-in-loop -- Each arrow moves the item one place.
+    await press(direction < 0 ? "ArrowUp" : "ArrowDown");
+
+    // oxlint-disable-next-line no-await-in-loop -- The next arrow moves from where this one left it.
+    await expect.element(status).toMatchTextContent(`${item} is over position ${position}.`);
+  }
+
+  await press("Space");
+
+  await expect.element(status).toMatchTextContent(`${item} dropped at position ${to}.`);
 }

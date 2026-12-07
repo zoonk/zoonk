@@ -30,8 +30,11 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.PrivateImages
+import com.zoonk.android.data.recode
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.audio.previewSpeech
+import com.zoonk.android.feature.maps.FixtureBaseMaps
+import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -39,6 +42,7 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.revealGuess
+import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessOption
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -52,10 +56,13 @@ import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LocalPrivatePictures
+import com.zoonk.android.ui.components.MapVisualFixtures
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
@@ -182,15 +189,18 @@ class LessonPlayerScreenshots {
                     LessonAction.CheckResolved("hook", revealGuess(FOUR_OPTION_HOOK, "o0")!!, counts = false),
                 )
             },
+            "thematic-map-lesson" to { played(listOf(explanationStep("idea", visual = LITERACY_MAP))) },
+            "thematic-map-check" to { played(listOf(MAP_CHECK)) },
             "map-stored" to { onMap(STORED_MAP, "Receitas regulares e eventuais") },
             "map-hub" to { onMap(HUB_MAP, "Características dos seres vivos") },
             "map-nested" to { onMap(NESTED_MAP, NESTED_TITLE) },
             "completed-map" to
                 { onMap(NESTED_MAP, NESTED_TITLE, LessonAction.Continue, LessonAction.CompletionSaved(completion(COMPLETION))) },
-            "explanation" to { at(*pastHook()) },
+            "explanation" to { played(chartLessonSteps, LessonAction.Continue) },
+            "explanation-sourced-chart" to { played(chartLessonSteps) },
             "worked-example" to { at(*toWorked(), LessonAction.Continue) },
             "check-wrong" to {
-                val wrong = checkResult(false, "That's the trap.").toStepResult("Wrong").copy(correctAnswer = "Right")
+                val wrong = checkResult(false, MISS_REASON).toStepResult(WRONG_OPTION).copy(correctAnswer = RIGHT_OPTION)
                 at(
                     *toQuiz(),
                     LessonAction.SelectAnswer("quiz", LessonAnswer.Check("wrong")),
@@ -233,7 +243,7 @@ class LessonPlayerScreenshots {
                 at(
                     *toQuiz(),
                     LessonAction.SelectAnswer("quiz", LessonAnswer.Check("wrong")),
-                    LessonAction.CheckResolved("quiz", checkResult(false).toStepResult("Wrong"), counts = true),
+                    LessonAction.CheckResolved("quiz", checkResult(false).toStepResult(WRONG_OPTION), counts = true),
                     LessonAction.Continue,
                     LessonAction.SelectAnswer("why", LessonAnswer.Typed("Rain")),
                     LessonAction.CheckStarted("why"),
@@ -364,7 +374,7 @@ class LessonPlayerScreenshots {
         at(
             *toQuiz(),
             LessonAction.SelectAnswer("quiz", LessonAnswer.Check("right")),
-            LessonAction.CheckResolved("quiz", checkResult(true).toStepResult("Right"), counts = true),
+            LessonAction.CheckResolved("quiz", checkResult(true).toStepResult(RIGHT_OPTION), counts = true),
             LessonAction.Continue,
             LessonAction.SkipSteps(listOf("why", "say", "act", "case")),
             LessonAction.Continue,
@@ -406,7 +416,7 @@ class LessonPlayerScreenshots {
             )
         val lesson = playable(steps)
         var index by mutableIntStateOf(0)
-        val tutor = LessonTutor(TutorIdentity("Sam", look = null)) { _, _, _, _, _, _ -> }
+        val tutor = LessonTutor(TutorIdentity("Sam", look = BuddyLook())) { _, _, _, _, _, _ -> }
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit
@@ -423,13 +433,21 @@ class LessonPlayerScreenshots {
                 CompositionLocalProvider(
                     LocalSnackbarHostState provides SnackbarHostState(),
                     LocalPrivatePictures provides pictures,
+                    LocalBaseMaps provides FixtureBaseMaps,
                     LocalChallengeTeam provides listOf("Priya"),
                     LocalLessonSpeech provides previewSpeech(),
                 ) {
                     key(index) {
+                        val (scene, state) = states[index]
+                        val shownLesson =
+                            if (scene == "explanation" || scene == "explanation-sourced-chart") {
+                                lesson.copy(title = "Reading charts", steps = chartLessonSteps)
+                            } else {
+                                lesson
+                            }
                         LessonPlayer(
-                            lesson,
-                            states[index].second(),
+                            shownLesson,
+                            state(),
                             LessonEnding(),
                             viewModel,
                             exits,
@@ -564,10 +582,71 @@ private val DRAWING_HOOK =
         picture = ScreenPicture(alt = "A food truck parked on a street", required = false),
     )
 
+private val LITERACY_MAP: StepVisual = MapVisualFixtures.literacy.recode<LessonVisual, StepVisual>()
+
+private val MAP_CHECK =
+    checkStep("quiz").let { step ->
+        val check = (step.content as StepContent.Check).content
+        step.copy(
+            content =
+                StepContent.Check(
+                    check.copy(question = "Em qual região ficam todos os estados com taxa acima de 15%?", visual = LITERACY_MAP),
+                ),
+        )
+    }
+
 private val RIDERSHIP: StepVisual =
     ApiJson.decodeFromString(
         """
         {"kind":"chart","chart":"bar","title":"Riders per day","categoryLabel":"Line","valueLabel":"Riders",
         "categories":["Blue","Red","Green"],"series":[{"name":"2025","values":[1200,800,450]}]}
         """,
+    )
+
+private val LITERACY: StepVisual =
+    ApiJson.decodeFromString(
+        """
+        {"kind":"chart","chart":"bar","title":"Literacy rate of people aged 15 or older, by region, 2022","categoryLabel":"Region",
+        "valueLabel":"Literacy rate","unit":"%","categories":["Norte","Nordeste","Sudeste","Sul","Centro-Oeste"],
+        "series":[{"name":"Taxa de alfabetização","values":[91.84,85.79,96.08,96.55,94.94]}],"source":"IBGE, Censo Demográfico 2022",
+        "sourceUrl":"https://sidra.ibge.gov.br/tabela/10091"}
+        """,
+    )
+
+private val CLASS_SCORES: StepVisual =
+    ApiJson.decodeFromString(
+        """
+        {"kind":"chart","chart":"bar","axisStart":70,"title":"Average score by class","categoryLabel":"Class",
+        "valueLabel":"Average score","categories":["A","B","C"],"series":[{"name":"Average score","values":[78,80,83]}]}
+        """,
+    )
+
+private val chartLessonSteps =
+    listOf(
+        LessonStep(
+            "literacy",
+            null,
+            StepContent.Explanation(
+                ExplanationStepContent(
+                    title = "Read the frame before the bars",
+                    text = "Before comparing bars, read the title, the unit and the source.",
+                    visual = LITERACY,
+                ),
+            ),
+        ),
+        LessonStep(
+            "scores",
+            null,
+            StepContent.Explanation(
+                ExplanationStepContent(
+                    title = "Check where the axis starts",
+                    text =
+                        "The axis starts at 70. Class C's bar looks much taller than Class A's, " +
+                            "even though the scores are only 5 points apart.",
+                    visual = CLASS_SCORES,
+                ),
+            ),
+            position = 1,
+        ),
+        summaryStep("chart-summary").copy(position = 2),
     )

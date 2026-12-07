@@ -1,24 +1,53 @@
 "use client";
 
+import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
 import { useOpenLanguageConversation } from "@/lib/language/use-start-language-conversation";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import {
   type ConversationActions,
   type ConversationHrefs,
   ConversationScreen,
   type TappedCallAudio,
 } from "@zoonk/learn/language/conversation/conversation-screen";
+import { AskCallTutorButton } from "@zoonk/player/questions/ask-call-tutor-button";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   checkObjectivesAction,
   completeConversationAction,
   connectConversationAction,
   endConversationConnectionAction,
 } from "./conversation-actions";
+
+const tutorDrawer = createOnDemand(() => import("./conversation-tutor-drawer"));
+
+function ConversationTutor({
+  call,
+  viewer,
+}: {
+  call: LanguageConversationView;
+  viewer: Omit<TutorViewer, "goalId">;
+}) {
+  const [openRequest, setOpenRequest] = useState(0);
+  const Drawer = tutorDrawer.useModule({ enabled: openRequest > 0 })?.ConversationTutorDrawer;
+
+  return (
+    <>
+      <AskCallTutorButton
+        buddy={viewer.buddy}
+        call={call}
+        onClick={() => {
+          void tutorDrawer.load();
+          setOpenRequest((count) => count + 1);
+        }}
+      />
+      {Drawer && <Drawer call={call} openRequest={openRequest} viewer={viewer} />}
+    </>
+  );
+}
 
 function getHrefs({
   conversation,
@@ -53,19 +82,18 @@ function getHrefs({
   return { exit: "/plan", next: "/plan" };
 }
 
-/** A mock's task goes straight back to the mock once saved: the mock shows no feedback until it's over. */
 export function ConversationClient({
-  buddy,
   callAudio,
   conversation,
   fromExam,
   fromMock,
+  tutor,
 }: {
-  buddy: LearnBuddy;
   callAudio?: TappedCallAudio;
   conversation: LanguageConversationView;
   fromExam: boolean;
   fromMock: string | null;
+  tutor: Omit<TutorViewer, "goalId">;
 }) {
   const router = useRouter();
   const locale = useAppLocale();
@@ -93,14 +121,20 @@ export function ConversationClient({
     [examTaskKey, goalId, id, kind, locale, startConversation],
   );
 
+  const ask = useCallback(
+    (call: LanguageConversationView) => <ConversationTutor call={call} viewer={tutor} />,
+    [tutor],
+  );
+
   return (
     <ConversationScreen
       actions={actions}
-      buddy={buddy}
+      ask={ask}
+      buddy={tutor.buddy}
       callAudio={callAudio}
       conversation={conversation}
       hrefs={getHrefs({ conversation, fromExam, fromMock })}
-      onSaved={fromMock ? () => router.replace(`/mock/${fromMock}`) : undefined}
+      openMock={(mockId) => router.replace(`/mock/${mockId}`)}
     />
   );
 }

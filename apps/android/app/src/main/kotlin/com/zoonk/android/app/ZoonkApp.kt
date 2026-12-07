@@ -98,6 +98,7 @@ import com.zoonk.android.feature.buddy.BuddyTabIcon
 import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.feature.feedback.rememberSendFeedback
+import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.search.SearchHost
 import com.zoonk.android.feature.search.TabSearchBar
 import com.zoonk.android.feature.search.rememberTabSearchScroll
@@ -185,6 +186,7 @@ fun ZoonkApp(
         LocalSnackbarHostState provides snackbars,
         LocalSnackbarLayer provides remember { SnackbarLayer() },
         LocalPrivatePictures provides pictures,
+        LocalBaseMaps provides app.baseMaps,
         LocalUriHandler provides links,
         LocalTabRootBar provides rememberTabRootBar(app, navigator),
         LocalEventTracker provides app.analytics,

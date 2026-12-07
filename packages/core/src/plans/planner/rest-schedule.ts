@@ -1,5 +1,5 @@
 import { type GoalKind } from "@zoonk/db";
-import { findAnnouncedSkillIds } from "./announced-lessons";
+import { listAnnouncedTopics } from "./announced-lessons";
 import {
   findBeyondNoticeBases,
   findBeyondNoticeSkillIds,
@@ -24,7 +24,7 @@ import { splitStandIns } from "./stand-in-parts";
 import { arrangeStudyCycle } from "./study-cycle";
 import { type CadencedArea, orderOwnPrerequisites } from "./study-cycle-lanes";
 import { splitIntoParts } from "./study-cycle-parts";
-import { rotateTopics } from "./topic-rotation";
+import { type TalkFirst, rotateTopics } from "./topic-rotation";
 import { type ScoredTopic, getAskedScore } from "./topic-weights";
 
 type RestInput = {
@@ -51,6 +51,7 @@ type RestInput = {
     values: ReadonlyMap<string, number>;
   };
   settings: PlanSettings;
+  talkFirst?: TalkFirst;
   topics: ReadonlyMap<string, readonly ScoredTopic[]>;
   units: readonly QueueUnit[];
 };
@@ -150,18 +151,6 @@ function arrangeExamUnits({
     : scheduleKeepingEnds({ days: input.days, ends: input.phaseEnds, units });
 }
 
-function listAnnouncedTopics({
-  announcements = [],
-  graph,
-  topics,
-}: Pick<RestInput, "announcements" | "graph" | "topics">): Set<string> {
-  const skillIds = findAnnouncedSkillIds({ announcements, skills: graph.skills });
-
-  return new Set(
-    [...skillIds].flatMap((skillId) => (topics.get(skillId) ?? []).map((topic) => topic.key)),
-  );
-}
-
 function scheduleWith({
   cadenced,
   input,
@@ -176,10 +165,10 @@ function scheduleWith({
 
   const rotates = input.goal.kind === "language";
 
+  const rotation = { ...input, prerequisites: queue.prerequisites };
+
   const arrange = (list: readonly QueueUnit[]) =>
-    rotates
-      ? rotateTopics({ order: input.order, prerequisites: queue.prerequisites, units: list })
-      : list;
+    rotates ? rotateTopics({ ...rotation, units: list }) : list;
 
   const whole = schedulePending(arrange(input.units));
 
@@ -207,6 +196,7 @@ function scheduleWith({
         skill.domain ? [[skill.skillId, skill.domain] as const] : [],
       ),
     ),
+    paths: { focused: queue.focused, prerequisites: queue.prerequisites },
     schedulePending,
     units: splitStandIns(
       putCoresFirst(input.units, {

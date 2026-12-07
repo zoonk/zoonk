@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, type MasteryState, type Milestone, prisma } from "@zoonk/db";
-import { MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getLocalDateInstants, getStartOfLocalDay } from "../learner/_utils/local-time";
 import { findOwnedGoal, getAnswerTimeZone } from "../learner/_utils/owned-goal";
@@ -21,7 +21,6 @@ import {
   summarizeWeekTotals,
 } from "./weekly-recap";
 
-const DAYS_PER_WEEK = 7;
 const SUNDAY_OFFSET = 6;
 
 type TurnaroundReason = "gold" | "practice" | "solid";
@@ -56,10 +55,7 @@ function getReason(state: MasteryState): TurnaroundReason {
 }
 
 async function loadTurnaround({ userId, weekStart }: { userId: string; weekStart: Date }) {
-  const weekDates = {
-    gte: weekStart,
-    lt: new Date(weekStart.getTime() + DAYS_PER_WEEK * MS_PER_DAY),
-  };
+  const weekDates = { gte: weekStart, lt: new Date(weekStart.getTime() + MS_PER_WEEK) };
 
   const answers = await prisma.attempt.findMany({
     select: { answeredAt: true, isCorrect: true, localDate: true, skillId: true },
@@ -125,11 +121,11 @@ async function loadWeeks({
     };
   }
 
-  const lastWeekStart = new Date(weekStart.getTime() - DAYS_PER_WEEK * MS_PER_DAY);
+  const lastWeekStart = new Date(weekStart.getTime() - MS_PER_WEEK);
 
   const days = await prisma.dailyProgress.findMany({
     where: {
-      date: { gte: lastWeekStart, lt: new Date(weekStart.getTime() + DAYS_PER_WEEK * MS_PER_DAY) },
+      date: { gte: lastWeekStart, lt: new Date(weekStart.getTime() + MS_PER_WEEK) },
       userId,
     },
   });
@@ -189,7 +185,7 @@ async function getDefaultWeekStart({
     ]);
 
     return study || finished
-      ? new Date(currentWeekStart.getTime() - DAYS_PER_WEEK * MS_PER_DAY)
+      ? new Date(currentWeekStart.getTime() - MS_PER_WEEK)
       : currentWeekStart;
   }
 
@@ -198,9 +194,7 @@ async function getDefaultWeekStart({
     where: { date: { lt: currentWeekStart }, timeSpentSeconds: { gt: 0 }, userId },
   });
 
-  return studiedBefore
-    ? new Date(currentWeekStart.getTime() - DAYS_PER_WEEK * MS_PER_DAY)
-    : currentWeekStart;
+  return studiedBefore ? new Date(currentWeekStart.getTime() - MS_PER_WEEK) : currentWeekStart;
 }
 
 /** Defaults to the last finished week; a prefetched recap retains the day it was read. */

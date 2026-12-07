@@ -7,6 +7,7 @@ import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
 import { loadPendingBlockMistakes } from "../../mistakes/_utils/practice-block";
 import { getReplayMinutes } from "../../mistakes/mistake-practice-eligibility";
+import { loadGoalConnections } from "../../plans/load-goal-connections";
 import { getUnservedMistakeIds, readBlockPayload } from "../block-payload";
 import { isStudyBlockSkipDayOpen } from "./block-skip";
 import { loadBlockSubjects } from "./block-subjects";
@@ -17,6 +18,7 @@ import { loadPreparingMockPositions } from "./preparing-mock-blocks";
 import { type SessionAnswer, loadSessionAnswers } from "./session-answers";
 import { toStudyBlockViews } from "./session-view";
 import { type StudySessionRow } from "./study-session-access";
+import { withUnitCallScenario } from "./unit-call-block-view";
 import { loadSessionWritingTasks } from "./writing-block-tasks";
 
 export async function loadSessionBlockViews({
@@ -50,9 +52,11 @@ export async function loadSessionBlockViews({
     subjects,
     blockedChapters,
     oftenTestedSkillIds,
+    goalConnections,
     withWritingAvailability,
     preparing,
     pendingMistakes,
+    shownBlocks,
   ] = await Promise.all([
     knownAnswers ?? loadSessionAnswers({ blocks: session.blocks, sessionId: session.id, userId }),
     loadBlockSubjects({ blocks: session.blocks, blueprint, goal: session.goal }),
@@ -73,6 +77,7 @@ export async function loadSessionBlockViews({
         })
       : new Set<string>(),
     loadOftenTestedSkillIds(session.goal),
+    loadGoalConnections(session.goal),
     loadExtraWritingAvailability({
       blocks: session.blocks,
       now,
@@ -94,6 +99,7 @@ export async function loadSessionBlockViews({
       timeZone: getAnswerTimeZone({ goal: session.goal, timeZone }),
       userId,
     }),
+    Promise.all(session.blocks.map((block) => withUnitCallScenario(block, session.goal))),
   ]);
 
   const current = isCurrentSession({ now, session, timeZone });
@@ -109,8 +115,9 @@ export async function loadSessionBlockViews({
       blocks: toStudyBlockViews({
         answers,
         blockedTestOutChapters: blockedChapters,
-        blocks: session.blocks,
+        blocks: shownBlocks,
         dayOpen: isStudyBlockSkipDayOpen({ now, session, timeZone }),
+        goalConnections,
         goalKind: session.goal?.kind ?? null,
         oftenTestedSkillIds,
         pendingMistakeMinutes,

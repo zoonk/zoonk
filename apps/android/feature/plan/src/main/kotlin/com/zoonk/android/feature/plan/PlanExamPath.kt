@@ -72,7 +72,17 @@ private fun ExamPathPhase(
     val mocks = if (!page.isPaused && phase.state == PlanPhase.State.UPCOMING) phase.mocks.count.toInt() else 0
 
     if (phase.state != PlanPhase.State.CURRENT || page.isPaused) {
-        PhaseRow(page.plan, phase, line = null, onClick = onOpen, paused = page.isPaused, rail = rail, edge = edge, mocks = mocks)
+        PhaseRow(
+            page.plan,
+            phase,
+            line = null,
+            onClick = onOpen,
+            paused = page.isPaused,
+            rail = rail,
+            edge = edge,
+            mocks = mocks,
+            module = false,
+        )
         return
     }
 

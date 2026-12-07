@@ -14,6 +14,7 @@ export function prepareStudio(work, port) {
     ["realui", "realui"],
     ["example/zoonk-2", "films/zoonk-2"],
     ["example/launch", "films/launch"],
+    ["example/next-16-5", "films/next-16-5"],
   ]) {
     cpSync(path.join(skill, from), path.join(work, to), { recursive: true, force: false });
   }

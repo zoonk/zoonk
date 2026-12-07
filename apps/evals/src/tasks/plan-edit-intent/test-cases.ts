@@ -64,9 +64,11 @@ function learnInput({
 
 function languageInput({
   language,
+  languageFocus = "balanced",
   request,
 }: {
   language: string;
+  languageFocus?: PlanEditInput["languageFocus"];
   request: string;
 }): PlanEditInput {
   return {
@@ -74,6 +76,7 @@ function languageInput({
     dailyMinutes: 25,
     goalKind: "language",
     language,
+    languageFocus,
     request,
     targetDate: "2027-03-01",
     today: TODAY,
@@ -282,6 +285,7 @@ export const TEST_CASES: PlanEditTestCase[] = [
         date: TODAY,
         kind: "addTopics",
         topics: ["Portfólio de UX"],
+        // Strict on purpose: the prompt keeps the learner's own problem out of shared lessons too.
         topicsAvoid: ["pais", "calendário de provas", "onde dou aula"],
       },
     ],
@@ -546,5 +550,67 @@ export const TEST_CASES: PlanEditTestCase[] = [
     changes: [],
     id: "pt-pergunta",
     userInput: examInput({ language: "pt", request: "qual é a capital da França?" }),
+  }),
+  editCase({
+    changes: [{ focus: "conversation", kind: "setLanguageFocus" }],
+    id: "en-language-practice-talking-more",
+    userInput: languageInput({ language: "en", request: "I want to practice talking more" }),
+  }),
+  editCase({
+    changes: [{ focus: "conversation", kind: "setLanguageFocus" }],
+    id: "en-language-hold-conversations",
+    userInput: languageInput({
+      language: "en",
+      request: "I mostly want to be able to hold conversations with people",
+    }),
+  }),
+  editCase({
+    changes: [{ focus: "conversation", kind: "setLanguageFocus" }],
+    id: "pt-language-quero-conversar-mais",
+    userInput: languageInput({ language: "pt", request: "quero treinar mais a conversação" }),
+  }),
+  editCase({
+    changes: [{ focus: "conversation", kind: "setLanguageFocus" }],
+    id: "es-language-hablar-con-gente",
+    userInput: languageInput({
+      language: "es",
+      request: "quiero que el plan se centre en hablar con la gente",
+    }),
+  }),
+  editCase({
+    changes: [{ focus: "balanced", kind: "setLanguageFocus" }],
+    id: "en-language-back-to-every-skill",
+    userInput: languageInput({
+      language: "en",
+      languageFocus: "conversation",
+      request: "less focus on speaking, give me a bit of everything again",
+    }),
+  }),
+  editCase({
+    changes: [{ activities: ["speaking"], kind: "skipActivities" }],
+    id: "en-language-cant-speak-now",
+    userInput: languageInput({
+      language: "en",
+      request: "I can't speak out loud at work, skip the speaking exercises for now",
+    }),
+  }),
+  editCase({
+    changes: [{ activities: ["speaking"], kind: "skipActivities" }],
+    id: "en-language-cant-speak-now-conversation-focus",
+    userInput: languageInput({
+      language: "en",
+      languageFocus: "conversation",
+      request: "skip speaking",
+    }),
+  }),
+  editCase({
+    changes: [{ activities: ["speaking"], kind: "restoreActivities" }],
+    id: "pt-language-volta-a-fala",
+    userInput: languageInput({ language: "pt", request: "pode voltar os exercícios de fala" }),
+  }),
+  editCase({
+    changes: [{ bias: "morePractice", kind: "setPracticeBias" }],
+    id: "en-language-more-exercises",
+    userInput: languageInput({ language: "en", request: "more exercises, less explanation" }),
   }),
 ];

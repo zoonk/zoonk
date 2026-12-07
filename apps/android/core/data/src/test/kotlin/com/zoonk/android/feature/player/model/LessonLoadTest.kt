@@ -124,6 +124,26 @@ class LessonLoadTest {
         assertFalse(activity.frame.hasSupportedCanvas)
     }
 
+    @Test
+    fun aLessonKeepsWhatItSettlesInANarrowGoalSoItsTutorCanSayWhy() {
+        val lesson =
+            """
+            {"id":"00000000-0000-4000-8000-000000000001","description":"","estimatedMinutes":1,
+             "language":"en","title":"Test","level":"beginner","skills":[],"steps":[]}
+            """.trimIndent()
+
+        fun opened(goalConnection: String?): String? {
+            val field = goalConnection?.let { "\"$it\"" } ?: "null"
+            val response =
+                ApiJson.decodeFromString<PlayableLibraryLessonResponse>(
+                    """{"status":"ready","lesson":$lesson,"tutorSuggestions":[],"goalConnection":$field}""",
+                )
+            return (response.toLessonLoad() as LessonLoad.Ready).lesson.goalConnection
+        }
+
+        assertEquals(listOf(CONNECTION, null), listOf(opened(CONNECTION), opened(null)))
+    }
+
     /** A lesson and a quick explanation with [unsupported] after a check both open, its screen as the placeholder. */
     private fun assertOpensWithPlaceholder(unsupported: String): LessonStep {
         val check = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject.getValue("step")
@@ -146,3 +166,4 @@ class LessonLoadTest {
 }
 
 private const val UNSUPPORTED_ID = "00000000-0000-4000-8000-000000000002"
+private const val CONNECTION = "Ferritin is how you tell iron deficiency apart in heart failure."

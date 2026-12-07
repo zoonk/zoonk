@@ -11,8 +11,8 @@ final class PlanEditor {
     case invalid
     case undone
     /// What the change's own words say about why nothing changed, when they say it, and the edits
-    /// it asked for, which change nothing until another change does.
-    case unchanged(sentence: String?, edits: [PlanEdit])
+    /// it asked for, which change nothing until another change does, or until `remedy` joins them.
+    case unchanged(sentence: String?, edits: [PlanEdit], remedy: FocusRemedy? = nil)
   }
 
   private(set) var latest: Latest?
@@ -47,7 +47,7 @@ final class PlanEditor {
   @discardableResult
   func change(
     _ edits: [PlanEdit], sentence: String? = nil,
-    unchanged: ((UnchangedReason) -> String)? = nil
+    unchanged: ((UnchangedReason, FocusRemedy?) -> String)? = nil
   ) async -> Bool {
     let goalId = goalId
     let operations = edits.compactMap { try? PracticeJSON.recode($0, as: PlanChangeOperation.self) }
@@ -61,7 +61,7 @@ final class PlanEditor {
   /// Whether the latest change asked for `edits` and left the plan as it was: asking again changes
   /// nothing, while a change since, such as more time a day, may make room.
   func changedNothing(_ edits: [PlanEdit]) -> Bool {
-    guard case .unchanged(_, let unchangedEdits) = latest else {
+    guard case .unchanged(_, let unchangedEdits, _) = latest else {
       return false
     }
 
@@ -91,7 +91,8 @@ final class PlanEditor {
 
   @discardableResult
   func apply(
-    sentence: String, edits: [PlanEdit] = [], unchanged: ((UnchangedReason) -> String)? = nil,
+    sentence: String, edits: [PlanEdit] = [],
+    unchanged: ((UnchangedReason, FocusRemedy?) -> String)? = nil,
     _ request: @escaping (any PlanAPIClient, String) async throws -> PlanChangeOutcome
   ) async -> Bool {
     guard !isSaving else {
@@ -111,8 +112,9 @@ final class PlanEditor {
       return true
     case .done(.invalid):
       latest = .invalid
-    case .done(.unchanged(let reason)):
-      latest = .unchanged(sentence: reason.flatMap { unchanged?($0) }, edits: edits)
+    case .done(.unchanged(let reason, let remedy)):
+      latest = .unchanged(
+        sentence: reason.flatMap { unchanged?($0, remedy) }, edits: edits, remedy: remedy)
     case .done(.undone):
       latest = .undone
       return true
