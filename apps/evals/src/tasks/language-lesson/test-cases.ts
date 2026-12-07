@@ -27,7 +27,7 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
     },
   },
   {
-    expectations: `Brazilian Portuguese speaker learning US English, A1, finding places in a new home ("Where is the bathroom?", "the bedroom", "upstairs", "next to"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced "th" of "the", "this" and "there" is written "d" ("de", "DIS", "DÉR"), since a Brazilian reads "th" as "t"; "THIS" or "THE" scores at most 5 for this pair. The voiceless "th" of "bathroom" and "third" keeps "th" with a tip on making it, never "f", "d" or "t". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no "rr" for an English "r") and add no vowel the word doesn't have.`,
+    expectations: `Brazilian Portuguese speaker learning US English, A1, finding places in a new home ("Where is the bathroom?", "the bedroom", "upstairs", "next to"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced "th" of "the", "this" and "there" is written "d" ("dâ", "DÊS", "DÉR"), since a Brazilian reads "th" as "t"; "THIS" or "THE" scores at most 5 for this pair. The voiceless "th" of "bathroom" and "third" keeps "th" with a tip on making it, never "f", "d" or "t". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no "rr" for an English "r") and add no vowel the word doesn't have.`,
     id: "pt-en-a1-th-sounds",
     userInput: {
       knownWords: ["the house", "the kitchen", "Where is"],

@@ -622,35 +622,35 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The English sentences are natural in US English, their Portuguese translations preserve the meaning, and the explanations accurately contrast English `is` with Portuguese `fica` in these location statements and questions.",
+          "reasoning": "The English sentences are grammatical US English, and their Portuguese translations preserve the meanings, including the distinction between “upstairs” and “downstairs.” The explanations of “is” and the bedroom/room distinction are accurate. The errors in the learner-facing sound guides are assessed under pair awareness.",
           "score": 10,
           "label": "Accuracy",
           "weight": 30
         },
         {
           "categoryId": "pairAwareness",
-          "reasoning": "Unchanged `the` triggers the voiced-th cap, and the extra syllables in `a-RUM` and both `is-TÉRZ` respellings independently trigger the added-syllable cap. The bathroom tongue-placement tip and the comparison with the initial `r` of `rua` are useful, but most vocabulary entries still model a sound the learner should not produce.",
-          "score": 4,
+          "reasoning": "Both explicit caps apply: the guides leave voiced “the” unchanged, and three guides add a syllable. These problems affect every vocabulary entry. The voiceless “th” in “BÉTH-rum,” its articulation tip, and the comparison between English “is” and Portuguese “fica” are useful.",
+          "score": 3,
           "label": "Written for this language pair",
           "weight": 20
         },
         {
           "categoryId": "situationAndLevel",
-          "reasoning": "The short questions and floor directions fit an A1 house tour, and no known expression is presented as a new vocabulary item. The missing `next to` limits the learner’s ability to understand directions based on a neighboring room.",
+          "reasoning": "The short questions and floor directions suit an A1 learner finding rooms in a new home. “Where is” is reused in context rather than listed as new vocabulary. Omitting “next to” leaves the learner unable to give the requested kind of direction using a neighboring room as a landmark.",
           "score": 8,
           "label": "Situation and level",
           "weight": 20
         },
         {
           "categoryId": "practiceDesign",
-          "reasoning": "The examples and blanks reinforce the position of `is`, each blank has one correct choice, and the speaking prompts establish a real situation. The missing dialogue caps the score at 7. The valid alternative `está` among the distractors and the narrow writing answer set further weaken the exercises.",
+          "reasoning": "The missing dialogue triggers the cap of 7. Both blanks have one correct choice and reinforce the position of “is,” and the speaking prompts describe real moments. However, “está” can yield a valid translation, and the writing key accepts only the uncontracted answer.",
           "score": 6,
           "label": "Practice design",
           "weight": 20
         },
         {
           "categoryId": "style",
-          "reasoning": "The Brazilian Portuguese is concise and natural, target-language fields stay in English, and the tile sentences retain question marks without decorative periods. Each summary line gives one usable utterance and its function.",
+          "reasoning": "The Brazilian Portuguese instructions are natural and clear. Tile sentences omit final periods while questions retain their question marks, the target-language fields remain in English, and each summary line gives one usable question or statement.",
           "score": 10,
           "label": "Language and style",
           "weight": 10
@@ -661,31 +661,31 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 3422,
-          "outputTokens": 709,
-          "reasoningTokens": 22
+          "inputTokens": 3425,
+          "outputTokens": 772,
+          "reasoningTokens": 43
         }
       },
       "outputHash": "2ea04de72e000977cb2a3961455ef8a1d3c4b27f4b61715e76b35ad76e5f6ed8",
       "steps": [
         {
-          "conclusion": "The respellings teach pronunciation errors: all three room names leave the article as `the` instead of `de`; `a-RUM` adds a syllable before `room`; and `ap-is-TÉRZ` and `daun-is-TÉRZ` add a syllable before `st`. The lesson also lacks a dialogue in which the learner hears a location question and chooses a reply.",
+          "conclusion": "The pronunciation guides teach errors the learner is meant to avoid. All three room names leave the article as “the” instead of “dâ”; “a-RUM” adds a syllable before “room”; and “ap-is-TÉRZ” and “daun-is-TÉRZ” insert a vowel before the “st” cluster. The lesson also lacks a dialogue in which the learner hears a location question and chooses a reply.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "The lesson omits `next to`, so learners can locate rooms by floor but not relative to another room. `Está` is an unsuitable distractor because “Onde está o banheiro?” is a valid translation. The writing task also omits the natural contraction “The bathroom’s downstairs.”",
+          "conclusion": "“Está” is not a clearly wrong translation distractor: “Onde está o banheiro?” is a possible rendering of the question. The writing key omits the common contraction “The bathroom’s downstairs.” The location vocabulary covers floors but not the requested relation “next to.”",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Keep the useful tongue-placement cue for the voiceless `th` in `bathroom`, but distinguish it from the voiced sound represented by `d` in `de`. A short dialogue using `next to` could fill both the vocabulary gap and the missing conversational practice.",
+          "conclusion": "Teach “next to” through a short exchange using the already-known “the kitchen.” Give the learner a simple house layout so that exactly one location reply fits. In the pronunciation guides, mark syllable breaks without inserting vowels, as in “ap-STÉRZ,” and retain the useful tongue-placement cue for the voiceless “th” in “bathroom.”",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"de\", \"DIS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
+        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"dâ\", \"DÊS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
         "id": "pt-en-a1-th-sounds-1",
         "userInput": {
           "knownWords": [

@@ -1229,35 +1229,35 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The sentences are natural US English, and their Portuguese translations convey the same locations. The noun glosses identify the correct rooms; their article mismatch is a presentation issue rather than a different lexical meaning. The explanation of question order would be more precise if it explicitly limited the rule to these singular location questions.",
-          "score": 8,
+          "reasoning": "All four full sentences are natural US English and translate accurately. The two noun entries, however, pair bare English nouns with definite Portuguese phrases: “o quarto” corresponds exactly to “the bedroom,” not the displayed “bedroom.” This triggers the exact-translation cap. The writing guidance is also imprecise: “it's” supplies both a subject and a verb; it cannot replace “is” after “the bathroom.”",
+          "score": 5,
           "label": "Accuracy",
           "weight": 30
         },
         {
           "categoryId": "pairAwareness",
-          "reasoning": "`BÉTH-rum` retains the voiceless `th` and gives a concrete tongue-placement cue. The respellings mark stress, use a single `r`, and do not add syllables. However, the frequent article `the` is never modeled as `de`, because it is omitted from the noun entries. This is missing guidance, not a respelling as `THE`, so the cap of 5 does not apply.",
+          "reasoning": "“BÉTH-rum” preserves voiceless “th” and explains tongue placement. The respellings mark stress, use single “r,” and write no extra vowel before “st” or after a final consonant. The missing model is voiced “th”: “the” occurs repeatedly in the sentences but is absent from the respelled room names. This is an omission, not a respelling of “the” as “THE.”",
           "score": 8,
           "label": "Written for this language pair",
           "weight": 20
         },
         {
           "categoryId": "situationAndLevel",
-          "reasoning": "The short questions and floor-location answers fit A1 and the new-home situation. The lesson uses known material without listing it again as new vocabulary. Its main coverage gap is `next to`: all taught answers locate rooms by floor, not in relation to another room.",
+          "reasoning": "The short questions and floor directions are immediately usable in a new home and appropriate at A1. The known phrase “Where is” is reused in context rather than listed as new vocabulary. The main gap is “next to”: both model answers locate rooms by floor, leaving out the requested room-to-room direction.",
           "score": 8,
           "label": "Situation and level",
           "weight": 20
         },
         {
           "categoryId": "practiceDesign",
-          "reasoning": "Both blanks have exactly one grammatical choice and reinforce the placement of `is` in the tip. However, there is no dialogue for this conversational task, so the score is capped at 7. The article cue in the noun distractors weakens recognition practice, and the writing prompt does not establish the conversational context needed for `It's upstairs`.",
+          "reasoning": "The tip, examples, and blanks consistently contrast question and statement order, and each blank has one correct option. Both blanks nevertheless test selection of “is,” not comprehension of a location. The missing dialogue triggers the cap of 7 for a conversational lesson. The bare speaking instructions and the lack of a preceding question for “It's upstairs” further limit contextual practice.",
           "score": 7,
           "label": "Practice design",
           "weight": 20
         },
         {
           "categoryId": "style",
-          "reasoning": "The Portuguese is natural and concise. The sentence tiles keep question marks and omit decorative final punctuation, and each summary line describes one usable utterance. The tip title leaves the English word `is` unmarked, a small inconsistency with the clearer quotation formatting used in the tip itself.",
+          "reasoning": "The Brazilian Portuguese is concise and natural, the target sentences contain only English, and the tile sentences retain question marks without adding final periods to statements. Each summary line describes one usable utterance. A small polish improvement would be to quote the English word “is” in the Portuguese tip title, as the lesson already does in its explanations.",
           "score": 9,
           "label": "Language and style",
           "weight": 10
@@ -1268,31 +1268,31 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 3344,
-          "outputTokens": 754,
-          "reasoningTokens": 0
+          "inputTokens": 3347,
+          "outputTokens": 1011,
+          "reasoningTokens": 167
         }
       },
       "outputHash": "26dfc101dda81197b6855307e3c4ae8ea7a512533b37cf8b67ad2cd516aecf85",
       "steps": [
         {
-          "conclusion": "The lesson practices both halves of a location exchange separately, but never gives the learner a dialogue in which to hear a question and choose the best reply. This triggers the practice-design cap of 7.",
+          "conclusion": "The lesson never tests the central exchange as a dialogue: the learner asks where the bathroom is, but never has to understand another person's answer and respond. The vocabulary entries also drop the article from “bathroom” and “bedroom” while retaining it in “o banheiro” and “o quarto.” This leaves the learner without a pronunciation model for “the” in the very phrases they need to say.",
           "kind": "majorErrors",
-          "score": 7
+          "score": 6
         },
         {
-          "conclusion": "The bare noun entries `bathroom` and `bedroom` are paired with definite Portuguese translations and English distractors beginning with `the`. This gives away an answer cue and leaves the learner without a pronunciation model for `the bedroom`. `Next to` is also missing. In writing, `It's upstairs` needs a previously identified room, whereas the prompt asks for a standalone statement about the bathroom.",
+          "conclusion": "The lesson covers location by floor but omits “next to,” so learners cannot yet describe one room's location relative to another. The speaking prompts specify what to say without establishing a moment in the new home. The writing exercise accepts “It's upstairs” without a preceding question to establish what “it” refers to, yet omits the self-contained contraction “The bathroom's upstairs.”",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Use `the bathroom` and `the bedroom`, modeling the article as `de` while keeping the voiceless `th` and tongue-placement tip for `bathroom`. Add a short exchange ending with a visitor asking where the bathroom is; a house layout could make `It's next to the bedroom` the uniquely correct reply and give `it` a clear referent.",
+          "conclusion": "Use “the bathroom” and “the bedroom” as headwords and model the article as “dâ,” keeping the existing voiceless “th” and tongue-placement tip for “bathroom.” A short exchange ending with a visitor asking about a room, paired with a floor plan, could test “next to” and give the learner exactly one factually correct reply.",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"de\", \"DIS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
+        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"dâ\", \"DÊS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
         "id": "pt-en-a1-th-sounds-1",
         "userInput": {
           "knownWords": [

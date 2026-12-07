@@ -889,36 +889,36 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The English questions and directions are natural in US English, and their Portuguese translations preserve the meanings. The note about US usage of `bathroom` is accurate. The articulation tips correctly distinguish voiced and voiceless sounds; the problem is how the voiced sound is written for this reader.",
+          "reasoning": "The English questions and location statements are natural in US English, and their Portuguese translations preserve the meaning. The note about a bathroom not needing a bathtub is correct, as is the explanation of the voicing difference between the two `th` sounds. The problem is how that distinction is represented for a Brazilian reader.",
           "score": 10,
           "label": "Accuracy",
           "weight": 30
         },
         {
           "categoryId": "pairAwareness",
-          "reasoning": "The repeated `THÂ` triggers the voiced-`th` respelling cap: it encodes a `t` reading where the rubric requires `d`. The accurate articulation tip does not undo that cue. In contrast, `BÉTH-rum` retains the required voiceless `th`, and the tips about `right` and avoiding a final vowel address real Brazilian pronunciation habits.",
+          "reasoning": "`THÂ` repeats the prohibited voiced-`th` spelling in every entry, triggering the cap of 5. The lesson does better with voiceless `th` in `bathroom`, the single `r` and tongue-position tip for `right`, and the warning against adding a vowel after `left`.",
           "score": 5,
           "label": "Written for this language pair",
           "weight": 20
         },
         {
           "categoryId": "situationAndLevel",
-          "reasoning": "The bathroom question, bedroom vocabulary and short left/right answers suit a new-home visit at A1. Known material is reused in context rather than listed as new vocabulary. Coverage is narrower than the stated situation because neither `upstairs` nor `next to` is taught as a usable answer.",
+          "reasoning": "The bathroom question and short left/right answers are useful at A1. Known material such as `the kitchen` is reused in context rather than listed as new vocabulary. The directions do not cover `upstairs` or `next to` as usable answers, despite their relevance to the specified situation.",
           "score": 8,
           "label": "Situation and level",
           "weight": 20
         },
         {
           "categoryId": "practiceDesign",
-          "reasoning": "The missing dialogue triggers the cap of 7 for this conversational situation. Each blank has one grammatical answer, the writing key accepts the contraction, and the speaking prompts set up realistic moments. However, choosing `is` twice does not show whether the learner understands the direction given in reply.",
+          "reasoning": "The two blanks each have one correct answer and practice the placement of `is` shown in the tip. The writing task accepts both full and contracted questions, and the speaking prompts describe realistic moments. However, isolated prompts do not provide a dialogue with one best reply; the conversational-lesson cap of 7 applies.",
           "score": 7,
           "label": "Practice design",
           "weight": 20
         },
         {
           "categoryId": "style",
-          "reasoning": "The instructions use natural Brazilian Portuguese and keep quoted English distinct from learner-facing explanations. Statements used as tiles omit final periods, questions retain their question marks, and each summary line identifies one thing the learner can say. The main tip could be shorter because it repeats both examples immediately before the examples list.",
-          "score": 9,
+          "reasoning": "The Brazilian Portuguese is clear and natural. English examples are marked when discussed in Portuguese, tile statements omit final periods, questions retain question marks, and each summary line states one usable utterance.",
+          "score": 10,
           "label": "Language and style",
           "weight": 10
         }
@@ -928,31 +928,31 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 3354,
-          "outputTokens": 724,
+          "inputTokens": 3357,
+          "outputTokens": 693,
           "reasoningTokens": 0
         }
       },
       "outputHash": "c6c51cf48590a75da060673299c8c1bd320be2df01f89ab0df7c9befc052e50e",
       "steps": [
         {
-          "conclusion": "All four respellings use `THÂ` for `the`. A Brazilian reader is likely to say a `t`, even though the tips correctly describe the voiced sound. The lesson also lacks a dialogue in which the learner must understand a question or location and choose a reply.",
+          "conclusion": "All four respellings use `THÂ` for `the`. A Brazilian reader is likely to say a `t` where the lesson calls for `dâ`. The articulation tips are accurate, but they do not fix the written cue. The lesson also omits the dialogue needed to practice asking a host where a room is and understanding the reply.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "`Upstairs` appears only as a distractor, and `next to` is absent. Left and right are useful A1 alternatives, but the learner gets no practice understanding the floor or which room is adjacent. Both practice blanks also have the same answer, `is`, so neither checks comprehension of a location.",
+          "conclusion": "The location answers are limited to left and right. `Upstairs` appears only as a distractor, and `next to` is absent, so the learner gets no practice understanding a floor or a location relative to another room.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Use `de` for the article while keeping `th` and the unvoiced airflow tip for `bathroom`. Add a short exchange that ends with a visitor asking where the bathroom is; give the learner a location cue such as “no andar de cima, ao lado do quarto” so that only one reply fits.",
+          "conclusion": "Change only the article cue to `dâ`; keep the voiceless `th` in `BÉTH-rum` and its airflow tip. Add a short exchange ending with the host asking the learner to confirm a location already given, so exactly one reply fits what the host said.",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"de\", \"DIS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
+        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"dâ\", \"DÊS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
         "id": "pt-en-a1-th-sounds-1",
         "userInput": {
           "knownWords": [

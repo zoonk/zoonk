@@ -1229,35 +1229,35 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The English sentences are natural US English and their paired translations are accurate. The summary, however, presents `downstairs` and `upstairs` as equivalents of generic `embaixo` and `em cima`. Those can mean underneath or on top of something; the intended meanings here are specifically `no andar de baixo` and `no andar de cima`.",
+          "reasoning": "The full sentences use natural US English and have accurate translations. The summary, however, presents `downstairs` and `upstairs` as ways to say that something is `embaixo` or `em cima`. Those are not equivalent meanings: the English adverbs here locate a room on a lower or higher floor.",
           "score": 5,
           "label": "Accuracy",
           "weight": 30
         },
         {
           "categoryId": "pairAwareness",
-          "reasoning": "The article respelling `the` occurs twice, triggering the voiced-th cap. In contrast, `BÉTH-rum` preserves the voiceless `th` and gives a useful tongue-placement tip. The respellings avoid `rr` and extra syllables, but omit an English-r tip and miscue stress in the two location adverbs.",
+          "reasoning": "The unchanged `the` in both noun respellings triggers the pair-specific cap of 5. The `bathroom` tip usefully distinguishes its voiceless `th` from Portuguese t and f, but does not fix the article. The respellings use single r rather than rr, yet offer no guidance for producing the English r.",
           "score": 5,
           "label": "Written for this language pair",
           "weight": 20
         },
         {
           "categoryId": "situationAndLevel",
-          "reasoning": "The room names, location question and floor answers are useful immediately and short enough for A1. Known material is reused in context rather than listed as new vocabulary. The main gap is `next to`: every answer locates a room by floor, not by a neighboring room.",
+          "reasoning": "The learner gets a useful A1 question and two short floor-based answers. Known material such as `Where is` is reused in context rather than retaught as a vocabulary item. The main gap is `next to`, which would let the learner locate the bathroom relative to a familiar room, not just identify its floor.",
           "score": 8,
           "label": "Situation and level",
           "weight": 20
         },
         {
           "categoryId": "practiceDesign",
-          "reasoning": "The singular-`is` blank has exactly one grammatical answer and matches the tip and examples. The missing dialogue triggers the cap of 7. The speaking prompts give instructions rather than setting up a visit to a new home, and the writing key omits the common contracted answer.",
+          "reasoning": "The examples model the stated pattern and only `is` fits the practice blank. The missing dialogue caps this category at 7: the learner produces isolated lines but never has to understand a host's turn and respond. The speaking prompts mostly restate the desired sentence, and the writing answer omits the valid `The bathroom's downstairs`.",
           "score": 7,
           "label": "Practice design",
           "weight": 20
         },
         {
           "categoryId": "style",
-          "reasoning": "The Brazilian Portuguese is generally clear and concise, and declarative tile sentences have no decorative periods. However, `Where is the bathroom` and `Onde fica o banheiro` both omit the question mark required for question tiles.",
+          "reasoning": "The Brazilian Portuguese is generally clear and concise, and the declarative tile sentences have no decorative punctuation. The interrogative tiles should read `Where is the bathroom?` and `Onde fica o banheiro?`; the question mark later in the summary does not fix either tile.",
           "score": 8,
           "label": "Language and style",
           "weight": 10
@@ -1268,31 +1268,31 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 3074,
-          "outputTokens": 796,
-          "reasoningTokens": 64
+          "inputTokens": 3077,
+          "outputTokens": 848,
+          "reasoningTokens": 87
         }
       },
       "outputHash": "300bc6a582adaac6206d10d83419563fb9d5698447ee4674d6af8a5384be4e08",
       "steps": [
         {
-          "conclusion": "Both room names respell the article as `the`, which cues a Brazilian reader to use a `t` sound instead of the required `de`. The `bathroom` tip correctly explains the other, voiceless `th`, but does not fix the article. There is also no dialogue in which the learner asks for or gives directions.",
+          "conclusion": "Both room names respell the article as `the`. A Brazilian reading `the BÉTH-rum` is cued to use a t sound for the article, even though the tongue-between-the-teeth tip correctly addresses the different, voiceless `th` in `bathroom`. The lesson also lacks a dialogue in which the learner hears a location question or answer and chooses a reply.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "The English and Portuguese versions of the main question both lack question marks. `DAUN-stérz` and `AP-stérz` mark the first syllable for stress rather than the usual final stress of the location adverbs, and there is no guidance on the English `r`. The summary's `embaixo` and `em cima` lose the floor distinction that the vocabulary translations correctly express.",
+          "conclusion": "The English bathroom question and its Portuguese translation both lack question marks. `DAUN-stérz` and `AP-stérz` mark initial stress rather than the usual final stress for the adverbs. The summary loses the floor distinction: something can be `embaixo` without being downstairs.",
           "kind": "minorErrors",
           "score": 7
         },
         {
-          "conclusion": "Add `next to` so the learner can locate the bathroom relative to a familiar room, not just by floor. Use that location in a short visitor–host exchange, and accept the natural spoken contraction `The bathroom's downstairs` in writing practice.",
+          "conclusion": "Use `dâ` for the article while retaining `TH` and its articulation tip in the stressed syllable of `bathroom`. Add a short exchange in the new home that practices `next to`, accept the standard contraction in the writing task, and use `no andar de baixo` and `no andar de cima` in the summary.",
           "kind": "potentialImprovements",
           "score": 8
         }
       ],
       "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"de\", \"DIS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
+        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"dâ\", \"DÊS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
         "id": "pt-en-a1-th-sounds-1",
         "userInput": {
           "knownWords": [

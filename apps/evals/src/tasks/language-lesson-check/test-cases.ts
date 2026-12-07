@@ -293,6 +293,30 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     pronunciation: "mai MA-ther",
     word: "my mother",
   }),
+  slip({
+    id: "pt-en-respelling-kept-th-without-tip",
+    input: plantSlip(RESPELLING_LESSONS.portugueseToEnglish, (lesson) => ({
+      ...lesson,
+      words: patchAt(lesson.words, 2, { tip: null }),
+    })),
+    kind: "vocabulary",
+    text: "THÊRZ-dei",
+  }),
+  slip({
+    id: "es-en-respelling-tip-voices-this",
+    input: plantSlip(RESPELLING_LESSONS.spanishToEnglish, (lesson) => ({
+      ...lesson,
+      words: patchAt(lesson.words, 1, {
+        distractors: ["these are", "that is", "who is"],
+        pronunciation: "DIS IS",
+        tip: "Suaviza la d inicial como la de «nada» y haz vibrar la garganta en la s final de las dos palabras.",
+        translation: "esta es",
+        word: "this is",
+      }),
+    })),
+    kind: "vocabulary",
+    text: "DIS IS",
+  }),
   respelled({
     id: "fr-en-respelling-ch-read-as-sh",
     input: RESPELLING_LESSONS.frenchToEnglish,

@@ -46,21 +46,26 @@ const schema = z.object({
 
 type JudgedRespelling = z.infer<typeof schema>["respellings"][number];
 
+const respelledCard = z.object({ pronunciation: z.string().min(1) });
+
+/** A published lesson's cards come without their guides, so there is nothing to judge on them. */
 function toRespellingIssues({
-  closerRespelling,
-  readAloudIpa,
-  respelling,
-  screen,
-  wordIpa,
-}: JudgedRespelling): LessonQualityIssue[] {
-  if (!closerRespelling || closerRespelling === respelling) {
+  card: { closerRespelling, readAloudIpa, screen, wordIpa },
+  screens,
+}: {
+  card: JudgedRespelling;
+  screens: CheckLanguageLessonParams["screens"];
+}): LessonQualityIssue[] {
+  const shown = respelledCard.safeParse(screens[screen - 1]?.content).data?.pronunciation;
+
+  if (!shown || !closerRespelling || closerRespelling === shown) {
     return [];
   }
 
   return [
     {
       fix: `Write “${closerRespelling}”, and keep the tip in line with it.`,
-      problem: `The respelling “${respelling}” comes out as /${readAloudIpa}/ when its reader says it, but the word is /${wordIpa}/.`,
+      problem: `The respelling “${shown}” comes out as /${readAloudIpa}/ when its reader says it, but the word is /${wordIpa}/.`,
       screen,
     },
   ];
@@ -130,9 +135,10 @@ ${JSON.stringify(numbered, null, 1)}
 
   const { issues: listed, respellings } = result.output;
 
-  const issues = [...respellings.flatMap((card) => toRespellingIssues(card)), ...listed].map(
-    (issue) => toLessonIssue({ issue, screenCount: screens.length }),
-  );
+  const issues = [
+    ...respellings.flatMap((card) => toRespellingIssues({ card, screens })),
+    ...listed,
+  ].map((issue) => toLessonIssue({ issue, screenCount: screens.length }));
 
   return { data: { issues }, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

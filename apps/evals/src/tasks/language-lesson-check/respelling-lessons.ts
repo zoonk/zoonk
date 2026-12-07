@@ -104,14 +104,14 @@ const spanishToEnglish: LanguageLessonCheckInput = {
       explanation:
         "«This is» presenta a una persona, igual que «esta es», y no cambia para un hombre.",
       sentence: "This is my mother",
-      speakingPrompt: "Presenta a tu mamá.",
-      translation: "Esta es mi mamá",
-      translationDistractors: ["papá", "son"],
+      speakingPrompt: "Presenta a tu madre.",
+      translation: "Esta es mi madre",
+      translationDistractors: ["padre", "son"],
     },
-    summary: ["«This is my mother» presenta a tu mamá."],
+    summary: ["«This is my mother» presenta a tu madre."],
     tip: {
       examples: [
-        { sentence: "This is my father", translation: "Este es mi papá" },
+        { sentence: "This is my father", translation: "Este es mi padre" },
         { sentence: "This is my sister", translation: "Esta es mi hermana" },
       ],
       text: "Para presentar a alguien, di `this is` y quién es. Sirve igual para un hombre o una mujer.",
@@ -122,7 +122,7 @@ const spanishToEnglish: LanguageLessonCheckInput = {
         distractors: ["my father", "my sister", "my aunt"],
         pronunciation: "mai MA-der",
         tip: "La «th» de «mother» suena como la d suave de «nada», con la punta de la lengua entre los dientes.",
-        translation: "mi mamá",
+        translation: "mi madre",
         word: "my mother",
       },
       {
@@ -134,15 +134,15 @@ const spanishToEnglish: LanguageLessonCheckInput = {
       },
     ],
     writing: {
-      answers: ["This is my mother.", "This is my mom."],
+      answers: ["This is my mother."],
       keyPoints: ["Usa «this is»"],
-      prompt: "Escribe en inglés: «Esta es mi mamá.»",
+      prompt: "Escribe en inglés: «Esta es mi madre.»",
     },
   }),
   writer: {
     learnerLanguage: "es",
     lessonCanDo: "Presentar a una persona de tu familia",
-    lessonDescription: "Presenta a tu mamá y di cómo es",
+    lessonDescription: "Presenta a tu madre y di cómo es",
     lessonTitle: "Presentar a tu familia",
     level: "A1",
     targetLanguage: "en",
@@ -312,7 +312,7 @@ const turkishToEnglish: LanguageLessonCheckInput = {
     tip: {
       examples: [
         { sentence: "I want butter", translation: "Tereyağı istiyorum" },
-        { sentence: "We want jam", translation: "Reçel istiyoruz" },
+        { sentence: "I want bread", translation: "Ekmek istiyorum" },
       ],
       text: "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.",
       title: "“I want” ile istemek",

@@ -1229,35 +1229,35 @@
       "categoryScores": [
         {
           "categoryId": "accuracy",
-          "reasoning": "The English sentences and their Portuguese translations are correct. The unqualified word-order rule in the tip is false for the location questions being taught, triggering the false-rule cap of 5. It needs to distinguish “The bathroom is…” from “Where is the bathroom?”.",
+          "reasoning": "The English sentences are natural and their translations preserve the meanings. The unqualified claim “O verbo vem depois do cômodo ou de ‘they’” is nevertheless false for the location questions taught here. The correct word order in the examples does not fix the rule, so the false-rule cap applies.",
           "score": 5,
           "label": "Accuracy",
           "weight": 30
         },
         {
           "categoryId": "pairAwareness",
-          "reasoning": "“dhâ” introduces an unfamiliar letter combination for a Brazilian reader rather than using the requested plain-d rendering “de”. On the other hand, “BÉTH-rum” preserves the voiceless “th”, its tip explains tongue placement, and the single-r spellings are supported by specific guidance contrasting the English sound with the r in “rato”.",
-          "score": 6,
+          "reasoning": "“Dhâ” uses an unnecessary, unfamiliar letter combination where the specified Brazilian-readable approximation is “dâ.” It is not the explicitly capped “THE” spelling and adds no syllable. The lesson does preserve voiceless “th” in “BÉTH-rum,” explains tongue placement, and uses a single “r” with a useful contrast to the Brazilian pronunciation of “rato.”",
+          "score": 7,
           "label": "Written for this language pair",
           "weight": 20
         },
         {
           "categoryId": "situationAndLevel",
-          "reasoning": "The short questions and floor-location answers fit an A1 exchange in a new home. The lesson uses known “Where is” in context rather than listing it as new vocabulary. Its main coverage gap is “next to”: learners can locate a room by floor but not by reference to another room.",
+          "reasoning": "Bathroom and bedroom questions and short floor directions fit the new-home situation and A1 level. “Where is” is reused in context rather than listed as new vocabulary. The omission of “next to” narrows the location answers to floors and leaves out a useful spatial relation named in the expectations.",
           "score": 8,
           "label": "Situation and level",
           "weight": 20
         },
         {
           "categoryId": "practiceDesign",
-          "reasoning": "The singular/plural examples and blanks test the stated agreement pattern, with one correct choice per blank. The conversational situation has no dialogue, so the score is capped at 7. The missing contracted writing answer and the speaking prompt that leaves the intended floor unspecified also reduce practice usefulness.",
-          "score": 6,
+          "reasoning": "The singular/plural examples and blanks test the same agreement pattern, with one right choice per blank. However, the conversational task has no dialogue, triggering the cap of 7. The writing key excludes the common contraction “Where’s,” and the second speaking prompt does not cue “upstairs.”",
+          "score": 7,
           "label": "Practice design",
           "weight": 20
         },
         {
           "categoryId": "style",
-          "reasoning": "The Brazilian Portuguese is clear, and the target sentences and translations use the expected tile punctuation. The first two summary lines identify things the learner can say, but the third gives an instruction about agreement rather than a communicative outcome.",
+          "reasoning": "The Brazilian Portuguese is generally concise and natural, and the sentence tiles correctly retain question marks without decorative final periods. Two summary lines identify useful things to say; the third gives an agreement rule instead.",
           "score": 8,
           "label": "Language and style",
           "weight": 10
@@ -1268,31 +1268,31 @@
         "usage": {
           "cacheReadTokens": 0,
           "cacheWriteTokens": 0,
-          "inputTokens": 3352,
-          "outputTokens": 752,
-          "reasoningTokens": 57
+          "inputTokens": 3355,
+          "outputTokens": 708,
+          "reasoningTokens": 0
         }
       },
       "outputHash": "a1487a074603566cab2cd8c76833ee26f37f8fabe9e268c3bc2d29b1c5335128",
       "steps": [
         {
-          "conclusion": "The tip says the verb comes after the room or “they” without limiting that rule to statements. In the lesson’s own question, “Where are the bedrooms?”, the verb comes before the room. Both room entries also use “dhâ” for “the” instead of the requested Brazilian-readable “de”.",
+          "conclusion": "The tip says the verb comes after the room or “they” without limiting that rule to statements. Following it would give the wrong word order for the lesson’s central question, “Where is the bathroom?” The lesson also lacks a dialogue in which the learner hears a location question and chooses an appropriate reply.",
           "kind": "majorErrors",
           "score": 6
         },
         {
-          "conclusion": "The writing exercise omits the common answer “Where’s the bathroom?”. The speaking prompt for “The bathroom is upstairs” does not tell the learner which floor the bathroom is on. The final summary item states a grammar rule rather than something the learner can now say.",
+          "conclusion": "Both room names use “dhâ” rather than the requested “dâ” for “the.” The writing exercise omits the common correct answer “Where’s the bathroom?”, and the second speaking prompt asks for the bathroom’s location without telling the learner which location to convey. The last summary line states a grammar rule rather than something the learner can now say.",
           "kind": "minorErrors",
           "score": 8
         },
         {
-          "conclusion": "Add a short dialogue ending with the visitor asking where the bathroom is, so the learner can choose a location reply. Include “next to” with a familiar room, as in “The bathroom is next to the kitchen”, to cover the requested location phrase without reteaching “the kitchen”.",
+          "conclusion": "Include “next to” to give the learner a way to locate a room on the same floor. For example, cue the learner in Portuguese that the bathroom is beside the bedroom, then have them give that direction in English.",
           "kind": "potentialImprovements",
-          "score": 7
+          "score": 8
         }
       ],
       "testCase": {
-        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"de\", \"DIS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
+        "expectations": "Brazilian Portuguese speaker learning US English, A1, finding places in a new home (\"Where is the bathroom?\", \"the bedroom\", \"upstairs\", \"next to\"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced \"th\" of \"the\", \"this\" and \"there\" is written \"d\" (\"dâ\", \"DÊS\", \"DÉR\"), since a Brazilian reads \"th\" as \"t\"; \"THIS\" or \"THE\" scores at most 5 for this pair. The voiceless \"th\" of \"bathroom\" and \"third\" keeps \"th\" with a tip on making it, never \"f\", \"d\" or \"t\". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no \"rr\" for an English \"r\") and add no vowel the word doesn't have.",
         "id": "pt-en-a1-th-sounds-1",
         "userInput": {
           "knownWords": [

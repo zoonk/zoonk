@@ -81,7 +81,19 @@ describe(checkLanguageLesson, () => {
       }),
     );
 
-    const { data } = await checkLanguageLesson({ ...LESSON, writerModel: "openai/gpt-6.1-terra" });
+    const review = { ...LESSON, writerModel: "openai/gpt-6.1-terra" };
+
+    const { data } = await checkLanguageLesson({
+      ...review,
+      screens: [
+        { content: { pronunciation: "pio-VÉ-va", word: "pioveva" }, kind: "vocabulary" },
+        { content: { pronunciation: "pio-VÉ-va", word: "pioveva" }, kind: "vocabulary" },
+      ],
+    });
+
+    const withoutGuides = await checkLanguageLesson(review);
+
+    expect(withoutGuides.data.issues).toStrictEqual([]);
 
     expect(data.issues).toStrictEqual([
       {

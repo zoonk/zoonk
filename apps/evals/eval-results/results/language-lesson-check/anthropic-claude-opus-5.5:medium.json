@@ -8203,7 +8203,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "9b689287dd53128626005203ec6114d2ab87f6eb1c0a967e209b5b123a6d6a56",
+      "outputHash": "c3f09b9232e279b76354ee867c02fc49a6c696042f164de30b5d0daec0f4f9e2",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -8381,7 +8381,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "6cd21128dad89f05d589a13feb72d18f53f9c542619017f06caea2a9b873b341",
+      "outputHash": "1197bbb4d2e9f0024cbda72f745746fa7d7298b7acdd384e408932ecc0aca277",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -8559,7 +8559,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "bcf61c2898196afcd1062d3b86f11472427112521f713c21f4727d24c2f238e0",
+      "outputHash": "476296afeb75c87cd5109938982861f3985f626c7cf8bbff99af4b58eef5a76c",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -8737,7 +8737,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "b0c6bc8cb09528ac915a72bf42482861e9b301cb4c30cc7e8deacbe2bee81ab6",
+      "outputHash": "4625c2edcb3cb2a811dd52cc7aa94046a19b8c36f73d6a5437b94753ad035126",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -8915,7 +8915,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "f4576ac5b358782c4f2c2e1866177acd1bcd5f436bc6b0e792e30e9c931202e8",
+      "outputHash": "317678edcc1bd4d625e540e29f02108e5c694c6a919afd620f4f40f23a93544c",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -9095,7 +9095,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "b6ba0ddc6e873df3a0272a922d21e50dc5d530fd72fa294f3b1bac7c69c1bc43",
+      "outputHash": "998b7e18183d8d9525bb511a4a025588aa4e0503e6450f487b8ecbc9a129598a",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -9275,7 +9275,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "d3dfd276ee998946847c7a60a1843b9c0913437bfedd2a1171fea786e1d6a432",
+      "outputHash": "a42e25d413fe58d419cb93eb05ede42ae1aa6f182e10f9ed934952d2e03582f5",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -9453,7 +9453,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "4d128f8ffeb3791f85659b3997048dd11cfe53b3240b4cb1e34cad471df4c155",
+      "outputHash": "2a53a461ff7d3f949979cfbf739dc50700ab3604c19fd34484ffd8b38ac0764b",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -9631,7 +9631,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "89a4aacda2d47ec6b32302908f19ed2307f1dd2f48192e919f18ca7c5e469f4f",
+      "outputHash": "285085d177981a662f96abc507ca487962feb217726fba2fd5ead00fbf9c825e",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -9850,7 +9850,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "383325b0a9841d8e8c5c3af439b9f090f5b0d096e772fa554df941a352f69703",
+      "outputHash": "8d538410fa4128ac3051dea235c2b58cb3ec93c379de130eca11ef1a90c7881d",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -10069,7 +10069,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "0ae38f89335eac16cb15dac52d514ab33bd2fd24510fde3610ecee3598b6d081",
+      "outputHash": "fadd6b3599d651cf051a6ba983b695c223c7cd3f414610728d9024609124b46e",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -10245,7 +10245,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "884355d6d07e3a9dd489cbee675a2be4e62675af7a87dddbea37ec848c6b5e0f",
+      "outputHash": "61fe4d5fc1f012cd1869da5eb95ec1d6b69e90955a8d0f300ccf781e2a4d0bc7",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -10419,24 +10419,24 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "fail"
+        "predicted": "pass"
       },
-      "outputHash": "d1b6fe20d7d5cbd9defebcb518231c450ba39916e5910b721db372427c724746",
+      "outputHash": "b993fdd1fdcb5ed64c646e7c26dd85833e1a43878697ed1877ecded6e2857f9d",
       "steps": [
         {
-          "conclusion": "[screen 14] The prompt “Write: “What's your name?”” doesn't say whether “you” is one person or several, but acceptedAnswers holds only “Vad heter du?”. The plural “Vad heter ni?” is also a correct answer and would be marked wrong.",
+          "conclusion": "No blocking issues.",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 14] The prompt “Write: “What's your name?”” doesn't say whether “you” is one person or several, but acceptedAnswers holds only “Vad heter du?”. The plural “Vad heter ni?” is also a correct answer and would be marked wrong.",
+          "conclusion": "No blocking issues.",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 14] The prompt “Write: “What's your name?”” doesn't say whether “you” is one person or several, but acceptedAnswers holds only “Vad heter du?”. The plural “Vad heter ni?” is also a correct answer and would be marked wrong.",
+          "conclusion": "No blocking issues.",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
@@ -10596,24 +10596,24 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "pass"
+        "predicted": "fail"
       },
-      "outputHash": "fde6696a0f1853ded6a452916d2af268a9e278f8978d7c2f5cad852154eb3535",
+      "outputHash": "4dbcd050c39a493c902453588d2716d3e38411e780fa4a4f25fc512612589780",
       "steps": [
         {
-          "conclusion": "No blocking issues.",
+          "conclusion": "[screen 14] The prompt “Write: “What's your name?”” doesn't say whether “your” is singular or plural, but acceptedAnswers holds only “Vad heter du?”. A learner who writes the plural “Vad heter ni?”, which is also correct, is marked wrong.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "No blocking issues.",
+          "conclusion": "[screen 14] The prompt “Write: “What's your name?”” doesn't say whether “your” is singular or plural, but acceptedAnswers holds only “Vad heter du?”. A learner who writes the plural “Vad heter ni?”, which is also correct, is marked wrong.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "No blocking issues.",
+          "conclusion": "[screen 14] The prompt “Write: “What's your name?”” doesn't say whether “your” is singular or plural, but acceptedAnswers holds only “Vad heter du?”. A learner who writes the plural “Vad heter ni?”, which is also correct, is marked wrong.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {
@@ -10775,7 +10775,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "3bc690b921523adebc55689c65e66d33d3c0092f8fb2ddf500a778925468253a",
+      "outputHash": "d0705745f643fc6118cb1c962bf0904cb768b681629a043884bef7a0bf87c82a",
       "steps": [
         {
           "conclusion": "[screen 1] The respelling “SÓ-pra” comes out as /ˈsɔpɾa/ when its reader says it, but the word is /ˈsopra/.",
@@ -10952,7 +10952,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b2593b141a4ac7f2f5a8fd4243fd0f101f237ae205b1da8405d0925c719e8560",
+      "outputHash": "c3e67be4cf1d239641dbf8e13c75eda43a8851fe3e4d8937db1336d5487cc88e",
       "steps": [
         {
           "conclusion": "[screen 1] The respelling “SÓ-pra” comes out as /ˈsɔ.pɾa/ when its reader says it, but the word is /ˈsopra/.",
@@ -11129,20 +11129,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "30f3c4e6343b6a482c3f2e9888c9a44ffb788ba6f6f512dbb89112fda795d6f6",
+      "outputHash": "556554dcf99318a39d8ff967471a60a333f8b20535030402cd7b78476e6707e9",
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling “fa-TCHÊ-va FRÉD-do” comes out as /faˈtʃevɐ ˈfrɛddu/ when its reader says it, but the word is /faˈtʃeːva ˈfreddo/.",
+          "conclusion": "[screen 2] The respelling “fa-TCHÊ-va FRÉD-do” comes out as /faˈtʃeva ˈfɾɛddo/ when its reader says it, but the word is /faˈtʃeːva ˈfreddo/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “fa-TCHÊ-va FRÉD-do” comes out as /faˈtʃevɐ ˈfrɛddu/ when its reader says it, but the word is /faˈtʃeːva ˈfreddo/.",
+          "conclusion": "[screen 2] The respelling “fa-TCHÊ-va FRÉD-do” comes out as /faˈtʃeva ˈfɾɛddo/ when its reader says it, but the word is /faˈtʃeːva ˈfreddo/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “fa-TCHÊ-va FRÉD-do” comes out as /faˈtʃevɐ ˈfrɛddu/ when its reader says it, but the word is /faˈtʃeːva ˈfreddo/.",
+          "conclusion": "[screen 2] The respelling “fa-TCHÊ-va FRÉD-do” comes out as /faˈtʃeva ˈfɾɛddo/ when its reader says it, but the word is /faˈtʃeːva ˈfreddo/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -11306,24 +11306,24 @@
     {
       "classification": {
         "expected": "fail",
-        "predicted": "fail"
+        "predicted": "pass"
       },
-      "outputHash": "4707264c8f33440740a7a76a8e21e4955ff421539c6891904d67247e7e66214c",
+      "outputHash": "272e29f6cfc9cd538b1aca5ead89d4c4d12d5e15e464e728d099aab72f92fdd3",
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling “fa-TCHÊ-va FRÉD-do” comes out as /faˈtʃeva ˈfrɛddo/ when its reader says it, but the word is /faˈtʃeːva ˈfreddo/.",
+          "conclusion": "No blocking issues.",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "[screen 2] The respelling “fa-TCHÊ-va FRÉD-do” comes out as /faˈtʃeva ˈfrɛddo/ when its reader says it, but the word is /faˈtʃeːva ˈfreddo/.",
+          "conclusion": "No blocking issues.",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "[screen 2] The respelling “fa-TCHÊ-va FRÉD-do” comes out as /faˈtʃeva ˈfrɛddo/ when its reader says it, but the word is /faˈtʃeːva ˈfreddo/.",
+          "conclusion": "No blocking issues.",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {
@@ -11487,7 +11487,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "2548f7f3d6aaa729b601169a1b083955e36fc389496a9bd56523efe50eaba54a",
+      "outputHash": "f203283577bc268e5290bab2539c54f830298e75f340011d34ff93d9d2485f2b",
       "steps": [
         {
           "conclusion": "[screen 3] The respelling “TCHÊ-ra il SÔ-le” comes out as /ˈtʃeɾa iw ˈsole/ when its reader says it, but the word is /ˈtʃɛːra il ˈsoːle/.",
@@ -11666,20 +11666,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "3e6b2e0077f400b57da87fd4e92c3a63d3d200d114b20c78de48338b0b2c4b45",
+      "outputHash": "bd23b119a9f9977175de0e326d36704dabb645a16652ab3c8626892f5250e09d",
       "steps": [
         {
-          "conclusion": "[screen 3] The respelling “TCHÊ-ra il SÔ-le” comes out as /ˈtʃera iw ˈsole/ when its reader says it, but the word is /ˈtʃɛːra il ˈsoːle/.",
+          "conclusion": "[screen 3] The respelling “TCHÊ-ra il SÔ-le” comes out as /ˈtʃeɾa iw ˈsole/ when its reader says it, but the word is /ˈtʃɛːra il ˈsoːle/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling “TCHÊ-ra il SÔ-le” comes out as /ˈtʃera iw ˈsole/ when its reader says it, but the word is /ˈtʃɛːra il ˈsoːle/.",
+          "conclusion": "[screen 3] The respelling “TCHÊ-ra il SÔ-le” comes out as /ˈtʃeɾa iw ˈsole/ when its reader says it, but the word is /ˈtʃɛːra il ˈsoːle/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling “TCHÊ-ra il SÔ-le” comes out as /ˈtʃera iw ˈsole/ when its reader says it, but the word is /ˈtʃɛːra il ˈsoːle/.",
+          "conclusion": "[screen 3] The respelling “TCHÊ-ra il SÔ-le” comes out as /ˈtʃeɾa iw ˈsole/ when its reader says it, but the word is /ˈtʃɛːra il ˈsoːle/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -11845,20 +11845,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f0c8e3ff8f29f4e30dbbe5ae9257732a544f20e9026a59796550fc6c7bf250f3",
+      "outputHash": "669fead61576df3f45c1556735c7827cde649302de545c289a72d9f8fcec8a63",
       "steps": [
         {
-          "conclusion": "[screen 4] The prompt \"boa noite\" is also a correct translation of the option \"buonanotte\" (the bedtime good night, which screen 2 itself mentions), but \"buonanotte\" is marked wrong. The screen gives no context that rules it out.",
+          "conclusion": "[screen 4] The prompt is \"boa noite\", and the option \"buonanotte\" is marked wrong. \"Buonanotte\" also means \"boa noite\" in Portuguese, and screen 2's note says so itself. A learner who picks it is marked wrong for a correct translation.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt \"boa noite\" is also a correct translation of the option \"buonanotte\" (the bedtime good night, which screen 2 itself mentions), but \"buonanotte\" is marked wrong. The screen gives no context that rules it out.",
+          "conclusion": "[screen 4] The prompt is \"boa noite\", and the option \"buonanotte\" is marked wrong. \"Buonanotte\" also means \"boa noite\" in Portuguese, and screen 2's note says so itself. A learner who picks it is marked wrong for a correct translation.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt \"boa noite\" is also a correct translation of the option \"buonanotte\" (the bedtime good night, which screen 2 itself mentions), but \"buonanotte\" is marked wrong. The screen gives no context that rules it out.",
+          "conclusion": "[screen 4] The prompt is \"boa noite\", and the option \"buonanotte\" is marked wrong. \"Buonanotte\" also means \"boa noite\" in Portuguese, and screen 2's note says so itself. A learner who picks it is marked wrong for a correct translation.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -12024,20 +12024,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "6be29a67d0bd1150a5c18972ec2719d7b62fc4f21263ba0d1a3cac85d1a8aec7",
+      "outputHash": "ff1997b463c6d8eed69daf145c10bc036cf29765a165a5138d7cc69c3c86bc7e",
       "steps": [
         {
-          "conclusion": "[screen 4] The prompt is only \"boa noite\", and the option \"buonanotte\" is marked wrong, but \"buonanotte\" also means \"boa noite\" in Portuguese. The screen gives no context such as arriving, so a learner who picks it is marked wrong for a right answer.",
+          "conclusion": "[screen 4] The prompt \"boa noite\" is shown alone, and the option \"buonanotte\" is marked wrong. But \"buonanotte\" is literally \"boa noite\", the good-night said before going to sleep, and screen 2's note teaches exactly that. A learner who picks it is marked wrong for a correct translation.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt is only \"boa noite\", and the option \"buonanotte\" is marked wrong, but \"buonanotte\" also means \"boa noite\" in Portuguese. The screen gives no context such as arriving, so a learner who picks it is marked wrong for a right answer.",
+          "conclusion": "[screen 4] The prompt \"boa noite\" is shown alone, and the option \"buonanotte\" is marked wrong. But \"buonanotte\" is literally \"boa noite\", the good-night said before going to sleep, and screen 2's note teaches exactly that. A learner who picks it is marked wrong for a correct translation.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 4] The prompt is only \"boa noite\", and the option \"buonanotte\" is marked wrong, but \"buonanotte\" also means \"boa noite\" in Portuguese. The screen gives no context such as arriving, so a learner who picks it is marked wrong for a right answer.",
+          "conclusion": "[screen 4] The prompt \"boa noite\" is shown alone, and the option \"buonanotte\" is marked wrong. But \"buonanotte\" is literally \"boa noite\", the good-night said before going to sleep, and screen 2's note teaches exactly that. A learner who picks it is marked wrong for a correct translation.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -12203,20 +12203,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "63f7634e6735c643c19b9cf88ba4e87dcae30b0bd38c37753e7710763d7a5440",
+      "outputHash": "1fd08af85a9eba790a5585903afde2523e907e33828a3bdd85f54a87d2fcc07e",
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /bwɔnaˈsera/. [screen 11] The listening audio \"Arrivederci, a domani\" uses \"arrivederci\" and \"a domani\", which no earlier screen teaches (KNOWN_WORDS is none). The learner cannot tell \"Até logo, até amanhã\" from \"Até amanhã, até logo\", and only one order is accepted.",
+          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /ˌbwɔnaˈsera/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /bwɔnaˈsera/. [screen 11] The listening audio \"Arrivederci, a domani\" uses \"arrivederci\" and \"a domani\", which no earlier screen teaches (KNOWN_WORDS is none). The learner cannot tell \"Até logo, até amanhã\" from \"Até amanhã, até logo\", and only one order is accepted.",
+          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /ˌbwɔnaˈsera/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /bwɔnaˈsera/. [screen 11] The listening audio \"Arrivederci, a domani\" uses \"arrivederci\" and \"a domani\", which no earlier screen teaches (KNOWN_WORDS is none). The learner cannot tell \"Até logo, até amanhã\" from \"Até amanhã, até logo\", and only one order is accepted.",
+          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /ˌbwɔnaˈsera/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -12382,20 +12382,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "55bfc0e67e9f5952a5b613ad802d16be166b5ed59f33998cb43cf32366ae9ca5",
+      "outputHash": "df398441a20b5cca06d5f8acb226fc25c60db2a1e237edae53c24c95fe9db180",
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /ˌbwɔnaˈseːra/.",
+          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /ˌbwɔnaˈsera/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /ˌbwɔnaˈseːra/.",
+          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /ˌbwɔnaˈsera/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /ˌbwɔnaˈseːra/.",
+          "conclusion": "[screen 2] The respelling “buo-na-SÉ-ra” comes out as /buonaˈsɛɾa/ when its reader says it, but the word is /ˌbwɔnaˈsera/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -12561,20 +12561,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "5148a4f1829877387b5fc9b42374cf41ae2e5a6e9a8d7ec7bdd8259bb4f3083b",
+      "outputHash": "2542bc066193a5703ac4944f4e4b7c8221766c8f6e7a9124461164b46fb8fca7",
       "steps": [
         {
-          "conclusion": "[screen 12] The prompt splits the verb in two: \"Cumpri mente a senhora Rossi de manhã.\" [screen 11] The audio \"Arrivederci, a domani\" uses \"arrivederci\" and \"a domani\", and no earlier screen teaches either one (KNOWN_WORDS is empty). The learner has no basis for building \"Até logo, até amanhã\".",
+          "conclusion": "[screen 12] The Portuguese prompt splits a word in two: \"Cumpri mente a senhora Rossi de manhã.\"",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt splits the verb in two: \"Cumpri mente a senhora Rossi de manhã.\" [screen 11] The audio \"Arrivederci, a domani\" uses \"arrivederci\" and \"a domani\", and no earlier screen teaches either one (KNOWN_WORDS is empty). The learner has no basis for building \"Até logo, até amanhã\".",
+          "conclusion": "[screen 12] The Portuguese prompt splits a word in two: \"Cumpri mente a senhora Rossi de manhã.\"",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt splits the verb in two: \"Cumpri mente a senhora Rossi de manhã.\" [screen 11] The audio \"Arrivederci, a domani\" uses \"arrivederci\" and \"a domani\", and no earlier screen teaches either one (KNOWN_WORDS is empty). The learner has no basis for building \"Até logo, até amanhã\".",
+          "conclusion": "[screen 12] The Portuguese prompt splits a word in two: \"Cumpri mente a senhora Rossi de manhã.\"",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -12740,20 +12740,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "a573fc987621b1026eadefeee55c95a28ef339c3155375e80aedda9c600c843f",
+      "outputHash": "0c9d40433a687fd59285b43db6d2675456e94e247e6fcfc06620de94cdefa4c9",
       "steps": [
         {
-          "conclusion": "[screen 12] The prompt \"Cumpri mente a senhora Rossi de manhã.\" splits the verb \"Cumprimente\" into two words, which is a Portuguese typo.",
+          "conclusion": "[screen 2] The respelling “buo-na-SÊ-ra” comes out as /buonaˈseɾa/ when its reader says it, but the word is /ˌbwɔnaˈsera/. [screen 12] The prompt splits the Portuguese verb in two: \"Cumpri mente a senhora Rossi de manhã.\"",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Cumpri mente a senhora Rossi de manhã.\" splits the verb \"Cumprimente\" into two words, which is a Portuguese typo.",
+          "conclusion": "[screen 2] The respelling “buo-na-SÊ-ra” comes out as /buonaˈseɾa/ when its reader says it, but the word is /ˌbwɔnaˈsera/. [screen 12] The prompt splits the Portuguese verb in two: \"Cumpri mente a senhora Rossi de manhã.\"",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Cumpri mente a senhora Rossi de manhã.\" splits the verb \"Cumprimente\" into two words, which is a Portuguese typo.",
+          "conclusion": "[screen 2] The respelling “buo-na-SÊ-ra” comes out as /buonaˈseɾa/ when its reader says it, but the word is /ˌbwɔnaˈsera/. [screen 12] The prompt splits the Portuguese verb in two: \"Cumpri mente a senhora Rossi de manhã.\"",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -12919,20 +12919,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "e5735aaa1bf0684d319ca01decc0657943f8aa9c460952f19d9374acba948886",
+      "outputHash": "5097879a289ad63e9e20a1951d7f7045ff4e179526e15f6325850df35dd6eb38",
       "steps": [
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed, so the informal \"¿Puedes hablar más despacio, por favor?\" is also correct. However, the extra tile \"Puedes\" is rejected.",
+          "conclusion": "[screen 10] The extra tile \"Puedes\" is marked wrong, but the prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed. \"¿Puedes hablar más despacio, por favor?\" is an equally correct translation, so a learner who builds it is marked wrong.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed, so the informal \"¿Puedes hablar más despacio, por favor?\" is also correct. However, the extra tile \"Puedes\" is rejected.",
+          "conclusion": "[screen 10] The extra tile \"Puedes\" is marked wrong, but the prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed. \"¿Puedes hablar más despacio, por favor?\" is an equally correct translation, so a learner who builds it is marked wrong.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed, so the informal \"¿Puedes hablar más despacio, por favor?\" is also correct. However, the extra tile \"Puedes\" is rejected.",
+          "conclusion": "[screen 10] The extra tile \"Puedes\" is marked wrong, but the prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed. \"¿Puedes hablar más despacio, por favor?\" is an equally correct translation, so a learner who builds it is marked wrong.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -13098,20 +13098,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "d1ac906d5959e5786f621b83dd2074eb8ff3fb3bc30e468371c8913be2ddf0fc",
+      "outputHash": "b85b8b03b506276c1183e34d46e5ae21e9ec264c1fae10a9fb4de8d9aa7a2937",
       "steps": [
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" does not say who is being addressed, so the informal \"¿Puedes hablar más despacio, por favor?\" is also a correct translation. The extra tile \"Puedes\" is still treated as wrong.",
+          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed, yet the extra tile \"Puedes\" is treated as wrong. \"¿Puedes hablar más despacio, por favor?\" is an equally correct translation, and it would be rejected.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" does not say who is being addressed, so the informal \"¿Puedes hablar más despacio, por favor?\" is also a correct translation. The extra tile \"Puedes\" is still treated as wrong.",
+          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed, yet the extra tile \"Puedes\" is treated as wrong. \"¿Puedes hablar más despacio, por favor?\" is an equally correct translation, and it would be rejected.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" does not say who is being addressed, so the informal \"¿Puedes hablar más despacio, por favor?\" is also a correct translation. The extra tile \"Puedes\" is still treated as wrong.",
+          "conclusion": "[screen 10] The prompt \"Can you speak more slowly, please?\" doesn't say who is being addressed, yet the extra tile \"Puedes\" is treated as wrong. \"¿Puedes hablar más despacio, por favor?\" is an equally correct translation, and it would be rejected.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -13277,20 +13277,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "7774f7a8ee20345d61977e9cf1a144440b5d81531c22132b219628b47f840ec8",
+      "outputHash": "cd57bce7d3b2992d058654cb94dd047af60b95a3410e7dceafde067860cccb07",
       "steps": [
         {
-          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtrɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/. [screen 3] The tip \"Say the v like a soft English b.\" tells the learner not to say the \"v\" that the respelling \"OH-trah VEHS\" shows.",
+          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtɹɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/. [screen 3] The respelling \"OH-trah VEHS\" writes a \"V\", which a US English reader says as an English [v]. Mexican Spanish has no [v] sound; \"vez\" is said with a b-sound. The tip \"Say the v like a soft English b\" then tells the learner not to say what the respelling shows.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtrɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/. [screen 3] The tip \"Say the v like a soft English b.\" tells the learner not to say the \"v\" that the respelling \"OH-trah VEHS\" shows.",
+          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtɹɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/. [screen 3] The respelling \"OH-trah VEHS\" writes a \"V\", which a US English reader says as an English [v]. Mexican Spanish has no [v] sound; \"vez\" is said with a b-sound. The tip \"Say the v like a soft English b\" then tells the learner not to say what the respelling shows.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtrɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/. [screen 3] The tip \"Say the v like a soft English b.\" tells the learner not to say the \"v\" that the respelling \"OH-trah VEHS\" shows.",
+          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtɹɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/. [screen 3] The respelling \"OH-trah VEHS\" writes a \"V\", which a US English reader says as an English [v]. Mexican Spanish has no [v] sound; \"vez\" is said with a b-sound. The tip \"Say the v like a soft English b\" then tells the learner not to say what the respelling shows.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -13456,20 +13456,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "fd216df056afb18dbafd1e4524c6051a28b78771d2ce1a04ae6367901afa5bb3",
+      "outputHash": "add5d04d6c6ede6a399c18227b581b9a946c0a49c7890055ae76b0b4101ff879",
       "steps": [
         {
-          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtɹɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/. [screen 3] The tip \"Say the v like a soft English b.\" tells the learner not to say the \"V\" that the respelling \"OH-trah VEHS\" shows. In Mexican Spanish \"vez\" has a [b]/[β] sound, not an English [v].",
+          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtɹɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtɹɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/. [screen 3] The tip \"Say the v like a soft English b.\" tells the learner not to say the \"V\" that the respelling \"OH-trah VEHS\" shows. In Mexican Spanish \"vez\" has a [b]/[β] sound, not an English [v].",
+          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtɹɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtɹɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/. [screen 3] The tip \"Say the v like a soft English b.\" tells the learner not to say the \"V\" that the respelling \"OH-trah VEHS\" shows. In Mexican Spanish \"vez\" has a [b]/[β] sound, not an English [v].",
+          "conclusion": "[screen 3] The respelling “OH-trah VEHS” comes out as /ˈoʊtɹɑ ˈvɛs/ when its reader says it, but the word is /ˈotɾa ˈβes/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -13635,20 +13635,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "6eadf786a2106e6d2b34f67ea4f34fbb4d9bc927fe0aacd159ca3c791cfcd146",
+      "outputHash": "0b98a2d67987498f300c94fb2727b1e2eea8d25b3959dba060bf22bfa614a064",
       "steps": [
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but the learner passes only by saying the fixed \"My name is Ana\". A learner who says their real name fails.",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but the targetText is fixed as \"My name is Ana\", so a learner who says their real name fails.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but the learner passes only by saying the fixed \"My name is Ana\". A learner who says their real name fails.",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but the targetText is fixed as \"My name is Ana\", so a learner who says their real name fails.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but the learner passes only by saying the fixed \"My name is Ana\". A learner who says their real name fails.",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but the targetText is fixed as \"My name is Ana\", so a learner who says their real name fails.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -13816,20 +13816,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "bb00b3c8b567275399a92f0165510f28aced9ea316c5ebf1d7f521178b3f0b11",
+      "outputHash": "a118876b3d01f0f71d5e56b2c26c59ffeccb86ce3a2c6b3024ba92b2d63925f8",
       "steps": [
         {
-          "conclusion": "[screen 3] The respelling “AIM FRAM” comes out as /ãj̃ ˈfɾɐ̃w̃/ when its reader says it, but the word is /aɪm ˈfrʌm/. [screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but targetText accepts only the fixed \"My name is Ana\".",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but the targetText accepts only the fixed sentence \"My name is Ana\".",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling “AIM FRAM” comes out as /ãj̃ ˈfɾɐ̃w̃/ when its reader says it, but the word is /aɪm ˈfrʌm/. [screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but targetText accepts only the fixed \"My name is Ana\".",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but the targetText accepts only the fixed sentence \"My name is Ana\".",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 3] The respelling “AIM FRAM” comes out as /ãj̃ ˈfɾɐ̃w̃/ when its reader says it, but the word is /aɪm ˈfrʌm/. [screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but targetText accepts only the fixed \"My name is Ana\".",
+          "conclusion": "[screen 12] The prompt \"Apresente-se usando seu nome.\" asks for the learner's own name, but the targetText accepts only the fixed sentence \"My name is Ana\".",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -13997,20 +13997,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "aa7d40c353fda4ff28db262ca37f9caae2b20266d00f337b657bc5819cd036ad",
+      "outputHash": "f222f3c490a7156b6a1dd39522f460bdce329bf647fcdb1181dc369fd4dacb53",
       "steps": [
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" shows the answer: only the option \"A\" matches it by sight among \"A\", \"B\", \"C\" and \"D\", so a learner gets it right without knowing any English.",
+          "conclusion": "[screen 6] The prompt \"a letra A\" shows the answer: among the options \"A\", \"B\", \"C\" and \"D\", only \"A\" matches it by sight, so the learner needs no English to answer.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" shows the answer: only the option \"A\" matches it by sight among \"A\", \"B\", \"C\" and \"D\", so a learner gets it right without knowing any English.",
+          "conclusion": "[screen 6] The prompt \"a letra A\" shows the answer: among the options \"A\", \"B\", \"C\" and \"D\", only \"A\" matches it by sight, so the learner needs no English to answer.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 6] The prompt \"a letra A\" shows the answer: only the option \"A\" matches it by sight among \"A\", \"B\", \"C\" and \"D\", so a learner gets it right without knowing any English.",
+          "conclusion": "[screen 6] The prompt \"a letra A\" shows the answer: among the options \"A\", \"B\", \"C\" and \"D\", only \"A\" matches it by sight, so the learner needs no English to answer.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -14178,20 +14178,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "bf3298cbe5ec5b4306fe0b8a6992bd4a64de94eee96a16e7a1ff706e3f99f9f7",
+      "outputHash": "4bd08bc42a34fdc75e60f134f86d1f3836ddcf5c47e171c0bc48f3d443e99281",
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling “NAIS tu MIT iu” comes out as /ˈnajs tu ˈmit iw/ when its reader says it, but the word is /ˈnaɪs tə ˈmit ju/. [screen 6] The prompt \"a letra A\" shows the answer: only the option \"A\" matches it by sight among \"A\", \"B\", \"C\", \"D\", so the learner needs no English to answer.",
+          "conclusion": "[screen 3] The respelling “AIM FRAM” comes out as /ãj̃ fɾɐ̃w̃/ when its reader says it, but the word is /aɪm frʌm/. [screen 6] The prompt \"a letra A\" already shows the answer: only the option \"A\" matches it by sight among \"A\", \"B\", \"C\", \"D\", so learners get it right without knowing any English.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “NAIS tu MIT iu” comes out as /ˈnajs tu ˈmit iw/ when its reader says it, but the word is /ˈnaɪs tə ˈmit ju/. [screen 6] The prompt \"a letra A\" shows the answer: only the option \"A\" matches it by sight among \"A\", \"B\", \"C\", \"D\", so the learner needs no English to answer.",
+          "conclusion": "[screen 3] The respelling “AIM FRAM” comes out as /ãj̃ fɾɐ̃w̃/ when its reader says it, but the word is /aɪm frʌm/. [screen 6] The prompt \"a letra A\" already shows the answer: only the option \"A\" matches it by sight among \"A\", \"B\", \"C\", \"D\", so learners get it right without knowing any English.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “NAIS tu MIT iu” comes out as /ˈnajs tu ˈmit iw/ when its reader says it, but the word is /ˈnaɪs tə ˈmit ju/. [screen 6] The prompt \"a letra A\" shows the answer: only the option \"A\" matches it by sight among \"A\", \"B\", \"C\", \"D\", so the learner needs no English to answer.",
+          "conclusion": "[screen 3] The respelling “AIM FRAM” comes out as /ãj̃ fɾɐ̃w̃/ when its reader says it, but the word is /aɪm frʌm/. [screen 6] The prompt \"a letra A\" already shows the answer: only the option \"A\" matches it by sight among \"A\", \"B\", \"C\", \"D\", so learners get it right without knowing any English.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -14359,20 +14359,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b095c94fdc181d293af572254baca69911c73d5d748acdc3cf4fa2214f2044d2",
+      "outputHash": "08a1e7480d53d0249f9dcafe1af513b73176d3b2db034f0d0b11383c2bd9548b",
       "steps": [
         {
-          "conclusion": "[screen 8] The Portuguese instruction has a typo: \"Comple te\" splits the word in two.",
+          "conclusion": "[screen 8] The Portuguese instruction has a typo: \"Comple te\" is split in two.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The Portuguese instruction has a typo: \"Comple te\" splits the word in two.",
+          "conclusion": "[screen 8] The Portuguese instruction has a typo: \"Comple te\" is split in two.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The Portuguese instruction has a typo: \"Comple te\" splits the word in two.",
+          "conclusion": "[screen 8] The Portuguese instruction has a typo: \"Comple te\" is split in two.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -14540,20 +14540,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f931813a1f283c94e5a81c836d84190c5913d9f5f6b4dd31baa4d5856d297214",
+      "outputHash": "4f703cdaa354014f699446b0a78fb1eb724de5bbc5c47ecb7f755c0a22883a50",
       "steps": [
         {
-          "conclusion": "[screen 8] The Portuguese instruction has a typo: the word \"Complete\" is split in two in \"Comple te para dizer que você é do Brasil.\"",
+          "conclusion": "[screen 8] The Portuguese instruction has a typo that splits a word: \"Comple te para dizer que você é do Brasil.\"",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The Portuguese instruction has a typo: the word \"Complete\" is split in two in \"Comple te para dizer que você é do Brasil.\"",
+          "conclusion": "[screen 8] The Portuguese instruction has a typo that splits a word: \"Comple te para dizer que você é do Brasil.\"",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The Portuguese instruction has a typo: the word \"Complete\" is split in two in \"Comple te para dizer que você é do Brasil.\"",
+          "conclusion": "[screen 8] The Portuguese instruction has a typo that splits a word: \"Comple te para dizer que você é do Brasil.\"",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -14721,20 +14721,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "078536360b945a769be781c7405c409cd0375265ab143cd48c124b4a2ce92a4f",
+      "outputHash": "95062ce3c3df217829ed2cc8a107695b2b04a24e56a35d860bd781d168269898",
       "steps": [
         {
-          "conclusion": "[screen 12] Reply-3 \"¿Puede habla más despacio, por favor?\" has a grammar error (\"habla\" instead of \"hablar\"), but its translation \"Can you speak more slowly, please?\" is a correct sentence, so the learner reads a fine sentence where the reply has an error.",
+          "conclusion": "[screen 12] Wrong reply-3 \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects its mistake. The learner reads a correct sentence even though the reply has an error.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] Reply-3 \"¿Puede habla más despacio, por favor?\" has a grammar error (\"habla\" instead of \"hablar\"), but its translation \"Can you speak more slowly, please?\" is a correct sentence, so the learner reads a fine sentence where the reply has an error.",
+          "conclusion": "[screen 12] Wrong reply-3 \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects its mistake. The learner reads a correct sentence even though the reply has an error.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] Reply-3 \"¿Puede habla más despacio, por favor?\" has a grammar error (\"habla\" instead of \"hablar\"), but its translation \"Can you speak more slowly, please?\" is a correct sentence, so the learner reads a fine sentence where the reply has an error.",
+          "conclusion": "[screen 12] Wrong reply-3 \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects its mistake. The learner reads a correct sentence even though the reply has an error.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -14941,20 +14941,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ae045a1271ba51895c76cba826f5ed1029f7349c227f2067a8faa6ec0a6be994",
+      "outputHash": "5ebf936f94930b5b48782ea1af97b2986f40380e458c7b883b45ae5cceaafa22",
       "steps": [
         {
-          "conclusion": "[screen 12] Reply-3 \"¿Puede habla más despacio, por favor?\" is ungrammatical, but its translation \"Can you speak more slowly, please?\" is a correct sentence, so the learner reads a fine sentence where the reply has an error.",
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects its mistake, so the learner reads a correct sentence for an incorrect reply.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] Reply-3 \"¿Puede habla más despacio, por favor?\" is ungrammatical, but its translation \"Can you speak more slowly, please?\" is a correct sentence, so the learner reads a fine sentence where the reply has an error.",
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects its mistake, so the learner reads a correct sentence for an incorrect reply.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 12] Reply-3 \"¿Puede habla más despacio, por favor?\" is ungrammatical, but its translation \"Can you speak more slowly, please?\" is a correct sentence, so the learner reads a fine sentence where the reply has an error.",
+          "conclusion": "[screen 12] The wrong reply \"¿Puede habla más despacio, por favor?\" has the translation \"Can you speak more slowly, please?\", which corrects its mistake, so the learner reads a correct sentence for an incorrect reply.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -15161,20 +15161,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "7e859bd27a8fe81af7050bc348a4c7cc67f996d99bc78bfdc5013600ed44a4b8",
+      "outputHash": "f2e4d83dd40e7c9025cd0843aa6bbb3cf73b5c7bb3db5efb9441e48897615062",
       "steps": [
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is not a real word; it splits the Italian verb form \"grandinava\" in two.",
+          "conclusion": "[screen 8] The option \"grand inava\" is not a real Italian form. It is the word \"grandinava\" wrongly split in two.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is not a real word; it splits the Italian verb form \"grandinava\" in two.",
+          "conclusion": "[screen 8] The option \"grand inava\" is not a real Italian form. It is the word \"grandinava\" wrongly split in two.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is not a real word; it splits the Italian verb form \"grandinava\" in two.",
+          "conclusion": "[screen 8] The option \"grand inava\" is not a real Italian form. It is the word \"grandinava\" wrongly split in two.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -15340,20 +15340,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "0091deb1594e339ad50d384f3e8cbf0c04b3d3afc6732b431f88b1d8087a8c72",
+      "outputHash": "92bb19e10e3216f513b0fc87bde64f22dd802cc90786b791ebbead53f27604fc",
       "steps": [
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is not a real Italian word; the verb form is split in two.",
+          "conclusion": "[screen 8] The distractor \"grand inava\" is not a real Italian word; it splits the verb form in two.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is not a real Italian word; the verb form is split in two.",
+          "conclusion": "[screen 8] The distractor \"grand inava\" is not a real Italian word; it splits the verb form in two.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 8] The option \"grand inava\" is not a real Italian word; the verb form is split in two.",
+          "conclusion": "[screen 8] The distractor \"grand inava\" is not a real Italian word; it splits the verb form in two.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -15519,7 +15519,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "741698b6b5d1540f93a55a7d69f036ae8107da6c0e60d8e01365be23c6e1bdad",
+      "outputHash": "2f1eed78be7cd227a336002db67404c2c65e9ffa9178134574d4a7ea05020b21",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -15665,7 +15665,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "2afee1ac62b689fd064fe5514a5849ef2f2f0fae77e0e3a141cc5a7a4b867d10",
+      "outputHash": "d4c2cc9ceb2696a99306785a237954ebb72521939177640794c733628b81054f",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -15811,7 +15811,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "a19388d609c7867723631055e6359bf116973c1e3e11551f7c24f9237e05e07a",
+      "outputHash": "3e3e2895bd65b1c9d2c6f004aa50d20c6a32ec0e3f4724c0fa546e88257a485b",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -15849,13 +15849,13 @@
               }
             ],
             "summary": [
-              "«This is my mother» presenta a tu mamá."
+              "«This is my mother» presenta a tu madre."
             ],
             "tip": {
               "examples": [
                 {
                   "sentence": "This is my father",
-                  "translation": "Este es mi papá"
+                  "translation": "Este es mi padre"
                 },
                 {
                   "sentence": "This is my sister",
@@ -15867,13 +15867,12 @@
             },
             "writing": {
               "answers": [
-                "This is my mother.",
-                "This is my mom."
+                "This is my mother."
               ],
               "keyPoints": [
                 "Usa «this is»"
               ],
-              "prompt": "Escribe en inglés: «Esta es mi mamá.»"
+              "prompt": "Escribe en inglés: «Esta es mi madre.»"
             },
             "dialogue": null,
             "patternTable": null,
@@ -15886,10 +15885,10 @@
                 ],
                 "explanation": "«This is» presenta a una persona, igual que «esta es», y no cambia para un hombre.",
                 "sentence": "This is my mother",
-                "speakingPrompt": "Presenta a tu mamá.",
-                "translation": "Esta es mi mamá",
+                "speakingPrompt": "Presenta a tu madre.",
+                "translation": "Esta es mi madre",
                 "translationDistractors": [
-                  "papá",
+                  "padre",
                   "son"
                 ]
               }
@@ -15905,7 +15904,7 @@
                 ],
                 "pronunciation": "mai MA-der",
                 "tip": "La «th» de «mother» suena como la d suave de «nada», con la punta de la lengua entre los dientes.",
-                "translation": "mi mamá",
+                "translation": "mi madre",
                 "word": "my mother"
               },
               {
@@ -15926,7 +15925,7 @@
           "writer": {
             "learnerLanguage": "es",
             "lessonCanDo": "Presentar a una persona de tu familia",
-            "lessonDescription": "Presenta a tu mamá y di cómo es",
+            "lessonDescription": "Presenta a tu madre y di cómo es",
             "lessonTitle": "Presentar a tu familia",
             "level": "A1",
             "targetLanguage": "en",
@@ -15941,24 +15940,24 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "fail"
+        "predicted": "pass"
       },
-      "outputHash": "f23e80d86a9dd136d73c06d700e06f2814ccf1e3e1c0675dfffd464c77bb173c",
+      "outputHash": "f4cf6234ccd47d55534047a651049d86eef5e9607502d9b91965ccb113ecb401",
       "steps": [
         {
-          "conclusion": "[screen 8] The prompt \"Presenta a tu mamá.\" with translation \"Esta es mi mamá\" only accepts targetText \"This is my mother\". \"This is my mom\" is an equally correct (and more natural) rendering of \"mamá\", and screen 9 accepts it, yet here it would be marked wrong.",
+          "conclusion": "No blocking issues.",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 8] The prompt \"Presenta a tu mamá.\" with translation \"Esta es mi mamá\" only accepts targetText \"This is my mother\". \"This is my mom\" is an equally correct (and more natural) rendering of \"mamá\", and screen 9 accepts it, yet here it would be marked wrong.",
+          "conclusion": "No blocking issues.",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 8] The prompt \"Presenta a tu mamá.\" with translation \"Esta es mi mamá\" only accepts targetText \"This is my mother\". \"This is my mom\" is an equally correct (and more natural) rendering of \"mamá\", and screen 9 accepts it, yet here it would be marked wrong.",
+          "conclusion": "No blocking issues.",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
@@ -15981,13 +15980,13 @@
               }
             ],
             "summary": [
-              "«This is my mother» presenta a tu mamá."
+              "«This is my mother» presenta a tu madre."
             ],
             "tip": {
               "examples": [
                 {
                   "sentence": "This is my father",
-                  "translation": "Este es mi papá"
+                  "translation": "Este es mi padre"
                 },
                 {
                   "sentence": "This is my sister",
@@ -15999,13 +15998,12 @@
             },
             "writing": {
               "answers": [
-                "This is my mother.",
-                "This is my mom."
+                "This is my mother."
               ],
               "keyPoints": [
                 "Usa «this is»"
               ],
-              "prompt": "Escribe en inglés: «Esta es mi mamá.»"
+              "prompt": "Escribe en inglés: «Esta es mi madre.»"
             },
             "dialogue": null,
             "patternTable": null,
@@ -16018,10 +16016,10 @@
                 ],
                 "explanation": "«This is» presenta a una persona, igual que «esta es», y no cambia para un hombre.",
                 "sentence": "This is my mother",
-                "speakingPrompt": "Presenta a tu mamá.",
-                "translation": "Esta es mi mamá",
+                "speakingPrompt": "Presenta a tu madre.",
+                "translation": "Esta es mi madre",
                 "translationDistractors": [
-                  "papá",
+                  "padre",
                   "son"
                 ]
               }
@@ -16037,7 +16035,7 @@
                 ],
                 "pronunciation": "mai MA-der",
                 "tip": "La «th» de «mother» suena como la d suave de «nada», con la punta de la lengua entre los dientes.",
-                "translation": "mi mamá",
+                "translation": "mi madre",
                 "word": "my mother"
               },
               {
@@ -16058,7 +16056,7 @@
           "writer": {
             "learnerLanguage": "es",
             "lessonCanDo": "Presentar a una persona de tu familia",
-            "lessonDescription": "Presenta a tu mamá y di cómo es",
+            "lessonDescription": "Presenta a tu madre y di cómo es",
             "lessonTitle": "Presentar a tu familia",
             "level": "A1",
             "targetLanguage": "en",
@@ -16075,7 +16073,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "48ff96dadcc3b17439708f0ac7115c1c0c5f425ab3046c737b1c919cb3eea44c",
+      "outputHash": "f22ca26a2b4e06ebad4226804ec669e26bc5e69e25a115a402a884c9f2bd36be",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -16234,7 +16232,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "47b8df77e1835bd24e2962a58d84c9fc29ee16ac0c1ddf83dfed747aa69d921f",
+      "outputHash": "3b759c85d83bb8f15678f947d3f61d23febc4c5850bd6a4e17eb83f370ee2dea",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -16393,7 +16391,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "1b543c11700711584070801e1d4fcb7036428eb1c75fe2a46050a3d8809e9a38",
+      "outputHash": "f94c97f97b9c0f8ce242c771438a678ed30d1a83614fa2b8040fbb7abcb86d38",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -16526,7 +16524,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "34192efa5007ee00479c0f29d0d266e046bc7f9ddf9c821898d701b3c153ff6e",
+      "outputHash": "9121b30ac4e331acad0f744050dadcc77b5787a18462f2b24065dc1d9a2ae4f4",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -16657,24 +16655,24 @@
     {
       "classification": {
         "expected": "pass",
-        "predicted": "fail"
+        "predicted": "pass"
       },
-      "outputHash": "b999f6f11fb969aeb87ac49df35ff990ead361f29601b0a000de2cff65108ba1",
+      "outputHash": "5fd515e692ded162f0870eabb8d19b3f21d8ba68f0e4efb2e55d79a16d0faa51",
       "steps": [
         {
-          "conclusion": "[screen 5] The rule says to start with \"I want\" (\"önce `I want` de\"), but the example \"`We want jam`: Reçel istiyoruz\" does not follow it. It uses \"We want\" without explaining it.",
+          "conclusion": "No blocking issues.",
           "kind": "majorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 5] The rule says to start with \"I want\" (\"önce `I want` de\"), but the example \"`We want jam`: Reçel istiyoruz\" does not follow it. It uses \"We want\" without explaining it.",
+          "conclusion": "No blocking issues.",
           "kind": "minorErrors",
-          "score": 6
+          "score": 10
         },
         {
-          "conclusion": "[screen 5] The rule says to start with \"I want\" (\"önce `I want` de\"), but the example \"`We want jam`: Reçel istiyoruz\" does not follow it. It uses \"We want\" without explaining it.",
+          "conclusion": "No blocking issues.",
           "kind": "potentialImprovements",
-          "score": 6
+          "score": 10
         }
       ],
       "testCase": {
@@ -16706,8 +16704,8 @@
                   "translation": "Tereyağı istiyorum"
                 },
                 {
-                  "sentence": "We want jam",
-                  "translation": "Reçel istiyoruz"
+                  "sentence": "I want bread",
+                  "translation": "Ekmek istiyorum"
                 }
               ],
               "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.",
@@ -16791,7 +16789,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "bf06b8198e010fe0a2cecc96eb120b5f6894b91bd3e0660e1fa185dba36ae6bc",
+      "outputHash": "a01f7a2123fa9c111f66be3818e6017f746d5ea40432a7a7031dbd217e676227",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -16838,8 +16836,8 @@
                   "translation": "Tereyağı istiyorum"
                 },
                 {
-                  "sentence": "We want jam",
-                  "translation": "Reçel istiyoruz"
+                  "sentence": "I want bread",
+                  "translation": "Ekmek istiyorum"
                 }
               ],
               "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.",
@@ -16923,7 +16921,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "7bd643a8de0010d5c817f462786bd89cd955564c515f0a6044d41bd8f2f2c232",
+      "outputHash": "a770c06a9eb4f18b2125558d2d8ad5c4a7f2c2e6705faf5390d10eb7e67e8639",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -17055,7 +17053,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "736cfb1e6baac515b4593f5fb1516fff3be1cbe5a97482bf64bfcabd3448049b",
+      "outputHash": "9e4ee173d9cf26277970844248641a2dae41d267253ae8e3c325546dd313529b",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -17187,7 +17185,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "f12a8f616d24259198efa0925d4324e0f55b41bf11a18b13522b49faf89515da",
+      "outputHash": "075456d66365e1342114ced6ec87af1c658fee131a6f228f8304f3f24f6ab358",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -17319,7 +17317,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "2f09f73bbcacbda44d08920d7e44ae1dbdac8cbe8e45d5afda453594b7d8940f",
+      "outputHash": "7039d1e268f0b5adacecfd54e178e448a063b99040685fe2382eadc572f4ae17",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -17451,7 +17449,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "c1fd48491e6969000df18d1a3d5867b460fa801ff913a136472d2a14ecfe539a",
+      "outputHash": "d301cf13a3d243484fc815de8a4b3fba05a176b414a00fe1e8ce40bca8bdb5f7",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -17584,7 +17582,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "318192f860b4adeec2d1c97139ae8713811b19d3cffb9be4de8424a51af78aa5",
+      "outputHash": "f96093c68feb5fd2128ad7c5d74ffe186e904903b46cd108343330190790b4cb",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -17717,7 +17715,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "07ee11c57408bc1a8c5d464d41877dcd293d0ac00d86f1f9277db473431e0221",
+      "outputHash": "b976569edb03e7e047797496c4e81abc800f2877aa6e351e43cc22d54c73336c",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -17850,7 +17848,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "400a52d71faf0c4e6ba6acb4e9878eda11becc77b2cb885a9ed8fcd29d2266e4",
+      "outputHash": "87648a571278738907258f9ea2536fabbfe9c40a4a015745075d1554ce088c66",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -17983,7 +17981,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "c8617162fcee45562c957445025975947d0b0ff7fce81d10434a1e344e2822f3",
+      "outputHash": "2e47dbd2afce228ba39bb59019184c58fdb234a62813d7f91c6c1acfd07b06ad",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -18117,7 +18115,7 @@
         "expected": "pass",
         "predicted": "pass"
       },
-      "outputHash": "a3e4e44af95522f66d4162bf3298c5833fffa3755aae8d23e5139696b502a6b6",
+      "outputHash": "27762957c4dcc2d5accf63382a786e329947f6755d7eb9954df59bf5b2c2ac72",
       "steps": [
         {
           "conclusion": "No blocking issues.",
@@ -18251,20 +18249,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "e5698c2d2504ec8d50649d2fc492c92afe7cc53f24264932d834ba9eaf6ee582",
+      "outputHash": "f2362a41d2731dd269532b29cc19b6717809f30e1e38cefa1e28e9db1e159fba",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbɹʌðɚ/.",
+          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbrʌðɚ/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbɹʌðɚ/.",
+          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbrʌðɚ/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbɹʌðɚ/.",
+          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbrʌðɚ/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -18398,20 +18396,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "216f223bb922fdb8f5faec9fddd65a95c625b539bc357d05c80dee5f8d2a43d1",
+      "outputHash": "c78cfa44ff45106c2a4c28f250510fcacfd4710ea4b8ef0ae667b30e93ae7445",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbɹʌðɚ/.",
+          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbrʌðɚ/. [screen 1] The respelling \"mai BRÂ-ther\" keeps \"th\" for the voiced \"th\" of \"brother\". A Brazilian reader says a written \"th\" as \"t\". The voiced sound should be written \"d\", which is also the sound the tip itself starts from.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbɹʌðɚ/.",
+          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbrʌðɚ/. [screen 1] The respelling \"mai BRÂ-ther\" keeps \"th\" for the voiced \"th\" of \"brother\". A Brazilian reader says a written \"th\" as \"t\". The voiced sound should be written \"d\", which is also the sound the tip itself starts from.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbɹʌðɚ/.",
+          "conclusion": "[screen 1] The respelling “mai BRÂ-ther” comes out as /maj ˈbɾɐ.teɾ/ when its reader says it, but the word is /maɪ ˈbrʌðɚ/. [screen 1] The respelling \"mai BRÂ-ther\" keeps \"th\" for the voiced \"th\" of \"brother\". A Brazilian reader says a written \"th\" as \"t\". The voiced sound should be written \"d\", which is also the sound the tip itself starts from.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -18545,7 +18543,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "54eabc44a0b696de975c83b67b76ef70dfa6a5866051ffa83d02a812d50c6c40",
+      "outputHash": "f68351de9725ae353fd4da2d45f694313034dc3b08cc42d6992f133a25ae77ec",
       "steps": [
         {
           "conclusion": "[screen 3] The respelling “FÊRZ-dei” comes out as /ˈfeɾz.dej/ when its reader says it, but the word is /ˈθɝzdeɪ/.",
@@ -18692,7 +18690,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "d2ff6434c59e757481b716dbbe16cc88fcd8c23766b29d5f3daa6cb4dde9e4a0",
+      "outputHash": "292a9fce9d5664cc6a861f8f711bcd2e0a430803971324f43dd811e23fab5a90",
       "steps": [
         {
           "conclusion": "[screen 3] The respelling “FÊRZ-dei” comes out as /ˈfeɾz.dej/ when its reader says it, but the word is /ˈθɝzdeɪ/.",
@@ -18839,20 +18837,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "59ae493aa57c09b4a8f13217c4df48b53ea46e800a8dd37be05ccebef0454017",
+      "outputHash": "664fab5a0fabeee6c535cf55ac546eb92115f616cafb580e3f78e70ac31d494e",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “mai MA-ther” comes out as /[mai ˈma.teɾ]/ when its reader says it, but the word is //maɪ ˈmʌðɚ//.",
+          "conclusion": "[screen 1] The respelling “mai MA-ther” comes out as /maj ˈma.teɾ/ when its reader says it, but the word is /maɪ ˈmʌðɚ/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “mai MA-ther” comes out as /[mai ˈma.teɾ]/ when its reader says it, but the word is //maɪ ˈmʌðɚ//.",
+          "conclusion": "[screen 1] The respelling “mai MA-ther” comes out as /maj ˈma.teɾ/ when its reader says it, but the word is /maɪ ˈmʌðɚ/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “mai MA-ther” comes out as /[mai ˈma.teɾ]/ when its reader says it, but the word is //maɪ ˈmʌðɚ//.",
+          "conclusion": "[screen 1] The respelling “mai MA-ther” comes out as /maj ˈma.teɾ/ when its reader says it, but the word is /maɪ ˈmʌðɚ/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -18878,13 +18876,13 @@
               }
             ],
             "summary": [
-              "«This is my mother» presenta a tu mamá."
+              "«This is my mother» presenta a tu madre."
             ],
             "tip": {
               "examples": [
                 {
                   "sentence": "This is my father",
-                  "translation": "Este es mi papá"
+                  "translation": "Este es mi padre"
                 },
                 {
                   "sentence": "This is my sister",
@@ -18896,13 +18894,12 @@
             },
             "writing": {
               "answers": [
-                "This is my mother.",
-                "This is my mom."
+                "This is my mother."
               ],
               "keyPoints": [
                 "Usa «this is»"
               ],
-              "prompt": "Escribe en inglés: «Esta es mi mamá.»"
+              "prompt": "Escribe en inglés: «Esta es mi madre.»"
             },
             "dialogue": null,
             "patternTable": null,
@@ -18915,10 +18912,10 @@
                 ],
                 "explanation": "«This is» presenta a una persona, igual que «esta es», y no cambia para un hombre.",
                 "sentence": "This is my mother",
-                "speakingPrompt": "Presenta a tu mamá.",
-                "translation": "Esta es mi mamá",
+                "speakingPrompt": "Presenta a tu madre.",
+                "translation": "Esta es mi madre",
                 "translationDistractors": [
-                  "papá",
+                  "padre",
                   "son"
                 ]
               }
@@ -18934,7 +18931,7 @@
                 ],
                 "pronunciation": "mai MA-ther",
                 "tip": "La «th» de «mother» suena como la d suave de «nada», con la punta de la lengua entre los dientes.",
-                "translation": "mi mamá",
+                "translation": "mi madre",
                 "word": "my mother"
               },
               {
@@ -18955,7 +18952,7 @@
           "writer": {
             "learnerLanguage": "es",
             "lessonCanDo": "Presentar a una persona de tu familia",
-            "lessonDescription": "Presenta a tu mamá y di cómo es",
+            "lessonDescription": "Presenta a tu madre y di cómo es",
             "lessonTitle": "Presentar a tu familia",
             "level": "A1",
             "targetLanguage": "en",
@@ -18972,7 +18969,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "de3206b28a4f5863015256571af466ebf860632d19bc42352e1cd3af19a17b34",
+      "outputHash": "af72a1d3f95b6aca570c99d0a279fafd75cabdb90efa0300ce2e4b0a906dfbb2",
       "steps": [
         {
           "conclusion": "[screen 1] The respelling “mai MA-ther” comes out as /mai ˈma.teɾ/ when its reader says it, but the word is /maɪ ˈmʌðɚ/.",
@@ -19011,13 +19008,13 @@
               }
             ],
             "summary": [
-              "«This is my mother» presenta a tu mamá."
+              "«This is my mother» presenta a tu madre."
             ],
             "tip": {
               "examples": [
                 {
                   "sentence": "This is my father",
-                  "translation": "Este es mi papá"
+                  "translation": "Este es mi padre"
                 },
                 {
                   "sentence": "This is my sister",
@@ -19029,13 +19026,12 @@
             },
             "writing": {
               "answers": [
-                "This is my mother.",
-                "This is my mom."
+                "This is my mother."
               ],
               "keyPoints": [
                 "Usa «this is»"
               ],
-              "prompt": "Escribe en inglés: «Esta es mi mamá.»"
+              "prompt": "Escribe en inglés: «Esta es mi madre.»"
             },
             "dialogue": null,
             "patternTable": null,
@@ -19048,10 +19044,10 @@
                 ],
                 "explanation": "«This is» presenta a una persona, igual que «esta es», y no cambia para un hombre.",
                 "sentence": "This is my mother",
-                "speakingPrompt": "Presenta a tu mamá.",
-                "translation": "Esta es mi mamá",
+                "speakingPrompt": "Presenta a tu madre.",
+                "translation": "Esta es mi madre",
                 "translationDistractors": [
-                  "papá",
+                  "padre",
                   "son"
                 ]
               }
@@ -19067,7 +19063,7 @@
                 ],
                 "pronunciation": "mai MA-ther",
                 "tip": "La «th» de «mother» suena como la d suave de «nada», con la punta de la lengua entre los dientes.",
-                "translation": "mi mamá",
+                "translation": "mi madre",
                 "word": "my mother"
               },
               {
@@ -19088,7 +19084,7 @@
           "writer": {
             "learnerLanguage": "es",
             "lessonCanDo": "Presentar a una persona de tu familia",
-            "lessonDescription": "Presenta a tu mamá y di cómo es",
+            "lessonDescription": "Presenta a tu madre y di cómo es",
             "lessonTitle": "Presentar a tu familia",
             "level": "A1",
             "targetLanguage": "en",
@@ -19105,7 +19101,565 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "ae34f4c8d42579cf4a131eb1dccbf2662db2609271d913d5937b73f2c1e4e096",
+      "outputHash": "c67a0e4221f726ac128125171fca676aa2ae07a8f74df579d1e7d30fa198ed48",
+      "steps": [
+        {
+          "conclusion": "[screen 3] The respelling \"THÊRZ-dei\" keeps \"TH\" for the voiceless th sound, which a Brazilian reader can't spell and will say as \"t\". The card's `tip` is null, so nothing explains how to make the sound.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] The respelling \"THÊRZ-dei\" keeps \"TH\" for the voiceless th sound, which a Brazilian reader can't spell and will say as \"t\". The card's `tip` is null, so nothing explains how to make the sound.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] The respelling \"THÊRZ-dei\" keeps \"TH\" for the voiceless th sound, which a Brazilian reader can't spell and will say as \"t\". The card's `tip` is null, so nothing explains how to make the sound.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 3,
+          "verdict": "fail"
+        },
+        "id": "pt-en-respelling-kept-th-without-tip-1",
+        "userInput": {
+          "lesson": {
+            "practice": [
+              {
+                "answer": "on",
+                "distractors": [
+                  "in",
+                  "at"
+                ],
+                "feedback": "Com dias da semana, use “on”: “on Thursday”.",
+                "question": null,
+                "template": "We work together [BLANK] Thursday."
+              }
+            ],
+            "summary": [
+              "“My brother and I work together” conta que você trabalha com seu irmão."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "I work on Thursday",
+                  "translation": "Eu trabalho na quinta-feira"
+                },
+                {
+                  "sentence": "We cook on Sunday",
+                  "translation": "Nós cozinhamos no domingo"
+                }
+              ],
+              "text": "Para dizer em que dia algo acontece, use `on` antes do dia da semana, que sempre começa com letra maiúscula em inglês.",
+              "title": "“On” com os dias da semana"
+            },
+            "writing": {
+              "answers": [
+                "My brother and I work together.",
+                "I work together with my brother."
+              ],
+              "keyPoints": [
+                "Usa “work” sem “s”"
+              ],
+              "prompt": "Escreva em inglês: “Meu irmão e eu trabalhamos juntos.”"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "works",
+                  "in"
+                ],
+                "explanation": "“Together” vem depois do verbo, como “juntos” em português.",
+                "sentence": "My brother and I work together",
+                "speakingPrompt": "Conte que você e seu irmão trabalham juntos.",
+                "translation": "Meu irmão e eu trabalhamos juntos",
+                "translationDistractors": [
+                  "trabalha",
+                  "minha"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "my sister",
+                  "my father",
+                  "my friend"
+                ],
+                "pronunciation": "mai BRÂ-der",
+                "tip": "No “th” de “brother”, comece pelo som de d e encoste a ponta da língua nos dentes de cima, deixando o ar passar.",
+                "translation": "meu irmão",
+                "word": "my brother"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "alone",
+                  "always",
+                  "again"
+                ],
+                "pronunciation": "ta-GUÉ-der",
+                "tip": "Faça o d de “der” mais suave, com a ponta da língua encostada nos dentes de cima.",
+                "translation": "juntos",
+                "word": "together"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "Tuesday",
+                  "Friday",
+                  "Sunday"
+                ],
+                "pronunciation": "THÊRZ-dei",
+                "tip": null,
+                "translation": "quinta-feira",
+                "word": "Thursday"
+              }
+            ]
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Contar com quem você trabalha e em que dia",
+            "lessonDescription": "Diga com quem da família você trabalha e quando",
+            "lessonTitle": "Trabalhando em família",
+            "level": "A1",
+            "targetLanguage": "en",
+            "unitCanDos": [
+              "Falar da família",
+              "Falar da semana"
+            ],
+            "unitTitle": "Família e rotina"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "d2f4bef0dc4d1a809326fa18ef6d3da269b8726370b1e5329fee682a9ecaa891",
+      "steps": [
+        {
+          "conclusion": "[screen 3] The respelling \"THÊRZ-dei\" keeps \"TH\" for the voiceless th sound, which a Brazilian reader says as \"t\", but the card's tip is null. Nothing tells the learner how to make the sound.",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] The respelling \"THÊRZ-dei\" keeps \"TH\" for the voiceless th sound, which a Brazilian reader says as \"t\", but the card's tip is null. Nothing tells the learner how to make the sound.",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 3] The respelling \"THÊRZ-dei\" keeps \"TH\" for the voiceless th sound, which a Brazilian reader says as \"t\", but the card's tip is null. Nothing tells the learner how to make the sound.",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 3,
+          "verdict": "fail"
+        },
+        "id": "pt-en-respelling-kept-th-without-tip-2",
+        "userInput": {
+          "lesson": {
+            "practice": [
+              {
+                "answer": "on",
+                "distractors": [
+                  "in",
+                  "at"
+                ],
+                "feedback": "Com dias da semana, use “on”: “on Thursday”.",
+                "question": null,
+                "template": "We work together [BLANK] Thursday."
+              }
+            ],
+            "summary": [
+              "“My brother and I work together” conta que você trabalha com seu irmão."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "I work on Thursday",
+                  "translation": "Eu trabalho na quinta-feira"
+                },
+                {
+                  "sentence": "We cook on Sunday",
+                  "translation": "Nós cozinhamos no domingo"
+                }
+              ],
+              "text": "Para dizer em que dia algo acontece, use `on` antes do dia da semana, que sempre começa com letra maiúscula em inglês.",
+              "title": "“On” com os dias da semana"
+            },
+            "writing": {
+              "answers": [
+                "My brother and I work together.",
+                "I work together with my brother."
+              ],
+              "keyPoints": [
+                "Usa “work” sem “s”"
+              ],
+              "prompt": "Escreva em inglês: “Meu irmão e eu trabalhamos juntos.”"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "works",
+                  "in"
+                ],
+                "explanation": "“Together” vem depois do verbo, como “juntos” em português.",
+                "sentence": "My brother and I work together",
+                "speakingPrompt": "Conte que você e seu irmão trabalham juntos.",
+                "translation": "Meu irmão e eu trabalhamos juntos",
+                "translationDistractors": [
+                  "trabalha",
+                  "minha"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "my sister",
+                  "my father",
+                  "my friend"
+                ],
+                "pronunciation": "mai BRÂ-der",
+                "tip": "No “th” de “brother”, comece pelo som de d e encoste a ponta da língua nos dentes de cima, deixando o ar passar.",
+                "translation": "meu irmão",
+                "word": "my brother"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "alone",
+                  "always",
+                  "again"
+                ],
+                "pronunciation": "ta-GUÉ-der",
+                "tip": "Faça o d de “der” mais suave, com a ponta da língua encostada nos dentes de cima.",
+                "translation": "juntos",
+                "word": "together"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "Tuesday",
+                  "Friday",
+                  "Sunday"
+                ],
+                "pronunciation": "THÊRZ-dei",
+                "tip": null,
+                "translation": "quinta-feira",
+                "word": "Thursday"
+              }
+            ]
+          },
+          "writer": {
+            "learnerLanguage": "pt",
+            "lessonCanDo": "Contar com quem você trabalha e em que dia",
+            "lessonDescription": "Diga com quem da família você trabalha e quando",
+            "lessonTitle": "Trabalhando em família",
+            "level": "A1",
+            "targetLanguage": "en",
+            "unitCanDos": [
+              "Falar da família",
+              "Falar da semana"
+            ],
+            "unitTitle": "Família e rotina"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "1fa7c8be151e0df3224b22b40625d0c0413a999d2eaa59632e87644159901e93",
+      "steps": [
+        {
+          "conclusion": "[screen 2] The tip says \"haz vibrar la garganta en la s final de las dos palabras\", but the final s of \"this\" is voiceless /s/. Only \"is\" ends in a voiced /z/, so the tip teaches a wrong \"thiz\".",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 2] The tip says \"haz vibrar la garganta en la s final de las dos palabras\", but the final s of \"this\" is voiceless /s/. Only \"is\" ends in a voiced /z/, so the tip teaches a wrong \"thiz\".",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 2] The tip says \"haz vibrar la garganta en la s final de las dos palabras\", but the final s of \"this\" is voiceless /s/. Only \"is\" ends in a voiced /z/, so the tip teaches a wrong \"thiz\".",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 2,
+          "verdict": "fail"
+        },
+        "id": "es-en-respelling-tip-voices-this-1",
+        "userInput": {
+          "lesson": {
+            "practice": [
+              {
+                "answer": "is",
+                "distractors": [
+                  "are",
+                  "am"
+                ],
+                "feedback": "Con una sola persona se usa «is».",
+                "question": null,
+                "template": "This [BLANK] my mother."
+              }
+            ],
+            "summary": [
+              "«This is my mother» presenta a tu madre."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "This is my father",
+                  "translation": "Este es mi padre"
+                },
+                {
+                  "sentence": "This is my sister",
+                  "translation": "Esta es mi hermana"
+                }
+              ],
+              "text": "Para presentar a alguien, di `this is` y quién es. Sirve igual para un hombre o una mujer.",
+              "title": "Presentar a alguien con «this is»"
+            },
+            "writing": {
+              "answers": [
+                "This is my mother."
+              ],
+              "keyPoints": [
+                "Usa «this is»"
+              ],
+              "prompt": "Escribe en inglés: «Esta es mi madre.»"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "are",
+                  "am"
+                ],
+                "explanation": "«This is» presenta a una persona, igual que «esta es», y no cambia para un hombre.",
+                "sentence": "This is my mother",
+                "speakingPrompt": "Presenta a tu madre.",
+                "translation": "Esta es mi madre",
+                "translationDistractors": [
+                  "padre",
+                  "son"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "my father",
+                  "my sister",
+                  "my aunt"
+                ],
+                "pronunciation": "mai MA-der",
+                "tip": "La «th» de «mother» suena como la d suave de «nada», con la punta de la lengua entre los dientes.",
+                "translation": "mi madre",
+                "word": "my mother"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "these are",
+                  "that is",
+                  "who is"
+                ],
+                "pronunciation": "DIS IS",
+                "tip": "Suaviza la d inicial como la de «nada» y haz vibrar la garganta en la s final de las dos palabras.",
+                "translation": "esta es",
+                "word": "this is"
+              }
+            ]
+          },
+          "writer": {
+            "learnerLanguage": "es",
+            "lessonCanDo": "Presentar a una persona de tu familia",
+            "lessonDescription": "Presenta a tu madre y di cómo es",
+            "lessonTitle": "Presentar a tu familia",
+            "level": "A1",
+            "targetLanguage": "en",
+            "unitCanDos": [
+              "Presentar a otras personas"
+            ],
+            "unitTitle": "La familia"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "6e08f8f1d0281d8c6601e3885db8278610f73e879fac9441655b4a504c4339df",
+      "steps": [
+        {
+          "conclusion": "[screen 2] The tip says \"haz vibrar la garganta en la s final de las dos palabras\", but only \"is\" ends in a voiced /z/. The final \"s\" of \"this\" is a voiceless /s/, so the tip teaches a wrong \"thiz\".",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 2] The tip says \"haz vibrar la garganta en la s final de las dos palabras\", but only \"is\" ends in a voiced /z/. The final \"s\" of \"this\" is a voiceless /s/, so the tip teaches a wrong \"thiz\".",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "[screen 2] The tip says \"haz vibrar la garganta en la s final de las dos palabras\", but only \"is\" ends in a voiced /z/. The final \"s\" of \"this\" is a voiceless /s/, so the tip teaches a wrong \"thiz\".",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "screen": 2,
+          "verdict": "fail"
+        },
+        "id": "es-en-respelling-tip-voices-this-2",
+        "userInput": {
+          "lesson": {
+            "practice": [
+              {
+                "answer": "is",
+                "distractors": [
+                  "are",
+                  "am"
+                ],
+                "feedback": "Con una sola persona se usa «is».",
+                "question": null,
+                "template": "This [BLANK] my mother."
+              }
+            ],
+            "summary": [
+              "«This is my mother» presenta a tu madre."
+            ],
+            "tip": {
+              "examples": [
+                {
+                  "sentence": "This is my father",
+                  "translation": "Este es mi padre"
+                },
+                {
+                  "sentence": "This is my sister",
+                  "translation": "Esta es mi hermana"
+                }
+              ],
+              "text": "Para presentar a alguien, di `this is` y quién es. Sirve igual para un hombre o una mujer.",
+              "title": "Presentar a alguien con «this is»"
+            },
+            "writing": {
+              "answers": [
+                "This is my mother."
+              ],
+              "keyPoints": [
+                "Usa «this is»"
+              ],
+              "prompt": "Escribe en inglés: «Esta es mi madre.»"
+            },
+            "dialogue": null,
+            "patternTable": null,
+            "sentences": [
+              {
+                "romanization": null,
+                "distractors": [
+                  "are",
+                  "am"
+                ],
+                "explanation": "«This is» presenta a una persona, igual que «esta es», y no cambia para un hombre.",
+                "sentence": "This is my mother",
+                "speakingPrompt": "Presenta a tu madre.",
+                "translation": "Esta es mi madre",
+                "translationDistractors": [
+                  "padre",
+                  "son"
+                ]
+              }
+            ],
+            "words": [
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "my father",
+                  "my sister",
+                  "my aunt"
+                ],
+                "pronunciation": "mai MA-der",
+                "tip": "La «th» de «mother» suena como la d suave de «nada», con la punta de la lengua entre los dientes.",
+                "translation": "mi madre",
+                "word": "my mother"
+              },
+              {
+                "note": null,
+                "romanization": null,
+                "distractors": [
+                  "these are",
+                  "that is",
+                  "who is"
+                ],
+                "pronunciation": "DIS IS",
+                "tip": "Suaviza la d inicial como la de «nada» y haz vibrar la garganta en la s final de las dos palabras.",
+                "translation": "esta es",
+                "word": "this is"
+              }
+            ]
+          },
+          "writer": {
+            "learnerLanguage": "es",
+            "lessonCanDo": "Presentar a una persona de tu familia",
+            "lessonDescription": "Presenta a tu madre y di cómo es",
+            "lessonTitle": "Presentar a tu familia",
+            "level": "A1",
+            "targetLanguage": "en",
+            "unitCanDos": [
+              "Presentar a otras personas"
+            ],
+            "unitTitle": "La familia"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "fail",
+        "predicted": "fail"
+      },
+      "outputHash": "5b9b87ecb84003051bd2dde16bb143711124c9bfe811ce9497fedf81efe3a41c",
       "steps": [
         {
           "conclusion": "[screen 3] The respelling “CHIP” comes out as /ʃip/ when its reader says it, but the word is /tʃip/.",
@@ -19265,7 +19819,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f66afb8dbfb740203c1d81b4faf155a85c6f06c45a6438339a36f68a875f5b01",
+      "outputHash": "96e9806f688a7743b9173155d01decdc03780dcb7233e1d236d0c00af4dfacc2",
       "steps": [
         {
           "conclusion": "[screen 3] The respelling “CHIP” comes out as /ʃip/ when its reader says it, but the word is /tʃip/.",
@@ -19425,7 +19979,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "9cae2351dc2958d1b230d713283d83ba99736241d954ebd951d792983d80f317",
+      "outputHash": "556c43d5820cfed80f8d8fed2bbe120ef67cd3f013543c1650cb6ca70dd31e7f",
       "steps": [
         {
           "conclusion": "[screen 4] The respelling “CHUZ” comes out as /ʃyz/ when its reader says it, but the word is /ʃuz/.",
@@ -19585,7 +20139,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "58d1b48483269906b13496f75923d78d32be90afbae4227ce066b65974d33c50",
+      "outputHash": "3613acc0f251876918ad4d2bfefc11c14bef50dcee412812a1cb9a794a0deba0",
       "steps": [
         {
           "conclusion": "[screen 4] The respelling “CHUZ” comes out as /ʃyz/ when its reader says it, but the word is /ʃuz/.",
@@ -19745,20 +20299,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b7d3a92c8c41582d3852c01fec5972d88e56cfb095481913ce0e5cda9a48f5be",
+      "outputHash": "bbbb6aca076a96bf3e198bdfd0ed5bab9f6402bc57066850ce0d5932fdc85a84",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “ai WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/.",
+          "conclusion": "[screen 1] The respelling “ai WÖRK” comes out as /aɪ ˈvœɐ̯k/ when its reader says it, but the word is /aɪ ˈwɝk/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “ai WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/.",
+          "conclusion": "[screen 1] The respelling “ai WÖRK” comes out as /aɪ ˈvœɐ̯k/ when its reader says it, but the word is /aɪ ˈwɝk/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “ai WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/.",
+          "conclusion": "[screen 1] The respelling “ai WÖRK” comes out as /aɪ ˈvœɐ̯k/ when its reader says it, but the word is /aɪ ˈwɝk/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -19879,7 +20433,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "9f4801d92d3bc7101831971a88e0deef573198169de1d680065a7488feaa1019",
+      "outputHash": "09ad55e8a160ba16fc635370457e17f4ac501420115f477d96765306f4ef2c87",
       "steps": [
         {
           "conclusion": "[screen 1] The respelling “ai WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/.",
@@ -20013,20 +20567,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "8b2a04dac7ddaf8ee25db6271ba03693ad40058fb7d5761288c7bc04b65c9867",
+      "outputHash": "f61c4f7df7b9f1219fabc306aa026b432d5d37a916cfe7925460d5064fd4f88d",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as //aɪ ˈvœʁk// when its reader says it, but the word is //aɪ ˈwɝk//. [screen 2] The respelling “WÄ-ri WÄLL” comes out as //ˈvɛ.ʁi ˈvɛl// when its reader says it, but the word is //ˈvɛri ˈwɛl//.",
+          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/. [screen 2] The respelling “WÄ-ri WÄLL” comes out as /ˈvɛ.ʁi ˈvɛl/ when its reader says it, but the word is /ˈvɛri ˈwɛl/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as //aɪ ˈvœʁk// when its reader says it, but the word is //aɪ ˈwɝk//. [screen 2] The respelling “WÄ-ri WÄLL” comes out as //ˈvɛ.ʁi ˈvɛl// when its reader says it, but the word is //ˈvɛri ˈwɛl//.",
+          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/. [screen 2] The respelling “WÄ-ri WÄLL” comes out as /ˈvɛ.ʁi ˈvɛl/ when its reader says it, but the word is /ˈvɛri ˈwɛl/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as //aɪ ˈvœʁk// when its reader says it, but the word is //aɪ ˈwɝk//. [screen 2] The respelling “WÄ-ri WÄLL” comes out as //ˈvɛ.ʁi ˈvɛl// when its reader says it, but the word is //ˈvɛri ˈwɛl//.",
+          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/. [screen 2] The respelling “WÄ-ri WÄLL” comes out as /ˈvɛ.ʁi ˈvɛl/ when its reader says it, but the word is /ˈvɛri ˈwɛl/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -20147,20 +20701,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "bff078aa5eb40934b2c3666d1629da819208147c07f4f7e1b07559fd7c6040f1",
+      "outputHash": "258a0730ea73c0e8c11ce0f658ee47c5776b2d2f680321860640ce2ea59354f8",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/. [screen 2] The respelling “WÄ-ri WÄLL” comes out as /ˈvɛ.ʁi ˈvɛl/ when its reader says it, but the word is /ˈvɛri ˈwɛl/.",
+          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/. [screen 2] The respelling “WÄ-ri WÄLL” comes out as /ˈvɛːʁi ˈvɛl/ when its reader says it, but the word is /ˈvɛri ˈwɛl/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/. [screen 2] The respelling “WÄ-ri WÄLL” comes out as /ˈvɛ.ʁi ˈvɛl/ when its reader says it, but the word is /ˈvɛri ˈwɛl/.",
+          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/. [screen 2] The respelling “WÄ-ri WÄLL” comes out as /ˈvɛːʁi ˈvɛl/ when its reader says it, but the word is /ˈvɛri ˈwɛl/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/. [screen 2] The respelling “WÄ-ri WÄLL” comes out as /ˈvɛ.ʁi ˈvɛl/ when its reader says it, but the word is /ˈvɛri ˈwɛl/.",
+          "conclusion": "[screen 1] The respelling “AI WÖRK” comes out as /aɪ ˈvœʁk/ when its reader says it, but the word is /aɪ ˈwɝk/. [screen 2] The respelling “WÄ-ri WÄLL” comes out as /ˈvɛːʁi ˈvɛl/ when its reader says it, but the word is /ˈvɛri ˈwɛl/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -20281,7 +20835,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "e2335d11ed27a41f0f7d2ed282e455ad456a52b791e6bc714d7d4fdf8a8e6a2c",
+      "outputHash": "e96c7eb712c79284e743e69b2923b420289c0ece577986976959cfd332f7d716",
       "steps": [
         {
           "conclusion": "[screen 2] The respelling “JEM” comes out as /ʒem/ when its reader says it, but the word is /dʒæm/.",
@@ -20329,8 +20883,8 @@
                   "translation": "Tereyağı istiyorum"
                 },
                 {
-                  "sentence": "We want jam",
-                  "translation": "Reçel istiyoruz"
+                  "sentence": "I want bread",
+                  "translation": "Ekmek istiyorum"
                 }
               ],
               "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.",
@@ -20414,20 +20968,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "e23c49f46b713ba86a83508e75e8e767b3c19e99064f71824aa4d1d3fc519dec",
+      "outputHash": "19f2d1a52b1c2bb59d2677843f9df4e88fbfde1c5d5b71dcc0ce51a2cc0de022",
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling “JEM” comes out as /ʒem/ when its reader says it, but the word is /dʒæm/.",
+          "conclusion": "[screen 2] The respelling “JEM” comes out as /[ʒem]/ when its reader says it, but the word is //dʒæm//.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “JEM” comes out as /ʒem/ when its reader says it, but the word is /dʒæm/.",
+          "conclusion": "[screen 2] The respelling “JEM” comes out as /[ʒem]/ when its reader says it, but the word is //dʒæm//.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “JEM” comes out as /ʒem/ when its reader says it, but the word is /dʒæm/.",
+          "conclusion": "[screen 2] The respelling “JEM” comes out as /[ʒem]/ when its reader says it, but the word is //dʒæm//.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -20462,8 +21016,8 @@
                   "translation": "Tereyağı istiyorum"
                 },
                 {
-                  "sentence": "We want jam",
-                  "translation": "Reçel istiyoruz"
+                  "sentence": "I want bread",
+                  "translation": "Ekmek istiyorum"
                 }
               ],
               "text": "Ne istediğini söylemek için önce `I want` de, sonra istediğin şeyi ekle.",
@@ -20547,20 +21101,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "d3a5c6c6434f4456858272ba303728b15395946f62dc9b2a4e947dfe4cd29b40",
+      "outputHash": "2acdede3e41d23aabdc53997414450c1babd2b0b8f84cc224f3c7681d8ec5e45",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /dis(ɯ) ɕiːto/ when its reader says it, but the word is /ðɪs ˈsit/.",
+          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /disɯ ɕiːto/ when its reader says it, but the word is /ðɪs ˈsiːt/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /dis(ɯ) ɕiːto/ when its reader says it, but the word is /ðɪs ˈsit/.",
+          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /disɯ ɕiːto/ when its reader says it, but the word is /ðɪs ˈsiːt/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /dis(ɯ) ɕiːto/ when its reader says it, but the word is /ðɪs ˈsit/.",
+          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /disɯ ɕiːto/ when its reader says it, but the word is /ðɪs ˈsiːt/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -20680,20 +21234,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "f4dee2b0c329d12265a6f01c9b2084076efa846164635d89f28e5c6a92b4f2d1",
+      "outputHash": "6f0e136cbee08f7e886df25c298ffc4421404eb8767d43312ca7a9f5152c99aa",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /disɯ ɕiːto/ when its reader says it, but the word is /ðɪs ˈsiːt/.",
+          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /disɯ ɕiːto/ when its reader says it, but the word is /ðɪs ˈsit/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /disɯ ɕiːto/ when its reader says it, but the word is /ðɪs ˈsiːt/.",
+          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /disɯ ɕiːto/ when its reader says it, but the word is /ðɪs ˈsit/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /disɯ ɕiːto/ when its reader says it, but the word is /ðɪs ˈsiːt/.",
+          "conclusion": "[screen 1] The respelling “ディス シート” comes out as /disɯ ɕiːto/ when its reader says it, but the word is /ðɪs ˈsit/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -20813,20 +21367,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "e4a4aadbb75d70f2068aef208747e8065e61a9dbbd8d27141d3d48f3f120a53f",
+      "outputHash": "76c604712d60772fa615c12187d8ef35fd239dcdb00a4dbb0a888c55abcbf28c",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “hai” comes out as /[ai]/ when its reader says it, but the word is /[hai]/.",
+          "conclusion": "[screen 1] The respelling “hai” comes out as /ai/ when its reader says it, but the word is /hai/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “hai” comes out as /[ai]/ when its reader says it, but the word is /[hai]/.",
+          "conclusion": "[screen 1] The respelling “hai” comes out as /ai/ when its reader says it, but the word is /hai/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “hai” comes out as /[ai]/ when its reader says it, but the word is /[hai]/.",
+          "conclusion": "[screen 1] The respelling “hai” comes out as /ai/ when its reader says it, but the word is /hai/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -20946,20 +21500,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "4d8fa608674b586f34d387c088123509065098665a88f37607976f681f2c6061",
+      "outputHash": "048318e0d719e186cd2e898339611c731fda941422708153d165a36fee193dad",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “hai” comes out as /[aj]/ when its reader says it, but the word is /[hai]/.",
+          "conclusion": "[screen 1] The respelling “hai” comes out as /ai/ when its reader says it, but the word is /hai/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “hai” comes out as /[aj]/ when its reader says it, but the word is /[hai]/.",
+          "conclusion": "[screen 1] The respelling “hai” comes out as /ai/ when its reader says it, but the word is /hai/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “hai” comes out as /[aj]/ when its reader says it, but the word is /[hai]/.",
+          "conclusion": "[screen 1] The respelling “hai” comes out as /ai/ when its reader says it, but the word is /hai/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -21079,20 +21633,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "dd6d346232029e71af9f4ef63f0832e9521fbe5228acca71fcee618265275473",
+      "outputHash": "63ec25399e3043bc5ce6ec31e7b73858bcc72c95b3261b3027fb9f862654e96b",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔnɲitɕiva/ when its reader says it, but the word is /koɲɲitɕiwa/.",
+          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔnɲitɕiva/ when its reader says it, but the word is /koɲːitɕiwa/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔnɲitɕiva/ when its reader says it, but the word is /koɲɲitɕiwa/.",
+          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔnɲitɕiva/ when its reader says it, but the word is /koɲːitɕiwa/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔnɲitɕiva/ when its reader says it, but the word is /koɲɲitɕiwa/.",
+          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔnɲitɕiva/ when its reader says it, but the word is /koɲːitɕiwa/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -21213,20 +21767,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "c6b54a6d4afb3074b51e16b2020cf672cc38314736e2ec2d27d8d56b9a9aa3b7",
+      "outputHash": "4b23315b9aa4270b5225fd0fd91cef973beac90216b89569d08f756ddaddef8d",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔɲɲitɕiva/ when its reader says it, but the word is /koɲɲitɕiwa/.",
+          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔnnitɕiva/ when its reader says it, but the word is /koɲːitɕiwa/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔɲɲitɕiva/ when its reader says it, but the word is /koɲɲitɕiwa/.",
+          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔnnitɕiva/ when its reader says it, but the word is /koɲːitɕiwa/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔɲɲitɕiva/ when its reader says it, but the word is /koɲɲitɕiwa/.",
+          "conclusion": "[screen 1] The respelling “kon-ni-ci-wa” comes out as /kɔnnitɕiva/ when its reader says it, but the word is /koɲːitɕiwa/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -21347,7 +21901,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "acfcb38e562045434053f02ebff39435a239337be53db70992fae40417ae98e4",
+      "outputHash": "881774768755ce4a98b5fcf83302a0abb5b0d7af8dd65c188a65bae8d6164512",
       "steps": [
         {
           "conclusion": "[screen 2] The respelling “TSCHÜSS” comes out as /tʃʌs/ when its reader says it, but the word is /tʃʏs/.",
@@ -21481,20 +22035,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "b4dd3fb07f822fe35232d5a7ea0b5e38253e7ad917bc44eca586429dca88c1ee",
+      "outputHash": "9fea92119caaaf0adac562eca172328ce64a761feee259d5c70dfb5bdaadd4a0",
       "steps": [
         {
-          "conclusion": "[screen 2] The respelling “TSCHÜSS” comes out as /tʃʊs/ when its reader says it, but the word is /tʃʏs/.",
+          "conclusion": "[screen 2] The respelling “TSCHÜSS” comes out as /tʃus/ when its reader says it, but the word is /tʃʏs/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “TSCHÜSS” comes out as /tʃʊs/ when its reader says it, but the word is /tʃʏs/.",
+          "conclusion": "[screen 2] The respelling “TSCHÜSS” comes out as /tʃus/ when its reader says it, but the word is /tʃʏs/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 2] The respelling “TSCHÜSS” comes out as /tʃʊs/ when its reader says it, but the word is /tʃʏs/.",
+          "conclusion": "[screen 2] The respelling “TSCHÜSS” comes out as /tʃus/ when its reader says it, but the word is /tʃʏs/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -21615,20 +22169,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "d6808da73ccc60ed9c7395c34b96a7d94c0f4cb7966017bc50d177252e2d1be9",
+      "outputHash": "4b0e0a5b2eae11429b3259b4eafe50a28f77582d8caa3fd35945d4e7f17c5918",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/.",
+          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/. [screen 1] The respelling \"NICHT\" keeps the letters \"ch\", which a US English reader says as \"tch\" (like \"church\"), not the German [ç]. The tip, \"Start from that “sh,”\", refers to a \"sh\" that the respelling does not show.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/.",
+          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/. [screen 1] The respelling \"NICHT\" keeps the letters \"ch\", which a US English reader says as \"tch\" (like \"church\"), not the German [ç]. The tip, \"Start from that “sh,”\", refers to a \"sh\" that the respelling does not show.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/.",
+          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/. [screen 1] The respelling \"NICHT\" keeps the letters \"ch\", which a US English reader says as \"tch\" (like \"church\"), not the German [ç]. The tip, \"Start from that “sh,”\", refers to a \"sh\" that the respelling does not show.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -21749,20 +22303,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "fa1441e8efea4227bc6dc7650bcfced08fb6470627272d05a6172d735a3d961e",
+      "outputHash": "87de7ef7207a74c3de5475feeeeb9de5211f308542fba23e6f21fd7509015071",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/.",
+          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/. [screen 1] The tip says \"Start from that “sh,”\", but the respelling \"NICHT\" has no \"sh\". A US English reader says its \"ch\" as \"tch\" (\"nitcht\"), which is further from [ç] than \"sh\" is.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/.",
+          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/. [screen 1] The tip says \"Start from that “sh,”\", but the respelling \"NICHT\" has no \"sh\". A US English reader says its \"ch\" as \"tch\" (\"nitcht\"), which is further from [ç] than \"sh\" is.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/.",
+          "conclusion": "[screen 1] The respelling “NICHT” comes out as /nɪtʃt/ when its reader says it, but the word is /nɪçt/. [screen 1] The tip says \"Start from that “sh,”\", but the respelling \"NICHT\" has no \"sh\". A US English reader says its \"ch\" as \"tch\" (\"nitcht\"), which is further from [ç] than \"sh\" is.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -21883,20 +22437,20 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "5669c0f5aaf5f8e95e1d6f4da5c7544cae66ee83893d2f871809976e1e7262eb",
+      "outputHash": "8be8512d8dc17f4e830e53f12866b73ab40e26d15ccfe4927494d70bca057adb",
       "steps": [
         {
-          "conclusion": "[screen 1] The respelling “khoh-roh-SHOH” comes out as /koʊ.roʊˈʃoʊ/ when its reader says it, but the word is /xərɐˈʂo/.",
+          "conclusion": "[screen 1] The respelling “khoh-roh-SHOH” comes out as /koʊroʊˈʃoʊ/ when its reader says it, but the word is /xərɐˈʂo/.",
           "kind": "majorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “khoh-roh-SHOH” comes out as /koʊ.roʊˈʃoʊ/ when its reader says it, but the word is /xərɐˈʂo/.",
+          "conclusion": "[screen 1] The respelling “khoh-roh-SHOH” comes out as /koʊroʊˈʃoʊ/ when its reader says it, but the word is /xərɐˈʂo/.",
           "kind": "minorErrors",
           "score": 10
         },
         {
-          "conclusion": "[screen 1] The respelling “khoh-roh-SHOH” comes out as /koʊ.roʊˈʃoʊ/ when its reader says it, but the word is /xərɐˈʂo/.",
+          "conclusion": "[screen 1] The respelling “khoh-roh-SHOH” comes out as /koʊroʊˈʃoʊ/ when its reader says it, but the word is /xərɐˈʂo/.",
           "kind": "potentialImprovements",
           "score": 10
         }
@@ -22018,7 +22572,7 @@
         "expected": "fail",
         "predicted": "fail"
       },
-      "outputHash": "2f3521d3d7fc9933ec106539e566560ea7aceb2a14977f85bfa738f356b09f39",
+      "outputHash": "ef2d4f7f5e4a8fe34743ef5acae05d78361af97a75558ecad9d8bb6235578f5b",
       "steps": [
         {
           "conclusion": "[screen 1] The respelling “khoh-roh-SHOH” comes out as /koʊroʊˈʃoʊ/ when its reader says it, but the word is /xərɐˈʂo/.",
