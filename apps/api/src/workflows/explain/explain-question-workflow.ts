@@ -6,6 +6,7 @@ import { start } from "workflow/api";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { getImageScope } from "../_shared/image-scope";
 import { repeatUntil } from "../_shared/repeat-until";
+import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { setUpPlan } from "../goals/plan-setup";
 import { listPlanSetupTasksStep } from "../goals/steps/goal-plan-steps";
@@ -129,8 +130,12 @@ async function completeGoFurther({
   await linkGoFurther({ course, goal, lessonId });
 }
 
+function hasSucceeded(result: ExplainQuestionResult): boolean {
+  return result.status === "ready" || result.status === "reused";
+}
+
 async function finish(result: ExplainQuestionResult): Promise<void> {
-  const succeeded = result.status === "ready" || result.status === "reused";
+  const succeeded = hasSucceeded(result);
 
   await explainProgressStep(
     succeeded
@@ -259,6 +264,10 @@ export async function explainQuestionWorkflow({
   await finish(result);
   await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
   await goFurther?.();
+
+  if (!hasSucceeded(result)) {
+    throw new StreamedRunFailureError(`No explanation: ${result.status}`);
+  }
 
   return result;
 }

@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_test-utils/learner-goal";
 import { lowGuessTapItems } from "../../../../../packages/core/src/learner/_test-utils/placement-tap-items";
+import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { testOutQuestionsWorkflow } from "./test-out-questions-workflow";
@@ -173,7 +174,7 @@ describe(testOutQuestionsWorkflow, () => {
     ).toMatchObject([[{ quickCount: 0, tapCount: 3 }]]);
   });
 
-  it("fails on its stream when no question could be written", async () => {
+  it("fails, on its stream and as a run, when no question could be written", async () => {
     const { goal, withoutItems } = await goalWithSkills();
     vi.mocked(generatePlacementItems).mockRejectedValue(new Error("Provider unavailable"));
 
@@ -183,7 +184,7 @@ describe(testOutQuestionsWorkflow, () => {
         goalId: goal.id,
         skillIds: [withoutItems.id],
       }),
-    ).resolves.toStrictEqual({ status: "failed" });
+    ).rejects.toThrow(StreamedRunFailureError);
 
     expect(streamedSteps()).toStrictEqual(["writeTestOutQuestions:started", "workflowError:error"]);
   });
