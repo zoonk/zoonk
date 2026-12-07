@@ -337,4 +337,19 @@ describe("a part with both an objective and a written sitting", () => {
       questions: 5,
     });
   });
+
+  it("counts its objective points toward the exam's maximum", () => {
+    const structure = multiPart([
+      sitting("P1", 10),
+      sitting("P2", 20),
+      { ...sitting("P2", 5), kind: "written" },
+    ]);
+
+    const { marking } = planAndMark(structure, [...algebra, ...biology]);
+
+    expect(marking.parts).toMatchObject([
+      { maxPoints: 10, name: "P1", objective: true },
+      { maxPoints: 20, name: "P2", objective: true },
+    ]);
+  });
 });

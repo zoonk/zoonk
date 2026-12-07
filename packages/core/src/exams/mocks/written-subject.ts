@@ -144,7 +144,7 @@ export function isWrittenPart({ name, structure }: { name: string; structure: Ex
     (entry) => entry.kind === "written" && entry.name === name,
   );
 
-  if (section) {
+  if (section && !namesObjectiveSitting({ part: name, structure })) {
     return true;
   }
 

@@ -639,6 +639,26 @@ describe("checks beyond the quote", () => {
     expect(partNumbersOf(result).Physics).toBeNull();
   });
 
+  it("never lends the next field's label to the number before it", () => {
+    const exam = content({
+      subjects: [subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] })],
+    });
+
+    const passage = "Physics: Questions: 4 Points: 40";
+
+    const read = (value: number) =>
+      partNumbersOf(
+        applyPartNumbers({
+          content: exam,
+          documents: [{ sourceId: "guide", text: `Paper 2\n${passage}` }],
+          findings: [finding(2, { maxPoints: stated(passage, value, "Points") })],
+        }),
+      ).Physics;
+
+    expect(read(4)).toBeNull();
+    expect(read(40)).toMatchObject([{ maxPoints: 40, part: "Paper 2" }]);
+  });
+
   it("asks a quote that stops before the entry's other number for its label", () => {
     const exam = content({
       subjects: [subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] })],

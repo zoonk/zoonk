@@ -170,11 +170,14 @@ function findPartsIn({
   return [...new Set([...found].flatMap((writing) => writings.get(writing) ?? []))];
 }
 
-/** The words printed beside a number for what it counts: "4 questions", "Marks: 40". */
+/**
+ * The words printed beside a number for what it counts: "4 questions", "Marks: 40". Words after it
+ * that end in a colon ("Questions: 4 Points: 40") introduce the next number, so they aren't its.
+ */
 function findLabelBeside({ number, page }: { number: Span; page: string }): string {
   const after = LABEL_AFTER.exec(page.slice(number.end))?.[0] ?? "";
 
-  if (after.trim().length > 0) {
+  if (after.trim().length > 0 && !after.trim().endsWith(":")) {
     return after;
   }
 
