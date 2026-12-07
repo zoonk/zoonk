@@ -135,6 +135,7 @@ private struct SpeakingPaperView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(16)
       .panel()
+      .layoutBlock(.card)
       .listRowBackground(Color.clear)
       .listRowSeparator(.hidden)
     }
@@ -183,15 +184,20 @@ private struct SpeakingPaperView: View {
     paper: Components.Schemas.SpeakingPaper, isOpen: Bool
   ) -> some View {
     let asks = speakingTaskActivity(task.activity, officialName: task.name)
+    let showsName = isOpen && asks != task.name
 
     return ListRow(
       asks,
-      description: isOpen && asks != task.name
+      description: showsName
         ? Text(task.name).typesettingLanguage(.init(identifier: paper.language)) : nil,
-      descriptionFacts: facts(task)
+      descriptionFacts: facts(task),
+      alignment: showsName ? .firstTextBaseline : .center
     ) {
       Text(index + 1, format: .number)
         .typeStyle(.data)
+        .capitalsLevel(.data, with: .rowTitle)
+    } trailing: {
+      EmptyView()
     }
   }
 
@@ -212,6 +218,7 @@ private struct SpeakingPaperView: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .layoutPart(.label)
       }
 
       if let lastTry = task.lastTry, lastTry.rated == 0 || paper.level != .unrecognized {
@@ -283,6 +290,8 @@ private struct SpeakingPaperView: View {
       }
     }
     .padding(.vertical, 4)
+    .layoutRow(.listGroup)
+    .layoutNest()
   }
 
   private func facts(_ task: Components.Schemas.SpeakingPaperTask) -> [String] {
