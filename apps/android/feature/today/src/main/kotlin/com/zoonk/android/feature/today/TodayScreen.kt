@@ -572,19 +572,7 @@ private fun Preparing(
             SetupLeft(left, onboarding.questionsLeftCount, buddy, padding) { navigator.open(AppRoute.GoalSetup(read.goalId.toString())) }
         }
         if (left == OnboardingLeft.Reveal) {
-            // The plan's reveal itself, in Today's frame: one press ends it and opens lesson 1.
-            TodayPlanReveal(
-                app,
-                navigator,
-                onboarding.goal,
-                buddy,
-                frame = { note, bar, content ->
-                    TodayPage(padding, note = note, bottomBar = bar) {
-                        Column(verticalArrangement = Arrangement.spacedBy(24.dp), content = content)
-                    }
-                },
-                fallback = setupLeft,
-            )
+            TodayPlanReveal(app, navigator, onboarding.goal, buddy, frame = todayRevealFrame(padding), fallback = setupLeft)
         } else {
             setupLeft()
         }
@@ -608,6 +596,20 @@ private fun Preparing(
         if (poll.stalled) PlanWaitStalled(poll.restart) else TodayPlanWait(read.displayName)
     }
 }
+
+/** The plan's reveal itself, in Today's frame: one press ends it and opens lesson 1. */
+internal fun todayRevealFrame(
+    padding: PaddingValues,
+): @Composable (
+    note: (@Composable () -> Unit)?,
+    bar: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) -> Unit =
+    { note, bar, content ->
+        TodayPage(padding, note = note, bottomBar = bar) {
+            Column(verticalArrangement = Arrangement.spacedBy(24.dp), content = content)
+        }
+    }
 
 /** Polling gave up: it may still be building, so Reconnect starts reading again. */
 @Composable

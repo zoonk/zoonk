@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -14,7 +13,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -298,16 +296,13 @@ private fun RevealReadoutsButton(
     onAdjust: () -> Unit,
 ) {
     val label = stringResource(R.string.plan_adjust_plan)
-    Row(
+    Column(
         Modifier
             .bleed(LIST_ITEM_INSET)
             .clickable(onClickLabel = label, onClick = onAdjust)
             .padding(horizontal = LIST_ITEM_INSET, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Bottom,
     ) {
-        Column(Modifier.weight(1f)) { RevealReadouts(plan, goal) }
-        ListRowChevron()
+        RevealReadouts(plan, goal) { ListRowChevron() }
     }
 }
 
@@ -414,17 +409,44 @@ fun TodayPlanReveal(
     ) -> Unit,
     fallback: @Composable () -> Unit,
 ) {
-    val state by app.plans.plan[goal.id].collectShown()
+    val session by app.sessions.state.collectAsStateWithLifecycle()
+    TodayPlanReveal(
+        app.plans,
+        app.onboarding,
+        RevealDoors({ app.today.today.refresh() }, { day, step, goalId -> app.studyOpener.openRow(day, step, goalId) }),
+        isGuest = (session as? SessionState.SignedIn)?.isGuest == true,
+        navigator,
+        goal,
+        buddy,
+        frame,
+        fallback,
+    )
+}
+
+@Composable
+fun TodayPlanReveal(
+    plans: PlanStore,
+    store: OnboardingStore,
+    doors: RevealDoors,
+    isGuest: Boolean,
+    navigator: AppNavigator,
+    goal: Goal,
+    buddy: BuddyLook,
+    frame: @Composable (
+        note: (@Composable () -> Unit)?,
+        bar: @Composable ColumnScope.() -> Unit,
+        content: @Composable ColumnScope.() -> Unit,
+    ) -> Unit,
+    fallback: @Composable () -> Unit,
+) {
+    val state by plans.plan[goal.id].collectShown()
     val plan = state.value?.plan
     if (plan == null || !plan.ready || plan.notice == Plan.Notice.READING) {
         fallback()
         return
     }
-    val session by app.sessions.state.collectAsStateWithLifecycle()
-    val doors = RevealDoors({ app.today.today.refresh() }, { day, step, goalId -> app.studyOpener.openRow(day, step, goalId) })
-    val reveal = rememberReveal(app.onboarding, goal.id.toString(), doors, navigator)
-    val shown =
-        rememberRevealShown(plan, goal, app.plans, app.onboarding, reveal, (session as? SessionState.SignedIn)?.isGuest == true, navigator)
+    val reveal = rememberReveal(store, goal.id.toString(), doors, navigator)
+    val shown = rememberRevealShown(plan, goal, plans, store, reveal, isGuest, navigator)
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
         frame(shown.failure?.let { { RevealFailureLine(it) } }, { RevealBar(shown) }) { RevealContent(shown, choicesInline = true) }
     }
