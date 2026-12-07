@@ -101,13 +101,13 @@ export function Grant({ email }: { email: string }) {
           })}
           trailing={t({
             description:
-              "At the end of the Repair plans row on the CLI login page: the CLI repairs a plan only to carry a new release's fix to plans made before it.",
+              "At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.",
             message: "after a release",
           })}
         >
           <p className="text-muted-foreground">
             {t(
-              "When a release fixes how plans are made, the CLI can bring that fix to plans made earlier. Finished lessons stay, and each repair is logged.",
+              "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours.",
             )}
           </p>
         </SheetRow>

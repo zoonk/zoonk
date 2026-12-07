@@ -2204,16 +2204,16 @@ msgctxt "KWweZc"
 msgid "Repair plans"
 msgstr "計画を修復"
 
-#. At the end of the Repair plans row on the CLI login page: the CLI repairs a plan only to carry a new release's fix to plans made before it.
+#. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "vA7UyT"
 msgid "after a release"
 msgstr "リリース後に"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "AoORDp"
-msgid "When a release fixes how plans are made, the CLI can bring that fix to plans made earlier. Finished lessons stay, and each repair is logged."
-msgstr "プランの作成方法がリリースで修正されると、CLIで以前に作成したプランにもその修正を反映できます。完了したレッスンはそのまま残り、修正内容はすべて記録されます。"
+msgctxt "K3qArd"
+msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
+msgstr "リリースで追加される、学習者の学習計画や進捗の修復処理を実行できます。実行した修復はすべて、許可したユーザーの操作として記録されます。"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "z06lTS"
