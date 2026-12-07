@@ -122,7 +122,7 @@ internal fun ColumnScope.PlanRevealStep(
             } else {
                 val shown = rememberRevealShown(plan, goal, plans, store, reveal, isGuest, navigator)
                 SetupContent(aside = { RevealPlanPane { RevealChoices(shown) } }) {
-                    RevealContent(shown, choicesInline = !LocalWaitBeside.current)
+                    RevealContent(shown, choicesInline = !LocalWaitBeside.current, goalName = goal.displayName)
                     PageActions(note = shown.failure?.let { { RevealFailureLine(it) } }) { RevealBar(shown) }
                 }
             }

@@ -176,6 +176,23 @@ class PlanRevealStepFlowTest {
     }
 
     @Test
+    fun setupRevealNamesTheGoal() {
+        show(reveal = revealTodayOf(), leaves = true)
+        navigator.open(SETUP)
+
+        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertIsDisplayed()
+        rule.onNodeWithText(examGoal().displayName).assertIsDisplayed()
+    }
+
+    @Test
+    fun todayRevealLeavesTheGoalNameToTheTopBar() {
+        show(reveal = revealTodayOf(), onToday = true)
+
+        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertIsDisplayed()
+        rule.onNodeWithText(examGoal().displayName).assertDoesNotExist()
+    }
+
+    @Test
     fun setupReadoutsOpenTheTimeEditorOverTheRevealAndShowTheSavedTime() {
         planApi.shownPlan = revealPlan(30)
         show(reveal = revealTodayOf(), leaves = true)

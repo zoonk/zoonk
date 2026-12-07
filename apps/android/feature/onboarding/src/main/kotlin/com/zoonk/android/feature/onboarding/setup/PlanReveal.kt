@@ -317,10 +317,10 @@ private fun RevealReadoutsButton(
 internal fun ColumnScope.RevealContent(
     shown: RevealShown,
     choicesInline: Boolean,
+    goalName: String?,
 ) {
-    // A finished moment says so in its title; the goal's name is the line under it.
     BuddyHeading(BuddyExpression.Happy, ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS), reserveBuddySpace = true) {
-        StepHeading(stringResource(R.string.warm_up_plan_ready), shown.goal.displayName)
+        StepHeading(stringResource(R.string.warm_up_plan_ready), description = goalName)
     }
     if (choicesInline) RevealChoices(shown)
     shown.step?.let { RevealFirstStep(it, first = !shown.started, busy = shown.starting, onStart = shown.onStart) }
@@ -458,7 +458,7 @@ fun TodayPlanReveal(
             shown.failure?.let { { RevealFailureLine(it) } },
             { RevealBar(shown) },
             { RevealPlanPane { RevealChoices(shown) } },
-        ) { beside -> RevealContent(shown, choicesInline = !beside) }
+        ) { beside -> RevealContent(shown, choicesInline = !beside, goalName = null) }
     }
 }
 
