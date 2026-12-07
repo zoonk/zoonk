@@ -21,7 +21,7 @@ import { ContentFixChanges } from "../../_components/content-fix-changes";
 import { RejectForm, ReviewBar, ReviewBarSkeleton } from "../../_components/content-fix-decision";
 import { ContentFixEffects } from "../../_components/content-fix-effects";
 import { ContentFixTechnicalDetails, proposalFacts } from "../../_components/content-fix-facts";
-import { ContentFixMedia } from "../../_components/content-fix-media";
+import { ContentFixMedia, canRetryMedia } from "../../_components/content-fix-media";
 import { sharedPlace, sharedReason } from "../../content-fix-batch";
 import { ContentFixStatusMark, contentFixState, findAppliedRevert } from "../../content-fix-status";
 import { readContentFixViewer } from "../../content-fix-viewer";
@@ -114,8 +114,7 @@ function fixesDescription({
 }): string | undefined {
   const { approvable, waiting } = waitingFixes(fixes);
 
-  const failed = waiting.filter((fix) => fix.media.some((item) => item.result === "failed")).length;
-
+  const failed = waiting.filter((fix) => canRetryMedia(fix.media)).length;
   const preparing = waiting.length - approvable.length - failed;
 
   return (

@@ -13,7 +13,6 @@ import {
   rejectContentFix,
   rejectContentFixBatch,
 } from "@zoonk/core/staff/content-fixes/reject-content-fix";
-import { retryContentFixMedia } from "@zoonk/core/staff/content-fixes/retry-content-fix-media";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";
@@ -152,16 +151,31 @@ export async function rejectContentFixBatchAction(
   return { error: null, rejected: result.rejected, submissionId };
 }
 
+/**
+ * Makes the failed media again through the API, which starts the work at once: Admin holds no
+ * secret to start background work itself.
+ */
 export async function retryContentFixMediaAction(
   previousState: AdminActionState,
   formData: FormData,
 ): Promise<AdminActionState> {
-  await assertAdmin();
+  const session = await assertAdmin();
   const submissionId = previousState.submissionId + 1;
-  const result = await retryContentFixMedia(parseFormField(formData, "fixId") ?? "");
+  const fixId = parseFormField(formData, "fixId") ?? "";
 
-  if (result.status !== "retried") {
-    return { error: "Couldn't try again. Reload the page and try again.", submissionId };
+  const response = isUuid(fixId)
+    ? await postAdminApi({
+        body: {},
+        path: `/v1/content-fixes/${fixId}/media-retries`,
+        sessionToken: session.session.token,
+      })
+    : null;
+
+  if (!response?.ok) {
+    return {
+      error: "Couldn't try again. Check that the API is running, then try again.",
+      submissionId,
+    };
   }
 
   showDecision();

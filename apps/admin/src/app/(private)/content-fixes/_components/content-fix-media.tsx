@@ -107,7 +107,7 @@ function shownInPlace(changes: ContentFixDetail["changes"]): Set<string> {
 }
 
 /** Failed media is made again only once nothing else is still being made. */
-function canRetryMedia(media: readonly MediaItem[]): boolean {
+export function canRetryMedia(media: readonly MediaItem[]): boolean {
   return (
     media.some((item) => item.result === "failed") && media.every((item) => item.result !== null)
   );
@@ -185,7 +185,7 @@ export function MediaWaitingNote({ fixId, media }: { fixId: string; media: reado
 
   if (failed.length > 0) {
     return (
-      <p className={HANGING_LINE_CLASS}>
+      <div className={HANGING_LINE_CLASS}>
         <StateMark state="failed">{mediaInWords(failed, (verb) => `couldn't ${verb}`)}</StateMark>
         <span className="text-muted-foreground">.</span>{" "}
         {canRetryMedia(media) ? (
@@ -193,7 +193,7 @@ export function MediaWaitingNote({ fixId, media }: { fixId: string; media: reado
         ) : (
           <span className="text-muted-foreground">You can try again once the rest is ready.</span>
         )}
-      </p>
+      </div>
     );
   }
 

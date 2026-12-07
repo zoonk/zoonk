@@ -175,7 +175,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "endWebPlusBesideStore":
     case "rememberSession":
     case "settleSessionDay":
-    case "prepareContentFixMedia":
     case "voiceContentFix":
     case "voiceWord":
       await startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
@@ -184,6 +183,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     // this ask. So each ask (a row at a revision) gets one run of its own, which waits its turn.
     case "checkDailyInsight":
     case "findMistakePattern":
+    case "prepareContentFixMedia":
     case "prepareGoalWarmUp":
     case "rememberOnboarding":
     case "suggestProfileTools":

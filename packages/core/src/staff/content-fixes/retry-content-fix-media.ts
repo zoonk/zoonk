@@ -1,4 +1,5 @@
 import "server-only";
+import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { prisma, sql } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { logContentFix } from "./_utils/content-fix-view";
@@ -49,18 +50,21 @@ async function retryFailed({
       where: { id: fixId },
     });
 
-    // An icon this fix failed to draw is skipped by name everywhere, so its claim draws again.
-    await tx.lessonIcon.updateMany({
-      data: { status: "running" },
-      where: {
-        runId: {
-          in: failed.flatMap(({ need }) =>
-            need.kind === "ideaIcon" ? [iconRunId({ fixId, key: need.key })] : [],
-          ),
-        },
-        status: "failed",
-      },
-    });
+    // A failed icon is skipped by name everywhere, whichever run failed it, so this fix claims it.
+    await Promise.all(
+      failed.flatMap(({ need }) => {
+        const icon = need.kind === "ideaIcon" ? toIconNeed(need.need) : null;
+
+        return icon
+          ? [
+              tx.lessonIcon.updateMany({
+                data: { runId: iconRunId({ fixId, key: need.key }), status: "running" },
+                where: { name: icon.name, status: "failed" },
+              }),
+            ]
+          : [];
+      }),
+    );
 
     await oweFollowUps({
       db: tx,
