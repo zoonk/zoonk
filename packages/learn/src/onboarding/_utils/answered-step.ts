@@ -176,8 +176,13 @@ export function answerStep({
 
 /** The oldest answer to send now, or null while one is out, a save failed or a refusal holds the rest. */
 export function findAnswerToSend(queue: AnswerQueue): QueuedAnswer | null {
-  if (queue.sending !== null || queue.failed || queue.refused) {
+  if (queue.sending !== null || queue.failed) {
     return null;
+  }
+
+  // A refusal holds the answers after it, but not one the learner went Back to and waits on.
+  if (queue.refused) {
+    return queue.answers.find((queued) => queued.id === queue.waitingOn) ?? null;
   }
 
   return queue.answers[0] ?? null;

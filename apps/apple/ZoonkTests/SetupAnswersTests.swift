@@ -223,6 +223,24 @@ final class SetupAnswersTests: XCTestCase {
     XCTAssertNil(fixed.queue.refused)
   }
 
+  func testSendsAPurposeTheLearnerWentBackToPastARefusedTime() throws {
+    let work = try input(["purpose": "work", "question": "purpose"])
+    let onSchedule = try savingNext(
+      answered(start([.purpose, .schedule]), work, steps: [.purpose, .schedule], waits: true),
+      steps: [.schedule])
+    let schedule = try input(["dailyMinutes": 5, "question": "schedule"])
+    var (refused, id) = try sendingNext(answered(onSchedule, schedule, steps: [.schedule]))
+    refused.refuse(id, because: .dayTooShort(minutes: 10, goals: 2))
+
+    refused.back()
+    let overview = try input(["purpose": "overview", "question": "purpose"])
+    let purposeAgain = answered(refused, overview, steps: [.schedule], waits: true)
+
+    XCTAssertEqual(purposeAgain.current, .purpose)
+    XCTAssertEqual(purposeAgain.answerToSend?.answer, overview)
+    XCTAssertEqual(try savingNext(purposeAgain, steps: [.schedule]).current, .schedule)
+  }
+
   func testShowsARefusedTimeQuestionAgainWhileAnAnswerAfterItWaits() throws {
     let schedule = try input(["dailyMinutes": 5, "question": "schedule"])
     var behind = answered(

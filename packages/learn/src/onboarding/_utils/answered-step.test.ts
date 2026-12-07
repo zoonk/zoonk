@@ -217,6 +217,26 @@ describe("a save that doesn't land", () => {
     expect(fixed.queue.refused).toBeNull();
   });
 
+  it("sends a purpose the learner went Back to past a refused time, and moves on once it saves", () => {
+    const work = { purpose: "work", question: "purpose" } as const;
+    const onSchedule = saveNext(answer(start(["purpose", "schedule"]), work, true), ["schedule"]);
+    const out = answer(onSchedule, { dailyMinutes: 5, question: "schedule" });
+    const sent = findAnswerToSend(out.queue);
+
+    const refused = refuseAnswer({
+      dayTooShort: { goals: 2, minutes: 10 },
+      id: sent?.id ?? 0,
+      state: markSending({ id: sent?.id ?? 0, state: out }),
+    });
+
+    const overview = { purpose: "overview", question: "purpose" } as const;
+    const purposeAgain = answer(goBack(refused), overview, true);
+
+    expect(purposeAgain.current).toBe("purpose");
+    expect(findAnswerToSend(purposeAgain.queue)?.input).toStrictEqual(overview);
+    expect(saveNext(purposeAgain, ["schedule"]).current).toBe("schedule");
+  });
+
   it("shows a refused time question again while an answer after it waits", () => {
     const schedule = { dailyMinutes: 5, question: "schedule" } as const;
     const onTarget = answer(start(["schedule", "targetDate"]), schedule);

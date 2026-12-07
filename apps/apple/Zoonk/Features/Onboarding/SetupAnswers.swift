@@ -157,8 +157,13 @@ struct SetupAnswers: Equatable, Sendable {
   /// The oldest answer to send now, or nil while one is out, a save failed or a refusal holds the
   /// rest.
   var answerToSend: QueuedAnswer? {
-    guard queue.sending == nil, !queue.failed, queue.refused == nil else {
+    guard queue.sending == nil, !queue.failed else {
       return nil
+    }
+
+    // A refusal holds the answers after it, but not one the learner went Back to and waits on.
+    guard queue.refused == nil else {
+      return queue.answers.first { $0.id == queue.waitingOn }
     }
 
     return queue.answers.first

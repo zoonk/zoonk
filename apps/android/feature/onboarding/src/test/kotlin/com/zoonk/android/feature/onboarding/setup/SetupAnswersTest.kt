@@ -197,6 +197,22 @@ class SetupAnswersTest {
     }
 
     @Test
+    fun sendsAPurposeTheLearnerWentBackToPastARefusedTime() {
+        val work = input("""{"question":"purpose","purpose":"work"}""")
+        val onSchedule = start(PURPOSE, SCHEDULE).answer(work, waits = true).saveNext(SCHEDULE)
+        val out = onSchedule.answer(input("""{"question":"schedule","dailyMinutes":5}"""))
+        val sent = out.queue.toSend!!
+        val refused = out.sending(sent.id).refused(sent.id, Refusal.DayTooShort(minutes = 10, goals = 2))
+
+        val overview = input("""{"question":"purpose","purpose":"overview"}""")
+        val purposeAgain = refused.goingBack()!!.answer(overview, waits = true)
+
+        assertEquals(PURPOSE, purposeAgain.current)
+        assertEquals(overview, purposeAgain.queue.toSend?.input)
+        assertEquals(SCHEDULE, purposeAgain.saveNext(SCHEDULE).current)
+    }
+
+    @Test
     fun bringsARefusedAnswersQuestionBackAndHoldsTheAnswersAfterItUntilItIsAnsweredAgain() {
         val schedule = input("""{"question":"schedule","dailyMinutes":5}""")
         val onPlan = start(SCHEDULE).answer(schedule)

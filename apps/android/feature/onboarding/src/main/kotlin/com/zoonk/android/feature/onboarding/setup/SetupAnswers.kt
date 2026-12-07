@@ -60,7 +60,16 @@ internal data class AnswerQueue(
     val waitingOn: Int? = null,
 ) {
     /** The oldest answer to send now, or null while one is out, a save failed or a refusal holds the rest. */
-    val toSend: QueuedAnswer? get() = answers.firstOrNull()?.takeIf { sending == null && !failed && refused == null }
+    val toSend: QueuedAnswer?
+        get() =
+            when {
+                sending != null || failed -> null
+
+                // A refusal holds the answers after it, but not one the learner went Back to and waits on.
+                refused != null -> answers.find { it.id == waitingOn }
+
+                else -> answers.firstOrNull()
+            }
 }
 
 /** These read the server, so they open on their loading state until every answer before them is saved. */
