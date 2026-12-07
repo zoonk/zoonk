@@ -227,7 +227,12 @@ export function Steps({
         <StepsTitle after={after} phone={phone} split={split} title={title} wide={wide} />
       }
     >
-      <div className="flex flex-col gap-4" data-slot="steps-step" key={item.id} ref={stepRef}>
+      <div
+        className="flex flex-1 flex-col gap-4"
+        data-slot="steps-step"
+        key={item.id}
+        ref={stepRef}
+      >
         <CelebrationScope play={!stepsLeft.includes(item.id)}>{item.content}</CelebrationScope>
       </div>
     </TaskFrame>

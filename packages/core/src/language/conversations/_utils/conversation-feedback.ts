@@ -110,7 +110,7 @@ async function writeCallFeedback(
     objectivesMet: input.objectivesMet,
     scenario: {
       characterName: input.scenario.character.name,
-      objectives: input.scenario.objectives.map((objective) => objective.label),
+      objectives: input.scenario.objectives,
       situation: input.scenario.situation,
       title: input.scenario.title,
     },
