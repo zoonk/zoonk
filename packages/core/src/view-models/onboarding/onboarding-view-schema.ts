@@ -64,7 +64,7 @@ export const onboardingViewSchema = z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
+          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`; a `purpose`, which decides whether `role` follows and what it asks), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
       }),
     examChoices: z
       .array(examChoiceViewSchema)

@@ -260,14 +260,20 @@ export function getOnboardingSteps({
 
 /**
  * Steps a client keeps on screen until the answer saves because it can change the goal, the next
- * question, or the subjects that question shows. Answered ones count too: Back reopens them.
+ * question, or what that question asks (the purpose decides whether the role question follows
+ * and which one). Answered ones count too: Back reopens them.
  */
 export function getStepsThatDecideWhatFollows(kind: GoalKind): OnboardingStep[] {
-  if (kind === "language") {
-    return ["reason"];
+  switch (kind) {
+    case "language":
+      return ["reason"];
+    case "exam":
+      return ["contentCountry", "examChoice", "purpose"];
+    case "learn":
+      return ["purpose"];
+    case "explain":
+      return [];
   }
-
-  return kind === "exam" ? ["contentCountry", "examChoice"] : [];
 }
 
 export function hasOnboardingQuestions(steps: readonly OnboardingStep[]): boolean {

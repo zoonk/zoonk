@@ -209,6 +209,11 @@ test.describe("When a wait can't go on", () => {
 
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
+    // The purpose stays until it's saved, since it decides the role question.
+    const nextQuestion = page.getByRole("heading", { name: "How much do you already know?" });
+
+    await expect(nextQuestion).toBeVisible();
+
     // The clock jumps past the limit rather than running through it, which would fire the 2 s ask
     // for the run's id some 20 times at once.
     await page.clock.fastForward(RUN_START_LIMIT_MS);
@@ -216,9 +221,6 @@ test.describe("When a wait can't go on", () => {
     const notice = page.getByRole("alert").filter({ hasText: "Your plan didn't start" });
 
     await expect(notice).toBeVisible();
-
-    const nextQuestion = page.getByRole("heading", { name: "How much do you already know?" });
-
     await expect(nextQuestion).toBeVisible();
 
     await stopRuns({ entityId: goal.id, page });
