@@ -11,10 +11,12 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getDailySpendBudgetMicros } from "../entitlements/limits";
 import { updateMemoryFact } from "../memory/update-memory-fact";
 import { updateMemorySettings } from "../memory/update-memory-settings";
+import { changeOwnLevel } from "../plans/change-own-level";
 import { decidePlanChange } from "../plans/decide-plan-change";
 import { answerProfileQuestion } from "../profile/questions/answer-profile-question";
 import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-contract";
 import { skipProfileQuestions } from "../profile/questions/skip-profile-questions";
+import { loadGoalCountryViews } from "./_utils/goal-country-views";
 import {
   judgeGoalAudience,
   offerSavedGoalAudience,
@@ -73,6 +75,45 @@ async function finishJudging(goalId: string) {
 }
 
 describe("waiting for audience evidence", () => {
+  it("keeps an unmarked goal general through setup and later plan changes", async () => {
+    const { goal, user } = await setupDoctorGoal({ subjectIsDiscipline: null });
+
+    await expect(readGoalAudienceWait(goal.id)).resolves.toBe("skipped");
+
+    await replyWithJob("Family doctor");
+
+    await expect(judgeGoalAudience({ goalId: goal.id })).resolves.toBeNull();
+    await expect(startGoalAudienceBuild({ goalId: goal.id, timedOut: false })).resolves.toBeNull();
+
+    const revealed = await prisma.goal.update({
+      data: { planRevealedAt: new Date() },
+      where: { id: goal.id },
+    });
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: { skills: plannedSkills([await skillFixture()]) },
+    });
+
+    await offerSavedGoalAudience(goal.id);
+
+    await expect(loadGoalCountryViews({ goals: [revealed] })).resolves.toMatchObject([
+      { audience: null },
+    ]);
+
+    await expect(
+      changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: "UTC" } }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+
+    await expect(listOwed(user.id)).resolves.not.toContainEqual(
+      expect.objectContaining({ kind: "judgeGoalAudience" }),
+    );
+
+    expect(judgePractitionerAudience).not.toHaveBeenCalled();
+  });
+
   it("joins the original deadline and waits until both relevant answers are settled", async () => {
     const { goal } = await setupDoctorGoal();
 

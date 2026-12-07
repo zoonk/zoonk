@@ -72,7 +72,8 @@ model Goal {
   audienceWaitReleasedAt     DateTime?              @map("audience_wait_released_at")
   /// Once opening generation starts, an inferred change needs a replacement curriculum.
   audienceBuildStartedAt     DateTime?              @map("audience_build_started_at")
-  subjectIsDiscipline        Boolean                @map("subject_is_discipline")
+  /// Required once released.
+  subjectIsDiscipline        Boolean?               @map("subject_is_discipline")
   requestedMock              Json?                  @map("requested_mock")
   contentCountry             String?                @map("content_country") @db.VarChar(2)
   id                         String                 @id @default(dbgenerated("uuidv7()")) @db.Uuid

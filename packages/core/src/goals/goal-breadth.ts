@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readStoredUnderstanding } from "./_utils/goal-content-country";
 import { type GoalDraft } from "./goal-contract";
@@ -7,7 +7,7 @@ export const GOAL_BREADTHS = ["field", "bounded"] as const;
 
 export type GoalBreadth = (typeof GOAL_BREADTHS)[number];
 
-export type GoalReading = { breadth?: GoalBreadth; subjectIsDiscipline: boolean };
+export type GoalReading = Pick<Goal, "subjectIsDiscipline"> & { breadth?: GoalBreadth };
 
 export function readBreadth(value: unknown): GoalBreadth | undefined {
   return GOAL_BREADTHS.find((breadth) => breadth === value);
@@ -30,13 +30,13 @@ export async function resolveNewGoalReading({
   keptReading?: GoalReading;
   tx: TransactionClient;
   userId: string;
-}): Promise<GoalReading> {
+}): Promise<{ breadth?: GoalBreadth; subjectIsDiscipline: boolean }> {
   if (courseStart || draft.kind !== "learn") {
     return { subjectIsDiscipline: false };
   }
 
   if (keptReading) {
-    return keptReading;
+    return { ...keptReading, subjectIsDiscipline: keptReading.subjectIsDiscipline === true };
   }
 
   const understood = await readStoredUnderstanding({ draft, tx, userId });
