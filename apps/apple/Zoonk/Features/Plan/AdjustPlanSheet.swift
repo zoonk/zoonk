@@ -24,6 +24,7 @@ struct AdjustPlanSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.legibilityWeight) private var legibility
   @State private var editor: PlanEditor
+  @State private var audience = PlanAudienceVisit()
   /// The weekend switch answers at once, while the plan it changed is read again; until it's
   /// touched, it shows whether the plan's weekend has its own time.
   @State private var weekendChoice: Bool?
@@ -77,7 +78,7 @@ struct AdjustPlanSheet: View {
               .id(Section.everything)
           }
 
-          AdjustPlanSections(editor: editor, goal: goal, plan: plan)
+          AdjustPlanSections(editor: editor, goal: goal, plan: plan, audience: audience)
 
           // At the foot, as main's: over the settings, every save pushed them down under the finger.
           PlanEditorLatestSection(editor: editor, plan: plan, dateKind: dateKind)
@@ -115,7 +116,10 @@ struct AdjustPlanSheet: View {
       }
     }
     .presentationDetents([.medium, .large])
-    .onDisappear { editor.cancel() }
+    .onDisappear {
+      editor.cancel()
+      audience.leave()
+    }
   }
 
   /// Main's `PlanAim`: how far a language course goes, applied with the editor's summary and Undo.

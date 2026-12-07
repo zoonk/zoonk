@@ -53,6 +53,7 @@ enum class PlanPart {
     Country,
     CountryRebuild,
     Audience,
+    AudienceRebuild,
     Date,
     Schedule,
     ExamChoices,
@@ -240,6 +241,8 @@ class PlanViewModel(
 
     fun setAudience(audience: String) =
         saveGoal(PlanPart.Audience, outcomes.editor, outcomes.audienceSaved) { store.setAudience(goalId, audience) }
+
+    fun retryAudienceRebuild() = saveGoal(PlanPart.AudienceRebuild, outcomes.editor, saved = null) { store.retryCountryRebuild(goalId) }
 
     /** Prepares the new country's plan again after that failed; a retry that doesn't start says so in a snackbar. */
     fun retryCountryRebuild() =

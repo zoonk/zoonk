@@ -75,15 +75,17 @@ private fun AudienceLines(
                 Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = MaterialTheme.zoonk.warning)
             }
             OutlinedButton(
-                onClick = edits.retryCountryRebuild,
-                busy = edits.isPending(PlanPart.CountryRebuild),
-                enabled = !edits.isPending(PlanPart.CountryRebuild),
+                onClick = edits.retryAudienceRebuild,
+                busy = edits.isPending(PlanPart.AudienceRebuild),
+                enabled = !edits.isPending(PlanPart.AudienceRebuild),
                 size = ButtonSize.Small,
                 leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
                 modifier = Modifier.padding(top = 8.dp),
             ) {
                 Text(stringResource(R.string.plan_try_again))
             }
+
+            if (edits.hasFailed(PlanPart.AudienceRebuild)) SaveFailedText()
         }
 
         else -> {

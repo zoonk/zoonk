@@ -115,6 +115,7 @@ internal data class PlanEdits(
     val setRegion: (String?) -> Unit = {},
     val setContentCountry: (String) -> Unit = {},
     val setAudience: (String) -> Unit = {},
+    val retryAudienceRebuild: () -> Unit = {},
     val retryCountryRebuild: () -> Unit = {},
     val timeToCover: TimeToCoverState = TimeToCoverState.Idle,
     val findTimeToCover: (Plan, TimeAsker?) -> Unit = { _, _ -> },

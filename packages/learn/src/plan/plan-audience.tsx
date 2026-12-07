@@ -3,10 +3,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
-import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
-import { BriefcaseIcon, RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
+import { BriefcaseIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { type LessonAudience, useAudienceNames } from "../_components/audience-mark";
@@ -18,12 +17,13 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { useChangeSaveFailed } from "../_components/save-error";
+import { usePageVisit } from "../_utils/use-page-visit";
 import { ChoiceList } from "../onboarding/choice-list";
 import { useAudienceText } from "../plan-diff/use-change-consequence";
 import { useAudienceSwitchWords } from "./audience-words";
 import { PlanChangeDialog } from "./plan-change-dialog";
 import { type PlanAudience, usePlanScreen } from "./plan-context";
-import { useRebuildWords } from "./plan-rebuild-notice";
+import { RebuildRetryButton, useRebuildWords } from "./plan-rebuild-notice";
 
 /** The section's title, which Plan's row also opens it by. */
 export function useAudienceSectionTitle(): string {
@@ -70,38 +70,6 @@ function ChangeAudienceDialog({
   );
 }
 
-function RetryRebuild({ onRetry }: { onRetry: () => Promise<boolean> }) {
-  const t = useExtracted();
-  const [retrying, startRetry] = useTransition();
-  const saveFailed = useChangeSaveFailed();
-
-  const retry = () => {
-    startRetry(async () => {
-      const { data: started } = await safeAsync(onRetry);
-
-      startRetry(() => {
-        if (!started) {
-          saveFailed();
-        }
-      });
-    });
-  };
-
-  return (
-    <form action={retry} className="contents">
-      <Button
-        busy={retrying}
-        icon={<RotateCcwIcon aria-hidden="true" />}
-        size="sm"
-        type="submit"
-        variant="outline"
-      >
-        {t("Try again")}
-      </Button>
-    </form>
-  );
-}
-
 /**
  * Under the pick, what it promises; while its lessons are written, or after writing them stopped,
  * how that's going instead, with Today's and Plan's mark for it, since the promise isn't true yet.
@@ -130,26 +98,25 @@ function usePickedLine(audience: PlanAudience | null | undefined) {
   return null;
 }
 
-export function PlanAudienceChoice() {
-  const t = useExtracted();
-  const labelId = useId();
-  const names = useAudienceNames();
-  const title = useAudienceSectionTitle();
+export function usePlanAudienceChoice(open: boolean) {
+  const { isCurrent, visit } = usePageVisit(open);
   const audience = usePlanScreen().goal.audience;
-  // The pick stays after the question closes, so its words hold still while it leaves.
-  const [asking, setAsking] = useState<{ audience: LessonAudience; open: boolean } | null>(null);
+
+  const [request, setRequest] = useState<{
+    audience: LessonAudience;
+    open: boolean;
+    visit: number;
+  } | null>(null);
+
   const [saving, startSaving] = useTransition();
+  const [retrying, startRetry] = useTransition();
   const saveFailed = useChangeSaveFailed();
-  const pickedLine = usePickedLine(audience);
+  const asking = request?.visit === visit ? request : null;
 
-  if (!audience) {
-    return null;
-  }
-
-  const shown = audience.switching ?? audience.built;
+  const cancel = () => setRequest((current) => current && { ...current, open: false });
 
   const confirm = () => {
-    if (!asking) {
+    if (!audience || !asking) {
       return;
     }
 
@@ -158,22 +125,71 @@ export function PlanAudienceChoice() {
     startSaving(async () => {
       const { data: saved } = await safeAsync(() => audience.onChange(picked));
 
-      startSaving(() => {
-        setAsking({ audience: picked, open: false });
+      if (isCurrent(visit)) {
+        startSaving(() => {
+          cancel();
 
-        if (!saved) {
-          saveFailed();
-        }
-      });
+          if (!saved) {
+            saveFailed();
+          }
+        });
+      }
     });
   };
+
+  const retry = () => {
+    if (!audience) {
+      return;
+    }
+
+    startRetry(async () => {
+      const { data: started } = await safeAsync(audience.onRetry);
+
+      if (!started && isCurrent(visit)) {
+        saveFailed();
+      }
+    });
+  };
+
+  return {
+    asking: asking && { ...asking, open: open && asking.open },
+    cancel,
+    confirm,
+    pick: (picked: LessonAudience) => setRequest({ audience: picked, open: true, visit }),
+    retry,
+    retrying,
+    saving,
+  };
+}
+
+export function PlanAudienceChoice({
+  asking,
+  cancel,
+  confirm,
+  pick,
+  retry,
+  retrying,
+  saving,
+}: ReturnType<typeof usePlanAudienceChoice>) {
+  const t = useExtracted();
+  const labelId = useId();
+  const names = useAudienceNames();
+  const title = useAudienceSectionTitle();
+  const audience = usePlanScreen().goal.audience;
+  const pickedLine = usePickedLine(audience);
+
+  if (!audience) {
+    return null;
+  }
+
+  const shown = audience.switching ?? audience.built;
 
   const describe = (value: LessonAudience, promise: string) =>
     value === shown && pickedLine ? pickedLine : promise;
 
-  const retry =
+  const retryButton =
     audience.switching && audience.rebuild === "failed" ? (
-      <RetryRebuild onRetry={audience.onRetry} />
+      <RebuildRetryButton onRetry={retry} retrying={retrying} />
     ) : undefined;
 
   return (
@@ -185,7 +201,7 @@ export function PlanAudienceChoice() {
       <ChoiceList
         choices={[
           {
-            attached: shown === "practitioner" ? retry : undefined,
+            attached: shown === "practitioner" ? retryButton : undefined,
             description: describe(
               "practitioner",
               t({
@@ -197,7 +213,7 @@ export function PlanAudienceChoice() {
             value: "practitioner",
           },
           {
-            attached: shown === "general" ? retry : undefined,
+            attached: shown === "general" ? retryButton : undefined,
             description: describe(
               "general",
               t({
@@ -213,19 +229,14 @@ export function PlanAudienceChoice() {
         numberKeys={false}
         onChange={(picked) => {
           if (picked !== shown) {
-            setAsking({ audience: picked, open: true });
+            pick(picked);
           }
         }}
         readOnly={saving}
         value={shown}
       />
 
-      <ChangeAudienceDialog
-        asking={asking}
-        onCancel={() => setAsking((current) => current && { ...current, open: false })}
-        onConfirm={confirm}
-        saving={saving}
-      />
+      <ChangeAudienceDialog asking={asking} onCancel={cancel} onConfirm={confirm} saving={saving} />
     </section>
   );
 }

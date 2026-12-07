@@ -4,6 +4,32 @@ import XCTest
 
 @MainActor
 final class VisitRequestTests: XCTestCase {
+  func testClosingAdjustPlanDropsTheAudienceSaveAndRetryOutcomes() async {
+    let visit = PlanAudienceVisit()
+    let answer = TestGate()
+    let saved = TestGate()
+    let retried = TestGate()
+
+    visit.save.run {
+      await answer.wait()
+      saved.open()
+      return true
+    }
+    visit.retry.run {
+      await answer.wait()
+      retried.open()
+      return false
+    }
+
+    visit.leave()
+    answer.open()
+    await saved.wait()
+    await retried.wait()
+
+    XCTAssertNil(visit.save.outcome)
+    XCTAssertNil(visit.retry.outcome)
+  }
+
   func testWorkThatLandsAfterLeavingShowsNothingAndOpensNothing() async {
     let request = VisitRequest<String>()
     let answer = TestGate()

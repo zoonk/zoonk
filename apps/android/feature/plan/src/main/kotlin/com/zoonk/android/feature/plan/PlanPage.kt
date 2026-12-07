@@ -267,6 +267,7 @@ internal fun PlanPage(
             setRegion = viewModel::setRegion,
             setContentCountry = viewModel::setContentCountry,
             setAudience = viewModel::setAudience,
+            retryAudienceRebuild = viewModel::retryAudienceRebuild,
             retryCountryRebuild = viewModel::retryCountryRebuild,
             timeToCover = timeToCover,
             findTimeToCover = viewModel::findTimeToCover,

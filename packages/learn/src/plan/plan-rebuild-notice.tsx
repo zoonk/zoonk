@@ -47,6 +47,30 @@ function PreparingNotice() {
   );
 }
 
+export function RebuildRetryButton({
+  onRetry,
+  retrying,
+}: {
+  onRetry: () => void;
+  retrying: boolean;
+}) {
+  const t = useExtracted();
+
+  return (
+    <form action={onRetry} className="contents">
+      <Button
+        busy={retrying}
+        icon={<RotateCcwIcon aria-hidden="true" />}
+        size="sm"
+        type="submit"
+        variant="outline"
+      >
+        {t("Try again")}
+      </Button>
+    </form>
+  );
+}
+
 function FailedNotice({
   onRetried,
   onRetry,
@@ -54,7 +78,6 @@ function FailedNotice({
   onRetried: () => void;
   onRetry: () => Promise<boolean>;
 }) {
-  const t = useExtracted();
   const { failed } = useRebuildWords();
   const [retrying, startRetry] = useTransition();
   const saveFailed = useChangeSaveFailed();
@@ -84,17 +107,7 @@ function FailedNotice({
         <NoticeCardTitle>{failed.title}</NoticeCardTitle>
         <NoticeCardDescription>{failed.body}</NoticeCardDescription>
         <NoticeCardActions>
-          <form action={retry} className="contents">
-            <Button
-              busy={retrying}
-              icon={<RotateCcwIcon aria-hidden="true" />}
-              size="sm"
-              type="submit"
-              variant="outline"
-            >
-              {t("Try again")}
-            </Button>
-          </form>
+          <RebuildRetryButton onRetry={retry} retrying={retrying} />
         </NoticeCardActions>
       </NoticeCardContent>
     </NoticeCard>

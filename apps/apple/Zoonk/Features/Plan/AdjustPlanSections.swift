@@ -5,6 +5,7 @@ struct AdjustPlanSections: View {
   let editor: PlanEditor
   let goal: LearnerGoal
   let plan: GoalPlan
+  let audience: PlanAudienceVisit
 
   var body: some View {
     ForEach(plan.examChoices) { choice in
@@ -19,7 +20,7 @@ struct AdjustPlanSections: View {
       PlanBasesSection(editor: editor, goal: goal, plan: plan, bases: bases)
     }
 
-    PlanAudienceSection(goal: goal)
+    PlanAudienceSection(goal: goal, visit: audience)
       .id(AdjustPlanSheet.Section.audience)
 
     if goal.kind == .language {

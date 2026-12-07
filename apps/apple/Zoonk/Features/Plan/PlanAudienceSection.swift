@@ -1,13 +1,22 @@
 import SwiftUI
 
+@MainActor
+struct PlanAudienceVisit {
+  let save = VisitRequest<Bool>()
+  let retry = VisitRequest<Bool>()
+
+  func leave() {
+    save.leave()
+    retry.leave()
+  }
+}
+
 struct PlanAudienceSection: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @State private var asking: GoalAudience.Audience?
-  @State private var saving = false
-  @State private var failed = false
-  @State private var retrying = false
 
   let goal: LearnerGoal
+  let visit: PlanAudienceVisit
 
   var body: some View {
     if let audience = goal.audience {
@@ -17,7 +26,7 @@ struct PlanAudienceSection: View {
       } header: {
         SectionTitle(Text(AudienceWords.sectionTitle))
       }
-      .disabled(saving)
+      .disabled(visit.save.isRunning)
       .alert(
         Text(asking.map(AudienceWords.question) ?? ""),
         isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
@@ -30,7 +39,7 @@ struct PlanAudienceSection: View {
 
         // The alert's preferred action, its one strongest button, as on Today's sheet and the web.
         Button(role: .confirm) {
-          save(picked)
+          visit.save.run { await learner.setAudience(picked, goalID: goal.id) }
         } label: {
           Text("Change my plan", tableName: "Plan")
         }
@@ -42,15 +51,7 @@ struct PlanAudienceSection: View {
               after: picked.rawValue, before: picked == .practitioner ? "general" : "practitioner"
             )))
       }
-      .alert(
-        Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the goal"),
-        isPresented: $failed
-      ) {
-      } message: {
-        Text(
-          "Check your connection and try again.", tableName: "Plan",
-          comment: "Explains a failed save")
-      }
+      .audienceSaveAlert(visit.save)
     }
   }
 
@@ -66,15 +67,6 @@ struct PlanAudienceSection: View {
     return audience.rebuild == .preparing || audience.rebuild == .failed ? audience.rebuild : nil
   }
 
-  private func retry() {
-    retrying = true
-
-    Task {
-      failed = !(await learner.retryRebuild(goalID: goal.id))
-      retrying = false
-    }
-  }
-
   @ViewBuilder
   private func row(_ value: GoalAudience.Audience, audience: GoalAudience) -> some View {
     let state = rebuild(value, audience: audience)
@@ -87,11 +79,14 @@ struct PlanAudienceSection: View {
         ChoiceRowLabel(isPicked: true) { words }
           .choiceTraits(.one, isPicked: true)
 
-        BusyButton(isBusy: retrying, icon: .retry, action: retry) {
+        BusyButton(isBusy: visit.retry.isRunning, icon: .retry) {
+          visit.retry.run { await learner.retryRebuild(goalID: goal.id) }
+        } label: {
           Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
         }
         .buttonStyle(.outline)
         .controlSize(.small)
+        .audienceSaveAlert(visit.retry)
       }
       .paddedAsDividedRow()
       .pickedRow(true)
@@ -107,15 +102,6 @@ struct PlanAudienceSection: View {
     }
   }
 
-  private func save(_ picked: GoalAudience.Audience) {
-    saving = true
-
-    Task {
-      failed = !(await learner.setAudience(picked, goalID: goal.id))
-      saving = false
-    }
-  }
-
   static func detail(_ value: GoalAudience.Audience) -> String {
     switch value {
     case .general:
@@ -126,6 +112,22 @@ struct PlanAudienceSection: View {
       String(
         localized: "Lessons use the field's terms and cases", table: "Plan",
         comment: "Under the choice of working in the goal's field")
+    }
+  }
+}
+
+extension View {
+  fileprivate func audienceSaveAlert(_ request: VisitRequest<Bool>) -> some View {
+    alert(
+      Text("Couldn't save", tableName: "Plan", comment: "Title of an error saving the goal"),
+      isPresented: Binding(
+        get: { request.outcome == false },
+        set: { if !$0 { request.outcome = nil } })
+    ) {
+    } message: {
+      Text(
+        "Check your connection and try again.", tableName: "Plan",
+        comment: "Explains a failed save")
     }
   }
 }

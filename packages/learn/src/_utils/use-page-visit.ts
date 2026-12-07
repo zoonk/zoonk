@@ -8,17 +8,23 @@ import { useLayoutEffect, useRef, useState } from "react";
  * they removed, belongs to that visit only. `isCurrent` answers for work that outlives a render,
  * such as a request the learner may have left before it ended.
  */
-export function usePageVisit(): { isCurrent: (visit: number) => boolean; visit: number } {
+export function usePageVisit(open = true): {
+  isCurrent: (visit: number) => boolean;
+  visit: number;
+} {
   const [visit, setVisit] = useState(0);
   const ended = useRef(0);
 
-  useLayoutEffect(
-    () => () => {
+  useLayoutEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    return () => {
       ended.current += 1;
       setVisit((current) => current + 1);
-    },
-    [],
-  );
+    };
+  }, [open]);
 
   return { isCurrent: (asked) => asked === ended.current, visit };
 }

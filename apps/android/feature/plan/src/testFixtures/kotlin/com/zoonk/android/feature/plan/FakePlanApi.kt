@@ -144,7 +144,10 @@ class FakePlanApi : PlanApi {
     override suspend fun rebuild(
         session: AuthenticatedSession,
         goalId: UUID,
-    ) = "run"
+    ): String {
+        goalWrite()
+        return "run"
+    }
 
     override suspend fun setStatus(
         session: AuthenticatedSession,

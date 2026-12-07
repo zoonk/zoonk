@@ -1,9 +1,16 @@
 import { type PlanChangePreview } from "@zoonk/core/plans/plan-preview-contract";
 import { type PlanBasesView, type PlanView } from "@zoonk/core/plans/plan-view-contract";
+import { Toaster } from "@zoonk/ui/components/toast";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { PlanBasesSheet, useBasesSheet } from "../../../learn/src/plan/plan-bases-sheet";
-import { type PlanActions, PlanScreenProvider } from "../../../learn/src/plan/plan-context";
+import {
+  type PlanActions,
+  type PlanGoal,
+  PlanScreenProvider,
+} from "../../../learn/src/plan/plan-context";
+import { PlanEditor } from "../../../learn/src/plan/plan-editor";
 import { PlanSheetHosts } from "../../../learn/src/plan/plan-sheet-hosts";
 import {
   PlanSuggestionProvider,
@@ -158,8 +165,9 @@ function renderPlan(
   children: React.ReactNode,
   {
     adviseOnBases = async () => null,
+    goal = { displayName: "Learn Spanish", kind: "learn" },
     plan: initialPlan = PLAN,
-  }: { adviseOnBases?: PlanActions["adviseOnBases"]; plan?: PlanView } = {},
+  }: { adviseOnBases?: PlanActions["adviseOnBases"]; goal?: PlanGoal; plan?: PlanView } = {},
 ) {
   const heldChange = Promise.withResolvers<Awaited<ReturnType<PlanActions["change"]>>>();
   const change = vi.fn<PlanActions["change"]>(() => heldChange.promise);
@@ -185,14 +193,7 @@ function renderPlan(
   };
 
   const screenFor = (plan: PlanView) => (
-    <PlanScreenProvider
-      value={{
-        actions,
-        goal: { displayName: "Learn Spanish", kind: "learn" },
-        plan,
-        shareHref: "/plan",
-      }}
-    >
+    <PlanScreenProvider value={{ actions, goal, plan, shareHref: "/plan" }}>
       {children}
     </PlanScreenProvider>
   );
@@ -267,6 +268,59 @@ async function settle() {
     setTimeout(resolve, 100);
   });
 }
+
+function AudienceEditor() {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <>
+      <PlanEditor onOpenChange={setOpen} open={open} section="audience" />
+      <Toaster />
+    </>
+  );
+}
+
+describe("the plan editor's audience", () => {
+  it("does not show a rebuild retry failure after the editor closes", async () => {
+    const held = Promise.withResolvers<boolean>();
+    const retry = vi.fn(() => held.promise);
+
+    const { screen } = renderPlan(
+      <PlanSheetHosts>
+        <AudienceEditor />
+      </PlanSheetHosts>,
+      {
+        goal: {
+          audience: {
+            built: "practitioner",
+            choice: "general",
+            onChange: async () => true,
+            onRetry: retry,
+            rebuild: "failed",
+            switching: "general",
+          },
+          displayName: "Learn algebra",
+          kind: "learn",
+        },
+      },
+    );
+
+    await page.getByRole("button", { name: "Try again" }).click();
+
+    await expect.poll(() => retry).toHaveBeenCalledOnce();
+
+    await page.getByRole("button", { name: "Close" }).click();
+
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+
+    held.resolve(false);
+    await settle();
+
+    expect(document.querySelector("[data-slot=toast-title]")).toBeNull();
+
+    screen.unmount();
+  });
+});
 
 function withWritingLesson(plan: PlanView, writing: boolean): PlanView {
   return {

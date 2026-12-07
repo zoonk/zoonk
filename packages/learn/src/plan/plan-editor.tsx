@@ -18,7 +18,7 @@ import { useExtracted } from "next-intl";
 import { RequestScope } from "./layout-shared";
 import { PlanActivities } from "./plan-activities";
 import { PlanAim } from "./plan-aim";
-import { PlanAudienceChoice } from "./plan-audience";
+import { PlanAudienceChoice, usePlanAudienceChoice } from "./plan-audience";
 import { PlanBases } from "./plan-bases";
 import { PlanCountry } from "./plan-country";
 import { PlanEditorChange } from "./plan-editor-change";
@@ -36,7 +36,9 @@ import { PlanWrittenPractice } from "./written-cadence";
 
 const SECTION_CLASS = "flex flex-col gap-7 empty:hidden";
 
-function EditorSections() {
+type AudienceChoice = ReturnType<typeof usePlanAudienceChoice>;
+
+function EditorSections({ audience }: { audience: AudienceChoice }) {
   return (
     <>
       <RequestScope name="aim">
@@ -65,7 +67,7 @@ function EditorSections() {
       </div>
       <div className={SECTION_CLASS} id={getEditorSectionId("audience")}>
         <RequestScope name="audience">
-          <PlanAudienceChoice />
+          <PlanAudienceChoice {...audience} />
         </RequestScope>
       </div>
       <div className={SECTION_CLASS} id={getEditorSectionId("practice")}>
@@ -84,12 +86,13 @@ function EditorSections() {
 }
 
 type EditorFrameProps = {
+  audience: AudienceChoice;
   initialFocus: () => HTMLElement | true;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 };
 
-function EditorPanel({ initialFocus, onOpenChange, open }: EditorFrameProps) {
+function EditorPanel({ audience, initialFocus, onOpenChange, open }: EditorFrameProps) {
   const t = useExtracted();
 
   return (
@@ -104,7 +107,7 @@ function EditorPanel({ initialFocus, onOpenChange, open }: EditorFrameProps) {
         </SidePanelHeader>
 
         <div className="scroll-hairline-t flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto px-6 pt-4 pb-8 *:shrink-0">
-          <EditorSections />
+          <EditorSections audience={audience} />
         </div>
 
         <RequestScope name="change">
@@ -115,7 +118,7 @@ function EditorPanel({ initialFocus, onOpenChange, open }: EditorFrameProps) {
   );
 }
 
-function EditorSheet({ initialFocus, onOpenChange, open }: EditorFrameProps) {
+function EditorSheet({ audience, initialFocus, onOpenChange, open }: EditorFrameProps) {
   const t = useExtracted();
 
   return (
@@ -128,7 +131,7 @@ function EditorSheet({ initialFocus, onOpenChange, open }: EditorFrameProps) {
         </DrawerHeader>
 
         <DrawerContent className="flex min-h-0 flex-1 flex-col gap-7 pt-2 *:shrink-0 has-[+div[data-slot=drawer-footer]]:border-b-0">
-          <EditorSections />
+          <EditorSections audience={audience} />
         </DrawerContent>
 
         <RequestScope name="change">
@@ -149,8 +152,9 @@ export function PlanEditor({
   section?: PlanEditorSection | null;
 }) {
   const isPhone = useIsMobile();
+  const audience = usePlanAudienceChoice(open);
   const initialFocus = () => (section && findSectionControl(section)) || true;
-  const props = { initialFocus, onOpenChange, open };
+  const props = { audience, initialFocus, onOpenChange, open };
 
   // The change a save made lives above the sheet/panel switch, so a resize mid-save shows it in the
   // frame it brings.
