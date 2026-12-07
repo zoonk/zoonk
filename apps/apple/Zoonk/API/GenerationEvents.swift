@@ -143,6 +143,16 @@ extension APIClientFactory {
     }
   }
 
+  /// Returns once the run wrote what it was for: at its ready step, at one of `doneSteps`, or when
+  /// its stream ends on a run whose status says completed, as it does once its events expire days
+  /// after it ended. Throws when the run failed.
+  func waitUntilWritten(id: String, token: String?, doneSteps: Set<String> = []) async throws {
+    for try await event in generationEvents(id: id, token: token)
+    where event.status == "completed" && doneSteps.contains(event.step) {
+      return
+    }
+  }
+
   /// Sends the request again once the run writing what it needs ends. A run that fails, or a
   /// second run right after it, fails the request: sending it again would only loop.
   func sendOnceWritten<Value: Sendable>(

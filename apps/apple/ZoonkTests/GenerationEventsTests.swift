@@ -285,6 +285,39 @@ final class GenerationEventsTests: XCTestCase {
     XCTAssertEqual(outcome, .stopped)
   }
 
+  func testARunWhoseEventsExpiredIsWrittenOnceItsStatusSaysCompleted() async throws {
+    let transport = RunsTransport(events: [:], statuses: ["/v1/generations/run-1": ["completed"]])
+
+    try await clients(transport).waitUntilWritten(id: "run-1", token: "t")
+  }
+
+  func testARunWhoseEventsExpiredFailsTheWaitWhenItsStatusSaysFailed() async throws {
+    let transport = RunsTransport(events: [:], statuses: ["/v1/generations/run-1": ["failed"]])
+
+    do {
+      try await clients(transport).waitUntilWritten(id: "run-1", token: "t")
+      XCTFail("Expected the wait to fail")
+    } catch {
+      XCTAssertTrue(error is GenerationStopped)
+    }
+  }
+
+  func testAWaitEndsAtItsDoneStepWithoutReadingTheRunsStatus() async throws {
+    let transport = RunsTransport(
+      events: [
+        "/v1/generations/run-1/events?startIndex=0": [
+          #"data: {"status":"completed","step":"writeWritingPrompt"}"# + "\n\n"
+        ]
+      ],
+      statuses: ["/v1/generations/run-1": ["running"]])
+
+    try await clients(transport).waitUntilWritten(
+      id: "run-1", token: "t", doneSteps: ["writeWritingPrompt"])
+
+    let requests = await transport.requests
+    XCTAssertEqual(requests, ["/v1/generations/run-1/events?startIndex=0"])
+  }
+
   private func clients(_ transport: some ClientTransport) throws -> APIClientFactory {
     APIClientFactory(
       baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport)
