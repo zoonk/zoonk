@@ -52,6 +52,7 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_audio">Question %1$d of %2$d on this recording</string>
     <string name="questions_set_place_case">Question %1$d of %2$d on this case</string>
     <string name="questions_set_place_chart">Question %1$d of %2$d on this chart</string>
+    <string name="questions_set_place_map">Question %1$d of %2$d on this map</string>
     <string name="questions_set_place_text">Question %1$d of %2$d on this text</string>
     <string name="questions_placement_note">Fine-tuning your plan. A miss here is never saved as a mistake.</string>
     <string name="questions_quoted_source">Past exam question · %1$s</string>

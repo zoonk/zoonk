@@ -1641,6 +1641,11 @@ msgid "Map of Asia"
 msgstr "Carte de l’Asie"
 
 #: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "PPNVQb"
+msgid "Map of Brazil by region"
+msgstr "Carte du Brésil par région"
+
+#: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "Msgbym"
 msgid "Map of Brazil by state"
 msgstr "Carte des États du Brésil"

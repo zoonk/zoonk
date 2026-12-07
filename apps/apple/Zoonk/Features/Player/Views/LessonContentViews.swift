@@ -394,13 +394,17 @@ private struct LessonPrivatePicture: View {
   }
 }
 
+/// `isQuestion`: a question's stimulus, where a tall map sits beside its legend.
 struct LessonVisualView: View {
   let visual: LessonVisual
+  var isQuestion = false
 
   var body: some View {
     switch visual {
     case .chart(let chart):
       card { LessonChartView(chart: chart) }
+    case .map(let map):
+      card { LessonMapFigure(map: map, isQuestion: isQuestion) }
     case .plot(let plot):
       card { LessonPlotView(plot: plot) }
     case .timeline(let timeline):
@@ -422,6 +426,7 @@ extension LessonVisual {
   var title: String? {
     switch self {
     case .chart(let chart): chart.title
+    case .map(let map): map.title
     case .plot(let plot): plot.title
     case .timeline(let timeline): timeline.title
     case .unknown: nil

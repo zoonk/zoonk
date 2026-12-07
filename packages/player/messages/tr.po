@@ -1641,6 +1641,11 @@ msgid "Map of Asia"
 msgstr "Asya haritası"
 
 #: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "PPNVQb"
+msgid "Map of Brazil by region"
+msgstr "Brezilya’nın bölgelere göre haritası"
+
+#: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "Msgbym"
 msgid "Map of Brazil by state"
 msgstr "Brezilya eyalet haritası"

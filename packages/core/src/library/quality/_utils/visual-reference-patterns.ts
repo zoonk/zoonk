@@ -1,6 +1,6 @@
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 
-export const VISUAL_KINDS = ["chart", "image", "panels", "table", "timeline"] as const;
+export const VISUAL_KINDS = ["chart", "image", "map", "panels", "table", "timeline"] as const;
 
 export type VisualKind = (typeof VISUAL_KINDS)[number];
 
@@ -16,11 +16,12 @@ const EN_PATTERNS: VisualPatterns = {
   ],
   image: [
     / (?:in|on) the (?:picture|photo|illustration|cartoon|drawing|diagram|infographic|flowchart|schematic)s? /u,
-    / the (?:image|picture|photo|figure|illustration|map|diagram|infographic|flowchart) (?:below|above|shows) /u,
+    / the (?:image|picture|photo|figure|illustration|diagram|infographic|flowchart) (?:below|above|shows) /u,
     / (?:look at|see|in) the (?:image|figure) (?:below|above) /u,
-    / look at the (?:image|picture|photo|figure|map|diagram|infographic|flowchart) /u,
+    / look at the (?:image|picture|photo|figure|diagram|infographic|flowchart) /u,
     / (?:image|picture|figure|photo) [0-9]+ /u,
   ],
+  map: [/ the map (?:below|above|shows) /u, / look at the map /u],
   panels: [
     / drawing [0-9]+ /u,
     / (?:chart|graph) [2-9] /u,
@@ -39,10 +40,11 @@ const PATTERNS: Readonly<Record<SupportedLocale, VisualPatterns>> = {
     image: [
       / (?:auf|in) dem (?:bild|foto|schema) /u,
       / (?:auf|in) den bildern /u,
-      / (?:auf|in) der (?:karte|skizze|infografik|abbildung) /u,
+      / (?:auf|in) der (?:skizze|infografik|abbildung) /u,
       / im schema /u,
       / bild [0-9]+ /u,
     ],
+    map: [/ (?:auf|in) der karte /u],
     panels: [],
     table: [/ (?:in|aus) der tabelle /u, / die tabelle (?:unten|zeigt) /u],
     timeline: [/ (?:auf dem|am) zeitstrahl /u],
@@ -53,10 +55,15 @@ const PATTERNS: Readonly<Record<SupportedLocale, VisualPatterns>> = {
     image: [
       / en (?:la|las) (?:imagen|imagenes|foto|fotos|ilustracion|vineta|figura|infografia) /u,
       / (?:observa|mira) (?:la|las) (?:imagen|imagenes|foto|figura) /u,
-      / (?:observa|mira) el (?:mapa|diagrama|esquema) /u,
-      / en el (?:dibujo|mapa|diagrama|esquema) /u,
-      / el (?:mapa|diagrama|esquema) (?:muestra|siguiente|de abajo) /u,
+      / (?:observa|mira) el (?:diagrama|esquema) /u,
+      / en el (?:dibujo|diagrama|esquema) /u,
+      / el (?:diagrama|esquema) (?:muestra|siguiente|de abajo) /u,
       / imagen [0-9]+ /u,
+    ],
+    map: [
+      / (?:observa|mira) el mapa /u,
+      / en el mapa /u,
+      / el mapa (?:muestra|siguiente|de abajo) /u,
     ],
     panels: [
       / dibujo [0-9]+ /u,
@@ -71,9 +78,9 @@ const PATTERNS: Readonly<Record<SupportedLocale, VisualPatterns>> = {
     image: [
       / (?:sur|dans) (?:l image|la photo|l illustration|la figure|les images|le schema|l infographie) /u,
       / l image (?:ci dessous|ci dessus|montre) /u,
-      / (?:sur )?la carte (?:ci dessous|ci dessus|montre) /u,
       / image [0-9]+ /u,
     ],
+    map: [/ (?:sur )?la carte (?:ci dessous|ci dessus|montre) /u],
     panels: [],
     table: [/ dans le tableau /u, / le tableau (?:ci dessous|suivant|montre) /u],
     timeline: [/ sur la frise /u],
@@ -84,13 +91,18 @@ const PATTERNS: Readonly<Record<SupportedLocale, VisualPatterns>> = {
       / il grafico (?:qui sotto|sotto|seguente|mostra) /u,
     ],
     image: [
-      / (?:nell|nella|sull|sulla|dall|dalla) (?:immagine|immagini|foto|illustrazione|vignetta|infografica|mappa|cartina) /u,
+      / (?:nell|nella|sull|sulla|dall|dalla) (?:immagine|immagini|foto|illustrazione|vignetta|infografica) /u,
       / (?:nella|sulla|dalla) figura (?!(?:retorica|retoriche|professionale|chiave|del|della|dello|dei|degli|delle|di) )/u,
       / (?:nel|sul|dal) (?:disegno|diagramma) (?!di legge )/u,
       / (?:nello|sullo|dallo) schema /u,
-      / (?:osserva|guarda) (?:l|la|le|il|lo) (?:immagine|immagini|foto|figura|mappa|cartina|diagramma|schema) /u,
-      / (?:l immagine|la figura|la foto|la mappa|lo schema) (?:qui sotto|sotto|seguente|mostra) /u,
+      / (?:osserva|guarda) (?:l|la|le|il|lo) (?:immagine|immagini|foto|figura|diagramma|schema) /u,
+      / (?:l immagine|la figura|la foto|lo schema) (?:qui sotto|sotto|seguente|mostra) /u,
       / (?:immagine|figura|foto) [0-9]+ /u,
+    ],
+    map: [
+      / (?:nella|sulla|dalla) (?:mappa|cartina) /u,
+      / (?:osserva|guarda) (?:la|le) (?:mappa|cartina) /u,
+      / la (?:mappa|cartina) (?:qui sotto|sotto|seguente|mostra) /u,
     ],
     panels: [
       / disegno [0-9]+ /u,
@@ -106,10 +118,11 @@ const PATTERNS: Readonly<Record<SupportedLocale, VisualPatterns>> = {
       /グラフ(?:を見|から|によると|が示)/u,
     ],
     image: [
-      /(?:下|上|次|左|右)の(?:図|絵|写真|イラスト|画像|地図)/u,
+      /(?:下|上|次|左|右)の(?:図|絵|写真|イラスト|画像)/u,
       /(?:図|写真|イラスト)[0-9０-９]+(?![0-9０-９]*[枚点])/u,
-      /(?:絵|写真|イラスト|画像|地図)を見(?:てください|てみましょう|てみて)/u,
+      /(?:絵|写真|イラスト|画像)を見(?:てください|てみましょう|てみて)/u,
     ],
+    map: [/(?:下|上|次|左|右)の地図/u, /地図を見(?:てください|てみましょう|てみて)/u],
     panels: [/(?:2|3|２|３|二|三)つの(?:図(?!形)|絵|写真|イラスト)/u],
     table: [/(?:下|上|次|左|右)の表(?!\p{Script=Han})/u, /この表(?:を|から|では|に|の)/u],
     timeline: [/年表(?![彰明示])/u, /(?:下|上|次|左|右)の(?:年表|タイムライン)/u],
@@ -117,10 +130,11 @@ const PATTERNS: Readonly<Record<SupportedLocale, VisualPatterns>> = {
   ko: {
     chart: [/ (?:(?:아래|위|다음)의?|이|그|저) (?:그래프|도표)/u, / 그래프(?:에서|를 보|가 보여)/u],
     image: [
-      / (?:아래|위|다음)의? (?:그림|사진|이미지|삽화|지도|도식|인포그래픽)/u,
+      / (?:아래|위|다음)의? (?:그림|사진|이미지|삽화|도식|인포그래픽)/u,
       / (?:그림|사진) ?[0-9]+ /u,
-      / (?:그림|사진|지도)(?:을|를) (?:보세요|봐요|봅시다|살펴보세요|살펴봐요)/u,
+      / (?:그림|사진)(?:을|를) (?:보세요|봐요|봅시다|살펴보세요|살펴봐요)/u,
     ],
+    map: [/ (?:아래|위|다음)의? 지도/u, / 지도를 (?:보세요|봐요|봅시다|살펴보세요|살펴봐요)/u],
     panels: [/ (?:두|세) (?:그림|사진|그래프)/u],
     table: [/ (?:아래|위|다음)의? 표(?: |를|에|의|는|와|로)/u, / 표에서/u, / 표 ?[0-9]+ /u],
     timeline: [/ 연표/u, / (?:아래|위|다음)의? 타임라인/u],
@@ -132,11 +146,12 @@ const PATTERNS: Readonly<Record<SupportedLocale, VisualPatterns>> = {
       / (?:ten wykres|tym wykres(?:ie|em)|tego wykresu|temu wykresowi) /u,
     ],
     image: [
-      / na (?:rysunku|zdjeciu|ilustracji|obrazku|mapie|schemacie|infografice) /u,
-      / (?:spojrz|popatrz) na (?:rysunek|zdjecie|ilustracje|obrazek|mape|schemat) /u,
-      / (?:rysunek|zdjecie|ilustracja|obrazek|mapa|schemat) (?:ponizej|powyzej|pokazuje) /u,
+      / na (?:rysunku|zdjeciu|ilustracji|obrazku|schemacie|infografice) /u,
+      / (?:spojrz|popatrz) na (?:rysunek|zdjecie|ilustracje|obrazek|schemat) /u,
+      / (?:rysunek|zdjecie|ilustracja|obrazek|schemat) (?:ponizej|powyzej|pokazuje) /u,
       / (?:rysunek|ilustracja|zdjecie) [0-9]+ /u,
     ],
+    map: [/ na mapie /u, / (?:spojrz|popatrz) na mape /u, / mapa (?:ponizej|powyzej|pokazuje) /u],
     panels: [/ wykres [2-9] /u, / (?:dwa|trzy) (?:rysunki|obrazki|wykresy) /u],
     table: [/ (?:w|z) tabeli /u, / tabela (?:ponizej|powyzej|pokazuje) /u],
     timeline: [/ na osi czasu /u],
@@ -151,11 +166,16 @@ const PATTERNS: Readonly<Record<SupportedLocale, VisualPatterns>> = {
       / [nd][ao]s? (?:imagem|imagens|fotos?|fotografias?|ilustracao|ilustracoes|charges?|tirinhas?) /u,
       / na figura (?!de linguagem)/u,
       / n[ao]s? desenhos? (?!animad)/u,
-      / n[ao]s? (?:diagramas?|infograficos?|fluxogramas?|organogramas?|croquis?|mapas?) /u,
+      / n[ao]s? (?:diagramas?|infograficos?|fluxogramas?|organogramas?|croquis?) /u,
       / no esquema (?:abaixo|acima|a seguir|ao lado) /u,
-      / (?:observe|veja|olhe) (?:a|as|o|os) (?:imagem|imagens|figuras?|fotos?|ilustracao|desenho|mapas?|diagramas?|esquemas?|infograficos?|fluxogramas?) /u,
-      / (?:a|esta|essa|o|este|esse) (?:imagem|figura|foto|desenho|mapa|diagrama|esquema|infografico|fluxograma) (?:abaixo|acima|a seguir|ao lado|mostra) /u,
+      / (?:observe|veja|olhe) (?:a|as|o|os) (?:imagem|imagens|figuras?|fotos?|ilustracao|desenho|diagramas?|esquemas?|infograficos?|fluxogramas?) /u,
+      / (?:a|esta|essa|o|este|esse) (?:imagem|figura|foto|desenho|diagrama|esquema|infografico|fluxograma) (?:abaixo|acima|a seguir|ao lado|mostra) /u,
       / (?:imagem|figura|foto) (?:[0-9]+|i|ii|iii|iv) /u,
+    ],
+    map: [
+      / n[ao]s? mapas? /u,
+      / (?:observe|veja|olhe) (?:o|os) mapas? /u,
+      / (?:o|este|esse) mapa (?:abaixo|acima|a seguir|ao lado|mostra) /u,
     ],
     panels: [
       / (?:observe|veja|olhe) (?:as|os) (?:dois|duas|tres)? ?(?:desenhos|graficos|imagens|figuras) /u,
@@ -178,10 +198,11 @@ const PATTERNS: Readonly<Record<SupportedLocale, VisualPatterns>> = {
       / (?:bu|su|o) (?:grafik(?:te|ten)?|grafig(?:i|in|e|inde|inden|ine|ini)) /u,
     ],
     image: [
-      / (?:resimde|fotografta|gorselde|cizimde|haritada|semada|infografikte) /u,
-      / (?:asagıdaki|yukarıdaki) (?:resim|fotograf|gorsel|sekil |sekle|cizim|harita|sema)/u,
+      / (?:resimde|fotografta|gorselde|cizimde|semada|infografikte) /u,
+      / (?:asagıdaki|yukarıdaki) (?:resim|fotograf|gorsel|sekil |sekle|cizim|sema)/u,
       / (?:sekil|resim|gorsel) [0-9]+ /u,
     ],
+    map: [/ haritada /u, / (?:asagıdaki|yukarıdaki) harita/u],
     panels: [/ cizim [0-9]+ /u, / grafik [2-9] /u, / (?:iki|uc) (?:resim|cizim|gorsel)/u],
     table: [/ tablo(?:da|daki|ya gore) /u, / (?:asagıdaki|yukarıdaki) tablo/u],
     timeline: [/ (?:asagıdaki|yukarıdaki) zaman (?:cizelgesi|seridi|tuneli)| zaman seridi/u],

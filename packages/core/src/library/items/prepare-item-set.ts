@@ -41,9 +41,13 @@ export function prepareWrittenItemSet({
   tables?: DataTables;
   written: WrittenItemSet;
 }): ItemSetToStore<WrittenSetItem> | null {
-  const drawn = drawWrittenItemSet({ set: repairWrittenItemSet(written), tables });
+  const drawn = drawWrittenItemSet({
+    set: repairWrittenItemSet({ language, set: written }),
+    tables,
+  });
+
   const { set } = drawn;
-  const check = checkWrittenItemSet({ set, skillCount: skillIds.length });
+  const check = checkWrittenItemSet({ language, set, skillCount: skillIds.length });
 
   if (drawn.problems.length > 0 || check.set.length > 0) {
     return null;

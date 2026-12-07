@@ -109,10 +109,14 @@ internal fun DescribedPicture(alt: String) {
     }
 }
 
+/** [compact] on a screen that asks something, so a map keeps its legend beside it and the question stays in view. */
 @Composable
-fun LessonStepVisual(visual: StepVisual?) {
+fun LessonStepVisual(
+    visual: StepVisual?,
+    compact: Boolean = false,
+) {
     val shown = remember(visual) { visual?.recode<StepVisual, LessonVisual>() } ?: return
-    LessonVisual(shown)
+    LessonVisual(shown, compact = compact)
 }
 
 /**

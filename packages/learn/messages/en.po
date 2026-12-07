@@ -913,9 +913,9 @@ msgstr "That didn't save. Try again."
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
-#: src/mind-maps/mind-map-viewer.tsx
 #: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
@@ -1407,6 +1407,26 @@ msgstr "Weekend time"
 msgctxt "f4Zmb7"
 msgid "Different time on weekends"
 msgstr "Different time on weekends"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "Mxc7gH"
+msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
+msgstr "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "_UnJ3S"
+msgid "Zoom out"
+msgstr "Zoom out"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "5s6Fcu"
+msgid "Fit to screen"
+msgstr "Fit to screen"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "xbi38c"
+msgid "Zoom in"
+msgstr "Zoom in"
 
 #: src/_utils/count-of.ts
 #: src/journey/preparation/use-preparation-parts.ts
@@ -7335,26 +7355,6 @@ msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
 msgstr "Saved {title}"
 
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "_UnJ3S"
-msgid "Zoom out"
-msgstr "Zoom out"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "5s6Fcu"
-msgid "Fit to screen"
-msgstr "Fit to screen"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "xbi38c"
-msgid "Zoom in"
-msgstr "Zoom in"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "Mxc7gH"
-msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-msgstr "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-
 #. Button on the Mind maps page that starts studying its maps.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Ktc-vQ"
@@ -12143,6 +12143,11 @@ msgid "Question {position, number} of {count, number} on this case"
 msgstr "Question {position, number} of {count, number} on this case"
 
 #: src/questions/item-set-stimulus.tsx
+msgctxt "R6ohrT"
+msgid "Question {position, number} of {count, number} on this map"
+msgstr "Question {position, number} of {count, number} on this map"
+
+#: src/questions/item-set-stimulus.tsx
 msgctxt "GN0N5F"
 msgid "Question {position, number} of {count, number} on this chart"
 msgstr "Question {position, number} of {count, number} on this chart"
@@ -12623,6 +12628,11 @@ msgstr "Case"
 msgctxt "nFVuBO"
 msgid "Chart"
 msgstr "Chart"
+
+#: src/session/question-block/block-aside.tsx
+msgctxt "zuqMfZ"
+msgid "Map"
+msgstr "Map"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
@@ -14222,6 +14232,11 @@ msgstr "{dateKind, select, month {Starts in {start}} other {Starts {start}}}"
 msgctxt "83fmM5"
 msgid "{dateKind, select, month {{count} · starts in {start}} other {{count} · starts {start}}}"
 msgstr "{dateKind, select, month {{count} · starts in {start}} other {{count} · starts {start}}}"
+
+#: src/visuals/map-enlarged.tsx
+msgctxt "jCJVuW"
+msgid "Enlarge map"
+msgstr "Enlarge map"
 
 #: src/visuals/plot-visual.tsx
 msgctxt "VlX3Tz"

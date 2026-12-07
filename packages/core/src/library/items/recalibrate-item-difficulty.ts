@@ -1,6 +1,7 @@
-import "server-only";
 import { type Item, prisma, sql } from "@zoonk/db";
+import "server-only";
 import { firstAnswersSql } from "@zoonk/db/anonymous-records";
+import { clamp } from "@zoonk/utils/clamp";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 
@@ -29,10 +30,6 @@ function getGuessRate(item: Pick<Item, "content" | "format">): number {
   return 1 / (Array.isArray(options) && options.length > 1 ? options.length : DEFAULT_OPTIONS);
 }
 
-function clamp({ max, min, value }: { max: number; min: number; value: number }): number {
-  return Math.min(max, Math.max(min, value));
-}
-
 function estimateDifficulty({
   counts,
   guessRate,
@@ -42,14 +39,10 @@ function estimateDifficulty({
 }): number {
   const share = (counts.correct + 1) / (counts.answers + 2);
 
-  const known = clamp({
-    max: 1 - MIN_SHARE,
-    min: MIN_SHARE,
-    value: (share - guessRate) / (1 - guessRate),
-  });
+  const known = clamp((share - guessRate) / (1 - guessRate), MIN_SHARE, 1 - MIN_SHARE);
 
   const difficulty = Math.log((1 - known) / known) / IRT_SCALING;
-  const bounded = clamp({ max: MAX_DIFFICULTY, min: -MAX_DIFFICULTY, value: difficulty });
+  const bounded = clamp(difficulty, -MAX_DIFFICULTY, MAX_DIFFICULTY);
 
   return Math.round(bounded * DIFFICULTY_DECIMALS) / DIFFICULTY_DECIMALS;
 }

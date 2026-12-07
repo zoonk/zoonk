@@ -23,6 +23,7 @@ export type {
   ChallengeVisual,
   ChartVisual,
   LessonVisual,
+  MapVisual,
   PlotVisual,
   TimelineVisual,
 } from "@zoonk/ai/tasks/visuals/visual-schema";

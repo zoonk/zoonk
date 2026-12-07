@@ -51,6 +51,12 @@ data class ZoonkColors(
     val vizSeries4: Color,
     val vizSeries5: Color,
     val vizSeries6: Color,
+    /** A map's ordered ranges, lowest to highest: lightness steps on the accent hue, so more always reads stronger. */
+    val vizStep1: Color,
+    val vizStep2: Color,
+    val vizStep3: Color,
+    val vizStep4: Color,
+    val vizStep5: Color,
     /** Main's `--viz-grid`: a drawing's grids, axes and guide lines, never as strong as its shapes. */
     val vizGrid: Color,
     /** By subject key (a course category, or `general`); read through `Subject.colors`. */
@@ -92,6 +98,11 @@ internal fun ZoonkPalette.zoonkColors() =
         vizSeries4 = vizSeries4,
         vizSeries5 = vizSeries5,
         vizSeries6 = vizSeries6,
+        vizStep1 = vizStep1,
+        vizStep2 = vizStep2,
+        vizStep3 = vizStep3,
+        vizStep4 = vizStep4,
+        vizStep5 = vizStep5,
         vizGrid = vizGrid,
         subjects = subjects,
     )
