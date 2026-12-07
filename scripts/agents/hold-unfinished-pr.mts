@@ -1,5 +1,6 @@
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { promisify } from "node:util";
 import { z } from "zod";
 import { readPrFacts } from "../pr/pr-facts.mts";
 import { prProgress, summarize } from "../pr/status.mts";
@@ -13,7 +14,21 @@ const threadSchema = z.object({
   }),
 });
 
-const stopSchema = z.object({ stop_hook_active: z.boolean().optional() });
+const childSchema = z.object({
+  thread: z.object({
+    parentThreadId: z.string().nullable(),
+    settled: z.boolean(),
+    status: z.string(),
+    title: z.string(),
+  }),
+});
+
+const stopSchema = z.object({
+  stop_hook_active: z.boolean().optional(),
+  transcript_path: z.string().optional(),
+});
+
+const run = promisify(execFile);
 
 export type ThreadPr = {
   number: number;
@@ -22,14 +37,20 @@ export type ThreadPr = {
   watching: boolean;
 };
 
+const T3 = process.env.T3CODE_CLI_PATH ?? "t3";
+
+function showArgs(threadId: string): string[] {
+  return ["thread", "show", threadId, "--json", "--messages", "0"];
+}
+
 function openPullRequests(threadId: string): { url: string; watching: boolean }[] {
   const { thread } = threadSchema.parse(
     JSON.parse(
-      execFileSync(
-        process.env.T3CODE_CLI_PATH ?? "t3",
-        ["thread", "show", threadId, "--json", "--messages", "0"],
-        { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 15_000 },
-      ),
+      execFileSync(T3, showArgs(threadId), {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        timeout: 15_000,
+      }),
     ),
   );
 
@@ -52,24 +73,64 @@ function isSettledWithOpenThreads(pr: ThreadPr): boolean {
 }
 
 /**
+ * A child that hasn't reported yet: running, waiting on its own children, or failed on a usage
+ * limit and queued to resume (unsettled). One that finished or was cancelled is settled.
+ */
+export function isPendingChild({ settled, status }: { settled: boolean; status: string }): boolean {
+  return !settled && status !== "completed";
+}
+
+/**
+ * The threads this session delegated, by the child ids its transcript holds. T3 Code lists a
+ * thread's pending tasks only once its turn has ended, after this hook runs.
+ */
+async function pendingChildren(threadId: string, transcript: string): Promise<string[]> {
+  const ids = new Set(transcript.match(/thread:delegated-task:[\w%:.-]+/gu));
+
+  const reads = await Promise.allSettled(
+    [...ids].map(async (id) => {
+      const { stdout } = await run(T3, showArgs(id), { timeout: 15_000 });
+      return childSchema.parse(JSON.parse(stdout)).thread;
+    }),
+  );
+
+  return reads.flatMap((read) =>
+    read.status === "fulfilled" &&
+    read.value.parentThreadId === threadId &&
+    isPendingChild(read.value)
+      ? [`${read.value.title.replaceAll(/\s+/gu, " ")} (${read.value.status})`]
+      : [],
+  );
+}
+
+/**
  * `continued` is a turn a stop hook already kept going. It's held again only for running work,
  * which watching settles, so a session that leaves a thread for the owner isn't held forever.
  */
 export function holdReason({
+  children = [],
   continued,
   prs,
 }: {
+  children?: string[];
   continued: boolean;
   prs: ThreadPr[];
 }): string | null {
   const running = prs.filter((pr) => isRunningUnwatched(pr));
   const unresolved = continued ? [] : prs.filter((pr) => isSettledWithOpenThreads(pr));
+  const delegated = prs.length > 0 ? children : [];
 
-  if (running.length === 0 && unresolved.length === 0) {
+  if (running.length === 0 && unresolved.length === 0 && delegated.length === 0) {
     return null;
   }
 
   return [
+    ...(delegated.length > 0
+      ? [
+          `PR ${prs.map((pr) => `#${pr.number}`).join(", ")} is ready while tasks this thread delegated haven't reported: ${delegated.join("; ")}.`,
+          "Their findings would land after the owner merges. Mark the PR a draft and end your turn until each reports, replace a review that can't run with the cross-model review guide's same-family fallback, or cancel a task you no longer need with `task_cancel`. Watching the PR doesn't settle this.",
+        ]
+      : []),
     ...running.map((pr) => `PR #${pr.number} still has work running: ${summarize(pr.running)}.`),
     ...(running.length > 0
       ? [
@@ -106,12 +167,20 @@ async function threadPullRequests(threadId: string): Promise<ThreadPr[]> {
     }));
 }
 
-function wasContinued(): boolean {
+function readStop(): z.infer<typeof stopSchema> {
   try {
     const input = stopSchema.safeParse(JSON.parse(readFileSync(0, "utf8")));
-    return input.success && input.data.stop_hook_active === true;
+    return input.success ? input.data : {};
   } catch {
-    return false;
+    return {};
+  }
+}
+
+function readTranscript(path: string | undefined): string {
+  try {
+    return path ? readFileSync(path, "utf8") : "";
+  } catch {
+    return "";
   }
 }
 
@@ -120,10 +189,13 @@ if (import.meta.main) {
 
   if (threadId) {
     try {
-      const reason = holdReason({
-        continued: wasContinued(),
-        prs: await threadPullRequests(threadId),
-      });
+      const stop = readStop();
+      const prs = await threadPullRequests(threadId);
+
+      const children =
+        prs.length > 0 ? await pendingChildren(threadId, readTranscript(stop.transcript_path)) : [];
+
+      const reason = holdReason({ children, continued: stop.stop_hook_active === true, prs });
 
       if (reason !== null) {
         process.stderr.write(`${reason}\n`);
