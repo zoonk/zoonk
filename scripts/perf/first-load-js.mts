@@ -140,7 +140,7 @@ async function compare({
   if (!existsSync(base)) {
     const waiting = `The E2E build of ${commits.head} sits on \`main\` at ${commits.base}, whose measurement isn't saved yet, so nothing is compared. This comment updates on the next push after \`main\`'s CI saves it.`;
     await writeFile(out, `${[COMMENT_MARKER, HEADING, waiting].join("\n\n")}\n`);
-    console.log("changed=false");
+    console.log("changed=unknown");
     return;
   }
 

@@ -145,7 +145,7 @@ describe("first-load JavaScript report", () => {
 
       const waiting = await readFile(out, "utf8");
 
-      assert.equal(stdout.trim(), "changed=false");
+      assert.equal(stdout.trim(), "changed=unknown");
       assert.match(waiting, /^<!-- first-load-js -->/u);
       assert.match(waiting, /sits on `main` at abc1234, whose measurement isn't saved yet/u);
       assert.doesNotMatch(waiting, /KB/u);

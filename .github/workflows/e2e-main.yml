@@ -197,7 +197,8 @@ jobs:
           path: apps/api/.next-e2e/cache
           key: nextjs-e2e-api-${{ steps.cache-keys.outputs.lockfile }}-${{ steps.cache-keys.outputs.sources }}
 
-  # One comment per pull request, posted once a page's first load moves and updated on later runs.
+  # One comment per pull request, posted once a page's first load moves or can't be compared yet,
+  # and updated on later runs.
   first-load-js:
     needs: build
     if: >-
@@ -222,7 +223,7 @@ jobs:
             | .id' | head -n 1)
           if [ -n "$id" ]; then
             gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$REPORT" > /dev/null
-          elif [ "$CHANGED" = true ]; then
+          elif [ "$CHANGED" != false ]; then
             gh api --method POST "$comments" -f body="$REPORT" > /dev/null
           fi
 
