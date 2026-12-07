@@ -58,7 +58,7 @@ test.describe("Refreshing mid-onboarding", () => {
     await purpose.click();
 
     // The next question shows at once; the refresh comes once the answer has saved behind it.
-    const saved = page.waitForResponse(
+    const answerSaved = page.waitForResponse(
       (response) =>
         response.request().method() === "POST" &&
         new URL(response.url()).pathname === `/v1/goals/${goal.id}/onboarding/answers`,
@@ -69,7 +69,8 @@ test.describe("Refreshing mid-onboarding", () => {
     const level = page.getByRole("heading", { name: "How much do you already know?" });
 
     await expect(level).toBeVisible();
-    await saved;
+
+    await answerSaved;
 
     await page.reload();
 
