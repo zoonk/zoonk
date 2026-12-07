@@ -10,6 +10,11 @@ import {
   applyWrittenGrading,
 } from "@zoonk/ai/tasks/research/read-written-grading";
 import {
+  applySubjectTopics,
+  isTopicsCorrection,
+  listTopicSubjects,
+} from "@zoonk/ai/tasks/research/subject-topics";
+import {
   isUsableBlueprint,
   toBlueprintContent,
   toReusePolicy,
@@ -38,6 +43,7 @@ import { FatalError } from "workflow";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
 import { readBlueprintFormatsStep } from "./blueprint-formats-step";
 import { translateReadPassMarks } from "./pass-marks-step";
+import { readSubjectTopicsStep } from "./subject-topics-step";
 import { readWrittenGradingStep } from "./written-grading-step";
 import { readWrittenTaskSubjectsStep } from "./written-task-subjects-step";
 
@@ -132,11 +138,13 @@ async function extractBlueprintDraftStep({
     text: document.text,
   }));
 
+  const readingCorrections = corrections.flatMap((problem) =>
+    toReadingCorrections({ documents: extractionDocuments, problem }),
+  );
+
   const extraction = await extractExamBlueprint({
     analytics,
-    corrections: corrections.flatMap((problem) =>
-      toReadingCorrections({ documents: extractionDocuments, problem }),
-    ),
+    corrections: readingCorrections,
     documents,
     exam,
     readFollowUps: false,
@@ -147,6 +155,9 @@ async function extractBlueprintDraftStep({
     documents: documents.map(({ contentHash, id, text, url }) => ({ contentHash, id, text, url })),
     extraction,
     serviceTier,
+    unconfirmedTopics: readingCorrections.flatMap((correction) =>
+      isTopicsCorrection(correction) && correction.subject ? [correction.subject] : [],
+    ),
   };
 }
 
@@ -192,6 +203,7 @@ export async function extractBlueprint({
     documents,
     extraction: draft,
     serviceTier,
+    unconfirmedTopics,
   } = await extractBlueprintDraftStep({
     analytics,
     background,
@@ -202,10 +214,23 @@ export async function extractBlueprint({
   });
 
   const reads = { analytics, exam, serviceTier, sourceIds };
+  const subjects = listTopicSubjects(draft.data);
 
-  const withFormats = await readBlueprintFormatsStep({ ...reads, extraction: draft.data }).catch(
-    () => draft.data,
-  );
+  const [topics, formatted] = await Promise.all([
+    Promise.all(
+      subjects.map(({ name }, subject) =>
+        readSubjectTopicsStep({
+          ...reads,
+          earlierUnconfirmed: unconfirmedTopics.includes(name),
+          subject,
+          subjects,
+        }),
+      ),
+    ),
+    readBlueprintFormatsStep({ ...reads, extraction: draft.data }).catch(() => draft.data),
+  ]);
+
+  const withFormats = applySubjectTopics({ extraction: formatted, found: topics });
 
   const [withSubjects, gradings] = await Promise.all([
     readWrittenTaskSubjectsStep({ ...reads, extraction: withFormats }).catch(() => withFormats),

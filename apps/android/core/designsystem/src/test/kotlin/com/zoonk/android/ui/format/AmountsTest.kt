@@ -36,6 +36,17 @@ class AmountsTest {
     }
 
     @Test
+    fun visualValuesKeepChartDecimalsAndSmallValuesDistinct() {
+        assertEquals("85.79%", formatVisualValue(85.79, en, "%"))
+        assertEquals("1,200", formatVisualValue(1_200.0, en))
+        assertEquals("0.001", formatVisualValue(0.001, en))
+        assertEquals("0.002", formatVisualValue(0.002, en))
+        assertEquals("0,0015", formatVisualValue(0.0015, pt))
+        assertEquals("$0.0015", formatVisualValue(0.0015, en, "$"))
+        assertEquals("$12.5", formatVisualValue(12.5, en, "$"))
+    }
+
+    @Test
     fun compactNumbersShortenThousands() {
         assertEquals(
             listOf("0", "250", "1K", "2K", "25K", "1M"),

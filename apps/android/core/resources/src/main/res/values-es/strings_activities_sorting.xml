@@ -14,11 +14,10 @@
   "activities_sorting_cause_picked": "ecd8a306c23deff8286a1e8ef3133328d398ffdf2abd63ec8c98113b867e1c41",
   "activities_sorting_causes_and_effects": "7b11f37459e7b1ed9f1d1deebdbbbcf27cc6067df6b6152550657f6e2291b093",
   "activities_sorting_checked_group": "1f846820db7aa963b3ef63783991ff825fbaa511bf766436a0d15878fb1f42e6",
-  "activities_sorting_correct_answer": "d07bdfe65d24be9d6528b48fbd152ecee183ffb02669d1d17528819281316b29",
   "activities_sorting_drag_onto_timeline": "9097f56f119a94728c3ab997f4c49a5e35e2772101d38bce778951b2616290f1",
   "activities_sorting_drag_steps": "36533249dcea4c8c2d52708fd5e60c002260e72735953e500378935a40bcb60e",
   "activities_sorting_events_placed": "07e9f4ffba1a324d955a5f761df2e7f1fca6e8b88b947a8a5a459afbc0087901",
-  "activities_sorting_every_spot_named": "5e758d28e18d3b2259368d6e1b32b95bde8f598f85474752b9cc664530969ac6",
+  "activities_sorting_every_spot_named": "eadd5fae23a5e82bcb82f5b820143276e586731b7f7cd2fac083af3309494aa4",
   "activities_sorting_gap_between": "241145fafac7d1dea3def6a9389ad9f8e643ac4aed784ee77ca450bcf1f97ee0",
   "activities_sorting_how_they_connect": "d83c3c6eb5d80122472934bfe643907f96f710358d82536b13c6c3507c2af1ba",
   "activities_sorting_is_in": "50ac4c37ed8e03733316f3c567d8b39a314a81c6880c0e755d47f155bfb0322b",
@@ -83,17 +82,15 @@
     </plurals>
     <!-- Under the card being sorted, above the groups to choose from. -->
     <string name="activities_sorting_which_group">¿A qué grupo pertenece?</string>
-    <!-- Takes back the card sorted last. -->
     <string name="activities_sorting_undo">Deshacer</string>
     <!-- On a group, beside the last card sorted into it: how many more cards it holds, like "+2". -->
     <string name="activities_sorting_more_count">+%1$d</string>
-    <!-- Read by TalkBack after a card is sorted; the last one is the card to sort now, like "Melting ice is in Same substance. Next: Rusting iron." -->
+    <!-- Read by screen readers after a card is sorted; {next} is the card to sort now. -->
     <string name="activities_sorting_is_in_next">%1$s está en %2$s. Siguiente: %3$s.</string>
-    <!-- Read by TalkBack after the last card is sorted or a card is moved, like "Melting ice is in Same substance." -->
     <string name="activities_sorting_is_in">%1$s está en %2$s.</string>
-    <!-- Read by TalkBack after Undo: this card is back to be sorted again, like "Took back Melting ice." -->
+    <!-- Read by screen readers after Undo: this card is back to be sorted again. -->
     <string name="activities_sorting_took_back">Retiraste %1$s del grupo.</string>
-    <!-- Once every card has a group; choosing a card opens a menu to move it to another group. -->
+    <!-- Shown once every card has a group. Choosing a card opens a menu that moves it to another group. -->
     <string name="activities_sorting_all_sorted">Ya agrupaste todo. Elige una tarjeta para moverla.</string>
     <!-- Title of the menu that moves a sorted card to another group. -->
     <string name="activities_sorting_move_to">Mover a</string>
@@ -116,17 +113,13 @@
     <string name="activities_sorting_badge_put_in_order">Pon en orden</string>
     <string name="activities_sorting_steps_in_your_order">Pasos en el orden que elegiste</string>
     <string name="activities_sorting_drag_steps">Mantén presionado cada paso y arrástralo a su lugar.</string>
-    <!-- In Explain, above a process's steps in their true order with why each comes there. -->
     <string name="activities_sorting_right_order">El orden correcto</string>
-    <!-- Where the learner had a step that's out of place, like "You had it at 3". -->
     <string name="activities_sorting_you_had_it_at">Lo pusiste en la posición %1$d</string>
-    <!-- For TalkBack, before a checked step the learner had in its right place, like "Step 2, where you had it:". -->
     <string name="activities_sorting_step_where_you_had_it">Paso %1$d, donde lo habías puesto:</string>
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">Paso %1$d, lo tenías en %2$d:</string>
-    <!-- The name of the two columns of cards, for TalkBack. -->
     <string name="activities_sorting_cards_to_match">Tarjetas para emparejar</string>
-    <!-- Before why a picked pair is wrong, like "Not quite: those two don't go together." The pair is wrong, not almost right. -->
+    <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_sorting_not_quite">No es así:</string>
     <string name="activities_sorting_badge_link_causes">Relaciona las causas</string>
     <string name="activities_sorting_pick_cause">Elige una causa y luego su consecuencia.</string>
@@ -138,38 +131,26 @@
         <item quantity="many">%1$d de %2$d relaciones</item>
         <item quantity="other">%1$d de %2$d relaciones</item>
     </plurals>
-    <!-- On the picked card: what it caused comes next. -->
     <string name="activities_sorting_cause">Causa</string>
-    <!-- A link that isn't in the story, like "Dust storms didn't lead straight to Prairie plowed for wheat here. Try another link." -->
     <string name="activities_sorting_not_straight">Aquí no hay una relación directa de %1$s a %2$s. Prueba con otra relación.</string>
-    <!-- After a link is taken away, like "Removed: Years of drought led to Dust storms." -->
     <string name="activities_sorting_removed">Relación eliminada: %1$s, causa de %2$s.</string>
-    <!-- After a link is made, like "Linked: Years of drought led to Dust storms." -->
     <string name="activities_sorting_linked">Relación creada: %1$s, causa de %2$s.</string>
-    <!-- After a cause is picked, like "Years of drought picked. Now pick what it led to." -->
     <string name="activities_sorting_cause_picked">Elegiste %1$s. Ahora elige su efecto.</string>
-    <!-- The name of the list of causes and effects, for TalkBack. -->
     <string name="activities_sorting_causes_and_effects">Causas y efectos</string>
-    <!-- The name of the list of links made, for TalkBack. -->
     <string name="activities_sorting_your_links">Las relaciones que estableciste</string>
-    <!-- The name of the list of an explained cause-and-effect chain's links, which the lesson drew, for TalkBack. -->
+    <!-- Names the list of an explained cause-and-effect chain's links, which the lesson drew. -->
     <string name="activities_sorting_how_they_connect">Cómo se relacionan</string>
-    <!-- Read by TalkBack in place of the arrow between a cause and its effect. -->
     <string name="activities_sorting_led_to">causa de</string>
-    <!-- Under a link the learner made that the story doesn't have. -->
+    <!-- Marks a cause-and-effect link the learner made that isn't part of the story. -->
     <string name="activities_sorting_not_a_link">Esta relación no aparece en la historia</string>
-    <!-- Under a link the story has that the learner didn't make. -->
     <string name="activities_sorting_missed_link">Relación faltante</string>
-    <!-- A button that takes a link away, like "Remove the link from Years of drought to Dust storms". -->
     <string name="activities_sorting_remove_link">Eliminar la relación de %1$s a %2$s</string>
     <string name="activities_sorting_badge_place_in_time">Ubica en el tiempo</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">%1$s a. C.</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_ce">%1$s d. C.</string>
-    <!-- What TalkBack reads for an event once the real dates show: its real year, then the learner's guess, like "51 BCE. Your guess: 2000 CE". -->
     <string name="activities_sorting_year_and_guess">%1$s. Tu suposición: %2$s</string>
-    <!-- Where the learner placed an event, like "Your guess: 2000 CE". -->
     <string name="activities_sorting_your_guess">Tu suposición: %1$s</string>
     <!-- How many of a timeline's events the learner placed, of all of them, like "2 of 5 events placed". -->
     <plurals name="activities_sorting_events_placed">
@@ -177,11 +158,9 @@
         <item quantity="many">Se colocaron %1$d de %2$d eventos</item>
         <item quantity="other">Se colocaron %1$d de %2$d eventos</item>
     </plurals>
-    <!-- Places the next event on the timeline, like "Place Moon landing on the timeline". -->
     <string name="activities_sorting_place_on_timeline">Colocar %1$s en la línea de tiempo</string>
     <string name="activities_sorting_drag_onto_timeline">Toca para colocarlo o mantenlo presionado y arrástralo a la línea de tiempo.</string>
     <string name="activities_sorting_show_real_dates">Mostrar las fechas reales</string>
-    <!-- The name of the list of gaps between dates, for TalkBack. -->
     <string name="activities_sorting_time_between">Tiempo entre las fechas</string>
     <!-- An exact gap in years, like "66 years". -->
     <plurals name="activities_sorting_years">
@@ -197,19 +176,14 @@
     </plurals>
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">de %1$s (%2$s) a %3$s (%4$s)</string>
-    <!-- What the timeline's drawing covers, for TalkBack, like "A timeline from 3000 BCE to 2000 CE." -->
     <string name="activities_sorting_timeline_from">Una línea de tiempo de %1$s a %2$s.</string>
     <string name="activities_sorting_badge_label_it">Ponle nombre</string>
-    <!-- Read by TalkBack when a name goes on a numbered spot of the picture, like "Aorta on spot 5." -->
     <string name="activities_sorting_name_on_spot">%1$s en el punto %2$s.</string>
-    <!-- Read by TalkBack when a name is taken off its spot, like "Aorta taken off." -->
     <string name="activities_sorting_name_taken_off">Quitaste %1$s.</string>
     <!-- Above the names while a spot waits for one, like "Tap a name for spot 2, or hold and drag it onto any spot." -->
     <string name="activities_sorting_tap_a_name">Toca un nombre para el punto %1$d o mantenlo presionado y arrástralo a cualquier punto.</string>
-    <string name="activities_sorting_every_spot_named">Cada punto tiene un nombre. Toca un punto para cambiar su nombre.</string>
-    <!-- The name of the list of names to place, for TalkBack. -->
+    <string name="activities_sorting_every_spot_named">Todos los puntos tienen nombre. Elige uno para cambiar su nombre.</string>
     <string name="activities_sorting_names">Nombres</string>
-    <!-- The name of the names no spot took, once the diagram is checked, for TalkBack. -->
     <string name="activities_sorting_names_left_over">Nombres restantes</string>
     <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
     <plurals name="activities_sorting_names_dont_belong">
@@ -217,18 +191,11 @@
         <item quantity="many">%1$d nombres no corresponden al diagrama.</item>
         <item quantity="other">%1$d nombres no corresponden al diagrama.</item>
     </plurals>
-    <!-- Puts a name on a numbered spot, like "Put Aorta on spot 5". Also a TalkBack action on each name. -->
     <string name="activities_sorting_put_on_spot">Colocar %1$s en el punto %2$d</string>
-    <!-- The name of the list of numbered spots, for TalkBack. -->
     <string name="activities_sorting_spots_to_label">Puntos para etiquetar</string>
-    <!-- The name of the list that says what each number on an explored picture shows, for TalkBack. -->
     <string name="activities_sorting_what_each_number_shows">Qué muestra cada número</string>
-    <!-- A numbered spot with no name yet, for TalkBack, like "Spot 3: empty". -->
     <string name="activities_sorting_spot_empty">Punto %1$d: vacío</string>
     <!-- A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle". -->
     <string name="activities_sorting_spot_named">Punto %1$d: %2$s</string>
-    <!-- On the spot waiting for a name. -->
     <string name="activities_sorting_pick_a_name">Elegir un nombre</string>
-    <!-- For TalkBack, after a spot's wrong name once checked, like "Correct answer: Right atrium". -->
-    <string name="activities_sorting_correct_answer">Respuesta correcta: %1$s</string>
 </resources>

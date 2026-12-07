@@ -35,7 +35,7 @@
   "questions_place_right": "ea40b8c702c32cb2469b90ecd499f9e770a6e98e0c4d488ef830e4499c0c4fdd",
   "questions_place_wrong": "544cc054f4f75010fe608f6c3828ef0343c09aea0ea91f91397b68d037cef6e4",
   "questions_placement_note": "aa43b2f140cc967980f49ec54d754365bd80197329a7fbf8f3d65f07a7353a34",
-  "questions_quoted_source": "c9e9ac5578ccb4b6e260def08dea1c8b5e64fc321f03ed80d20b0732213eca84",
+  "questions_quoted_source": "7dba51bea84a04c54f92091b762ee6c6a46d510cdb3cd2b3ea5e580409bb776b",
   "questions_read_again": "8a13de5c38a297d1aec818a781d0aaac2d277034f8026c71886de59b6a329c2f",
   "questions_result": "f2a4506856cfcddec6ad7c8b8ebb3e032568f3e5aa73fea9ad659136d443e582",
   "questions_right": "1e3c407b6ace6503bf082bbfb70206b014fb72077ce04d5c9cdc1f02dc1714b0",
@@ -94,7 +94,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_left_blank">Boş bırakıldı</string>
     <string name="questions_dont_know_yet">Henüz bilmiyorum</string>
     <string name="questions_right_answer">Doğru cevap: %1$s</string>
-    <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Sonuç</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
@@ -108,7 +107,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Bu grafikle ilgili soru %1$d / %2$d</string>
     <string name="questions_set_place_text">Bu metinle ilgili soru %1$d / %2$d</string>
     <string name="questions_placement_note">Planını ayarlıyoruz. Buradaki hatalar yanlış defterine kaydedilmez.</string>
-    <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Çıkmış sınav sorusu · %1$s</string>
     <string name="questions_drill_spot_the_trap">Burada bir tuzak var. Cevaplamadan önce onu bul.</string>
     <string name="questions_drill_no_guessing">Sadece eminsen cevapla. Emin olmadığını söylemen de sorun değil.</string>

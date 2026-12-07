@@ -33,7 +33,6 @@
 }
 -->
 <resources>
-    <!-- Practicing an official language exam's speaking paper (DELE, DELF, Goethe, Cambridge) on calls with an AI in the examiner's place. -->
     <string name="speaking_title">スピーキングの練習</string>
     <string name="speaking_eyebrow">試験形式のスピーキング</string>
     <!-- The paper's task count and how long its speaking part lasts in the exam, such as "4 tasks · 15 min in the exam". -->
@@ -41,7 +40,6 @@
         <item quantity="other">%1$dタスク · 本番では%2$s</item>
     </plurals>
     <string name="speaking_tasks">タスク</string>
-    <!-- The exam page's speaking section, with the paper's title beside it. -->
     <string name="speaking_section">スピーキング</string>
     <string name="speaking_gate">スピーキングの練習にはサブスクリプションが必要です</string>
     <string name="speaking_opens_when_ready">カードの準備ができ次第、タスクが自動で開きます。</string>
@@ -51,18 +49,15 @@
     <string name="speaking_start_task">始める</string>
     <string name="speaking_last_result">前回の結果</string>
     <string name="speaking_last_none">前回：評価なし</string>
-    <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
     <string name="speaking_last_at">前回：%3$s相当と評価されたのは%1$s項目（全%2$s項目）</string>
     <string name="speaking_last_near">前回：%3$sに近いと評価されたのは%1$s項目（全%2$s項目）</string>
     <string name="speaking_last_below">前回：%1$s未満</string>
-    <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
+    <!-- Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers. -->
     <string name="speaking_prep_shared">準備時間：%1$s（タスク%2$s）</string>
+    <!-- Time the learner gets to prepare before answering a speaking exam task. -->
     <string name="speaking_prep">準備時間：%1$s</string>
-    <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">%1$sを基準に評価します。</string>
-    <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">試験官と行う短いスピーキングテストです。終了後に、各評価項目の推定バンドスコアがわかります。</string>
-    <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">文を復唱してから、試験官と短い面接を行います。終了後、各評価項目の推定バンドスコア（1〜6）がわかります。</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">始める</string>

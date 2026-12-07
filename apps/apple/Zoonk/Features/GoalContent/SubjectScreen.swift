@@ -239,7 +239,7 @@ private struct SubjectContent: View {
     return [origin, examShare].compactMap(\.self)
   }
 
-  /// A written part says how many questions, its official time and its share of the score.
+  /// A written part says how many questions, its official time and its share of the exam.
   private func writtenFacts(_ written: GoalPlan.WrittenPractice.Subject) -> [String] {
     [
       written.questions.map {
@@ -250,8 +250,8 @@ private struct SubjectContent: View {
       written.minutes.map { studyDuration(minutes: $0) },
       written.share.map {
         String(
-          localized: "\(WritingLabels.share($0)) of the score",
-          table: "Plan")
+          localized: "\(WritingLabels.share($0)) of the exam",
+          table: "Exam", comment: "A subject's weight")
       },
     ].compactMap(\.self)
   }
@@ -430,7 +430,7 @@ private struct SubjectContent: View {
         SectionTitle(
           Text("Chapters", tableName: "Plan", comment: "Section of a subject's chapters"))
       }
-      .listSectionSpacing(subject.leftOutTopics.isEmpty ? listSectionGap : 0)
+      .sectionSpacing(subject.leftOutTopics.isEmpty ? listSectionGap : 0)
 
       // Main's fold sits flush under the chapter list, divided like its rows though outside it:
       // it isn't a chapter.
@@ -440,7 +440,7 @@ private struct SubjectContent: View {
         } footer: {
           LeftOutWhy()
         }
-        .listSectionSeparator(.visible, edges: .top)
+        .sectionSeparator(.visible, edges: .top)
       }
     }
   }

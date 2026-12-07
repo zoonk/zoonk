@@ -2,7 +2,6 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%lld of %lld" : {
-      "comment" : "At a verdict's end: how many parts of a missed answer were right, as in 2 of 3",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -633,7 +632,6 @@
       }
     },
     "Back" : {
-      "comment" : "Closes Explain beside the task",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -928,7 +926,7 @@
       }
     },
     "Explain" : {
-      "comment" : "A row under a checked answer that opens the full explanation of that answer.",
+      "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1041,6 +1039,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Düzeltildi"
+          }
+        }
+      }
+    },
+    "I said it right" : {
+      "comment" : "Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe es richtig gesagt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo dije bien"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je l’ai dit correctement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ho detto bene"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正しく言えたと思う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맞게 말했어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moja odpowiedź była poprawna"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eu falei certo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğru söyledim"
           }
         }
       }
@@ -1340,60 +1397,60 @@
         }
       }
     },
-    "Missing: %@" : {
+    "Missing:" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fehlt: %@"
+            "value" : "Fehlt:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falta: %@"
+            "value" : "Falta:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manquant : %@"
+            "value" : "Manquant :"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manca: %@"
+            "value" : "Mancante:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "抜けている要点：%@"
+            "value" : "足りない点："
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "빠진 내용: %@"
+            "value" : "빠진 내용:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brakuje: %@"
+            "value" : "Brakuje:"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faltou: %@"
+            "value" : "Faltou:"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksik: %@"
+            "value" : "Eksik:"
           }
         }
       }
@@ -1456,66 +1513,66 @@
         }
       }
     },
-    "Right answer: %@" : {
+    "Right answer:" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richtige Antwort: %@"
+            "value" : "Richtige Antwort:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respuesta correcta: %@"
+            "value" : "Respuesta correcta:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bonne réponse : %@"
+            "value" : "Bonne réponse :"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risposta corretta: %@"
+            "value" : "Risposta corretta:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正解：%@"
+            "value" : "正解："
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정답: %@"
+            "value" : "정답:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawna odpowiedź: %@"
+            "value" : "Prawidłowa odpowiedź:"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resposta certa: %@"
+            "value" : "Resposta certa:"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doğru cevap: %@"
+            "value" : "Doğru cevap:"
           }
         }
       }
     },
     "Saved" : {
-      "comment" : "[item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.",
+      "comment" : "[item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.\n[item-status] An answer the learner saved, without showing it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1757,7 +1814,7 @@
       }
     },
     "verdictExplainTitle" : {
-      "comment" : "Title of the panel that explains a checked answer in full.",
+      "comment" : "A row under a checked answer that opens the full explanation of that answer.\nTitle of the panel that explains a checked answer in full.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {

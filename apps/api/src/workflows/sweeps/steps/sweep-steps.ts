@@ -10,10 +10,13 @@ import { listDueFreshnessTargets } from "@zoonk/core/library/exams/freshness-che
 import { recalibrateItemDifficulties } from "@zoonk/core/library/items/recalibrate-item-difficulty";
 import { listOwedSentenceOrders } from "@zoonk/core/library/language/write-owed-sentence-orders";
 import { deleteRetiredSteps } from "@zoonk/core/library/lessons/lesson-versions";
-import { listOwedPictureChecks } from "@zoonk/core/library/media/check-image-asset";
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
+import {
+  countAbandonedSpokenTakes,
+  deleteExpiredSpokenTakes,
+} from "@zoonk/core/spoken-takes/spoken-take-sweeps";
 
 export async function listDueFreshnessTargetsStep(): Promise<FreshnessTarget[]> {
   "use step";
@@ -29,6 +32,27 @@ export async function deleteInactiveGuestsStep(): Promise<number> {
   return deleted;
 }
 
+/** One batch of learners whose held spoken takes nobody moved past in an hour. */
+export async function countAbandonedSpokenTakesStep(): Promise<{
+  counted: number;
+  remaining: boolean;
+}> {
+  "use step";
+
+  const { counted, remaining } = await countAbandonedSpokenTakes();
+  return { counted, remaining };
+}
+
+/** One batch of disputed takes and recordings past retention. */
+export async function deleteExpiredSpokenTakesStep(): Promise<{
+  deleted: number;
+  remaining: boolean;
+}> {
+  "use step";
+
+  return deleteExpiredSpokenTakes();
+}
+
 export async function purgeMemoryFactsStep(): Promise<number> {
   "use step";
 
@@ -41,12 +65,6 @@ export async function purgeEvaluationRunsStep(): Promise<number> {
 
   const { purged } = await purgeEvaluationRuns();
   return purged;
-}
-
-export async function listOwedPictureChecksStep(): Promise<string[]> {
-  "use step";
-
-  return listOwedPictureChecks();
 }
 
 export async function listOwedLevelTestBankChecksStep(): Promise<

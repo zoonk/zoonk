@@ -102,10 +102,15 @@ struct AreaModelCanvas: View {
 
   var body: some View {
     let total = pieces.reduce(0, +)
-    let sum =
-      "\(pieces.map { ActivityNumberFormat.format($0) }.joined(separator: " + ")) = \(hidesTotal ? "?" : ActivityNumberFormat.format(total, unit: unit))"
 
     ChartsCanvas {
+      // Checked, the board no longer splits, so the hint goes, in room it keeps.
+      Text("Drag to split", tableName: "ActivitiesCharts")
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
+        .opacity(isChecked ? 0 : 1)
+        .accessibilityHidden(isChecked)
+
       if fields.isArea {
         AreaGrid(sides: $sides, isEnabled: !isChecked)
           .chartsPlotText()
@@ -121,8 +126,11 @@ struct AreaModelCanvas: View {
           .chartsPlotText()
       }
 
-      ChartsReadout(text: sum)
-        .accessibilityHidden(true)
+      ChartsSum(
+        parts: pieces.map { ChartsSum.Part(text: ActivityNumberFormat.format($0)) },
+        total: ActivityNumberFormat.format(total, unit: unit), hidesTotal: hidesTotal
+      )
+      .accessibilityHidden(true)
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: summary(total: total)))
@@ -150,8 +158,7 @@ struct AreaModelCanvas: View {
 
     let together = String(
       localized: "Together they make \(ActivityNumberFormat.format(total, unit: unit)).",
-      table: "ActivitiesCharts",
-      comment: "An area or bar model's total, for VoiceOver")
+      table: "ActivitiesCharts")
 
     return [parts, together].joinedSentences()
   }
@@ -211,8 +218,7 @@ private struct AreaGrid: View {
         ForEach(width.cuts.indices, id: \.self) { index in
           SplitHandle(
             label: Text(
-              "Split across the width", tableName: "ActivitiesCharts",
-              comment: "A split line across an area model's width"),
+              "Split across the width", tableName: "ActivitiesCharts"),
             value: ActivityNumberFormat.format(width.cuts[index]), isEnabled: isEnabled
           ) { steps in
             sides[0] = width.moving(index, to: width.cuts[index] + Double(steps) * width.step)
@@ -226,8 +232,7 @@ private struct AreaGrid: View {
         ForEach(height.cuts.indices, id: \.self) { index in
           SplitHandle(
             label: Text(
-              "Split across the height", tableName: "ActivitiesCharts",
-              comment: "A split line across an area model's height"),
+              "Split across the height", tableName: "ActivitiesCharts"),
             value: ActivityNumberFormat.format(height.cuts[index]), isEnabled: isEnabled
           ) { steps in
             sides[1] = height.moving(index, to: height.cuts[index] + Double(steps) * height.step)
@@ -277,8 +282,7 @@ private struct AreaBar: View {
         ForEach(bar.cuts.indices, id: \.self) { index in
           SplitHandle(
             label: Text(
-              "Split across the width", tableName: "ActivitiesCharts",
-              comment: "A split line across an area model's width"),
+              "Split across the width", tableName: "ActivitiesCharts"),
             value: ActivityNumberFormat.format(bar.cuts[index]), isEnabled: isEnabled
           ) { steps in
             sides[0] = bar.moving(index, to: bar.cuts[index] + Double(steps) * bar.step)

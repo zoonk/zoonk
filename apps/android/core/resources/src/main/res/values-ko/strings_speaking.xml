@@ -33,7 +33,6 @@
 }
 -->
 <resources>
-    <!-- Practicing an official language exam's speaking paper (DELE, DELF, Goethe, Cambridge) on calls with an AI in the examiner's place. -->
     <string name="speaking_title">말하기 연습</string>
     <string name="speaking_eyebrow">시험 형식의 말하기</string>
     <!-- The paper's task count and how long its speaking part lasts in the exam, such as "4 tasks · 15 min in the exam". -->
@@ -41,7 +40,6 @@
         <item quantity="other">과제 %1$d개 · 시험 시간 %2$s</item>
     </plurals>
     <string name="speaking_tasks">과제</string>
-    <!-- The exam page's speaking section, with the paper's title beside it. -->
     <string name="speaking_section">말하기</string>
     <string name="speaking_gate">말하기 연습에는 구독이 필요해요</string>
     <string name="speaking_opens_when_ready">카드가 준비되면 과제가 바로 열려요.</string>
@@ -51,18 +49,15 @@
     <string name="speaking_start_task">시작</string>
     <string name="speaking_last_result">최근 결과</string>
     <string name="speaking_last_none">지난 시도: 평가 없음</string>
-    <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
     <string name="speaking_last_at">지난 시도: %3$s 수준에 도달한 평가 항목 %1$s개(전체 %2$s개)</string>
     <string name="speaking_last_near">지난 시도: %3$s 수준에 가까운 평가 항목 %1$s개(전체 %2$s개)</string>
     <string name="speaking_last_below">지난 시도: %1$s 미만</string>
-    <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
+    <!-- Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers. -->
     <string name="speaking_prep_shared">%1$s 동안 %2$s번 과제 준비</string>
+    <!-- Time the learner gets to prepare before answering a speaking exam task. -->
     <string name="speaking_prep">%1$s 동안 준비</string>
-    <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">%1$s 기준으로 평가해요.</string>
-    <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">면접관과 짧은 말하기 시험을 봐요. 시험이 끝나면 평가 기준별 예상 밴드를 확인할 수 있어요.</string>
-    <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">문장을 따라 말한 뒤 면접관과 짧게 인터뷰해요. 끝나면 평가 기준마다 1~6 사이의 예상 밴드를 받아요.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">시작</string>

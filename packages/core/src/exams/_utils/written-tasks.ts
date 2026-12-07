@@ -1,7 +1,7 @@
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { namesMatch } from "./name-match";
 
-export function subjectNamesSection(
+function subjectNamesSection(
   { group, name }: { group?: string | null; name: string },
   section: string,
 ): boolean {
@@ -22,6 +22,25 @@ export function getWrittenTaskOptions(structure: ExamStructure) {
             .map((subject) => subject.name),
       })),
     );
+}
+
+/**
+ * The written sections that are the subject's own test: named by it or by its own part. A task's
+ * `subjects` are what it asks about, so they don't make a section theirs.
+ */
+export function getWrittenSections({
+  structure,
+  subject,
+}: {
+  structure: ExamStructure;
+  subject: ExamStructure["subjects"][number];
+}): string[] {
+  const sections = (structure.mock?.sections ?? [])
+    .filter((section) => section.kind === "written" && (section.tasks ?? []).length > 0)
+    .map((section) => section.name)
+    .filter((name) => subjectNamesSection(subject, name));
+
+  return [...new Set(sections)];
 }
 
 export function getWrittenTasks({

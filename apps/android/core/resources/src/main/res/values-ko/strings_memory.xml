@@ -39,12 +39,12 @@
     <string name="memory_empty">아직 아무것도 없어요. 공부하고 대화하면서 알려 주신 내용이 여기에 표시돼요.</string>
     <string name="memory_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="memory_category_goals">목표</string>
-    <!-- A category of facts Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
+    <!-- A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">기본 정보</string>
     <string name="memory_category_routine">일상</string>
     <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">선호 사항</string>
-    <!-- [memory-category] The category of memories about how the learner's studies are going. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
     <string name="memory_category_learning">학습</string>
     <string name="memory_category_context">상황</string>
     <string name="memory_source_noticed">활동을 보고 알게 됐어요</string>
@@ -55,12 +55,12 @@
     <string name="memory_source_session">레슨에서</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
-    <!-- %1$s is the fact, like "Studies after work". -->
     <string name="memory_fact_options">“%1$s” 옵션</string>
     <string name="memory_edit">수정</string>
     <string name="memory_delete">삭제</string>
-    <!-- Title of the dialog that edits one fact Zoonk remembers about the learner. -->
+    <!-- A memory is one fact Zoonk remembers about the learner. -->
     <string name="memory_edit_title">메모리 수정</string>
+    <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">실제 상황에 맞게 고쳐 주세요.</string>
     <string name="memory_edit_label">Zoonk가 기억하는 내용</string>
     <string name="memory_sensitive_note">따로 요청하지 않으면 Zoonk는 건강, 종교 같은 민감한 정보를 저장하지 않아요.</string>

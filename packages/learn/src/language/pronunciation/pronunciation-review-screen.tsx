@@ -3,35 +3,26 @@
 import {
   type PronunciationAnswerGrade,
   type PronunciationReviewsView,
-  type PronunciationRoundResult,
 } from "@zoonk/core/language/pronunciation/pronunciation-contract";
-import { BottomBarBand, BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
+import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { RotateCcwIcon, SkipForwardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useQuestionRunFeel } from "../../_components/answer-feel";
-import { MomentReadouts } from "../../_components/moment-readouts";
 import { AnswersSaveError } from "../../_components/save-error";
 import { TaskHeaderMenu, TaskHeaderTitle } from "../../_components/task-header";
-import { TaskActions } from "../../_components/task-layout";
-import {
-  VerdictBar,
-  VerdictBarAnswer,
-  VerdictBarFix,
-  VerdictBarHeader,
-  VerdictBarStruck,
-  VerdictBarVerdict,
-} from "../../_components/verdict-bar";
+import { TASK_WRAPPING_ACTION_CLASS, TaskActions } from "../../_components/task-layout";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { MomentHeader } from "../../session/moment-header";
-import { ResultHeaderTitle, ResultStory } from "../../session/story/result-story";
-import { getEarnedBeats } from "../../session/story/story-beats";
+import { LearnLink } from "../../learn-link";
+import { goBackToApp } from "../../shell/app-history";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "../../shell/task-frame";
 import { RecordButton } from "../../speech/record-button";
 import { RecordCue } from "../../speech/record-cue";
 import { type RecordProblem, useRecordNote } from "../../speech/record-note";
-import { PronunciationReviewEmpty } from "./pronunciation-review-empty";
+import { useSpokenDisputeNote } from "../../speech/spoken-dispute";
+import { PronunciationRoundEnd } from "./pronunciation-round-end";
+import { PronunciationVerdict } from "./pronunciation-verdict";
 import {
   PronunciationSentence,
   SentenceReplayButton,
@@ -47,59 +38,35 @@ export type {
 
 const PERCENT = 100;
 
+/** Back to the page that opened the round, as its ✕ goes. */
+function leaveRound(event: React.MouseEvent<HTMLAnchorElement>) {
+  if (goBackToApp()) {
+    event.preventDefault();
+  }
+}
+
 /**
- * A take's verdict, placed in the bar as a lesson's is. On a miss its one line is what we heard,
- * struck, beside the word, or the word alone when we didn't hear it.
+ * Skip goes to the next sentence, or to the result after the last one. A round with nothing
+ * counted has no result, so there it leaves (`leaveHref`).
  */
-function GradeVerdict({ grade, word }: { grade: PronunciationAnswerGrade; word: string }) {
-  const t = useExtracted();
-  const tone = grade.isCorrect ? "right" : "wrong";
-  const miss = grade.pieces.find((piece) => piece.status && piece.status !== "correct");
-
-  return (
-    <BottomBarBand arrives tone={tone}>
-      <VerdictBar aria-label={t("Answer feedback")} tone={tone}>
-        <VerdictBarHeader>
-          <VerdictBarVerdict verdict={grade.isCorrect ? "correct" : "incorrect"} />
-        </VerdictBarHeader>
-
-        {miss?.heard && (
-          <>
-            <VerdictBarAnswer>
-              <VerdictBarStruck>{miss.heard}</VerdictBarStruck>{" "}
-              <VerdictBarFix>{word}</VerdictBarFix>
-            </VerdictBarAnswer>
-            <p className="sr-only">{t("We heard “{heard}”", { heard: miss.heard })}</p>
-          </>
-        )}
-
-        {miss && !miss.heard && <VerdictBarAnswer missing>{word}</VerdictBarAnswer>}
-      </VerdictBar>
-    </BottomBarBand>
-  );
-}
-
-function RoundResult({ result }: { result: PronunciationRoundResult | null }) {
-  const t = useExtracted();
-
-  return (
-    <MomentHeader title={result ? t("Practice done") : t("Nothing said this time")}>
-      {result && (
-        <MomentReadouts
-          brainPower={result.brainPower}
-          score={{ answered: result.total, correct: result.correct, spoken: true }}
-        />
-      )}
-    </MomentHeader>
-  );
-}
-
-function WordMenu({ disabled, onSkip }: { disabled: boolean; onSkip: () => void }) {
+function WordMenu({
+  disabled,
+  leaveHref,
+  onSkip,
+}: {
+  disabled: boolean;
+  leaveHref: string | null;
+  onSkip: () => void;
+}) {
   const t = useExtracted();
 
   return (
     <TaskHeaderMenu>
-      <DropdownMenuItem disabled={disabled} onClick={onSkip}>
+      <DropdownMenuItem
+        disabled={disabled}
+        onClick={leaveHref ? undefined : onSkip}
+        render={leaveHref ? <LearnLink href={leaveHref} onClick={leaveRound} /> : undefined}
+      >
         <SkipForwardIcon aria-hidden="true" />
         {t("Skip")}
       </DropdownMenuItem>
@@ -169,6 +136,7 @@ export function PronunciationReviewScreen({
   const ready = step.kind === "word" && step.word.kind === "ready" ? step.word : null;
   const take = useWordTake({ mic, pending: round.isPending, ready });
   const graded = useGradeSound(step);
+  const disputeNote = useSpokenDisputeNote(round.graded?.dispute);
 
   const listen = useSentenceListen({
     language: reviews.language,
@@ -177,52 +145,19 @@ export function PronunciationReviewScreen({
   });
 
   if (step.kind === "result" || !current) {
-    const result = step.kind === "result" ? step.result : null;
-    const done = t({ description: "[button] Closes the practice result.", message: "Done" });
-
-    const wayOn = (
-      <TaskMainLink href={exitHref} toApp>
-        {total === 0 ? t("Continue studying") : done}
-      </TaskMainLink>
-    );
-
-    const earned = result
-      ? getEarnedBeats({
-          ceremony: result.ceremony,
-          certificates: result.certificates,
-          id: "pronunciation",
-          missions: result.missionMoment,
-          reached: result.reached,
-        })
-      : [];
-
     return (
-      <ResultStory
+      <PronunciationRoundEnd
         buddy={buddy}
-        earned={earned}
         exitHref={exitHref}
-        openingSound={result !== null}
-        wayOn={wayOn}
-      >
-        {(page) => (
-          <TaskFrame
-            exitHref={exitHref}
-            exitToApp
-            footer={<TaskActions>{page.next ?? wayOn}</TaskActions>}
-            headerTitle={<ResultHeaderTitle page={page} title={t("Say it again")} />}
-          >
-            {total === 0 ? (
-              <PronunciationReviewEmpty nextDay={reviews.nextDay} />
-            ) : (
-              <RoundResult result={result} />
-            )}
-          </TaskFrame>
-        )}
-      </ResultStory>
+        nextDay={reviews.nextDay}
+        result={step.kind === "result" ? step.result : null}
+      />
     );
   }
 
   const isLast = round.index + 1 === total;
+  // The last sentence of a round with nothing counted ends it with nothing to show.
+  const leaveHref = isLast && !round.counted ? exitHref : null;
 
   const position = t("Sentence {current, number} of {total, number}", {
     current: round.index + 1,
@@ -243,16 +178,23 @@ export function PronunciationReviewScreen({
               available={mic.available}
               graded={graded}
               isLast={isLast}
+              leaveHref={leaveHref}
               mic={mic.recorder}
               replay={<SentenceReplayButton listen={listen} />}
               round={round}
             />
           </>
         }
-        footerNote={ready && take.note}
+        footerNote={ready ? take.note : disputeNote}
         headerEnd={
           !graded &&
-          mic.available && <WordMenu disabled={round.isPending || take.on} onSkip={round.next} />
+          mic.available && (
+            <WordMenu
+              disabled={round.isPending || take.on}
+              leaveHref={leaveHref}
+              onSkip={round.next}
+            />
+          )
         }
         headerTitle={<TaskHeaderTitle title={t("Say it again")} />}
         progress={{
@@ -263,13 +205,18 @@ export function PronunciationReviewScreen({
       >
         <PronunciationSentence
           cue={take.cue}
-          grade={graded}
+          grade={round.marked}
           key={current.id}
           language={reviews.language}
           listen={listen}
           sentence={current}
         />
-        {graded && <GradeVerdict grade={graded} word={current.word} />}
+        <PronunciationVerdict
+          graded={round.graded}
+          onDispute={round.dispute}
+          spokenTakes={round.spokenTakes}
+          word={current.word}
+        />
       </TaskFrame>
     </BottomBarBandSlot>
   );
@@ -279,6 +226,7 @@ function WordActions({
   available,
   graded,
   isLast,
+  leaveHref,
   mic,
   replay,
   round,
@@ -286,6 +234,8 @@ function WordActions({
   available: boolean;
   graded: PronunciationAnswerGrade | null;
   isLast: boolean;
+  /** Where the last action leaves to when the round has nothing counted. */
+  leaveHref: string | null;
   mic: ReturnType<typeof useWordRecorder>["recorder"];
   replay: React.ReactNode;
   round: ReturnType<typeof usePronunciationRound>;
@@ -293,18 +243,33 @@ function WordActions({
   const t = useExtracted();
 
   if (graded) {
+    // On the last sentence, a dispute on its way decides whether the round has a result.
+    const decidingEnd = isLast && round.graded?.dispute?.status === "sending";
+
     return (
       <TaskActions>
         {replay}
         {!graded.isCorrect && (
-          <Button className="shrink-0" onClick={round.tryAgain} size="lg" variant="outline">
+          <Button
+            className={TASK_WRAPPING_ACTION_CLASS}
+            disabled={round.isPending}
+            onClick={round.tryAgain}
+            size="lg"
+            variant="outline"
+          >
             <RotateCcwIcon aria-hidden="true" />
             {t("Try again")}
           </Button>
         )}
-        <TaskMainButton busy={round.isPending} onClick={round.next}>
-          {isLast ? t("See result") : t("Continue")}
-        </TaskMainButton>
+        {leaveHref ? (
+          <TaskMainLink href={leaveHref} toApp>
+            {t("Done")}
+          </TaskMainLink>
+        ) : (
+          <TaskMainButton busy={round.isPending || decidingEnd} onClick={round.next}>
+            {isLast ? t("See result") : t("Continue")}
+          </TaskMainButton>
+        )}
       </TaskActions>
     );
   }
@@ -312,9 +277,15 @@ function WordActions({
   if (!available) {
     return (
       <TaskActions>
-        <TaskMainButton busy={round.isPending} onClick={round.next}>
-          {t("Skip")}
-        </TaskMainButton>
+        {leaveHref ? (
+          <TaskMainLink href={leaveHref} toApp>
+            {t("Done")}
+          </TaskMainLink>
+        ) : (
+          <TaskMainButton busy={round.isPending} onClick={round.next}>
+            {t("Skip")}
+          </TaskMainButton>
+        )}
       </TaskActions>
     );
   }

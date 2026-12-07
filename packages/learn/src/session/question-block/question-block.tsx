@@ -1,6 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
 import { type TaskSegment } from "../../_components/task-header";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
@@ -10,7 +11,7 @@ import { type LessonHref } from "../../mistakes/drill/drill-types";
 import { type QuestionTutor } from "../../questions/question-tutor";
 import { usePreloadMath } from "../../rich-text/use-preload-math";
 import { SessionFrame } from "../session-frame";
-import { type StudyBlockDetail } from "../session-types";
+import { type SayItRenderer, type StudyBlockDetail } from "../session-types";
 import { SessionStory } from "../story/session-story";
 import { getBlockStoryBeats } from "../story/story-beats";
 import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-skip-menu";
@@ -22,26 +23,37 @@ import { FinishReadyBody } from "./block-finish-ready";
 import { BlockQuestion, useBlockDrill, useDraftAnswer } from "./block-question";
 import { getBlockTutorItem } from "./block-tutor-item";
 import { QuestionBlockClose, QuestionBlockHeader } from "./question-block-header";
-import { type QuestionBlockPhase, type QuestionBlockState } from "./question-block-state";
+import {
+  type QuestionBlockPhase,
+  type QuestionBlockState,
+  type SayItSlot,
+  countSlots,
+  getQuestionAt,
+} from "./question-block-state";
 import { isNetScoredQuestion } from "./question-view";
+import { getSayItRun } from "./say-it-run";
 import { SwipeScore } from "./swipe-score";
 import { type QuestionBlockActions, useQuestionBlock } from "./use-question-block";
 
 function getQuestionSegments({
   detail,
+  sayIt,
   state,
 }: {
   detail: StudyBlockDetail;
+  sayIt: SayItSlot | null;
   state: QuestionBlockState;
 }): TaskSegment[] {
-  return detail.questions.map((question, index) => {
-    const answer = state.answers[question.itemId] ?? question.answered;
+  return Array.from({ length: countSlots(detail, sayIt) }, (_, index): TaskSegment => {
+    const question = getQuestionAt({ index, questions: detail.questions, sayIt });
+    const said = state.saidIt ?? detail.sayIt?.answered ?? null;
+    const answer = question ? (state.answers[question.itemId] ?? question.answered) : said;
 
     if (!answer) {
       return index === state.index ? "current" : "ahead";
     }
 
-    if (question.placement || answer.blank) {
+    if (question?.placement || (answer && "blank" in answer && answer.blank)) {
       return "read";
     }
 
@@ -106,12 +118,24 @@ function BlockMenu({ target }: { target: VoteTarget }) {
   );
 }
 
+/** Once this device can't say the block's say-it, it stays its questions: a say-it never comes back mid-block. */
+function useStaysOff(on: boolean): boolean {
+  const [off, setOff] = useState(!on);
+
+  if (!on && !off) {
+    setOff(true);
+  }
+
+  return on && !off;
+}
+
 export function QuestionBlock({
   actions,
   buddy,
-  detail,
+  detail: given,
   exitHref,
   lessonHref = null,
+  renderSayIt,
   tutor,
 }: {
   actions: SessionActions;
@@ -119,10 +143,13 @@ export function QuestionBlock({
   detail: StudyBlockDetail;
   exitHref: string;
   lessonHref?: LessonHref | null;
+  renderSayIt?: SayItRenderer;
   tutor?: QuestionTutor | null;
 }) {
   const blockTitle = useBlockTitle();
-  const run = useQuestionBlock({ actions, detail });
+  const offersSayIt = useStaysOff(Boolean(renderSayIt));
+  const { detail, sayIt } = getSayItRun({ canSayIt: offersSayIt, detail: given });
+  const run = useQuestionBlock({ actions, detail, sayIt });
   usePreloadMath(detail);
   const { phase } = run.state;
   const { question } = run;
@@ -162,36 +189,21 @@ export function QuestionBlock({
               }
             />
           }
-          segments={getQuestionSegments({ detail, state: run.state })}
+          segments={getQuestionSegments({ detail, sayIt, state: run.state })}
           title={blockTitle(detail.block)}
           total={run.total}
         />
 
-        <BlockBody phase={phase}>
-          <FinishReadyBody phase={phase} />
-          {isNetScoredQuestion({ detail, question }) && (
-            <SwipeScore detail={detail} answers={run.state.answers} />
-          )}
-
-          {question && (
-            <BlockQuestion
-              blockDrill={blockDrill}
-              detail={detail}
-              draft={draft}
-              lessonHref={lessonHref}
-              question={question}
-              run={run}
-            />
-          )}
-        </BlockBody>
-
-        {phase.kind !== "finishing" && (
-          <BlockBar
-            ask={askButton}
+        {run.sayingIt && offersSayIt && renderSayIt && given.sayIt ? (
+          renderSayIt({ onDone: run.saidIt, sayIt: given.sayIt })
+        ) : (
+          <QuestionBlockBody
+            askButton={askButton}
             blockDrill={blockDrill}
             detail={detail}
             draft={draft}
             lessonHref={lessonHref}
+            phase={phase}
             question={question}
             run={run}
           />
@@ -207,5 +219,59 @@ export function QuestionBlock({
   return tutor.wrap(
     getBlockTutorItem({ blockDrill, detail, index: run.state.index, phase, question }),
     block,
+  );
+}
+
+function QuestionBlockBody({
+  askButton,
+  blockDrill,
+  detail,
+  draft,
+  lessonHref,
+  phase,
+  question,
+  run,
+}: {
+  askButton: React.ReactNode;
+  blockDrill: ReturnType<typeof useBlockDrill>;
+  detail: StudyBlockDetail;
+  draft: ReturnType<typeof useDraftAnswer>;
+  lessonHref: LessonHref | null;
+  phase: QuestionBlockPhase;
+  question: ReturnType<typeof useQuestionBlock>["question"];
+  run: ReturnType<typeof useQuestionBlock>;
+}) {
+  return (
+    <>
+      <BlockBody phase={phase}>
+        <FinishReadyBody phase={phase} />
+        {isNetScoredQuestion({ detail, question }) && (
+          <SwipeScore detail={detail} answers={run.state.answers} />
+        )}
+
+        {question && (
+          <BlockQuestion
+            blockDrill={blockDrill}
+            detail={detail}
+            draft={draft}
+            lessonHref={lessonHref}
+            question={question}
+            run={run}
+          />
+        )}
+      </BlockBody>
+
+      {phase.kind !== "finishing" && (
+        <BlockBar
+          ask={askButton}
+          blockDrill={blockDrill}
+          detail={detail}
+          draft={draft}
+          lessonHref={lessonHref}
+          question={question}
+          run={run}
+        />
+      )}
+    </>
   );
 }

@@ -83,7 +83,9 @@
         <item quantity="other">Kısa bir mola ver. %1$s dakika sonra tekrar deneyebilirsin.</item>
     </plurals>
     <string name="limit_sign_up_required">Bunun için ücretsiz bir hesap gerekiyor</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow">Hakkın yarın yenilenecek.</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow_or_subscribe">Hakkın yarın yenilenecek. Devam etmek için abone ol.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">Hakların bugün ilerleyen saatlerde yenilenecek.</string>
@@ -172,7 +174,7 @@
     <string name="limit_label_uploads">Yüklemeler</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">Yeni haritalar</string>
-    <!-- [quota-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Sohbet süresi</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">Erken dersler</string>

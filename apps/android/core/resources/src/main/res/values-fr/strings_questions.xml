@@ -35,7 +35,7 @@
   "questions_place_right": "275cbb41d1613a6479840374007eed8fd7a1b8735c50fc7833447fa7372b16eb",
   "questions_place_wrong": "3fc92688ac7a9b92fb270f6684983aa171a55b9b6d7d14401de45a90f834ccdb",
   "questions_placement_note": "d69162302a70ddc638820114a19559f7263b68da3942d1d3689d6c3126afa482",
-  "questions_quoted_source": "7d0cffccb986ca0da458f6cb23b7b9773ac9e1dc628f2b9fbbd6084dc87948b9",
+  "questions_quoted_source": "4132d2fdbd0ac2f5145c37daff179f174ebe8df290f6fdab5199269031b9824c",
   "questions_read_again": "ce237de3f66d8cbe7fb72324efb822f4cda885d5d82fe7aae94b9d0f838f2216",
   "questions_result": "6c2fd67873d286f56a1f1fd8ade4f984cd5c6006bc05f57a6000f4318dbb9fa7",
   "questions_right": "4acd626fc55fb211811947bd768239dcff5276dc1b38cb8a2b3c31035683bca8",
@@ -96,7 +96,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_left_blank">Sans réponse</string>
     <string name="questions_dont_know_yet">Je ne sais pas encore</string>
     <string name="questions_right_answer">Bonne réponse : %1$s</string>
-    <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Résultat</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
@@ -111,7 +110,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Question %1$d sur %2$d pour ce graphique</string>
     <string name="questions_set_place_text">Question %1$d sur %2$d pour ce texte</string>
     <string name="questions_placement_note">On ajuste ton plan. Une mauvaise réponse ici n’est jamais enregistrée comme erreur.</string>
-    <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Question d’un ancien examen · %1$s</string>
     <string name="questions_drill_spot_the_trap">Il y a un piège ici. Trouve-le avant de répondre.</string>
     <string name="questions_drill_no_guessing">Réponds seulement si tu n’as pas de doute. Tu peux dire que tu hésites.</string>

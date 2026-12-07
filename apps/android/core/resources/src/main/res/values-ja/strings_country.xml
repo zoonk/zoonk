@@ -9,7 +9,6 @@
   "country_exam_label": "7e87069e93f7fbc6d169ae0f05e83b6acc034abb39f801ed7df30e7cca99777b",
   "country_home_label": "9407eca3bb21231fb8bee8fbee9d1d8fddc5bdb6de271c59fb185862f629069d",
   "country_label": "1d7f6744aba59cd5eacecd4d69260eabb92871d2be128c00c3024c17110f667d",
-  "country_lesson_language_value": "c75a7667179dae2121b939e0738f3270b4a08c55cdb34cdba2e8105303151d1b",
   "country_load_failed": "ddc522370142e28c617a53a9e681ddb79f76910718e7593ede79fdf71517357c",
   "country_no_match": "f0acce75d5e40408eda9722d30fb4dab9a3a2b2821961bb8b8f14befc7a85d67",
   "country_rebuild_body": "c7dbb0521f02d8bff62e5e3b37ec76e9fe3133685e45861d9dea464ae9cc743b",
@@ -45,8 +44,6 @@
     <string name="country_content_value">学習内容の基準となる国：%1$s</string>
     <!-- A label in the plan: the country of an exam from another country. The country's name follows it as a value. -->
     <string name="country_exam_label">試験の国</string>
-    <!-- %1$s is a language with its country, such as "Portuguese (Brazil)"; it always follows the colon, so it never needs an article or a case. -->
-    <string name="country_lesson_language_value">レッスンの言語：%1$s</string>
     <!-- The title of a dialog confirming a new content country for a started plan. -->
     <string name="country_change_title">国を変更しますか？</string>
     <!-- The body of that dialog; %1$s is the new country's name in the reader's language, after the colon so it needs no article or case. -->

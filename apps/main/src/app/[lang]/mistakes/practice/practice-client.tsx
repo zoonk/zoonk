@@ -6,6 +6,7 @@ import { requestCodeRun } from "@/lib/code-runs/code-run-request";
 import { postToApp } from "@/lib/http/post-to-app";
 import { useLessonPlayerHref } from "@/lib/lessons/use-lesson-player-href";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
+import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import {
   type MistakePracticeFeedback,
   MistakePracticeRun,
@@ -101,6 +102,7 @@ export function MistakePracticeClient({
             ? { feedback: outcome.grade.practice, grade: outcome.grade, status: "graded" }
             : { status: "failed" };
         },
+        spokenTakes: SPOKEN_TAKE_REQUESTS,
       }}
       backHref={backHref}
       buddy={tutor.buddy}

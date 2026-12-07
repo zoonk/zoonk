@@ -101,7 +101,7 @@
   "conversation_phrases": "ddbf9b6f097d6ee3c3bda3b66f7c1ab17e3935434257a94fc4133f7be8b1d74f",
   "conversation_practice": "8a40f9cefaceadde1d65eb6a1cec8895c92bf0b405973b38ca96a4357bd84e41",
   "conversation_practice_call": "afb565b20943cb97eb0ed5a5add256e7f2a10c04547715a5416e89415cc1bbd0",
-  "conversation_practice_with": "e6e74990da3b4c273530dac4d7fdf15b2daccbefc77a02d0b759220ccbba568c",
+  "conversation_practice_with": "d57d8c5ba9c980d1d224e3a761b4941723bce64a53344fcadda750346efd04a6",
   "conversation_prep": "8f2a679be5e262ada12da6d6d52d99c5b7eaa220691761ecabb241b9347bde04",
   "conversation_prep_again": "051d0a6407985b26ca77ed19dc25cb8f51001d330bb12b59079cc0f0a671772c",
   "conversation_prep_over": "b05af023b24c3af1f8df738260359fa50766a90880385955d65fd48a1ea08973",
@@ -175,18 +175,15 @@
 }
 -->
 <resources>
-    <!-- A call is a spoken conversation with an AI character who plays a role (a waiter, a receptionist) in the language the learner studies. -->
     <string name="conversation_practice_call">연습 대화</string>
     <string name="conversation_unit_challenge">단원 챌린지</string>
     <string name="conversation_ielts_mock">IELTS 말하기 모의고사</string>
     <string name="conversation_toefl_mock">TOEFL 말하기 모의고사</string>
-    <!-- How long the call lasts and its language level, such as "5 min · Level A2". -->
     <string name="conversation_intro_meta">%1$s · 레벨 %2$s</string>
     <!-- The character's role and where the call takes place, such as "Waiter · Café in Madrid". -->
     <string name="conversation_character_detail">%1$s · %2$s</string>
     <string name="conversation_get_across">전달할 내용</string>
     <string name="conversation_sound_note">소리를 켜 주세요.</string>
-    <!-- Starts a phone call with the character, whose name follows. -->
     <string name="conversation_call">%1$s와(과) 대화하기</string>
     <string name="conversation_start">대화 시작하기</string>
     <string name="conversation_start_failed">대화를 시작하지 못했어요. 잠시 후 다시 시도해 보세요.</string>
@@ -194,7 +191,6 @@
     <string name="conversation_challenge_gate_line">이 부분 없이도 계획은 계속 진행돼요.</string>
     <!-- [android-permission] The microphone permission was denied; the character's name. -->
     <string name="conversation_mic_off">설정에서 마이크 사용을 허용하면 %1$s와(과) 말로 대화할 수 있어요. 글로 답해도 돼요.</string>
-    <!-- Starts the call without the microphone, answering by typing. -->
     <string name="conversation_type_instead">글로 답하기</string>
     <!-- Read before what the learner said in the call's transcript. -->
     <string name="conversation_you_said">나: %1$s</string>
@@ -206,37 +202,31 @@
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
     <string name="conversation_phrase">쓸 수 있는 표현 한 가지</string>
     <string name="conversation_phrases">쓸 수 있는 표현</string>
-    <!-- A hint for the call's next goal. -->
     <string name="conversation_tip">힌트: %1$s</string>
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">대화 시간</string>
     <string name="conversation_scroll_to_latest">최신 메시지로 이동</string>
     <string name="conversation_goals">대화 목표</string>
-    <!-- How many of the call's goals the learner has met, such as "1 of 3". -->
     <string name="conversation_goals_met">%1$s/%2$s</string>
     <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">완료</string>
     <!-- [goal-status] The conversation goal has yet to be met. -->
     <string name="conversation_goal_not_yet">아직</string>
     <string name="conversation_reconnecting">다시 연결하고 있어요…</string>
-    <!-- The call is connecting; the character's name. -->
     <string name="conversation_calling">%1$s에게 연결하고 있어요…</string>
     <string name="conversation_answers_first">%1$s(이)가 먼저 말해요.</string>
     <string name="conversation_muted">음소거됨</string>
     <string name="conversation_muted_detail">소리 내어 답하려면 음소거를 해제하세요. 글로 답해도 돼요.</string>
-    <!-- Says whose turn it is: the character, whose name comes first, is speaking. -->
     <string name="conversation_talking">%1$s(이)가 말하고 있어요</string>
     <string name="conversation_listen_then_answer">먼저 듣고 대답하세요.</string>
     <string name="conversation_saying_goodbye">%1$s(이)가 작별 인사를 하고 있어요</string>
-    <!-- The learner is speaking and the app hears them. -->
+    <!-- Call status while Zoonk hears the learner speak. -->
     <string name="conversation_listening">듣고 있어요…</string>
     <string name="conversation_your_turn">대답할 차례예요</string>
     <string name="conversation_type_below">아래에 답변을 입력하세요.</string>
     <string name="conversation_take_your_time">천천히 해도 괜찮아요.</string>
     <string name="conversation_answer_out_loud">%1$s에게 소리 내어 답해 보세요.</string>
-    <!-- The call reached its length: the character says goodbye once the learner answers. -->
     <string name="conversation_wrap_up_time">곧 대화를 마칠 시간이에요. 대답을 마치면 %1$s(이)가 작별 인사를 할 거예요.</string>
-    <!-- The learner did every goal of the call: the character ends the call once they answer. -->
     <string name="conversation_wrap_up_done">모든 목표를 달성했어요. 대답을 마치면 %1$s(이)가 대화를 마무리할 거예요.</string>
     <string name="conversation_call_ended">대화 종료</string>
     <!-- [call-hints] The control that reveals suggested phrases during a practice call. -->
@@ -255,9 +245,11 @@
     <string name="conversation_paused_title">대화 기능이 일시 중지됐어요</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
     <string name="conversation_row_paused">일시 중지됨</string>
+    <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">지금은 모두 같은 상황이에요. 나중에 다시 시도해 보세요.</string>
     <string name="conversation_in_progress_title">다른 대화가 진행 중이에요</string>
     <string name="conversation_in_progress">다른 기기나 브라우저에서 대화가 진행 중이에요. 이 대화를 시작하면 피드백 없이 기존 대화가 끝나요.</string>
+    <!-- Starts this call on this device and ends it in the other tab or device. -->
     <string name="conversation_take_over">여기서 시작하기</string>
     <string name="conversation_dropped_title">대화 연결이 끊겼어요</string>
     <string name="conversation_dropped">다시 연결하거나 대화를 끝내고 지금까지 말한 내용에 대한 피드백을 받아 보세요.</string>
@@ -275,10 +267,10 @@
     <plurals name="conversation_stars">
         <item quantity="other">별 3개 중 %1$d개</item>
     </plurals>
+    <!-- The learner passed this challenge, not just finished it. -->
     <string name="conversation_challenge_passed">챌린지 통과</string>
     <string name="conversation_not_this_time">이번엔 아쉬워요</string>
     <string name="conversation_brain_power">두뇌력</string>
-    <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">완료</string>
     <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
     <plurals name="conversation_star_goals_met">
@@ -288,23 +280,22 @@
     <string name="conversation_star_no_help">도움 없이</string>
     <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
     <string name="conversation_star_earned">획득</string>
-    <!-- Said by TalkBack after a star's label: the learner doesn't have that star. -->
     <string name="conversation_star_not_earned">미획득</string>
-    <!-- A week's live voice call in the language being learned, a lesson with no pass mark. -->
+    <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
+The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">대화</string>
     <string name="conversation_try_again_later">다음 학습 때 재대결</string>
     <string name="conversation_went_well">잘한 점</string>
     <string name="conversation_said_well">잘 사용한 표현</string>
     <string name="conversation_to_improve">보완할 점</string>
+    <!-- The call's goals, things to say, that the learner hasn't said yet. -->
     <string name="conversation_still_to_get_across">아직 말하지 않은 내용</string>
     <string name="conversation_words_to_practice">발음을 연습할 단어</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">내가 한 말</string>
     <string name="conversation_better">더 나은 표현</string>
-    <!-- A button that plays a word or sentence aloud, such as "Listen to por favor". -->
     <string name="conversation_listen_to">%1$s 듣기</string>
     <string name="conversation_practice">대화 연습하기</string>
-    <!-- Who the practice call is with, such as "with Lucía · Waiter". -->
     <string name="conversation_practice_with">%1$s와(과) 함께 · %2$s</string>
     <string name="conversation_call_length">대화 시간</string>
     <string name="conversation_longer_calls_gate">더 오래 대화하려면 구독이 필요해요</string>
@@ -326,16 +317,13 @@
     <string name="conversation_your_card">내 카드</string>
     <!-- [prep-timer] The time allotted to prepare for a speaking task. -->
     <string name="conversation_preparation">준비 시간</string>
-    <!-- How long the exam gives to prepare, such as "1 min". -->
     <string name="conversation_prep">실제 시험과 같은 %1$s</string>
     <string name="conversation_start_preparing">준비 시작하기</string>
     <string name="conversation_prep_over">준비 시간이 끝났어요.</string>
     <string name="conversation_prep_again">다시 시작하기</string>
-    <!-- A task's length when the exam gives a range, such as "3–4 min". -->
     <string name="conversation_minutes_range">%1$s–%2$s분</string>
     <string name="conversation_role_partner_label">다른 응시자(AI)와 함께</string>
     <string name="conversation_role_examiner_label">면접관(AI)과 함께</string>
-    <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">다른 응시자(AI)</string>
     <string name="conversation_role_examiner">면접관(AI)</string>
     <string name="conversation_criterion_accuracy">정확성</string>
@@ -353,14 +341,10 @@
     <string name="conversation_criterion_vocabulary">어휘</string>
     <string name="conversation_criterion_pronunciation">발음</string>
     <string name="conversation_criterion_questions">질문과 답변</string>
-    <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
     <string name="conversation_criterion_range">표현 범위</string>
     <string name="conversation_criterion_task">과제 수행</string>
-    <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s점 / %2$s점</string>
-    <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->
     <string name="conversation_band">%1$s/%2$s</string>
-    <!-- How an estimate stands against the exam's level, such as "At B2". -->
     <string name="conversation_at_level">%1$s 수준</string>
     <string name="conversation_near_level">%1$s에 가까움</string>
     <string name="conversation_below_level">%1$s 미만</string>

@@ -34,6 +34,10 @@ private struct RevealPath: View {
         if phases.count == 1, only.chapters.contains(where: { !$0.isWritingAhead }) {
           ForEach(only.chapters.filter { !$0.isWritingAhead }) { chapter in
             PlanChapterRow(context: context, chapter: chapter, opens: false)
+
+            if let call = chapter.unitCall {
+              PlanUnitCallRow(call: call, context: context, opens: false)
+            }
           }
 
           LeftOutTopicsRows(
@@ -75,25 +79,32 @@ private struct RevealPhaseRow: View {
   @Binding var showsLeftOut: Bool
 
   var body: some View {
+    // Open, its chapters sit on the rail through its node, the line walked down to the next one.
     let label = PlanPhaseLabel(
-      context: context, phase: phase, description: line, rail: (rail, edge), monthly: true)
+      context: context, phase: phase, description: line,
+      rail: (isExpanded && rail == .place ? .walked : rail, edge), monthly: true)
+    let inner = edge == .end ? nil : rail
 
     if !phase.hasPhaseTopics {
       label
     } else {
       DisclosureGroup(isExpanded: $isExpanded) {
-        Group {
-          ForEach(phase.chapters.filter { !$0.isWritingAhead }) { chapter in
-            PlanChapterRow(context: context, chapter: chapter, opens: false)
-          }
+        ForEach(phase.chapters.filter { !$0.isWritingAhead }) { chapter in
+          PlanChapterRow(
+            context: context, chapter: chapter, opens: false, rail: inner?.chapter(chapter.state))
 
-          LeftOutTopicsRows(names: phase.leftOutTopics, isUnfolded: $showsLeftOut)
+          if let call = chapter.unitCall {
+            PlanUnitCallRow(call: call, context: context, opens: false)
+              .railNode(inner?.unitCall(chapter.state))
+          }
         }
-        .railBeside(edge == .end ? nil : rail == .walked ? .walked : .ahead)
+
+        LeftOutTopicsRows(names: phase.leftOutTopics, isUnfolded: $showsLeftOut)
+          .railNode(inner?.under)
       } label: {
         label
       }
-      .disclosureGroupStyle(.foldUnderLabel)
+      .disclosureGroupStyle(.foldOnRail)
     }
   }
 

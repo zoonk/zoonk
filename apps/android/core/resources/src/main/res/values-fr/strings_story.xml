@@ -26,11 +26,8 @@
 }
 -->
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">Révision terminée</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">Entraînement terminé</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">Rédaction terminée</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -42,7 +39,7 @@
     <string name="story_score">Score</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">Durée</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s points de Puissance Mentale</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
@@ -50,16 +47,7 @@
         <item quantity="many">%d erreurs corrigées</item>
         <item quantity="other">%d erreurs corrigées</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">Missions du jour terminées</string>
-    <!-- A story screen's title: the task just finished one mission. -->
-    <string name="story_mission_done">Mission terminée</string>
-    <!-- A screen's title when a task finished more than one of today's missions. -->
-    <plurals name="story_missions_done">
-        <item quantity="one">%d mission terminée</item>
-        <item quantity="many">%d missions terminées</item>
-        <item quantity="other">%d missions terminées</item>
-    </plurals>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">Voir</string>
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
@@ -76,4 +64,12 @@
     <string name="story_kind_writing">Expression écrite</string>
     <string name="story_kind_call">Appel</string>
     <string name="story_kind_mind_maps">Cartes mentales</string>
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">Mission terminée</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
+    <plurals name="story_missions_done">
+        <item quantity="one">%d mission terminée</item>
+        <item quantity="many">%d missions terminées</item>
+        <item quantity="other">%d missions terminées</item>
+    </plurals>
 </resources>

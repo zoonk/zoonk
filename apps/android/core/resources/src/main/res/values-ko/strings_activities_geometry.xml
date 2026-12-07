@@ -77,9 +77,9 @@
   "activities_geometry_molecule_removed": "c61d39b01bd40fbaf3ce4746f9c1f0b902502b1afa96f108d973e5ebed8f14bd",
   "activities_geometry_molecule_select_hint": "15b36d430f93db158356f2c9b6601158c6cd23c26bc27a90117fcafb96a8fb3e",
   "activities_geometry_molecule_selected": "263c5b697b7ba496714fb8df5e4630ab72925ee7729755dcdf989b26917b71d2",
-  "activities_geometry_molecule_selected_hint": "506a195e570206b284848b6fe5d0cb35f24dcd990fc8564b5d540e76eeb05c9a",
+  "activities_geometry_molecule_selected_hint": "a89b715233d47735b1eaa147c723542fd51d440cd207b6cc9fa7d1bee668fc2e",
   "activities_geometry_molecule_single_bond": "8efab867e4cc296066e6ce963de2077e6e65d7b4608798b797719ad816810246",
-  "activities_geometry_molecule_start": "210c775244e69c26957871af96d94adde6dba6cb284240b80727ad30f98fa543",
+  "activities_geometry_molecule_start": "00f4c093941403d0f06b0df3ca32bb30eabf9d39a6b512c3b78248e004834d28",
   "activities_geometry_molecule_target": "b659252cc92abe08c227498fe4c140c29bb4d2b299e4fb3bcdb2783d7ec08ccd",
   "activities_geometry_molecule_triple_bond": "a6f8222e036454831f379967f2550aefec01adf9c0f4f180dffa88bfa05a8798",
   "activities_geometry_molecule_undo": "c1c81a45b96fb000fa850b46a2a340c2a7fdee66708b6049a2f5caee02a2e5e5",
@@ -97,37 +97,25 @@
 -->
 <resources>
     <string name="activities_geometry_badge_turn_it">돌리기</string>
-    <!-- The unit circle's draggable point, for TalkBack. -->
     <string name="activities_geometry_unit_circle_point">원 위의 점</string>
     <!-- [text-pair] The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_value">%1$s. %2$s</string>
-    <!-- The unit circle, for TalkBack: the angle, then the values at it, like "sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_description">반지름이 1인 원 위의 %1$s 위치에 점이 있어요. 점의 높이는 사인 값이고, 중심에서 가로로 떨어진 거리는 코사인 값이에요: %2$s.</string>
-    <!-- The checked angle on a unit circle, for TalkBack, like "The question asks about 30°, where sin = 0.5." -->
     <string name="activities_geometry_unit_circle_asks">문제에서 묻는 각도는 %1$s이고, 이때 %2$s = %3$s 관계가 성립해요.</string>
-    <!-- Above the sine and cosine waves. -->
     <string name="activities_geometry_unit_circle_as_turns">점이 회전할 때</string>
-    <!-- Short name of sine ("sen" in Portuguese and Spanish). -->
     <string name="activities_geometry_sin">sin</string>
-    <!-- Short name of cosine. -->
     <string name="activities_geometry_cos">cos</string>
-    <!-- Short name of tangent. -->
     <string name="activities_geometry_tan">tan</string>
-    <!-- A tangent that doesn't exist, at 90°. -->
     <string name="activities_geometry_undefined">정의되지 않음</string>
-    <!-- An angle in radians, like "2.5 rad". -->
     <string name="activities_geometry_radians">%1$s rad</string>
     <string name="activities_geometry_badge_drag_corner">꼭짓점 끌기</string>
-    <!-- A movable corner of a shape, for TalkBack, like "Corner A". -->
     <string name="activities_geometry_board_corner">꼭짓점 %1$s</string>
-    <!-- Where a corner is, then what the board measures, like "At 1, 3. Angles: 72°, 45°, 63°." -->
     <string name="activities_geometry_board_corner_value">좌표: %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
     <string name="activities_geometry_board_move_left">왼쪽으로 이동</string>
     <string name="activities_geometry_board_move_right">오른쪽으로 이동</string>
     <string name="activities_geometry_board_move_up">위로 이동</string>
     <string name="activities_geometry_board_move_down">아래로 이동</string>
-    <!-- Puts a shape's corners back where they started. -->
     <string name="activities_geometry_board_back_to_start">처음으로 되돌리기</string>
     <!-- A geometry board, for TalkBack. -->
     <plurals name="activities_geometry_board_shape">
@@ -136,28 +124,20 @@
     <plurals name="activities_geometry_board_moving">
         <item quantity="other">꼭짓점 %1$d개가 움직여요.</item>
     </plurals>
-    <!-- A shape's angles, like "72°, 45°, 63°". -->
     <string name="activities_geometry_board_angles">각도: %1$s.</string>
     <string name="activities_geometry_board_angles_total">각도: %1$s, 합계: %2$s.</string>
-    <!-- A shape's side lengths, like "4, 4.2, 3.2". -->
     <string name="activities_geometry_board_sides">변의 길이: %1$s.</string>
     <string name="activities_geometry_board_sides_total">변의 길이: %1$s, 둘레: %2$s.</string>
     <string name="activities_geometry_board_area_total">넓이: %1$s.</string>
-    <!-- The areas of the squares on a right triangle's two shorter sides, like "9, 16". -->
     <string name="activities_geometry_board_squares">짧은 두 변에 그린 정사각형의 넓이: %1$s.</string>
     <string name="activities_geometry_board_squares_total">짧은 두 변에 그린 정사각형: %1$s. 가장 긴 변에 그린 정사각형: %2$s.</string>
-    <!-- Above a shape's angles drawn side by side. -->
     <string name="activities_geometry_board_fan">꼭짓점 부분을 떼어 나란히 놓아 보세요</string>
-    <!-- What a triangle's three angles side by side make. -->
     <string name="activities_geometry_board_straight_line">일직선</string>
-    <!-- What a four-sided shape's angles side by side make. -->
     <string name="activities_geometry_board_full_turn">한 바퀴</string>
-    <!-- Before a shape's area, like "Area 6". -->
     <string name="activities_geometry_board_area">넓이</string>
     <string name="activities_geometry_badge_build_it">만들기</string>
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">목표: %1$s</string>
-    <!-- The molecule built so far, like "Built: CO". -->
     <string name="activities_geometry_molecule_built">만든 분자: %1$s</string>
     <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>
@@ -177,85 +157,58 @@
     <string name="activities_geometry_element_phosphorus">인</string>
     <string name="activities_geometry_element_sulfur">황</string>
     <string name="activities_geometry_element_silicon">규소</string>
-    <!-- An element button, for TalkBack, like "Add Carbon". -->
     <string name="activities_geometry_molecule_add">%1$s 추가</string>
-    <!-- An element button while an atom is selected, like "Add Oxygen bonded to Carbon 1". -->
     <string name="activities_geometry_molecule_add_bonded">%1$s을(를) 추가해 %2$s에 결합하기</string>
     <!-- How many bonds an element makes, under its symbol. -->
     <plurals name="activities_geometry_molecule_bonds">
         <item quantity="other">결합 %1$d개</item>
     </plurals>
     <string name="activities_geometry_molecule_undo">실행 취소</string>
-    <!-- Removes the selected atom, like "Remove Oxygen 2". -->
     <string name="activities_geometry_molecule_remove">%1$s 제거</string>
     <string name="activities_geometry_molecule_remove_selected">선택한 원자 제거</string>
-    <string name="activities_geometry_molecule_start">원소를 눌러 분자 만들기를 시작해 보세요.</string>
-    <!-- An atom with too many bonds, like "Oxygen 1 has more bonds than it can make." -->
+    <string name="activities_geometry_molecule_start">분자를 만들려면 원소를 선택하세요.</string>
     <string name="activities_geometry_molecule_over">%1$s의 결합 수가 최대치를 넘었어요.</string>
     <plurals name="activities_geometry_molecule_open">
         <item quantity="other">원자 %1$d개에 결합할 자리가 남아 있어요. 남은 자리는 점으로 표시돼요.</item>
     </plurals>
     <string name="activities_geometry_molecule_full">모든 원자의 결합 자리가 채워졌어요.</string>
-    <!-- Like "Carbon 1 is selected. Tap another atom to bond them, or an element to add one bonded to it." -->
-    <string name="activities_geometry_molecule_selected_hint">%1$s을(를) 선택했어요. 다른 원자를 눌러 서로 결합시키거나, 원소를 눌러 선택한 원자에 결합한 새 원자를 추가하세요.</string>
+    <string name="activities_geometry_molecule_selected_hint">%1$s을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요.</string>
     <string name="activities_geometry_molecule_select_hint">원자를 눌러 선택하세요.</string>
-    <!-- Said to TalkBack after adding an atom, like "Added Carbon 1." -->
     <string name="activities_geometry_molecule_added">%1$s을(를) 추가했어요.</string>
-    <!-- Said to TalkBack after adding a bonded atom, like "Added Oxygen 1, bonded to Carbon 1." -->
     <string name="activities_geometry_molecule_added_bonded">%1$s을(를) 추가해 %2$s에 결합했어요.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->
     <string name="activities_geometry_molecule_no_bond">%1$s와(과) %2$s: 결합이 없어요.</string>
     <string name="activities_geometry_molecule_single_bond">%1$s와(과) %2$s: 단일 결합이에요.</string>
     <string name="activities_geometry_molecule_double_bond">%1$s와(과) %2$s: 이중 결합이에요.</string>
     <string name="activities_geometry_molecule_triple_bond">%1$s와(과) %2$s: 삼중 결합이에요.</string>
-    <!-- Said to TalkBack after removing an atom, like "Removed Oxygen 2." -->
     <string name="activities_geometry_molecule_removed">%1$s을(를) 제거했어요.</string>
-    <!-- Said to TalkBack after undoing a change. -->
     <string name="activities_geometry_molecule_undone">되돌렸어요.</string>
-    <!-- Said to TalkBack after selecting an atom, like "Carbon 1 selected." -->
     <string name="activities_geometry_molecule_selected">%1$s을(를) 선택했어요.</string>
     <string name="activities_geometry_molecule_none_selected">선택한 원자가 없어요.</string>
-    <!-- The molecule builder, for TalkBack, like "Build CO₂." -->
     <string name="activities_geometry_molecule_build">%1$s 분자를 만드세요.</string>
-    <!-- An atom without bonds, for TalkBack, like "Hydrogen 3 has no bonds." -->
     <string name="activities_geometry_molecule_loose">%1$s에 결합이 없어요.</string>
-    <!-- Above a complete molecule shown after checking. -->
     <string name="activities_geometry_molecule_example">올바른 분자 구조 예시</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
         <item quantity="other">이중 결합을 두 개로 세면 결합은 모두 %1$d개예요.</item>
     </plurals>
-    <!-- The badge of an activity where the learner drags a line on a chart; "curve" as in a supply or demand curve. -->
     <string name="activities_geometry_badge_move_curve">선 옮기기</string>
-    <!-- A line's draggable handle on a chart, for TalkBack, like "Move the line Supply". -->
     <string name="activities_geometry_line_move">%1$s 선 옮기기</string>
-    <!-- A line on a chart that the learner hasn't dragged, like "Supply hasn't moved." -->
     <string name="activities_geometry_line_unmoved_line">%1$s은(는) 이동하지 않았어요.</string>
-    <!-- A line on a chart dragged to the right, like "Supply moved right." -->
     <string name="activities_geometry_line_moved_right">%1$s은(는) 오른쪽으로 이동했어요.</string>
-    <!-- A line on a chart dragged to the left, like "Supply moved left." -->
     <string name="activities_geometry_line_moved_left">%1$s은(는) 왼쪽으로 이동했어요.</string>
-    <!-- A line on a chart dragged up, like "Cost moved up." -->
     <string name="activities_geometry_line_moved_up">%1$s은(는) 위로 이동했어요.</string>
-    <!-- A line on a chart dragged down, like "Cost moved down." -->
     <string name="activities_geometry_line_moved_down">%1$s은(는) 아래로 이동했어요.</string>
-    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: up". -->
+    <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move. -->
     <string name="activities_geometry_line_axis_up">%1$s: 증가</string>
-    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: down". -->
+    <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move. -->
     <string name="activities_geometry_line_axis_down">%1$s: 감소</string>
-    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: no change". -->
     <string name="activities_geometry_line_axis_same">%1$s: 변화 없음</string>
-    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves sideways. -->
     <string name="activities_geometry_line_hint_sideways">손잡이를 잡고 선을 좌우로 옮기세요.</string>
-    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves up and down. -->
     <string name="activities_geometry_line_hint_up_down">손잡이를 잡고 선을 위아래로 옮기세요.</string>
-    <!-- Beside the dashed line showing where a line was before the learner moved it. -->
     <string name="activities_geometry_line_before">변경 전</string>
     <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">실제 변화</string>
-    <!-- A chart of two lines, for TalkBack: the lines' names, then the vertical axis against the horizontal one, like "A chart of two lines, Supply and Demand, with Price per dozen against Eggs sold." -->
     <string name="activities_geometry_line_description">%1$s와(과) %2$s 두 선이 있는 그래프예요. 세로축에는 %3$s, 가로축에는 %4$s 값이 표시돼요.</string>
-    <!-- A chart of two lines, for TalkBack, before the learner moves either. -->
     <string name="activities_geometry_line_unmoved">아직 어느 선도 움직이지 않았어요.</string>
-    <!-- After checking, for TalkBack: the value where the two lines now cross, like "The new crossing is at 250." -->
     <string name="activities_geometry_line_new_crossing">새 교점은 %1$s에 있어요.</string>
 </resources>

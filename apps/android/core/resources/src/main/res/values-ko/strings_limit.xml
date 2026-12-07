@@ -81,7 +81,9 @@
         <item quantity="other">잠깐 쉬어 보세요. %1$s분 후에 다시 시도해 보세요.</item>
     </plurals>
     <string name="limit_sign_up_required">무료 계정이 필요해요</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow">내일 다시 이용할 수 있어요.</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow_or_subscribe">내일 다시 이용할 수 있어요. 구독하면 지금 계속할 수 있어요.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">오늘 중에 다시 이용할 수 있어요.</string>
@@ -170,7 +172,7 @@
     <string name="limit_label_uploads">업로드</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">새 지도</string>
-    <!-- [quota-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">대화 시간</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">미리 여는 레슨</string>

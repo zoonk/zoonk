@@ -1,8 +1,8 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ · Checked %@" : {
-      "comment" : "A source's publisher and when it was last checked. Date like \"May 5, 2026\".",
+    "%@ · Checked %@" : {
+      "comment" : "{date} is a full date, like \"May 5, 2026\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13,7 +13,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ · Checked %2$@"
+            "value" : "%1$@ · Checked %2$@"
           }
         },
         "es" : {
@@ -67,7 +67,6 @@
       }
     },
     "%@, page %@" : {
-      "comment" : "Where something comes from in the learner's material: a document's page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -132,7 +131,6 @@
       }
     },
     "%@, slide %@" : {
-      "comment" : "Where something comes from in the learner's material: a deck's slide",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -197,7 +195,7 @@
       }
     },
     "Checked %@" : {
-      "comment" : "When a source was last checked. The date is a full date, like \"May 5, 2026\".",
+      "comment" : "{date} is a full date, like \"May 5, 2026\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -256,7 +254,6 @@
       }
     },
     "Open the source" : {
-      "comment" : "Opens the public source in the browser",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -314,8 +311,8 @@
         }
       }
     },
-    "Sources · Checked %@" : {
-      "comment" : "Opens a source. \"Checked\" agrees with plural \"Sources\". Date like \"May 2026\".",
+    "Sources · Checked %@" : {
+      "comment" : "{date} is a month and year, like \"May 2026\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {

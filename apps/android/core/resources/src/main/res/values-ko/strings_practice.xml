@@ -11,6 +11,7 @@
   "practice_finish_now": "5a6caafcc449bb4f8e6320f3b770080cc18c720a3a7e37fce962e458df6a1036",
   "practice_finish_ready_detail": "0db249bb4ecb665c3f73f003aba3049f4551adabfd7146febccbd9794acf696f",
   "practice_finish_ready_title": "32f62ca1b09b7f1d626a7e57e26f78138723a60dd0e25428bc9918756c89d025",
+  "practice_leave_saved": "39bea6ba6310753029b4a228caf2cb1bcf90fb7280fca78dea42fbf6fe0019af",
   "practice_net": "f412c31a996c2eec12cbd150097514487e9fc90d06f618499d8d7367935310f5",
   "practice_net_hint": "7a76d4a5e6eab6d34924f1a84cea5f132bad154b1dabddb8d40e1fff400f3eaa",
   "practice_net_right": "eef627e6ddb3620f093357d617a6ccc13aef99a95195c878108c655fbe84362e",
@@ -31,13 +32,13 @@
     <string name="practice_continue">계속하기</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">완료</string>
+    <string name="practice_leave_saved">나가기. 답한 내용은 저장되어 있어요.</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">다음</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">지금까지 답한 내용으로 끝내기</string>
     <string name="practice_undo">실행 취소</string>
     <string name="practice_undo_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d/%2$d</string>
     <string name="practice_try_again">다시 시도</string>
     <string name="practice_finish_ready_title">더 답할 문제가 없어요</string>
@@ -51,7 +52,6 @@
     <plurals name="practice_net_wrong">
         <item quantity="other">오답 %d개</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
     <string name="practice_net">순점수 %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>

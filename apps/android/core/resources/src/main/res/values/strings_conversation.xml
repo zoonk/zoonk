@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- A call is a spoken conversation with an AI character who plays a role (a waiter, a receptionist) in the language the learner studies. -->
     <string name="conversation_practice_call">Practice call</string>
     <string name="conversation_unit_challenge">Unit challenge</string>
     <string name="conversation_ielts_mock">IELTS speaking mock</string>
     <string name="conversation_toefl_mock">TOEFL speaking mock</string>
-    <!-- How long the call lasts and its language level, such as "5 min · Level A2". -->
     <string name="conversation_intro_meta">%1$s · Level %2$s</string>
     <!-- The character's role and where the call takes place, such as "Waiter · Café in Madrid". -->
     <string name="conversation_character_detail">%1$s · %2$s</string>
     <string name="conversation_get_across">What to get across</string>
     <string name="conversation_sound_note">Turn your sound on.</string>
-    <!-- Starts a phone call with the character, whose name follows. -->
     <string name="conversation_call">Call %1$s</string>
     <string name="conversation_start">Start call</string>
     <string name="conversation_start_failed">The call didn\'t start. Try again in a moment.</string>
@@ -19,7 +16,6 @@
     <string name="conversation_challenge_gate_line">Your plan goes on without it.</string>
     <!-- [android-permission] The microphone permission was denied; the character's name. -->
     <string name="conversation_mic_off">Allow the microphone in Settings to talk with %1$s, or do this call by typing.</string>
-    <!-- Starts the call without the microphone, answering by typing. -->
     <string name="conversation_type_instead">Type instead</string>
 
     <!-- Read before what the learner said in the call's transcript. -->
@@ -32,37 +28,31 @@
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
     <string name="conversation_phrase">A phrase you can use</string>
     <string name="conversation_phrases">Phrases you can use</string>
-    <!-- A hint for the call's next goal. -->
     <string name="conversation_tip">Tip: %1$s</string>
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Call time</string>
     <string name="conversation_scroll_to_latest">Scroll to latest</string>
     <string name="conversation_goals">Goals of the call</string>
-    <!-- How many of the call's goals the learner has met, such as "1 of 3". -->
     <string name="conversation_goals_met">%1$s of %2$s</string>
     <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">Done</string>
     <!-- [goal-status] The conversation goal has yet to be met. -->
     <string name="conversation_goal_not_yet">Not yet</string>
     <string name="conversation_reconnecting">Reconnecting…</string>
-    <!-- The call is connecting; the character's name. -->
     <string name="conversation_calling">Calling %1$s…</string>
     <string name="conversation_answers_first">%1$s answers first.</string>
     <string name="conversation_muted">Muted</string>
     <string name="conversation_muted_detail">Unmute to answer out loud, or type your reply.</string>
-    <!-- Says whose turn it is: the character, whose name comes first, is speaking. -->
     <string name="conversation_talking">%1$s is talking</string>
     <string name="conversation_listen_then_answer">Listen, then answer.</string>
     <string name="conversation_saying_goodbye">%1$s is saying goodbye</string>
-    <!-- The learner is speaking and the app hears them. -->
+    <!-- Call status while Zoonk hears the learner speak. -->
     <string name="conversation_listening">Listening…</string>
     <string name="conversation_your_turn">Your turn</string>
     <string name="conversation_type_below">Type your reply below.</string>
     <string name="conversation_take_your_time">Take your time.</string>
     <string name="conversation_answer_out_loud">Answer %1$s out loud.</string>
-    <!-- The call reached its length: the character says goodbye once the learner answers. -->
     <string name="conversation_wrap_up_time">Almost time. %1$s will say goodbye after your answer.</string>
-    <!-- The learner did every goal of the call: the character ends the call once they answer. -->
     <string name="conversation_wrap_up_done">All goals done. %1$s will wrap up after your answer.</string>
     <string name="conversation_call_ended">Call ended</string>
     <!-- [call-hints] The control that reveals suggested phrases during a practice call. -->
@@ -82,9 +72,11 @@
     <string name="conversation_paused_title">Calls are paused</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
     <string name="conversation_row_paused">Paused</string>
+    <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">It\'s the same for everyone right now. Try again later.</string>
     <string name="conversation_in_progress_title">You\'re in another call</string>
     <string name="conversation_in_progress">That call is open on another device or in your browser. Starting this one ends it without feedback.</string>
+    <!-- Starts this call on this device and ends it in the other tab or device. -->
     <string name="conversation_take_over">Start here</string>
     <string name="conversation_dropped_title">The call dropped</string>
     <string name="conversation_dropped">Call again, or end the call to get feedback on what you said.</string>
@@ -104,10 +96,10 @@
         <item quantity="one">%1$d of 3 stars</item>
         <item quantity="other">%1$d of 3 stars</item>
     </plurals>
+    <!-- The learner passed this challenge, not just finished it. -->
     <string name="conversation_challenge_passed">Challenge passed</string>
     <string name="conversation_not_this_time">Not this time</string>
     <string name="conversation_brain_power">Brain Power</string>
-    <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">Finished</string>
     <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
     <plurals name="conversation_star_goals_met">
@@ -118,25 +110,24 @@
     <string name="conversation_star_no_help">No help</string>
     <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
     <string name="conversation_star_earned">Earned</string>
-    <!-- Said by TalkBack after a star's label: the learner doesn't have that star. -->
     <string name="conversation_star_not_earned">Not earned</string>
-    <!-- A week's live voice call in the language being learned, a lesson with no pass mark. -->
+    <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
+The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Conversation</string>
     <string name="conversation_try_again_later">Rematch next time you study</string>
     <string name="conversation_went_well">What went well</string>
     <string name="conversation_said_well">Phrases you said well</string>
     <string name="conversation_to_improve">To improve</string>
+    <!-- The call's goals, things to say, that the learner hasn't said yet. -->
     <string name="conversation_still_to_get_across">Goals still to get across</string>
     <string name="conversation_words_to_practice">Words to practice saying</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">You said</string>
     <string name="conversation_better">Better</string>
-    <!-- A button that plays a word or sentence aloud, such as "Listen to por favor". -->
     <string name="conversation_listen_to">Listen to %1$s</string>
 
     <string name="conversation_practice">Practice a conversation</string>
-    <!-- Who the practice call is with, such as "with Lucía · Waiter". -->
-    <string name="conversation_practice_with">with %1$s · %2$s</string>
+    <string name="conversation_practice_with">with %1$s · %2$s</string>
     <string name="conversation_call_length">Call length</string>
     <string name="conversation_longer_calls_gate">Longer calls need a subscription</string>
     <string name="conversation_opens_when_ready">Your call opens as soon as it\'s ready.</string>
@@ -157,16 +148,13 @@
     <string name="conversation_your_card">Your card</string>
     <!-- [prep-timer] The time allotted to prepare for a speaking task. -->
     <string name="conversation_preparation">Preparation</string>
-    <!-- How long the exam gives to prepare, such as "1 min". -->
     <string name="conversation_prep">%1$s, as in the exam</string>
     <string name="conversation_start_preparing">Start preparing</string>
     <string name="conversation_prep_over">Preparation time is over.</string>
     <string name="conversation_prep_again">Start again</string>
-    <!-- A task's length when the exam gives a range, such as "3–4 min". -->
     <string name="conversation_minutes_range">%1$s–%2$s min</string>
     <string name="conversation_role_partner_label">With another candidate (AI)</string>
     <string name="conversation_role_examiner_label">With an examiner (AI)</string>
-    <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">other candidate (AI)</string>
     <string name="conversation_role_examiner">examiner (AI)</string>
     <string name="conversation_criterion_accuracy">Accuracy</string>
@@ -184,14 +172,10 @@
     <string name="conversation_criterion_vocabulary">Vocabulary</string>
     <string name="conversation_criterion_pronunciation">Pronunciation</string>
     <string name="conversation_criterion_questions">Questions and answers</string>
-    <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
     <string name="conversation_criterion_range">Range of language</string>
     <string name="conversation_criterion_task">Doing the task</string>
-    <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s of %2$s points</string>
-    <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->
     <string name="conversation_band">%1$s of %2$s</string>
-    <!-- How an estimate stands against the exam's level, such as "At B2". -->
     <string name="conversation_at_level">At %1$s</string>
     <string name="conversation_near_level">Near %1$s</string>
     <string name="conversation_below_level">Below %1$s</string>

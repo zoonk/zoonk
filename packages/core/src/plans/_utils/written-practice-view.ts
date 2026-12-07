@@ -1,6 +1,5 @@
 import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { namesMatch } from "../../exams/_utils/name-match";
 import { toChosenStructure } from "../../exams/choices/exam-choices";
 import { unfinishedExtraWritingWhere } from "../../exams/essays/_utils/extra-writing-blocks";
 import { getWritingDecimals } from "../../exams/essays/_utils/writing-decimals";
@@ -23,6 +22,7 @@ import { keptWritingArea, planWritingScope } from "../planner/plan-writing-scope
 import { isShortExam } from "../planner/short-exam-plan";
 import { getEffectiveCadence, getFinalWeeksStart } from "../planner/written-cadence";
 import { type WrittenPractice } from "../written-practice-contract";
+import { getWrittenPartShare } from "./written-part-share";
 import { getWrittenTrendShares } from "./written-trend-shares";
 
 function getPlanStart({ createdAt, settings }: { createdAt: Date; settings: PlanSettings }) {
@@ -89,20 +89,22 @@ function toHistory(samples: readonly WrittenSample[]) {
     const { grade, conditions } = first.answer;
     const { grading, lines, taskKey, title, unit } = first.prompt;
     const points = first.numericEligible && grade.kind === "points" ? grade : null;
+    const zero = !points && grade.zeroReason ? { high: 0, low: 0 } : null;
 
     return {
       attemptId: first.id,
-      ...(!points && {
-        criteria: {
-          complete: grade.criteria.filter(({ level }) => level === "complete").length,
-          total: grade.criteria.length,
-        },
-      }),
+      ...(!points &&
+        !zero && {
+          criteria: {
+            complete: grade.criteria.filter(({ level }) => level === "complete").length,
+            total: grade.criteria.length,
+          },
+        }),
       date: toIsoDate(first.localDate),
       ...(points && { decimals: getWritingDecimals(points.max, [grading]) }),
       estimatedLines: conditions.estimatedLines,
       lines,
-      range: points?.total ?? null,
+      range: points?.total ?? zero,
       taskKey,
       title,
       unit,
@@ -221,11 +223,7 @@ export async function loadWrittenPracticeView({
       const own = byPart.get(part.name) ?? [];
       const ownTasks = tasks.filter((task) => task.section === part.name);
 
-      const share =
-        structure?.mock?.scoring.finalShares?.find(
-          (term) =>
-            term.parts.length === 1 && term.parts.some((name) => namesMatch(name, part.name)),
-        )?.share ?? null;
+      const share = getWrittenPartShare({ part: part.name, structure: chosen ?? structure });
 
       return {
         answers: toHistory(own),

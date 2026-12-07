@@ -31,6 +31,7 @@
     <string name="savedlessons_remove">삭제</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">저장한 레슨에서 %1$s 삭제</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="savedlessons_show_more">더 보기</string>
     <string name="savedlessons_save_failed">이 레슨을 저장할 수 없어요. 다시 시도해 보세요.</string>
     <!-- Taking the lesson out of the saved lessons didn't work, so it's still saved. -->

@@ -81,7 +81,9 @@
         <item quantity="other">少し休憩してください。%1$s分後にもう一度試せます。</item>
     </plurals>
     <string name="limit_sign_up_required">無料アカウントが必要です</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow">明日また利用できます。</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow_or_subscribe">明日また利用できます。サブスクリプションに登録すると、このまま続けられます。</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">今日このあと、また利用できます。</string>
@@ -170,7 +172,7 @@
     <string name="limit_label_uploads">アップロード</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">新しいマップ</string>
-    <!-- [quota-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">会話時間</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">先行レッスン</string>

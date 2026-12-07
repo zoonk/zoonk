@@ -11,6 +11,7 @@
   "practice_finish_now": "5ee0f6d2a88f2fb07e41dde3158f473da0d7fc125c6d0cac5acff1d8f36043a0",
   "practice_finish_ready_detail": "1c6eeb11bafacf1afe0c78690a3aac09ae3816a64717215103b5cc8e39860d8f",
   "practice_finish_ready_title": "9e18e1d6d893fc6cbd410a8d43c28d702c4b9bd038bdbcc57f13e14b4204e5ef",
+  "practice_leave_saved": "e75562223f62d6655fc6aa616f68ccef2115198075a1079d7606977173c5450f",
   "practice_net": "13e215abb6523cbb117f38e91dca4f45f4c5141e9322b499a8cbd2f3b29be16a",
   "practice_net_hint": "c06f99ddba67746b233e70a96c20a20102eaf298feb1ccd4fdb681bef3055fc3",
   "practice_net_right": "af2e88cb1c7177abe26366da1855594fb31e06640248f2c72b70aa206612aa3d",
@@ -31,13 +32,13 @@
     <string name="practice_continue">続ける</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">終了</string>
+    <string name="practice_leave_saved">中断する。回答は保存されています。</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">次へ</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">ここまでの回答で終了する</string>
     <string name="practice_undo">元に戻す</string>
     <string name="practice_undo_failed">保存できませんでした。もう一度お試しください。</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d/%2$d</string>
     <string name="practice_try_again">もう一度試す</string>
     <string name="practice_finish_ready_title">すべて回答済みです</string>
@@ -51,7 +52,6 @@
     <plurals name="practice_net_wrong">
         <item quantity="other">%d問不正解</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
     <string name="practice_net">差し引き%1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s・%2$s・%3$s</string>

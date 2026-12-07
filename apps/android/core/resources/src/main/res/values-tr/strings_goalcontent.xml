@@ -88,7 +88,6 @@
   "goalcontent_written_presentation": "4deaad1ced21f621d8b9f8f4c20ff0d1a611fbfde759ca8e71e0566b0b67ff53",
   "goalcontent_written_progress": "013968d9f1ca3bb47734512700ec242069e6794799aef65a31ff41edaa5bbb03",
   "goalcontent_written_questions": "52326312123d45ef45924faeb428c18415b950938c6e52f12dbb6f50f7d28c64",
-  "goalcontent_written_share": "3bf6f62b31863c457614b9a3c65cb05ca18562cd44bd45cabefdf49ba9c1bbb4",
   "goalcontent_written_versions": "28c64a7af1bf48f001e3f5426678c90f180350984f4d7c4200286a01e791e228"
 }
 -->
@@ -263,7 +262,6 @@
         <item quantity="one">%d soru</item>
         <item quantity="other">%d soru</item>
     </plurals>
-    <string name="goalcontent_written_share">Puanın %1$s kadarı</string>
     <string name="goalcontent_written_minimum_share">Geçmek için gereken minimum puan oranı: %1$s</string>
     <string name="goalcontent_written_progress">İlerlemen</string>
     <string name="goalcontent_written_last_answer">son cevap</string>

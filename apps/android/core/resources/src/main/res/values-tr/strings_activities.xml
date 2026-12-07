@@ -16,7 +16,8 @@
   "activities_chart_rate": "7660404cd8dd40ed1508d36c01444285906f4d52ebf5db7a2ffd4cb95cbf42a2",
   "activities_chart_span": "56f2a02e4a2b3a21a8264bc5b4ab673d7b82ebbbe7876e9dcb78c54584622da3",
   "activities_chart_spans": "2e0319e1e30d0ffa69ce186a3314f9a55655fabbe39d69fd71295563ff5349c2",
-  "activities_chart_tap_span": "a6d095447c414b523adea6bef2d17e982e77d834becd5c8816d8c9d7f03119c9",
+  "activities_chart_tap_span": "ba6786e379ae1ecc0d94ea52b99e512c9f1777c63d4311be7b98324160e41df8",
+  "activities_correct_answer": "e7d6702225d79f942e32cc5d89be31f9d31a3ce9163391780b5394133ae01834",
   "activities_dialogue_best_reply": "89a5d9939dfc5274b4c6d27ac85dc7eba0920bf3636cea82f3d4622223bb97a2",
   "activities_dialogue_conversation": "ce4adb5972e9b332a62ac208d962aaa6c62e6b8d0d3de56694b83321dad67092",
   "activities_dialogue_hear_best": "d5648ce89d6f719ca5127bb9f8f9b0089f26d0c55ddbcd42902b3fff99781b33",
@@ -45,7 +46,6 @@
   "activities_guess_too_small": "1cb76c5dd6969ecd1614f9ca5003ee25478fe6c0433d3d3a0ec720d9925f87d0",
   "activities_guess_yours": "79763d1df6b49a1ba7cf6b0fc61eabd291fc66823dd21527ff3b3dc55eeb8114",
   "activities_pattern_blank": "8e0158bfe34ca28b13e9d32a6cfe0aa72183ff1752cdc8a4221c5a90e2d09d1e",
-  "activities_pattern_correct": "07d58fd3667e0b32a86e19b431d611c7a81f4236eadc941dd74b33477d3bc3c3",
   "activities_pattern_endings": "6e62903d279de5272bd15b8fa8628f429b9ba130acfb48d78fbed8941e936c02",
   "activities_pattern_which_ending": "f61d7cff3fded8f234df7d076d035bb1319b87e279ff8a1fb95680a3f40cf129",
   "activities_solver_first_pick": "b5c4481c0d87ef77ecf675f51bb9fa00ccb5b684000032180f98249fa0652395",
@@ -58,7 +58,8 @@
   "activities_sortable_move_up": "c81521667f74eda60a2e3c27ab9aff1cc485ce01527590f22fe9131d77cc22e1",
   "activities_sortable_over": "a3b42587667f17c7b307a64bfc9958412cca31f2339ca29494c39ae9597d6bd8",
   "activities_sortable_picked_up": "d214cae23ce4baef2a295c4cd13e8d4acf35a59ec074e5b8718901cc2bfd0324",
-  "activities_sortable_stopped": "e8e87143c64b20de3e09b58327746b51f660b5cee4cdfb7703b59e8afbe516f5"
+  "activities_sortable_stopped": "e8e87143c64b20de3e09b58327746b51f660b5cee4cdfb7703b59e8afbe516f5",
+  "activities_your_answer": "4a0bc8d6065959fa64fcee5f13f892422255b7245f2f295923afad557fcf34ec"
 }
 -->
 <resources>
@@ -70,9 +71,7 @@
     <string name="activities_badge_step_by_step">Adım adım</string>
     <string name="activities_badge_spot_pattern">Örüntüyü bul</string>
     <string name="activities_badge_reply">Cevap ver</string>
-    <!-- The guess scale's ends, written with their unit, like "1 day" and "3,650 days". -->
     <string name="activities_guess_scale">%1$s ile %2$s arasında bir ölçek.</string>
-    <!-- The guess scale once checked; the last value is the real one. -->
     <string name="activities_guess_scale_revealed">%1$s ile %2$s arasında bir ölçek. Gerçek değer %3$s.</string>
     <string name="activities_guess_real_value">Gerçek değer: %1$s</string>
     <string name="activities_guess_drag">Tahmin etmek için sürükle</string>
@@ -81,35 +80,24 @@
     <string name="activities_guess_slider">Tahminin</string>
     <string name="activities_guess_none">Henüz tahmin yok</string>
     <string name="activities_guess_close">Tahminin gerçek değere yakın.</string>
-    <!-- How far a guess was, written with its unit, like "3 days". -->
     <string name="activities_guess_off_by">Tahmininle gerçek değer arasında %1$s fark var.</string>
-    <!-- How many times bigger the guess was than the real value, like "3.5". -->
     <string name="activities_guess_too_big">Tahminin gerçek değerin yaklaşık %1$s katı.</string>
-    <!-- How many times smaller the guess was than the real value, like "3.5". -->
     <string name="activities_guess_too_small">Gerçek değer tahmininin yaklaşık %1$s katı.</string>
-    <!-- Button that shows the "after" state of a before-and-after comparison; %1$s names it, like "With the assembly line". -->
     <string name="activities_before_after_show">Sonrasını göster: %1$s</string>
     <string name="activities_before_after_no_change">Değişiklik yok</string>
-    <!-- How a fact shrank, like "3 times less". -->
     <string name="activities_before_after_less">%1$s kat daha az</string>
-    <!-- How a fact grew, like "8 times more". -->
     <string name="activities_before_after_more">%1$s kat daha fazla</string>
-    <!-- What a line chart shows, for TalkBack: its value name, its axis name, then its first and last values with where they sit, like "A line chart of CO₂ by Year, from 316 ppm at 1960 to 421 ppm at 2023." -->
     <string name="activities_chart_description">%1$s değerinin %2$s ile değişimini gösteren çizgi grafik: %3$s (%4$s noktasında) ile başlar, %5$s (%6$s noktasında) ile biter.</string>
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
-    <string name="activities_chart_tap_span">Grafikte ölçmek istediğin bölüme dokun</string>
+    <string name="activities_chart_tap_span">Ölçmek için grafiğin bir bölümünü seç</string>
     <string name="activities_chart_spans">Grafiğin ölçülecek bölümleri</string>
-    <!-- A change per unit of the chart's axis, like "+1.3 ppm per Year". -->
     <string name="activities_chart_rate">%1$s (%2$s başına)</string>
-    <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">Biri bir yapay zekâ asistanına sordu</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Soru</string>
     <string name="activities_find_error_ai_note">Yapay zekânın cevabı. Bir adım yanlış: yapay zekânın hatasını bul.</string>
-    <!-- The name of the list of the AI's steps, for TalkBack. -->
     <string name="activities_find_error_ai_answer">Yapay zekâ asistanının cevabı</string>
-    <!-- The name of the list of a worked answer's steps, for TalkBack. -->
     <string name="activities_find_error_worked">Adım adım çözüm</string>
     <!-- Read before a step of the answer, for TalkBack, like "Step 2". -->
     <string name="activities_find_error_step">%1$d. adım</string>
@@ -118,42 +106,28 @@
     <!-- For TalkBack, on the learner's pick once checked, when it wasn't the wrong step. -->
     <string name="activities_find_error_your_pick">Seçimin</string>
     <string name="activities_find_error_wrong_step">%1$d. adım yanlış.</string>
-    <!-- The name of the list of a problem's steps, for TalkBack. -->
     <string name="activities_solver_steps">Adımlar</string>
-    <!-- Which step of a step-by-step solution the learner is on, for TalkBack, like "Step 1 of 2." -->
     <string name="activities_solver_step_of">Adım: %1$d / %2$d.</string>
-    <!-- Lead-in to why a pick is wrong, like "Not quite: that adds the tax first." It means "that isn't right", not "better luck next time". -->
+    <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_solver_not_quite">Pek öyle değil:</string>
-    <!-- Before why the right pick is right. -->
     <string name="activities_solver_right">Doğru:</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
     <string name="activities_solver_first_pick">İlk seçimin: %1$s</string>
-    <!-- Asks which ending a row's person takes, like "Which ending does nosotros take?" -->
     <string name="activities_pattern_which_ending">%1$s için hangi ek kullanılır?</string>
-    <!-- The name of the group of endings to pick, for TalkBack, like "Endings for nosotros". -->
     <string name="activities_pattern_endings">%1$s için ekler</string>
-    <!-- An open cell, for TalkBack: the row's person and the word so far, like "nosotros: habl…, choose the ending". -->
     <string name="activities_pattern_blank">%1$s: %2$s, eki seç</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">Doğru cevap: %1$s</string>
-    <!-- The name of the list of lines spoken so far, for TalkBack. -->
+    <string name="activities_correct_answer">Doğru cevap:</string>
+    <string name="activities_your_answer">Cevabın:</string>
     <string name="activities_dialogue_conversation">Şu ana kadarki konuşma</string>
-    <!-- Read before the other person's line, for TalkBack. -->
     <string name="activities_dialogue_they_say">Karşındaki şöyle diyor:</string>
-    <!-- Read before the learner's own earlier line, for TalkBack. -->
     <string name="activities_dialogue_you_said">Şöyle dedin:</string>
     <string name="activities_dialogue_hear_line">Bu repliği dinle</string>
     <string name="activities_dialogue_hear_best">En iyi cevabı dinle</string>
     <string name="activities_dialogue_best_reply">En iyi cevap:</string>
-    <!-- The name of the list of replies the learner picks from in a conversation, for TalkBack. -->
     <string name="activities_dialogue_your_reply">Cevabın</string>
-    <!-- Read by TalkBack when a row is lifted with the keyboard, like "Picked up Water is split at position 2." -->
     <string name="activities_sortable_picked_up">%1$s, %2$d. sıradan alındı.</string>
-    <!-- Read by TalkBack as a lifted row moves, like "Water is split is over position 3." -->
     <string name="activities_sortable_over">%1$s, %2$d. sıranın üzerinde.</string>
-    <!-- Read by TalkBack when a row is put down, like "Water is split dropped at position 3." -->
     <string name="activities_sortable_dropped">%1$s, %2$d. sıraya bırakıldı.</string>
-    <!-- Read by TalkBack when moving a row is cancelled. -->
     <string name="activities_sortable_stopped">%1$s için taşıma iptal edildi. Önceki yerinde kaldı.</string>
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">Yukarı taşı</string>

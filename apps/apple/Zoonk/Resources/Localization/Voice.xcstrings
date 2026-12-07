@@ -60,6 +60,70 @@
         }
       }
     },
+    "%@ · %@ · %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@・%2$@・%3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
     "%@ · Level %@" : {
       "comment" : "A call's length and level, over its title",
       "localizations" : {
@@ -190,8 +254,72 @@
         }
       }
     },
+    "%@ %@" : {
+      "comment" : "[joined-parts] Spoken as a speaking mock's result title: its name, then its estimated band, as “IELTS speaking mock 6.0–6.5”.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%@ answers first." : {
-      "comment" : "While calling: the character speaks first",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -250,7 +378,6 @@
       }
     },
     "%@ is saying goodbye" : {
-      "comment" : "The character says goodbye before the call ends",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -309,7 +436,6 @@
       }
     },
     "%@ is talking" : {
-      "comment" : "The character is speaking",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -368,7 +494,6 @@
       }
     },
     "%@ of %@" : {
-      "comment" : "An estimated band of the scale's highest",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -433,7 +558,6 @@
       }
     },
     "%@ of %@ points" : {
-      "comment" : "An estimate in the points its bands give, of the line's most",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -498,7 +622,7 @@
       }
     },
     "%@ to prepare" : {
-      "comment" : "How long the exam gives to prepare",
+      "comment" : "Time the learner gets to prepare before answering a speaking exam task.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -557,7 +681,6 @@
       }
     },
     "%@, as in the exam" : {
-      "comment" : "How long the exam gives to prepare this task, such as \"1 minute, as in the exam\"",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1037,7 +1160,6 @@
       }
     },
     "%lld of %lld goals" : {
-      "comment" : "Under the star a call earns for getting every goal across: goals met of all.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1429,7 +1551,6 @@
       }
     },
     "%lld–%lld min" : {
-      "comment" : "A task's length range",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1553,7 +1674,6 @@
       }
     },
     "A short voice call with an AI character, about this unit." : {
-      "comment" : "A language checkpoint's call that isn't written yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1612,7 +1732,6 @@
       }
     },
     "Accuracy" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1671,7 +1790,6 @@
       }
     },
     "All goals done. %@ will wrap up after your answer." : {
-      "comment" : "Every goal is met: the character ends the call after the learner's answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1848,7 +1966,6 @@
       }
     },
     "Almost time. %@ will say goodbye after your answer." : {
-      "comment" : "The call's time is up: the character ends it after the learner's answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1907,7 +2024,6 @@
       }
     },
     "An estimate from one short mock, not an official score." : {
-      "comment" : "A speaking mock's band isn't official",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1966,7 +2082,6 @@
       }
     },
     "An estimate, not an official score." : {
-      "comment" : "An exam task's estimate isn't official",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2025,7 +2140,6 @@
       }
     },
     "Answer %@ out loud." : {
-      "comment" : "Before the learner's first spoken answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2084,7 +2198,6 @@
       }
     },
     "At %@" : {
-      "comment" : "An estimate at the level",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2143,7 +2256,6 @@
       }
     },
     "Back" : {
-      "comment" : "Leaves the call",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2202,7 +2314,6 @@
       }
     },
     "Below %@" : {
-      "comment" : "An estimate below the level",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2261,7 +2372,6 @@
       }
     },
     "Better" : {
-      "comment" : "A better way to say it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2320,7 +2430,6 @@
       }
     },
     "Brain Power" : {
-      "comment" : "Points earned label",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2379,7 +2488,6 @@
       }
     },
     "By criterion" : {
-      "comment" : "A speaking mock's criteria",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2497,7 +2605,6 @@
       }
     },
     "Call again" : {
-      "comment" : "Calls again after a drop",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2556,7 +2663,6 @@
       }
     },
     "Call again, or end the call to get feedback on what you said." : {
-      "comment" : "What to do after a call dropped",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2615,7 +2721,6 @@
       }
     },
     "Call ended" : {
-      "comment" : "The call hung up and is being saved",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2733,7 +2838,6 @@
       }
     },
     "Calling %@…" : {
-      "comment" : "The call is ringing the character",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2792,7 +2896,6 @@
       }
     },
     "Calls are paused" : {
-      "comment" : "Calls are off for everyone",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2910,7 +3013,7 @@
       }
     },
     "Challenge passed" : {
-      "comment" : "A checkpoint call passed",
+      "comment" : "The learner passed this challenge, not just finished it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2969,7 +3072,6 @@
       }
     },
     "Clear, developed answers" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3028,7 +3130,6 @@
       }
     },
     "Coherence" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3146,7 +3247,6 @@
       }
     },
     "Continue studying" : {
-      "comment" : "Leaves Say it again when there were no words to say",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3336,7 +3436,6 @@
       }
     },
     "Doing the task" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3454,7 +3553,6 @@
       }
     },
     "End" : {
-      "comment" : "Hangs up the call",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3513,7 +3611,6 @@
       }
     },
     "End call" : {
-      "comment" : "Ends a dropped call and saves it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3572,7 +3669,6 @@
       }
     },
     "Estimated band, from 0 to 9" : {
-      "comment" : "The IELTS speaking mock's band scale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3631,7 +3727,6 @@
       }
     },
     "Estimated band, from 1 to 6" : {
-      "comment" : "The TOEFL speaking mock's band scale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3749,7 +3844,6 @@
       }
     },
     "Finished" : {
-      "comment" : "Under the star a call earns for finishing.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3808,7 +3902,6 @@
       }
     },
     "Fluency" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3867,7 +3960,6 @@
       }
     },
     "Fluency and coherence" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3926,7 +4018,6 @@
       }
     },
     "Focus" : {
-      "comment" : "The criterion to work on first",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3985,7 +4076,6 @@
       }
     },
     "Getting your call ready" : {
-      "comment" : "A checkpoint's call is being written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4044,7 +4134,6 @@
       }
     },
     "Goals of the call" : {
-      "comment" : "The call's goals while talking",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4103,7 +4192,6 @@
       }
     },
     "Grammar" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4162,7 +4250,6 @@
       }
     },
     "Grammar and vocabulary" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4338,7 +4425,6 @@
       }
     },
     "IELTS speaking mock" : {
-      "comment" : "A speaking mock's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4397,7 +4483,6 @@
       }
     },
     "Interaction" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4456,7 +4541,6 @@
       }
     },
     "It ended when you started another call." : {
-      "comment" : "Another call took this one over",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4515,7 +4599,7 @@
       }
     },
     "It's the same for everyone right now. Try again later." : {
-      "comment" : "Calls are paused for everyone",
+      "comment" : "Under the title \"Calls are paused\": the pause applies to every learner, not only this one.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4633,7 +4717,6 @@
       }
     },
     "Last result" : {
-      "comment" : "Opens a task's last result",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4692,7 +4775,6 @@
       }
     },
     "Last try: at %@ on %lld of %lld criteria" : {
-      "comment" : "Criteria rated at the exam's level on the last try",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4757,7 +4839,6 @@
       }
     },
     "Last try: below %@" : {
-      "comment" : "Every criterion below the exam's level on the last try",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4816,7 +4897,6 @@
       }
     },
     "Last try: near %@ on %lld of %lld criteria" : {
-      "comment" : "Criteria rated near the exam's level on the last try",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4881,7 +4961,6 @@
       }
     },
     "Last try: no estimate" : {
-      "comment" : "A try without rating",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4940,7 +5019,6 @@
       }
     },
     "Listen" : {
-      "comment" : "Plays a phrase aloud\nPlays the word",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4998,67 +5076,7 @@
         }
       }
     },
-    "Listen slowly" : {
-      "comment" : "Plays the word slowly",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langsam anhören"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escuchar despacio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Écouter au ralenti"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ascolta lentamente"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ゆっくり聞く"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "천천히 듣기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Posłuchaj wolniej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvir devagar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yavaş dinle"
-          }
-        }
-      }
-    },
     "Listen, then answer." : {
-      "comment" : "The character's first turn: the learner answers after it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5117,7 +5135,7 @@
       }
     },
     "Listening…" : {
-      "comment" : "The call hears the learner speaking",
+      "comment" : "Call status while Zoonk hears the learner speak.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5235,7 +5253,6 @@
       }
     },
     "Mute" : {
-      "comment" : "Mutes the learner's microphone",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5294,7 +5311,6 @@
       }
     },
     "Muted" : {
-      "comment" : "The learner muted themselves",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5353,7 +5369,6 @@
       }
     },
     "Near %@" : {
-      "comment" : "An estimate near the level",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5412,7 +5427,6 @@
       }
     },
     "Next task" : {
-      "comment" : "Opens the speaking paper's next task",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5587,8 +5601,66 @@
         }
       }
     },
+    "Not counted" : {
+      "comment" : "Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zählt nicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non comptée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non conteggiata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スコアに加算されません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "점수에 반영되지 않음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie liczy się"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não contou"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayılmadı"
+          }
+        }
+      }
+    },
     "Not rated" : {
-      "comment" : "A criterion without an estimate",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5647,7 +5719,6 @@
       }
     },
     "Not this time" : {
-      "comment" : "A checkpoint call not passed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5701,65 +5772,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu kez olmadı"
-          }
-        }
-      }
-    },
-    "Nothing said this time" : {
-      "comment" : "A round with no answers",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diesmal nichts gesagt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hubo respuestas esta vez"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun mot prononcé cette fois"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa volta non hai detto nulla"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今回は回答がありませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이번에는 소리 내어 말한 내용이 없어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tym razem bez odpowiedzi"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhuma palavra falada desta vez"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu kez bir şey söylenmedi"
           }
         }
       }
@@ -5823,7 +5835,6 @@
       }
     },
     "Official format" : {
-      "comment" : "Link to the exam's official page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5882,7 +5893,6 @@
       }
     },
     "On these scales, %lld is the %@ level." : {
-      "comment" : "Which band of the exam's scales is its level",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6006,7 +6016,6 @@
       }
     },
     "Or type your reply" : {
-      "comment" : "Placeholder for a typed reply",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6065,7 +6074,6 @@
       }
     },
     "Organizing what you say" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6182,8 +6190,66 @@
         }
       }
     },
+    "Our team can listen to this recording and fix how we check speech." : {
+      "comment" : "After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unser Team kann sich diese Aufnahme anhören und verbessern, wie wir gesprochene Antworten bewerten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuestro equipo puede escuchar esta grabación y mejorar cómo evaluamos las respuestas habladas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notre équipe peut écouter cet enregistrement et améliorer l’évaluation des réponses orales."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il nostro team può ascoltare questa registrazione e migliorare il modo in cui valutiamo le risposte orali."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームが録音を聞いて、音声の判定方法を改善できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저희 팀에서 이 녹음을 듣고 음성 답변 확인 방식을 개선할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasz zespół może odsłuchać to nagranie i poprawić sposób oceniania odpowiedzi ustnych."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nossa equipe pode ouvir esta gravação e melhorar a forma como a gente avalia a fala."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibimiz bu kaydı dinleyip konuşma yanıtlarını nasıl kontrol ettiğimizi iyileştirebilir."
+          }
+        }
+      }
+    },
     "Overall impression" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6242,7 +6308,6 @@
       }
     },
     "Pace and pronunciation" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6359,6 +6424,64 @@
         }
       }
     },
+    "Phrases you said well" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelungene Formulierungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frases que dijiste bien"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phrases que tu as bien dites"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frasi che hai detto bene"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "うまく言えたフレーズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잘 사용한 표현"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze wypowiedziane zwroty"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frases que você falou bem"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İyi kullandığın ifadeler"
+          }
+        }
+      }
+    },
     "Practice call" : {
       "comment" : "A practice call's title",
       "localizations" : {
@@ -6419,7 +6542,6 @@
       }
     },
     "Practice done" : {
-      "comment" : "A finished round",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6537,7 +6659,6 @@
       }
     },
     "Preparation time is over." : {
-      "comment" : "The preparation clock ran out",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6596,7 +6717,6 @@
       }
     },
     "Pronunciation" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6655,7 +6775,6 @@
       }
     },
     "Questions and answers" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6714,7 +6833,6 @@
       }
     },
     "Range of language" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6773,7 +6891,6 @@
       }
     },
     "Rated on %@." : {
-      "comment" : "The official criteria a speaking task is rated on",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6832,7 +6949,6 @@
       }
     },
     "Rating your speaking on the exam's criteria. It usually takes about half a minute." : {
-      "comment" : "An exam task is graded",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6891,7 +7007,6 @@
       }
     },
     "Reconnecting…" : {
-      "comment" : "The call reconnects",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6950,7 +7065,7 @@
       }
     },
     "Record" : {
-      "comment" : "Button that starts recording the learner",
+      "comment" : "Starts a recording. Hints tell the learner to press it by this name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7008,8 +7123,66 @@
         }
       }
     },
+    "Recording sent" : {
+      "comment" : "After the learner sent the recording of their spoken answer to our team.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme gesendet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabación enviada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement envoyé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrazione inviata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "録音を送信しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "녹음을 보냈어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysłano nagranie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravação enviada"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıt gönderildi"
+          }
+        }
+      }
+    },
     "Rematch next time you study" : {
-      "comment" : "A checkpoint call that didn't pass",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7068,7 +7241,6 @@
       }
     },
     "Repeating sentences" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7127,7 +7299,6 @@
       }
     },
     "Say it again" : {
-      "comment" : "Pronunciation round title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7304,7 +7475,6 @@
       }
     },
     "Screen options" : {
-      "comment" : "The round's options menu",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7363,7 +7533,6 @@
       }
     },
     "Scroll to latest" : {
-      "comment" : "Scrolls a call to its newest line",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7421,8 +7590,65 @@
         }
       }
     },
+    "See every criterion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Kriterien ansehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todos los criterios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir tous les critères"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedi tutti i criteri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての評価項目を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 평가 기준 보기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobacz wszystkie kryteria"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todos os critérios"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm ölçütleri gör"
+          }
+        }
+      }
+    },
     "See result" : {
-      "comment" : "Ends the round",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7481,7 +7707,6 @@
       }
     },
     "Send" : {
-      "comment" : "Sends a typed reply",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7535,6 +7760,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gönder"
+          }
+        }
+      }
+    },
+    "Send recording" : {
+      "comment" : "Button that sends the recording of the learner's spoken answer to our team.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahme senden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar grabación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer l’enregistrement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia registrazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "録音を送信する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "녹음 보내기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij nagranie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar gravação"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydı gönder"
           }
         }
       }
@@ -7604,7 +7888,6 @@
       }
     },
     "Skip" : {
-      "comment" : "Skips a word in the round",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7781,7 +8064,6 @@
       }
     },
     "Speaking practice" : {
-      "comment" : "Speaking practice page title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7899,7 +8181,6 @@
       }
     },
     "Speaking practice needs a subscription" : {
-      "comment" : "A free learner tried to start an exam speaking task",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8017,7 +8298,6 @@
       }
     },
     "Start a new call to keep practicing." : {
-      "comment" : "An ended call",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8076,7 +8356,6 @@
       }
     },
     "Start again" : {
-      "comment" : "Restarts the preparation clock",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8135,7 +8414,6 @@
       }
     },
     "Start call" : {
-      "comment" : "Starts a live call",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8194,7 +8472,7 @@
       }
     },
     "Start here" : {
-      "comment" : "Ends the learner's other call and starts this one",
+      "comment" : "Starts this call on this device and ends it in the other tab or device.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8253,7 +8531,6 @@
       }
     },
     "Start preparing" : {
-      "comment" : "Starts the preparation clock",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8312,7 +8589,6 @@
       }
     },
     "Still checking. This is taking longer than usual." : {
-      "comment" : "Grading a spoken answer is taking longer than usual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8371,7 +8647,6 @@
       }
     },
     "Still rating your speaking. This is taking longer than usual." : {
-      "comment" : "An exam task's grade takes long",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8430,7 +8705,6 @@
       }
     },
     "Still writing your feedback. This is taking longer than usual." : {
-      "comment" : "A call's feedback takes long",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8489,7 +8763,7 @@
       }
     },
     "Stop" : {
-      "comment" : "Button that stops recording the learner",
+      "comment" : "Stops a recording. Hints tell the learner to press it by this name.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8548,7 +8822,6 @@
       }
     },
     "Take your time." : {
-      "comment" : "The learner has been quiet a while",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8672,7 +8945,6 @@
       }
     },
     "Tasks" : {
-      "comment" : "The speaking paper's tasks",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8731,7 +9003,6 @@
       }
     },
     "That call is open in another tab or on another device. Starting this one ends it without feedback." : {
-      "comment" : "Another call of the learner's is open",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8790,7 +9061,6 @@
       }
     },
     "The call didn't connect" : {
-      "comment" : "A call that didn't start",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8908,7 +9178,6 @@
       }
     },
     "The call didn't start. Try again in a moment." : {
-      "comment" : "Starting a checkpoint call failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8967,7 +9236,6 @@
       }
     },
     "The call dropped" : {
-      "comment" : "A live call lost its connection",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9026,7 +9294,6 @@
       }
     },
     "The call is still closing. Try again in a moment." : {
-      "comment" : "The server hasn't confirmed the call ended",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9085,7 +9352,6 @@
       }
     },
     "The examiner's overall rating" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9144,7 +9410,6 @@
       }
     },
     "The mock didn't start. Try again in a moment." : {
-      "comment" : "Starting the speaking mock failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9379,7 +9644,6 @@
       }
     },
     "The task didn't start. Try again in a moment." : {
-      "comment" : "Starting an exam task failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9437,8 +9701,66 @@
         }
       }
     },
+    "This answer already counted as a mistake." : {
+      "comment" : "After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Antwort zählt bereits als Fehler."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta respuesta ya cuenta como error."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette réponse a déjà été comptée comme une erreur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa risposta era già stata conteggiata come errore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この答えはすでに間違いとしてカウントされています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 답변은 이미 오답으로 처리됐어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta odpowiedź została już zaliczona jako błąd."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa resposta já conta como erro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cevap zaten hata olarak sayıldı."
+          }
+        }
+      }
+    },
     "This call has ended" : {
-      "comment" : "A call that can't go on",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9497,7 +9819,6 @@
       }
     },
     "This call needs a subscription" : {
-      "comment" : "A free learner tried a language plan's challenge call",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9556,7 +9877,6 @@
       }
     },
     "This happens sometimes. Try again in a moment." : {
-      "comment" : "A call that didn't connect",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9615,7 +9935,6 @@
       }
     },
     "This mock has no score" : {
-      "comment" : "An ungraded speaking mock",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9674,7 +9993,6 @@
       }
     },
     "This takes about half a minute." : {
-      "comment" : "How long getting a checkpoint's call ready takes; it opens by itself",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9733,7 +10051,6 @@
       }
     },
     "This task has no estimate" : {
-      "comment" : "An ungraded exam task",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9792,7 +10109,6 @@
       }
     },
     "Tip: %@" : {
-      "comment" : "A hint for the next goal",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9851,7 +10167,6 @@
       }
     },
     "To improve" : {
-      "comment" : "A call result's second part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9910,7 +10225,6 @@
       }
     },
     "TOEFL speaking mock" : {
-      "comment" : "A speaking mock's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10028,7 +10342,6 @@
       }
     },
     "Try another mock" : {
-      "comment" : "Starts a new speaking mock",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10087,7 +10400,6 @@
       }
     },
     "Try another one when you're ready." : {
-      "comment" : "Under an ungraded speaking mock",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10141,6 +10453,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hazır olduğunda başka bir deneme sınavına gir."
+          }
+        }
+      }
+    },
+    "Try sending again" : {
+      "comment" : "Button that sends the learner's recording to our team again, after the first send failed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch einmal senden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar enviar de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer l’envoi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova a inviare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度送信する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 보내기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj wysłać ponownie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar enviar de novo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar göndermeyi dene"
           }
         }
       }
@@ -10205,7 +10576,6 @@
       }
     },
     "Turn your sound on." : {
-      "comment" : "Before a call: what it needs from the learner's device",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10264,7 +10634,6 @@
       }
     },
     "Type instead" : {
-      "comment" : "Does the call by typing",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10323,7 +10692,6 @@
       }
     },
     "Type your reply" : {
-      "comment" : "Typed reply field",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10382,7 +10750,6 @@
       }
     },
     "Type your reply below." : {
-      "comment" : "A call without the microphone: how to answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10441,7 +10808,6 @@
       }
     },
     "Unit challenge" : {
-      "comment" : "A checkpoint call's title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10500,7 +10866,6 @@
       }
     },
     "Unmute to answer out loud, or type your reply." : {
-      "comment" : "While muted: how to answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10559,7 +10924,6 @@
       }
     },
     "Use of language" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10618,7 +10982,6 @@
       }
     },
     "Vocabulary" : {
-      "comment" : "A speaking criterion",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10794,7 +11157,6 @@
       }
     },
     "We couldn't check your answer this time. Try again." : {
-      "comment" : "Grading a spoken answer failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10853,7 +11215,6 @@
       }
     },
     "We couldn't hear any words. Try again." : {
-      "comment" : "A recording had no words in it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10970,7 +11331,6 @@
       }
     },
     "We couldn't save the call." : {
-      "comment" : "Saving a call failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11087,8 +11447,66 @@
         }
       }
     },
+    "We couldn't take this answer back. Wait a moment and try “%@” again." : {
+      "comment" : "After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten diese Antwort nicht zurücknehmen. Warte kurz und versuch es noch einmal mit „%@“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos cambiar esta respuesta. Espera un momento e intenta “%@” otra vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous n’avons pas pu annuler cette réponse. Attends un instant et réessaie « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a correggere questa risposta. Aspetta un momento e riprova con “%@”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この答えを取り消せませんでした。少し待ってから、もう一度「%@」を試してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 답변을 정정하지 못했어요. 잠시 기다렸다가 “%@”을(를) 다시 눌러 보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się cofnąć tej odpowiedzi. Poczekaj chwilę i ponownie wybierz „%@”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não deu para desfazer esta resposta. Espere um pouco e tente “%@” de novo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cevabı geri alamadık. Biraz bekle ve “%@” düğmesine tekrar dokun."
+          }
+        }
+      }
+    },
     "We heard “%@”" : {
-      "comment" : "What the grader heard when a word didn't sound right",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11205,7 +11623,6 @@
       }
     },
     "What to get across" : {
-      "comment" : "The call's goals, before it starts",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11264,7 +11681,6 @@
       }
     },
     "What went well" : {
-      "comment" : "A call result's first part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11323,7 +11739,6 @@
       }
     },
     "With an examiner (AI)" : {
-      "comment" : "Whom the learner talks to",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11382,7 +11797,6 @@
       }
     },
     "With another candidate (AI)" : {
-      "comment" : "Whom the learner talks to",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11498,8 +11912,65 @@
         }
       }
     },
+    "Words to practice saying" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörter zum Üben der Aussprache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras para practicar la pronunciación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mots à s’entraîner à prononcer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parole su cui esercitare la pronuncia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声に出して練習する単語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "발음을 연습할 단어"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słowa do ćwiczenia wymowy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palavras para praticar em voz alta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesli söyleyerek çalışacağın kelimeler"
+          }
+        }
+      }
+    },
     "Work on this first" : {
-      "comment" : "The criterion to work on first",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11558,7 +12029,6 @@
       }
     },
     "Writing your feedback…" : {
-      "comment" : "A call's feedback is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11617,7 +12087,6 @@
       }
     },
     "Writing your task" : {
-      "comment" : "An exam task's card is being written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11676,7 +12145,6 @@
       }
     },
     "You didn't say much, so this estimate is rough." : {
-      "comment" : "A speaking estimate from a short answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11794,7 +12262,6 @@
       }
     },
     "You typed your replies, so this estimate leaves out how you sound." : {
-      "comment" : "A speaking estimate from typed replies",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11912,7 +12379,6 @@
       }
     },
     "You're in another call" : {
-      "comment" : "Another call is open",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11971,7 +12437,6 @@
       }
     },
     "Your microphone is off" : {
-      "comment" : "The learner blocked the microphone",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12030,7 +12495,6 @@
       }
     },
     "Your mock opens as soon as it's ready." : {
-      "comment" : "A speaking mock opens by itself once it's written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12089,7 +12553,6 @@
       }
     },
     "Your plan goes on without it." : {
-      "comment" : "Under a challenge call that needs a subscription",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12148,7 +12611,6 @@
       }
     },
     "Your task opens as soon as its card is ready." : {
-      "comment" : "An exam task opens by itself once its card is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12207,7 +12669,6 @@
       }
     },
     "Your turn" : {
-      "comment" : "The learner should answer now",
       "localizations" : {
         "de" : {
           "stringUnit" : {

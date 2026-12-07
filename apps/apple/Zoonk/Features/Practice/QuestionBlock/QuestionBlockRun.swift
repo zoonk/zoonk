@@ -63,16 +63,37 @@ final class QuestionBlockRun {
   /// When the question in view was shown, which its answer's time counts from.
   private var shownAt: Date
 
+  /// The block's say-it, played in place of the questions it replaces, when this run plays it.
+  let sayIt: StudySayIt?
+
+  /// `canSayIt`: this device can answer a say-it today, out loud or on its listening version. A
+  /// learner who can do neither gets the questions it replaces, as a lesson leaves that screen out.
   init(
-    detail: QuestionBlockDetail, client: any QuestionBlockClient,
+    detail: QuestionBlockDetail, client: any QuestionBlockClient, canSayIt: Bool = false,
     now: @escaping () -> Date = Date.init
   ) {
-    self.detail = detail
+    let run = Self.sayItRun(detail, canSayIt: canSayIt)
+    self.detail = run.detail
+    sayIt = run.slot == nil ? nil : detail.sayIt
     self.client = client
     self.now = now
-    state = QuestionBlockState(questions: detail.questions)
+    state = QuestionBlockState(questions: run.detail.questions, sayIt: run.slot)
     shownAt = now()
     drillStage = openingStage()
+  }
+
+  /// Main's `getSayItRun`: the block without the questions its say-it replaces, and the say-it
+  /// last. Without a say-it, or without a way to play it, the block is unchanged.
+  private static func sayItRun(_ detail: QuestionBlockDetail, canSayIt: Bool) -> (
+    detail: QuestionBlockDetail, slot: SayItSlot?
+  ) {
+    guard canSayIt, let sayIt = detail.sayIt else {
+      return (detail, nil)
+    }
+
+    var shown = detail
+    shown.questions = detail.questions.filter { !sayIt.replacesItemIds.contains($0.itemId) }
+    return (shown, SayItSlot(index: shown.questions.count, answer: sayIt.answered?.isCorrect))
   }
 
   var question: PracticeQuestion? { state.question }
@@ -145,6 +166,18 @@ final class QuestionBlockRun {
 
   func next() async {
     state.next()
+    draft = nil
+    shownAt = now()
+    drillStage = openingStage()
+
+    if state.phase == .finishing {
+      await finish()
+    }
+  }
+
+  /// Ends the say-it with its answer and goes on, to the end when it's last.
+  func saidIt(isCorrect: Bool) async {
+    state.saidIt(isCorrect: isCorrect)
     draft = nil
     shownAt = now()
     drillStage = openingStage()

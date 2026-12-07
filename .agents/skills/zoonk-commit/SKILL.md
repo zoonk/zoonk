@@ -34,9 +34,11 @@ Use the model you are running as, from your system prompt or session settings, n
 
 ## Scope
 
-Use the owning app or package name: `main` for `apps/main`, `player` for `packages/player`. When several workspaces change, choose the owner of the user-facing behavior, then the main implementation, then the workspace a reviewer would inspect first. Supporting changes do not make a commit horizontal.
+Every header has a scope, however many workspaces the change spans. A PR title is the squash commit's header on `main`, so the PR Title check and `pnpm pr:status` refuse one without a scope and say what to write.
 
-Use inferred scopes only when no app or package owns the work: `agents` for agent instructions and skills, `ci` for workflows, and `deps` for repository-wide dependency maintenance. Do not invent thematic scopes such as `auth`, `ui`, or `diagrams` when the workspace owner is clear.
+Use the owning app or package name: `main` for `apps/main`, `player` for `packages/player`. When several workspaces change, the scope is the one that decides the behavior: the shared package that holds its rule (`core`, `ai`, `learn`, `player`…). Without one, it's `main` when web changes too, since web is the reference, and otherwise the app with the most of the change, such as `apple` for a fix to Apple and Android. Supporting changes in other workspaces don't move it.
+
+Use an inferred scope only when no app or package owns the work: `agents` for agent instructions and skills, `ci` for workflows, `deps` for repository-wide dependency maintenance, `tooling` for repository scripts and root configuration, and `repo` for a sweep across workspaces that none owns, such as a test prune, or for the root README and CONTRIBUTING. Don't invent thematic scopes such as `auth`, `plans` or `diagrams`.
 
 Examples:
 
@@ -45,6 +47,7 @@ fix(player): preserve progress when retrying a lesson
 feat(main): add course search
 refactor(core): centralize course visibility rules
 test(api): stabilize the sign-in e2e
+feat(core): plan lessons for learners who work in their goal's field
 chore(agents): simplify repository instructions
 ```
 

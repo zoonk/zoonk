@@ -257,39 +257,38 @@ export function SourceComparisonActivity({
         ))}
       </div>
 
-      {/* The legend's line is held from the start; with nothing missed or wrong it stays empty. */}
+      {/* The key to the current marks is laid out from the start, unseen until the check, so the check moves nothing. */}
       <div
         aria-hidden="true"
-        className="text-muted-foreground flex min-h-4 flex-wrap gap-x-4 gap-y-1 text-xs"
+        className={cn(
+          "text-muted-foreground flex min-h-4 flex-wrap gap-x-4 gap-y-1 text-xs",
+          !isChecked && "invisible",
+        )}
       >
-        {isChecked && (
-          <>
-            {showsFound && (
-              <span className="flex items-center gap-1.5">
-                <span className="bg-success/25 h-3 w-4 rounded-sm" />
-                {t("What to mark")}
-              </span>
-            )}
-            {missed && (
-              <span className="flex items-center gap-1.5">
-                <span className="border-success w-4 border-b-2 border-dashed" />
-                {t({
-                  description:
-                    "[unmarked-passage] A passage the learner should have marked during source comparison.",
-                  message: "Missed",
-                })}
-              </span>
-            )}
-            {wrong && (
-              <span className="flex items-center gap-1.5">
-                <span className="bg-destructive/25 h-3 w-4 rounded-sm" />
-                {t({
-                  description: "Legend entry: a passage the learner marked by mistake.",
-                  message: "Wrong mark",
-                })}
-              </span>
-            )}
-          </>
+        {showsFound && (
+          <span className="flex items-center gap-1.5">
+            <span className="bg-success/25 h-3 w-4 rounded-sm" />
+            {t("What to mark")}
+          </span>
+        )}
+        {missed && (
+          <span className="flex items-center gap-1.5">
+            <span className="border-success w-4 border-b-2 border-dashed" />
+            {t({
+              description:
+                "[unmarked-passage] A passage the learner should have marked during source comparison.",
+              message: "Missed",
+            })}
+          </span>
+        )}
+        {wrong && (
+          <span className="flex items-center gap-1.5">
+            <span className="bg-destructive/25 h-3 w-4 rounded-sm" />
+            {t({
+              description: "Legend entry: a passage the learner marked by mistake.",
+              message: "Wrong mark",
+            })}
+          </span>
         )}
       </div>
 

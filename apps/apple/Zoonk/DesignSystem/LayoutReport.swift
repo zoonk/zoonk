@@ -165,6 +165,25 @@ extension View {
     #endif
   }
 
+  /// Where the actions inside lead, so a capture counts one action offered twice on a screen once,
+  /// as the web counts a link with the same words to the same place.
+  func layoutTarget(_ target: String) -> some View {
+    #if DEBUG
+      environment(\.layoutActionTarget, target)
+    #else
+      self
+    #endif
+  }
+
+  /// The shared button inside is all its list cell holds, so the cell is measured as that button.
+  func layoutFillsCell() -> some View {
+    #if DEBUG
+      environment(\.layoutActionFillsCell, true)
+    #else
+      self
+    #endif
+  }
+
   /// A button, by its look: `filled` (the main action), `outline`, `ghost` or `destructive`.
   func layoutAction(_ variant: String) -> some View {
     #if DEBUG

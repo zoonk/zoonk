@@ -112,7 +112,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$sを読み込めませんでした。接続を確認して、もう一度試してください。</string>
     <string name="activities_code_run">実行する</string>
     <string name="activities_code_run_again">もう一度実行する</string>
@@ -126,17 +125,13 @@
     <string name="activities_code_run_offline">%1$sのコードを実行するには、インターネット接続が必要です。</string>
     <string name="activities_code_run_failed">コードを実行できませんでした。</string>
     <string name="activities_code_too_long">このプログラムは長すぎて実行できません。短くしてもう一度お試しください。</string>
-    <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">コード</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
     <plurals name="activities_code_edit_lines">
         <item quantity="other">%1$s行目を編集する</item>
     </plurals>
-    <!-- A line of code the learner may edit, for TalkBack. -->
     <string name="activities_code_line_yours">%1$d行目、編集できます</string>
-    <!-- What a program printed. -->
     <string name="activities_code_output">出力</string>
-    <!-- The output the program should print. -->
     <string name="activities_code_expected">期待される出力</string>
     <string name="activities_code_run_to_see">コードを実行すると、出力が表示されます</string>
     <string name="activities_code_nothing_printed">何も出力されませんでした</string>
@@ -151,62 +146,37 @@
     </plurals>
     <string name="activities_code_took_too_long">時間がかかりすぎたため停止しました。終わらないループがありますか？</string>
     <string name="activities_code_too_much_output">出力が多すぎたため、実行を停止しました。終わらないループはありませんか？</string>
-    <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">パターン</string>
     <string name="activities_code_your_formula">数式</string>
-    <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">記号</string>
-    <!-- What the regular expression symbol ^ means, for TalkBack. -->
     <string name="activities_code_snippet_start">テキストの先頭</string>
-    <!-- What the regular expression symbol $ means, for TalkBack. -->
     <string name="activities_code_snippet_end">テキストの末尾</string>
-    <!-- What the regular expression symbol \d means, for TalkBack. -->
     <string name="activities_code_snippet_digit">任意の数字</string>
-    <!-- What the regular expression symbol \w means, for TalkBack. -->
     <string name="activities_code_snippet_word">英字・数字・アンダースコアのいずれか</string>
-    <!-- What the regular expression symbol \s means, for TalkBack. -->
     <string name="activities_code_snippet_space">任意の空白文字</string>
-    <!-- What the regular expression symbol . means, for TalkBack. -->
     <string name="activities_code_snippet_any">任意の1文字</string>
-    <!-- What the regular expression brackets [ ] mean, for TalkBack. -->
     <string name="activities_code_snippet_one_of">指定した文字のいずれか</string>
-    <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">指定した回数だけ繰り返す</string>
-    <!-- [noun] What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- [noun] A noun on a palette of pattern parts: a group of characters. -->
     <string name="activities_code_snippet_group">グループ</string>
     <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">省略可能</string>
-    <!-- What the regular expression symbol + means, for TalkBack. -->
     <string name="activities_code_snippet_one_or_more">1回以上</string>
-    <!-- What the regular expression symbol * means, for TalkBack. -->
     <string name="activities_code_snippet_zero_or_more">0回以上</string>
-    <!-- What the regular expression symbol | means, for TalkBack. -->
     <string name="activities_code_snippet_or">または</string>
-    <!-- The + sign in a formula, for TalkBack. Not "Plus", the subscription's name. -->
     <string name="activities_code_snippet_plus">プラス記号</string>
-    <!-- The − sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_minus">マイナス</string>
-    <!-- The × sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_times">かける</string>
-    <!-- The ÷ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_divided_by">わる</string>
-    <!-- The ^ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_power">累乗</string>
-    <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">丸かっこ</string>
-    <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">一致するはずの例</string>
     <string name="activities_code_finish_pattern">パターンを完成させてください</string>
     <string name="activities_code_repeating_group">繰り返しグループを重ねないでください</string>
-    <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">一致しないはずの例</string>
-    <!-- An example text the pattern matches, as it should. -->
     <string name="activities_code_sample_matches">一致します</string>
-    <!-- An example text the pattern doesn't match, as it should. -->
     <string name="activities_code_sample_doesnt_match">一致しません</string>
-    <!-- An example text the pattern should match but doesn't. -->
     <string name="activities_code_sample_no_match">一致なし</string>
-    <!-- An example text the pattern shouldn't match but does. -->
     <string name="activities_code_sample_matched">一致しました</string>
     <!-- How many examples of a list pass, like "1 of 3 pass". -->
     <plurals name="activities_code_pass_count">
@@ -235,23 +205,17 @@
     <string name="activities_code_hint_mistake">%1$s：</string>
     <string name="activities_code_pattern_that_works">正しく動くパターン</string>
     <string name="activities_code_formula_that_works">当てはまる式</string>
-    <!-- Above the SQL query and its field. -->
     <string name="activities_code_query">クエリ</string>
-    <!-- The row of buttons that type SQL words and the tables' names, for TalkBack. -->
     <string name="activities_code_sql_words">SQLのキーワード、テーブル名、列名</string>
     <plurals name="activities_code_query_timeout">
         <item quantity="other">クエリの実行時間が%d秒を超えたため、停止しました。</item>
     </plurals>
-    <!-- A query that returned more rows than a lesson's small tables could need, most often by joining tables without saying how they match. -->
     <string name="activities_code_query_too_many_rows">クエリの結果の行数が多すぎます。結合条件が抜けていませんか？</string>
     <plurals name="activities_code_table_rows">
         <item quantity="other">%d行</item>
     </plurals>
-    <!-- A database table's name, for TalkBack, like "Table countries". -->
     <string name="activities_code_table_named">%1$sテーブル</string>
-    <!-- A row of the learner's result that the expected result doesn't have, for TalkBack. -->
     <string name="activities_code_row_extra">本来は含まれません</string>
-    <!-- A row of the expected result that the learner's result doesn't have, for TalkBack. -->
     <string name="activities_code_row_missing">結果に含まれていません</string>
     <string name="activities_code_no_table">クエリは実行されましたが、テーブルが返されませんでした。SELECTを使うと行を取得できます。</string>
     <string name="activities_code_result_no_rows">結果にデータがありません</string>
@@ -265,30 +229,21 @@
     <string name="activities_code_badge_step_through">手順をたどる</string>
     <string name="activities_code_step_back">1ステップ戻る</string>
     <string name="activities_code_step_forward">1ステップ進む</string>
-    <!-- Where a code trace stands before any line ran. -->
     <string name="activities_code_before_first_line">1行目の実行前</string>
-    <!-- Where a code trace stands, like "Step 2 of 4". -->
     <string name="activities_code_step_of">ステップ%1$d（全%2$dステップ）</string>
     <!-- The line of code that just ran, for TalkBack. -->
     <string name="activities_code_current_line">実行した行</string>
-    <!-- The variables a code trace watches, for TalkBack. -->
     <string name="activities_code_variables">変数</string>
     <!-- A variable's value before the step that changed it, shown before its new value, like "3 →". -->
     <string name="activities_code_value_was">%1$s →</string>
-    <!-- A variable with no value yet. -->
     <string name="activities_code_not_set">未設定</string>
     <string name="activities_code_predict_first">まず予想してみましょう。次に1ステップ進めて、何が起こるか見てみましょう。</string>
     <string name="activities_code_step_to_see">次のステップに進んで、予想が合っているか確かめましょう。</string>
-    <!-- Under a code trace whose predictions aren't all made yet. -->
     <string name="activities_code_predict_ahead">値を予想するところで一時停止します。</string>
     <string name="activities_code_whole_run">実行の流れはここまでです。準備ができたら、予想の答え合わせをしましょう。</string>
-    <!-- At the last step of a code trace shown to explore, with nothing to predict. -->
     <string name="activities_code_whole_run_explored">実行の流れはここまでです。</string>
-    <!-- The learner's predictions of a code trace's values, for TalkBack. -->
     <string name="activities_code_your_predictions">予想</string>
-    <!-- A right prediction, like "You said 6, and it was." -->
     <string name="activities_code_you_said_right">%1$sという予想どおりでした。</string>
-    <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">%1$sと予想しましたが、結果は%2$sでした。</string>
     <plurals name="activities_code_runner_explore_summary">
         <item quantity="other">%1$sで書かれた%2$d行のプログラムです。実行して、何が表示されるか確かめてください。</item>

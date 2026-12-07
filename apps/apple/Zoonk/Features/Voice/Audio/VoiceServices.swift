@@ -71,8 +71,9 @@ final class VoiceServices {
       return conversation
     }
 
-    let conversation = cache.resource(audience: .signedIn) {
-      [liveCalls] session -> LanguageConversation? in
+    let conversation = cache.resource(
+      audience: .signedIn, domains: [.learnerModel, .userProgress, .userSubscription]
+    ) { [liveCalls] session -> LanguageConversation? in
       guard let session else {
         return nil
       }

@@ -35,7 +35,7 @@
   "questions_place_right": "4d24a3e40d442c9109eb6ff1a801bce45ea0c6448e0fd9cba6768828ea0ef154",
   "questions_place_wrong": "f174cd1bb7591d039ad7e11637d39846d0cefae1aff865eaee68fce033449bd3",
   "questions_placement_note": "5dff685c80046a664d8cdde8692d1a38317efeb1deb4cc688e7f6468c5c1e63c",
-  "questions_quoted_source": "779f1fbdb3505421b806e077b9db70ba6dfb8058ddcdb00f71b2f8640b6d1109",
+  "questions_quoted_source": "89c5bc49aa735366b2bdf9e2ecbf500b66b62b1f4eb1330f67081580060ddc97",
   "questions_read_again": "7c70b9ca840287be3e6ae89b540f09faecc42a4a7efb5532a1ccb7565faa286e",
   "questions_result": "3d27618b99484b142360280356a4ca5cf651336333ad55f21a26d7ec82e8b3b7",
   "questions_right": "edf8c4501d189b888ba2b15a125c2b1c6f053bf1dd2750dc9ed783f8dcfddfbe",
@@ -98,7 +98,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_left_blank">Bez odpowiedzi</string>
     <string name="questions_dont_know_yet">Jeszcze nie wiem</string>
     <string name="questions_right_answer">Poprawna odpowiedź: %1$s</string>
-    <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Wynik</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
@@ -114,7 +113,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Pytanie %1$d z %2$d do tego wykresu</string>
     <string name="questions_set_place_text">Pytanie %1$d z %2$d do tego tekstu</string>
     <string name="questions_placement_note">Dopracowujemy twój plan. Pomyłki w tym zadaniu nigdy nie trafiają do zeszytu błędów.</string>
-    <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Pytanie z wcześniejszego egzaminu · %1$s</string>
     <string name="questions_drill_spot_the_trap">Jest tu pułapka. Znajdź ją, zanim odpowiesz.</string>
     <string name="questions_drill_no_guessing">Odpowiadaj tylko wtedy, gdy masz pewność. Możesz też powiedzieć, że nie masz pewności.</string>

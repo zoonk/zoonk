@@ -77,8 +77,57 @@ async function finishConversationPlanItem(
 ) {
   const { completedAt, passed, payload, planItemId, userId } = input;
 
-  if (planItemId && (passed || payload?.checkpoint?.weeklyActivity === "conversation")) {
+  if (
+    planItemId &&
+    (passed ||
+      payload?.checkpoint?.unitCall ||
+      payload?.checkpoint?.weeklyActivity === "conversation")
+  ) {
     await completePlanItem(tx, { now: completedAt, planItemId, userId });
+  }
+}
+
+async function settleFulfilledUnitCall(
+  tx: TransactionClient,
+  {
+    now,
+    payload,
+    row,
+    userId,
+  }: {
+    now: Date;
+    payload: ReturnType<typeof readBlockPayload> | null;
+    row: ConversationRow;
+    userId: string;
+  },
+) {
+  if (!row.startedAt || !row.goalId || !row.chapterId || payload?.checkpoint?.unitCall) {
+    return;
+  }
+
+  const item = await tx.planItem.findFirst({
+    select: { id: true },
+    where: {
+      chapterId: row.chapterId,
+      facts: { gt: 0, path: ["unitCall", "minutes"] },
+      kind: "checkpoint",
+      plan: { goal: { userId }, goalId: row.goalId },
+      status: "todo",
+    },
+  });
+
+  if (item) {
+    await completePlanItem(tx, { now, planItemId: item.id, userId });
+
+    await tx.studySessionBlock.updateMany({
+      data: { status: "skipped" },
+      where: {
+        kind: "checkpoint",
+        payload: { equals: item.id, path: ["planItemId"] },
+        session: { goalId: row.goalId, userId },
+        status: "pending",
+      },
+    });
   }
 }
 
@@ -213,6 +262,8 @@ export async function settleConversation(
       planItemId,
       userId,
     });
+
+    await settleFulfilledUnitCall(tx, { now: lock.completedAt, payload, row, userId });
 
     if (input.speakingEvidence) {
       await addSkillEvidence(tx, input.speakingEvidence);

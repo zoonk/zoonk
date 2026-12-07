@@ -101,7 +101,7 @@
   "conversation_phrases": "c4f55b95155865170de5d2c10402f4ca1bd47311bd7f28aa5f2d89c73349b944",
   "conversation_practice": "cf3c8d330ad470ef4121cd013f0df670f1b48c50084238f5d4ed345223823fda",
   "conversation_practice_call": "e111eb7baef1d9d04329bfdfb74d980b529dddc289a1efd645c1c2d67b167c62",
-  "conversation_practice_with": "643d15463472fb9a0f276b353a7086f126d4f1b25701c5399c417e210d3ed69f",
+  "conversation_practice_with": "2fa23506a136f75c47c387e8c4c45dea2d7bd5bbfb4f0837f87817d73e27fbe0",
   "conversation_prep": "9ff50bf9b878989781462c6c333611371209b1c47352ae49cf3768fad272fc4b",
   "conversation_prep_again": "76b442e7916ca40c82658b0b03fd8d5a55133665db3c424f805334673ee2691f",
   "conversation_prep_over": "3985ca3c6577c2365887e3f9dd2ad445d4d6ae68fb78844ad88312f574c081c4",
@@ -175,18 +175,15 @@
 }
 -->
 <resources>
-    <!-- A call is a spoken conversation with an AI character who plays a role (a waiter, a receptionist) in the language the learner studies. -->
     <string name="conversation_practice_call">Übungsgespräch</string>
     <string name="conversation_unit_challenge">Herausforderung zur Einheit</string>
     <string name="conversation_ielts_mock">IELTS-Probeprüfung: Sprechen</string>
     <string name="conversation_toefl_mock">TOEFL-Probeprüfung Sprechen</string>
-    <!-- How long the call lasts and its language level, such as "5 min · Level A2". -->
     <string name="conversation_intro_meta">%1$s · Level %2$s</string>
     <!-- The character's role and where the call takes place, such as "Waiter · Café in Madrid". -->
     <string name="conversation_character_detail">%1$s · %2$s</string>
     <string name="conversation_get_across">Was du vermitteln sollst</string>
     <string name="conversation_sound_note">Schalt den Ton ein.</string>
-    <!-- Starts a phone call with the character, whose name follows. -->
     <string name="conversation_call">Gespräch mit %1$s starten</string>
     <string name="conversation_start">Gespräch starten</string>
     <string name="conversation_start_failed">Das Gespräch konnte nicht starten. Versuch es gleich noch einmal.</string>
@@ -194,7 +191,6 @@
     <string name="conversation_challenge_gate_line">Dein Plan läuft auch ohne diesen Teil weiter.</string>
     <!-- [android-permission] The microphone permission was denied; the character's name. -->
     <string name="conversation_mic_off">Erlaub in den Einstellungen den Zugriff aufs Mikrofon, um mit %1$s zu sprechen, oder antworte schriftlich.</string>
-    <!-- Starts the call without the microphone, answering by typing. -->
     <string name="conversation_type_instead">Stattdessen schreiben</string>
     <!-- Read before what the learner said in the call's transcript. -->
     <string name="conversation_you_said">Du: %1$s</string>
@@ -206,37 +202,31 @@
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
     <string name="conversation_phrase">Ein Satz, den du verwenden kannst</string>
     <string name="conversation_phrases">Sätze, die du verwenden kannst</string>
-    <!-- A hint for the call's next goal. -->
     <string name="conversation_tip">Tipp: %1$s</string>
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Gesprächsdauer</string>
     <string name="conversation_scroll_to_latest">Zur neuesten Nachricht scrollen</string>
     <string name="conversation_goals">Ziele des Gesprächs</string>
-    <!-- How many of the call's goals the learner has met, such as "1 of 3". -->
     <string name="conversation_goals_met">%1$s von %2$s</string>
     <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">Geschafft</string>
     <!-- [goal-status] The conversation goal has yet to be met. -->
     <string name="conversation_goal_not_yet">Noch nicht</string>
     <string name="conversation_reconnecting">Wir stellen die Verbindung wieder her…</string>
-    <!-- The call is connecting; the character's name. -->
     <string name="conversation_calling">Wir verbinden dich mit %1$s…</string>
     <string name="conversation_answers_first">%1$s spricht zuerst.</string>
     <string name="conversation_muted">Stummgeschaltet</string>
     <string name="conversation_muted_detail">Schalt das Mikrofon ein, um laut zu antworten, oder schreib deine Antwort.</string>
-    <!-- Says whose turn it is: the character, whose name comes first, is speaking. -->
     <string name="conversation_talking">%1$s spricht</string>
     <string name="conversation_listen_then_answer">Hör zu und antworte dann.</string>
     <string name="conversation_saying_goodbye">%1$s verabschiedet sich</string>
-    <!-- The learner is speaking and the app hears them. -->
+    <!-- Call status while Zoonk hears the learner speak. -->
     <string name="conversation_listening">Wir hören zu…</string>
     <string name="conversation_your_turn">Du bist dran</string>
     <string name="conversation_type_below">Gib unten deine Antwort ein.</string>
     <string name="conversation_take_your_time">Lass dir Zeit.</string>
     <string name="conversation_answer_out_loud">Antworte %1$s laut.</string>
-    <!-- The call reached its length: the character says goodbye once the learner answers. -->
     <string name="conversation_wrap_up_time">Die Zeit ist fast um. %1$s verabschiedet sich nach deiner Antwort.</string>
-    <!-- The learner did every goal of the call: the character ends the call once they answer. -->
     <string name="conversation_wrap_up_done">Alle Ziele erreicht. %1$s beendet das Gespräch nach deiner Antwort.</string>
     <string name="conversation_call_ended">Gespräch beendet</string>
     <!-- [call-hints] The control that reveals suggested phrases during a practice call. -->
@@ -255,9 +245,11 @@
     <string name="conversation_paused_title">Gespräche sind pausiert</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
     <string name="conversation_row_paused">Pausiert</string>
+    <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">Das gilt gerade für alle. Versuch es später noch einmal.</string>
     <string name="conversation_in_progress_title">Du bist gerade in einem anderen Gespräch</string>
     <string name="conversation_in_progress">Dieses Gespräch läuft auf einem anderen Gerät oder in deinem Browser. Wenn du dieses startest, endet das andere ohne Rückmeldung.</string>
+    <!-- Starts this call on this device and ends it in the other tab or device. -->
     <string name="conversation_take_over">Hier starten</string>
     <string name="conversation_dropped_title">Die Verbindung wurde unterbrochen</string>
     <string name="conversation_dropped">Starte das Gespräch noch einmal oder beende es, um Feedback dazu zu bekommen, was du gesagt hast.</string>
@@ -276,10 +268,10 @@
         <item quantity="one">%1$d von 3 Sternen</item>
         <item quantity="other">%1$d von 3 Sternen</item>
     </plurals>
+    <!-- The learner passed this challenge, not just finished it. -->
     <string name="conversation_challenge_passed">Herausforderung bestanden</string>
     <string name="conversation_not_this_time">Diesmal hat es nicht geklappt</string>
     <string name="conversation_brain_power">Brain Power</string>
-    <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">Abgeschlossen</string>
     <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
     <plurals name="conversation_star_goals_met">
@@ -290,23 +282,22 @@
     <string name="conversation_star_no_help">Keine Hilfe</string>
     <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
     <string name="conversation_star_earned">Erhalten</string>
-    <!-- Said by TalkBack after a star's label: the learner doesn't have that star. -->
     <string name="conversation_star_not_earned">Nicht verdient</string>
-    <!-- A week's live voice call in the language being learned, a lesson with no pass mark. -->
+    <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
+The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Gespräch</string>
     <string name="conversation_try_again_later">Bei deiner nächsten Lerneinheit noch einmal</string>
     <string name="conversation_went_well">Was gut lief</string>
     <string name="conversation_said_well">Gelungene Formulierungen</string>
     <string name="conversation_to_improve">Was du verbessern kannst</string>
+    <!-- The call's goals, things to say, that the learner hasn't said yet. -->
     <string name="conversation_still_to_get_across">Noch offene Gesprächsziele</string>
     <string name="conversation_words_to_practice">Wörter zum Üben der Aussprache</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">Das hast du gesagt</string>
     <string name="conversation_better">Besser</string>
-    <!-- A button that plays a word or sentence aloud, such as "Listen to por favor". -->
     <string name="conversation_listen_to">%1$s anhören</string>
     <string name="conversation_practice">Ein Gespräch üben</string>
-    <!-- Who the practice call is with, such as "with Lucía · Waiter". -->
     <string name="conversation_practice_with">mit %1$s · %2$s</string>
     <string name="conversation_call_length">Gesprächsdauer</string>
     <string name="conversation_longer_calls_gate">Für längere Gespräche brauchst du ein Abo</string>
@@ -328,16 +319,13 @@
     <string name="conversation_your_card">Deine Karte</string>
     <!-- [prep-timer] The time allotted to prepare for a speaking task. -->
     <string name="conversation_preparation">Vorbereitung</string>
-    <!-- How long the exam gives to prepare, such as "1 min". -->
     <string name="conversation_prep">%1$s, wie in der Prüfung</string>
     <string name="conversation_start_preparing">Vorbereitung starten</string>
     <string name="conversation_prep_over">Die Vorbereitungszeit ist vorbei.</string>
     <string name="conversation_prep_again">Noch einmal starten</string>
-    <!-- A task's length when the exam gives a range, such as "3–4 min". -->
     <string name="conversation_minutes_range">%1$s–%2$s Min.</string>
     <string name="conversation_role_partner_label">Mit einer anderen teilnehmenden Person (KI)</string>
     <string name="conversation_role_examiner_label">Mit einer prüfenden Person (KI)</string>
-    <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">andere teilnehmende Person (KI)</string>
     <string name="conversation_role_examiner">prüfende Person (KI)</string>
     <string name="conversation_criterion_accuracy">Korrektheit</string>
@@ -355,14 +343,10 @@
     <string name="conversation_criterion_vocabulary">Wortschatz</string>
     <string name="conversation_criterion_pronunciation">Aussprache</string>
     <string name="conversation_criterion_questions">Fragen und Antworten</string>
-    <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
     <string name="conversation_criterion_range">Sprachliche Vielfalt</string>
     <string name="conversation_criterion_task">Aufgabenerfüllung</string>
-    <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s von %2$s Punkten</string>
-    <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->
     <string name="conversation_band">%1$s von %2$s</string>
-    <!-- How an estimate stands against the exam's level, such as "At B2". -->
     <string name="conversation_at_level">Auf %1$s</string>
     <string name="conversation_near_level">Nahe %1$s</string>
     <string name="conversation_below_level">Unter %1$s</string>

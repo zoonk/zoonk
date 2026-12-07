@@ -177,6 +177,7 @@ function ImproveStep({
 }
 
 export function ConversationResult({
+  ask,
   buddy,
   conversation,
   earned,
@@ -184,6 +185,7 @@ export function ConversationResult({
   nextHref,
   result,
 }: {
+  ask: React.ReactNode;
   buddy: LearnBuddy | null | undefined;
   conversation: LanguageConversationView;
   /** What the call earned, one screen each after its result. */
@@ -245,6 +247,7 @@ export function ConversationResult({
       {(page) => (
         <Steps
           after={page.after}
+          ask={ask}
           exitHref={exitHref}
           finalAction={page.next ?? wayOn}
           items={items}

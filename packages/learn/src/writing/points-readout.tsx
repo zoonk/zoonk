@@ -19,8 +19,8 @@ function renderScore(chunks: ReactNode) {
 }
 
 /**
- * A block's one number: the range large, its scale small beside it ("54–61 of 100"). A headline
- * never claims more than its parts, so its ends round outward.
+ * A block's one number: the range large, its scale small beside it ("54–61 of 100"), or alone when
+ * the exam gives no scale. A headline never claims more than its parts, so its ends round outward.
  */
 export function PointsReadout({
   decimals,
@@ -28,12 +28,17 @@ export function PointsReadout({
   range,
 }: {
   decimals?: number;
-  max: number;
+  max?: number;
   range: Range;
 }) {
   const t = useExtracted();
   const formatRange = useFormatPointsRange();
   const formatScore = useFormatScore();
+  const score = formatRange(range, { decimals, kind: "estimate" });
+
+  if (max === undefined) {
+    return renderScore(score);
+  }
 
   return (
     <span className="text-muted-foreground flex items-baseline gap-2 text-sm font-normal">
@@ -41,11 +46,7 @@ export function PointsReadout({
         description:
           "A score estimate on its scale, such as “54–61 of 100”: <big> is drawn large and the rest small beside it. Put the scale where your language says it, before or after the score.",
         message: "<big>{score}</big> of {max}",
-        values: {
-          big: renderScore,
-          max: formatScore(max),
-          score: formatRange(range, { decimals, kind: "estimate" }),
-        },
+        values: { big: renderScore, max: formatScore(max), score },
       })}
     </span>
   );

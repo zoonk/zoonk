@@ -52,7 +52,7 @@
   "activities_music_play_then_pick": "3bf4d29c67d2df2398103784be0ca5a5599a8db2397f9a9006ef14f023379d55",
   "activities_music_rhythm_description": "09d872399604d4d33b1da3514cd70b2c3e42534ebea639e4f13159b1c709ff1c",
   "activities_music_rhythm_hits": "c859d4b0ba0a239da8495c3ed9df4cb96609958a1440eb4abcd9bff40df93c4f",
-  "activities_music_rhythm_round": "611fd4667a0bdfdd6d45b3b02b22b88d706e44bc734d1dbe506318a5b0545b01",
+  "activities_music_rhythm_round": "b740fa2ef26f7311beebaaf3b6c3b0256099f1f28aa873fbcb23fafe4c28f9b4",
   "activities_music_rhythm_rounds": "1ab3df31feda0c48e43c4091d1eaea7f65cfffdf1c49f1e930c149d48733f0f2",
   "activities_music_same_chord_guitar": "de769ab59c894bc98df23b555d6610fe53542cc62b94b386dfff5e1ca21b8c8f",
   "activities_music_same_notes_guitar": "e5e6a10f1e8518fa0798ef0ba9bfe72fdf2b77921b481f9e7498ba3eaa03407a",
@@ -63,10 +63,10 @@
   "activities_music_sound_check_intro": "25f58a7aeb99e38551a25111cbaa97739550e24280a0f84162c4d359467007ab",
   "activities_music_sound_check_listen": "38a1073642ec271773046f6fb5a5bac00faf3090d165d1a6a885933876450f90",
   "activities_music_sound_check_start": "0a3a545ed2e46abb2513d5e18a025ad1a9b0b3190572396d149c7f52b62f6c71",
-  "activities_music_sound_check_tap": "5f5f89ee49d4e8d43b119bff6e7007e25a26bd41baed8df151df8ac0d5b903ac",
+  "activities_music_sound_check_tap": "6d858f933dcc8168850c225b5cf5f99753a7fb5d32d489ae838f43da1d0f1836",
   "activities_music_sound_check_title": "6a490a4cf1dd3a6360278efeef9fd14e3672b5237239eb0a6124a707346d8ba6",
   "activities_music_sound_notes": "352f6fbe909772c03a9c09e3325c963d7db2a1f112155944de68c2cc970e0a07",
-  "activities_music_sound_unavailable": "fee8331a7961a8f597bdedd61fca9560053f70af2a6a0762409a5f7a23807104",
+  "activities_music_sound_unavailable": "b84427dfe3b8256a7f9b018863b6f9f421b61055ecb65fbc312a2646df4b960e",
   "activities_music_staff": "6e0bd51974d079ac6515b4cda0f86106f151a64cad6ac3be519512029c5de3ec",
   "activities_music_start_tapping": "dad7835a1363336ea6852f78ddd9937a5b7f464156a9db1ec9576599b0790139",
   "activities_music_stop": "bbc6fab9df9a891ccf38eaec51d564c614fd5a30f36b51b2bc46cbde9a08b6d9",
@@ -87,17 +87,12 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_music_badge_play_it">Joue</string>
-    <!-- Training the ear to recognize notes and chords by their sound. -->
     <string name="activities_music_badge_ear_training">Exerce ton oreille</string>
     <!-- Reading music while it plays. -->
     <string name="activities_music_badge_read_listen">Lire et écouter</string>
-    <!-- Tapping a rhythm in time with the beat. -->
     <string name="activities_music_badge_tap_along">Appuie en rythme</string>
-    <!-- A note name read aloud, like "F sharp". -->
     <string name="activities_music_note_sharp">%1$s dièse</string>
-    <!-- A note name read aloud, like "E flat". -->
     <string name="activities_music_note_flat">%1$s bémol</string>
-    <!-- A chord's name: its root note, then the chord's kind, like "C major". -->
     <string name="activities_music_chord_major">%1$s majeur</string>
     <string name="activities_music_chord_minor">%1$s mineur</string>
     <string name="activities_music_chord_augmented">%1$s augmenté</string>
@@ -112,73 +107,46 @@
         <item quantity="many">%d notes</item>
         <item quantity="other">%d notes</item>
     </plurals>
-    <!-- Nothing is pressed on the instrument. -->
     <string name="activities_music_no_notes">Pas encore de notes</string>
-    <!-- For TalkBack: the notes the instrument plays now, like "On the keys: C, E flat, G". -->
     <string name="activities_music_on_the_keys">Sur les touches : %1$s</string>
-    <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">Jouer le son</string>
     <string name="activities_music_play_then_pick">Écoute le son, puis choisis.</string>
     <string name="activities_music_legend_open">Joue la corde à vide</string>
     <string name="activities_music_legend_muted">Ne joue pas cette corde</string>
     <string name="activities_music_your_notes">Tes notes</string>
-    <!-- Plays the notes on the keys. -->
-    <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">Je ne peux pas écouter maintenant</string>
-    <!-- After "I can't listen now": goes back to finding sounds by ear. -->
     <string name="activities_music_can_listen_now">Je peux écouter maintenant</string>
-    <!-- The notes the sound plays, as text, like "The sound plays: C, G". -->
     <string name="activities_music_sound_notes">Notes jouées : %1$s</string>
-    <!-- Under an instrument when the device couldn't play sound. -->
-    <string name="activities_music_sound_unavailable">Le son n’a pas pu être joué. Tu peux quand même voir toutes les notes.</string>
-    <!-- For TalkBack: the piano keyboard's name. -->
+    <string name="activities_music_sound_unavailable">Le son n’a pas pu se charger. Tu peux quand même voir toutes les notes.</string>
     <string name="activities_music_piano_keys">Touches du piano</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">Clavier de piano de %1$s à %2$s. Touches enfoncées : %3$s.</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, when the learner pressed no key, like "A piano keyboard from C to B. Nothing pressed." -->
     <string name="activities_music_piano_nothing_pressed">Clavier de piano de %1$s à %2$s. Aucune touche enfoncée.</string>
-    <!-- For TalkBack: the guitar neck's name. -->
     <string name="activities_music_guitar_strings">Cordes de guitare</string>
-    <!-- Above a guitar shape that plays the chord on the keys. -->
     <string name="activities_music_same_chord_guitar">Même accord à la guitare</string>
-    <!-- Above a guitar shape that plays the notes on the keys. -->
     <string name="activities_music_same_notes_guitar">Mêmes notes à la guitare</string>
-    <!-- Above a guitar shape that plays the right notes, after the check. -->
     <string name="activities_music_answer_on_guitar">Une façon de jouer la réponse</string>
-    <!-- Under the piano when the pressed notes can't be played as one guitar shape. -->
     <string name="activities_music_no_hand_shape">Ces notes ne peuvent pas être jouées avec une seule position de la main sur la guitare.</string>
-    <!-- Moves the guitar neck's window toward the nut. -->
     <string name="activities_music_lower_frets">Cases précédentes</string>
-    <!-- Moves the guitar neck's window up the neck. -->
     <string name="activities_music_higher_frets">Cases suivantes</string>
-    <!-- Which frets of the guitar neck show, like "Frets 1 to 4". -->
     <string name="activities_music_frets">Cases %1$d à %2$d</string>
-    <!-- The thickest guitar string, read aloud. -->
     <string name="activities_music_string_low_e">Corde de mi grave</string>
-    <!-- The thinnest guitar string, read aloud. -->
     <string name="activities_music_string_high_e">Corde de mi aigu</string>
-    <!-- A guitar string named by its open note, like "A string". -->
     <string name="activities_music_string">Corde de %1$s</string>
-    <!-- A guitar string left silent (muted). -->
     <string name="activities_music_not_played">Non jouée</string>
-    <!-- A guitar string played open, with the note it sounds, like "Open, D". -->
     <string name="activities_music_open_string">À vide, %1$s</string>
-    <!-- A fret on a guitar string, with the note it sounds, like "Fret 3, G". -->
     <string name="activities_music_fret">Case %1$d, %2$s</string>
     <!-- For TalkBack: one string of a guitar shape, like "A string: Fret 3, C". -->
     <string name="activities_music_string_position">%1$s : %2$s</string>
-    <!-- The title of a melody that has none. -->
     <string name="activities_music_melody">Mélodie</string>
-    <!-- For TalkBack: the choice between showing the music as a staff or as guitar tab. -->
     <string name="activities_music_show_as">Afficher la musique sous forme de</string>
     <!-- Music written on the five-line staff. -->
     <string name="activities_music_staff">Portée</string>
     <!-- Guitar tablature: music written as fret numbers on the guitar's strings. -->
     <string name="activities_music_tab">Tablature</string>
     <string name="activities_music_play_melody">Jouer la mélodie</string>
-    <!-- Stops the melody playing. -->
     <string name="activities_music_stop">Arrêter</string>
-    <!-- Which bar of the melody is playing, like "Bar 2 of 4". -->
     <string name="activities_music_bar_of">Mesure %1$d sur %2$d</string>
     <!-- How many bars the melody has, like "4 bars". -->
     <plurals name="activities_music_bars">
@@ -190,9 +158,7 @@
     <string name="activities_music_tempo">Tempo : %1$s</string>
     <!-- Beats per minute, like "80 bpm". -->
     <string name="activities_music_bpm">%1$d bpm</string>
-    <!-- For TalkBack: one bar of the melody and its notes, like "Bar 1: E, E, F, G." -->
     <string name="activities_music_bar_notes">Mesure %1$d : %2$s.</string>
-    <!-- The rhythm's tempo while one round plays, like "90 beats a minute · Round 1 of 2". -->
     <string name="activities_music_rhythm_round" tools:ignore="PluralsCandidate">%1$d battements par minute · Manche %2$d sur %3$d</string>
     <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->
     <plurals name="activities_music_rhythm_rounds">
@@ -206,23 +172,15 @@
         <item quantity="many">Un rythme de %1$d étapes, avec un battement toutes les %2$d étapes. Tape sur les étapes %3$s, en suivant le clic à chaque battement.</item>
         <item quantity="other">Un rythme de %1$d étapes, avec un battement toutes les %2$d étapes. Tape sur les étapes %3$s, en suivant le clic à chaque battement.</item>
     </plurals>
-    <!-- The legend for the rhythm's steps to tap. -->
     <string name="activities_music_rhythm_hits">Frappes du rythme</string>
-    <!-- The legend for a tap that came on time. -->
     <string name="activities_music_on_time">Dans le rythme</string>
-    <!-- The legend for a tap that came too early or too late. -->
     <string name="activities_music_early_or_late">En avance ou en retard</string>
-    <!-- On the tap pad while the count-in clicks play. -->
     <string name="activities_music_get_ready">Prépare-toi…</string>
-    <!-- The tap pad's label. -->
     <string name="activities_music_tap_here">Appuie ici</string>
-    <!-- Under the tap pad when a keyboard is attached. -->
     <string name="activities_music_or_space">ou appuie sur la barre d’espace</string>
-    <!-- Plays one round of the rhythm with its clicks before the learner taps. -->
     <string name="activities_music_listen_first">Écouter d’abord</string>
     <string name="activities_music_try_again">Réessayer</string>
     <string name="activities_music_start_tapping">Commencer à appuyer</string>
-    <!-- Measures again how late this device plays sound. -->
     <string name="activities_music_check_sound_again">Vérifier à nouveau le décalage du son</string>
     <!-- How many of the rhythm's taps came on time, like "8 of 10 taps on time." The count is the total. -->
     <plurals name="activities_music_taps_on_time">
@@ -230,11 +188,11 @@
         <item quantity="many">%1$d taps sur %2$d effectués à temps.</item>
         <item quantity="other">%1$d taps sur %2$d effectués à temps.</item>
     </plurals>
-    <!-- The tap furthest off, like "Tap 3 came 40 ms early". The first value is which tap, counted from 1. -->
+    <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_early">Frappe %1$s : %2$d ms d’avance.</string>
-    <!-- The tap furthest off, like "Tap 3 came 40 ms late". The first value is which tap, counted from 1. -->
+    <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_late">Frappe %1$s : %2$d ms de retard.</string>
-    <!-- Which tap was missed, counted from 1, like "Tap 3 was missed." -->
+    <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_missed">Frappe %1$s manquée.</string>
     <!-- Taps that matched none of the rhythm's steps. -->
     <plurals name="activities_music_extra_taps">
@@ -242,7 +200,6 @@
         <item quantity="many">%d frappes en trop.</item>
         <item quantity="other">%d frappes en trop.</item>
     </plurals>
-    <!-- The title of the one-time check of how late this device plays sound. -->
     <string name="activities_music_sound_check_title">Configure ton son</string>
     <plurals name="activities_music_sound_check_intro">
         <item quantity="one">Les haut-parleurs et les écouteurs peuvent diffuser le son avec un léger retard. Appuie au rythme de %1$d clic pour synchroniser tes appuis.</item>
@@ -250,7 +207,6 @@
         <item quantity="other">Les haut-parleurs et les écouteurs peuvent diffuser le son avec un léger retard. Appuie au rythme de %1$d clics pour synchroniser tes appuis.</item>
     </plurals>
     <string name="activities_music_sound_check_listen">Écoute les clics…</string>
-    <!-- Which click to tap with now, like "Tap with each click · 2 of 6". -->
     <string name="activities_music_sound_check_tap">Appuie à chaque clic · %1$d sur %2$d</string>
     <string name="activities_music_sound_check_failed">On n’a pas pu associer assez d’appuis aux clics. Réessaie en appuyant à chaque clic.</string>
     <string name="activities_music_sound_check_done">Tout est prêt.</string>

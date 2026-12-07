@@ -13,14 +13,29 @@ import promptTemplate from "./skill-levels.prompt.md";
  * default, placed 96% right at $0.79 per 1k runs, 14 s p95; at low it fell to 90% (8 Nov). Gemini 4
  * Neon at low placed 98.4% at $43.25 and 28 s p95, as Gemini 4 Carbon did at $162 and 235 s; Neon
  * at its default placed 99.3% at $182. Ergo 1.0 placed 93.8% at $52.94, one run flipping most of a
- * B1/B2 lesson. Haiku 5.5 and Gemini's Flash Lite models stayed under 89%.
+ * B1/B2 lesson. Haiku 5.5 and Gemini's Flash Lite models stayed under 89%. Asked for each skill's
+ * main mode too (5 Dec 2026, three runs), Luna placed 95.8% and named all 136 labeled modes at $1.07
+ * per 1k runs; Neon at low placed 98.0% and named all of them.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "medium";
 const fallbackModels = [{ model: "google/gemini-4-neon", reasoning: "low" }] as const;
 
+const ANSWER_MODES = {
+  listen: "listening",
+  read: "reading",
+  talk: "spokenInteraction",
+  write: "writing",
+} as const;
+
 const schema = z.object({
-  skills: z.array(z.object({ id: z.string(), level: z.enum(["lower", "upper"]) })),
+  skills: z.array(
+    z.object({
+      id: z.string(),
+      level: z.enum(["lower", "upper"]),
+      mode: z.enum(["talk", "listen", "read", "write"]),
+    }),
+  ),
 });
 
 type SkillLevelsSkill = {
@@ -43,6 +58,10 @@ export type SkillLevelsParams = {
 
 export type SkillLevel = { id: string; level: CefrLevel };
 
+export type SkillMainMode = (typeof ANSWER_MODES)[keyof typeof ANSWER_MODES];
+
+export type SkillMode = { id: string; mode: SkillMainMode };
+
 type Answer = z.infer<typeof schema>["skills"][number];
 
 /** The prompt numbers the skills, so the model copies a short id instead of a UUID. */
@@ -59,7 +78,19 @@ function formatSkills(skills: readonly SkillLevelsSkill[]): string {
     .join("\n");
 }
 
-/** A skill the model skipped or answered both ways stays untagged. */
+function findOnlyAnswer<Value>(
+  answers: readonly Answer[],
+  index: number,
+  pick: (answer: Answer) => Value,
+) {
+  const given = new Set(
+    answers.filter((answer) => answer.id === toPromptId(index)).map((answer) => pick(answer)),
+  );
+
+  const [value] = given;
+  return given.size === 1 ? value : undefined;
+}
+
 function toSkillLevels({
   answers,
   skills,
@@ -68,21 +99,27 @@ function toSkillLevels({
   skills: readonly SkillLevelsSkill[];
 }): SkillLevel[] {
   return skills.flatMap((skill, index) => {
-    const given = new Set(
-      answers.filter((answer) => answer.id === toPromptId(index)).map((answer) => answer.level),
-    );
+    const level = findOnlyAnswer(answers, index, (answer) => answer.level);
 
-    const [level] = given;
-
-    if (given.size !== 1 || !level) {
-      return [];
-    }
-
-    return [{ id: skill.id, level: level === "lower" ? skill.band[0] : skill.band[1] }];
+    return level
+      ? [{ id: skill.id, level: level === "lower" ? skill.band[0] : skill.band[1] }]
+      : [];
   });
 }
 
-/** Places each skill at one of its band's two levels, so no answer falls outside the band. */
+function toSkillModes({
+  answers,
+  skills,
+}: {
+  answers: readonly Answer[];
+  skills: readonly SkillLevelsSkill[];
+}): SkillMode[] {
+  return skills.flatMap((skill, index) => {
+    const mode = findOnlyAnswer(answers, index, (answer) => answer.mode);
+    return mode ? [{ id: skill.id, mode: ANSWER_MODES[mode] }] : [];
+  });
+}
+
 export async function classifySkillLevels(params: SkillLevelsParams) {
   const {
     analytics,
@@ -125,7 +162,10 @@ ${formatSkills(params.skills)}
   });
 
   return {
-    data: { levels: toSkillLevels({ answers: result.output.skills, skills: params.skills }) },
+    data: {
+      levels: toSkillLevels({ answers: result.output.skills, skills: params.skills }),
+      modes: toSkillModes({ answers: result.output.skills, skills: params.skills }),
+    },
     provenance,
     systemPrompt,
     usage: result.usage,

@@ -33,7 +33,6 @@
 }
 -->
 <resources>
-    <!-- Practicing an official language exam's speaking paper (DELE, DELF, Goethe, Cambridge) on calls with an AI in the examiner's place. -->
     <string name="speaking_title">Konuşma pratiği</string>
     <string name="speaking_eyebrow">Sınav formatında konuşma</string>
     <!-- The paper's task count and how long its speaking part lasts in the exam, such as "4 tasks · 15 min in the exam". -->
@@ -42,7 +41,6 @@
         <item quantity="other">%1$d bölüm · sınavda %2$s</item>
     </plurals>
     <string name="speaking_tasks">Bölümler</string>
-    <!-- The exam page's speaking section, with the paper's title beside it. -->
     <string name="speaking_section">Konuşma</string>
     <string name="speaking_gate">Konuşma pratiği için abonelik gerekiyor</string>
     <string name="speaking_opens_when_ready">Kart hazır olur olmaz bölümün açılır.</string>
@@ -52,18 +50,15 @@
     <string name="speaking_start_task">Başla</string>
     <string name="speaking_last_result">Son sonuç</string>
     <string name="speaking_last_none">Son deneme: tahmin yok</string>
-    <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
     <string name="speaking_last_at">Son deneme: %3$s düzeyinde (%1$s / %2$s ölçüt)</string>
     <string name="speaking_last_near">Son deneme: %3$s düzeyine yakın (%1$s / %2$s ölçüt)</string>
     <string name="speaking_last_below">Son deneme: %1$s düzeyinin altında</string>
-    <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
+    <!-- Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers. -->
     <string name="speaking_prep_shared">Hazırlık için %1$s (bölümler: %2$s)</string>
+    <!-- Time the learner gets to prepare before answering a speaking exam task. -->
     <string name="speaking_prep">Hazırlık için %1$s</string>
-    <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">%1$s ölçütlerine göre değerlendirilir.</string>
-    <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">Bir değerlendiriciyle kısa bir konuşma sınavı. Sonunda her ölçüt için tahmini bir puan alırsın.</string>
-    <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">Cümleleri tekrar et, ardından bir değerlendiriciyle kısa bir görüşme yap. Sonunda her ölçüt için 1 ile 6 arasında tahmini bir puan alırsın.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Başla</string>

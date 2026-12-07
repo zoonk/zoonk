@@ -19,7 +19,9 @@
   "plan_archive_title": "e095fcfa43fc484503e2ebd01fb007b29f699429f3d8270408a70bb91d079b35",
   "plan_ask_add_topics": "bf12921f5971d9ceca5ceb6f194fc163c1e1996b5f2d0000b9887904fdd01ab2",
   "plan_ask_aim": "3276395e15a1ede42949d8e96b6b657168def9e4dd6852a2e4f70bd0fd8db3b4",
+  "plan_ask_balanced_focus": "4d33732afc785d52e5dba9837bb0747e8bf2657b7abb977241627de2ccea2755",
   "plan_ask_change": "22d241436dc4d39ea83fb12e0070dd1f6134e24f9069b44f454ad3b54098e377",
+  "plan_ask_conversation_focus": "7d6d68352e609757a2da8eee5e5e6243775bcdfbdf83f97d144414a9c664390f",
   "plan_ask_daily_time": "b1aa8d6b08fb47cc833422fd2a981da7ae7dbae5362d24328cb5d88d100de8f0",
   "plan_ask_date": "3db7976fef7b887f9746777b2a4f04cb31b1bdca8f6ece84cdea962432318ae3",
   "plan_ask_days_time": "b2db71743c42cdbf1d19656ad2683de3232e399e3ae9fa357870227fd1e27af3",
@@ -88,12 +90,14 @@
   "plan_change_area_left_out": "4e781418da22393c339ba45246afd6b6ba339b7ee6a1cc68eeba56327abcbff9",
   "plan_change_areas_from_basics": "8ea5f679ea24892ecdbf1ec3af13d8d93aa215c03aee007268913fd7b6186466",
   "plan_change_areas_left_out_many": "05f6fd4f1735f2234598f107872387b8dc818a5a3289bbe1e2c2b63603a3f9c2",
+  "plan_change_balanced_focus": "b17f2a135d6607b6a3d2a7c76656fd324ee911f6df84624d18d197e626d54ad6",
   "plan_change_bases": "f7b6ed5fe37512cc5c20d4cf717bb6c82e16745ef4e76ab4e3ac3cf631da7d18",
   "plan_change_bases_deep": "d96f0b33e0a3f4624343ae21244e1fc155c543f6849d04e5f4cbbb13694e04d1",
   "plan_change_bases_essential": "9efbc48aa5965092d90f58708de26de8dd28264d286dbc4fa14f8731c393bc2a",
   "plan_change_bases_quick": "a912861e650292be95a6882b39f5377e915fb0c45da5e1186dce1847740c5b38",
   "plan_change_bases_skip": "a2cc07dcfd6cd0a8c884ed66ae620b4e9c1d2e8da53a1ecc7854fe373d7fdb62",
   "plan_change_changed": "7e383554b54869b4af40fcc62acba13c2607076ca0760d86dfabdd08b2979020",
+  "plan_change_conversation_focus": "1504cd90cc867a21ad7f9304f5f01a85a45034494816ba8b7910f9b6a3243607",
   "plan_change_daily_time_changed": "13d5e078b82fc52bb4cf94c9f9a64b7a63a08e4bd15f809c2dbb8c29884ea3bd",
   "plan_change_date_moved": "e1b733f9680f94f64c811f20579eb8c778ff5e4c125565d6b67efc722ae8dd3b",
   "plan_change_days_time": "cd59dc800f64fe8ffd4ce6b7c1651b6c05b680e9cc8f54e712e4de8583d8c957",
@@ -145,6 +149,7 @@
   "plan_change_rest_day": "893f0ee7656030fdd47a8c8dc852996fc20acd2d2576262f31e3e801cf45b61f",
   "plan_change_sentence": "6b0c234aa110195cb914064d535e64ddda04d69613e76168df8a874774109c90",
   "plan_change_skipped_and_back": "b93efbefda6cc06cf751ec43da3df46c6878ef7b13e56e151b381bc3a5b29d87",
+  "plan_change_skipped_calls_reason": "c4b5350b25ec64bebd1adf3dbee696bdf236f26baa1f2e594d8339780cb9bcb5",
   "plan_change_start_past_basics": "92453e8ba8f703b3e56840a5853a409514d2b36fd7d1229b13753b45297e7a32",
   "plan_change_such_as": "8425ae7bfb7cbd7947a3604de64ca6057e63081b2d02357330a74c8b8dfb257f",
   "plan_change_tested_out": "620e2f949bad6e7cb30c3b5f5e24d23c74f411c3a96d8179c28ab6710774bd2d",
@@ -273,9 +278,14 @@
   "plan_finished_title": "aa23e371dbd211401546eb5d41cd652a10d4480cafff139d69f34de21a82d3a2",
   "plan_fit_time_left": "d61814d06d5ef7faf52d2b030ed2910d9c49240769e68d134b2a91b19850856e",
   "plan_focus_already_in": "d167a5502b0e5d4f3b9f6a6658b1904b82ce7e4ad5da37562bc6a3f4b85fe587",
+  "plan_focus_balanced": "30d14eceb631e949dd5a72417856044e431bdd1b3aec65bfe147d13eaa4d993a",
   "plan_focus_cant_move": "e0816ec249b51972276386281320f24326811e448b5643ec918a1fcff7816bc6",
+  "plan_focus_conversation": "f8833a983543ddf2a64904814fa92385a6dbf01980e9ba272f5b8e6c5660a262",
+  "plan_focus_conversation_line": "7cb701db89ac185f3794a6da64a393d645fa6f056da47929854a7cabf871954c",
+  "plan_focus_conversation_line_free": "f50cc6e08f72716ecf61ccdd6ccb0a1d01e1ea454ad6e0eace2df8364b1934b8",
   "plan_focus_includes": "0f6abf754838dc8a7a41be5ca8e79c7353af4c8532339640ec4d9d9dfd217b57",
   "plan_focus_only": "80abbba76eb392d599f81283cca6d15a36c739e87e7b9e8be5ca5c91a98bb8a8",
+  "plan_focus_title": "db9bbca70473c2da3ff82371d4cf4d560f80a2973e5476c73e34f3af5198b9d1",
   "plan_full_course": "07d9f9670334a535868a19cd1170f8c7a86232758359f827b792c939a0055274",
   "plan_full_course_switch": "8b66f991102d00d0a31ff2a9cfcb4f63182f4c52b7d298e4edc2c3c66449410e",
   "plan_go_to_today": "2612f5e30907a9678bb34138b59c2158388e6e81696e24072fc38d106f968219",
@@ -1320,4 +1330,22 @@
     <string name="plan_written_likely_below">필요한 %1$s점에 못 미칠 가능성이 높아요</string>
     <string name="plan_written_close_to_minimum">필요한 %1$s점보다 높을 수도 낮을 수도 있어요</string>
     <string name="plan_written_cant_say">필요한 %1$s점에 도달할지 아직 알 수 없어요</string>
+    <!-- Titles the choice of what a language plan practices most: conversation, or every skill evenly. -->
+    <string name="plan_focus_title">무엇을 가장 많이 연습할까요</string>
+    <!-- A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud. -->
+    <string name="plan_focus_conversation">대화</string>
+    <!-- A choice of what a language plan practices most: every skill (reading, listening, writing, speaking) evenly. -->
+    <string name="plan_focus_balanced">균형</string>
+    <!-- Under "Conversation": a short live call with a character after each unit, and practice sentences the learner says aloud. -->
+    <string name="plan_focus_conversation_line">말하기 연습을 더 많이 해요. 각 단원 후 짧은 대화와 소리 내어 말하는 연습을 해요</string>
+    <!-- Under "Conversation", for a learner without a subscription: what the choice gives them, and that the calls need a subscription. -->
+    <string name="plan_focus_conversation_line_free">소리 내어 말하는 연습을 더 많이 해요. 각 단원 후 짧은 대화는 구독해야 이용할 수 있어요.</string>
+    <!-- Asks whether a language plan should practice speaking with people most, with short calls and practice said out loud. -->
+    <string name="plan_ask_conversation_focus">대화를 가장 많이 연습할까요?</string>
+    <!-- Asks whether a language plan should practice every skill (reading, listening, writing, speaking) evenly. -->
+    <string name="plan_ask_balanced_focus">읽기, 듣기, 쓰기, 말하기를 골고루 연습할까요?</string>
+    <string name="plan_change_conversation_focus">이제 계획에서 대화를 가장 많이 연습해요.</string>
+    <string name="plan_change_balanced_focus">이제 계획에서 읽기, 듣기, 쓰기, 말하기를 골고루 연습해요.</string>
+    <!-- Why Zoonk asks whether a language plan should practice every skill evenly instead of conversation: the learner skipped most of the short calls after their units. -->
+    <string name="plan_change_skipped_calls_reason">최근에 대화를 대부분 건너뛰었어요.</string>
 </resources>

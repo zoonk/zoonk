@@ -5,6 +5,7 @@ import { type ItemImage, toItemImage } from "../../library/items/item-image";
 import { type ItemSetView } from "../../library/items/item-set-view";
 import { toItemSetView } from "../../library/items/item-sets";
 import { gradeOptionPicks } from "../../library/items/option-picks";
+import { toLearnerVisual } from "../../library/quality/learner-visual";
 import {
   type RecordedMistakeSnapshot as MistakeSnapshot,
   withMistakeStimulus,
@@ -82,7 +83,7 @@ export function toQuestionView(item: ChoiceItem) {
     image: item.image,
     itemId: item.id,
     skillId: item.skillId,
-    visual: item.content.visual,
+    visual: toLearnerVisual(item.content.visual),
   };
 
   if (item.format === "trueFalse") {

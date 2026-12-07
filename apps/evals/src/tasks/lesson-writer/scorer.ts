@@ -30,6 +30,7 @@ export const checkLessonWriterOutput: TaskCodeChecks = async ({ output, testCase
 
   const result = checkWrittenLesson({
     chapterLessons: input.chapterLessons,
+    data: input.data,
     language: input.language,
     lesson,
     level: input.level,

@@ -88,7 +88,6 @@
   "goalcontent_written_presentation": "1bb87eadbd70ed8f0f224ace6b00dd86e29c1066c2e43a6869ac9a89e113f936",
   "goalcontent_written_progress": "ae0a2e77ddcf4703ee1f9f1c9cd4247a458bd69b356265aab29cc7782c143b35",
   "goalcontent_written_questions": "10bc1827aca630acea9b28dd96de46051694f3e79073808338a8849dfbd28517",
-  "goalcontent_written_share": "c7666a465ea80fd356b78234076c75d1532df820543be00fdadd1bb44c6e4b1b",
   "goalcontent_written_versions": "b645790f7f1da79bbee3609e1c7ea4140104edeaf414d26a9b7fb08d765e6445"
 }
 -->
@@ -248,7 +247,6 @@
     <plurals name="goalcontent_written_questions">
         <item quantity="other">문제 %d개</item>
     </plurals>
-    <string name="goalcontent_written_share">점수의 %1$s</string>
     <string name="goalcontent_written_minimum_share">합격에 필요한 최소 점수: 총점의 %1$s</string>
     <string name="goalcontent_written_progress">내 진도</string>
     <string name="goalcontent_written_last_answer">마지막 답변</string>

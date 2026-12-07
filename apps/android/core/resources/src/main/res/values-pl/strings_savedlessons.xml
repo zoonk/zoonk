@@ -31,6 +31,7 @@
     <string name="savedlessons_remove">Usuń</string>
     <!-- What screen readers say for Remove, naming the lesson. -->
     <string name="savedlessons_remove_spoken">Usuń %1$s z zapisanych lekcji</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="savedlessons_show_more">Pokaż więcej</string>
     <string name="savedlessons_save_failed">Nie udało się zapisać tej lekcji. Spróbuj ponownie.</string>
     <!-- Taking the lesson out of the saved lessons didn't work, so it's still saved. -->

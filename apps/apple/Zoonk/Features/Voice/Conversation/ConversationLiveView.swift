@@ -167,7 +167,7 @@ private struct CallTranscript: View {
         } label: {
           Label {
             Text(
-              "Scroll to latest", tableName: "Voice", comment: "Scrolls a call to its newest line")
+              "Scroll to latest", tableName: "Voice")
           } icon: {
             Image(systemName: "arrow.down")
           }
@@ -219,7 +219,7 @@ private struct CallReply: View {
 
   private var replyPlaceholder: String {
     String(
-      localized: "Or type your reply", table: "Voice", comment: "Placeholder for a typed reply")
+      localized: "Or type your reply", table: "Voice")
   }
 
   var body: some View {
@@ -246,11 +246,11 @@ private struct CallReply: View {
           call.typing()
         }
       }
-      .accessibilityLabel(Text("Type your reply", tableName: "Voice", comment: "Typed reply field"))
+      .accessibilityLabel(Text("Type your reply", tableName: "Voice"))
 
       Button(action: send) {
         Label {
-          Text("Send", tableName: "Voice", comment: "Sends a typed reply")
+          Text("Send", tableName: "Voice")
         } icon: {
           Image(systemName: "paperplane")
         }
@@ -303,7 +303,7 @@ private struct CallControls: View {
         call.toggleMute()
       } label: {
         Label {
-          Text("Mute", tableName: "Voice", comment: "Mutes the learner's microphone")
+          Text("Mute", tableName: "Voice")
         } icon: {
           Image(systemName: call.muted || call.micBlocked ? "mic.slash.fill" : "mic.fill")
         }
@@ -315,7 +315,7 @@ private struct CallControls: View {
 
       Button(role: .destructive, action: onEnd) {
         Label {
-          Text("End", tableName: "Voice", comment: "Hangs up the call")
+          Text("End", tableName: "Voice")
         } icon: {
           Image(systemName: "phone.down.fill")
         }
@@ -435,14 +435,13 @@ private struct CallEndedStatus: View {
     switch state {
     case .closing:
       String(
-        localized: "The call is still closing. Try again in a moment.", table: "Voice",
-        comment: "The server hasn't confirmed the call ended")
+        localized: "The call is still closing. Try again in a moment.", table: "Voice")
     case .failed:
       String(
-        localized: "We couldn't save the call.", table: "Voice", comment: "Saving a call failed")
+        localized: "We couldn't save the call.", table: "Voice")
     default:
       String(
-        localized: "Call ended", table: "Voice", comment: "The call hung up and is being saved")
+        localized: "Call ended", table: "Voice")
     }
   }
 
@@ -455,20 +454,19 @@ private struct CallEndedStatus: View {
       return isSlow
         ? String(
           localized: "Still rating your speaking. This is taking longer than usual.",
-          table: "Voice", comment: "An exam task's grade takes long")
+          table: "Voice")
         : String(
           localized:
             "Rating your speaking on the exam's criteria. It usually takes about half a minute.",
-          table: "Voice", comment: "An exam task is graded")
+          table: "Voice")
     }
 
     return isSlow
       ? String(
         localized: "Still writing your feedback. This is taking longer than usual.",
-        table: "Voice", comment: "A call's feedback takes long")
+        table: "Voice")
       : String(
-        localized: "Writing your feedback…", table: "Voice",
-        comment: "A call's feedback is written")
+        localized: "Writing your feedback…", table: "Voice")
   }
 }
 
@@ -502,7 +500,7 @@ private struct CallGoals: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack {
-        Text("Goals of the call", tableName: "Voice", comment: "The call's goals while talking")
+        Text("Goals of the call", tableName: "Voice")
           .typeStyle(.body.weight(.semibold))
         Spacer()
         Text("\(met.count)/\(conversation.objectives.count)")
@@ -512,7 +510,7 @@ private struct CallGoals: View {
       .accessibilityElement(children: .ignore)
       .accessibilityAddTraits(.isHeader)
       .accessibilityLabel(
-        Text("Goals of the call", tableName: "Voice", comment: "The call's goals while talking")
+        Text("Goals of the call", tableName: "Voice")
       )
       .accessibilityValue(
         Text(

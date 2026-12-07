@@ -46,7 +46,10 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ sessionId: uuidSchema(), timeZone: z.string() }),
     kind: z.literal("refreshStudyDay"),
   }),
-  z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("refreshPlanSuggestion") }),
+  z.object({
+    input: z.object({ focus: z.literal("balanced").optional(), goalId: uuidSchema() }),
+    kind: z.literal("refreshPlanSuggestion"),
+  }),
   z.object({
     input: z.object({ goalId: uuidSchema(), timeZone: z.string() }),
     kind: z.literal("catchUpMockReplan"),
@@ -166,6 +169,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ orgSlug: z.string(), targetLanguage: z.string(), wordId: uuidSchema() }),
     kind: z.literal("voiceWord"),
   }),
+  z.object({ input: z.object({ assetId: uuidSchema() }), kind: z.literal("checkSpeechClip") }),
   z.object({
     input: z.object({
       examBlueprintId: uuidSchema(),

@@ -4,14 +4,11 @@
   "player_action_check": "3c2e0ff44da48997df3ada01e5d66d154bf6af6ecde4f32c7c32330762ccfe02",
   "player_action_confirm": "dff1a5e3f849334851d2fc4fa274cb04f63ea582ef2f4c620e6bbc31f0324cf2",
   "player_action_continue": "6d677ec22f79dfcb19caf4809bc57be30c30838db3bc00028f472ebae10bd3ea",
-  "player_action_next": "25585088a3db1f1c1086ece87f8cfdb5d2f96f016a002dcb99de901adbf000b7",
   "player_action_next_step": "9a80840887de21e6b0ecc4e80c59958fad4584a9ffa11306d4b02ffbd4073c2f",
   "player_action_see_answer": "a11cd1d38e136da20e90d236140e52355654373d787bac8723c3e5d7c82eb991",
   "player_action_see_how_it_went": "19e5f222230b2ef294952fe8bf193f21cf40c513bc6d0e9d00d37e0e616f4912",
   "player_action_start": "b30572c81df6a946e4c0c367241936d62f3eac2af8c24438c5b33c5266f129f1",
   "player_action_try_again": "1283a0b23840649327496f4aebc1512a26297c00e9f1c6988c710401f4d32490",
-  "player_activity_example_data": "ae577aaac9d55022d0fa07a159c884fe48dbb6960178c57fd74f6748fb077bee",
-  "player_activity_source": "25d65f833946deda076fef8655c2a8094a2f2b73ae7319de9ce16c5476fbc50e",
   "player_again": "66a83c788cc51311aa61b23a735d66067e1bcae77f8718ff8adb61437a17e9ce",
   "player_ai_note": "24b33860c1c850223c23d4e4c8c7f8a1a79c9afffd7e7baa2d90a2cdc78e4da1",
   "player_already_knew": "44bd811d003f59c98b63b6ef4274d696e30d19f40d489b514523f639801cfb69",
@@ -56,7 +53,7 @@
   "player_challenge_team": "f901448b119d1fc4e48b8f095aa06610282139e9362cc16c4ab2733d07b18d25",
   "player_challenge_wait_stopped": "7367c6499f0640c36d6e655c8a917d4b9f4ffa6dcf616527cbc99f667c1a3bc6",
   "player_challenge_what_happened": "731d9357500833b9a5a6a4c4371a48b20aa04e4afac39b9c9b7e900dfd5e3f6b",
-  "player_challenge_what_if": "df72a7ac0d440b01a38ceca52b03020da9a5d6cb998f210b7b2c9e25b6013289",
+  "player_challenge_what_if": "9092fbc3b7462b6c514e309e247669b49294297bda4964bac755dab663351c4a",
   "player_challenge_you": "f706dccf0482592462888cdc4647374acbe8c90d76e7acd493b254b005d2d7bb",
   "player_challenge_your_options": "e676424ddb98dde6f28cdfd9c4c1deae0bc8a857255df56d08c5b15f30ef84f2",
   "player_citation_from_material": "0456a24d2a7b802d29bfe89232d826c7ec8afb27dfc1c59aac91e682262a142c",
@@ -88,8 +85,6 @@
   "player_idea_position": "04bee26fb88899ef8b1c6135bc4f13bd87f139e17dcd41de12777b05f9bfcf69",
   "player_in_your_own_words": "c6f32f4877774327a482c55aa46166816a99cefb48f88644cab7decfb72c9cbc",
   "player_keep_writing": "dcdfd61af3ae4cd16d4a6845466bad69f9088029a9b88bd204ddfe2d3b04b951",
-  "player_key_point_missing": "2fd0a1685dd1b4ff72357567a9577acd44e377b51ff7deccc48a66f7514f9983",
-  "player_key_point_stated": "764b0bf19b7403b31e197a3c28f6f860f9de9d8dd9fb352ae9291a059b290bf6",
   "player_key_points": "2359c9ec889fe64ad74325df8c3c82fca1dbd8922db619c1c36373c4a908e4f0",
   "player_know_this": "9df704fda8dddfd9918162e64949434cdbf90a41ca8a4ce2ce52a2601cb60a4d",
   "player_leave_description": "030d0a278cf63fc7a33b2341b22cc78b887dbcca60a96a31097f4e7931d7c072",
@@ -134,7 +129,7 @@
   "player_phase_write_line": "71e9ff9906de8d3ff9c1123d8e816b3251e55dbbc2f8eebd6c26f244e058f860",
   "player_previous_screen": "c3b8892edf9ab8680766d71132384cae353010b4164d696c44d7c4dff97d8261",
   "player_progress": "0e82cfead265786b8013ca8cfa99d4a037e43649e405609b9d129661e1f987ee",
-  "player_quick_check": "93732157ca1cb355d84e391a5ff61f8add0fd5a63be37c49e43e1ac7f33147ef",
+  "player_quick_check": "18961a4947afada81ca5bb5cc1ba417f036f6cf50a79f4dc2952c1423b445e06",
   "player_ready_now": "010b5419a437cc18ae2ab3974e27156cc20c692003607108f07cd469ee47ff59",
   "player_review_ideas": "df8162dc07f8588ce5cd440612ef430dedaa0be9180d51834a2201e601151b57",
   "player_save_failed": "98f18f2fbfd5c86d82eb552b2efb225544ffb184533063d31b7aaee80f0d6d45",
@@ -153,6 +148,7 @@
   "player_start_the_lesson": "1fec0e6fabf98baccde910a5daf4f2d776ddf4b573073d39cee546e4608baa7d",
   "player_start_this_challenge": "552c0a39e7ff5bf147e87cd4c0a5e49feb982fde4502329f71a80600ad52ac85",
   "player_start_this_lesson": "5a837afeec0b9d858498b4d8b20b8d3d74ac5934b269a5dad8359246b9044979",
+  "player_stated": "ad13a90fda5fd766643713e49fb5b3693198d965f6e016ed0617b926d82f8c9b",
   "player_stop_failed": "fbf50bbd9106a25474cb2af64e889d6c77aeed45f76865fde334998529cb7f6a",
   "player_summary": "fd3017780b28c46bf495ead93847c55c911b00548426446de8a69105e6e6d3a0",
   "player_summary_ideas": "4c0683353d8abbbb319e6eece10bb8be9631c2bd79e0fd9cb7d835590ff9aac7",
@@ -190,13 +186,13 @@
     <string name="player_screen_options">Opzioni della schermata</string>
     <string name="player_ai_note">Creata con l’IA. Può contenere errori.</string>
     <string name="player_know_this">Lo so già</string>
-    <!-- Names a small diagram of this lesson's main ideas, drawn by the app: the lesson's last screen, a menu item and a sheet title. Not the chapter's mind map. -->
+    <!-- A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map. -->
     <string name="player_lesson_map">Mappa della lezione</string>
     <!-- Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population. -->
     <string name="player_lesson_map_nested">Ogni livello si trova dentro quello successivo.</string>
-    <!-- Above a lesson's teaching screen or question: which of the lesson map's ideas it belongs to, with the idea's name under it. A position, not a count. -->
+    <!-- Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'. -->
     <string name="player_idea_position">Idea %1$s di %2$s</string>
-    <!-- Label set into the dashed frame around a teaching screen's example sentences, as a teacher marks the example on a board. -->
+    <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">Esempio</string>
     <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
     <string name="player_opening_map_title">Cosa imparerai in questa lezione</string>
@@ -206,7 +202,7 @@
     <string name="player_opening_map_idea">Concetto %1$s</string>
     <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
     <string name="player_opening_map_show">Vedi di cosa parla</string>
-    <!-- A quiet button under a lesson's explanation for a learner who didn't understand it; the buddy then explains it more simply. Casual and short, as the learner would say it (Portuguese: "Não entendi"). -->
+    <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
     <string name="player_didnt_get_it">Non ho capito</string>
     <string name="player_progress">Avanzamento della lezione</string>
     <string name="player_leave_title">Vuoi uscire per ora?</string>
@@ -215,14 +211,12 @@
     <string name="player_action_check">Controlla</string>
     <string name="player_action_confirm">Conferma</string>
     <string name="player_action_continue">Continua</string>
-    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="player_action_next">Avanti</string>
     <string name="player_action_next_step">Prossimo passo</string>
     <string name="player_action_see_answer">Vedi la risposta</string>
     <string name="player_action_see_how_it_went">Vedi il risultato</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Inizia</string>
-    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Riprova</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">Di nuovo</string>
@@ -234,12 +228,13 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">La parte orale è disattivata per oggi.</string>
     <string name="player_turn_back_on">Riattiva</string>
-    <!-- [answer-verdict] Tells the learner that their answer was partly correct. -->
+    <!-- [answer-verdict] Verdict on an answer that is almost right. -->
     <string name="player_verdict_almost">Ci sei quasi</string>
     <string name="player_verdict_correct">Esatto!</string>
     <string name="player_verdict_guess">Ecco la risposta</string>
     <string name="player_verdict_guess_right">Hai indovinato!</string>
-    <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
+    <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
+Marks the learner's answer as wrong. -->
     <string name="player_verdict_incorrect">Non è la risposta giusta</string>
     <string name="player_verdict_sample_answer">Ecco una buona risposta</string>
     <string name="player_verdict_typo">Giusto, attenzione all’ortografia</string>
@@ -259,15 +254,14 @@
     <string name="player_offer_no_thanks">No, grazie</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">Chiedi qualcos’altro</string>
-    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
     <string name="player_unchecked_already_checked">Questa domanda è già stata controllata alcune volte oggi, quindi questa risposta non viene conteggiata.</string>
     <plurals name="player_key_points">
         <item quantity="one">%1$s di %2$s punto chiave</item>
         <item quantity="many">%1$s di %2$s punti chiave</item>
         <item quantity="other">%1$s di %2$s punti chiave</item>
     </plurals>
-    <string name="player_key_point_stated">Hai indicato: %1$s</string>
-    <string name="player_key_point_missing">Manca: %1$s</string>
+    <string name="player_stated">Presente:</string>
     <string name="player_correction_yours">La tua risposta</string>
     <string name="player_correction_right">Risposta corretta</string>
     <string name="player_comes_back_at_end">Questa domanda torna alla fine della lezione</string>
@@ -277,7 +271,6 @@
     <string name="player_worked_example">Esempio svolto</string>
     <string name="player_worked_example_steps">Passaggi</string>
     <string name="player_worked_example_result">Risultato</string>
-    <!-- For TalkBack: names the line under an explanation that ties its idea to the learner\'s own life, written from what they shared. -->
     <string name="player_your_example">Il tuo esempio</string>
     <string name="player_summary">Riepilogo</string>
     <plurals name="player_summary_ideas">
@@ -287,7 +280,7 @@
     </plurals>
     <string name="player_in_your_own_words">Con parole tue</string>
     <string name="player_cant_write_now">Salta le domande a risposta scritta per oggi</string>
-    <!-- Button asking Zoonk to show the explanation before the learner answers. It doesn't tell the learner to explain. -->
+    <!-- Button the learner taps to see the lesson's explanation before answering this question. -->
     <string name="player_explain_first">Mostra prima la spiegazione</string>
     <string name="player_enter_hint">Premi Invio per controllare, Maiusc+Invio per andare a capo.</string>
     <string name="player_your_answer">La tua risposta</string>
@@ -310,6 +303,7 @@
     <string name="player_writing_lesson">Stiamo preparando la tua lezione</string>
     <string name="player_phase_plan">Stiamo pianificando la lezione</string>
     <string name="player_phase_plan_line_1">Stiamo scegliendo gli argomenti da trattare…</string>
+    <!-- Zoonk at work on a lesson. "It" is the lesson's topic. -->
     <string name="player_phase_plan_line_2">Stiamo scegliendo come spiegare al meglio l’argomento…</string>
     <string name="player_phase_write">Stiamo preparando la lezione</string>
     <string name="player_phase_write_line">Stiamo preparando la schermata %1$d…</string>
@@ -333,7 +327,6 @@
     <string name="player_challenge_phase_fix">Stiamo correggendo i problemi emersi dal controllo</string>
     <string name="player_challenge_phase_fix_line_1">Stiamo rifacendo le parti che non tornavano…</string>
     <string name="player_writing_note">Ci servono pochi minuti e continuiamo anche se esci.</string>
-    <!-- Under the title of a lesson that isn't written yet, before the learner taps to get it ready. -->
     <string name="player_start_note">Ci serve qualche minuto per prepararla.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">Puoi iniziare subito</string>
@@ -359,23 +352,17 @@
     <!-- Read by screen readers: %1$s is the word asked for, %2$s what the learner said instead. -->
     <string name="player_word_heard_as">%1$s (riconosciuta come %2$s)</string>
     <string name="player_how_to_say">Come dire %1$s</string>
-    <!-- %1$s spells how the word sounds, such as “AHM-breh”. -->
     <string name="player_sounds_like">si pronuncia come %1$s</string>
     <string name="player_listen">Ascolta</string>
     <string name="player_slowly">Lentamente</string>
-    <string name="player_activity_example_data">Numeri di esempio, non dati reali</string>
-    <!-- %1$s names where an activity's data comes from, such as "World Bank (2023)". -->
-    <string name="player_activity_source">Fonte: %1$s</string>
     <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
     <string name="player_challenge_case">Sfida · %1$s</string>
-    <!-- A what-if scenario's label: %1$s is where it happens. -->
     <string name="player_challenge_what_if">E se · %1$s</string>
     <string name="player_challenge_mission">La tua missione</string>
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">Dati iniziali</string>
     <string name="player_challenge_team">La tua squadra</string>
     <string name="player_challenge_meters">Come procede la situazione</string>
-    <!-- How a meter moved after the learner's decision. -->
     <string name="player_challenge_no_change">nessun cambiamento</string>
     <string name="player_challenge_much_higher">in forte aumento</string>
     <string name="player_challenge_bit_higher">in leggero aumento</string>
@@ -387,7 +374,6 @@
     <string name="player_challenge_said">%1$s: %2$s</string>
     <!-- [challenge-heading] Heading above the account of how the challenge path ended. -->
     <string name="player_challenge_what_happened">Cos’è successo</string>
-    <!-- The name of the list of choices the learner picks from at a challenge's decision, for TalkBack. -->
     <string name="player_challenge_your_options">Le tue opzioni</string>
     <string name="player_challenge_complete">Sfida completata</string>
     <string name="player_challenge_scenario_complete">Scenario completato</string>
@@ -446,9 +432,7 @@
     <string name="player_nothing_left_description">Concludi per vedere com’è andata.</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="player_finish">Concludi</string>
-    <!-- For TalkBack, under a lesson screen: where it comes from in the learner\'s own material. %1$s is a document\'s title, maybe with its page or slide, like "Biology.pdf, page 12". -->
     <string name="player_citation_from_material">Dal tuo materiale: %1$s</string>
-    <!-- Under a screen of a lesson built from the learner\'s own material, when no page of that material supports what the screen says. -->
     <string name="player_citation_not_in_material">Non è nel tuo materiale</string>
     <string name="player_not_found_description">Il link potrebbe essere vecchio o contenere un errore di battitura.</string>
 </resources>

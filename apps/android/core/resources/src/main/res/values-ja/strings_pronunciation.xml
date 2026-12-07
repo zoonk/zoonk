@@ -7,14 +7,12 @@
   "pronunciation_hear_again": "f8441985fb8e86fd98b2e9061fb8bacadd9d6b4da7813a74abcf1bbd3d95c5e8",
   "pronunciation_heard": "3a43bf5ae25a377344a603330ab57123464ac7532fcf24e301a52e7ac8835752",
   "pronunciation_listen": "66df8a35f691aa67d5d0daa6047d182f0c64c2b41d267b9f0e1e5f130dcd111b",
-  "pronunciation_listen_slowly": "af0fa30f0709e23ffbccbe4673b5a183a1f8086c87a3fcef2a7b40cf4e1a1b14",
   "pronunciation_microphone_off": "cdf1cb6d4676e9d70c8d68e4ba51a9c8919977819066b4db7e7cfa636e75a73d",
   "pronunciation_microphone_unavailable": "62c8dcc7cbe74ab595287d19663dfdda80199ac96814cd0faad9b35623967406",
   "pronunciation_next_words": "103d2b7592a6ca72127b4cde11bf35aaf4e66328c2257e5b1e285fa045577850",
   "pronunciation_no_speech": "beda35a798573d13e02423a06b650f8f00b069e257627a07816e74c331e974d9",
   "pronunciation_no_words": "27960fe20079184c8915d4a1dc7d6e2082f51efe1bc2db34b7f10df513b2cb83",
   "pronunciation_no_words_detail": "4450a00ef465870de5b7886f8a4af9c6fa918629792a7f8b8690386ebc854048",
-  "pronunciation_nothing_said": "83cb7aa4cac3c2fc481bba82d6d9350d1d73f57dda6bb5e95e2c5c2d1a6f220c",
   "pronunciation_nothing_today": "acace6754448cbbc449f42ce020d6ba33b463cb41c2c320e8862ab8c94ed520f",
   "pronunciation_options": "a7e8e9ad0152d4c9cd26c08cc584ff6bcbea188f6807ad81a45bde2ed64d6e4a",
   "pronunciation_position": "62049189d2e16964cb8147a12aeba78bea26eb030151488bbdd5274c8dc63a0e",
@@ -32,8 +30,6 @@
     <string name="pronunciation_title">もう一度声に出して言う</string>
     <string name="pronunciation_position">全%2$s文中%1$s文目</string>
     <string name="pronunciation_listen">聞く</string>
-    <string name="pronunciation_listen_slowly">ゆっくり聞く</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
     <string name="pronunciation_hear_again">もう一度文を聞く</string>
     <string name="pronunciation_options">画面のオプション</string>
     <string name="pronunciation_skip">スキップ</string>
@@ -41,17 +37,14 @@
     <string name="pronunciation_microphone_unavailable">マイクを使えないため、この文はスキップしてください。</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">「今すぐ話してください」のあとに、文を声に出して言ってください</string>
-    <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">「%1$s」と聞き取りました</string>
     <string name="pronunciation_no_speech">文全体を聞き取れませんでした。もう一度お試しください。</string>
-    <!-- Says the same sentence again. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">もう一度試す</string>
-    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">続ける</string>
-    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">結果を見る</string>
     <string name="pronunciation_save_failed">送信できませんでした。回答はそのまま残っています。</string>
-    <!-- Retries saving the round. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_save_retry">もう一度試す</string>
     <string name="pronunciation_no_words">今日はもう一度声に出して言う単語はありません</string>
     <string name="pronunciation_no_words_detail">発音しにくかった単語がここに戻ってきます。</string>
@@ -60,10 +53,8 @@
         <item quantity="other">言いにくかった単語が%1$d個、もう一度練習に出てきます</item>
     </plurals>
     <string name="pronunciation_nothing_today">今日はもう一度練習する単語はありません。</string>
-    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">学習を続ける</string>
     <string name="pronunciation_practice_done">練習完了</string>
-    <string name="pronunciation_nothing_said">今回は回答がありませんでした</string>
     <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">完了</string>
 </resources>

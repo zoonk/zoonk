@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "1940b6388b3c12e510695c9dc7e1e35cdd351b68e4b8badec03523ac69e1eb26",
   "activities_math_area_parts": "695afd67789a50c42aa4c90f58ede8b5290b365ee77f1b5d591ac9b239b5d8a7",
   "activities_math_area_split_height": "0a921533c6100a6c0552ae35ad9a726f09e2dcb0a47f42caa01f044f28f2dd2f",
   "activities_math_area_split_width": "b360d7360f68f16b84e03e02c46b3e535b27a40fd5f257ea8d870834ed82f9a1",
@@ -51,13 +52,13 @@
   "activities_math_formula_comparison": "377db3a83c907c3e0f15cb0495bbf91ab4f163fc68b11646f2a7e7d476ff209c",
   "activities_math_formula_description": "287b94f12606a1c9349da77d512bc23a9550a320db0d42af2a47ed0c5763b986",
   "activities_math_formula_from_start": "21f5cce2c245400c0255d9526d5d58dd6f6f94b3f0a9590e3af92817aa8600ab",
-  "activities_math_formula_no_what_ifs": "46592d4e303cf69f44c3ecc872d4f4f32d8be829a8bb2c0851b927dccd933bae",
+  "activities_math_formula_no_what_ifs": "74aef646f42eaa066a9a107140040fc57240a38f6bbc592214d8b90c32dfabd6",
   "activities_math_formula_now": "655dcba06312127af45e66794a9585de25fd9729ce395903d06a71f35e96c78b",
   "activities_math_formula_readout": "c53a0db2ed65aedf6015d59d41ae315c72163af2987ae6c3616703deb7bf6ce1",
   "activities_math_formula_readout_note": "0ce54dad3e8a0f9692d74429d639f7bed253f346dab34342d18a97400c8c4b30",
   "activities_math_formula_slider_value": "ef7e67e29750b2096ce4fcff790820cf7ce5273133f8ee31bae45fc30c0209c5",
   "activities_math_formula_what_if_events": "dfd2952c8164602e3c78ca1f787657ced3462aeef4f794552d53758a6a254271",
-  "activities_math_formula_what_ifs_on": "793ce69f45dcb0d047ec9a009d1cfa0be94bbbc94df7d7912b2db368f9fee661",
+  "activities_math_formula_what_ifs_on": "a66c9bba3c4105db2736c61c5c1ae8ee4eb86ffed9e7b7054a7ca090fdb4a6a3",
   "activities_math_formula_with_what_ifs": "e1cd1f6aed2dd051023fdeef5da59a1dd0a148cd39abdf298a2649be74a7a30d",
   "activities_math_number_line_answer": "04264c7459874a2614caf117ce3982779b0f115cf5707349c4d7ab059c4e822c",
   "activities_math_number_line_description": "8df206b72ea82123a4e410899b9c3213a2c23caa214dea22eb87a05fb30a72f9",
@@ -91,145 +92,93 @@
     <string name="activities_math_badge_explore">살펴보기</string>
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
     <string name="activities_math_badge_split_it">나누기</string>
-    <!-- A short badge on an activity where the learner guesses how often something random happens before a simulation runs it. -->
     <string name="activities_math_badge_predict_first">먼저 예상하기</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
     <string name="activities_math_badge_simulate">모의실험하기</string>
     <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
     <string name="activities_math_number_line_label">%1$s (%2$s)</string>
-    <!-- The dot the learner drags along the number line, for TalkBack. -->
     <string name="activities_math_number_line_answer">수직선 위의 내 답</string>
-    <!-- What the number line shows, for TalkBack: its name, its ends, where it starts and where the learner's dot is, like "A number line for Temperature from -5 to 7. It starts at -3 °C, and your dot is at 5 °C." -->
     <string name="activities_math_number_line_description">%1$s 수직선으로, 범위는 %2$s부터 %3$s까지예요. 시작점은 %4$s이고, 답을 나타내는 점은 %5$s에 있어요.</string>
-    <!-- What an explained number line shows, for TalkBack: its name, its ends and where it starts, like "A number line for Temperature from -5 to 7. It starts at -3 °C." -->
     <string name="activities_math_number_line_explore_description">%1$s의 수직선은 %2$s부터 %3$s까지예요. %4$s에서 시작해요.</string>
-    <!-- Once checked, the jumps the line takes and where they land, like "The jumps go +3, +5 and land at 5 °C." -->
     <string name="activities_math_number_line_jumps">%1$s만큼 차례로 이동해 %2$s에 도착해요.</string>
-    <!-- One result of a model at another value of its slider, like "Value after 20 years at 5%: $2,653". -->
     <string name="activities_math_formula_compared">%1$s(%2$s일 때): %3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
-    <!-- A result's value before the what-ifs were switched on, like "$1,500 before". -->
     <string name="activities_math_formula_before">변경 전 %1$s</string>
-    <!-- How much a result changed since the sliders' starting values, like "+$1,216 from the start". -->
     <string name="activities_math_formula_from_start">처음보다 %1$s</string>
-    <!-- What a model shows, for TalkBack: the result it charts and the slider across its axis, like "Sliders and a chart of Value after 20 years across Rate per year." -->
     <string name="activities_math_formula_description">%1$s 값이 %2$s에 따라 어떻게 달라지는지 보여 주는 슬라이더와 그래프예요.</string>
-    <!-- What-ifs are events that change a model, like "Rent goes up $500". -->
-    <string name="activities_math_formula_no_what_ifs">적용한 가정이 없어요.</string>
-    <!-- The what-ifs switched on, listed, like "What-ifs switched on: Rent goes up $500." -->
-    <string name="activities_math_formula_what_ifs_on">적용한 가정: %1$s.</string>
+    <string name="activities_math_formula_no_what_ifs">적용 중인 가정이 없어요.</string>
+    <string name="activities_math_formula_what_ifs_on">적용 중인 가정: %1$s.</string>
     <!-- One result and its value, for TalkBack, like "Monthly profit: $1,000." -->
     <string name="activities_math_formula_readout">%1$s: %2$s.</string>
     <!-- One result, its value and how it changed, for TalkBack, like "Monthly profit: $1,000, $1,500 before." -->
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
-    <!-- The charted result at the model's comparison point, for TalkBack, like "For comparison, at 5% it's $2,653." -->
     <string name="activities_math_formula_comparison">비교해 보면 %1$s일 때는 %2$s(이)가 나와요.</string>
-    <!-- The name of the group of what-if switches, for TalkBack. -->
     <string name="activities_math_formula_what_if_events">가상 상황</string>
     <!-- The chart legend's solid line when what-ifs are on. -->
     <string name="activities_math_formula_with_what_ifs">가정을 적용한 경우</string>
-    <!-- The chart legend's solid line: the model as the sliders set it now. -->
     <string name="activities_math_formula_now">현재</string>
-    <!-- The chart legend's dashed line: the model before the what-ifs were switched on. -->
     <string name="activities_math_formula_before_curve">변경 전</string>
-    <!-- The chart legend's dashed line: the model at the sliders' starting values. -->
     <string name="activities_math_formula_at_start">처음 상태</string>
-    <!-- The range between a distribution's two handles, like "IQ score from 90 to 110". -->
     <string name="activities_math_distribution_range">%1$s: %2$s부터 %3$s까지</string>
-    <!-- What a distribution handle says to TalkBack: its value, then the share between the handles, like "90 IQ points. 49.5% between the handles." -->
     <string name="activities_math_distribution_handle_value">%1$s. 두 조절점 사이의 비율은 %2$s예요.</string>
-    <!-- Once checked, the target range and its share, like "70 to 130: 95.4%". -->
     <string name="activities_math_distribution_target">%1$s~%2$s: %3$s</string>
-    <!-- The handle at the low end of the range, for TalkBack. -->
     <string name="activities_math_distribution_lower">하한 조절점</string>
-    <!-- The handle at the high end of the range, for TalkBack. -->
     <string name="activities_math_distribution_upper">상한 조절점</string>
-    <!-- What a normal distribution shows, for TalkBack, like "A bell curve of IQ score, with an average of 100 IQ points and a standard deviation of 15 IQ points." -->
     <string name="activities_math_distribution_normal">%1$s의 종 모양 곡선이에요(평균 %2$s, 표준편차 %3$s).</string>
-    <!-- What a uniform distribution shows, for TalkBack, like "A flat distribution of Waiting time, from 0 min to 10 min." -->
     <string name="activities_math_distribution_uniform">%1$s의 값이 %2$s부터 %3$s까지 고르게 분포해요.</string>
-    <!-- The shares inside and outside the handles, for TalkBack, like "49.5% of values fall between 90 IQ points and 110 IQ points, 25.2% below and 25.2% above." -->
     <string name="activities_math_distribution_shares">전체 값 중 %1$s는 %2$s부터 %3$s까지의 범위에 있고, %4$s는 그보다 낮고 %5$s는 그보다 높아요.</string>
     <!-- The parts a rectangle or bar is split into, for TalkBack, like "Split into 4 parts: 200, 30, 80, 12." -->
     <plurals name="activities_math_area_parts">
         <item quantity="other">%1$d개로 나뉘어 있어요: %2$s.</item>
     </plurals>
-    <!-- The parts' sum with its unit, like "Together they make 322 m²." -->
     <string name="activities_math_area_total">모두 합하면 %1$s만큼 돼요.</string>
-    <!-- A handle that moves where the rectangle's width is split, for TalkBack. -->
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">끌어서 나누세요</string>
     <string name="activities_math_area_split_width">너비를 나누는 위치</string>
-    <!-- A handle that moves where the rectangle's height is split, for TalkBack. -->
     <string name="activities_math_area_split_height">높이를 나누는 위치</string>
-    <!-- What the balance shows, for TalkBack: each pan as an expression, like "A balance. Left pan: 4x + 1. Right pan: 2x + 7." -->
     <string name="activities_math_balance_description">양팔저울이에요. 왼쪽 접시: %1$s. 오른쪽 접시: %2$s.</string>
-    <!-- After the balance's description, for TalkBack, when both pans weigh the same. -->
     <string name="activities_math_balance_level">양쪽 접시의 높이가 같아요.</string>
-    <!-- After the balance's description, for TalkBack, when the left pan weighs more. -->
     <string name="activities_math_balance_left_heavier">왼쪽 접시가 더 무거워요.</string>
-    <!-- After the balance's description, for TalkBack, when the right pan weighs more. -->
     <string name="activities_math_balance_right_heavier">오른쪽 접시가 더 무거워요.</string>
-    <!-- A short label under the pan of a balance scale that weighs more. -->
     <string name="activities_math_balance_heavier">더 무거움</string>
-    <!-- Before a hint after a move that tipped the scale, like "Not quite: Take the same off both sides." -->
+    <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_math_balance_not_quite">맞지 않아요:</string>
-    <!-- The name of the buttons that take things off the scale's left pan. -->
     <string name="activities_math_balance_left_side">왼쪽</string>
-    <!-- The name of the buttons that take things off the scale's right pan. -->
     <string name="activities_math_balance_right_side">오른쪽</string>
-    <!-- A button, for TalkBack: take one of something off the left pan, like "Take off the left side: One bag of rice". -->
     <string name="activities_math_balance_take_left">왼쪽에서 빼기: %1$s</string>
-    <!-- A button, for TalkBack: take one of something off the right pan, like "Take off the right side: 1 kg". -->
     <string name="activities_math_balance_take_right">오른쪽에서 빼기: %1$s</string>
-    <!-- A button that divides both pans into as many equal groups as there are bags, like "Split both sides into 2 equal groups". -->
     <string name="activities_math_balance_split">양쪽을 각각 %1$s묶음으로 똑같이 나누기</string>
-    <!-- A button that takes back the last move on the balance. -->
     <string name="activities_math_balance_undo">실행 취소</string>
-    <!-- The name of the list of a balance problem's worked steps, for TalkBack. -->
     <string name="activities_math_balance_steps">풀이 과정</string>
-    <!-- Before a worked step the learner has reached, for TalkBack. -->
     <string name="activities_math_balance_done">완료:</string>
-    <!-- Before the worked step the learner hasn't reached yet, for TalkBack. -->
     <string name="activities_math_balance_next">다음:</string>
     <!-- A worked step: the move, then the equation it gives, like "Take 2 bags off each side: 2x + 1 = 7". -->
     <string name="activities_math_balance_step">%1$s: %2$s</string>
-    <!-- The name of the list of moves to pick from when solving an equation step by step, for TalkBack. -->
     <string name="activities_math_balance_pick_move">다음에 할 일 고르기</string>
-    <!-- How many times a random experiment runs, then what one run is, like "1,000 runs of 10 flips". -->
     <string name="activities_math_chance_runs">%1$s회 실험(매회 %2$s)</string>
-    <!-- The chance the learner guessed, as a percent, like "Your guess: 25%". -->
     <string name="activities_math_chance_your_guess">내 예상: %1$s</string>
-    <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">예상을 고른 뒤 확인을 눌러 시뮬레이션을 실행하세요.</string>
-    <!-- Once the runs are in, beside "Run again": the event's exact chance, like "The exact chance is 25%." -->
     <string name="activities_math_chance_exact">정확한 확률은 %1$s예요.</string>
-    <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: %2$s 결과가 나온 비율은 %3$s예요.</string>
     <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
     <string name="activities_math_chance_yes">나옴</string>
     <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
     <string name="activities_math_chance_no">안 나옴</string>
-    <!-- A button that runs the random simulation again with new random draws. -->
     <string name="activities_math_run_again">다시 실행</string>
     <!-- Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%". -->
     <string name="activities_math_sampling_within">표본의 %1$s가 들어오는 범위</string>
-    <!-- The name of the slider that picks how big each random sample is. -->
     <string name="activities_math_sampling_size">표본 크기</string>
     <!-- What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%." -->
     <string name="activities_math_sampling_summary">표본 %1$s개는 크기가 각각 %2$s이고, %3$s에서 뽑았어요. 실제 값은 %4$s이고, 표본의 95%%가 %5$s~%6$s 범위에 들어왔어요.</string>
-    <!-- Under the chart, where the middle 95% of the samples landed, like "45% to 55%". -->
     <string name="activities_math_sampling_range">%1$s에서 %2$s까지</string>
-    <!-- Above a dashed line on the chart at the population's real value, like "True value: 50%". -->
     <string name="activities_math_sampling_truth">실제 값: %1$s</string>
     <!-- What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points." -->
     <string name="activities_math_sampling_slider_value">%1$s. 표본의 95%%가 %2$s 범위 안에 있어요.</string>
-    <!-- Once every sample is drawn, how many and of what size, like "200 samples of 400". -->
+    <!-- {size} is how many items each sample has. -->
     <string name="activities_math_sampling_done">표본 %1$s개(크기 %2$s)</string>
-    <!-- While samples are being drawn, like "Running 120 of 200…". -->
     <string name="activities_math_sampling_running">%1$s/%2$s회 실행하고 있어요…</string>
-    <!-- The heading of a box with each sample size's margin of error as the formula gives it. -->
     <string name="activities_math_sampling_math">수학으로 계산한 결과</string>
-    <!-- How the margin of error changes from the smallest sample to the largest, like "From 100 to 400, the margin shrinks to 50% of its size." -->
     <string name="activities_math_sampling_shrinks">표본 크기를 %1$s에서 %2$s까지 늘리면 오차 범위가 원래의 %3$s로 줄어들어요.</string>
     <!-- A margin of error around a mean, plus or minus an amount with its unit, like "±3 cm". -->
     <string name="activities_math_sampling_margin">±%1$s</string>

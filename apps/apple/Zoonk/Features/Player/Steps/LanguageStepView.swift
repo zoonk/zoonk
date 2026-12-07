@@ -31,8 +31,7 @@ struct LanguageStepView: View {
       LessonQuestionText(
         text: exercise.content.question
           ?? String(
-            localized: "Match the pairs.", table: "Player",
-            comment: "Instruction of a match-the-pairs exercise"))
+            localized: "Match the pairs.", table: "Player"))
     case (.matchColumns, .turn):
       MatchColumnsView(exercise: exercise, context: context)
     default:
@@ -67,14 +66,12 @@ struct LessonAudioButton: View {
         Label {
           if isPlaying {
             Text(
-              "Pause pronunciation", tableName: "Player",
-              comment: "Pauses a word's or sentence's sound")
+              "Pause pronunciation", tableName: "Player")
           } else if slow {
             Text("Play slowly", tableName: "Player")
           } else {
             Text(
-              "Play pronunciation", tableName: "Player",
-              comment: "Plays a word's or sentence's sound"
+              "Play pronunciation", tableName: "Player"
             )
           }
         } icon: {
@@ -258,7 +255,7 @@ private struct VocabularyView: View {
     if let word = exercise.word {
       switch part {
       case .screen:
-        Chip(Text("Vocabulary", tableName: "Player", comment: "Label above a word to learn"))
+        Chip(Text("Vocabulary", tableName: "Player"))
 
         VStack(alignment: .leading, spacing: 4) {
           AccessibilityStack(spacing: 8) {
@@ -303,22 +300,31 @@ struct LessonWordHints: View {
 
   var body: some View {
     if let note = hints.note {
-      VStack(alignment: .leading, spacing: 2) {
-        Text("Usage:", tableName: "Player", comment: "Before a word's usage note")
-          .typeStyle(.meta.weight(.medium)).foregroundStyle(.mutedForeground)
-        Text(note)
-      }
+      hint(
+        note, symbol: "lightbulb",
+        name: String(
+          localized: "Usage:", table: "Player"))
     }
 
     if let tip = hints.pronunciationTip {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(
-          "Pronunciation tip:", tableName: "Player", comment: "Before a word's pronunciation tip"
-        )
-        .typeStyle(.meta.weight(.medium)).foregroundStyle(.mutedForeground)
-        Text(tip)
-      }
+      hint(
+        tip, symbol: "ellipsis.message",
+        name: String(
+          localized: "Pronunciation tip:", table: "Player"))
     }
+  }
+
+  /// Main's `WordHint`: its mark says which hint it is, and VoiceOver reads its name first.
+  private func hint(_ text: String, symbol: String, name: String) -> some View {
+    Label {
+      LessonRichText(text)
+    } icon: {
+      Image(systemName: symbol)
+        .foregroundStyle(.mutedForeground)
+        .markColumn()
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Text(verbatim: "\(name) \(LessonRichText.spoken(text))"))
   }
 }
 
@@ -328,7 +334,7 @@ private struct AlphabetView: View {
   private var content: LanguageExercise.Content { exercise.content }
 
   var body: some View {
-    Chip(Text("Alphabet", tableName: "Player", comment: "Label above a letter to learn"))
+    Chip(Text("Alphabet", tableName: "Player"))
 
     HStack(alignment: .center, spacing: 16) {
       Text(content.symbol ?? "")
@@ -408,8 +414,7 @@ private struct TranslationView: View {
       case .screen:
         Chip(
           Text(
-            "Translate", tableName: "Player",
-            comment: "Label above a word or sentence to translate"))
+            "Translate", tableName: "Player"))
         LessonQuestionText(text: word.translation)
       case .turn:
         options(word)
@@ -457,7 +462,7 @@ struct LessonWordBank<Tiles: View>: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
-      Text("Word bank", tableName: "Player", comment: "The words to build an answer from")
+      Text("Word bank", tableName: "Player")
     )
     .frame(maxHeight: .infinity, alignment: .bottom)
   }
@@ -540,10 +545,15 @@ private struct FillBlankView: View {
       .disabled(context.isLocked || word.isEmpty)
       .accessibilityLabel(
         word.isEmpty
-          ? Text("Blank \(index + 1)", tableName: "Player", comment: "An empty blank in a sentence")
+          ? Text(
+            "Blank \(index + 1)", tableName: "Player",
+            comment:
+              "The numbered gap in a fill-in-the-blank sentence, read by screen readers.")
           : Text(
             "Blank \(index + 1): \(word). Tap to remove.", tableName: "Player",
-            comment: "A filled blank in a sentence")
+            comment:
+              "The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it."
+          )
       )
       .accessibilityValue(isRight.map { CheckedWord.verdict(isRight: $0) } ?? Text(verbatim: ""))
     }
@@ -624,8 +634,7 @@ struct ArrangeWordsView<WayOut: View>: View {
       ClosingColumn(spacing: 12) {
         if exercise.promptAudio(cantListen: cantListen) != nil || sentence.readsItself {
           Text(
-            "What do you hear?", tableName: "Player",
-            comment: "The question over a sentence to listen to and arrange"
+            "What do you hear?", tableName: "Player"
           )
           .typeStyle(.question)
           .accessibilityAddTraits(.isHeader)
@@ -637,8 +646,7 @@ struct ArrangeWordsView<WayOut: View>: View {
           VStack(alignment: .leading, spacing: 8) {
             Chip(
               Text(
-                "Translate", tableName: "Player",
-                comment: "Label above a word or sentence to translate"
+                "Translate", tableName: "Player"
               ))
             LessonQuestionText(text: sentence.sentence)
           }
@@ -653,7 +661,7 @@ struct ArrangeWordsView<WayOut: View>: View {
     } else {
       Chip(
         Text(
-          "Translate", tableName: "Player", comment: "Label above a word or sentence to translate"
+          "Translate", tableName: "Player"
         ))
       ReadingPromptText(
         sentence: sentence.translation, words: exercise.readingPromptWords)
@@ -893,7 +901,7 @@ private struct CheckedWord: View {
         "Correct", tableName: "Player",
         comment: "[word-status] VoiceOver: a checked word in its right place")
       : Text(
-        "Incorrect", tableName: "Player", comment: "VoiceOver: a checked word in a wrong place")
+        "Incorrect", tableName: "Player")
   }
 }
 

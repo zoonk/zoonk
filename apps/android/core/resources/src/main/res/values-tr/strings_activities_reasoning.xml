@@ -23,7 +23,6 @@
   "activities_reasoning_grid_value_trait": "faeeb79fd703eec751b5f70620ee86eac3948d416e169db81e184c7a77b6ea8a",
   "activities_reasoning_grid_what_goes": "8eae5635b57d03496021a61e543a48b96c31290de0af1521bc643a2ffdf5dd6d",
   "activities_reasoning_grid_which_genotype": "12383d15a647558c98469f708e599d1821de18f44a724a86e83a36aacabce838",
-  "activities_reasoning_grid_your_answer": "5420d089321f351bb8bd1cb35c96d7917543f13fb923d4104744219f2a5ed422",
   "activities_reasoning_map_africa": "deffbf77a33421cd2dd45fd3bdbcc46ee3192cf1a78ee3cfb84b4ff8fa8aff7a",
   "activities_reasoning_map_americas": "56778d1ad9b0ca1e3e20acfdbb19a6a44634e31b9ffc57b6326059a068279e36",
   "activities_reasoning_map_asia": "95ed66bb8722cb52e1ec8b460e9190d316d3a0706f2345422959ca1da8e4e31c",
@@ -91,21 +90,15 @@
 <resources>
     <!-- A grid like a Punnett square, where the learner fills each square. -->
     <string name="activities_reasoning_badge_fill_square">Kareyi doldur</string>
-    <!-- What a Punnett square shows, for TalkBack: the trait, then each parent with its alleles, like "A Punnett square for Flower color: Purple parent (Pp) down the side, White parent (pp) across the top." -->
     <string name="activities_reasoning_grid_punnett">%1$s için Punnett karesi: yan tarafta %2$s (%3$s), üstte %4$s (%5$s).</string>
-    <!-- What a grid of sums shows, for TalkBack, like "Two dice: First die (1, 2, 3) down the side, Second die (1, 2, 3) across the top, each square their sum." -->
     <string name="activities_reasoning_grid_sums">%1$s: yan tarafta %2$s (%3$s), üstte %4$s (%5$s); her karede ilgili iki değerin toplamı var.</string>
-    <!-- What a grid of products shows, for TalkBack, like "Times table: Number (2, 3, 4) down the side, Times (1, 2, 3) across the top, each square their product." -->
     <string name="activities_reasoning_grid_products">%1$s: yan tarafta %2$s (%3$s), üstte %4$s (%5$s); her karede ilgili iki değerin çarpımı var.</string>
-    <!-- An empty square of the grid, for TalkBack: its number, then its row's and its column's values, like "Square 2, P and p: empty". -->
     <string name="activities_reasoning_grid_square_empty">%1$d. kare, %2$s ve %3$s: boş</string>
     <!-- A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple". -->
     <string name="activities_reasoning_grid_square">%1$d. kare, %2$s ve %3$s: %4$s</string>
     <!-- A genotype and the trait it shows, for TalkBack, like "Pp, Purple". -->
     <string name="activities_reasoning_grid_value_trait">%1$s, %2$s</string>
-    <!-- A checked square the learner filled wrong, for TalkBack: the right value, then the learner's, like "Pp, Purple. Your answer: pp". -->
-    <string name="activities_reasoning_grid_your_answer">%1$s. Cevabın: %2$s</string>
-    <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". %3$s is that result. -->
+    <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result. -->
     <string name="activities_reasoning_grid_counted">%3$s değerini gösteren kareler: %1$d / %2$d</string>
     <!-- After the check, like "3 of 4 squares right". -->
     <plurals name="activities_reasoning_grid_right">
@@ -130,21 +123,17 @@
     <string name="activities_reasoning_source_mark">İşaretle: %1$s</string>
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
     <string name="activities_reasoning_source_unmark">İşareti kaldır: %1$s</string>
-    <!-- For TalkBack, after a source's text: the passages the learner marked in it, separated by semicolons. -->
     <string name="activities_reasoning_source_you_marked">İşaretlediklerin: %1$s.</string>
-    <!-- For TalkBack, after a source's text with no passage marked. -->
     <string name="activities_reasoning_source_nothing_marked">Henüz hiçbir yer işaretlenmedi.</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner should have marked, separated by semicolons. -->
     <string name="activities_reasoning_source_missed_passages">Gözden kaçanlar: %1$s.</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons. -->
     <string name="activities_reasoning_source_wrong_passages">Yanlışlıkla işaretlediklerin: %1$s.</string>
-    <!-- For TalkBack once checked, after a source's text when the learner's own marks weren't kept: the passages the question was about, separated by semicolons. -->
     <string name="activities_reasoning_source_to_mark">İşaretlenmesi gereken yerler: %1$s.</string>
-    <!-- Legend once checked: the tint of the passages the question was about. -->
     <string name="activities_reasoning_source_what_to_mark">İşaretlenecek yerler</string>
     <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
     <string name="activities_reasoning_source_missed">Gözden kaçan</string>
-    <!-- Legend once checked: the tint of a passage the learner marked by mistake. -->
+    <!-- Legend entry: a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">Yanlış işaretlenen</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">Haritayı keşfet</string>
@@ -168,46 +157,58 @@
     <string name="activities_reasoning_map_brazil_states">Brezilya eyalet haritası</string>
     <string name="activities_reasoning_map_europe">Avrupa haritası</string>
     <string name="activities_reasoning_map_europe_1914">1914 Avrupa haritası</string>
-    <!-- Soho is a district of London. -->
     <string name="activities_reasoning_map_london_1854">1854 Soho (Londra) haritası</string>
+    <!-- A map's name: the Roman Empire in the year 117 AD. -->
     <string name="activities_reasoning_map_roman_empire_117">MS 117’deki Roma İmparatorluğu haritası</string>
     <string name="activities_reasoning_map_usa_states">Amerika Birleşik Devletleri eyalet haritası</string>
     <string name="activities_reasoning_map_world">Dünya haritası</string>
     <string name="activities_reasoning_map_world_continents">Kıtaları gösteren dünya haritası</string>
-    <!-- Below a historical map whose borders are drawn simply. -->
     <string name="activities_reasoning_map_note_borders">Sınırlar sadeleştirildi.</string>
-    <!-- Below the 1854 map of Soho, drawn after the map the physician John Snow made of a cholera outbreak. -->
     <string name="activities_reasoning_map_note_london_1854">John Snow’un 1854 tarihli haritasından uyarlanmış sadeleştirilmiş sokak planı.</string>
-    <!-- Names written on the maps. -->
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_africa">Afrika</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_antarctica">Antarktika</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_asia">Asya</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_austria_hungary">Avusturya-Macaristan</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_europe">Avrupa</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_france">Fransa</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_german_empire">Alman İmparatorluğu</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_italy">İtalya</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_north_america">Kuzey Amerika</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_oceania">Okyanusya</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_ottoman_empire">Osmanlı İmparatorluğu</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_parthian_empire">Part İmparatorluğu</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_roman_empire">Roma İmparatorluğu</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_russian_empire">Rus İmparatorluğu</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_serbia">Sırbistan</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_south_america">Güney Amerika</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_spain">İspanya</string>
-    <!-- The alliance of Germany, Austria-Hungary and Italy before the First World War. -->
+    <!-- A historical alliance on a map of Europe in 1914: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_triple_alliance">Üçlü İttifak</string>
-    <!-- The alliance of France, the United Kingdom and Russia before the First World War. -->
+    <!-- A historical alliance on a map of Europe in 1914: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_triple_entente">Üçlü İtilaf</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_united_kingdom">Birleşik Krallık</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
     <string name="activities_reasoning_badge_build_argument">Bir argüman oluştur</string>
-    <!-- The statement the argument sets out to support. -->
     <string name="activities_reasoning_claim">İddia</string>
-    <!-- The part of an argument that quotes a source. -->
     <string name="activities_reasoning_evidence">Kanıt</string>
-    <!-- The part of an argument that explains how the quote proves the claim; also above the lines to pick for it. -->
     <string name="activities_reasoning_reasoning">Gerekçe</string>
     <!-- For TalkBack, after the learner puts a quote in the argument, like "Evidence: “It is too rash.”". The quote comes with its quotation marks. -->
     <string name="activities_reasoning_evidence_chosen">Kanıt: %1$s</string>
@@ -215,24 +216,18 @@
     <string name="activities_reasoning_reasoning_chosen">Gerekçe: %1$s</string>
     <string name="activities_reasoning_evidence_hint">İddiayı en iyi destekleyen alıntıyı seç veya sürükle</string>
     <string name="activities_reasoning_reasoning_hint">Alıntının iddiayı nasıl kanıtladığını açıklayan ifadeyi seç veya sürükle</string>
-    <!-- The empty reasoning part while the evidence is still to pick. -->
     <string name="activities_reasoning_reasoning_next">Sıradaki adım: Alıntının iddiayı nasıl kanıtladığını açıkla</string>
     <string name="activities_reasoning_take_quote_out">Alıntıyı kaldır</string>
     <string name="activities_reasoning_take_reasoning_out">Gerekçeyi kaldır</string>
-    <!-- Above the quotes the learner picks the evidence from. -->
     <string name="activities_reasoning_quotes">Alıntılar</string>
     <!-- What tapping a quote does, read by TalkBack as "Double-tap to use as evidence". -->
     <string name="activities_reasoning_use_as_evidence">Kanıt olarak kullan</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">Gerekçe olarak kullan</string>
     <string name="activities_reasoning_argument_ready">Argümanın hazır. Kontrol et ya da değiştirmek için bir parçasını çıkar.</string>
-    <!-- After the check, on a part of the argument that supports the claim well. -->
     <string name="activities_reasoning_strong">Güçlü</string>
-    <!-- After the check, on a part of the argument that supports the claim poorly. -->
     <string name="activities_reasoning_weak">Zayıf</string>
-    <!-- After the check, above the strong quote the learner didn't pick. -->
     <string name="activities_reasoning_stronger_evidence">Daha güçlü kanıt</string>
-    <!-- After the check, above the strong reasoning the learner didn't pick. -->
     <string name="activities_reasoning_stronger_reasoning">Daha güçlü gerekçe</string>
     <!-- A quote from a source, in the language's quotation marks. -->
     <string name="activities_reasoning_quote">“%1$s”</string>

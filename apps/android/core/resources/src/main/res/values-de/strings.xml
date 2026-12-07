@@ -18,11 +18,11 @@
   "belt_white": "91a2b81c2515e0f80c1d8ef7e305294310287d72cee8857eadee669e4a9dbd83",
   "belt_yellow": "5dd844f038b50cbe7d661a387a46339c9dc91c5f5f6bb4f4ed6181a1bd0c0c41",
   "citation_checked": "c788cd71f4bb1c6f317d86d0954c294b3473ca9915d00c2f6c906934c7d3cc1f",
-  "citation_checked_by": "64f71f8481e5aaac6e5e01a4ce12ad89c7edb2bbeb414b15f0d135ba380fc0b5",
+  "citation_checked_by": "ac32f792b334aae1e04eab34ccbb3712c0ae2b70d27e5540e2e81ef992ffa327",
   "citation_open_source": "15b40251aef60eb4d1d5dcc43133b5bb814bb6f8a499379590732a407ec1aa10",
   "citation_page": "1c9f5f94879cd754deee2c3988059fe40ff2bdf424e725bebf0433ab9911dbcc",
   "citation_slide": "58429326adf218c7b0a16b5377c7f0380ce3162e42353b0ed60881137fa458d2",
-  "citation_sources_chip": "ebbbdcc6627b4095cee5c1b033a983e73e589988a0e84587d900585dc2cdd6a8",
+  "citation_sources_chip": "141b4028443de409caf91e9d6bd2c5e3b442411a9ccc7d606f0a20689eec5516",
   "close_sheet": "7b9a5337e54bb9b4b0e63492b60f103b0c339905df94f00ca87d000347bac7a3",
   "daily_time_less": "309118425be20359c00b6ca3660bf7f3978761c2410124fb6d3c1589be4d4a3e",
   "daily_time_more": "f86286d16ef593da5c074ea91df0403ced7be57357f78579b95282a388c9d9b0",
@@ -115,7 +115,6 @@
     <!-- Under "You've been logged out". Their plan is still saved; logging in shows it again. -->
     <string name="gate_session_ended_description">Meld dich an, um zu deinem Plan zurückzukehren.</string>
     <string name="gate_log_in">Anmelden</string>
-    <!-- Starts a new goal: the visitor tells us what to learn and gets a plan. -->
     <string name="gate_build_plan">Meinen Plan erstellen</string>
     <string name="gate_start_goal_title">Starte mit einem Ziel</string>
     <string name="gate_start_goal_description">Sag uns, was du lernen möchtest, und wir planen jeden Tag, bis du dein Ziel erreichst.</string>
@@ -138,17 +137,18 @@
     <!-- [option-tag] Identifies the correct answer option after grading. -->
     <string name="answer_tag_correct">Richtig</string>
     <string name="answer_tag_your_answer">Deine Antwort</string>
-    <!-- [option-tag] Marks the option the learner picked when it counts as neither right nor wrong. -->
+    <!-- [option-tag] Tags the learner's pick when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">Deine Vermutung</string>
     <string name="load_failed_title">Diese Seite konnte nicht geladen werden</string>
     <string name="load_failed_description">Prüf deine Verbindung und versuch es noch einmal.</string>
     <string name="load_failed_try_again">Noch einmal versuchen</string>
+    <!-- Opens the certificate the learner just earned. -->
     <string name="suggestion_view">Ansehen</string>
     <string name="suggestion_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="suggestion_other_options">Weitere Optionen</string>
     <!-- Above the options of an exam's choice when each candidate takes several of them, such as two of a course's modules. %1$d is how many, at least 2. -->
     <string name="exam_choice_pick_up_to">Wähl bis zu %1$d aus.</string>
-    <!-- Switch to study a different amount of time a day on weekends, not at a different time of day. -->
+    <!-- A switch to study a different amount of time a day on weekends. -->
     <string name="weekend_time_differs">Andere Lerndauer am Wochenende</string>
     <string name="weekend_time_label">Lernzeit am Wochenende</string>
     <!-- Under a question asking which option of an exam the learner will take, such as its foreign language. Until they pick, their plan has none of the options. -->
@@ -168,10 +168,8 @@
     <string name="lessons_done">Fertig</string>
     <string name="lessons_up_next">Als Nächstes</string>
     <string name="lessons_coming_up">Später</string>
-    <!-- Heads the key ideas of each lesson in a chapter's or unit's summary. -->
     <string name="lesson_summaries_title">Zusammenfassungen</string>
     <string name="test_out_title">Kennst du das schon?</string>
-    <!-- At the end of the "Already know this?" row: what pressing it does. -->
     <string name="test_out_take">Test machen</string>
     <string name="not_found_title">Wir konnten diese Seite nicht finden</string>
     <string name="not_found_description">Der Link ist vielleicht veraltet oder falsch eingegeben.</string>
@@ -183,36 +181,33 @@
     <!-- Replaces Compose's own string of this name, whose Portuguese and German read as closing a spreadsheet. TalkBack's label for the dimmed area behind a bottom sheet, which closes the sheet. "Sheet" means a panel that slides up from the bottom of the screen, not a spreadsheet or a sheet of paper. -->
     <string name="close_sheet" tools:override="true" tools:ignore="UnusedResources">Dialog schließen</string>
     <string name="daily_time_suggested">%1$s (vorgeschlagen)</string>
-    <!-- TalkBack's label for the minus button that lowers the daily study time one step. -->
     <string name="daily_time_less">Weniger Zeit</string>
-    <!-- TalkBack's label for the plus button that raises the daily study time one step. -->
     <string name="daily_time_more">Mehr Zeit</string>
-    <!-- When the sources were last checked: %1$s is a month and year, like "Oct 2026", never a day. -->
+    <!-- {date} is a month and year, like "May 2026". -->
     <string name="citation_sources_chip">Quellen · Geprüft im %1$s</string>
+    <!-- {date} is a full date, like "May 5, 2026". -->
     <string name="citation_checked_by">%1$s · Geprüft am %2$s</string>
+    <!-- {date} is a full date, like "May 5, 2026". -->
     <string name="citation_checked">Geprüft am %1$s</string>
     <string name="citation_open_source">Quelle öffnen</string>
-    <!-- %1$s is a document\'s title, %2$s a page number. -->
     <string name="citation_page">%1$s, Seite %2$s</string>
     <string name="citation_slide">%1$s, Folie %2$s</string>
     <string name="player_not_saved">Noch nicht gespeichert</string>
     <string name="player_not_saved_description">Einige Antworten sind noch nicht gespeichert. Wir versuchen es weiter, solange diese Lektion geöffnet ist.</string>
     <!-- Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times. -->
     <string name="activities_guess_in_unit">Einheit: %1$s</string>
-    <!-- Read by TalkBack before the right answer in the bar after a check. -->
     <string name="verdict_right_answer">Richtige Antwort:</string>
-    <!-- Read by TalkBack before the point a part-right written answer left out. -->
     <string name="verdict_missing">Fehlt:</string>
     <!-- [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook. -->
     <string name="verdict_saved">Gespeichert</string>
-    <!-- "your mistakes" is the learner's Mistakes notebook, in lowercase as in the English. -->
+    <!-- “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English. -->
     <string name="verdict_saved_said">In deinem Fehlerheft gespeichert</string>
     <!-- [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="verdict_fixed">Korrigiert</string>
     <string name="verdict_fixed_said">Fehler korrigiert. Er wird aus deinem Fehlerheft entfernt.</string>
-    <!-- A row in the bar after a check, and the title of what it opens: everything about the answer the bar leaves out. -->
+    <!-- A row under a checked answer that opens the full explanation of that answer.
+Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Erklärung</string>
-    <!-- At a verdict's end: how many parts of a missed answer were right, such as "1 of 3". -->
     <string name="verdict_count_of">%1$s von %2$s</string>
     <plurals name="verdict_streak">
         <item quantity="one">%d richtige Antwort hintereinander</item>

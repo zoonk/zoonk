@@ -37,7 +37,6 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Practicar errores</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">Salir. Lo que respondiste cuenta.</string>
     <string name="mistakes_nothing_title">Nada que practicar</string>
     <string name="mistakes_notebook_title">Cuaderno de errores</string>
@@ -52,22 +51,24 @@
     <string name="mistakes_to_fix_count">%1$s por corregir</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">%1$s corregidos</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">Por corregir</string>
-    <!-- [notebook-tab] The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corregidos</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Otras preguntas</string>
     <string name="mistakes_empty_open">No hay nada que corregir por ahora. Aquí aparecen los errores de tus lecciones y repasos.</string>
     <string name="mistakes_empty_fixed">Aquí aparecen los errores que corriges al practicar.</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Mostrar más</string>
     <string name="mistakes_more_failed">No se pudo cargar. Inténtalo de nuevo.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">No lo sabía</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Error de lectura</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">Caíste en una trampa</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">Se acabó el tiempo</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">Suposición</string>
     <string name="mistakes_practice_topic">Practicar este tema</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->

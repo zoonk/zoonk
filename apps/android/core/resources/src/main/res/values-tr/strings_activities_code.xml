@@ -112,7 +112,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$s yüklenemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="activities_code_run">Çalıştır</string>
     <string name="activities_code_run_again">Tekrar çalıştır</string>
@@ -126,18 +125,14 @@
     <string name="activities_code_run_offline">%1$s kodunu çalıştırmak için internet bağlantısı gerekiyor.</string>
     <string name="activities_code_run_failed">Kodunu çalıştıramadık.</string>
     <string name="activities_code_too_long">Bu program çalıştırılamayacak kadar uzun. Kısaltıp tekrar dene.</string>
-    <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Kod</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
     <plurals name="activities_code_edit_lines">
         <item quantity="one">%1$s numaralı satırı düzenle</item>
         <item quantity="other">%1$s numaralı satırları düzenle</item>
     </plurals>
-    <!-- A line of code the learner may edit, for TalkBack. -->
     <string name="activities_code_line_yours">%1$d numaralı satırı düzenleyebilirsin</string>
-    <!-- What a program printed. -->
     <string name="activities_code_output">Çıktı</string>
-    <!-- The output the program should print. -->
     <string name="activities_code_expected">Beklenen</string>
     <string name="activities_code_run_to_see">Çıktıyı görmek için kodu çalıştır</string>
     <string name="activities_code_nothing_printed">Hiçbir şey yazdırılmadı</string>
@@ -153,62 +148,37 @@
     </plurals>
     <string name="activities_code_took_too_long">Çok uzun sürdüğü için durduruldu. Hiç bitmeyen bir döngü mü var?</string>
     <string name="activities_code_too_much_output">Çok fazla çıktı ürettiği için durduruldu. Bitmeyen bir döngü mü var?</string>
-    <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">Desenin</string>
     <string name="activities_code_your_formula">Formülün</string>
-    <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">Semboller</string>
-    <!-- What the regular expression symbol ^ means, for TalkBack. -->
     <string name="activities_code_snippet_start">Metnin başı</string>
-    <!-- What the regular expression symbol $ means, for TalkBack. -->
     <string name="activities_code_snippet_end">Metnin sonu</string>
-    <!-- What the regular expression symbol \d means, for TalkBack. -->
     <string name="activities_code_snippet_digit">Herhangi bir rakam</string>
-    <!-- What the regular expression symbol \w means, for TalkBack. -->
     <string name="activities_code_snippet_word">Herhangi bir harf, rakam veya alt çizgi</string>
-    <!-- What the regular expression symbol \s means, for TalkBack. -->
     <string name="activities_code_snippet_space">Herhangi bir boşluk karakteri</string>
-    <!-- What the regular expression symbol . means, for TalkBack. -->
     <string name="activities_code_snippet_any">Herhangi bir karakter</string>
-    <!-- What the regular expression brackets [ ] mean, for TalkBack. -->
     <string name="activities_code_snippet_one_of">Bu karakterlerden biri</string>
-    <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">Belirli sayıda tekrarla</string>
-    <!-- [noun] What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- [noun] A noun on a palette of pattern parts: a group of characters. -->
     <string name="activities_code_snippet_group">Grup</string>
     <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">İsteğe bağlı</string>
-    <!-- What the regular expression symbol + means, for TalkBack. -->
     <string name="activities_code_snippet_one_or_more">Bir veya daha fazla</string>
-    <!-- What the regular expression symbol * means, for TalkBack. -->
     <string name="activities_code_snippet_zero_or_more">Sıfır veya daha fazla</string>
-    <!-- What the regular expression symbol | means, for TalkBack. -->
     <string name="activities_code_snippet_or">Veya</string>
-    <!-- The + sign in a formula, for TalkBack. Not "Plus", the subscription's name. -->
     <string name="activities_code_snippet_plus">Artı işareti</string>
-    <!-- The − sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_minus">Eksi</string>
-    <!-- The × sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_times">Çarpı</string>
-    <!-- The ÷ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_divided_by">Bölü</string>
-    <!-- The ^ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_power">Üzeri</string>
-    <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Parantez</string>
-    <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Eşleşmesi gerekenler</string>
     <string name="activities_code_finish_pattern">Deseni tamamla</string>
     <string name="activities_code_repeating_group">Tekrarlayan bir grubu tekrar etme</string>
-    <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Eşleşmemesi gerekenler</string>
-    <!-- An example text the pattern matches, as it should. -->
     <string name="activities_code_sample_matches">eşleşiyor</string>
-    <!-- An example text the pattern doesn't match, as it should. -->
     <string name="activities_code_sample_doesnt_match">eşleşmiyor</string>
-    <!-- An example text the pattern should match but doesn't. -->
     <string name="activities_code_sample_no_match">eşleşme yok</string>
-    <!-- An example text the pattern shouldn't match but does. -->
     <string name="activities_code_sample_matched">eşleşti</string>
     <!-- How many examples of a list pass, like "1 of 3 pass". -->
     <plurals name="activities_code_pass_count">
@@ -239,25 +209,19 @@
     <string name="activities_code_hint_mistake">%1$s:</string>
     <string name="activities_code_pattern_that_works">Çalışan bir desen</string>
     <string name="activities_code_formula_that_works">Doğru sonuç veren bir formül</string>
-    <!-- Above the SQL query and its field. -->
     <string name="activities_code_query">Sorgu</string>
-    <!-- The row of buttons that type SQL words and the tables' names, for TalkBack. -->
     <string name="activities_code_sql_words">SQL kelimeleri, tablolar ve sütunlar</string>
     <plurals name="activities_code_query_timeout">
         <item quantity="one">Sorgu %d saniyeden uzun sürdüğü için durduruldu.</item>
         <item quantity="other">Sorgu %d saniyeden uzun sürdüğü için durduruldu.</item>
     </plurals>
-    <!-- A query that returned more rows than a lesson's small tables could need, most often by joining tables without saying how they match. -->
     <string name="activities_code_query_too_many_rows">Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik mi?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d satır</item>
         <item quantity="other">%d satır</item>
     </plurals>
-    <!-- A database table's name, for TalkBack, like "Table countries". -->
     <string name="activities_code_table_named">%1$s tablosu</string>
-    <!-- A row of the learner's result that the expected result doesn't have, for TalkBack. -->
     <string name="activities_code_row_extra">beklenen sonuçta yok</string>
-    <!-- A row of the expected result that the learner's result doesn't have, for TalkBack. -->
     <string name="activities_code_row_missing">sonucunda yok</string>
     <string name="activities_code_no_table">Sorgu çalıştı ama tablo döndürmedi. Satırları almak için SELECT kullan.</string>
     <string name="activities_code_result_no_rows">Sonucunda satır yok</string>
@@ -272,30 +236,21 @@
     <string name="activities_code_badge_step_through">Adım adım ilerle</string>
     <string name="activities_code_step_back">Bir adım geri git</string>
     <string name="activities_code_step_forward">Bir adım ilerle</string>
-    <!-- Where a code trace stands before any line ran. -->
     <string name="activities_code_before_first_line">İlk satırdan önce</string>
-    <!-- Where a code trace stands, like "Step 2 of 4". -->
     <string name="activities_code_step_of">Adım %1$d / %2$d</string>
     <!-- The line of code that just ran, for TalkBack. -->
     <string name="activities_code_current_line">Son çalıştırılan satır</string>
-    <!-- The variables a code trace watches, for TalkBack. -->
     <string name="activities_code_variables">Değişkenler</string>
     <!-- A variable's value before the step that changed it, shown before its new value, like "3 →". -->
     <string name="activities_code_value_was">%1$s →</string>
-    <!-- A variable with no value yet. -->
     <string name="activities_code_not_set">değer atanmadı</string>
     <string name="activities_code_predict_first">Önce tahmin et. Sonra ne olduğunu görmek için bir adım ilerle.</string>
     <string name="activities_code_step_to_see">Tahmininin doğru olup olmadığını görmek için bir adım ilerle.</string>
-    <!-- Under a code trace whose predictions aren't all made yet. -->
     <string name="activities_code_predict_ahead">Bir değeri tahmin etmen için duraklayacağız.</string>
     <string name="activities_code_whole_run">Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et.</string>
-    <!-- At the last step of a code trace shown to explore, with nothing to predict. -->
     <string name="activities_code_whole_run_explored">Çalıştırma tamamlandı.</string>
-    <!-- The learner's predictions of a code trace's values, for TalkBack. -->
     <string name="activities_code_your_predictions">Tahminlerin</string>
-    <!-- A right prediction, like "You said 6, and it was." -->
     <string name="activities_code_you_said_right">%1$s dedin, doğru çıktı.</string>
-    <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">%1$s dedin; doğru değer %2$s.</string>
     <plurals name="activities_code_runner_explore_summary">
         <item quantity="one">%1$s dilinde %2$d satırlık bir program. Ne yazdırdığını görmek için çalıştır.</item>

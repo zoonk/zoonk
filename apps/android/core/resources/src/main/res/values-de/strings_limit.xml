@@ -83,7 +83,9 @@
         <item quantity="other">Mach eine kurze Pause. Du kannst es in %1$s Minuten noch einmal versuchen.</item>
     </plurals>
     <string name="limit_sign_up_required">Dafür brauchst du ein kostenloses Konto</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow">Morgen gibt es mehr.</string>
+    <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow_or_subscribe">Morgen gibt es mehr. Mit einem Abo kannst du weitermachen.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">Später am Tag geht es weiter.</string>
@@ -172,7 +174,7 @@
     <string name="limit_label_uploads">Uploads</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">Neue Mindmaps</string>
-    <!-- [quota-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">Gesprächszeit</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">Vorbereitete Lektionen</string>

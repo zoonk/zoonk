@@ -9,7 +9,6 @@
   "country_exam_label": "41ab6efe29ae5072c526479298734ffd349c24aba4231cf38003e7cdfcda2b26",
   "country_home_label": "4d0bf8f682bc4b3db4646e5ebd5dd93c2eff832b07af723f0c29bb0c2db2c765",
   "country_label": "f2f477d65cd5932ef68cd16374052271dd440b28e63ce2247ca10cab01f26a03",
-  "country_lesson_language_value": "2495dcc852ac93d95871ed1c0d928d6ccdd0a50dfe4ae61ae048292ae94153c7",
   "country_load_failed": "1cb76e8b887c15a49a3258ee0d142211623a6d29fa58c0dfea055fe8e52efa0f",
   "country_no_match": "b7e4098825971758a4fdf6e49eed10195d25fe67b0bc9803fcd48339d8f5959e",
   "country_rebuild_body": "10fe3b8ac2d71f15392190041eb8932f59c593c74e013d17b1b3f31f96ee1ea3",
@@ -48,8 +47,6 @@
     <string name="country_content_value">Kraj, którego dotyczą lekcje: %1$s</string>
     <!-- A label in the plan: the country of an exam from another country. The country's name follows it as a value. -->
     <string name="country_exam_label">Kraj egzaminu</string>
-    <!-- %1$s is a language with its country, such as "Portuguese (Brazil)"; it always follows the colon, so it never needs an article or a case. -->
-    <string name="country_lesson_language_value">Język lekcji: %1$s</string>
     <!-- The title of a dialog confirming a new content country for a started plan. -->
     <string name="country_change_title">Zmienić kraj?</string>
     <!-- The body of that dialog; %1$s is the new country's name in the reader's language, after the colon so it needs no article or case. -->

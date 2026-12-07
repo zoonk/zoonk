@@ -4,6 +4,8 @@
   "audio_check_failed": "62635c7bb0ecfa2339cac5b8b698d2cc14b8cb47edc5e17589bfb7c355c5cdf4",
   "audio_checking_slow": "4037ffa6d501d6de901bb051a9fab935af50a4badbff3acdd8f828bea80daf82",
   "audio_did_not_play": "52db180f69dcbe7fc9f0c56fb4610745dd73da182c67d476c120a0eff1f27fb7",
+  "audio_dispute_counted": "727aaa36a4d615d0cc5a1924000c47455a68c5f3faf6b01b3f4befdd67f355fa",
+  "audio_dispute_failed": "3629e22384667b7b8d9200624d65bb13d47220446b2a2c04a8ba1b73c6a616c3",
   "audio_getting_ready": "ad8ec761d371f30c6c4114ab5a65ff36ca50106ecf96b77013f781d4b2bed9a2",
   "audio_here_is_what_it_says": "eb97ed078237248084acc9e738e94c81721a8d61102b3d27f2f46183d6c2a086",
   "audio_microphone_ask_again": "c6a342d4b84b8d1bd676acb66b148d91a79f0dff9c5badbdede0d1d7d561c8e6",
@@ -13,10 +15,16 @@
   "audio_microphone_unavailable": "1a4cc532ae7a2bea041a9251b19895af385751eb8323865a54aa3ebb6ebd92e9",
   "audio_missed_start": "21403e89b784c45983b39a05f7c56bc6202e661050cf9a48ca6c6cf6faaa6be8",
   "audio_no_speech": "1408b1168e74b616d853cf8b1df81737a042fe701c9dfabe53725fc49026db85",
+  "audio_not_counted": "a4dc769b52b20f846219ed739f6212fc11429e14ca77fa9c46fa2509859af472",
   "audio_open_settings": "350a02e57e1723192e03fb07855e4fd51517e1965f038440a5a5db80cc68d17e",
   "audio_record": "46c04060ebbef14ba6adf260e09a829f9803ff98614effeb797079870b638ec6",
   "audio_record_stop": "8816870597de039f249527d7048c668a48a92d01676c9dd2dd59949dc7621b8b",
+  "audio_recording_ask": "75454cce62460fd16c9c7a2f6efb84e05cbdf2a4243cde985aa9aaeb58249c9f",
+  "audio_recording_sent": "4cd5fb231603ad9c5f5fad12d36881142d0c8db8fa00ca9554cf4f5889a82b51",
+  "audio_said_it_right": "bee8480c1fff3dd3a62b0993c66e14c65d0c9668841d05bdc666da011c7fd6ab",
   "audio_say_when_cue_appears": "e23e7e95f493664e6de763a69f3b40682f5852299cb1d1371036d7f4c1a8c236",
+  "audio_send_recording": "9df68b75e752b1415862fd05cb935bdf0c9c82e2175b8be37e9d5ba2ef2fba11",
+  "audio_send_recording_again": "258c886fccd0294db2812625a09a8e40fd7efdff33e610a0280f47cc98a06ad4",
   "audio_speak_now": "06182f7abb0f2b1c38b30ed0aea6e6c4ed220cc278893cb5bf82be9b6465b1ca",
   "audio_stop": "9a141e164c910f3b650092a13ddba1b1cc4619a6e4c460bde3de25b89d8c56be",
   "audio_try_again": "4c0eb0a9100ce55d356a25e0f9db1ab2f511d11e411c31d351d0cd9718c6281f",
@@ -31,8 +39,9 @@
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Söylenenler şöyle:</string>
     <string name="audio_try_again">Tekrar dene</string>
+    <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">Kaydet</string>
-    <!-- Button that stops recording the learner, a short label like a media player's Stop. -->
+    <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">Durdur</string>
     <string name="audio_checking_slow">Hâlâ kontrol ediyoruz. Normalden uzun sürüyor.</string>
     <string name="audio_no_speech">Hiçbir kelime duyamadık. Tekrar dene.</string>
@@ -52,4 +61,20 @@
     <string name="audio_microphone_unavailable">Mikrofonunu kullanamıyoruz. Kontrol et, sonra Kaydet’e dokun.</string>
     <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">Ayarları aç</string>
+    <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
+    <string name="audio_said_it_right">Doğru söyledim</string>
+    <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->
+    <string name="audio_not_counted">Sayılmadı</string>
+    <!-- After the learner said their spoken answer was right, beside the button that sends their recording. “Check speech” is how we judge a spoken answer. -->
+    <string name="audio_recording_ask">Ekibimiz bu kaydı dinleyip konuşma yanıtlarını nasıl kontrol ettiğimizi iyileştirebilir.</string>
+    <!-- Button that sends the recording of the learner's spoken answer to our team. -->
+    <string name="audio_send_recording">Kaydı gönder</string>
+    <!-- After the learner sent the recording of their spoken answer to our team. -->
+    <string name="audio_recording_sent">Kayıt gönderildi</string>
+    <!-- Button that sends the learner's recording to our team again, after the first send failed. -->
+    <string name="audio_send_recording_again">Tekrar göndermeyi dene</string>
+    <!-- After tapping “I said it right” on a wrong spoken answer failed. {action} is that button's label. -->
+    <string name="audio_dispute_failed">Bu cevabı geri alamadık. Biraz bekle ve “%1$s” düğmesine tekrar dokun.</string>
+    <!-- After the learner tapped “I said it right” on a spoken answer that was already saved as wrong: it still counts as a mistake. -->
+    <string name="audio_dispute_counted">Bu cevap zaten hata olarak sayıldı.</string>
 </resources>

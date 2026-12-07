@@ -1,5 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
 import { exampleData, explained, numericCheck, reasonedChoice } from "./activity-checks";
+import { combinationGridModes } from "./combination-grid-modes";
 import { patternTesterModes } from "./pattern-tester-modes";
 
 function moneyGuess(actual: number, max: number) {
@@ -23,36 +24,7 @@ function moneyGuess(actual: number, max: number) {
 }
 
 export const engineModeFixtures = {
-  combinationGrid: {
-    dice: {
-      check: {
-        ...numericCheck(0.1667, {
-          explanation: "6 of the 36 squares add up to 7, and 6 ÷ 36 is about 0.167.",
-          question: "What is the chance of a 7, as a decimal?",
-        }),
-        output: "7",
-      },
-      fields: {
-        columns: { label: "Second die", values: [1, 2, 3, 4, 5, 6] },
-        rows: { label: "First die", values: [1, 2, 3, 4, 5, 6] },
-        rule: "sum",
-        title: "Two dice",
-      },
-      prompt: "Every way two dice can land. How often do they add up to 7?",
-      template: "combinationGrid",
-    },
-    timesTable: {
-      check: explained("Each square is its row's number times its column's."),
-      fields: {
-        columns: { label: "Times", values: [1, 2, 3] },
-        rows: { label: "Number", values: [2, 3, 4] },
-        rule: "product",
-        title: "Times table",
-      },
-      prompt: "Fill in the times table.",
-      template: "combinationGrid",
-    },
-  },
+  combinationGrid: combinationGridModes,
   formulaModel: {
     calculator: {
       check: numericCheck(251.54, {

@@ -58,8 +58,7 @@ struct ChallengeStepView: View {
       Chip(
         content.variant == .whatIf
           ? Text(
-            "What if\u{00A0}· \(named(content.setting))", tableName: "Player",
-            comment: "Above a what-if scenario's title")
+            "What if · \(named(content.setting))", tableName: "Player")
           : Text(
             "Challenge\u{00A0}· \(named(content.setting))", tableName: "Player",
             comment: "Above a challenge's title"),
@@ -69,7 +68,7 @@ struct ChallengeStepView: View {
 
       VStack(alignment: .leading, spacing: 8) {
         panelLabel(
-          Text("Your mission", tableName: "Player", comment: "Above a challenge's mission")
+          Text("Your mission", tableName: "Player")
         )
         .accessibilityAddTraits(.isHeader)
         LessonRichText(named(content.mission))
@@ -87,7 +86,7 @@ struct ChallengeStepView: View {
       openingPanels
 
       SectionLabel(
-        Text("Your team", tableName: "Player", comment: "Above the people in a challenge"))
+        Text("Your team", tableName: "Player"))
 
       ForEach(Array(content.team.enumerated()), id: \.offset) { _, slot in
         let name = name(for: slot.id)
@@ -264,19 +263,18 @@ struct ChallengeStepView: View {
     switch (change > 0, abs(change) >= 25) {
     case _ where change == 0:
       String(
-        localized: "no change", table: "Player",
-        comment: "Beside a challenge meter the last decision didn't move")
+        localized: "no change", table: "Player")
     case (true, true):
-      String(localized: "much higher", table: "Player", comment: "A challenge meter went up a lot")
+      String(localized: "much higher", table: "Player")
     case (true, false):
       String(
-        localized: "a bit higher", table: "Player", comment: "A challenge meter went up a little")
+        localized: "a bit higher", table: "Player")
     case (false, true):
       String(
-        localized: "much lower", table: "Player", comment: "A challenge meter went down a lot")
+        localized: "much lower", table: "Player")
     case (false, false):
       String(
-        localized: "a bit lower", table: "Player", comment: "A challenge meter went down a little")
+        localized: "a bit lower", table: "Player")
     }
   }
 
@@ -482,9 +480,9 @@ struct ChallengeStepView: View {
       Group {
         content.variant == .whatIf
           ? Text(
-            "Scenario complete", tableName: "Player", comment: "Title after a what-if scenario ends"
+            "Scenario complete", tableName: "Player"
           )
-          : Text("Challenge complete", tableName: "Player", comment: "Title after a challenge ends")
+          : Text("Challenge complete", tableName: "Player")
       }
       .typeStyle(.pageTitle)
       .accessibilityAddTraits(.isHeader)
@@ -497,7 +495,7 @@ struct ChallengeStepView: View {
           if !good.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
               Text(
-                "Nicely done", tableName: "Player", comment: "Above what went well in a challenge"
+                "Nicely done", tableName: "Player"
               )
               .typeStyle(.label)
               .foregroundStyle(.successText)
@@ -520,8 +518,7 @@ struct ChallengeStepView: View {
           if !improve.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
               Text(
-                "To improve", tableName: "Player",
-                comment: "Above what to improve after a challenge"
+                "To improve", tableName: "Player"
               )
               .typeStyle(.label)
               .foregroundStyle(.warningText)
@@ -552,8 +549,7 @@ struct ChallengeStepView: View {
       if !content.skills.isEmpty {
         SectionLabel(
           Text(
-            "What you practiced", tableName: "Player",
-            comment: "Above the skills a challenge trains"))
+            "What you practiced", tableName: "Player"))
         FlowLayout(spacing: 8) {
           ForEach(content.skills) { skill in
             Text(skill.name)

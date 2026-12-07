@@ -315,24 +315,6 @@ private struct StoryEnergyScreen: View {
   }
 }
 
-/// Main's `StageLabel`: the line under a stage's title, a step larger on a wide screen.
-private struct StageLabelStyle: ViewModifier {
-  @Environment(\.horizontalSizeClass) private var width
-  @Environment(\.verticalSizeClass) private var height
-
-  private static let wide = TypeStyle(size: 20, relativeTo: .title3, weight: .regular)
-
-  func body(content: Content) -> some View {
-    content.typeStyle(width == .regular && height == .regular ? Self.wide : .reading)
-  }
-}
-
-extension View {
-  fileprivate func stageLabel() -> some View {
-    modifier(StageLabelStyle())
-  }
-}
-
 // MARK: - Missions
 
 private struct StoryMissionsScreen: View {

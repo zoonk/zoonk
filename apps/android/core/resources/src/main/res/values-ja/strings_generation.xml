@@ -53,28 +53,24 @@
 }
 -->
 <resources>
-    <!-- Title when the updates of something being written stopped. -->
     <string name="generation_connection_lost">接続が切れました</string>
     <string name="generation_connection_lost_description">進捗状況が届かなくなりました。準備は続いているかもしれません。</string>
-    <!-- Follows a run again after its updates stopped. -->
     <string name="generation_reconnect">再接続する</string>
+    <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">サービス側で問題が発生しました</string>
     <!-- A stopped lesson's line in a list. -->
     <string name="generation_failed_description">Zoonk側で問題が発生しました。</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">もう一度試す</string>
-    <!-- Screen reader state of a step of a wait. -->
     <string name="generation_phase_pending">まだ始まっていません</string>
     <string name="generation_phase_active">進行中</string>
     <string name="generation_phase_completed">完了</string>
     <string name="generation_phase_failed">ここで止まりました</string>
-    <!-- A detail line while questions are written, with the question's number. -->
     <string name="generation_question_line">第%1$d問を作成しています…</string>
     <string name="generation_question_review">答え合わせをしています…</string>
     <string name="generation_goal">目標の内容を読んでいます</string>
     <string name="generation_goal_line_1">回答を読んでいます…</string>
     <string name="generation_goal_line_2">どこまで詳しく学ぶかを決めています…</string>
-    <!-- A step that only runs for a plan built from the learner's own material. -->
     <string name="generation_notice">資料を読んでいます</string>
     <string name="generation_notice_line_1">資料で扱っているトピックを調べています…</string>
     <string name="generation_notice_line_2">資料で扱う順に並べています…</string>
@@ -83,7 +79,6 @@
     <string name="generation_skills_line_2">スキルを学ぶ順に並べています…</string>
     <string name="generation_skills_line_3">大事なことが抜けていないか確かめています…</string>
     <string name="generation_writing_prompt">質問を作成しています…</string>
-    <!-- The wait while a typed goal is read. -->
     <string name="generation_understanding">目標の内容を読んでいます</string>
     <string name="generation_understanding_read">目標の内容を読んでいます</string>
     <string name="generation_understanding_read_line_1">書いてくれた内容を読んでいます…</string>
@@ -91,9 +86,7 @@
     <string name="generation_understanding_read_line_3">試験・語学・科目のどれに当たるか確かめています…</string>
     <string name="generation_understanding_dates">試験の日程を確認しています</string>
     <string name="generation_understanding_dates_line_1">試験の日程を調べています…</string>
-    <!-- Shown while reading an exam's calendar. "Your year" is the year the learner takes the exam. -->
     <string name="generation_understanding_dates_line_2">受験する年の試験日程を調べています…</string>
-    <!-- The wait while a plan is built. -->
     <string name="generation_curriculum">学習計画を作成しています</string>
     <string name="generation_curriculum_plan">毎日の予定に合わせて学習計画を組んでいます</string>
     <string name="generation_curriculum_plan_line_1">目標に合うレッスンを探しています…</string>
@@ -102,12 +95,10 @@
     <string name="generation_placement">テストを準備しています</string>
     <string name="generation_placement_questions">問題を作成しています</string>
     <string name="generation_placement_questions_line">出題するスキルを選んでいます…</string>
-    <!-- The wait while the first day of a plan is prepared. -->
     <string name="generation_first_lesson">初日の学習を準備しています</string>
     <string name="generation_first_lesson_day">初日の学習計画を立てています</string>
     <string name="generation_first_lesson_day_line_1">目標に合うレッスンを探しています…</string>
     <string name="generation_first_lesson_day_line_2">どこから始めるか選んでいます…</string>
-    <!-- The wait while a language's level test questions are written. -->
     <string name="generation_level_test">レベル診断テストを準備しています</string>
     <string name="generation_level_test_bank">問題を準備しています</string>
     <string name="generation_level_test_bank_line_1">初級から上級までの文章を選んでいます…</string>

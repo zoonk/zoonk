@@ -35,7 +35,7 @@
   "questions_place_right": "7dea2aa836862b8180d78307d18ead0af00273896edf257473259ccb2f76a9ca",
   "questions_place_wrong": "84e9975589d287ca1199591402ec826a78c5734dd0d18e24b9efa71391ed5669",
   "questions_placement_note": "305948be5751317f242b6c68ae66aedddbedd5fff302a1cf3f3c540592e4bb9c",
-  "questions_quoted_source": "4c20f1ef5c52d3ffb76184b5b2e77950456fb9618fcc7894fe3e64933dbbb3b4",
+  "questions_quoted_source": "1b7ef8b2c116099d3e122f1a8f6346768db27f5118dbf7ff0468ca4c182cebd0",
   "questions_read_again": "437aa0085b042dcc4b36417640021008aacfc932664ecb2e7fcf8cb43c94f8ff",
   "questions_result": "3d63c060370ae35fbf4126f148cdea1b20c3549c1d86723e412ff0fe914291be",
   "questions_right": "a1953c57f8b2e34cdb2611f83effbaec10f6f9f53bd264084a9085a98e5ead17",
@@ -96,7 +96,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_left_blank">Senza risposta</string>
     <string name="questions_dont_know_yet">Non lo so ancora</string>
     <string name="questions_right_answer">Risposta corretta: %1$s</string>
-    <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Risultato</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
@@ -111,7 +110,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Domanda %1$d di %2$d su questo grafico</string>
     <string name="questions_set_place_text">Domanda %1$d di %2$d su questo testo</string>
     <string name="questions_placement_note">Stiamo mettendo a punto il tuo piano. Qui le risposte sbagliate non vengono mai salvate come errori.</string>
-    <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Domanda di un esame precedente · %1$s</string>
     <string name="questions_drill_spot_the_trap">Qui c’è una trappola. Trovala prima di rispondere.</string>
     <string name="questions_drill_no_guessing">Rispondi solo quando non hai dubbi. Se hai dubbi, va bene dirlo.</string>

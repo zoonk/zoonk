@@ -5,13 +5,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,11 +19,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -53,15 +49,12 @@ import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BrainPowerCount
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DiffKind
 import com.zoonk.android.ui.components.DiffLine
 import com.zoonk.android.ui.components.DiffLines
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.StepDots
-import com.zoonk.android.ui.components.StepPagerActions
 import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -79,7 +72,8 @@ import kotlin.math.ceil
 /**
  * Main's call result, a step at a time: the stars it earned under the call's title, what went well, what to improve (one
  * better way to say something, goals still to get across, words to practice), then the Brain Power it earned. Only a
- * phase's boss call has a verdict; every other call is a lesson. Each Continue names the step it opens.
+ * phase's boss call has a verdict; every other call is a lesson. Each Continue names the step it opens, and the buddy's
+ * [ask] ends the bar on every step.
  */
 @Composable
 internal fun ConversationResult(
@@ -89,6 +83,7 @@ internal fun ConversationResult(
     onContinue: () -> Unit,
     onClose: () -> Unit,
     onSubscribe: () -> Unit,
+    ask: (@Composable () -> Unit)?,
     page: StoryOpening? = null,
 ) {
     val feedback = (result.feedback as? LanguageConversationResultFeedback.LanguageCallFeedbackValue)?.value
@@ -99,40 +94,18 @@ internal fun ConversationResult(
     val toImprove = stringResource(R.string.conversation_to_improve)
     val steps =
         buildList {
-            add(ResultStep(null) { StarsStep(conversation, result, onSubscribe) })
+            add(ResultStep(null, centered = true) { StarsStep(conversation, result, onSubscribe) })
             if (met.isNotEmpty() || feedback?.wentWell.orEmpty().isNotEmpty()) {
                 add(ResultStep(wentWell) { WentWellStep(feedback, language, met.map { it.label }) })
             }
             if (missed.isNotEmpty() || feedback?.improve != null || feedback?.pronunciation.orEmpty().isNotEmpty()) {
                 add(ResultStep(toImprove) { ImproveStep(feedback, language, missed.map { it.label }, speech) })
             }
-            if (result.brainPower > 0) add(ResultStep(null) { EarnedStep(result.brainPower) })
+            if (result.brainPower > 0) add(ResultStep(null, centered = true) { EarnedStep(result.brainPower) })
         }
-    var index by rememberSaveable { mutableIntStateOf(if (page?.returned == true) steps.lastIndex else 0) }
-    val shown = index.coerceIn(0, steps.lastIndex)
 
-    CallFrame(
-        title = { StepDots(steps.size + (page?.after ?: 0), shown) },
-        onClose = onClose,
-        bottomBar = {
-            StepPagerActions(steps.size, shown, onIndexChange = { index = it }, nextLabel = steps.getOrNull(shown + 1)?.title) { main ->
-                Button(onClick = { page?.next?.invoke(steps.size) ?: onContinue() }, modifier = main) {
-                    Text(stringResource(R.string.steps_continue))
-                }
-            }
-        },
-    ) {
-        item(key = "step-$shown") {
-            Column(Modifier.callItem(), verticalArrangement = Arrangement.spacedBy(20.dp)) { steps[shown].content(this) }
-        }
-    }
+    ResultSteps(steps, page, onClose, wayOn = stringResource(R.string.steps_continue), onWayOn = onContinue, ask = ask)
 }
-
-/** A step of the result and its [title], which the Continue before it says. */
-private class ResultStep(
-    val title: String?,
-    val content: @Composable ColumnScope.() -> Unit,
-)
 
 /** Main's `StarsStep`: the three stars a call can earn, each under what earns it, and the call's title or a boss's verdict. */
 @Composable
@@ -189,6 +162,7 @@ private fun StarsStep(
 }
 
 /** A star for finishing, one for getting every goal across and one without Help, so its label says which ones it has. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Stars(
     conversation: LanguageConversation,
@@ -215,14 +189,15 @@ private fun Stars(
             stringResource(R.string.conversation_star_no_help) to (stars - 1 - (if (allMet) 1 else 0) > 0),
         )
 
-    Row(
+    // A label keeps its width and the stars wrap to another row at large text, so no word breaks mid-way.
+    FlowRow(
         Modifier.semantics { contentDescription = listLabel },
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         earned.forEach { (label, has) ->
             Column(
-                Modifier.width(STAR_WIDTH).semantics(mergeDescendants = true) {
+                Modifier.widthIn(min = STAR_WIDTH).semantics(mergeDescendants = true) {
                     contentDescription = "$label, ${if (has) earnedLabel else notEarnedLabel}"
                 },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -240,22 +215,36 @@ private fun Stars(
     }
 }
 
-/** An earned star in success's color, settling once where the result celebrates; one not earned stays muted. */
+/**
+ * An earned star in success's color, settling once where the result celebrates; one not earned stays a pale star with a
+ * faint outline, as main draws it.
+ */
 @Composable
 private fun Star(earned: Boolean) {
     val plays = celebrates() && earned
     val scale = remember { Animatable(if (plays) SETTLE_FROM else 1f) }
     LaunchedEffect(plays) { if (plays) scale.animateTo(1f, tween(SETTLE_MILLIS, easing = ZoonkMotion.EaseOut)) }
-    Icon(
-        painterResource(R.drawable.ic_star_filled),
-        contentDescription = null,
-        modifier =
-            Modifier.size(STAR_SIZE).graphicsLayer {
-                scaleX = scale.value
-                scaleY = scale.value
-            },
-        tint = if (earned) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant,
-    )
+    val size =
+        Modifier.size(STAR_SIZE).graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+        }
+    Box {
+        Icon(
+            painterResource(R.drawable.ic_star_filled),
+            contentDescription = null,
+            modifier = size,
+            tint = if (earned) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant,
+        )
+        if (!earned) {
+            Icon(
+                painterResource(R.drawable.ic_star_outline),
+                contentDescription = null,
+                modifier = size,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = UNEARNED_OUTLINE_ALPHA),
+            )
+        }
+    }
 }
 
 /** Main's `EarnedStep`: the Brain Power the call earned, large, counting up, with its name under it. */
@@ -320,11 +309,16 @@ private fun ImproveStep(
                     ),
                 added = stringResource(R.string.conversation_better),
                 removed = stringResource(R.string.conversation_you_said_label),
-                trailing = { line ->
-                    if (line.kind == DiffKind.Added) SpeakButton(speech, language, improve.better, personal = true)
-                },
             )
-            Text(improve.why, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                Text(
+                    improve.why,
+                    Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                SpeakButton(speech, language, improve.better, personal = true)
+            }
         }
     }
     if (missed.isNotEmpty()) {
@@ -394,3 +388,4 @@ private const val SETTLE_MILLIS = 400
 /** Main's `size-14` star in a `w-24` column. */
 private val STAR_SIZE = 56.dp
 private val STAR_WIDTH = 96.dp
+private const val UNEARNED_OUTLINE_ALPHA = 0.3f

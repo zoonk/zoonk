@@ -112,7 +112,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">Nie udało się wczytać: %1$s. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="activities_code_run">Uruchom</string>
     <string name="activities_code_run_again">Uruchom ponownie</string>
@@ -126,7 +125,6 @@
     <string name="activities_code_run_offline">Do uruchomienia kodu w %1$s potrzebujesz połączenia.</string>
     <string name="activities_code_run_failed">Nie udało się uruchomić twojego kodu.</string>
     <string name="activities_code_too_long">Ten program jest zbyt długi, żeby go uruchomić. Skróć go i spróbuj ponownie.</string>
-    <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">Kod</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
     <plurals name="activities_code_edit_lines">
@@ -135,11 +133,8 @@
         <item quantity="many">Edytuj wiersze %1$s</item>
         <item quantity="other">Edytuj wiersze %1$s</item>
     </plurals>
-    <!-- A line of code the learner may edit, for TalkBack. -->
     <string name="activities_code_line_yours">Wiersz %1$d, możesz go edytować</string>
-    <!-- What a program printed. -->
     <string name="activities_code_output">Wynik</string>
-    <!-- The output the program should print. -->
     <string name="activities_code_expected">Oczekiwany wynik</string>
     <string name="activities_code_run_to_see">Uruchom kod, by zobaczyć wynik</string>
     <string name="activities_code_nothing_printed">Nic nie wypisano</string>
@@ -157,62 +152,37 @@
     </plurals>
     <string name="activities_code_took_too_long">Program został zatrzymany, bo działał zbyt długo. Czy w kodzie jest pętla, która nigdy się nie kończy?</string>
     <string name="activities_code_too_much_output">Zatrzymano program, bo wypisał za dużo tekstu. Czy jakaś pętla działa bez końca?</string>
-    <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">Twój wzorzec</string>
     <string name="activities_code_your_formula">Twój wzór</string>
-    <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">Symbole</string>
-    <!-- What the regular expression symbol ^ means, for TalkBack. -->
     <string name="activities_code_snippet_start">Początek tekstu</string>
-    <!-- What the regular expression symbol $ means, for TalkBack. -->
     <string name="activities_code_snippet_end">Koniec tekstu</string>
-    <!-- What the regular expression symbol \d means, for TalkBack. -->
     <string name="activities_code_snippet_digit">Dowolna cyfra</string>
-    <!-- What the regular expression symbol \w means, for TalkBack. -->
     <string name="activities_code_snippet_word">Dowolna litera, cyfra lub znak podkreślenia</string>
-    <!-- What the regular expression symbol \s means, for TalkBack. -->
     <string name="activities_code_snippet_space">Dowolny biały znak</string>
-    <!-- What the regular expression symbol . means, for TalkBack. -->
     <string name="activities_code_snippet_any">Dowolny znak</string>
-    <!-- What the regular expression brackets [ ] mean, for TalkBack. -->
     <string name="activities_code_snippet_one_of">Jeden z tych znaków</string>
-    <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">Powtórz określoną liczbę razy</string>
-    <!-- [noun] What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- [noun] A noun on a palette of pattern parts: a group of characters. -->
     <string name="activities_code_snippet_group">Grupa</string>
     <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">Opcjonalnie</string>
-    <!-- What the regular expression symbol + means, for TalkBack. -->
     <string name="activities_code_snippet_one_or_more">Co najmniej raz</string>
-    <!-- What the regular expression symbol * means, for TalkBack. -->
     <string name="activities_code_snippet_zero_or_more">Zero lub więcej</string>
-    <!-- What the regular expression symbol | means, for TalkBack. -->
     <string name="activities_code_snippet_or">Lub</string>
-    <!-- The + sign in a formula, for TalkBack. Not "Plus", the subscription's name. -->
     <string name="activities_code_snippet_plus">Znak plus</string>
-    <!-- The − sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_minus">Minus</string>
-    <!-- The × sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_times">Razy</string>
-    <!-- The ÷ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_divided_by">Dzielone przez</string>
-    <!-- The ^ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_power">Do potęgi</string>
-    <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">Nawiasy okrągłe</string>
-    <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">Powinny pasować</string>
     <string name="activities_code_finish_pattern">Dokończ wzorzec</string>
     <string name="activities_code_repeating_group">Nie powtarzaj grupy z kwantyfikatorem</string>
-    <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">Nie powinny pasować</string>
-    <!-- An example text the pattern matches, as it should. -->
     <string name="activities_code_sample_matches">pasuje</string>
-    <!-- An example text the pattern doesn't match, as it should. -->
     <string name="activities_code_sample_doesnt_match">nie pasuje</string>
-    <!-- An example text the pattern should match but doesn't. -->
     <string name="activities_code_sample_no_match">brak dopasowania</string>
-    <!-- An example text the pattern shouldn't match but does. -->
     <string name="activities_code_sample_matched">dopasowano</string>
     <!-- How many examples of a list pass, like "1 of 3 pass". -->
     <plurals name="activities_code_pass_count">
@@ -247,9 +217,7 @@
     <string name="activities_code_hint_mistake">%1$s:</string>
     <string name="activities_code_pattern_that_works">Działający wzorzec</string>
     <string name="activities_code_formula_that_works">Wzór, który działa</string>
-    <!-- Above the SQL query and its field. -->
     <string name="activities_code_query">Zapytanie</string>
-    <!-- The row of buttons that type SQL words and the tables' names, for TalkBack. -->
     <string name="activities_code_sql_words">Słowa kluczowe SQL, tabele i kolumny</string>
     <plurals name="activities_code_query_timeout">
         <item quantity="one">Zapytanie trwało ponad %d sekundę i zostało przerwane.</item>
@@ -257,7 +225,6 @@
         <item quantity="many">Zapytanie trwało ponad %d sekund i zostało przerwane.</item>
         <item quantity="other">Zapytanie trwało ponad %d sekundy i zostało przerwane.</item>
     </plurals>
-    <!-- A query that returned more rows than a lesson's small tables could need, most often by joining tables without saying how they match. -->
     <string name="activities_code_query_too_many_rows">Zapytanie zwróciło zbyt wiele wierszy. Czy brakuje warunku łączenia tabel?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d wiersz</item>
@@ -265,11 +232,8 @@
         <item quantity="many">%d wierszy</item>
         <item quantity="other">%d wiersza</item>
     </plurals>
-    <!-- A database table's name, for TalkBack, like "Table countries". -->
     <string name="activities_code_table_named">Tabela %1$s</string>
-    <!-- A row of the learner's result that the expected result doesn't have, for TalkBack. -->
     <string name="activities_code_row_extra">nieoczekiwany</string>
-    <!-- A row of the expected result that the learner's result doesn't have, for TalkBack. -->
     <string name="activities_code_row_missing">brak w twoim wyniku</string>
     <string name="activities_code_no_table">Zapytanie zostało wykonane, ale nie zwróciło tabeli. Użyj SELECT, aby pobrać wiersze.</string>
     <string name="activities_code_result_no_rows">Twój wynik nie zawiera wierszy</string>
@@ -286,30 +250,21 @@
     <string name="activities_code_badge_step_through">Prześledź krok po kroku</string>
     <string name="activities_code_step_back">Cofnij się o krok</string>
     <string name="activities_code_step_forward">Przejdź o krok dalej</string>
-    <!-- Where a code trace stands before any line ran. -->
     <string name="activities_code_before_first_line">Przed pierwszym wierszem</string>
-    <!-- Where a code trace stands, like "Step 2 of 4". -->
     <string name="activities_code_step_of">Krok %1$d z %2$d</string>
     <!-- The line of code that just ran, for TalkBack. -->
     <string name="activities_code_current_line">Bieżąca linia</string>
-    <!-- The variables a code trace watches, for TalkBack. -->
     <string name="activities_code_variables">Zmienne</string>
     <!-- A variable's value before the step that changed it, shown before its new value, like "3 →". -->
     <string name="activities_code_value_was">%1$s →</string>
-    <!-- A variable with no value yet. -->
     <string name="activities_code_not_set">brak wartości</string>
     <string name="activities_code_predict_first">Najpierw przewidź wynik. Potem przejdź o krok dalej i zobacz, co się stanie.</string>
     <string name="activities_code_step_to_see">Przejdź o krok dalej, by sprawdzić, czy masz rację.</string>
-    <!-- Under a code trace whose predictions aren't all made yet. -->
     <string name="activities_code_predict_ahead">Zatrzymamy się, by dać ci czas na przewidzenie wartości.</string>
     <string name="activities_code_whole_run">To już koniec działania programu. Sprawdź swoje przewidywania, kiedy zechcesz.</string>
-    <!-- At the last step of a code trace shown to explore, with nothing to predict. -->
     <string name="activities_code_whole_run_explored">To już koniec działania programu.</string>
-    <!-- The learner's predictions of a code trace's values, for TalkBack. -->
     <string name="activities_code_your_predictions">Twoje przewidywania</string>
-    <!-- A right prediction, like "You said 6, and it was." -->
     <string name="activities_code_you_said_right">Twoje przewidywanie: %1$s. Tak właśnie było.</string>
-    <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">Twoje przewidywanie: %1$s; faktyczna wartość to %2$s.</string>
     <plurals name="activities_code_runner_explore_summary">
         <item quantity="one">Program w języku %1$s ma %2$d wiersz. Uruchom go, aby zobaczyć, co wyświetli.</item>

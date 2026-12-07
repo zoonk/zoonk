@@ -1631,7 +1631,6 @@
       }
     },
     "a bit higher" : {
-      "comment" : "A challenge meter went up a little",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1690,7 +1689,6 @@
       }
     },
     "a bit lower" : {
-      "comment" : "A challenge meter went down a little",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1808,7 +1806,7 @@
       }
     },
     "Almost there" : {
-      "comment" : "[answer-verdict] A typed or spoken answer that was partly right",
+      "comment" : "[answer-verdict] Verdict on an answer that is almost right.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1867,7 +1865,6 @@
       }
     },
     "Alphabet" : {
-      "comment" : "Label above a letter to learn",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1985,7 +1982,6 @@
       }
     },
     "Ask %@" : {
-      "comment" : "Opens the Ask panel with the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2044,7 +2040,6 @@
       }
     },
     "Ask %@ about this screen" : {
-      "comment" : "Above the buddy's suggestions beside a teaching screen",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2162,7 +2157,6 @@
       }
     },
     "Ask your buddy" : {
-      "comment" : "Opens the Ask panel with the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2221,7 +2215,6 @@
       }
     },
     "Back" : {
-      "comment" : "Leaves a lesson that can't open",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2280,7 +2273,6 @@
       }
     },
     "Before and after" : {
-      "comment" : "What the learner does in an activity, named above its prompt",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2339,7 +2331,7 @@
       }
     },
     "Blank %lld" : {
-      "comment" : "An empty blank in a sentence",
+      "comment" : "The numbered gap in a fill-in-the-blank sentence, read by screen readers.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2463,7 +2455,7 @@
       }
     },
     "Blank %lld: %@. Tap to remove." : {
-      "comment" : "A filled blank in a sentence",
+      "comment" : "The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2528,7 +2520,6 @@
       }
     },
     "Build my plan" : {
-      "comment" : "Starts a plan from a guest's lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2587,7 +2578,6 @@
       }
     },
     "Building your plan" : {
-      "comment" : "At a first lesson's end: the goal's plan is still being built",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2705,7 +2695,6 @@
       }
     },
     "Challenge complete" : {
-      "comment" : "Title after a challenge ends",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2822,7 +2811,6 @@
       }
     },
     "Check" : {
-      "comment" : "Checks the learner's answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2881,7 +2869,6 @@
       }
     },
     "Checking every path…" : {
-      "comment" : "What the wait is doing while a challenge is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2940,7 +2927,6 @@
       }
     },
     "Checking the answers…" : {
-      "comment" : "What the wait is doing between screens while a lesson is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2999,7 +2985,6 @@
       }
     },
     "Choosing what to cover…" : {
-      "comment" : "What the wait is doing while a lesson is planned",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3117,7 +3102,6 @@
       }
     },
     "Confirm" : {
-      "comment" : "Confirms a decision in a challenge",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3176,7 +3160,6 @@
       }
     },
     "Continue" : {
-      "comment" : "Leaves the finished lesson\nMoves past a screen or a verdict",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3294,7 +3277,6 @@
       }
     },
     "Correct answer" : {
-      "comment" : "Before the right answer after a miss",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3353,7 +3335,6 @@
       }
     },
     "Correct!" : {
-      "comment" : "The answer was right",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3412,7 +3393,6 @@
       }
     },
     "Create a free account" : {
-      "comment" : "A guest creates an account at the end of a lesson\nOpens account creation for a guest",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3648,7 +3628,6 @@
       }
     },
     "Drag a corner" : {
-      "comment" : "What the learner does in an activity, named above its prompt",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3707,7 +3686,7 @@
       }
     },
     "Drawing an icon for each idea…" : {
-      "comment" : "What the wait is doing while a lesson's pictures are drawn. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\".",
+      "comment" : "Zoonk at work on a lesson. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3766,7 +3745,6 @@
       }
     },
     "Drawing the picture…" : {
-      "comment" : "While a screen's picture is drawn",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3825,7 +3803,7 @@
       }
     },
     "Drawing the pictures" : {
-      "comment" : "A step of the wait while a lesson is written, like \"Planning the lesson\" and \"Writing the lesson\" before it",
+      "comment" : "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3884,7 +3862,6 @@
       }
     },
     "Drawing what each screen describes…" : {
-      "comment" : "What the wait is doing while a lesson's pictures are drawn",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4002,7 +3979,6 @@
       }
     },
     "Ear training" : {
-      "comment" : "What the learner does in an activity, named above its prompt",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4061,7 +4037,6 @@
       }
     },
     "Everything you learned comes with you." : {
-      "comment" : "A guest used the lessons they can try; signing up keeps their progress",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4120,7 +4095,7 @@
       }
     },
     "Example" : {
-      "comment" : "Label on the frame around a lesson screen's example sentences",
+      "comment" : "Label on the dashed frame around the sentences of a lesson screen that give an example.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4179,7 +4154,6 @@
       }
     },
     "Example numbers, not real data" : {
-      "comment" : "An activity's numbers are made up to show the idea",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4208,13 +4182,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数値は説明用の例で、実際のデータではありません"
+            "value" : "例として示した数値で、実際のデータではありません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실제 데이터가 아닌 예시 수치"
+            "value" : "실제 데이터가 아닌 예시 수치예요"
           }
         },
         "pl" : {
@@ -4238,7 +4212,7 @@
       }
     },
     "Explain first" : {
-      "comment" : "Asks Zoonk to show the explanation before the learner answers; the learner doesn't explain",
+      "comment" : "Button the learner taps to see the lesson's explanation before answering this question.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4297,7 +4271,6 @@
       }
     },
     "Explain my answer" : {
-      "comment" : "Asks why a typed answer is wrong",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4415,7 +4388,6 @@
       }
     },
     "Finish to see how it went." : {
-      "comment" : "Under the title of a lesson opened again with every step answered",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4474,7 +4446,7 @@
       }
     },
     "Fixing what the check found" : {
-      "comment" : "A step of the wait while a challenge is written, after \"Writing the challenge\": its check found a problem, so Zoonk fixes it and checks the challenge again",
+      "comment" : "A step Zoonk shows while it prepares a challenge, after \"Writing the challenge\": its check found a problem, so Zoonk fixes it and checks the challenge again.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4533,7 +4505,7 @@
       }
     },
     "From the lesson" : {
-      "comment" : "Heading of the row under a question that recaps the screen it comes after",
+      "comment" : "Heading of the panel that recaps the lesson, not a button.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4592,7 +4564,6 @@
       }
     },
     "From your material: %@" : {
-      "comment" : "A screen comes from the learner's own material",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4825,7 +4796,6 @@
       }
     },
     "Good guess!" : {
-      "comment" : "A hook's guess was right",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4884,7 +4854,6 @@
       }
     },
     "Here's a good answer" : {
-      "comment" : "\"I don't know yet\" shows a good answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4943,7 +4912,6 @@
       }
     },
     "Here's the answer" : {
-      "comment" : "A hook's guess missed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5002,7 +4970,7 @@
       }
     },
     "Highlighting the key ideas" : {
-      "comment" : "A step of the wait while a lesson is written, like \"Planning the lesson\" and \"Writing the lesson\" before it. \"Ideas\" are the lesson map's ideas, as in \"Idea 2 of 4\".",
+      "comment" : "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it. \"Ideas\" are the lesson map's ideas, as in \"Idea 2 of 4\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5119,7 +5087,6 @@
       }
     },
     "How to say %@" : {
-      "comment" : "A word to practice saying",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5178,7 +5145,6 @@
       }
     },
     "I already know this" : {
-      "comment" : "Asks the lesson's checks to skip it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5295,7 +5261,6 @@
       }
     },
     "I can talk now" : {
-      "comment" : "Goes back to answering out loud",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5412,7 +5377,6 @@
       }
     },
     "I can't talk now" : {
-      "comment" : "Answers a spoken screen by listening instead; without a listening version the lesson leaves it out",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5471,7 +5435,7 @@
       }
     },
     "I didn't get this" : {
-      "comment" : "Quiet button under a lesson's explanation, in the learner's own voice: what they'd say when the screen lost them (\"Não entendi\" in Portuguese). Tapping it has the buddy explain the screen more simply.",
+      "comment" : "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5530,7 +5494,6 @@
       }
     },
     "I don't know yet" : {
-      "comment" : "Reveals the answer: a good answer to a written question, or the answer to the lesson's opening guess",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5589,7 +5552,7 @@
       }
     },
     "Idea %lld of %lld" : {
-      "comment" : "Above a lesson screen: which of the lesson map's ideas (its main points) it teaches. Use one word for \"idea\" in all of these: \"Idea %lld of %lld\", \"Idea %lld\" and \"Tap an idea to see what it covers\".",
+      "comment" : "Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5654,7 +5617,6 @@
       }
     },
     "In your own words" : {
-      "comment" : "Above a question answered in a few sentences",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5713,7 +5675,6 @@
       }
     },
     "Incorrect" : {
-      "comment" : "VoiceOver: a checked word in a wrong place",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5772,7 +5733,6 @@
       }
     },
     "It takes a few minutes, and keeps going if you leave." : {
-      "comment" : "How long making a lesson takes; it goes on when the learner leaves",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5890,7 +5850,6 @@
       }
     },
     "Keep writing" : {
-      "comment" : "Stays in the lesson to finish an answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5949,7 +5908,6 @@
       }
     },
     "Leave" : {
-      "comment" : "Closes the lesson, dropping an answer not checked yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6008,7 +5966,6 @@
       }
     },
     "Leave for now?" : {
-      "comment" : "Title of the dialog when closing a lesson in progress",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6132,7 +6089,6 @@
       }
     },
     "Lesson complete" : {
-      "comment" : "Title at the end of a lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6250,7 +6206,6 @@
       }
     },
     "Lesson progress" : {
-      "comment" : "Progress bar of the lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6375,7 +6330,6 @@
       }
     },
     "Listen" : {
-      "comment" : "Plays a word to practice",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6434,7 +6388,6 @@
       }
     },
     "listenInstead" : {
-      "comment" : "After \"I can't talk now\": the spoken screen is answered by listening",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
@@ -6500,7 +6453,6 @@
       }
     },
     "Log in" : {
-      "comment" : "A visitor signs in to play a lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6559,7 +6511,6 @@
       }
     },
     "Made with AI. It may contain mistakes." : {
-      "comment" : "In the lesson's menu",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6618,7 +6569,6 @@
       }
     },
     "Mapping the choices you'll face…" : {
-      "comment" : "What the wait is doing while a challenge is planned",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6677,7 +6627,6 @@
       }
     },
     "Match the pairs." : {
-      "comment" : "Instruction of a match-the-pairs exercise",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6736,7 +6685,7 @@
       }
     },
     "Matching each screen to its idea…" : {
-      "comment" : "What the wait is doing while a lesson's key ideas are highlighted. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\".",
+      "comment" : "Zoonk at work on a lesson. \"Idea\" is one of the lesson map's ideas, as in \"Idea 2 of 4\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6794,67 +6743,65 @@
         }
       }
     },
-    "Missing: %@" : {
-      "comment" : "A key point the answer missed",
+    "Missing:" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fehlt: %@"
+            "value" : "Fehlt:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falta: %@"
+            "value" : "Falta:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manquant : %@"
+            "value" : "Manquant :"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manca: %@"
+            "value" : "Mancante:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "抜けている要点：%@"
+            "value" : "足りない点："
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "빠진 내용: %@"
+            "value" : "빠진 내용:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brakuje: %@"
+            "value" : "Brakuje:"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faltou: %@"
+            "value" : "Faltou:"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksik: %@"
+            "value" : "Eksik:"
           }
         }
       }
     },
     "Move a line" : {
-      "comment" : "What the learner does in an activity, named above its prompt",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6913,7 +6860,6 @@
       }
     },
     "much higher" : {
-      "comment" : "A challenge meter went up a lot",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6972,7 +6918,6 @@
       }
     },
     "much lower" : {
-      "comment" : "A challenge meter went down a lot",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7030,67 +6975,7 @@
         }
       }
     },
-    "Next" : {
-      "comment" : "[navigation-action] Moves to the next screen of the lesson",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiter"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siguiente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suivant"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avanti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次へ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dalej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Próximo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki"
-          }
-        }
-      }
-    },
     "Next step" : {
-      "comment" : "Reveals the next part of a worked example",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7149,7 +7034,6 @@
       }
     },
     "Nicely done" : {
-      "comment" : "Above what went well in a challenge",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7208,7 +7092,6 @@
       }
     },
     "no change" : {
-      "comment" : "Beside a challenge meter the last decision didn't move",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7267,7 +7150,6 @@
       }
     },
     "No thanks" : {
-      "comment" : "Puts away the offer to ask the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7385,7 +7267,6 @@
       }
     },
     "Not in your material" : {
-      "comment" : "A screen that doesn't come from the learner's material",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7444,7 +7325,7 @@
       }
     },
     "Not quite" : {
-      "comment" : "Gentle verdict after a wrong answer, without saying it was almost right",
+      "comment" : "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.\nMarks the learner's answer as wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7562,7 +7443,6 @@
       }
     },
     "Not saved yet" : {
-      "comment" : "Names the lesson's header icon shown while some answers haven't reached Zoonk",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7621,7 +7501,6 @@
       }
     },
     "Nothing left to answer" : {
-      "comment" : "Title of a lesson opened again with every step answered, before Finish saves it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7738,7 +7617,6 @@
       }
     },
     "Pause pronunciation" : {
-      "comment" : "Pauses a word's or sentence's sound",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7797,7 +7675,7 @@
       }
     },
     "Picking the best way to explain it…" : {
-      "comment" : "What the wait is doing while a lesson is planned. \"It\" is the lesson's topic.",
+      "comment" : "Zoonk at work on a lesson. \"It\" is the lesson's topic.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7856,7 +7734,6 @@
       }
     },
     "Picking the situation…" : {
-      "comment" : "What the wait is doing while a challenge is planned",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7915,7 +7792,6 @@
       }
     },
     "Planning the challenge" : {
-      "comment" : "A step of the wait while a challenge is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7974,7 +7850,6 @@
       }
     },
     "Planning the lesson" : {
-      "comment" : "A step of the wait while a lesson is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8091,7 +7966,6 @@
       }
     },
     "Play pronunciation" : {
-      "comment" : "Plays a word's or sentence's sound",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8208,7 +8082,6 @@
       }
     },
     "Predict first" : {
-      "comment" : "What the learner does in an activity, named above its prompt",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8267,7 +8140,6 @@
       }
     },
     "Prepare" : {
-      "comment" : "Starts making a lesson that isn't ready yet; it opens once it's ready",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8326,7 +8198,6 @@
       }
     },
     "Previous screen" : {
-      "comment" : "Goes back one screen in the lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8385,7 +8256,6 @@
       }
     },
     "Pronunciation tip:" : {
-      "comment" : "Before a word's pronunciation tip",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8443,8 +8313,7 @@
         }
       }
     },
-    "Quick check · %lld of %lld" : {
-      "comment" : "While \"I already know this\" asks the lesson's checks",
+    "Quick check · %lld of %lld" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8455,7 +8324,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Quick check · %1$lld of %2$lld"
+            "value" : "Quick check · %1$lld of %2$lld"
           }
         },
         "es" : {
@@ -8509,7 +8378,7 @@
       }
     },
     "Ready to start now" : {
-      "comment" : "Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready",
+      "comment" : "Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8626,7 +8495,6 @@
       }
     },
     "Result" : {
-      "comment" : "Above a worked example's result in a recap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8858,7 +8726,6 @@
       }
     },
     "Rewriting the parts that didn't add up…" : {
-      "comment" : "What the wait is doing while it fixes a challenge its check held back",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8917,7 +8784,6 @@
       }
     },
     "Right, watch the spelling" : {
-      "comment" : "A right typed answer with a typo",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9094,7 +8960,6 @@
       }
     },
     "Scenario complete" : {
-      "comment" : "Title after a what-if scenario ends",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9153,7 +9018,6 @@
       }
     },
     "Screen options" : {
-      "comment" : "The lesson's menu",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9212,7 +9076,6 @@
       }
     },
     "See answer" : {
-      "comment" : "Reveals a hook's answer after a guess",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9271,7 +9134,6 @@
       }
     },
     "See plan" : {
-      "comment" : "Ends a goal's first lesson for the plan the learner hasn't seen yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9330,7 +9192,6 @@
       }
     },
     "See result" : {
-      "comment" : "Checks a finished challenge",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9448,7 +9309,6 @@
       }
     },
     "Skip writing questions today" : {
-      "comment" : "In the lesson's menu: leaves written answers out for the rest of today",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9507,7 +9367,6 @@
       }
     },
     "Slowly" : {
-      "comment" : "Plays a word to practice slowly",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9566,7 +9425,6 @@
       }
     },
     "Some answers aren't saved yet. We'll keep trying while this lesson is open." : {
-      "comment" : "Opens from the lesson's header icon for answers not saved yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9742,7 +9600,6 @@
       }
     },
     "Source: %@" : {
-      "comment" : "Where a chart's numbers come from\nWhere a model's numbers come from",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9860,7 +9717,6 @@
       }
     },
     "Spelled:" : {
-      "comment" : "Before the right spelling of a typed answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10154,67 +10010,65 @@
         }
       }
     },
-    "Stated: %@" : {
-      "comment" : "A key point the answer stated",
+    "Stated:" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Genannt: %@"
+            "value" : "Genannt:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mencionado: %@"
+            "value" : "Mencionado:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mentionné : %@"
+            "value" : "Mentionné :"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai indicato: %@"
+            "value" : "Presente:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "含まれている要点：%@"
+            "value" : "含まれている点："
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "언급한 내용: %@"
+            "value" : "포함한 내용:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podano: %@"
+            "value" : "Uwzględniono:"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você mencionou: %@"
+            "value" : "Mencionado:"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belirtilen: %@"
+            "value" : "Belirtildi:"
           }
         }
       }
     },
     "Step by step" : {
-      "comment" : "What the learner does in an activity, named above its prompt",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10273,7 +10127,6 @@
       }
     },
     "Step through" : {
-      "comment" : "What the learner does in an activity, named above its prompt",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10332,7 +10185,6 @@
       }
     },
     "Still checking. This is taking longer than usual." : {
-      "comment" : "Grading the answer is taking longer than usual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10450,7 +10302,6 @@
       }
     },
     "Summary" : {
-      "comment" : "Title of a lesson's summary screen",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10509,7 +10360,6 @@
       }
     },
     "Take a short break" : {
-      "comment" : "Fair use spaces new lessons out",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10568,7 +10418,6 @@
       }
     },
     "Taking your time? %@ can explain it another way." : {
-      "comment" : "Offer to ask the buddy after a long pause",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10627,7 +10476,6 @@
       }
     },
     "Taking your time? Your buddy can explain it another way." : {
-      "comment" : "Offer to ask the buddy after a long pause",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10686,7 +10534,6 @@
       }
     },
     "Tap along" : {
-      "comment" : "What the learner does in an activity, named above its prompt",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10804,7 +10651,6 @@
       }
     },
     "That didn't go through. Your answers are kept." : {
-      "comment" : "Under the title of a finished lesson whose save failed, above Try again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10979,7 +10825,6 @@
       }
     },
     "This is part of" : {
-      "comment" : "Above the course a guest's lesson is in",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11038,7 +10883,6 @@
       }
     },
     "This lesson isn't available" : {
-      "comment" : "Every draft of a lesson was held back by its quality checks\nThe lesson doesn't exist anymore",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11273,7 +11117,6 @@
       }
     },
     "This question comes back at the end of the lesson" : {
-      "comment" : "A missed question returns at the end of the lesson",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11450,7 +11293,6 @@
       }
     },
     "This question was waiting for its picture. Answer it to finish the lesson." : {
-      "comment" : "A question left out while its picture was drawn came back once it was drawn",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11568,7 +11410,6 @@
       }
     },
     "To improve" : {
-      "comment" : "Above what to improve after a challenge",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11686,7 +11527,6 @@
       }
     },
     "Translate" : {
-      "comment" : "Label above a word or sentence to translate",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11745,7 +11585,7 @@
       }
     },
     "Try again" : {
-      "comment" : "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.\nTries opening the lesson again\nTries saving the lesson again",
+      "comment" : "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11804,7 +11644,6 @@
       }
     },
     "Turn back on" : {
-      "comment" : "Takes back \"Skip writing questions today\" or \"I can't talk now\": the questions it left out come back",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11863,7 +11702,6 @@
       }
     },
     "Turn it" : {
-      "comment" : "What the learner does in an activity, named above its prompt",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11922,7 +11760,6 @@
       }
     },
     "Underlining what matters most…" : {
-      "comment" : "What the wait is doing while a lesson's key ideas are highlighted",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12099,7 +11936,6 @@
       }
     },
     "Usage:" : {
-      "comment" : "Before a word's usage note",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12275,7 +12111,6 @@
       }
     },
     "Vocabulary" : {
-      "comment" : "Label above a word to learn",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12334,7 +12169,6 @@
       }
     },
     "We couldn't check your answer this time. Try again." : {
-      "comment" : "The server couldn't grade a written or spoken answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12393,7 +12227,6 @@
       }
     },
     "We couldn't explain it right now. Try again in a moment." : {
-      "comment" : "The explanation of a typed answer failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12568,7 +12401,6 @@
       }
     },
     "We couldn't open this lesson" : {
-      "comment" : "A lesson failed to open",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12627,7 +12459,6 @@
       }
     },
     "What do you hear?" : {
-      "comment" : "The question over a sentence to listen to and arrange",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12744,8 +12575,7 @@
         }
       }
     },
-    "What if · %@" : {
-      "comment" : "Above a what-if scenario's title",
+    "What if · %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12804,7 +12634,6 @@
       }
     },
     "What we heard" : {
-      "comment" : "Above a spoken answer's words as heard",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12863,7 +12692,6 @@
       }
     },
     "What you practiced" : {
-      "comment" : "Above the skills a challenge trains",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12981,7 +12809,6 @@
       }
     },
     "What's next" : {
-      "comment" : "Header over where a lesson leads",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13040,7 +12867,6 @@
       }
     },
     "Why that answer misses" : {
-      "comment" : "Title above why a typed answer is wrong",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13099,7 +12925,6 @@
       }
     },
     "Word bank" : {
-      "comment" : "The words to build an answer from",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13158,7 +12983,6 @@
       }
     },
     "Worked example" : {
-      "comment" : "Label above a worked example",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13217,7 +13041,6 @@
       }
     },
     "Write your answer" : {
-      "comment" : "Placeholder of a written answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13393,7 +13216,6 @@
       }
     },
     "Writing the challenge" : {
-      "comment" : "A step of the wait while a challenge is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13452,7 +13274,6 @@
       }
     },
     "Writing the lesson" : {
-      "comment" : "A step of the wait while a lesson is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13511,7 +13332,6 @@
       }
     },
     "Writing what each choice leads to…" : {
-      "comment" : "What the wait is doing while a challenge is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13570,7 +13390,6 @@
       }
     },
     "Writing your challenge" : {
-      "comment" : "VoiceOver: the bar of a challenge's wait",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13629,7 +13448,6 @@
       }
     },
     "Writing your lesson" : {
-      "comment" : "VoiceOver: the bar of a lesson's wait",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13688,7 +13506,6 @@
       }
     },
     "You already knew this" : {
-      "comment" : "Title after \"I already know this\" passed every check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13923,7 +13740,6 @@
       }
     },
     "Your answer" : {
-      "comment" : "Placeholder of a number answer\nVoiceOver value of the option the learner picked, which was wrong",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13982,7 +13798,6 @@
       }
     },
     "Your answer hasn't been checked, so it won't be kept." : {
-      "comment" : "Closing a lesson with a written answer not checked yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14041,7 +13856,6 @@
       }
     },
     "Your answer here didn't save. Answer it again to finish the lesson." : {
-      "comment" : "The lesson came back to a screen whose answer was never saved",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14452,7 +14266,6 @@
       }
     },
     "Your mission" : {
-      "comment" : "Above a challenge's mission",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14511,7 +14324,6 @@
       }
     },
     "Your plan goes on without it." : {
-      "comment" : "Every draft of a lesson was held back by its quality checks",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14570,7 +14382,6 @@
       }
     },
     "Your plan is ready" : {
-      "comment" : "At a first lesson's end: the goal's plan was built meanwhile",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14629,7 +14440,6 @@
       }
     },
     "Your team" : {
-      "comment" : "Above the people in a challenge",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -52,7 +52,7 @@
   "activities_music_play_then_pick": "4b8ce34be44262caff79322e29a6f3f3846428e5f8d36072b092974e263ee69c",
   "activities_music_rhythm_description": "f8da96d2313b0cf284c4798f84afaa5cbbbf0e1afbcd120ca33ee71f5cdaf629",
   "activities_music_rhythm_hits": "2d869ce3fe52b4ad60842fcb072f9f88539a06d4df72e557d3d01d59ec49e35b",
-  "activities_music_rhythm_round": "8685019812d522699cfa322eb2088ae9e870de8f8f23657a2dba05963cc64bd7",
+  "activities_music_rhythm_round": "7f14ece65f0ebdca8564cf3aa5fc05fa763285922facd5a4d9df53fbec83898a",
   "activities_music_rhythm_rounds": "6bab343d5fc42fe99479f2af874caedcb38018aa59030beff48dba9833ff23dc",
   "activities_music_same_chord_guitar": "d486697e1138a0a92d99adb1be7b962d4917dea3c1a137feea2f37a6025ee087",
   "activities_music_same_notes_guitar": "bfe1709448f8042e4af83db0d68f7d08161e6ac18fb3ab63b89b07c66dff3afb",
@@ -63,10 +63,10 @@
   "activities_music_sound_check_intro": "546fd64e43e08d7b94f160655e404f653a232a727878198f50399fbfe4ac8541",
   "activities_music_sound_check_listen": "6ae4f40cb5e68850b2219b09e99e8d9602bef79d979b55a1f0d5cfdf25baa9a0",
   "activities_music_sound_check_start": "aa3375e8774890661d898e79ba5d89bca4b1fdd9870b0e85f46a254681aa034c",
-  "activities_music_sound_check_tap": "7643d06a82d246a41aab10307283f4c3f30f5b23ee04dcfb58b2ee20c640c7b0",
+  "activities_music_sound_check_tap": "67c0d64a4b5fb08eeaba5a18a594ee26e36bffa395df4fea7265baa05e984f5f",
   "activities_music_sound_check_title": "e99b2cf62b922f114e9ec860366090065053460ae98b1b5880bc1c3f548ede7e",
   "activities_music_sound_notes": "36a60bc59323f7850be661db497a7383a3c2938118408df8933e40d78fe99622",
-  "activities_music_sound_unavailable": "27caf18beb7695a571a69dab411391f376ee71a58a236da26c9ce1b54c156f96",
+  "activities_music_sound_unavailable": "7ab7fadcddf24c6364373ae921b563d6eb620febdd260575cc476c97bc20859b",
   "activities_music_staff": "c0603835c72edfd8430d9ce6220934f748df639d9acfbb2fa658dc5232a52374",
   "activities_music_start_tapping": "637484f625764339038edeca5f5ac2597b93d7d4b3fe34c23d50904480bbc351",
   "activities_music_stop": "1afbb23125a77ae9c46fef8fb0427a22d75546400a5f0bd3280d7d9e9b26954c",
@@ -87,17 +87,12 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_music_badge_play_it">演奏する</string>
-    <!-- Training the ear to recognize notes and chords by their sound. -->
     <string name="activities_music_badge_ear_training">耳のトレーニング</string>
     <!-- Reading music while it plays. -->
     <string name="activities_music_badge_read_listen">楽譜を見ながら聴く</string>
-    <!-- Tapping a rhythm in time with the beat. -->
     <string name="activities_music_badge_tap_along">リズムに合わせてタップする</string>
-    <!-- A note name read aloud, like "F sharp". -->
     <string name="activities_music_note_sharp">%1$sシャープ</string>
-    <!-- A note name read aloud, like "E flat". -->
     <string name="activities_music_note_flat">%1$sフラット</string>
-    <!-- A chord's name: its root note, then the chord's kind, like "C major". -->
     <string name="activities_music_chord_major">%1$sメジャー</string>
     <string name="activities_music_chord_minor">%1$sマイナー</string>
     <string name="activities_music_chord_augmented">%1$sオーギュメント</string>
@@ -110,73 +105,46 @@
     <plurals name="activities_music_note_count">
         <item quantity="other">%d音</item>
     </plurals>
-    <!-- Nothing is pressed on the instrument. -->
     <string name="activities_music_no_notes">まだ音を選んでいません</string>
-    <!-- For TalkBack: the notes the instrument plays now, like "On the keys: C, E flat, G". -->
     <string name="activities_music_on_the_keys">鍵盤で鳴る音：%1$s</string>
-    <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">音を再生する</string>
     <string name="activities_music_play_then_pick">音を再生してから選んでください。</string>
     <string name="activities_music_legend_open">フレットを押さえずに弾く</string>
     <string name="activities_music_legend_muted">この弦は弾かない</string>
     <string name="activities_music_your_notes">選んだ音</string>
-    <!-- Plays the notes on the keys. -->
-    <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">今は音を聞けない</string>
-    <!-- After "I can't listen now": goes back to finding sounds by ear. -->
     <string name="activities_music_can_listen_now">今は音を聞ける</string>
-    <!-- The notes the sound plays, as text, like "The sound plays: C, G". -->
     <string name="activities_music_sound_notes">再生される音：%1$s</string>
-    <!-- Under an instrument when the device couldn't play sound. -->
-    <string name="activities_music_sound_unavailable">音を再生できませんでした。すべての音を画面で確認できます。</string>
-    <!-- For TalkBack: the piano keyboard's name. -->
+    <string name="activities_music_sound_unavailable">音を読み込めませんでした。音符はすべて表示されます。</string>
     <string name="activities_music_piano_keys">ピアノの鍵盤</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">%1$sから%2$sまでのピアノの鍵盤です。押した鍵盤：%3$s。</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, when the learner pressed no key, like "A piano keyboard from C to B. Nothing pressed." -->
     <string name="activities_music_piano_nothing_pressed">%1$sから%2$sまでのピアノの鍵盤です。どの鍵盤も押していません。</string>
-    <!-- For TalkBack: the guitar neck's name. -->
     <string name="activities_music_guitar_strings">ギターの弦</string>
-    <!-- Above a guitar shape that plays the chord on the keys. -->
     <string name="activities_music_same_chord_guitar">同じコードをギターで</string>
-    <!-- Above a guitar shape that plays the notes on the keys. -->
     <string name="activities_music_same_notes_guitar">同じ音をギターで</string>
-    <!-- Above a guitar shape that plays the right notes, after the check. -->
     <string name="activities_music_answer_on_guitar">正解の音を弾く方法の一例</string>
-    <!-- Under the piano when the pressed notes can't be played as one guitar shape. -->
     <string name="activities_music_no_hand_shape">これらの音は、ギターでは1つの押さえ方で弾けません。</string>
-    <!-- Moves the guitar neck's window toward the nut. -->
     <string name="activities_music_lower_frets">番号の小さいフレットへ</string>
-    <!-- Moves the guitar neck's window up the neck. -->
     <string name="activities_music_higher_frets">番号の大きいフレットへ</string>
-    <!-- Which frets of the guitar neck show, like "Frets 1 to 4". -->
     <string name="activities_music_frets">%1$d〜%2$dフレット</string>
-    <!-- The thickest guitar string, read aloud. -->
     <string name="activities_music_string_low_e">低音のE弦</string>
-    <!-- The thinnest guitar string, read aloud. -->
     <string name="activities_music_string_high_e">高音のE弦</string>
-    <!-- A guitar string named by its open note, like "A string". -->
     <string name="activities_music_string">%1$s弦</string>
-    <!-- A guitar string left silent (muted). -->
     <string name="activities_music_not_played">鳴らさない</string>
-    <!-- A guitar string played open, with the note it sounds, like "Open, D". -->
     <string name="activities_music_open_string">開放弦、%1$s</string>
-    <!-- A fret on a guitar string, with the note it sounds, like "Fret 3, G". -->
     <string name="activities_music_fret">%1$dフレット、%2$s</string>
     <!-- For TalkBack: one string of a guitar shape, like "A string: Fret 3, C". -->
     <string name="activities_music_string_position">%1$s：%2$s</string>
-    <!-- The title of a melody that has none. -->
     <string name="activities_music_melody">メロディー</string>
-    <!-- For TalkBack: the choice between showing the music as a staff or as guitar tab. -->
     <string name="activities_music_show_as">楽譜の表示形式</string>
     <!-- Music written on the five-line staff. -->
     <string name="activities_music_staff">五線譜</string>
     <!-- Guitar tablature: music written as fret numbers on the guitar's strings. -->
     <string name="activities_music_tab">タブ譜</string>
     <string name="activities_music_play_melody">メロディーを再生する</string>
-    <!-- Stops the melody playing. -->
     <string name="activities_music_stop">停止</string>
-    <!-- Which bar of the melody is playing, like "Bar 2 of 4". -->
     <string name="activities_music_bar_of">%1$d小節目（全%2$d小節）</string>
     <!-- How many bars the melody has, like "4 bars". -->
     <plurals name="activities_music_bars">
@@ -186,9 +154,7 @@
     <string name="activities_music_tempo">テンポ：%1$s</string>
     <!-- Beats per minute, like "80 bpm". -->
     <string name="activities_music_bpm">%1$d拍/分</string>
-    <!-- For TalkBack: one bar of the melody and its notes, like "Bar 1: E, E, F, G." -->
     <string name="activities_music_bar_notes">%1$d小節目：%2$s。</string>
-    <!-- The rhythm's tempo while one round plays, like "90 beats a minute · Round 1 of 2". -->
     <string name="activities_music_rhythm_round" tools:ignore="PluralsCandidate">毎分%1$d拍・%2$dラウンド目（全%3$dラウンド）</string>
     <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->
     <plurals name="activities_music_rhythm_rounds">
@@ -198,45 +164,35 @@
     <plurals name="activities_music_rhythm_description">
         <item quantity="other">%1$dステップのリズムで、%2$dステップごとに拍があります。拍ごとのクリック音を聞きながら、ステップ%3$sでタップしてください。</item>
     </plurals>
-    <!-- The legend for the rhythm's steps to tap. -->
     <string name="activities_music_rhythm_hits">タップする位置</string>
-    <!-- The legend for a tap that came on time. -->
     <string name="activities_music_on_time">タイミングが合った</string>
-    <!-- The legend for a tap that came too early or too late. -->
     <string name="activities_music_early_or_late">早い・遅い</string>
-    <!-- On the tap pad while the count-in clicks play. -->
     <string name="activities_music_get_ready">用意…</string>
-    <!-- The tap pad's label. -->
     <string name="activities_music_tap_here">ここをタップする</string>
-    <!-- Under the tap pad when a keyboard is attached. -->
     <string name="activities_music_or_space">またはスペースキーを押す</string>
-    <!-- Plays one round of the rhythm with its clicks before the learner taps. -->
     <string name="activities_music_listen_first">まず聞く</string>
     <string name="activities_music_try_again">もう一度試す</string>
     <string name="activities_music_start_tapping">タップを始める</string>
-    <!-- Measures again how late this device plays sound. -->
     <string name="activities_music_check_sound_again">音の遅れをもう一度確認する</string>
     <!-- How many of the rhythm's taps came on time, like "8 of 10 taps on time." The count is the total. -->
     <plurals name="activities_music_taps_on_time">
         <item quantity="other">タイミングが合ったタップは%1$d回でした（全%2$d回）。</item>
     </plurals>
-    <!-- The tap furthest off, like "Tap 3 came 40 ms early". The first value is which tap, counted from 1. -->
+    <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_early">%1$s回目のタップは%2$dミリ秒早かったです。</string>
-    <!-- The tap furthest off, like "Tap 3 came 40 ms late". The first value is which tap, counted from 1. -->
+    <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_late">%1$s回目のタップは%2$dミリ秒遅れました。</string>
-    <!-- Which tap was missed, counted from 1, like "Tap 3 was missed." -->
+    <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_missed">%1$s回目のタップがありませんでした。</string>
     <!-- Taps that matched none of the rhythm's steps. -->
     <plurals name="activities_music_extra_taps">
         <item quantity="other">余分なタップが%d回ありました。</item>
     </plurals>
-    <!-- The title of the one-time check of how late this device plays sound. -->
     <string name="activities_music_sound_check_title">音のタイミングを調整</string>
     <plurals name="activities_music_sound_check_intro">
         <item quantity="other">スピーカーやヘッドホンでは、音が少し遅れることがあります。%1$d回のクリック音に合わせてタップして、タイミングを調整してください。</item>
     </plurals>
     <string name="activities_music_sound_check_listen">クリック音を聞いてください…</string>
-    <!-- Which click to tap with now, like "Tap with each click · 2 of 6". -->
     <string name="activities_music_sound_check_tap">クリック音に合わせてタップ・%1$d/%2$d</string>
     <string name="activities_music_sound_check_failed">クリック音に合うタップを十分に確認できませんでした。もう一度、音が鳴るたびにタップしてください。</string>
     <string name="activities_music_sound_check_done">準備ができました。</string>

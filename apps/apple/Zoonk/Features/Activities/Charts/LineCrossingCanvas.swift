@@ -232,8 +232,7 @@ struct LineCrossingCanvas: View {
     return ChartsHandle(tint: index == 0 ? .vizHighlight : .vizSecondary, isEnabled: !isChecked)
       .chartsAdjustable(
         label: Text(
-          "Move the line \(field.label)", tableName: "ActivitiesCharts",
-          comment: "A line's handle on a two-line chart"),
+          "Move the line \(field.label)", tableName: "ActivitiesCharts"),
         value: [movedText(field, offset: offset), changes].joinedSentences(), isEnabled: !isChecked
       ) { steps in
         move(field.id, to: offset + Double(steps) * range.step)
@@ -299,8 +298,18 @@ struct LineCrossingCanvas: View {
   /// An axis's label is a name, not a sentence's subject, so each change is its label and a value.
   private func changeWords(_ axisLabel: String, _ change: LineCrossingModel.Change) -> String {
     switch change {
-    case .up: String(localized: "\(axisLabel): up", table: "ActivitiesCharts")
-    case .down: String(localized: "\(axisLabel): down", table: "ActivitiesCharts")
+    case .up:
+      String(
+        localized: "\(axisLabel): up", table: "ActivitiesCharts",
+        comment:
+          "How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move."
+      )
+    case .down:
+      String(
+        localized: "\(axisLabel): down", table: "ActivitiesCharts",
+        comment:
+          "How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move."
+      )
     case .same: String(localized: "\(axisLabel): no change", table: "ActivitiesCharts")
     }
   }
@@ -344,15 +353,14 @@ struct LineCrossingCanvas: View {
     let lines = String(
       localized:
         "A chart of two lines, \(fields.lines.first?.label ?? "") and \(fields.lines.last?.label ?? ""), with \(fields.yLabel) against \(fields.xLabel).",
-      table: "ActivitiesCharts", comment: "A two-line chart, for VoiceOver")
+      table: "ActivitiesCharts")
 
     let state =
       isMoved
       ? fields.lines.map { movedText($0, offset: offsets[$0.id] ?? 0) } + [changes]
       : [
         String(
-          localized: "Neither line has moved yet.", table: "ActivitiesCharts",
-          comment: "A two-line chart before a move, for VoiceOver")
+          localized: "Neither line has moved yet.", table: "ActivitiesCharts")
       ]
 
     return ([lines] + state).joinedSentences()
@@ -455,27 +463,22 @@ extension LineCrossingFields {
   func movedText(_ line: LineCrossingFields.Line, offset: Double) -> String {
     guard offset != 0 else {
       return String(
-        localized: "\(line.label) hasn't moved.", table: "ActivitiesCharts",
-        comment: "A line on a two-line chart that wasn't moved")
+        localized: "\(line.label) hasn't moved.", table: "ActivitiesCharts")
     }
 
     switch LineCrossingModel.direction(of: offset, axis: axis) {
     case .right:
       return String(
-        localized: "\(line.label) moved right.", table: "ActivitiesCharts",
-        comment: "A line moved right on a chart")
+        localized: "\(line.label) moved right.", table: "ActivitiesCharts")
     case .left:
       return String(
-        localized: "\(line.label) moved left.", table: "ActivitiesCharts",
-        comment: "A line moved left on a chart")
+        localized: "\(line.label) moved left.", table: "ActivitiesCharts")
     case .up:
       return String(
-        localized: "\(line.label) moved up.", table: "ActivitiesCharts",
-        comment: "A line moved up on a chart")
+        localized: "\(line.label) moved up.", table: "ActivitiesCharts")
     case .down:
       return String(
-        localized: "\(line.label) moved down.", table: "ActivitiesCharts",
-        comment: "A line moved down on a chart")
+        localized: "\(line.label) moved down.", table: "ActivitiesCharts")
     }
   }
 }

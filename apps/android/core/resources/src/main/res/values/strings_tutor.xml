@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Before the buddy is known. -->
     <string name="tutor_your_buddy">Your buddy</string>
     <string name="tutor_ask">Ask %1$s</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
@@ -13,6 +12,9 @@
     <string name="tutor_ask_answer">Ask %1$s about your answer</string>
     <string name="tutor_ask_question">Ask %1$s about this question</string>
     <string name="tutor_ask_screen">Ask %1$s about this screen</string>
+    <string name="tutor_ask_call">Ask %1$s about this call</string>
+    <string name="tutor_ask_speaking_mock">Ask %1$s about this speaking mock</string>
+    <string name="tutor_ask_task">Ask %1$s about this task</string>
 
     <string name="tutor_description_answer">Ask about your answer</string>
     <string name="tutor_description_step">Ask about this screen</string>
@@ -23,6 +25,9 @@
     <string name="tutor_description_subject">Ask questions about this subject</string>
     <string name="tutor_description_module">Ask questions about this module</string>
     <string name="tutor_description_item">Ask about this question</string>
+    <string name="tutor_description_call">Ask questions about this call</string>
+    <string name="tutor_description_speaking_mock">Ask questions about this speaking mock</string>
+    <string name="tutor_description_task">Ask questions about this task</string>
     <string name="tutor_close">Close questions</string>
     <!-- Heads the study buddy's panel with what the learner is asking about: a question, a lesson's title or the title of a lesson screen. -->
     <string name="tutor_quote">About “%1$s”</string>
@@ -38,11 +43,12 @@
     <string name="tutor_about_subject">About this subject</string>
     <string name="tutor_about_module">About this module</string>
     <string name="tutor_about_question">About this question</string>
+    <string name="tutor_about_call">About this call</string>
+    <string name="tutor_about_speaking_mock">About this speaking mock</string>
+    <string name="tutor_about_task">About this task</string>
 
-    <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="tutor_empty_ai">%1$s is an AI study buddy and can make mistakes.</string>
     <string name="tutor_guest_title">Create a free account to ask questions</string>
-    <!-- Loading the written chat with the learner's buddy. Not a speaking call. -->
     <string name="tutor_loading">Loading the conversation…</string>
 
     <string name="tutor_get_answer">Get answer</string>
@@ -50,6 +56,7 @@
     <string name="tutor_answer_failed">We couldn\'t finish this answer.</string>
     <string name="tutor_check_again">Check again</string>
     <string name="tutor_no_answer">No answer available.</string>
+    <!-- The study buddy is writing its answer; it speaks as "I". -->
     <string name="tutor_thinking">Thinking…</string>
     <string name="tutor_load_earlier">Load earlier questions</string>
     <string name="tutor_load_earlier_failed">Couldn\'t load earlier questions. Try again.</string>
@@ -76,6 +83,15 @@
     <string name="tutor_suggest_subject_cover">Does my plan cover all of it?</string>
     <string name="tutor_suggest_item_asking">What is this question asking?</string>
     <string name="tutor_suggest_item_idea">What idea is this question about?</string>
+    <!-- A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for. -->
+    <string name="tutor_suggest_call_goals">Why didn\'t I get every goal across?</string>
+    <!-- A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better. -->
+    <string name="tutor_suggest_call_fix">How else could I say it?</string>
+    <!-- A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning. -->
+    <string name="tutor_suggest_call_word">How do I say “%1$s”?</string>
+    <string name="tutor_suggest_call_next">What should I practice next?</string>
+    <string name="tutor_suggest_call_approach">How could I approach this situation?</string>
+    <string name="tutor_suggest_estimate">Why did I get this estimate?</string>
     <string name="tutor_suggest_simpler">Explain it more simply</string>
     <string name="tutor_suggest_deeper">I want to go deeper</string>
     <string name="tutor_suggest_example">Give me another example</string>
@@ -86,7 +102,6 @@
     <string name="tutor_link_open">Open link</string>
     <!-- Under a buddy answer whose link to a step of the day no longer opens: the step was done, skipped or taken off the plan since -->
     <string name="tutor_step_closed">This step isn\'t available anymore.</string>
-    <!-- Under a buddy answer whose link to a step of the day didn't open -->
     <string name="tutor_step_open_failed">We couldn\'t open this step. Try again.</string>
 
     <string name="tutor_offer_open">Open</string>
@@ -97,7 +112,6 @@
     <string name="tutor_offer_start_goal">Start a new goal</string>
     <!-- The goal the learner may start, in quotes. -->
     <string name="tutor_offer_goal">“%1$s”</string>
-    <!-- On that card when the free plan doesn't let the learner start another goal now: the lock can come from the goals they follow at the same time or from the new goals they started recently, so it names neither. Plus is the name of Zoonk's paid plan, not the word "more". -->
     <string name="tutor_offer_goal_gate">Starting another goal needs a subscription</string>
     <string name="tutor_offer_catalog_course">A ready course in the catalog</string>
     <string name="tutor_offer_chapter_test">Test: %1$s</string>
@@ -108,7 +122,6 @@
     <string name="tutor_offer_take_test">Take the test</string>
     <string name="tutor_offer_choose_focus">Choose where to focus</string>
     <string name="tutor_offer_choose_focus_description">Find which subjects should get more of your study time.</string>
-    <!-- %1$s is the character's name, %2$s their role, like "a barista". -->
     <string name="tutor_offer_call_with">A short call out loud with %1$s, %2$s.</string>
     <string name="tutor_offer_call">A short call out loud, at your level.</string>
     <string name="tutor_offer_mock">Take a mock exam</string>
@@ -116,11 +129,11 @@
     <!-- Kinds of mock exam the learner can take: a full exam day, half an exam day or one subject. -->
     <string name="tutor_offer_mock_by_subject">Whenever you want: a full exam day, half a day or one subject</string>
     <string name="tutor_offer_mock_gate">Mock exams need a subscription</string>
-    <!-- Describes the essay practice Plus offers in the plan, not an instruction to the learner. -->
+    <!-- Describes how often essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_weekly">Practiced every week in your plan, each draft graded.</string>
-    <!-- Describes the essay practice Plus offers in the plan, not an instruction to the learner. -->
+    <!-- Describes how often essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_biweekly">Practiced every other week in your plan, each draft graded.</string>
-    <!-- Describes the essay practice Plus offers in the plan, not an instruction to the learner. -->
+    <!-- Describes how often essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Practiced in the final weeks before the exam, each draft graded.</string>
     <string name="tutor_offer_essay_gate">Essay practice needs a subscription</string>
     <string name="tutor_offer_mistakes">Mistakes notebook</string>
@@ -133,20 +146,17 @@
         <item quantity="other">Say %d words again</item>
     </plurals>
     <string name="tutor_offer_logbook">Logbook</string>
-    <!-- Describes the Logbook: what the learner did this week compared with the week before, and what comes next. -->
     <string name="tutor_offer_logbook_description">What you did this week next to the last, and what comes next.</string>
     <string name="tutor_offer_memory">Memory</string>
     <string name="tutor_offer_memory_description">See, correct or delete what your buddy remembers about you.</string>
     <string name="tutor_offer_stats">Statistics</string>
     <string name="tutor_offer_stats_description">Energy, belt, right answers and when you study best.</string>
-    <!-- A card offering a language as one country speaks it; %1$s is that variety, such as "Spanish (Argentina)". -->
+    <!-- {variety} is a language with a country, written as it reads inside a sentence, such as “Spanish (Mexico)”. -->
     <string name="tutor_offer_variety_description">Your buddy and practice calls use %1$s.</string>
-    <!-- Replaces the card's Apply button once the variety is saved; the learner can change it again from their plan. -->
     <string name="tutor_offer_variety_applied">Saved. You can change it in your plan.</string>
     <string name="tutor_offer_plus">Subscription</string>
     <string name="tutor_offer_plus_description">What it includes and its price.</string>
     <string name="tutor_offer_plus_subscribed">Your plan and its billing.</string>
-    <!-- Button that opens the Zoonk Plus page, with what Plus includes and its price. Not "see more". -->
     <string name="tutor_offer_manage">Manage</string>
 
     <string name="tutor_deepen_redo">Redo</string>
@@ -172,11 +182,10 @@
     <string name="tutor_plan_change_replaced">A newer suggestion replaced this one.</string>
     <string name="tutor_plan_change_failed">That didn\'t save. Try again.</string>
 
-    <!-- Above the questions asked that day, in the buddy's conversation. -->
     <string name="tutor_today">Today</string>
     <string name="tutor_yesterday">Yesterday</string>
     <string name="tutor_page_sign_up">Create a free account to start the conversation.</string>
-    <!-- A buddy's card offering to save where the learner lives; %1$s is the country's name in the reader's language, after the colon so it needs no article or case. -->
+    <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
     <string name="tutor_offer_home_country_title">Where you live: %1$s</string>
     <string name="tutor_offer_home_country_description">For new goals and your examples. It doesn\'t change the plans you already have.</string>
     <!-- {country} is a country's name. It always follows the colon, so it never needs an article or a case. -->
@@ -184,6 +193,5 @@
     <string name="tutor_offer_country_new_plan">We\'ll make a new plan for it. Finished lessons stay done.</string>
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Saved. Your new plan is getting ready, and you can keep studying.</string>
-    <!-- Replaces the where-you-live card's Save button once it's saved. -->
     <string name="tutor_offer_home_country_saved">Saved. You can change it in Preferences.</string>
 </resources>

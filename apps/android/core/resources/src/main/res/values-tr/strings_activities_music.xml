@@ -52,7 +52,7 @@
   "activities_music_play_then_pick": "16aaa9fbdddf53187a10f8ae82539ba95c59d28acd1edaf4592c3f891c85b939",
   "activities_music_rhythm_description": "09f4076fdc5d5c50976c7d8a9d9f8a1bb1d6172c6ffa9bf9280789c4dbbb0959",
   "activities_music_rhythm_hits": "5952aed8c33fac8c668785a105d088552eacd430c3b8105fb98d9708675f626a",
-  "activities_music_rhythm_round": "ec9a1ccfa66822ccdac800d81a4326d09e0b716ae0be592e7e31110592407091",
+  "activities_music_rhythm_round": "2119a7c2e45041aa3fa9883a80e316056538e10e06b23c609b9d342834063101",
   "activities_music_rhythm_rounds": "29e21d1d6c6fd3b167ccda2d8dea5c660d1d2d4c9bff080589d78077ead2aadb",
   "activities_music_same_chord_guitar": "7d931ee16f30155eaf0878a4610414059e163acfc48d8f4f9a7b1e5fc4409e90",
   "activities_music_same_notes_guitar": "bf25c9ef276b52243fced3def4b7236c2ba8031a3ad1eaf69514b9964607586b",
@@ -63,10 +63,10 @@
   "activities_music_sound_check_intro": "62a583b225717cd59a7d2ec8cbd035dc5340f3877d6a863db9887ad845c7b509",
   "activities_music_sound_check_listen": "3f56f23400356c7d4e89651f0530e6ac65e58133b2c166bc55d8ec1a9b1a2255",
   "activities_music_sound_check_start": "0eace99c42844543c5b21bc8628c12c19d19c144bb1e74efbdd9529a3fcf191d",
-  "activities_music_sound_check_tap": "e7a584cd6584e571a51560713c4d49ac02c906ab7d87e3f1b0c49ba86ad68c08",
+  "activities_music_sound_check_tap": "a82d9e42857cb9dbcb4701daf149e24e90b586e83bb6205c9c1fbe41635e19a7",
   "activities_music_sound_check_title": "61fb4073e72f2c3b820821aa1538a9984d5cac13f6696b4d27b63e3576a05465",
   "activities_music_sound_notes": "73ea87a55951f5b00c1ad16c4c246d7a2e3b97687d64bc88008fa29f3ea30a9e",
-  "activities_music_sound_unavailable": "7fbe52c684f05cd1bbebaee5491054ca9475b23835f8b2ea41e90007b00a686d",
+  "activities_music_sound_unavailable": "e04e4182cf3748e54792b43847316e0bd3d071d449da690e284cab6845025709",
   "activities_music_staff": "32aae5c5d5bac4abdd4eadf590a670b351303629c17e8f3a92cffcf0b8bd539a",
   "activities_music_start_tapping": "6e28f83d6a29ff0e369ff8c43a760c1dd0899e0829056941d09d6ee2aaabbbf3",
   "activities_music_stop": "f9eff1aa17e6e8fc70701459f24e0bb5ad902257f46d9ae692b0d122d520287d",
@@ -87,17 +87,12 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_music_badge_play_it">Çal</string>
-    <!-- Training the ear to recognize notes and chords by their sound. -->
     <string name="activities_music_badge_ear_training">Kulak eğitimi</string>
     <!-- Reading music while it plays. -->
     <string name="activities_music_badge_read_listen">Oku ve dinle</string>
-    <!-- Tapping a rhythm in time with the beat. -->
     <string name="activities_music_badge_tap_along">Ritme göre dokun</string>
-    <!-- A note name read aloud, like "F sharp". -->
     <string name="activities_music_note_sharp">%1$s diyez</string>
-    <!-- A note name read aloud, like "E flat". -->
     <string name="activities_music_note_flat">%1$s bemol</string>
-    <!-- A chord's name: its root note, then the chord's kind, like "C major". -->
     <string name="activities_music_chord_major">%1$s majör</string>
     <string name="activities_music_chord_minor">%1$s minör</string>
     <string name="activities_music_chord_augmented">%1$s artırılmış</string>
@@ -111,73 +106,46 @@
         <item quantity="one">%d nota</item>
         <item quantity="other">%d nota</item>
     </plurals>
-    <!-- Nothing is pressed on the instrument. -->
     <string name="activities_music_no_notes">Henüz nota yok</string>
-    <!-- For TalkBack: the notes the instrument plays now, like "On the keys: C, E flat, G". -->
     <string name="activities_music_on_the_keys">Tuşlardaki notalar: %1$s</string>
-    <!-- Plays the chord or notes to find by ear. -->
     <string name="activities_music_play_sound">Sesi çal</string>
     <string name="activities_music_play_then_pick">Sesi çal, sonra seç.</string>
     <string name="activities_music_legend_open">Perdeye basmadan çal</string>
     <string name="activities_music_legend_muted">Bu teli çalma</string>
     <string name="activities_music_your_notes">Notaların</string>
-    <!-- Plays the notes on the keys. -->
-    <!-- On a screen to find a sound by ear: shows the sound's notes as text instead, for the rest of the day. -->
     <string name="activities_music_cant_listen_now">Şu an dinleyemiyorum</string>
-    <!-- After "I can't listen now": goes back to finding sounds by ear. -->
     <string name="activities_music_can_listen_now">Artık dinleyebilirim</string>
-    <!-- The notes the sound plays, as text, like "The sound plays: C, G". -->
     <string name="activities_music_sound_notes">Çalınan notalar: %1$s</string>
-    <!-- Under an instrument when the device couldn't play sound. -->
-    <string name="activities_music_sound_unavailable">Ses çalınamadı. Yine de tüm notaları görebilirsin.</string>
-    <!-- For TalkBack: the piano keyboard's name. -->
+    <string name="activities_music_sound_unavailable">Ses yüklenemedi. Yine de tüm notaları görebilirsin.</string>
     <string name="activities_music_piano_keys">Piyano tuşları</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">%1$s ile %2$s aralığında bir piyano klavyesi. Basılan tuşlar: %3$s.</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, when the learner pressed no key, like "A piano keyboard from C to B. Nothing pressed." -->
     <string name="activities_music_piano_nothing_pressed">%1$s ile %2$s aralığında bir piyano klavyesi. Hiçbir tuşa basılmadı.</string>
-    <!-- For TalkBack: the guitar neck's name. -->
     <string name="activities_music_guitar_strings">Gitar telleri</string>
-    <!-- Above a guitar shape that plays the chord on the keys. -->
     <string name="activities_music_same_chord_guitar">Gitarda aynı akor</string>
-    <!-- Above a guitar shape that plays the notes on the keys. -->
     <string name="activities_music_same_notes_guitar">Gitarda aynı notalar</string>
-    <!-- Above a guitar shape that plays the right notes, after the check. -->
     <string name="activities_music_answer_on_guitar">Cevabı çalmanın bir yolu</string>
-    <!-- Under the piano when the pressed notes can't be played as one guitar shape. -->
     <string name="activities_music_no_hand_shape">Bu notalar gitarda tek bir el pozisyonuyla çalınamıyor.</string>
-    <!-- Moves the guitar neck's window toward the nut. -->
     <string name="activities_music_lower_frets">Daha düşük numaralı perdeler</string>
-    <!-- Moves the guitar neck's window up the neck. -->
     <string name="activities_music_higher_frets">Daha yüksek numaralı perdeler</string>
-    <!-- Which frets of the guitar neck show, like "Frets 1 to 4". -->
     <string name="activities_music_frets">Perdeler: %1$d–%2$d</string>
-    <!-- The thickest guitar string, read aloud. -->
     <string name="activities_music_string_low_e">Kalın mi teli</string>
-    <!-- The thinnest guitar string, read aloud. -->
     <string name="activities_music_string_high_e">İnce mi teli</string>
-    <!-- A guitar string named by its open note, like "A string". -->
     <string name="activities_music_string">%1$s teli</string>
-    <!-- A guitar string left silent (muted). -->
     <string name="activities_music_not_played">Çalınmıyor</string>
-    <!-- A guitar string played open, with the note it sounds, like "Open, D". -->
     <string name="activities_music_open_string">Boş tel, %1$s</string>
-    <!-- A fret on a guitar string, with the note it sounds, like "Fret 3, G". -->
     <string name="activities_music_fret">%1$d. perde, %2$s</string>
     <!-- For TalkBack: one string of a guitar shape, like "A string: Fret 3, C". -->
     <string name="activities_music_string_position">%1$s: %2$s</string>
-    <!-- The title of a melody that has none. -->
     <string name="activities_music_melody">Melodi</string>
-    <!-- For TalkBack: the choice between showing the music as a staff or as guitar tab. -->
     <string name="activities_music_show_as">Nota gösterimi</string>
     <!-- Music written on the five-line staff. -->
     <string name="activities_music_staff">Porte</string>
     <!-- Guitar tablature: music written as fret numbers on the guitar's strings. -->
     <string name="activities_music_tab">Gitar tabı</string>
     <string name="activities_music_play_melody">Melodiyi çal</string>
-    <!-- Stops the melody playing. -->
     <string name="activities_music_stop">Durdur</string>
-    <!-- Which bar of the melody is playing, like "Bar 2 of 4". -->
     <string name="activities_music_bar_of">Ölçü %1$d / %2$d</string>
     <!-- How many bars the melody has, like "4 bars". -->
     <plurals name="activities_music_bars">
@@ -188,9 +156,7 @@
     <string name="activities_music_tempo">Tempo: %1$s</string>
     <!-- Beats per minute, like "80 bpm". -->
     <string name="activities_music_bpm">Dakikada %1$d vuruş</string>
-    <!-- For TalkBack: one bar of the melody and its notes, like "Bar 1: E, E, F, G." -->
     <string name="activities_music_bar_notes">%1$d. ölçü: %2$s.</string>
-    <!-- The rhythm's tempo while one round plays, like "90 beats a minute · Round 1 of 2". -->
     <string name="activities_music_rhythm_round" tools:ignore="PluralsCandidate">Dakikada %1$d vuruş · Tur %2$d / %3$d</string>
     <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->
     <plurals name="activities_music_rhythm_rounds">
@@ -202,48 +168,38 @@
         <item quantity="one">%1$d adımlık bir ritim; her %2$d adımda bir vuruş var. Her vuruşta duyulan tık sesi eşliğinde %3$s numaralı adımlarda dokun.</item>
         <item quantity="other">%1$d adımlık bir ritim; her %2$d adımda bir vuruş var. Her vuruşta duyulan tık sesi eşliğinde %3$s numaralı adımlarda dokun.</item>
     </plurals>
-    <!-- The legend for the rhythm's steps to tap. -->
     <string name="activities_music_rhythm_hits">Ritim vuruşları</string>
-    <!-- The legend for a tap that came on time. -->
     <string name="activities_music_on_time">Zamanında</string>
-    <!-- The legend for a tap that came too early or too late. -->
     <string name="activities_music_early_or_late">Erken veya geç</string>
-    <!-- On the tap pad while the count-in clicks play. -->
     <string name="activities_music_get_ready">Hazırlan…</string>
-    <!-- The tap pad's label. -->
     <string name="activities_music_tap_here">Buraya dokun</string>
-    <!-- Under the tap pad when a keyboard is attached. -->
     <string name="activities_music_or_space">ya da boşluk tuşuna bas</string>
-    <!-- Plays one round of the rhythm with its clicks before the learner taps. -->
     <string name="activities_music_listen_first">Önce dinle</string>
     <string name="activities_music_try_again">Tekrar dene</string>
     <string name="activities_music_start_tapping">Dokunmaya başla</string>
-    <!-- Measures again how late this device plays sound. -->
     <string name="activities_music_check_sound_again">Ses gecikmesini tekrar kontrol et</string>
     <!-- How many of the rhythm's taps came on time, like "8 of 10 taps on time." The count is the total. -->
     <plurals name="activities_music_taps_on_time">
         <item quantity="one">%1$d/%2$d vuruş zamanında.</item>
         <item quantity="other">%1$d/%2$d vuruş zamanında.</item>
     </plurals>
-    <!-- The tap furthest off, like "Tap 3 came 40 ms early". The first value is which tap, counted from 1. -->
+    <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_early">%1$s. vuruş %2$d ms erken geldi.</string>
-    <!-- The tap furthest off, like "Tap 3 came 40 ms late". The first value is which tap, counted from 1. -->
+    <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_late">%1$s. vuruş %2$d ms geç geldi.</string>
-    <!-- Which tap was missed, counted from 1, like "Tap 3 was missed." -->
+    <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_missed">%1$s. vuruş kaçırıldı.</string>
     <!-- Taps that matched none of the rhythm's steps. -->
     <plurals name="activities_music_extra_taps">
         <item quantity="one">Fazladan %d vuruş.</item>
         <item quantity="other">Fazladan %d vuruş.</item>
     </plurals>
-    <!-- The title of the one-time check of how late this device plays sound. -->
     <string name="activities_music_sound_check_title">Sesi ayarla</string>
     <plurals name="activities_music_sound_check_intro">
         <item quantity="one">Hoparlör ve kulaklıklarda ses biraz gecikebilir. Dokunuşlarının zamanını doğru ölçebilmemiz için %1$d tık sesine eşlik ederek dokun.</item>
         <item quantity="other">Hoparlör ve kulaklıklarda ses biraz gecikebilir. Dokunuşlarının zamanını doğru ölçebilmemiz için %1$d tık sesine eşlik ederek dokun.</item>
     </plurals>
     <string name="activities_music_sound_check_listen">Tık seslerini dinle…</string>
-    <!-- Which click to tap with now, like "Tap with each click · 2 of 6". -->
     <string name="activities_music_sound_check_tap">Her tıkta dokun · %1$d / %2$d</string>
     <string name="activities_music_sound_check_failed">Yeterli sayıda vuruşu tık sesleriyle eşleştiremedik. Her tık sesinde dokunarak tekrar dene.</string>
     <string name="activities_music_sound_check_done">Her şey hazır.</string>

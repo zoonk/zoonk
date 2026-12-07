@@ -263,22 +263,21 @@ private struct RhythmGrid: View {
   private var legend: some View {
     Label {
       Text(
-        "Rhythm hits", tableName: "ActivitiesMusic",
-        comment: "Legend: the colored cells are the taps")
+        "Rhythm hits", tableName: "ActivitiesMusic")
     } icon: {
       RoundedRectangle(cornerRadius: 3).fill(.vizHighlight).frame(width: 10, height: 10)
     }
 
     Label {
       Text(
-        "On time", tableName: "ActivitiesMusic", comment: "Legend: a tap that landed on its beat")
+        "On time", tableName: "ActivitiesMusic")
     } icon: {
       Circle().fill(.success).frame(width: 10, height: 10)
     }
 
     Label {
       Text(
-        "Early or late", tableName: "ActivitiesMusic", comment: "Legend: a tap that missed its beat"
+        "Early or late", tableName: "ActivitiesMusic"
       )
     } icon: {
       Circle().fill(.warning).frame(width: 10, height: 10)
@@ -302,8 +301,7 @@ private struct RhythmControls: View {
       Button(action: onCalibrate) {
         Label {
           Text(
-            "Check the sound delay again", tableName: "ActivitiesMusic",
-            comment: "Runs the sound check again, for new headphones")
+            "Check the sound delay again", tableName: "ActivitiesMusic")
         } icon: {
           Image(systemName: "timer")
         }
@@ -317,7 +315,7 @@ private struct RhythmControls: View {
   private var buttons: some View {
     Button(action: onListen) {
       Label {
-        Text("Listen first", tableName: "ActivitiesMusic", comment: "Plays one round of the rhythm")
+        Text("Listen first", tableName: "ActivitiesMusic")
       } icon: {
         Image(systemName: "headphones")
       }
@@ -329,15 +327,13 @@ private struct RhythmControls: View {
       if hasTried {
         Label {
           Text(
-            "Try again", tableName: "ActivitiesMusic",
-            comment: "Runs the rhythm or the sound check again")
+            "Try again", tableName: "ActivitiesMusic")
         } icon: {
           Image(systemName: "arrow.counterclockwise")
         }
       } else {
         Text(
-          "Start tapping", tableName: "ActivitiesMusic",
-          comment: "Counts in a bar, then times the taps")
+          "Start tapping", tableName: "ActivitiesMusic")
       }
     }
 
@@ -390,15 +386,15 @@ private struct RhythmFeedback: View {
     case .early:
       return String(
         localized: "Tap \(tap) came \(ms) ms early.", table: "ActivitiesMusic",
-        locale: .appLanguage, comment: "The tap furthest off the beat came early")
+        locale: .appLanguage, comment: "A tap is one beat the learner taps in a rhythm activity.")
     case .late:
       return String(
         localized: "Tap \(tap) came \(ms) ms late.", table: "ActivitiesMusic",
-        locale: .appLanguage, comment: "The tap furthest off the beat came late")
+        locale: .appLanguage, comment: "A tap is one beat the learner taps in a rhythm activity.")
     case .missed:
       return String(
         localized: "Tap \(tap) was missed.", table: "ActivitiesMusic",
-        locale: .appLanguage, comment: "A beat of the rhythm got no tap")
+        locale: .appLanguage, comment: "A tap is one beat the learner taps in a rhythm activity.")
     case .onTime:
       return nil
     }
@@ -421,8 +417,7 @@ private struct RhythmCalibrationView: View {
       VStack(alignment: .leading, spacing: 16) {
         VStack(alignment: .leading, spacing: 4) {
           Text(
-            "Set up your sound", tableName: "ActivitiesMusic",
-            comment: "Title of the rhythm sound check"
+            "Set up your sound", tableName: "ActivitiesMusic"
           )
           .typeStyle(.body.weight(.semibold))
           .accessibilityAddTraits(.isHeader)
@@ -465,8 +460,7 @@ private struct RhythmCalibrationView: View {
         onDone(delay)
       } label: {
         Text(
-          "Continue", tableName: "ActivitiesMusic",
-          comment: "Keeps the measured sound delay and opens the rhythm")
+          "Continue", tableName: "ActivitiesMusic")
       }
       .buttonStyle(.mainAction)
       .controlSize(.large)
@@ -476,8 +470,7 @@ private struct RhythmCalibrationView: View {
       } label: {
         if case .done = phase {
           Text(
-            "Try again", tableName: "ActivitiesMusic",
-            comment: "Runs the rhythm or the sound check again")
+            "Try again", tableName: "ActivitiesMusic")
         } else {
           Text(
             "Start", tableName: "ActivitiesMusic",
@@ -489,8 +482,7 @@ private struct RhythmCalibrationView: View {
 
       Button(action: onSkip) {
         Text(
-          "Skip for now", tableName: "ActivitiesMusic",
-          comment: "Opens the rhythm without measuring the sound delay")
+          "Skip for now", tableName: "ActivitiesMusic")
       }
       .buttonStyle(.borderless)
       .controlSize(.large)
@@ -505,23 +497,20 @@ private struct RhythmCalibrationView: View {
     switch phase {
     case .countIn:
       String(
-        localized: "Listen to the clicks…", table: "ActivitiesMusic",
-        comment: "The sound check counts in")
+        localized: "Listen to the clicks…", table: "ActivitiesMusic")
     case .tapping(let click):
       String(
         localized:
-          "Tap with each click\u{00A0}· \(min(click, Rhythm.calibrationClicks)) of \(Rhythm.calibrationClicks)",
-        table: "ActivitiesMusic", locale: .appLanguage,
-        comment: "The sound check: which click of how many")
+          "Tap with each click · \(min(click, Rhythm.calibrationClicks)) of \(Rhythm.calibrationClicks)",
+        table: "ActivitiesMusic", locale: .appLanguage)
     case .done(nil):
       String(
         localized:
           "We couldn't match enough taps to the clicks. Try again, tapping with each one.",
-        table: "ActivitiesMusic", comment: "The sound check got too few taps")
+        table: "ActivitiesMusic")
     case .done:
       String(
-        localized: "All set.", table: "ActivitiesMusic",
-        comment: "The sound check measured the device's sound delay")
+        localized: "All set.", table: "ActivitiesMusic")
     case .idle:
       String(
         localized:

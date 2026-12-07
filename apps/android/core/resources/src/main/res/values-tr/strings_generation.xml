@@ -53,28 +53,24 @@
 }
 -->
 <resources>
-    <!-- Title when the updates of something being written stopped. -->
     <string name="generation_connection_lost">Bağlantı kesildi</string>
     <string name="generation_connection_lost_description">Güncellemeleri alamıyoruz. İşlem hâlâ sürüyor olabilir.</string>
-    <!-- Follows a run again after its updates stopped. -->
     <string name="generation_reconnect">Yeniden bağlan</string>
+    <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Bizden kaynaklanan bir sorun oluştu</string>
     <!-- A stopped lesson's line in a list. -->
     <string name="generation_failed_description">Bizden kaynaklanan bir sorun oluştu.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Tekrar dene</string>
-    <!-- Screen reader state of a step of a wait. -->
     <string name="generation_phase_pending">henüz başlamadı</string>
     <string name="generation_phase_active">hazırlanıyor</string>
     <string name="generation_phase_completed">tamamlandı</string>
     <string name="generation_phase_failed">burada kesildi</string>
-    <!-- A detail line while questions are written, with the question's number. -->
     <string name="generation_question_line">%1$d. soruyu hazırlıyoruz…</string>
     <string name="generation_question_review">Cevapları kontrol ediyoruz…</string>
     <string name="generation_goal">Hedefini inceliyoruz</string>
     <string name="generation_goal_line_1">Cevaplarını okuyoruz…</string>
     <string name="generation_goal_line_2">Ne kadar ayrıntıya gireceğimize karar veriyoruz…</string>
-    <!-- A step that only runs for a plan built from the learner's own material. -->
     <string name="generation_notice">Materyalini okuyoruz</string>
     <string name="generation_notice_line_1">İçerdiği konuları belirliyoruz…</string>
     <string name="generation_notice_line_2">Konuları materyaldeki sıraya koyuyoruz…</string>
@@ -83,7 +79,6 @@
     <string name="generation_skills_line_2">Becerileri sıraya koyuyoruz…</string>
     <string name="generation_skills_line_3">Önemli bir şeyin eksik kalmadığını kontrol ediyoruz…</string>
     <string name="generation_writing_prompt">Sorunu hazırlıyoruz</string>
-    <!-- The wait while a typed goal is read. -->
     <string name="generation_understanding">Hedefini inceliyoruz</string>
     <string name="generation_understanding_read">Hedefini inceliyoruz</string>
     <string name="generation_understanding_read_line_1">Yazdıklarını okuyoruz…</string>
@@ -91,9 +86,7 @@
     <string name="generation_understanding_read_line_3">Sınav mı, dil mi yoksa konu mu olduğunu kontrol ediyoruz…</string>
     <string name="generation_understanding_dates">Sınav tarihlerini kontrol ediyoruz</string>
     <string name="generation_understanding_dates_line_1">Sınav takvimine bakıyoruz…</string>
-    <!-- Shown while reading an exam's calendar. "Your year" is the year the learner takes the exam. -->
     <string name="generation_understanding_dates_line_2">Sınava gireceğin yılın sınav takvimini buluyoruz…</string>
-    <!-- The wait while a plan is built. -->
     <string name="generation_curriculum">Planını hazırlıyoruz</string>
     <string name="generation_curriculum_plan">Planını günlük düzenine uyarlıyoruz</string>
     <string name="generation_curriculum_plan_line_1">Hedefine uygun dersler buluyoruz…</string>
@@ -102,12 +95,10 @@
     <string name="generation_placement">Testini hazırlıyoruz</string>
     <string name="generation_placement_questions">Sorularını hazırlıyoruz</string>
     <string name="generation_placement_questions_line">Sorularla ölçeceğimiz becerileri seçiyoruz…</string>
-    <!-- The wait while the first day of a plan is prepared. -->
     <string name="generation_first_lesson">İlk gününü hazırlıyoruz</string>
     <string name="generation_first_lesson_day">İlk gününü planlıyoruz</string>
     <string name="generation_first_lesson_day_line_1">Hedefine uygun dersler buluyoruz…</string>
     <string name="generation_first_lesson_day_line_2">Nereden başlayacağını seçiyoruz…</string>
-    <!-- The wait while a language's level test questions are written. -->
     <string name="generation_level_test">Seviye tespit testini hazırlıyoruz</string>
     <string name="generation_level_test_bank">Soruları hazırlıyoruz</string>
     <string name="generation_level_test_bank_line_1">Başlangıçtan ileri seviyeye kadar metinler seçiyoruz…</string>

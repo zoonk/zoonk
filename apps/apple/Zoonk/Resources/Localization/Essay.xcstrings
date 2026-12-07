@@ -1709,64 +1709,6 @@
         }
       }
     },
-    "Check what kind of text the question asks for, and write that." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüfe, welche Textform gefragt ist, und schreibe deinen Text in dieser Form."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprueba qué tipo de texto pide la pregunta y escribe uno de ese tipo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifie quel type de texte est demandé et rédige-le."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controlla quale tipo di testo richiede la domanda e scrivilo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "問題で求められている文章の種類を確認し、その形式で書きましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문제에서 요구하는 글의 형식을 확인하고, 그 형식에 맞춰 써 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprawdź, jakiej formy tekstu wymaga polecenie, i napisz tekst w tej formie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confira que tipo de texto a questão pede e escreva nesse formato."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorunun istediği metin türünü kontrol et ve o türde yaz."
-          }
-        }
-      }
-    },
     "Comments" : {
       "comment" : "The criteria comments sheet",
       "localizations" : {
@@ -2230,64 +2172,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seçim yapmana bağlı: %@"
-          }
-        }
-      }
-    },
-    "Develop each point the question asks for until you reach it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Führe jeden gefragten Punkt so weit aus, bis du die Mindestlänge erreichst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desarrolla cada punto que pide la pregunta hasta alcanzar la extensión mínima."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Développe chaque point demandé jusqu’à atteindre la longueur minimale."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sviluppa ogni punto richiesto dalla domanda fino a raggiungere la lunghezza minima."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "問題で求められている各ポイントを、必要な長さに達するまで詳しく書きましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문제에서 요구한 각 항목을 충분히 풀어 써 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozwiń każdy punkt z polecenia, aż osiągniesz wymaganą długość."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desenvolva cada ponto pedido na questão até atingir o mínimo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorunun istediği her noktayı, istenen uzunluğa ulaşana kadar geliştir."
           }
         }
       }
@@ -4044,6 +3928,65 @@
         }
       }
     },
+    "not counted" : {
+      "comment" : "Beside the criteria of a written answer the exam scores zero for breaking one of its rules: the criteria don't count toward the score.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht gewertet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non pris en compte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non conteggiati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スコアに含まれません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "점수에 반영되지 않음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nie wlicza się do wyniku"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "não contabilizados"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puana dahil değil"
+          }
+        }
+      }
+    },
     "Not saved yet. It's kept on this device." : {
       "localizations" : {
         "de" : {
@@ -4628,64 +4571,6 @@
         }
       }
     },
-    "Remove names, signatures and marks that aren't part of the answer." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entferne Namen, Unterschriften und Zeichen, die nicht zur Antwort gehören."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quita los nombres, las firmas y las marcas que no formen parte de la respuesta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprime les noms, signatures et marques qui ne font pas partie de la réponse."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elimina nomi, firme e segni che non fanno parte della risposta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答に関係のない名前、署名、印を取り除きましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "답안에 필요하지 않은 이름, 서명, 표시를 지우세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usuń imiona i nazwiska, podpisy oraz oznaczenia, które nie są częścią odpowiedzi."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remova nomes, assinaturas e marcas que não fazem parte da resposta."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevabın parçası olmayan adları, imzaları ve işaretleri kaldır."
-          }
-        }
-      }
-    },
     "Report" : {
       "comment" : "Reports a save that keeps failing",
       "localizations" : {
@@ -4741,64 +4626,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bildir"
-          }
-        }
-      }
-    },
-    "Reread the question and write about what it asks." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lies die Frage noch einmal und schreibe, worum es darin geht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vuelve a leer la pregunta y escribe sobre lo que pide."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Relis la question et réponds à ce qui est demandé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rileggi la domanda e scrivi quello che ti chiede."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "問題を読み直し、求められていることについて書きましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문제를 다시 읽고, 요구하는 내용에 대해 써 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przeczytaj polecenie jeszcze raz i napisz o tym, o co w nim pyta."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Releia a questão e escreva sobre o que ela pede."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Soruyu yeniden oku ve istediği konu hakkında yaz."
           }
         }
       }
@@ -5213,64 +5040,6 @@
         }
       }
     },
-    "Start with the points the question asks for." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fang mit den Punkten an, nach denen die Frage fragt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empieza por los puntos que pide la pregunta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commence par les points demandés dans la question."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizia dai punti richiesti dalla domanda."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "問題で求められているポイントから書き始めましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "문제에서 요구한 항목부터 써 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zacznij od punktów, o które pyta polecenie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comece pelos pontos pedidos na questão."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorunun istediği noktalarla başla."
-          }
-        }
-      }
-    },
     "Still grading. This is taking longer than usual." : {
       "comment" : "Grading is slow",
       "localizations" : {
@@ -5442,64 +5211,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Destek metni"
-          }
-        }
-      }
-    },
-    "Take the support text as a starting point, not as your answer." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutze den Hilfstext als Ausgangspunkt, nicht als deine Antwort."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa el texto de apoyo como punto de partida, no como respuesta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prends le texte fourni comme point de départ, pas comme réponse."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa il testo di supporto come punto di partenza, non come risposta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "参考文を出発点にして、自分の回答としてそのまま使わないようにしましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "참고 자료는 답안 대신 쓰지 말고, 글을 시작할 때 참고해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Potraktuj tekst pomocniczy jako punkt wyjścia, a nie gotową odpowiedź."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use o texto de apoio como ponto de partida, não como resposta."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destek metnini cevabın olarak değil, başlangıç noktası olarak kullan."
           }
         }
       }

@@ -234,6 +234,7 @@ struct GoalEntrySections<Attach: View, Attached: View, Attachment: View>: View {
       }
       .padding(12)
       .inputPanel(isFocused: isFocused)
+      .layoutBlock(.card)
       .keepsOffFold()
       .onChange(of: materialDraft?.wrappedValue.isAdding ?? false) { _, isAdding in
         if !isAdding {

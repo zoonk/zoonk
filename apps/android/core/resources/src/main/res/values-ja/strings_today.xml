@@ -13,6 +13,7 @@
   "study_block_skip_lesson": "1b0276f3b780977e59ddc64c3e1a399f1779a34cda3563b539a13ed9084a13c3",
   "study_block_skip_practice": "8837e0f9939ba72c41542aa0c78b143e8ee64fdee8b45be700e5bacb70c7c37f",
   "study_block_skip_review": "0050eda7276cd38e1cefe8038bd0f5e2aa92f270a2b6dc6e3bd677764bb93a7e",
+  "study_block_skip_unit_call": "e2537eca82c9c34a7be05889cbff0f6c88d2db925484d2ff5929adea5f4dfe0d",
   "study_block_skip_writing": "f468f7ac0979faeedf9a112cc1e3715c186f242f2e9371df7bdcf98f584c8e15",
   "today_add_to_today": "e21ce5ced929be13ad467642633438ce4a22f6ce73186ddac20a956820c832a6",
   "today_adjust_your_plan": "684f1009cff9709514d76f5fddcd34201ef45bb7b1fd1b34437847a78f472a6e",
@@ -353,6 +354,8 @@
     <string name="study_block_skip_review">今日はこの復習をスキップ</string>
     <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
     <string name="study_block_skip_writing">今日はこのライティングをスキップ</string>
+    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
+    <string name="study_block_skip_unit_call">この会話練習をスキップ</string>
     <string name="study_block_put_back">今日の予定に戻す</string>
     <string name="today_step_more_options">%1$sのその他のオプション</string>
     <string name="today_nothing_left">今日の学習はもうありません</string>

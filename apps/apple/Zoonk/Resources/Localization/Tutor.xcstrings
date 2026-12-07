@@ -724,7 +724,6 @@
       }
     },
     "A newer suggestion replaced this one." : {
-      "comment" : "A newer plan change replaced this one",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -841,7 +840,6 @@
       }
     },
     "A short call out loud with %@, %@." : {
-      "comment" : "The buddy offers a practice call; the arguments are who the learner talks to",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -906,7 +904,6 @@
       }
     },
     "A short call out loud, at your level." : {
-      "comment" : "The buddy offers a practice call",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1023,8 +1020,65 @@
         }
       }
     },
+    "About this call" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu diesem Gespräch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre esta llamada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de cet appel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questa conversazione di allenamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この会話について"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 통화 관련"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tej rozmowie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre esta conversa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sohbet hakkında"
+          }
+        }
+      }
+    },
     "About this chapter" : {
-      "comment" : "Above a question to the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1083,7 +1137,6 @@
       }
     },
     "About this lesson" : {
-      "comment" : "Above a question to the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1142,7 +1195,6 @@
       }
     },
     "About this mock exam" : {
-      "comment" : "Above a question to the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1259,7 +1311,6 @@
       }
     },
     "About this part" : {
-      "comment" : "Above a question to the buddy: one lesson screen",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1318,7 +1369,6 @@
       }
     },
     "About this question" : {
-      "comment" : "Above a question to the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1376,8 +1426,65 @@
         }
       }
     },
+    "About this speaking mock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu dieser mündlichen Probeprüfung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre este simulacro de expresión oral"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de cet examen blanc d’expression orale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulla simulazione orale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このスピーキング模試について"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 말하기 모의고사 관련"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tym egzaminie próbnym z mówienia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre este simulado de Conversação"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu konuşma deneme sınavı hakkında"
+          }
+        }
+      }
+    },
     "About this subject" : {
-      "comment" : "Above a question to the buddy about a subject of the learner's exam",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1435,8 +1542,65 @@
         }
       }
     },
+    "About this task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu dieser Aufgabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre esta tarea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de cette tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questo compito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このタスクについて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 과제 관련"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tym zadaniu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre esta tarefa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bölüm hakkında"
+          }
+        }
+      }
+    },
     "About your answer" : {
-      "comment" : "Above a question to the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1553,7 +1717,6 @@
       }
     },
     "About your plan" : {
-      "comment" : "Above a question to the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1612,7 +1775,6 @@
       }
     },
     "Apply" : {
-      "comment" : "Applies a plan change the buddy proposed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1671,7 +1833,6 @@
       }
     },
     "Ask %@" : {
-      "comment" : "Opens the buddy's panel; the argument is the buddy's name\nTitle of the buddy's panel; the argument is the buddy's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1729,8 +1890,65 @@
         }
       }
     },
+    "Ask %@ about this call" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frag %@ etwas zu diesem Gespräch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntarle a %@ sobre esta llamada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à %@ à propos de cet appel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi a %@ della conversazione di allenamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@にこの会話について質問する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님에게 이 통화에 대해 질문하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj %@ o tę rozmowę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunte para %@ sobre esta conversa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ile bu sohbet hakkında konuş"
+          }
+        }
+      }
+    },
     "Ask %@ about this chapter" : {
-      "comment" : "Ask button for VoiceOver; the argument is the buddy's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1789,7 +2007,6 @@
       }
     },
     "Ask %@ about this mock exam" : {
-      "comment" : "Ask button for VoiceOver; the argument is the buddy's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1906,7 +2123,6 @@
       }
     },
     "Ask %@ about this question" : {
-      "comment" : "Ask button for VoiceOver; the argument is the buddy's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1965,7 +2181,6 @@
       }
     },
     "Ask %@ about this screen" : {
-      "comment" : "Ask button for VoiceOver; the argument is the buddy's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2023,8 +2238,65 @@
         }
       }
     },
+    "Ask %@ about this speaking mock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frag %@ etwas zu dieser mündlichen Probeprüfung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntarle a %@ sobre este simulacro de expresión oral"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à %@ à propos de cet examen blanc d’expression orale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi a %@ della simulazione orale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@にこのスピーキング模試について質問する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님에게 이 말하기 모의고사에 대해 질문하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj %@ o ten egzamin próbny z mówienia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunte para %@ sobre este simulado de Conversação"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ile bu konuşma deneme sınavı hakkında konuş"
+          }
+        }
+      }
+    },
     "Ask %@ about this subject" : {
-      "comment" : "Ask button for VoiceOver; the argument is the buddy's name, and the subject is one of the learner's exam",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2082,8 +2354,65 @@
         }
       }
     },
+    "Ask %@ about this task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frag %@ etwas zu dieser Aufgabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntarle a %@ sobre esta tarea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à %@ à propos de cette tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi a %@ di questo compito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@にこのタスクについて質問する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님에게 이 과제에 대해 질문하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapytaj %@ o to zadanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunte para %@ sobre esta tarefa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ile bu bölüm hakkında konuş"
+          }
+        }
+      }
+    },
     "Ask %@ about your answer" : {
-      "comment" : "Ask button for VoiceOver; the argument is the buddy's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2266,7 +2595,6 @@
       }
     },
     "Ask about this question" : {
-      "comment" : "What the buddy's panel is about: a practice question",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2325,7 +2653,6 @@
       }
     },
     "Ask about this screen" : {
-      "comment" : "What the buddy's panel is about: the lesson screen in view",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2384,7 +2711,6 @@
       }
     },
     "Ask about your answer" : {
-      "comment" : "What the buddy's panel is about: a checked answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2442,8 +2768,65 @@
         }
       }
     },
+    "Ask questions about this call" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen zu diesem Gespräch stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer preguntas sobre esta llamada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poser des questions sur cet appel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai domande su questa conversazione di allenamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この会話について質問する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 통화에 대해 질문하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pytania o tę rozmowę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faça perguntas sobre esta conversa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sohbet hakkında sorular sor"
+          }
+        }
+      }
+    },
     "Ask questions about this chapter" : {
-      "comment" : "What the buddy's panel is about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2502,7 +2885,6 @@
       }
     },
     "Ask questions about this lesson" : {
-      "comment" : "What the buddy's panel is about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2561,7 +2943,6 @@
       }
     },
     "Ask questions about this mock exam" : {
-      "comment" : "What the buddy's panel is about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2677,8 +3058,65 @@
         }
       }
     },
+    "Ask questions about this speaking mock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen zu dieser mündlichen Probeprüfung stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer preguntas sobre este simulacro de expresión oral"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poser des questions sur cet examen blanc d’expression orale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai domande su questa simulazione orale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このスピーキング模試について質問する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 말하기 모의고사에 대해 질문하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pytania o ten egzamin próbny z mówienia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faça perguntas sobre este simulado de Conversação"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu konuşma deneme sınavı hakkında sorular sor"
+          }
+        }
+      }
+    },
     "Ask questions about this subject" : {
-      "comment" : "What the buddy's panel is about: a subject of the learner's exam",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2736,8 +3174,65 @@
         }
       }
     },
+    "Ask questions about this task" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen zu dieser Aufgabe stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer preguntas sobre esta tarea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poser des questions sur cette tâche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai domande su questo compito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このタスクについて質問する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 과제에 대해 질문하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pytania o to zadanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faça perguntas sobre esta tarefa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bölüm hakkında sorular sor"
+          }
+        }
+      }
+    },
     "Ask questions about your plan" : {
-      "comment" : "What the buddy's panel is about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2796,7 +3291,6 @@
       }
     },
     "Asking questions needs a subscription" : {
-      "comment" : "A free learner's question to their buddy needs a subscription",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2913,7 +3407,6 @@
       }
     },
     "Calls are paused for everyone right now. Try again later." : {
-      "comment" : "The buddy offers a practice call while calls are paused for everyone",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3031,7 +3524,6 @@
       }
     },
     "Change my plan" : {
-      "comment" : "Applies a plan change the buddy proposed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3090,7 +3582,6 @@
       }
     },
     "Check again" : {
-      "comment" : "Reads an answer being written elsewhere again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3149,7 +3640,6 @@
       }
     },
     "Choose" : {
-      "comment" : "Opens choosing a mock exam",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3208,7 +3698,6 @@
       }
     },
     "Choose where to focus" : {
-      "comment" : "The buddy offers choosing the plan's focus",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3267,7 +3756,6 @@
       }
     },
     "Couldn't load earlier messages. Try again." : {
-      "comment" : "Earlier messages of the conversation couldn't be read",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3385,7 +3873,6 @@
       }
     },
     "Create a free account" : {
-      "comment" : "Opens sign-up from the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3444,7 +3931,6 @@
       }
     },
     "Create a free account to start the conversation." : {
-      "comment" : "Guests and visitors can't talk to the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3503,7 +3989,6 @@
       }
     },
     "Does my plan cover all of it?" : {
-      "comment" : "A question to the buddy about a subject, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3562,7 +4047,6 @@
       }
     },
     "Energy, belt, right answers and when you study best." : {
-      "comment" : "What the statistics show",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3621,7 +4105,6 @@
       }
     },
     "Essay practice needs a subscription" : {
-      "comment" : "A free learner tried to practice essays from the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3738,7 +4221,6 @@
       }
     },
     "Find which subjects should get more of your study time." : {
-      "comment" : "What choosing the plan's focus does",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3855,7 +4337,6 @@
       }
     },
     "Get answer" : {
-      "comment" : "Asks the buddy for an answer that wasn't written yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3967,6 +4448,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bana başka bir örnek ver"
+          }
+        }
+      }
+    },
+    "How could I approach this situation?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie könnte ich in dieser Situation vorgehen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo podría abordar esta situación?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment je pourrais aborder cette situation ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come potrei affrontare questa situazione?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この状況にはどう対応すればいいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 상황은 어떻게 대처하면 좋을까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak mogę podejść do tej sytuacji?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como eu poderia lidar com esta situação?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu duruma nasıl yaklaşabilirim?"
+          }
+        }
+      }
+    },
+    "How do I say “%@”?" : {
+      "comment" : "A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie sage ich „%@“?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo digo “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment je dis « %@ » ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come si dice “%@”?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」はどう言いますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”은(는) 어떻게 말하나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak powiedzieć „%@”?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como se diz “%@”?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” nasıl söylenir?"
+          }
+        }
+      }
+    },
+    "How else could I say it?" : {
+      "comment" : "A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie könnte ich es noch anders sagen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿De qué otra forma podría decirlo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment je pourrais le dire autrement ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In che altro modo potrei dirlo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかにどんな言い方がありますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 표현으로 어떻게 말할 수 있을까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak inaczej mogę to powiedzieć?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como mais eu poderia dizer isso?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka nasıl söyleyebilirim?"
           }
         }
       }
@@ -4263,7 +4920,6 @@
       }
     },
     "Load earlier messages" : {
-      "comment" : "Shows the conversation's earlier messages",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4322,7 +4978,6 @@
       }
     },
     "Loading the conversation…" : {
-      "comment" : "The buddy's conversation is loading",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4381,7 +5036,6 @@
       }
     },
     "Log in" : {
-      "comment" : "Opens sign-in after the session expired",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4440,7 +5094,6 @@
       }
     },
     "Logbook" : {
-      "comment" : "The buddy offers the week's logbook",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4557,7 +5210,6 @@
       }
     },
     "Manage" : {
-      "comment" : "Opens the learner's subscription",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4616,7 +5268,6 @@
       }
     },
     "Memory" : {
-      "comment" : "The buddy offers what it remembers",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4675,7 +5326,6 @@
       }
     },
     "Message %@" : {
-      "comment" : "The buddy's composer for VoiceOver; the argument is the buddy's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4793,7 +5443,6 @@
       }
     },
     "Mistakes notebook" : {
-      "comment" : "The buddy offers the mistakes notebook",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4852,7 +5501,6 @@
       }
     },
     "Mock exams need a subscription" : {
-      "comment" : "A free learner tried to take a mock exam from the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4911,7 +5559,6 @@
       }
     },
     "No answer available." : {
-      "comment" : "A buddy answer that has no text",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5320,7 +5967,7 @@
       }
     },
     "Practiced every other week in your plan, each draft graded." : {
-      "comment" : "How often an exam's essay is practiced",
+      "comment" : "Describes how often essay practice comes in the learner's plan.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5379,7 +6026,7 @@
       }
     },
     "Practiced every week in your plan, each draft graded." : {
-      "comment" : "How often an exam's essay is practiced",
+      "comment" : "Describes how often essay practice comes in the learner's plan.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5438,7 +6085,7 @@
       }
     },
     "Practiced in the final weeks before the exam, each draft graded." : {
-      "comment" : "How often an exam's essay is practiced",
+      "comment" : "Describes how often essay practice comes in the learner's plan.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5613,7 +6260,6 @@
       }
     },
     "Save" : {
-      "comment" : "Saves what the buddy offered",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6019,7 +6665,6 @@
       }
     },
     "See, correct or delete what your buddy remembers about you." : {
-      "comment" : "What the memory settings do",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6078,7 +6723,6 @@
       }
     },
     "Send" : {
-      "comment" : "Sends the question to the buddy",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6137,7 +6781,6 @@
       }
     },
     "Something went wrong. Try again." : {
-      "comment" : "A question or answer failed\nThe buddy's conversation couldn't be read",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6196,7 +6839,6 @@
       }
     },
     "Start a new goal" : {
-      "comment" : "The buddy offers starting a goal",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6255,7 +6897,6 @@
       }
     },
     "Starting another goal needs a subscription" : {
-      "comment" : "A free learner tried to start another goal from the buddy: either they study as many goals at once as their plan allows or they started as many new goals as it allows recently, so it names neither",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6314,7 +6955,6 @@
       }
     },
     "Statistics" : {
-      "comment" : "The buddy offers the statistics",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6373,7 +7013,6 @@
       }
     },
     "Subscribe" : {
-      "comment" : "Opens the subscription page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6432,7 +7071,6 @@
       }
     },
     "Subscription" : {
-      "comment" : "The buddy offers the subscription page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6550,7 +7188,6 @@
       }
     },
     "Take a mock exam" : {
-      "comment" : "The buddy offers a mock exam",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6609,7 +7246,6 @@
       }
     },
     "Take the test" : {
-      "comment" : "Opens a chapter's test-out",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6668,7 +7304,6 @@
       }
     },
     "Test: %@" : {
-      "comment" : "The buddy offers a chapter's test-out; the argument is the chapter",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6727,7 +7362,6 @@
       }
     },
     "That didn't save. Try again." : {
-      "comment" : "Answering a plan change the buddy proposed failed\nApplying the country the buddy offered failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6845,7 +7479,7 @@
       }
     },
     "Thinking…" : {
-      "comment" : "The buddy is writing its answer",
+      "comment" : "The study buddy is writing its answer; it speaks as \"I\".",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6904,7 +7538,6 @@
       }
     },
     "This lesson is no longer available." : {
-      "comment" : "What the question was about no longer exists",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6963,7 +7596,6 @@
       }
     },
     "This one wasn't answered." : {
-      "comment" : "A question the learner's limit stopped",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7081,7 +7713,6 @@
       }
     },
     "Today" : {
-      "comment" : "The day of the messages below",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7381,7 +8012,6 @@
       }
     },
     "Undone. Your plan is back as it was." : {
-      "comment" : "A plan change was undone",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7440,7 +8070,6 @@
       }
     },
     "Use my date" : {
-      "comment" : "Applies a change that moves the exam off its official date",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7499,7 +8128,6 @@
       }
     },
     "Walk me through this answer" : {
-      "comment" : "A question to the buddy about a checked answer, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7558,7 +8186,6 @@
       }
     },
     "We couldn't finish this answer." : {
-      "comment" : "A buddy answer failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7617,7 +8244,6 @@
       }
     },
     "We couldn't open this step. Try again." : {
-      "comment" : "Under a buddy answer whose link to a step of the day didn't open",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7676,7 +8302,6 @@
       }
     },
     "We couldn't send this question. Try again." : {
-      "comment" : "The question wasn't accepted",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7735,7 +8360,6 @@
       }
     },
     "We couldn't send your last question. Try again." : {
-      "comment" : "Sending a question to the buddy failed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7852,7 +8476,6 @@
       }
     },
     "What comes next?" : {
-      "comment" : "A question to the buddy about the plan, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7911,7 +8534,6 @@
       }
     },
     "What idea is this question about?" : {
-      "comment" : "A question to the buddy about a practice question, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7970,7 +8592,6 @@
       }
     },
     "What is this question asking?" : {
-      "comment" : "A question to the buddy about a practice question, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8029,7 +8650,6 @@
       }
     },
     "What it includes and its price." : {
-      "comment" : "What the subscription page shows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8088,7 +8708,6 @@
       }
     },
     "What should I practice first?" : {
-      "comment" : "A question to the buddy about a mock exam, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8146,8 +8765,65 @@
         }
       }
     },
+    "What should I practice next?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was sollte ich als Nächstes üben?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué debería practicar después?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’est-ce que je devrais travailler ensuite ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su cosa dovrei esercitarmi dopo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次は何を練習すればいいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음에는 무엇을 연습하면 좋을까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czego mam się nauczyć w następnej kolejności?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que devo praticar em seguida?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sırada ne çalışmalıyım?"
+          }
+        }
+      }
+    },
     "What will I be able to do after this chapter?" : {
-      "comment" : "A question to the buddy, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8206,7 +8882,6 @@
       }
     },
     "What you did this week next to the last, and what comes next." : {
-      "comment" : "What the logbook shows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8265,7 +8940,6 @@
       }
     },
     "What's left to study here?" : {
-      "comment" : "A question to the buddy about a subject, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8383,7 +9057,6 @@
       }
     },
     "Why am I studying this today?" : {
-      "comment" : "A question to the buddy, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8441,8 +9114,65 @@
         }
       }
     },
+    "Why did I get this estimate?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum habe ich diese Einschätzung bekommen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué obtuve esta estimación?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi j’ai obtenu cette estimation ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché ho ottenuto questa stima?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どうしてこの推定スコアになったのですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왜 이런 예상 점수가 나왔을까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skąd taki wynik?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que recebi essa estimativa?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu tahmini neden aldım?"
+          }
+        }
+      }
+    },
     "Why did I miss these questions?" : {
-      "comment" : "A question to the buddy about a mock exam, sent with one tap",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8500,8 +9230,66 @@
         }
       }
     },
+    "Why didn't I get every goal across?" : {
+      "comment" : "A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum habe ich nicht alle Ziele erwähnt?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué no comuniqué todos los objetivos?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi je n’ai pas parlé de tous les objectifs ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché non sono riuscito a comunicare tutti gli obiettivi?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どうして目標をすべて伝えられなかったのですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왜 모든 목표를 다 전달하지 못했을까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dlaczego nie udało mi się omówić wszystkich celów?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que não consegui cumprir todos os objetivos?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neden tüm hedefleri dile getiremedim?"
+          }
+        }
+      }
+    },
     "Yesterday" : {
-      "comment" : "The day of the messages below",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8619,7 +9407,6 @@
       }
     },
     "You've been logged out." : {
-      "comment" : "The session ended while asking",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8737,7 +9524,6 @@
       }
     },
     "Your plan and its billing." : {
-      "comment" : "What the subscription page shows a subscriber",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8796,7 +9582,6 @@
       }
     },
     "Your plan stays as it was." : {
-      "comment" : "A plan change was declined",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -137,7 +137,7 @@ struct AnswerOption: View {
     return LocalizedStringResource(
       "Your guess", table: "Practice",
       comment:
-        "[option-tag] Mark beside the learner's pick when it counts as neither right nor wrong.")
+        "[option-tag] Tags the learner's pick when it counts as neither right nor wrong.")
   }
 
   /// A missed right answer is told apart by its color alone, so VoiceOver hears it said.

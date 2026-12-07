@@ -17,7 +17,6 @@
 }
 -->
 <resources>
-    <!-- A rule the learner keeps getting wrong, found in their recent answers. -->
     <string name="pattern_title">Fehlermuster</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
@@ -31,10 +30,8 @@
     <string name="pattern_rule">Die Regel</string>
     <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">Du hast gesagt</string>
-    <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">Korrekte Version</string>
     <string name="pattern_see_rule">Regel ansehen</string>
-    <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">Ergebnis ansehen</string>
     <string name="pattern_got_it">Du beherrschst diese Regel.</string>
     <!-- [button] The button that closes the practice result or the typos note and leaves the screen. -->

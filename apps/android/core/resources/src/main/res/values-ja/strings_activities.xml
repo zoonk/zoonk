@@ -16,7 +16,8 @@
   "activities_chart_rate": "b9880e20e631fc3bddcafdb5d81b95742982c15bfaa96220e4211908198f70e6",
   "activities_chart_span": "99fc48870b487093a6e79e44b34be85b260cab873fb335b4620f37c2c23af7f2",
   "activities_chart_spans": "f889cb20551d3e72b1501da884aee8da45064d33cbc2b9f89e871d3374ae839d",
-  "activities_chart_tap_span": "a97b8f890cf0f467bd29c5f4e6d1ced440e23325549b56a972476d6366c2001e",
+  "activities_chart_tap_span": "32691af2f862c0673cf338b037dc054f147ee459a17b46d3c96370eda0cad944",
+  "activities_correct_answer": "bceb32b2f5fcc287b91aa4784ce5df5e99ad3e15107cd53429920a1b3a40d4e3",
   "activities_dialogue_best_reply": "d320686ec87ff1240b781bd9f6d402abc69ede31836d6632c91e791ef429f853",
   "activities_dialogue_conversation": "e4121bf6e6b680937108c713048ce723de35398fba7fb1b194415f9e5bc1dc03",
   "activities_dialogue_hear_best": "483c13ddc4d982385adf6c3634b2e07c8a8a4c5e22aaf4bdc7ebd574af62a589",
@@ -45,7 +46,6 @@
   "activities_guess_too_small": "f9435d676fbf761c8a0a2c8424f84b409228cba4abdccc87413690fe80c9809d",
   "activities_guess_yours": "876b5e8afbd7c7296e5b99e18d61a2a9adbd0337003f68e9b9e04bf02899503f",
   "activities_pattern_blank": "951d5d59cf4d0df03d087ba9b15dc171adf419444413b29159c12e3e64a429e0",
-  "activities_pattern_correct": "5b883b598dc7394baa98bdce74c10d57d6ca338ef34071681710717f3cbb18c3",
   "activities_pattern_endings": "3f1bf85e29337e80ac620663742fa42fb81999b16a46232202ca00111f651c9c",
   "activities_pattern_which_ending": "57700f500d2f2ba823ea546ff9f2dddbe1bfd209e2a98d537889ca13a44cb31a",
   "activities_solver_first_pick": "3d44756c7d6dec6485958a79f0ea12124feb1f4ee7f1cacc7011f5960093e9e1",
@@ -58,7 +58,8 @@
   "activities_sortable_move_up": "a8c100626df66a2ade40f6eab16a6cc0fd78cd929ec1e31954181ec37356de4d",
   "activities_sortable_over": "4b3984f9383b7acb1b0c41a5ec6ce32e18ee568c9c4c45b381a6de9aade095cf",
   "activities_sortable_picked_up": "5b37e3737a42774223f09911ccd9b76bdd3ebec2b755535a52d635014b8b9cfe",
-  "activities_sortable_stopped": "46422770abdc2b6b7add691849952ec2578cc782f22a0d0c3ceb84cda36555d2"
+  "activities_sortable_stopped": "46422770abdc2b6b7add691849952ec2578cc782f22a0d0c3ceb84cda36555d2",
+  "activities_your_answer": "9ea14ced105e07a232e1806ce9674e0f37375eaf25c4a5e6ea8ecc278f781e01"
 }
 -->
 <resources>
@@ -70,9 +71,7 @@
     <string name="activities_badge_step_by_step">順を追って解く</string>
     <string name="activities_badge_spot_pattern">規則性を見つける</string>
     <string name="activities_badge_reply">返答する</string>
-    <!-- The guess scale's ends, written with their unit, like "1 day" and "3,650 days". -->
     <string name="activities_guess_scale">%1$sから%2$sまでの目盛りです。</string>
-    <!-- The guess scale once checked; the last value is the real one. -->
     <string name="activities_guess_scale_revealed">%1$sから%2$sまでの目盛りです。実際の値は%3$sです。</string>
     <string name="activities_guess_real_value">実際の値：%1$s</string>
     <string name="activities_guess_drag">ドラッグして予想する</string>
@@ -81,35 +80,24 @@
     <string name="activities_guess_slider">予想</string>
     <string name="activities_guess_none">まだ予想していません</string>
     <string name="activities_guess_close">予想は実際の値に近いです。</string>
-    <!-- How far a guess was, written with its unit, like "3 days". -->
     <string name="activities_guess_off_by">予想は実際の値と%1$sずれています。</string>
-    <!-- How many times bigger the guess was than the real value, like "3.5". -->
     <string name="activities_guess_too_big">予想した値は実際の値の約%1$s倍です。</string>
-    <!-- How many times smaller the guess was than the real value, like "3.5". -->
     <string name="activities_guess_too_small">予想した値は実際の値の約%1$s分の1です。</string>
-    <!-- Button that shows the "after" state of a before-and-after comparison; %1$s names it, like "With the assembly line". -->
     <string name="activities_before_after_show">変化後を表示する：%1$s</string>
     <string name="activities_before_after_no_change">変化なし</string>
-    <!-- How a fact shrank, like "3 times less". -->
     <string name="activities_before_after_less">%1$s分の1</string>
-    <!-- How a fact grew, like "8 times more". -->
     <string name="activities_before_after_more">%1$s倍</string>
-    <!-- What a line chart shows, for TalkBack: its value name, its axis name, then its first and last values with where they sit, like "A line chart of CO₂ by Year, from 316 ppm at 1960 to 421 ppm at 2023." -->
     <string name="activities_chart_description">%1$sと%2$sの関係を示す折れ線グラフです。%3$s（%4$sのとき）から%5$s（%6$sのとき）まで変化しています。</string>
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s：%2$s。</string>
-    <string name="activities_chart_tap_span">グラフの測りたい部分をタップしてください</string>
+    <string name="activities_chart_tap_span">グラフの測りたい部分を選んでください</string>
     <string name="activities_chart_spans">グラフで測る部分</string>
-    <!-- A change per unit of the chart's axis, like "+1.3 ppm per Year". -->
     <string name="activities_chart_rate">%1$s（%2$sあたり）</string>
-    <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">ある人がAIアシスタントに質問しました</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">問題</string>
     <string name="activities_find_error_ai_note">AIの回答です。間違っているステップが1つあります。見つけてみましょう。</string>
-    <!-- The name of the list of the AI's steps, for TalkBack. -->
     <string name="activities_find_error_ai_answer">AIアシスタントの答え</string>
-    <!-- The name of the list of a worked answer's steps, for TalkBack. -->
     <string name="activities_find_error_worked">解答の手順</string>
     <!-- Read before a step of the answer, for TalkBack, like "Step 2". -->
     <string name="activities_find_error_step">手順%1$d</string>
@@ -118,42 +106,28 @@
     <!-- For TalkBack, on the learner's pick once checked, when it wasn't the wrong step. -->
     <string name="activities_find_error_your_pick">選んだ手順</string>
     <string name="activities_find_error_wrong_step">間違っているのはステップ%1$dです。</string>
-    <!-- The name of the list of a problem's steps, for TalkBack. -->
     <string name="activities_solver_steps">手順</string>
-    <!-- Which step of a step-by-step solution the learner is on, for TalkBack, like "Step 1 of 2." -->
     <string name="activities_solver_step_of">%1$dステップ目です（全%2$dステップ）。</string>
-    <!-- Lead-in to why a pick is wrong, like "Not quite: that adds the tax first." It means "that isn't right", not "better luck next time". -->
+    <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_solver_not_quite">少し違います：</string>
-    <!-- Before why the right pick is right. -->
     <string name="activities_solver_right">正解：</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
     <string name="activities_solver_first_pick">最初の選択：%1$s</string>
-    <!-- Asks which ending a row's person takes, like "Which ending does nosotros take?" -->
     <string name="activities_pattern_which_ending">%1$sにはどの語尾が付きますか？</string>
-    <!-- The name of the group of endings to pick, for TalkBack, like "Endings for nosotros". -->
     <string name="activities_pattern_endings">%1$sの語尾</string>
-    <!-- An open cell, for TalkBack: the row's person and the word so far, like "nosotros: habl…, choose the ending". -->
     <string name="activities_pattern_blank">%1$s：%2$s、語尾を選ぶ</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">正解：%1$s</string>
-    <!-- The name of the list of lines spoken so far, for TalkBack. -->
+    <string name="activities_correct_answer">正解：</string>
+    <string name="activities_your_answer">回答：</string>
     <string name="activities_dialogue_conversation">これまでの会話</string>
-    <!-- Read before the other person's line, for TalkBack. -->
     <string name="activities_dialogue_they_say">相手の発言：</string>
-    <!-- Read before the learner's own earlier line, for TalkBack. -->
     <string name="activities_dialogue_you_said">自分の発言：</string>
     <string name="activities_dialogue_hear_line">このセリフを聞く</string>
     <string name="activities_dialogue_hear_best">最適な返答を聞く</string>
     <string name="activities_dialogue_best_reply">最も適切な返答：</string>
-    <!-- The name of the list of replies the learner picks from in a conversation, for TalkBack. -->
     <string name="activities_dialogue_your_reply">返答</string>
-    <!-- Read by TalkBack when a row is lifted with the keyboard, like "Picked up Water is split at position 2." -->
     <string name="activities_sortable_picked_up">%1$sを%2$d番目の位置から持ち上げました。</string>
-    <!-- Read by TalkBack as a lifted row moves, like "Water is split is over position 3." -->
     <string name="activities_sortable_over">%1$sは%2$d番目の位置に重なっています。</string>
-    <!-- Read by TalkBack when a row is put down, like "Water is split dropped at position 3." -->
     <string name="activities_sortable_dropped">%1$sを%2$d番目に置きました。</string>
-    <!-- Read by TalkBack when moving a row is cancelled. -->
     <string name="activities_sortable_stopped">%1$sの移動を中止しました。元の位置のままです。</string>
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">上に移動する</string>

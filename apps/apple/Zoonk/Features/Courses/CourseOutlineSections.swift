@@ -103,6 +103,7 @@ struct CourseOutlineSections: View {
     Section {
       if let lead {
         Text(lead)
+          .layoutSectionText()
       }
 
       if chapters.isEmpty {
@@ -115,10 +116,12 @@ struct CourseOutlineSections: View {
             .foregroundStyle(.mutedForeground)
             .accessibilityHidden(true)
         }
+        .layoutSectionText()
       }
     } header: {
       SectionTitle(
-        Text("Course outline", tableName: "Courses", comment: "Header of a course's outline")
+        Text("Course outline", tableName: "Courses", comment: "Header of a course's outline"),
+        role: .section
       ) {
         if let size = sizeFacts(chapters) {
           FactSegments(size)
@@ -126,7 +129,7 @@ struct CourseOutlineSections: View {
       }
       .padding(.top, headsOutline ? listSectionGap : 0)
     }
-    .listSectionSpacing(headsOutline ? 0 : listSectionGap)
+    .sectionSpacing(headsOutline ? 0 : listSectionGap)
 
     if case .byDate(let areas) = estimate?.reach, !chapters.isEmpty {
       CourseAreaOutline(
@@ -163,8 +166,8 @@ struct CourseOutlineSections: View {
     }
 
     let lessonText = String(
-      localized: "\(lessons.count) short lessons", table: "Courses",
-      locale: .appLanguage, comment: "How many lessons a course or a chapter has")
+      localized: "\(lessons.count) lessons", table: "Courses",
+      locale: .appLanguage, comment: "How many lessons a course has, before how long it takes")
     return [chapterText, lessonText]
   }
 }
@@ -228,6 +231,7 @@ private struct OutlineZoneLabel<Title: View>: View {
           Text(verbatim: chapter.title)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+            .layoutPart(.note, text: Text(verbatim: chapter.title))
         }
       }
     }
@@ -265,6 +269,7 @@ private struct OutlineDisclosure<Label: View, Content: View>: View {
 
     if isExpanded {
       content
+        .layoutNest()
     }
   }
 }
@@ -287,6 +292,7 @@ private struct UnwrittenLevel: View {
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .layoutPart(.note)
       }
       .accessibilityElement(children: .combine)
     }
@@ -314,6 +320,7 @@ private struct LevelTitle: View {
   private var title: some View {
     Text(level.localizedTitle)
       .typeStyle(.body.weight(.semibold))
+      .layoutPart(.label, text: Text(level.localizedTitle))
   }
 
   @ViewBuilder
@@ -382,6 +389,7 @@ private struct CourseAreaOutline: View {
             OutlineZoneLabel(chapters: areaChapters, expanded: isExpanded.wrappedValue) {
               Text(name)
                 .typeStyle(.body.weight(.semibold))
+                .layoutPart(.label, text: Text(name))
             }
           }
         }
@@ -400,6 +408,8 @@ private struct OutlineChapterRows: View {
   let learner: OutlineLearner
   @Binding var disclosures: CourseOutlineDisclosures
   let key: String
+
+  @ScaledMetric(relativeTo: .caption) private var numberWidth = OutlineChapterRow.numberWidth
 
   var body: some View {
     let folds = chapters.count >= Self.foldedFrom
@@ -426,23 +436,35 @@ private struct OutlineChapterRows: View {
             comment: "Unfolds the rest of a long list of chapters")
         }
       }
+      .padding(.leading, numberWidth + OutlineChapterRow.spacing)
+      .layoutCellControl("button")
     }
   }
 }
 
+/// Main's row: the number in a column of its own, so a title starts on one edge past chapter 9.
 private struct OutlineChapterRow: View {
+  static let numberWidth = 24.0
+  static let spacing = 16.0
+
   let chapter: CourseChapter
   let isHere: Bool
 
+  @ScaledMetric(relativeTo: .caption) private var numberWidth = Self.numberWidth
+
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
+    HStack(alignment: .firstTextBaseline, spacing: Self.spacing) {
       Text(chapter.position + 1, format: .number)
+        .layoutPart(.lead)
         .typeStyle(.data)
+        .capitalsLevel(.data, with: .body.weight(.semibold))
         .foregroundStyle(.faint)
+        .frame(width: numberWidth, alignment: .leading)
 
       VStack(alignment: .leading, spacing: 4) {
         Text(chapter.title)
           .typeStyle(.body.weight(.semibold))
+          .layoutPart(.label, text: Text(chapter.title))
 
         if isHere {
           YouAreHere()
@@ -452,8 +474,10 @@ private struct OutlineChapterRow: View {
           Text(verbatim: chapter.lessons.map(\.title).joinedFacts())
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+            .layoutPart(.note)
         }
       }
     }
+    .layoutRow(.listGroup)
   }
 }

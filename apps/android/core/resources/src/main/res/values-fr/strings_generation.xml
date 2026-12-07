@@ -53,28 +53,24 @@
 }
 -->
 <resources>
-    <!-- Title when the updates of something being written stopped. -->
     <string name="generation_connection_lost">Connexion perdue</string>
     <string name="generation_connection_lost_description">Nous ne recevons plus de nouvelles. La préparation est peut-être toujours en cours.</string>
-    <!-- Follows a run again after its updates stopped. -->
     <string name="generation_reconnect">Se reconnecter</string>
+    <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Un problème est survenu de notre côté</string>
     <!-- A stopped lesson's line in a list. -->
     <string name="generation_failed_description">Un problème est survenu de notre côté.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Réessayer</string>
-    <!-- Screen reader state of a step of a wait. -->
     <string name="generation_phase_pending">pas encore commencé</string>
     <string name="generation_phase_active">en cours</string>
     <string name="generation_phase_completed">terminé</string>
     <string name="generation_phase_failed">arrêté ici</string>
-    <!-- A detail line while questions are written, with the question's number. -->
     <string name="generation_question_line">Préparation de la question %1$d…</string>
     <string name="generation_question_review">Vérification des réponses…</string>
     <string name="generation_goal">Lecture de ton objectif</string>
     <string name="generation_goal_line_1">Lecture de tes réponses…</string>
     <string name="generation_goal_line_2">Choix du niveau d’approfondissement…</string>
-    <!-- A step that only runs for a plan built from the learner's own material. -->
     <string name="generation_notice">Lecture de tes documents</string>
     <string name="generation_notice_line_1">Recherche des sujets abordés…</string>
     <string name="generation_notice_line_2">Classement des sujets dans l’ordre des documents…</string>
@@ -83,7 +79,6 @@
     <string name="generation_skills_line_2">Mise en ordre des compétences…</string>
     <string name="generation_skills_line_3">Vérification que rien d’important ne manque…</string>
     <string name="generation_writing_prompt">Préparation de ta question</string>
-    <!-- The wait while a typed goal is read. -->
     <string name="generation_understanding">Lecture de ton objectif</string>
     <string name="generation_understanding_read">Lecture de ton objectif</string>
     <string name="generation_understanding_read_line_1">Lecture de ce que tu as écrit…</string>
@@ -91,9 +86,7 @@
     <string name="generation_understanding_read_line_3">On vérifie s’il s’agit d’un examen, d’une langue ou d’une matière…</string>
     <string name="generation_understanding_dates">Vérification des dates de l’examen</string>
     <string name="generation_understanding_dates_line_1">Recherche du calendrier de l’examen…</string>
-    <!-- Shown while reading an exam's calendar. "Your year" is the year the learner takes the exam. -->
     <string name="generation_understanding_dates_line_2">Recherche des dates pour l’année de ton examen…</string>
-    <!-- The wait while a plan is built. -->
     <string name="generation_curriculum">Création de ton plan</string>
     <string name="generation_curriculum_plan">Adaptation du plan à tes journées</string>
     <string name="generation_curriculum_plan_line_1">Recherche de leçons pour ton objectif…</string>
@@ -102,12 +95,10 @@
     <string name="generation_placement">Préparation de ton test</string>
     <string name="generation_placement_questions">Préparation de tes questions</string>
     <string name="generation_placement_questions_line">Choix des compétences à évaluer…</string>
-    <!-- The wait while the first day of a plan is prepared. -->
     <string name="generation_first_lesson">Préparation de ta première journée</string>
     <string name="generation_first_lesson_day">Planification de ta première journée</string>
     <string name="generation_first_lesson_day_line_1">Recherche de leçons pour ton objectif…</string>
     <string name="generation_first_lesson_day_line_2">Choix du point de départ…</string>
-    <!-- The wait while a language's level test questions are written. -->
     <string name="generation_level_test">Préparation de ton test de niveau</string>
     <string name="generation_level_test_bank">Préparation des questions</string>
     <string name="generation_level_test_bank_line_1">Choix de textes du niveau débutant au niveau avancé…</string>

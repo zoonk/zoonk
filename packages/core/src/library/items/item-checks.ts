@@ -5,6 +5,7 @@ import {
   type NumericEntry,
   type OptionSelect,
 } from "@zoonk/ai/tasks/items/item-schemas";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 import { findEmDashes, findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { findUnrenderedText } from "@zoonk/utils/unrendered-text";
@@ -14,6 +15,7 @@ import {
   findEquivalentOptions,
   findOptionDataProblems,
 } from "../_utils/option-checks";
+import { findUnboundSourceCredit } from "../quality/_utils/source-credit";
 import { getVisualProblems } from "../quality/_utils/visual-references";
 import { ANY_NUMBER } from "./_utils/numeric-entry";
 import { type ItemAnswerFormat, isOwnWording } from "./item-content";
@@ -164,15 +166,30 @@ function getItemTexts(item: GeneratedItem): string[] {
 }
 
 function checkVisuals(item: GeneratedItem, language: string): Problem[] {
-  return getVisualProblems({
-    canShowImage: "image" in item,
-    language,
-    shown: {
-      hasImage: "image" in item && item.image !== null,
-      texts: getItemTexts(item),
-      visual: "visual" in item ? item.visual : null,
-    },
-  });
+  const visual = "visual" in item ? item.visual : null;
+
+  if (visual && "table" in visual) {
+    return [
+      `Its ${visual.kind} names table "${visual.table}" but wasn't drawn from it: draw it from a \`DATA\` table's cells, or make it a made-up example.`,
+    ];
+  }
+
+  const texts = getItemTexts(item);
+
+  return [
+    ...getVisualProblems({
+      canShowImage: "image" in item,
+      language,
+      shown: { hasImage: "image" in item && item.image !== null, texts, visual },
+    }),
+    findUnboundSourceCredit({
+      texts: [
+        ...getItemWriting(item).map(({ text }) => text),
+        ...collectJsonStrings("image" in item ? item.image : null),
+      ],
+      visual,
+    }) ?? false,
+  ];
 }
 
 function checkWriting(item: GeneratedItem): string[] {

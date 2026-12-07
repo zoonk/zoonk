@@ -26,11 +26,8 @@
 }
 -->
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">복습 완료</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">연습 완료</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">쓰기 완료</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -40,20 +37,13 @@
     <string name="story_score">점수</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">시간</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">두뇌력 %1$s</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="other">실수 %d개 수정 완료</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">오늘의 미션 완료</string>
-    <!-- A story screen's title: the task just finished one mission. -->
-    <string name="story_mission_done">미션 완료</string>
-    <!-- A screen's title when a task finished more than one of today's missions. -->
-    <plurals name="story_missions_done">
-        <item quantity="other">미션 %d개 완료</item>
-    </plurals>
     <!-- Opens the certificate the learner just earned. -->
     <string name="story_view">보기</string>
     <!-- The kind of document, above the learner's name on a drawn certificate. -->
@@ -70,4 +60,10 @@
     <string name="story_kind_writing">쓰기</string>
     <string name="story_kind_call">대화</string>
     <string name="story_kind_mind_maps">마인드맵</string>
+    <!-- A story screen's title: the task just finished one mission. -->
+    <string name="story_mission_done">미션 완료</string>
+    <!-- A screen's title when a task finished more than one of today's missions. -->
+    <plurals name="story_missions_done">
+        <item quantity="other">미션 %d개 완료</item>
+    </plurals>
 </resources>

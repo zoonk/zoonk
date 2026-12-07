@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "eef5f4537b9d9add86c42ac148d6fac537ef3aa197eca3f5e89eb50f74f1ce02",
   "activities_math_area_parts": "7102416df6e57ca0b86ac10128a44f654784d5baa16fda924c5744cfbba525a2",
   "activities_math_area_split_height": "8a5aa0dd57af2febd4c29354100a4a35d9a16f7cd0c4d36bcc19d6b02a1cc490",
   "activities_math_area_split_width": "366ba549e444fce55c052f65d8f3df13ab01615595dcfb3b174b413c3ab98428",
@@ -51,13 +52,13 @@
   "activities_math_formula_comparison": "09475c3ce2c80a3f8105005190de561edd6bca4a6a24435a465bd695df4af62c",
   "activities_math_formula_description": "c5a9cbb37bb50da81b9024e9d05a1ba9051248f0a924cf9fc90f960e09e8f469",
   "activities_math_formula_from_start": "1eee3c49b277995862c1ae560f6257874569fdb4b53090764bc9d21c8b785b5c",
-  "activities_math_formula_no_what_ifs": "b1cd1cd576bcaa312412807ce6c05d73d4e4830e06fc9d8f5de3cb7069c28b49",
+  "activities_math_formula_no_what_ifs": "0005f5d93642481b7b15b47e379c215bb4dfc91251195f86834ac25dc00ac193",
   "activities_math_formula_now": "89e26cce9dc903c68d3140993a50a06131aedd72e3fc05e89596963f36d4f392",
   "activities_math_formula_readout": "90a523797caaf99255e29517986e43fbfdb6e2da869d0b1c0babef3cde40fe0c",
   "activities_math_formula_readout_note": "54328e7403fe98b554e47c9221e10b4b03f7bb02f633077a878ab66debe79045",
   "activities_math_formula_slider_value": "77c8f92c64f9073f68c8ac4ecf89ae646066e24a355b977c076f3bbf38bca09c",
   "activities_math_formula_what_if_events": "a42f23d6a6ba02b542f4373a74733fb96f8892e99e38fc095917aa399cb5f48e",
-  "activities_math_formula_what_ifs_on": "013f4b268da02ad5ff3186396590ab93f0864a38d395d2870e96c32e3a2772c4",
+  "activities_math_formula_what_ifs_on": "9ef6eb39c9d9bffbaf72a15262790de3a5a4b3342b026a47bc4e45006146a04b",
   "activities_math_formula_with_what_ifs": "c20530bf85be2caef521fb049769ebbd4d57877e480f2675e8de7e88b07110f1",
   "activities_math_number_line_answer": "0e970184f00fe2943da34f2a8493a13e11acd8b38158837c1d367d35146bdd54",
   "activities_math_number_line_description": "e10cb87ffac02d86d20974ada864cd3ea2056af7b1aff699826ffd8953f16fcd",
@@ -91,145 +92,93 @@
     <string name="activities_math_badge_explore">調べる</string>
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
     <string name="activities_math_badge_split_it">分ける</string>
-    <!-- A short badge on an activity where the learner guesses how often something random happens before a simulation runs it. -->
     <string name="activities_math_badge_predict_first">まず予想する</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
     <string name="activities_math_badge_simulate">シミュレーションする</string>
     <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
     <string name="activities_math_number_line_label">%1$s（%2$s）</string>
-    <!-- The dot the learner drags along the number line, for TalkBack. -->
     <string name="activities_math_number_line_answer">数直線上の答え</string>
-    <!-- What the number line shows, for TalkBack: its name, its ends, where it starts and where the learner's dot is, like "A number line for Temperature from -5 to 7. It starts at -3 °C, and your dot is at 5 °C." -->
     <string name="activities_math_number_line_description">%1$sを表す数直線で、範囲は%2$sから%3$sです。開始位置は%4$sで、置いた点は%5$sにあります。</string>
-    <!-- What an explained number line shows, for TalkBack: its name, its ends and where it starts, like "A number line for Temperature from -5 to 7. It starts at -3 °C." -->
     <string name="activities_math_number_line_explore_description">%1$sを表す数直線で、範囲は%2$sから%3$sです。開始位置は%4$sです。</string>
-    <!-- Once checked, the jumps the line takes and where they land, like "The jumps go +3, +5 and land at 5 °C." -->
     <string name="activities_math_number_line_jumps">%1$sの順に移動し、%2$sに着きます。</string>
-    <!-- One result of a model at another value of its slider, like "Value after 20 years at 5%: $2,653". -->
     <string name="activities_math_formula_compared">%1$s（%2$sのとき）：%3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s。%2$s：%3$s</string>
-    <!-- A result's value before the what-ifs were switched on, like "$1,500 before". -->
     <string name="activities_math_formula_before">変更前は%1$s</string>
-    <!-- How much a result changed since the sliders' starting values, like "+$1,216 from the start". -->
     <string name="activities_math_formula_from_start">開始時から%1$s</string>
-    <!-- What a model shows, for TalkBack: the result it charts and the slider across its axis, like "Sliders and a chart of Value after 20 years across Rate per year." -->
     <string name="activities_math_formula_description">%1$sが%2$sに応じてどう変わるかを示すグラフとスライダーです。</string>
-    <!-- What-ifs are events that change a model, like "Rent goes up $500". -->
-    <string name="activities_math_formula_no_what_ifs">仮の条件は適用していません。</string>
-    <!-- The what-ifs switched on, listed, like "What-ifs switched on: Rent goes up $500." -->
-    <string name="activities_math_formula_what_ifs_on">適用中の仮の条件は%1$sです。</string>
+    <string name="activities_math_formula_no_what_ifs">仮定条件はすべてオフです。</string>
+    <string name="activities_math_formula_what_ifs_on">次の条件を加えています：%1$s。</string>
     <!-- One result and its value, for TalkBack, like "Monthly profit: $1,000." -->
     <string name="activities_math_formula_readout">%1$s：%2$s。</string>
     <!-- One result, its value and how it changed, for TalkBack, like "Monthly profit: $1,000, $1,500 before." -->
     <string name="activities_math_formula_readout_note">%1$s：%2$s、%3$s。</string>
-    <!-- The charted result at the model's comparison point, for TalkBack, like "For comparison, at 5% it's $2,653." -->
     <string name="activities_math_formula_comparison">参考として、%1$sのときは%2$sです。</string>
-    <!-- The name of the group of what-if switches, for TalkBack. -->
     <string name="activities_math_formula_what_if_events">想定する出来事</string>
     <!-- The chart legend's solid line when what-ifs are on. -->
     <string name="activities_math_formula_with_what_ifs">想定を加えた場合</string>
-    <!-- The chart legend's solid line: the model as the sliders set it now. -->
     <string name="activities_math_formula_now">現在</string>
-    <!-- The chart legend's dashed line: the model before the what-ifs were switched on. -->
     <string name="activities_math_formula_before_curve">変更前</string>
-    <!-- The chart legend's dashed line: the model at the sliders' starting values. -->
     <string name="activities_math_formula_at_start">開始時</string>
-    <!-- The range between a distribution's two handles, like "IQ score from 90 to 110". -->
     <string name="activities_math_distribution_range">%1$s：%2$s〜%3$s</string>
-    <!-- What a distribution handle says to TalkBack: its value, then the share between the handles, like "90 IQ points. 49.5% between the handles." -->
     <string name="activities_math_distribution_handle_value">%1$sです。つまみの間にある値の割合は%2$sです。</string>
-    <!-- Once checked, the target range and its share, like "70 to 130: 95.4%". -->
     <string name="activities_math_distribution_target">%1$s〜%2$s：%3$s</string>
-    <!-- The handle at the low end of the range, for TalkBack. -->
     <string name="activities_math_distribution_lower">下限のつまみ</string>
-    <!-- The handle at the high end of the range, for TalkBack. -->
     <string name="activities_math_distribution_upper">上限のつまみ</string>
-    <!-- What a normal distribution shows, for TalkBack, like "A bell curve of IQ score, with an average of 100 IQ points and a standard deviation of 15 IQ points." -->
     <string name="activities_math_distribution_normal">%1$sは釣り鐘型に分布しています。平均は%2$s、標準偏差は%3$sです。</string>
-    <!-- What a uniform distribution shows, for TalkBack, like "A flat distribution of Waiting time, from 0 min to 10 min." -->
     <string name="activities_math_distribution_uniform">%1$sは%2$sから%3$sまで均等に分布しています。</string>
-    <!-- The shares inside and outside the handles, for TalkBack, like "49.5% of values fall between 90 IQ points and 110 IQ points, 25.2% below and 25.2% above." -->
     <string name="activities_math_distribution_shares">全体の%1$sが%2$sから%3$sの間にあり、その範囲より下に%4$s、上に%5$sあります。</string>
     <!-- The parts a rectangle or bar is split into, for TalkBack, like "Split into 4 parts: 200, 30, 80, 12." -->
     <plurals name="activities_math_area_parts">
         <item quantity="other">%1$d個の部分に分かれています：%2$s。</item>
     </plurals>
-    <!-- The parts' sum with its unit, like "Together they make 322 m²." -->
     <string name="activities_math_area_total">合わせると%1$sです。</string>
-    <!-- A handle that moves where the rectangle's width is split, for TalkBack. -->
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">ドラッグして分ける</string>
     <string name="activities_math_area_split_width">幅の分割位置</string>
-    <!-- A handle that moves where the rectangle's height is split, for TalkBack. -->
     <string name="activities_math_area_split_height">高さの分割位置</string>
-    <!-- What the balance shows, for TalkBack: each pan as an expression, like "A balance. Left pan: 4x + 1. Right pan: 2x + 7." -->
     <string name="activities_math_balance_description">てんびんです。左の皿は%1$s、右の皿は%2$sです。</string>
-    <!-- After the balance's description, for TalkBack, when both pans weigh the same. -->
     <string name="activities_math_balance_level">左右の皿がつり合っています。</string>
-    <!-- After the balance's description, for TalkBack, when the left pan weighs more. -->
     <string name="activities_math_balance_left_heavier">左の皿のほうが重いです。</string>
-    <!-- After the balance's description, for TalkBack, when the right pan weighs more. -->
     <string name="activities_math_balance_right_heavier">右の皿のほうが重いです。</string>
-    <!-- A short label under the pan of a balance scale that weighs more. -->
     <string name="activities_math_balance_heavier">重いほう</string>
-    <!-- Before a hint after a move that tipped the scale, like "Not quite: Take the same off both sides." -->
+    <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_math_balance_not_quite">少し違います：</string>
-    <!-- The name of the buttons that take things off the scale's left pan. -->
     <string name="activities_math_balance_left_side">左側</string>
-    <!-- The name of the buttons that take things off the scale's right pan. -->
     <string name="activities_math_balance_right_side">右の皿</string>
-    <!-- A button, for TalkBack: take one of something off the left pan, like "Take off the left side: One bag of rice". -->
     <string name="activities_math_balance_take_left">左の皿から%1$sを取り除く</string>
-    <!-- A button, for TalkBack: take one of something off the right pan, like "Take off the right side: 1 kg". -->
     <string name="activities_math_balance_take_right">右の皿から%1$sを取り除く</string>
-    <!-- A button that divides both pans into as many equal groups as there are bags, like "Split both sides into 2 equal groups". -->
     <string name="activities_math_balance_split">両側をそれぞれ%1$s等分する</string>
-    <!-- A button that takes back the last move on the balance. -->
     <string name="activities_math_balance_undo">元に戻す</string>
-    <!-- The name of the list of a balance problem's worked steps, for TalkBack. -->
     <string name="activities_math_balance_steps">解く手順</string>
-    <!-- Before a worked step the learner has reached, for TalkBack. -->
     <string name="activities_math_balance_done">完了：</string>
-    <!-- Before the worked step the learner hasn't reached yet, for TalkBack. -->
     <string name="activities_math_balance_next">次：</string>
     <!-- A worked step: the move, then the equation it gives, like "Take 2 bags off each side: 2x + 1 = 7". -->
     <string name="activities_math_balance_step">%1$s：%2$s</string>
-    <!-- The name of the list of moves to pick from when solving an equation step by step, for TalkBack. -->
     <string name="activities_math_balance_pick_move">次の操作を選ぶ</string>
-    <!-- How many times a random experiment runs, then what one run is, like "1,000 runs of 10 flips". -->
     <string name="activities_math_chance_runs">%1$s回の試行（1回あたり%2$s）</string>
-    <!-- The chance the learner guessed, as a percent, like "Your guess: 25%". -->
     <string name="activities_math_chance_your_guess">予想：%1$s</string>
-    <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">予想を選んでから答え合わせをすると、シミュレーションが始まります。</string>
-    <!-- Once the runs are in, beside "Run again": the event's exact chance, like "The exact chance is 25%." -->
     <string name="activities_math_chance_exact">正確な確率は%1$sです。</string>
-    <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s：%2$sとなったのは全体の%3$sでした。</string>
     <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
     <string name="activities_math_chance_yes">起きた</string>
     <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
     <string name="activities_math_chance_no">起きなかった</string>
-    <!-- A button that runs the random simulation again with new random draws. -->
     <string name="activities_math_run_again">もう一度実行する</string>
     <!-- Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%". -->
     <string name="activities_math_sampling_within">%1$sのサンプルが収まる範囲</string>
-    <!-- The name of the slider that picks how big each random sample is. -->
     <string name="activities_math_sampling_size">サンプルサイズ</string>
     <!-- What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%." -->
     <string name="activities_math_sampling_summary">%1$s組のサンプル（サイズ：%2$s）を%3$sから取り出しました。真の値は%4$sで、95%%のサンプルが%5$sから%6$sの間に収まりました。</string>
-    <!-- Under the chart, where the middle 95% of the samples landed, like "45% to 55%". -->
     <string name="activities_math_sampling_range">%1$sから%2$sまで</string>
-    <!-- Above a dashed line on the chart at the population's real value, like "True value: 50%". -->
     <string name="activities_math_sampling_truth">真の値：%1$s</string>
     <!-- What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points." -->
     <string name="activities_math_sampling_slider_value">%1$s。95%%のサンプルが%2$sの範囲に収まります。</string>
-    <!-- Once every sample is drawn, how many and of what size, like "200 samples of 400". -->
+    <!-- {size} is how many items each sample has. -->
     <string name="activities_math_sampling_done">%1$s組のサンプル（サイズ：%2$s）</string>
-    <!-- While samples are being drawn, like "Running 120 of 200…". -->
     <string name="activities_math_sampling_running">サンプルを抽出しています（%1$s/%2$s）…</string>
-    <!-- The heading of a box with each sample size's margin of error as the formula gives it. -->
     <string name="activities_math_sampling_math">計算でわかること</string>
-    <!-- How the margin of error changes from the smallest sample to the largest, like "From 100 to 400, the margin shrinks to 50% of its size." -->
     <string name="activities_math_sampling_shrinks">サンプルサイズを%1$sから%2$sに増やすと、誤差の幅は元の%3$sに縮まります。</string>
     <!-- A margin of error around a mean, plus or minus an amount with its unit, like "±3 cm". -->
     <string name="activities_math_sampling_margin">±%1$s</string>

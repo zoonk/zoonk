@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mistakes_practice_title">Practice mistakes</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">Leave. What you answered counts.</string>
     <string name="mistakes_nothing_title">Nothing to practice</string>
     <string name="mistakes_notebook_title">Mistakes notebook</string>
@@ -15,22 +14,24 @@
     <string name="mistakes_to_fix_count">%1$s to fix</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">%1$s fixed</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">To fix</string>
-    <!-- [notebook-tab] The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Fixed</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">Other questions</string>
     <string name="mistakes_empty_open">Nothing to fix right now. Mistakes from your lessons and reviews show up here.</string>
     <string name="mistakes_empty_fixed">Mistakes you fix in practice show up here.</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">Show more</string>
     <string name="mistakes_more_failed">That didn\'t load. Try again.</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">Didn\'t know it</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">Misread</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">Fell for a trap</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">Ran out of time</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">Guessed</string>
     <string name="mistakes_practice_topic">Practice this topic</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->

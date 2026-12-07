@@ -25,7 +25,6 @@
     <string name="listening_play_again">Reproduzir de novo</string>
     <string name="listening_playing">Reproduzindo</string>
     <string name="listening_stop">Parar</string>
-    <!-- How far the recording played: "0:42 of 2:10". -->
     <string name="listening_elapsed">%1$s de %2$s</string>
     <string name="listening_note_free">Ouça de novo quantas vezes quiser.</string>
     <string name="listening_note_restarted">A gravação parou antes do fim, então você pode ouvir mais uma vez desde o começo.</string>

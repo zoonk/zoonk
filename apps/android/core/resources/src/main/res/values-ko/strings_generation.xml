@@ -53,28 +53,24 @@
 }
 -->
 <resources>
-    <!-- Title when the updates of something being written stopped. -->
     <string name="generation_connection_lost">연결이 끊겼어요</string>
     <string name="generation_connection_lost_description">진행 상황을 더 이상 확인할 수 없어요. 작업은 계속 진행 중일 수 있어요.</string>
-    <!-- Follows a run again after its updates stopped. -->
     <string name="generation_reconnect">다시 연결하기</string>
+    <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">저희 쪽에 문제가 생겼어요</string>
     <!-- A stopped lesson's line in a list. -->
     <string name="generation_failed_description">저희 쪽에 문제가 생겼어요.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">다시 시도</string>
-    <!-- Screen reader state of a step of a wait. -->
     <string name="generation_phase_pending">아직 시작 전</string>
     <string name="generation_phase_active">진행 중</string>
     <string name="generation_phase_completed">완료</string>
     <string name="generation_phase_failed">여기서 멈춤</string>
-    <!-- A detail line while questions are written, with the question's number. -->
     <string name="generation_question_line">%1$d번 문제를 만들고 있어요…</string>
     <string name="generation_question_review">정답을 확인하고 있어요…</string>
     <string name="generation_goal">목표를 읽고 있어요</string>
     <string name="generation_goal_line_1">답변을 읽고 있어요…</string>
     <string name="generation_goal_line_2">얼마나 깊이 배울지 정하고 있어요…</string>
-    <!-- A step that only runs for a plan built from the learner's own material. -->
     <string name="generation_notice">자료를 읽고 있어요</string>
     <string name="generation_notice_line_1">자료에서 다루는 주제를 찾고 있어요…</string>
     <string name="generation_notice_line_2">자료에 나온 순서대로 정리하고 있어요…</string>
@@ -83,7 +79,6 @@
     <string name="generation_skills_line_2">스킬을 배울 순서를 정하고 있어요…</string>
     <string name="generation_skills_line_3">중요한 내용이 빠지지 않았는지 확인하고 있어요…</string>
     <string name="generation_writing_prompt">질문을 만들고 있어요</string>
-    <!-- The wait while a typed goal is read. -->
     <string name="generation_understanding">목표를 읽고 있어요</string>
     <string name="generation_understanding_read">목표를 읽고 있어요</string>
     <string name="generation_understanding_read_line_1">작성한 내용을 읽고 있어요…</string>
@@ -91,9 +86,7 @@
     <string name="generation_understanding_read_line_3">시험인지, 언어인지, 과목인지 확인하고 있어요…</string>
     <string name="generation_understanding_dates">시험 날짜를 확인하고 있어요</string>
     <string name="generation_understanding_dates_line_1">시험 일정을 찾아보고 있어요…</string>
-    <!-- Shown while reading an exam's calendar. "Your year" is the year the learner takes the exam. -->
     <string name="generation_understanding_dates_line_2">시험을 볼 해의 일정을 찾고 있어요…</string>
-    <!-- The wait while a plan is built. -->
     <string name="generation_curriculum">계획을 만들고 있어요</string>
     <string name="generation_curriculum_plan">일정에 맞춰 계획을 세우고 있어요</string>
     <string name="generation_curriculum_plan_line_1">목표에 맞는 레슨을 찾고 있어요…</string>
@@ -102,12 +95,10 @@
     <string name="generation_placement">테스트를 준비하고 있어요</string>
     <string name="generation_placement_questions">문제를 만들고 있어요</string>
     <string name="generation_placement_questions_line">문제로 확인할 스킬을 고르고 있어요…</string>
-    <!-- The wait while the first day of a plan is prepared. -->
     <string name="generation_first_lesson">첫날 학습을 준비하고 있어요</string>
     <string name="generation_first_lesson_day">첫날 학습을 계획하고 있어요</string>
     <string name="generation_first_lesson_day_line_1">목표에 맞는 레슨을 찾고 있어요…</string>
     <string name="generation_first_lesson_day_line_2">어디부터 시작할지 정하고 있어요…</string>
-    <!-- The wait while a language's level test questions are written. -->
     <string name="generation_level_test">레벨 테스트를 준비하고 있어요</string>
     <string name="generation_level_test_bank">문제를 준비하고 있어요</string>
     <string name="generation_level_test_bank_line_1">초급부터 고급까지 수준별 지문을 고르고 있어요…</string>

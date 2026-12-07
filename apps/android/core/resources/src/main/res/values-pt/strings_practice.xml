@@ -11,6 +11,7 @@
   "practice_finish_now": "3c9d2f2b4998c2cdd9c6c4f05025305ce092bab38e31c2011e763fdbb8c41853",
   "practice_finish_ready_detail": "93750932c9a8458b6576981d4dbb811d8a75163be299015662bc526dac24ab28",
   "practice_finish_ready_title": "7661c2c041021f94a42aaecc0e18ebda0e05f366147483fa3480021ac085578b",
+  "practice_leave_saved": "bcbcf24616bbd7565652493cfebc457fe13c91d3719f01e76be5052bfa370013",
   "practice_net": "3702440fef55f2bce0295aeccf5905133e51346f2b999bbe3fd55a73944232ca",
   "practice_net_hint": "3c0ca8e7f735d83dc5f2c8c5728fe6d9152b64228f3fc3babc0349d7859ae6df",
   "practice_net_right": "0c9f0c9361deadf91e22f4afb79c41afc2dd4d467eec95651106756795bb627c",
@@ -31,13 +32,13 @@
     <string name="practice_continue">Continuar</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Concluir</string>
+    <string name="practice_leave_saved">Sair. Suas respostas estão salvas.</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Próximo</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Concluir com essas respostas</string>
     <string name="practice_undo">Desfazer</string>
     <string name="practice_undo_failed">Não deu para salvar. Tente de novo.</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d de %2$d</string>
     <string name="practice_try_again">Tentar de novo</string>
     <string name="practice_finish_ready_title">Nada mais para responder</string>
@@ -55,7 +56,6 @@
         <item quantity="many">%d erros</item>
         <item quantity="other">%d erros</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
     <string name="practice_net">saldo %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>

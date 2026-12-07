@@ -156,7 +156,9 @@ extension ShownVerdict {
   /// Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
   /// after the learner started, which has no answer to show since they may still see the old one.
   var uncheckedReason: LocalizedStringResource? {
-    guard let result, !result.checked, !result.isSampleAnswer else { return nil }
+    guard let result, !result.checked, !result.isSampleAnswer, !result.isDisputed else {
+      return nil
+    }
 
     if result.correctAnswer == nil {
       return LocalizedStringResource(
@@ -187,12 +189,22 @@ struct LessonBarVerdict: View {
   let language: String?
   var save: VerdictSave?
   var streak: Int?
+  /// A wrong spoken take "I said it right" can take back.
+  var dispute: SpokenTakeDispute?
   var explain: (() -> Void)?
 
   var body: some View {
+    if let dispute, dispute.isDisputed || shown.result?.isDisputed == true {
+      SpokenDisputedVerdict(dispute: dispute)
+    } else {
+      verdictBar
+    }
+  }
+
+  private var verdictBar: some View {
     let verdict = shown.verdict
 
-    VerdictBar(tone: verdict.tone) {
+    return VerdictBar(tone: verdict.tone) {
       VerdictBarHeader(Text(verdict.title)) {
         if let count = shown.count {
           VerdictBarCount(right: count.right, total: count.total)
@@ -202,6 +214,10 @@ struct LessonBarVerdict: View {
           VerdictBarSave(save: save)
         } else if shown.count == nil, let streak {
           VerdictBarStreak(count: streak)
+        }
+      } action: {
+        if let dispute, shown.result?.isCorrect == false {
+          SpokenDisputeAction(dispute: dispute)
         }
       }
 
@@ -230,11 +246,8 @@ struct LessonBarVerdict: View {
   static func announcement(
     _ shown: ShownVerdict, language: String?, answersOnCanvas: Bool, comesBack: Bool
   ) -> String {
-    let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas).map { answer in
-      let spoken = answer.line.spoken
-      return answer.isMissing
-        ? String(localized: "Missing: \(spoken)", table: "DesignSystem")
-        : String(localized: "Right answer: \(spoken)", table: "DesignSystem")
+    let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas).map {
+      VerdictBarAnswer.spoken($0.line.spoken, missing: $0.isMissing)
     }
     let reason =
       shown.uncheckedReason.map { String(localized: $0) }
@@ -242,8 +255,7 @@ struct LessonBarVerdict: View {
     let back =
       comesBack
       ? String(
-        localized: "This question comes back at the end of the lesson", table: "Player",
-        comment: "A missed question returns at the end of the lesson") : nil
+        localized: "This question comes back at the end of the lesson", table: "Player") : nil
 
     return [String(localized: shown.verdict.title), answer, reason, back].compactMap { $0 }
       .joinedSentences()
@@ -330,7 +342,7 @@ struct LessonExplainView: View {
       if let spelling = shown.result?.spelling {
         LabeledText(
           label: Text(
-            "Spelled:", tableName: "Player", comment: "Before the right spelling of a typed answer"),
+            "Spelled:", tableName: "Player"),
           text: spelling)
       }
 
@@ -402,14 +414,13 @@ struct LessonExplainView: View {
     if case .diff = answer, let line = answer?.line {
       Text(line.text)
         .typeStyle(Self.answerStyle(length: line.spoken.count, titled: false))
-        .accessibilityLabel(Text("Right answer: \(line.spoken)", tableName: "DesignSystem"))
+        .accessibilityLabel(Text(verbatim: VerdictBarAnswer.spoken(line.spoken)))
     } else if let result = shown.result, result.checked, !result.isCorrect,
       !result.isSampleAnswer, let right = shown.correctAnswer
     {
       LessonRichText(right)
         .typeStyle(Self.answerStyle(length: right.count, titled: true))
-        .accessibilityLabel(
-          Text("Right answer: \(LessonRichText.spoken(right))", tableName: "DesignSystem"))
+        .accessibilityLabel(Text(verbatim: VerdictBarAnswer.spoken(LessonRichText.spoken(right))))
     }
 
     if let alsoCorrect = shown.alsoCorrect {
@@ -521,16 +532,17 @@ private struct LessonKeyPointsView: View {
             .foregroundStyle(point.met ? .success : .mutedForeground)
         }
         .typeStyle(.reading)
-        .accessibilityLabel(
-          point.met
-            ? Text(
-              "Stated: \(LessonRichText.spoken(point.text))", tableName: "Player",
-              comment: "A key point the answer stated")
-            : Text(
-              "Missing: \(LessonRichText.spoken(point.text))", tableName: "Player",
-              comment: "A key point the answer missed"))
+        .accessibilityLabel(Text(verbatim: Self.spoken(point)))
       }
     }
+  }
+
+  private static func spoken(_ point: LessonStepResult.KeyPoint) -> String {
+    let label =
+      point.met
+      ? String(localized: "Stated:", table: "Player")
+      : String(localized: "Missing:", table: "Player")
+    return "\(label) \(LessonRichText.spoken(point.text))"
   }
 }
 
@@ -546,8 +558,7 @@ private struct LessonExplainAnswerView: View {
     if case .explained(let explanation) = state {
       VStack(alignment: .leading, spacing: 4) {
         Text(
-          "Why that answer misses", tableName: "Player",
-          comment: "Title above why a typed answer is wrong"
+          "Why that answer misses", tableName: "Player"
         )
         .typeStyle(.body.weight(.medium))
         .foregroundStyle(.mutedForeground)
@@ -560,8 +571,7 @@ private struct LessonExplainAnswerView: View {
           Task { await store.explainAnswer() }
         } label: {
           Text(
-            "Explain my answer", tableName: "Player",
-            comment: "Asks why a typed answer is wrong")
+            "Explain my answer", tableName: "Player")
         }
         .buttonStyle(.outline)
 
@@ -592,8 +602,7 @@ private struct LessonExplainAnswerView: View {
 
   private static var failedLine: String {
     String(
-      localized: "We couldn't explain it right now. Try again in a moment.", table: "Player",
-      comment: "The explanation of a typed answer failed")
+      localized: "We couldn't explain it right now. Try again in a moment.", table: "Player")
   }
 }
 
@@ -608,18 +617,20 @@ extension LessonVerdict {
   static let notQuite = LessonVerdict(
     title: LocalizedStringResource(
       "Not quite", table: "Player",
-      comment: "Gentle verdict after a wrong answer, without saying it was almost right"),
+      comment:
+        "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.\nMarks the learner's answer as wrong."
+    ),
     tone: .wrong, name: "incorrect")
 
   static func guess(isRight: Bool) -> LessonVerdict {
     isRight
       ? LessonVerdict(
         title: LocalizedStringResource(
-          "Good guess!", table: "Player", comment: "A hook's guess was right"),
+          "Good guess!", table: "Player"),
         tone: .right, name: "guessRight")
       : LessonVerdict(
         title: LocalizedStringResource(
-          "Here's the answer", table: "Player", comment: "A hook's guess missed"),
+          "Here's the answer", table: "Player"),
         tone: .neutral, name: "guess")
   }
 
@@ -627,13 +638,16 @@ extension LessonVerdict {
     if result.isSampleAnswer {
       return LessonVerdict(
         title: LocalizedStringResource(
-          "Here's a good answer", table: "Player",
-          comment: "\"I don't know yet\" shows a good answer"),
+          "Here's a good answer", table: "Player"),
         tone: .neutral, name: "sampleAnswer")
     }
 
     if step.kind == .hook {
       return .guess(isRight: result.isCorrect)
+    }
+
+    if result.isDisputed {
+      return LessonVerdict(title: SpokenTakeDispute.notCounted, tone: .neutral, name: "notCounted")
     }
 
     // Counted neither way, so never read as wrong: main's `unchecked`.
@@ -649,12 +663,11 @@ extension LessonVerdict {
       return result.spelling == nil
         ? LessonVerdict(
           title: LocalizedStringResource(
-            "Correct!", table: "Player", comment: "The answer was right"), tone: .right,
+            "Correct!", table: "Player"), tone: .right,
           name: "correct")
         : LessonVerdict(
           title: LocalizedStringResource(
-            "Right, watch the spelling", table: "Player",
-            comment: "A right typed answer with a typo"),
+            "Right, watch the spelling", table: "Player"),
           tone: .right, name: "typo")
     }
 
@@ -662,7 +675,7 @@ extension LessonVerdict {
       return LessonVerdict(
         title: LocalizedStringResource(
           "Almost there", table: "Player",
-          comment: "[answer-verdict] A typed or spoken answer that was partly right"
+          comment: "[answer-verdict] Verdict on an answer that is almost right."
         ),
         tone: .almost, name: "almost")
     }

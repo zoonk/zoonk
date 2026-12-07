@@ -13,6 +13,7 @@
   "study_block_skip_lesson": "c22c91170f6fdaf3a319e5dcabad1376e87ac81b2cebbc81ae30404bdaacdb7e",
   "study_block_skip_practice": "5401724f11f267657e4ae19e936aa93cce05232be71f175f75dbc95cc24643b8",
   "study_block_skip_review": "f3d8565128801cd815a0f0d5c5d6229b041cd5aefd25db348b8724ddd3cfc9b9",
+  "study_block_skip_unit_call": "9a285eef8529dbdf587bdc0c6363d61e6387f042db9232dd804d0eee9e809090",
   "study_block_skip_writing": "a7ffea8c18333598736582f543a409c76f683f13fd1f52c1c5c0e6efd71df0e6",
   "today_add_to_today": "2923e7d0503f01b22042bf049b31e494f72880f508f6afba45db6c4712b47179",
   "today_adjust_your_plan": "7388d7896f0ba317f52a4b11d4b9dee426c95c572e1798bb78b044f7bf51ad05",
@@ -353,6 +354,8 @@
     <string name="study_block_skip_review">오늘 복습 건너뛰기</string>
     <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
     <string name="study_block_skip_writing">오늘 쓰기 건너뛰기</string>
+    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
+    <string name="study_block_skip_unit_call">이 대화 건너뛰기</string>
     <string name="study_block_put_back">오늘 다시 넣기</string>
     <string name="today_step_more_options">%1$s 옵션 더 보기</string>
     <string name="today_nothing_left">오늘 남은 학습 없음</string>

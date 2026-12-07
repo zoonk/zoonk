@@ -30,21 +30,16 @@
 -->
 <resources>
     <string name="player_language_translate">번역하기</string>
-    <!-- Shown over a word to pick its match when the lesson is in the learner's own language. -->
     <string name="player_language_which_means_this">이 뜻에 맞는 건 무엇인가요?</string>
     <string name="player_language_what_do_you_hear">무슨 말이 들리나요?</string>
     <string name="player_language_play_pronunciation">발음 재생</string>
-    <!-- Screen reader name of the button that plays a word, letter or sentence again at a slower pace. -->
     <string name="player_language_play_slowly">천천히 재생</string>
-    <!-- Screen reader name of the large button at the top of a question asked by ear, which plays its sentence again. -->
     <string name="player_language_play_again">다시 재생</string>
     <!-- Screen reader name of a vocabulary screen; %1$s is the word. -->
     <string name="player_language_vocabulary">어휘: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->
     <string name="player_language_alphabet">알파벳: %1$s</string>
-    <!-- Read before a note on how a word is used. -->
     <string name="player_language_usage">쓰임:</string>
-    <!-- Read before a tip on how to say a word. -->
     <string name="player_language_pronunciation_tip">발음 팁:</string>
     <string name="player_language_word_bank">단어 목록</string>
     <string name="player_language_your_answer">내 답</string>
@@ -62,12 +57,12 @@
     <string name="player_language_move_later">뒤로 옮기기</string>
     <!-- Screen reader action that shows a word's translation. -->
     <string name="player_language_show_translation">번역 보기</string>
-    <!-- Screen reader name of an empty blank; %1$d is its place in the sentence. -->
+    <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. -->
     <string name="player_language_blank">%1$d번 빈칸</string>
     <string name="player_language_blank_filled">%1$d번 빈칸: %2$s</string>
     <!-- [activity-remove] Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">빼기</string>
-    <!-- %1$d is the blank's place, %2$s the word, %3$s says whether it's correct. -->
+    <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">%1$d번 빈칸: %2$s. %3$s.</string>
     <string name="player_language_match_the_pairs">짝을 맞추세요.</string>
 </resources>

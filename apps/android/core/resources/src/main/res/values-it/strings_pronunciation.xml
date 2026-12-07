@@ -7,14 +7,12 @@
   "pronunciation_hear_again": "1d84bfac24886d50fa9713fcda4bf46ad731976d330e901e54208141a0255efd",
   "pronunciation_heard": "d1444a4242a22c8303ac19e17c016431578561a755e78277df4249d22a98e1bd",
   "pronunciation_listen": "382494dc2cc91a0db597df799d3e927b1b245a60465925f7f55d99cffc5cdc84",
-  "pronunciation_listen_slowly": "990f2a38a36bca88374e35c0d5106831ad05dc2285834dcdd757280f7c5031b9",
   "pronunciation_microphone_off": "d33a616f7045a8333cb58dce86d572437c4efabb255130faf52684f71951c39e",
   "pronunciation_microphone_unavailable": "1a4313fbe6f6e339d960190f54d7bf2aab0d297dbb3d902a9a02b489d5c86313",
   "pronunciation_next_words": "b1409a09376c2d74779168017b317842428adff815d36acddc2126d78de47008",
   "pronunciation_no_speech": "5b57f8907695c2576ee00bb3981e4a93e6363a0dc331849a6cdbfc7ff4527c2d",
   "pronunciation_no_words": "f0360612887d79bf35a1af564d387881ed343deb57dec634a10692b19db679b1",
   "pronunciation_no_words_detail": "949f12c33f658ed4324bb826ae1aa42ac929e40ea30cac834bbc679dd024bdb3",
-  "pronunciation_nothing_said": "84d530a4fee1a13465536d95f115243abef2e77fa10185c12fc9a58f0850706b",
   "pronunciation_nothing_today": "1c2be0ecac1a36029c8c6a69bf7d4b363a70fe677f4f2b84881dc6293e80c5f7",
   "pronunciation_options": "f032b3ce2e117c66b418c2faf79356e143ef1f3e099d132a9edeb6778d2b8b87",
   "pronunciation_position": "826a38b8bc4fe7e1fa41a40aa58f4462ddbc44ba7db3e3d816a3dd268231c204",
@@ -32,8 +30,6 @@
     <string name="pronunciation_title">Dillo di nuovo</string>
     <string name="pronunciation_position">Frase %1$s di %2$s</string>
     <string name="pronunciation_listen">Ascolta</string>
-    <string name="pronunciation_listen_slowly">Ascolta lentamente</string>
-    <!-- Screen reader name of the speaker button at the bar's start that plays the sentence to say again. -->
     <string name="pronunciation_hear_again">Ascolta di nuovo la frase</string>
     <string name="pronunciation_options">Opzioni della schermata</string>
     <string name="pronunciation_skip">Salta</string>
@@ -41,17 +37,14 @@
     <string name="pronunciation_microphone_unavailable">Non possiamo usare il microfono, quindi salta questa frase.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Di’ la frase dopo «Parla ora»</string>
-    <!-- %1$s is what the grader heard when the word didn't sound right. -->
     <string name="pronunciation_heard">Abbiamo sentito «%1$s»</string>
     <string name="pronunciation_no_speech">Non abbiamo sentito tutta la frase. Riprova.</string>
-    <!-- Says the same sentence again. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">Riprova</string>
-    <!-- Goes on to the next sentence. -->
     <string name="pronunciation_continue">Continua</string>
-    <!-- Ends the round after its last sentence. -->
     <string name="pronunciation_see_how">Vedi il risultato</string>
     <string name="pronunciation_save_failed">L’invio non è riuscito. Le tue risposte sono al sicuro.</string>
-    <!-- Retries saving the round. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_save_retry">Riprova</string>
     <string name="pronunciation_no_words">Nessuna parola da ripetere oggi</string>
     <string name="pronunciation_no_words_detail">Le parole che è stato difficile pronunciare tornano qui.</string>
@@ -62,10 +55,8 @@
         <item quantity="other">%1$d parole difficili da pronunciare tornano</item>
     </plurals>
     <string name="pronunciation_nothing_today">Oggi non c’è niente da ripetere.</string>
-    <!-- The button that leaves an empty "Say it again" review for the learner's study day. -->
     <string name="pronunciation_continue_studying">Continua a studiare</string>
     <string name="pronunciation_practice_done">Esercitazione completata</string>
-    <string name="pronunciation_nothing_said">Questa volta non hai detto nulla</string>
     <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">Fine</string>
 </resources>

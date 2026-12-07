@@ -39,12 +39,12 @@
     <string name="memory_empty">Noch nichts. Was du teilst, erscheint hier, während du lernst und chattest.</string>
     <string name="memory_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="memory_category_goals">Ziele</string>
-    <!-- A category of facts Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
+    <!-- A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">Hintergrund</string>
     <string name="memory_category_routine">Routine</string>
     <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">Vorlieben</string>
-    <!-- [memory-category] The category of memories about how the learner's studies are going. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
     <string name="memory_category_learning">Lernen</string>
     <string name="memory_category_context">Kontext</string>
     <string name="memory_source_noticed">Aus deiner Aktivität erkannt</string>
@@ -55,12 +55,12 @@
     <string name="memory_source_session">Aus deinen Lektionen</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
-    <!-- %1$s is the fact, like "Studies after work". -->
     <string name="memory_fact_options">Optionen für „%1$s“</string>
     <string name="memory_edit">Bearbeiten</string>
     <string name="memory_delete">Löschen</string>
-    <!-- Title of the dialog that edits one fact Zoonk remembers about the learner. -->
+    <!-- A memory is one fact Zoonk remembers about the learner. -->
     <string name="memory_edit_title">Eintrag bearbeiten</string>
+    <!-- "It" is the note Zoonk keeps about the learner, edited in this dialog. -->
     <string name="memory_edit_description">Schreib, wie es bei dir wirklich ist.</string>
     <string name="memory_edit_label">Was Zoonk sich merkt</string>
     <string name="memory_sensitive_note">Zoonk speichert keine Angaben zu Gesundheit, Religion oder andere sensible Daten, es sei denn, du bittest darum.</string>

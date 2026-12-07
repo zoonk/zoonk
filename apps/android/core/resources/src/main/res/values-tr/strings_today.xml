@@ -13,6 +13,7 @@
   "study_block_skip_lesson": "a9ce6a1992a2c1cf7faa2f18f96233fca939f2910c47034b7cc7fe5523b7e8b6",
   "study_block_skip_practice": "0aef8bb29e43890e519949b527b0499047a621e4e07b48740c53e58d0ccb857c",
   "study_block_skip_review": "a8b3e2f48ded163fc82f8e613c8d58423bbc705dc5025c7d720f46117b638fe5",
+  "study_block_skip_unit_call": "fcb57330247bd764af381b56342d32c294a0f7647a3820a7b58ba38d7be50a5f",
   "study_block_skip_writing": "064c9c6ec9d2e4c51f1569adf45d5e821406aaff36b0a968664c565dc9ab9965",
   "today_add_to_today": "cf9aaa52af17e96e19f1414baa8c5ab873b63f8c4e4c79ea030790ac6ba6a6de",
   "today_adjust_your_plan": "8a6b992de436036fc19ec91a785f56af5137b64a428372b8de48f2e29dd7a070",
@@ -364,6 +365,8 @@
     <string name="study_block_skip_review">Bu tekrarı bugünlük atla</string>
     <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
     <string name="study_block_skip_writing">Bu yazma çalışmasını bugünlük atla</string>
+    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
+    <string name="study_block_skip_unit_call">Bu sohbeti atla</string>
     <string name="study_block_put_back">Bugün için geri ekle</string>
     <string name="today_step_more_options">%1$s için diğer seçenekler</string>
     <string name="today_nothing_left">Bugün için yapılacak bir şey kalmadı</string>

@@ -26,11 +26,8 @@
 }
 -->
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">Powtórka ukończona</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">Ćwiczenie ukończone</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">Pisanie ukończone</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -43,7 +40,7 @@
     <string name="story_score">wynik</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">czas</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s pkt Mocy Umysłu</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
@@ -52,7 +49,6 @@
         <item quantity="many">%d poprawionych błędów</item>
         <item quantity="other">%d poprawionego błędu</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">Dzisiejsze misje ukończone</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">Misja ukończona</string>

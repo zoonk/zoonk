@@ -9,7 +9,6 @@
   "country_exam_label": "190428363d1c28aa257ff12924627b80c90994578ab946f20b64df53cc35677a",
   "country_home_label": "40e5187c1fae7c6c8baeb363db3dba81587f763aefeaf05e3784b789fe291956",
   "country_label": "f6dbd10d8bb3ebde0599212c8d27535569ce43f567ade69e66e6025673cf7467",
-  "country_lesson_language_value": "c14031c70591d57827b65b1fc073a157d504a294c0ef98e8d3d04c0989ebd07e",
   "country_load_failed": "16fc3d97c9da27a92623449b61f53c82315eeb84a1b92cadc2388b942eebae81",
   "country_no_match": "c8bb0c94d9121fc3c3b6b5b70ca4af3410f12de5513a215294aebe46d2b76564",
   "country_rebuild_body": "614ecfbe6feaad22a6455a882f1ff36f4693e81f35b16854c1dd5ec8cae6eab6",
@@ -47,8 +46,6 @@
     <string name="country_content_value">País del contenido: %1$s</string>
     <!-- A label in the plan: the country of an exam from another country. The country's name follows it as a value. -->
     <string name="country_exam_label">País del examen</string>
-    <!-- %1$s is a language with its country, such as "Portuguese (Brazil)"; it always follows the colon, so it never needs an article or a case. -->
-    <string name="country_lesson_language_value">Idioma de las lecciones: %1$s</string>
     <!-- The title of a dialog confirming a new content country for a started plan. -->
     <string name="country_change_title">¿Cambiar de país?</string>
     <!-- The body of that dialog; %1$s is the new country's name in the reader's language, after the colon so it needs no article or case. -->

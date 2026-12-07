@@ -264,6 +264,20 @@ fun LessonPlayerState.resolveCheck(
     )
 }
 
+/**
+ * "I said it right" took back a wrong spoken take: it counts neither way, as a take the server didn't score, so its first
+ * verdict, its miss and the streak that miss ended go. Its result stays, disputed, for the screen to say "Not counted".
+ */
+fun LessonPlayerState.uncountTake(stepId: String): LessonPlayerState {
+    val result = results[stepId]?.takeUnless { it.disputed || it.isCorrect } ?: return this
+    val missAt = misses.indexOfLast { it.stepId == stepId }
+    return copy(
+        firstVerdicts = if (firstVerdicts[stepId] == false) firstVerdicts - stepId else firstVerdicts,
+        misses = if (missAt == -1) misses else misses.filterIndexed { index, _ -> index != missAt },
+        results = results + (stepId to result.copy(disputed = true)),
+    )
+}
+
 fun LessonPlayerState.explainFirst(now: Long): LessonPlayerState {
     val step = currentStep
 

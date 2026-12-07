@@ -4,14 +4,11 @@
   "player_action_check": "ba0e5c2575b288b97d4eb4a18d2734d8271f146a4490de8144091bb75ba2db0b",
   "player_action_confirm": "899ff4c6be69c2a377bb8c72d0fc6e0e81186741a8af97eaa650f883d2827c75",
   "player_action_continue": "fb73f37fdda5ea8eac556a79e554161910b6b2566ee5cf21d7a3a97396208528",
-  "player_action_next": "762468f2155e9f6a76d2a5cdad149ed9688ce79b35226d921fe7e49d933680f5",
   "player_action_next_step": "5e8c8e29407d2517cc35b75a8752fe5d4b97992ef6c571b11b00c2332780f872",
   "player_action_see_answer": "4268d5b5ad73fa744dc91d6bbf90b75ad33ca6f38d7eca67055e8b66ccb35d9b",
   "player_action_see_how_it_went": "816cf33ed055a9d03f819d71d1697bfe6c99583b4a6ee03b18fcfd3b7a06706b",
   "player_action_start": "1649d6a9ba65d883b9e2f2dd0afadd74846ad3f7ee19a5b3f4535986967d842a",
   "player_action_try_again": "a9eb09b2d4a926bcc66e6c2d2f6c748e5bc3fd9c1b63a56b184a846a06e4b35b",
-  "player_activity_example_data": "b7fc8ce81cf6682c6f559c9ff07e93ca7181236b5407a2d1dce03808bff84a0e",
-  "player_activity_source": "c8c37cef0f2841eda6a34b9e745285f1e356e1e3332b91a017680af8de1f52f2",
   "player_again": "289abe48b19eb8436e2b2c85cab78c697465a1b7ea4eb0da9c70441abb47ddc1",
   "player_ai_note": "1b427d9de684bf3b3ee6b31f980af6da1c0e072bc973f305dfe32e001822e4d2",
   "player_already_knew": "ea7cdd1a89d9979fcf2e153dfd24945d2f43fc9561307a67907a63d7e18fa9e1",
@@ -56,7 +53,7 @@
   "player_challenge_team": "27f9089fe7cf68e2e99514aeb331791b02f2b83bc28894120845d48e2cc6e079",
   "player_challenge_wait_stopped": "fab13bc1b3d67abcf00f5af795e2e2bb09279897af1a741828f038df2f152d2b",
   "player_challenge_what_happened": "6191605b83a9fe33fa5b1bf34de5030f3de37ad6fd131a0e0dbd051233c14412",
-  "player_challenge_what_if": "8f7001cb048367e34dc8a76104ea6883615b27f802e1705ad0f79ede07a24e6b",
+  "player_challenge_what_if": "3e7b83085b87073e1ca74df5c915a9d0949c9a88436cb396fc46b4c00c78cd8b",
   "player_challenge_you": "efb9ee1c0404ae6052232f7a1ec08d79080f6027f031b58a30575acff8d58567",
   "player_challenge_your_options": "89b516ac2b05244f061f0d4d5d0ac3d2523530f434d8e49e03f753b69b768483",
   "player_citation_from_material": "8ff9808f94f8c4efe3bde9ce6c3d004e88d221d00276e02007bcfb195ffbb1b4",
@@ -88,8 +85,6 @@
   "player_idea_position": "3ec508fe59b9878b28a88ba9f11973144f9cc249d0195602e9b87417b643a02e",
   "player_in_your_own_words": "dcc06bab3f5e7ab90af3845352784775bcf2368f878f9844f0021ab6e6b142ea",
   "player_keep_writing": "e55ac0dd04a7f265d5cc132dca5f0c0c0a7ed798e796a058c2750f0731b5e7bc",
-  "player_key_point_missing": "6473558aaba55ddfecc25d613e07209b5bdcccc21969f758f419ccfa4948e822",
-  "player_key_point_stated": "2ed0fdf33b5edc1c5a2c2333124bcc2d5f47a7a04f56f5fafaa4a8e7b21c2c8b",
   "player_key_points": "f66871e6c930e83546ccc45b024c827704169b1bbe859d5273e430bf5eed1291",
   "player_know_this": "6d1592e3efbf78e1c753c9e61387c4e55725011116916352db1c890020032a16",
   "player_leave_description": "67de845307a8689e77277d3fcc607cd5d615ec1c80a73687c497d7bf8ed0e1bc",
@@ -134,7 +129,7 @@
   "player_phase_write_line": "74761dc34ed91ea3a0cf7f2621e7cbc52d93f750f09d5bfad7b51ece4cd42206",
   "player_previous_screen": "917fb457b767ddc2fc655973a4d2d8a395f0b00b11d14a952544df042411b86d",
   "player_progress": "7d5c725d26ac803710f2f69248e3efc8be1e31269b9d087a97d464889b30b4b0",
-  "player_quick_check": "cd32fb9195f5587d2dec978eb78f340714d8bbc000f79794a036d37ff513f83a",
+  "player_quick_check": "c38d1463f420bd218fb5945117117b75c10f022ddec6ca892535c553d040b6d0",
   "player_ready_now": "eb3c30106cb0eea6df872114e3ba8d2c8b897aac447884ec4ac407d6294b497e",
   "player_review_ideas": "0bc279247074a777c60e36e01699a99949c9a9e70c9d474681a3904b426cb429",
   "player_save_failed": "ecb3f699e33fce633df023bf50ca2882de9579568a3e29243657204085776c62",
@@ -153,6 +148,7 @@
   "player_start_the_lesson": "04a6d309b12c122f9ab5ac6a9c32c6bbff89211b98764cf8679305e04351b32b",
   "player_start_this_challenge": "8c1b6cbe5ee8b8a70dd2d65f6c92e8d54646cb932c8c019d417006403707ffa6",
   "player_start_this_lesson": "8a06e1ebf5cfd00eb1a14fc0d9421a303548fce39806e1a2f2d267142102afca",
+  "player_stated": "4ae12e5f8f24b8b56e145bd6b59ae6fa593da673658aa61650220927e6e901c2",
   "player_stop_failed": "8f480895cb030ca9410b47d6c4e1f93b0be99f7fcd962e1f553348bf7c19fa96",
   "player_summary": "662e443f1c50af361c3b3a3ef31819590792d7092b92938e7d2e658db059be66",
   "player_summary_ideas": "1693857678708108e9bde80eacae9c9432860ee9ab55def2f5928f61a3428820",
@@ -190,13 +186,13 @@
     <string name="player_screen_options">画面のオプション</string>
     <string name="player_ai_note">AIで作成しました。間違いが含まれることがあります。</string>
     <string name="player_know_this">もう知っている</string>
-    <!-- Names a small diagram of this lesson's main ideas, drawn by the app: the lesson's last screen, a menu item and a sheet title. Not the chapter's mind map. -->
+    <!-- A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map. -->
     <string name="player_lesson_map">レッスンマップ</string>
     <!-- Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population. -->
     <string name="player_lesson_map_nested">各階層は、次の階層の中に入っています。</string>
-    <!-- Above a lesson's teaching screen or question: which of the lesson map's ideas it belongs to, with the idea's name under it. A position, not a count. -->
+    <!-- Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'. -->
     <string name="player_idea_position">ポイント%1$s/%2$s</string>
-    <!-- Label set into the dashed frame around a teaching screen's example sentences, as a teacher marks the example on a board. -->
+    <!-- Label on the dashed frame around the sentences of a lesson screen that give an example. -->
     <string name="player_example">例</string>
     <!-- Under the lesson map on a lesson's opening screen: says the ideas drawn above are what this lesson will teach. -->
     <string name="player_opening_map_title">このレッスンで学ぶこと</string>
@@ -206,7 +202,7 @@
     <string name="player_opening_map_idea">ポイント%1$s</string>
     <!-- For TalkBack: what tapping an idea on the opening map does. It shows one line on what the idea covers. -->
     <string name="player_opening_map_show">内容を見る</string>
-    <!-- A quiet button under a lesson's explanation for a learner who didn't understand it; the buddy then explains it more simply. Casual and short, as the learner would say it (Portuguese: "Não entendi"). -->
+    <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
     <string name="player_didnt_get_it">よくわからない</string>
     <string name="player_progress">レッスンの進み具合</string>
     <string name="player_leave_title">いったん中断しますか？</string>
@@ -215,14 +211,12 @@
     <string name="player_action_check">答え合わせ</string>
     <string name="player_action_confirm">確定する</string>
     <string name="player_action_continue">続ける</string>
-    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
-    <string name="player_action_next">次へ</string>
     <string name="player_action_next_step">次のステップ</string>
     <string name="player_action_see_answer">答えを見る</string>
     <string name="player_action_see_how_it_went">結果を見る</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">始める</string>
-    <!-- The bar's main action after a first miss the learner can fix: the verdict goes and they change their answer. -->
+    <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">もう一度試す</string>
     <!-- Chip over a lesson question the learner missed earlier, now asked again at the lesson's end. -->
     <string name="player_again">もう一度</string>
@@ -234,12 +228,13 @@
     <!-- Shown after the learner chose "I can't talk now": the lesson's questions answered out loud are off until tomorrow. Word it like its twin "Writing is off for today." (shown after "Can't write now"), naming the spoken questions the way that line names the written ones. -->
     <string name="player_notice_speaking_skipped">声に出して答える問題は今日はお休みです。</string>
     <string name="player_turn_back_on">再開する</string>
-    <!-- [answer-verdict] Tells the learner that their answer was partly correct. -->
+    <!-- [answer-verdict] Verdict on an answer that is almost right. -->
     <string name="player_verdict_almost">惜しいです</string>
     <string name="player_verdict_correct">正解です！</string>
     <string name="player_verdict_guess">答えはこちらです</string>
     <string name="player_verdict_guess_right">予想が当たりました！</string>
-    <!-- Gentle verdict on a wrong answer: it isn't right. Not "not this time" or "almost right". -->
+    <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
+Marks the learner's answer as wrong. -->
     <string name="player_verdict_incorrect">少し違います</string>
     <string name="player_verdict_sample_answer">回答例はこちらです</string>
     <string name="player_verdict_typo">正解です。つづりを確認しましょう</string>
@@ -259,13 +254,12 @@
     <string name="player_offer_no_thanks">見送る</string>
     <!-- Beside a teaching screen, after the buddy's suggestions: opens the buddy to ask in the learner's own words. -->
     <string name="player_ask_something_else">別の質問をする</string>
-    <!-- Under "Not checked this time": the learner already checked this question a few times today, so their answer isn't graded either way. -->
+    <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
     <string name="player_unchecked_already_checked">今日はこの問題の答え合わせがすでに何度か行われているため、この答えはカウントされません。</string>
     <plurals name="player_key_points">
         <item quantity="other">要点%1$s個 / 全%2$s個</item>
     </plurals>
-    <string name="player_key_point_stated">含まれている要点：%1$s</string>
-    <string name="player_key_point_missing">抜けている要点：%1$s</string>
+    <string name="player_stated">含まれている点：</string>
     <string name="player_correction_yours">答え</string>
     <string name="player_correction_right">正解</string>
     <string name="player_comes_back_at_end">この問題はレッスンの最後にもう一度出てきます</string>
@@ -275,7 +269,6 @@
     <string name="player_worked_example">解き方の例</string>
     <string name="player_worked_example_steps">手順</string>
     <string name="player_worked_example_result">結果</string>
-    <!-- For TalkBack: names the line under an explanation that ties its idea to the learner\'s own life, written from what they shared. -->
     <string name="player_your_example">身近な例</string>
     <string name="player_summary">まとめ</string>
     <plurals name="player_summary_ideas">
@@ -283,7 +276,7 @@
     </plurals>
     <string name="player_in_your_own_words">自分の言葉で</string>
     <string name="player_cant_write_now">今日は書いて答える問題をスキップする</string>
-    <!-- Button asking Zoonk to show the explanation before the learner answers. It doesn't tell the learner to explain. -->
+    <!-- Button the learner taps to see the lesson's explanation before answering this question. -->
     <string name="player_explain_first">先に解説を見る</string>
     <string name="player_enter_hint">Enterで答え合わせ、Shift+Enterで改行できます。</string>
     <string name="player_your_answer">答え</string>
@@ -306,6 +299,7 @@
     <string name="player_writing_lesson">レッスンを作成しています</string>
     <string name="player_phase_plan">レッスンの構成を考えています</string>
     <string name="player_phase_plan_line_1">扱う内容を選んでいます…</string>
+    <!-- Zoonk at work on a lesson. "It" is the lesson's topic. -->
     <string name="player_phase_plan_line_2">いちばんわかりやすい説明のしかたを選んでいます…</string>
     <string name="player_phase_write">レッスンを作成しています</string>
     <string name="player_phase_write_line">%1$dページ目を作成しています…</string>
@@ -329,7 +323,6 @@
     <string name="player_challenge_phase_fix">チェックで見つかった問題を直しています</string>
     <string name="player_challenge_phase_fix_line_1">つじつまが合わない部分を作り直しています…</string>
     <string name="player_writing_note">数分かかります。この画面を離れても準備は続きます。</string>
-    <!-- Under the title of a lesson that isn't written yet, before the learner taps to get it ready. -->
     <string name="player_start_note">準備には数分かかります。</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">今すぐ始められます</string>
@@ -353,23 +346,17 @@
     <!-- Read by screen readers: %1$s is the word asked for, %2$s what the learner said instead. -->
     <string name="player_word_heard_as">%1$s（%2$sと聞こえました）</string>
     <string name="player_how_to_say">%1$sの発音</string>
-    <!-- %1$s spells how the word sounds, such as “AHM-breh”. -->
     <string name="player_sounds_like">%1$sに近い発音</string>
     <string name="player_listen">聞く</string>
     <string name="player_slowly">ゆっくり</string>
-    <string name="player_activity_example_data">数値は説明用の例で、実際のデータではありません</string>
-    <!-- %1$s names where an activity's data comes from, such as "World Bank (2023)". -->
-    <string name="player_activity_source">出典：%1$s</string>
     <!-- A work challenge's label: %1$s is where it happens, such as "Customer support". -->
     <string name="player_challenge_case">チャレンジ・%1$s</string>
-    <!-- A what-if scenario's label: %1$s is where it happens. -->
     <string name="player_challenge_what_if">もしも・%1$s</string>
     <string name="player_challenge_mission">ミッション</string>
     <!-- Opens the figures shown at the start of a challenge. -->
     <string name="player_challenge_starting_figures">開始時の数値</string>
     <string name="player_challenge_team">チーム</string>
     <string name="player_challenge_meters">現在の状況</string>
-    <!-- How a meter moved after the learner's decision. -->
     <string name="player_challenge_no_change">変化なし</string>
     <string name="player_challenge_much_higher">大幅に上昇</string>
     <string name="player_challenge_bit_higher">少し上昇</string>
@@ -381,7 +368,6 @@
     <string name="player_challenge_said">%1$s：%2$s</string>
     <!-- [challenge-heading] Heading above the account of how the challenge path ended. -->
     <string name="player_challenge_what_happened">結果</string>
-    <!-- The name of the list of choices the learner picks from at a challenge's decision, for TalkBack. -->
     <string name="player_challenge_your_options">選択肢</string>
     <string name="player_challenge_complete">チャレンジ完了</string>
     <string name="player_challenge_scenario_complete">シナリオ完了</string>
@@ -434,9 +420,7 @@
     <string name="player_nothing_left_description">終了すると結果が見られます。</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="player_finish">終了</string>
-    <!-- For TalkBack, under a lesson screen: where it comes from in the learner\'s own material. %1$s is a document\'s title, maybe with its page or slide, like "Biology.pdf, page 12". -->
     <string name="player_citation_from_material">資料より：%1$s</string>
-    <!-- Under a screen of a lesson built from the learner\'s own material, when no page of that material supports what the screen says. -->
     <string name="player_citation_not_in_material">資料にない内容</string>
     <string name="player_not_found_description">リンクが古いか、正しく入力されていない可能性があります。</string>
 </resources>

@@ -433,7 +433,6 @@
     <string name="onboarding_aim_from_advanced">From an advanced level, at %1$s a day.</string>
     <string name="onboarding_aim_from_level">From %1$s, at %2$s a day.</string>
     <string name="onboarding_reason_choices">Why you\'re learning it</string>
-    <string name="onboarding_aim_description">How far your course goes, which sets how long your plan is.</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
     <string name="onboarding_variety_title">Country</string>
     <!-- Under the title of the sheet choosing the country whose way of speaking a language goal follows; %1$s is the language as lessons teach it, such as "Spanish (Mexico)", lowercase mid-sentence where the language needs it. -->

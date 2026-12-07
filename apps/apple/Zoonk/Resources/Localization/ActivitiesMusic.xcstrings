@@ -2,7 +2,6 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ augmented" : {
-      "comment" : "A chord's name: its root note, then augmented",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -61,7 +60,6 @@
       }
     },
     "%@ diminished" : {
-      "comment" : "A chord's name: its root note, then diminished",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -120,7 +118,6 @@
       }
     },
     "%@ dominant seventh" : {
-      "comment" : "A chord's name: its root note, then dominant seventh",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -179,7 +176,6 @@
       }
     },
     "%@ flat" : {
-      "comment" : "A note name read aloud, like “E flat”",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -238,7 +234,6 @@
       }
     },
     "%@ major" : {
-      "comment" : "A chord's name: its root note, then major",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -297,7 +292,6 @@
       }
     },
     "%@ major seventh" : {
-      "comment" : "A chord's name: its root note, then major seventh",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -356,7 +350,6 @@
       }
     },
     "%@ minor" : {
-      "comment" : "A chord's name: its root note, then minor",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -415,7 +408,6 @@
       }
     },
     "%@ minor seventh" : {
-      "comment" : "A chord's name: its root note, then minor seventh",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -474,7 +466,6 @@
       }
     },
     "%@ sharp" : {
-      "comment" : "A note name read aloud, like “F sharp”",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -533,7 +524,6 @@
       }
     },
     "%@ string" : {
-      "comment" : "A guitar string named by its open note, like “A string”",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1948,7 +1938,6 @@
       }
     },
     "All set." : {
-      "comment" : "The sound check measured the device's sound delay",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2007,7 +1996,6 @@
       }
     },
     "Bar %lld of %lld" : {
-      "comment" : "Which bar of the melody is playing",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2072,7 +2060,6 @@
       }
     },
     "Bar %lld: %@." : {
-      "comment" : "VoiceOver: the notes of one bar of the melody",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2137,7 +2124,6 @@
       }
     },
     "Check the sound delay again" : {
-      "comment" : "Runs the sound check again, for new headphones",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2196,7 +2182,6 @@
       }
     },
     "Continue" : {
-      "comment" : "Keeps the measured sound delay and opens the rhythm",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2255,7 +2240,6 @@
       }
     },
     "Early or late" : {
-      "comment" : "Legend: a tap that missed its beat",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2314,7 +2298,6 @@
       }
     },
     "Fret %lld, %@" : {
-      "comment" : "A fret on a guitar string, with the note it sounds",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2379,7 +2362,6 @@
       }
     },
     "Frets %lld to %lld" : {
-      "comment" : "Which frets of the guitar neck show, like “Frets 1 to 4”",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2444,7 +2426,6 @@
       }
     },
     "Get ready…" : {
-      "comment" : "On the rhythm pad while a bar is counted in",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2562,7 +2543,6 @@
       }
     },
     "Guitar strings" : {
-      "comment" : "VoiceOver name of the guitar neck",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2738,7 +2718,6 @@
       }
     },
     "High E string" : {
-      "comment" : "The thinnest guitar string, read aloud",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2797,7 +2776,6 @@
       }
     },
     "Higher frets" : {
-      "comment" : "Moves the guitar neck's window up the neck",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2856,7 +2834,6 @@
       }
     },
     "Listen first" : {
-      "comment" : "Plays one round of the rhythm",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2915,7 +2892,6 @@
       }
     },
     "Listen to the clicks…" : {
-      "comment" : "The sound check counts in",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2974,7 +2950,6 @@
       }
     },
     "Low E string" : {
-      "comment" : "The thickest guitar string, read aloud",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3033,7 +3008,6 @@
       }
     },
     "Lower frets" : {
-      "comment" : "Moves the guitar neck's window toward the nut",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3092,7 +3066,6 @@
       }
     },
     "Melody" : {
-      "comment" : "A melody without a title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3151,7 +3124,6 @@
       }
     },
     "No notes yet" : {
-      "comment" : "Nothing is pressed on the instrument",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3210,7 +3182,6 @@
       }
     },
     "none" : {
-      "comment" : "No notes are on the keys",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3269,7 +3240,6 @@
       }
     },
     "Not played" : {
-      "comment" : "A guitar string left silent (muted)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3388,7 +3358,6 @@
       }
     },
     "On the keys: %@" : {
-      "comment" : "VoiceOver: the notes the instrument plays now",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3447,7 +3416,6 @@
       }
     },
     "On time" : {
-      "comment" : "Legend: a tap that landed on its beat",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3506,7 +3474,6 @@
       }
     },
     "One way to play the answer" : {
-      "comment" : "Above a guitar shape that plays the right notes, after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3565,7 +3532,6 @@
       }
     },
     "Open, %@" : {
-      "comment" : "A guitar string played open, with the note it sounds",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3624,7 +3590,6 @@
       }
     },
     "or press Space" : {
-      "comment" : "Under the rhythm pad, with a hardware keyboard",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3683,7 +3648,6 @@
       }
     },
     "Piano keys" : {
-      "comment" : "VoiceOver name of the piano keyboard",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3742,7 +3706,6 @@
       }
     },
     "Play the melody" : {
-      "comment" : "Plays the melody on the staff",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3801,7 +3764,6 @@
       }
     },
     "Play the sound" : {
-      "comment" : "Plays the chord or notes to find by ear",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3860,7 +3822,6 @@
       }
     },
     "Play the sound, then pick." : {
-      "comment" : "Before a sound to name by ear, above its choices",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3919,7 +3880,6 @@
       }
     },
     "Rhythm hits" : {
-      "comment" : "Legend: the colored cells are the taps",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4043,7 +4003,6 @@
       }
     },
     "Same chord on guitar" : {
-      "comment" : "Above a guitar shape that plays the chord on the keys",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4102,7 +4061,6 @@
       }
     },
     "Same notes on guitar" : {
-      "comment" : "Above a guitar shape that plays the notes on the keys",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4161,7 +4119,6 @@
       }
     },
     "Set up your sound" : {
-      "comment" : "Title of the rhythm sound check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4220,7 +4177,6 @@
       }
     },
     "Show the music as" : {
-      "comment" : "Chooses staff or guitar tab",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4279,7 +4235,6 @@
       }
     },
     "Skip for now" : {
-      "comment" : "Opens the rhythm without measuring the sound delay",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4455,7 +4410,6 @@
       }
     },
     "Start tapping" : {
-      "comment" : "Counts in a bar, then times the taps",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4514,7 +4468,6 @@
       }
     },
     "Stop" : {
-      "comment" : "Stops the melody",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4573,7 +4526,7 @@
       }
     },
     "Tap %lld came %lld ms early." : {
-      "comment" : "The tap furthest off the beat came early",
+      "comment" : "A tap is one beat the learner taps in a rhythm activity.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4638,7 +4591,7 @@
       }
     },
     "Tap %lld came %lld ms late." : {
-      "comment" : "The tap furthest off the beat came late",
+      "comment" : "A tap is one beat the learner taps in a rhythm activity.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4703,7 +4656,7 @@
       }
     },
     "Tap %lld was missed." : {
-      "comment" : "A beat of the rhythm got no tap",
+      "comment" : "A tap is one beat the learner taps in a rhythm activity.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4762,7 +4715,6 @@
       }
     },
     "Tap here" : {
-      "comment" : "On the rhythm pad",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4820,8 +4772,7 @@
         }
       }
     },
-    "Tap with each click · %lld of %lld" : {
-      "comment" : "The sound check: which click of how many",
+    "Tap with each click · %lld of %lld" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4832,7 +4783,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Tap with each click · %1$lld of %2$lld"
+            "value" : "Tap with each click · %1$lld of %2$lld"
           }
         },
         "es" : {
@@ -4886,7 +4837,6 @@
       }
     },
     "Tempo" : {
-      "comment" : "Chooses how fast the melody plays",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4944,67 +4894,65 @@
         }
       }
     },
-    "The sound couldn't play. You can still see every note." : {
-      "comment" : "Under an instrument when the device couldn't play sound",
+    "The sound couldn't load. You can still see every note." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Ton konnte nicht abgespielt werden. Du kannst trotzdem alle Noten sehen."
+            "value" : "Der Ton konnte nicht geladen werden. Du kannst weiterhin alle Noten sehen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo reproducir el sonido. Aún puedes ver todas las notas."
+            "value" : "No se pudo cargar el sonido. Aún puedes ver todas las notas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le son n’a pas pu être joué. Tu peux quand même voir toutes les notes."
+            "value" : "Le son n’a pas pu se charger. Tu peux quand même voir toutes les notes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato possibile riprodurre il suono. Puoi comunque vedere tutte le note."
+            "value" : "Non siamo riusciti a caricare il suono. Puoi comunque vedere tutte le note."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音を再生できませんでした。すべての音を画面で確認できます。"
+            "value" : "音を読み込めませんでした。音符はすべて表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소리를 재생하지 못했어요. 그래도 모든 음을 볼 수 있어요."
+            "value" : "소리를 불러오지 못했어요. 그래도 모든 음표를 볼 수 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się odtworzyć dźwięku. Wszystkie nuty są nadal widoczne."
+            "value" : "Nie udało się wczytać dźwięku. Wszystkie nuty są nadal widoczne."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível reproduzir o som. Você ainda pode ver todas as notas."
+            "value" : "O som não carregou. Você ainda pode ver todas as notas."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ses çalınamadı. Yine de tüm notaları görebilirsin."
+            "value" : "Ses yüklenemedi. Yine de tüm notaları görebilirsin."
           }
         }
       }
     },
     "The sound plays: %@" : {
-      "comment" : "The notes a sound to find by ear plays, in order, for a learner who can't listen, like “The sound plays: G, C”",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5063,7 +5011,6 @@
       }
     },
     "These notes don't fit in one hand shape on the guitar." : {
-      "comment" : "Under the piano when the pressed notes can't be played as one guitar shape",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5181,7 +5128,6 @@
       }
     },
     "Try again" : {
-      "comment" : "Runs the rhythm or the sound check again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5240,7 +5186,6 @@
       }
     },
     "We couldn't match enough taps to the clicks. Try again, tapping with each one." : {
-      "comment" : "The sound check got too few taps",
       "localizations" : {
         "de" : {
           "stringUnit" : {

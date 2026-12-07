@@ -196,7 +196,6 @@
       }
     },
     "%@ at %@: %@" : {
-      "comment" : "An output at a marked value, like Savings at 10 years: $1,600",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -261,7 +260,6 @@
       }
     },
     "%@ before" : {
-      "comment" : "An output's value before the what-ifs, like $1,200 before",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -320,7 +318,6 @@
       }
     },
     "%@ from %@ to %@" : {
-      "comment" : "The range between a distribution's two handles",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -385,7 +382,6 @@
       }
     },
     "%@ from the start" : {
-      "comment" : "How much an output changed, like +$300 from the start",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -444,7 +440,6 @@
       }
     },
     "%@ has more bonds than it can make." : {
-      "comment" : "An atom with too many bonds",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -503,7 +498,6 @@
       }
     },
     "%@ has no bonds." : {
-      "comment" : "An atom with no bonds, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -562,7 +556,6 @@
       }
     },
     "%@ hasn't moved." : {
-      "comment" : "A line on a two-line chart that wasn't moved",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -620,67 +613,65 @@
         }
       }
     },
-    "%@ is selected. Tap another atom to bond them, or an element to add one bonded to it." : {
-      "comment" : "What to do with a selected atom",
+    "%@ is selected. Pick another atom to bond them, or an element to add one bonded to it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist ausgewählt. Tippe auf ein anderes Atom, um beide zu verbinden, oder auf ein Element, um ein daran gebundenes Atom hinzuzufügen."
+            "value" : "%@ ist ausgewählt. Wähl ein anderes Atom, um beide zu verbinden, oder ein Element, um ein neues Atom hinzuzufügen und mit dem ausgewählten zu verbinden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Átomo seleccionado: %@. Toca otro átomo para enlazarlos o un elemento para agregar uno enlazado a él."
+            "value" : "%@ está seleccionado. Elige otro átomo para enlazarlos o un elemento para agregar uno enlazado al seleccionado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ est sélectionné. Appuie sur un autre atome pour les lier, ou sur un élément pour lui ajouter un atome lié."
+            "value" : "%@ est sélectionné. Choisis un autre atome pour les lier, ou un élément pour ajouter un atome lié au premier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai selezionato %@. Tocca un altro atomo per legarli, oppure un elemento per aggiungerne uno legato all’atomo selezionato."
+            "value" : "Hai selezionato %@. Scegli un altro atomo per legarli, oppure un elemento per aggiungerne uno legato a quello selezionato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を選択しています。ほかの原子をタップすると結合できます。元素をタップすると、その元素の原子を結合して追加できます。"
+            "value" : "%@を選択中です。別の原子を選ぶと結合できます。元素を選ぶと、新しい原子が結合した状態で追加されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@을(를) 선택했어요. 다른 원자를 눌러 서로 결합시키거나, 원소를 눌러 선택한 원자에 결합한 새 원자를 추가하세요."
+            "value" : "%@을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybrany atom: %@. Stuknij inny atom, aby utworzyć między nimi wiązanie, lub pierwiastek, aby dodać atom połączony z wybranym."
+            "value" : "Wybrany atom: %@. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Átomo selecionado: %@. Toque em outro átomo para ligá-los ou em um elemento para adicionar um átomo ligado ao selecionado."
+            "value" : "Você selecionou %@. Escolha outro átomo para ligar os dois ou um elemento para adicionar um átomo ligado ao que você selecionou."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ seçili. Aralarında bağ kurmak için başka bir atoma, seçili atoma bağlı yeni bir atom eklemek için bir elemente dokun."
+            "value" : "%@ seçili. Bağ kurmak için başka bir atom, seçili atoma bağlı yeni bir atom eklemek için bir element seç."
           }
         }
       }
     },
     "%@ moved down." : {
-      "comment" : "A line moved down on a chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -739,7 +730,6 @@
       }
     },
     "%@ moved left." : {
-      "comment" : "A line moved left on a chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -798,7 +788,6 @@
       }
     },
     "%@ moved right." : {
-      "comment" : "A line moved right on a chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -857,7 +846,6 @@
       }
     },
     "%@ moved up." : {
-      "comment" : "A line moved up on a chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -916,7 +904,6 @@
       }
     },
     "%@ of values fall between %@ and %@, %@ below and %@ above." : {
-      "comment" : "The shares around a distribution's handles, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -981,7 +968,6 @@
       }
     },
     "%@ per %@" : {
-      "comment" : "A rate on a chart, like +2.4 ppm per year",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1046,7 +1032,6 @@
       }
     },
     "%@ rad" : {
-      "comment" : "An angle in radians, like 2.5 rad",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1105,7 +1090,6 @@
       }
     },
     "%@ runs of %@" : {
-      "comment" : "How many times a random trial runs, like 1,000 runs of 10 flips",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1170,7 +1154,7 @@
       }
     },
     "%@ samples of %@" : {
-      "comment" : "A finished sampling run",
+      "comment" : "{size} is how many items each sample has.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1300,7 +1284,6 @@
       }
     },
     "%@ selected." : {
-      "comment" : "Announced when an atom is selected",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1424,7 +1407,6 @@
       }
     },
     "%@: %@ came up in %@ of them." : {
-      "comment" : "A finished simulation, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1554,7 +1536,6 @@
       }
     },
     "%@: %@, choose the ending" : {
-      "comment" : "A blank in a pattern table, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1951,6 +1932,7 @@
       }
     },
     "%@: down" : {
+      "comment" : "How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2067,6 +2049,7 @@
       }
     },
     "%@: up" : {
+      "comment" : "How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2125,7 +2108,6 @@
       }
     },
     "%@. %@ between the handles." : {
-      "comment" : "A distribution handle's spoken value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3668,7 +3650,6 @@
       }
     },
     "95% of samples land within" : {
-      "comment" : "Above a sampling simulation's margin of error",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3727,7 +3708,6 @@
       }
     },
     "A balance. Left pan: %@. Right pan: %@." : {
-      "comment" : "A balance, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3792,7 +3772,6 @@
       }
     },
     "A bell curve of %@, with an average of %@ and a standard deviation of %@." : {
-      "comment" : "A normal distribution, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3857,7 +3836,6 @@
       }
     },
     "A chart of two lines, %@ and %@, with %@ against %@." : {
-      "comment" : "A two-line chart, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3922,7 +3900,6 @@
       }
     },
     "A circle of radius 1 with a point at %@. Its height is the sine and its sideways distance from the center is the cosine: %@." : {
-      "comment" : "The unit circle, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3987,7 +3964,6 @@
       }
     },
     "A flat distribution of %@, from %@ to %@." : {
-      "comment" : "A uniform distribution, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4052,7 +4028,6 @@
       }
     },
     "A formula that works" : {
-      "comment" : "Above a working formula after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4111,7 +4086,6 @@
       }
     },
     "a full turn" : {
-      "comment" : "What a quadrilateral's angles fill",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4170,7 +4144,6 @@
       }
     },
     "A line chart of %@ by %@, from %@ at %@ to %@ at %@." : {
-      "comment" : "What a chart reader's line shows, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4235,7 +4208,6 @@
       }
     },
     "A number line for %@ from %@ to %@. It starts at %@, and your dot is at %@." : {
-      "comment" : "A number line, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4300,7 +4272,6 @@
       }
     },
     "A pattern that works" : {
-      "comment" : "Above a working regex after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4638,7 +4609,6 @@
       }
     },
     "a straight line" : {
-      "comment" : "What a triangle's angles fill",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4871,7 +4841,6 @@
       }
     },
     "Add %@" : {
-      "comment" : "Adds an atom, like Add Oxygen",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4930,7 +4899,6 @@
       }
     },
     "Add %@ bonded to %@" : {
-      "comment" : "Adds an atom bonded to the selected one",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4995,7 +4963,6 @@
       }
     },
     "Added %@, bonded to %@." : {
-      "comment" : "Announced after adding a bonded atom",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5060,7 +5027,6 @@
       }
     },
     "Added %@." : {
-      "comment" : "Announced after adding an atom",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5119,7 +5085,6 @@
       }
     },
     "Angles: %@, adding up to %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5184,7 +5149,6 @@
       }
     },
     "Angles: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5243,7 +5207,6 @@
       }
     },
     "Any character" : {
-      "comment" : "The regex . button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5302,7 +5265,6 @@
       }
     },
     "Any digit" : {
-      "comment" : "The regex \\d button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5361,7 +5323,6 @@
       }
     },
     "Any letter, digit or underscore" : {
-      "comment" : "The regex \\w button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5420,7 +5381,6 @@
       }
     },
     "Any space" : {
-      "comment" : "The regex \\s button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5479,7 +5439,6 @@
       }
     },
     "Area" : {
-      "comment" : "Label of a shape's area",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5538,7 +5497,6 @@
       }
     },
     "Area: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5597,7 +5555,6 @@
       }
     },
     "As the point turns" : {
-      "comment" : "Above the sine and cosine waves",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5656,7 +5613,6 @@
       }
     },
     "At %@, %@. %@" : {
-      "comment" : "Where a corner is and what the board measures",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5721,7 +5677,6 @@
       }
     },
     "At the start" : {
-      "comment" : "Legend of the dashed curve where sliders started",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5780,7 +5735,6 @@
       }
     },
     "Back to the start" : {
-      "comment" : "Puts a shape's corners back",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5839,7 +5793,6 @@
       }
     },
     "Before" : {
-      "comment" : "Legend of the dashed curve before the what-ifs",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5898,7 +5851,6 @@
       }
     },
     "Boron" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5957,7 +5909,6 @@
       }
     },
     "Bromine" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6016,7 +5967,6 @@
       }
     },
     "Built: %@" : {
-      "comment" : "What the learner built so far, like Built: CO",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6192,7 +6142,6 @@
       }
     },
     "Carbon" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6251,7 +6200,6 @@
       }
     },
     "Chlorine" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6368,7 +6316,6 @@
       }
     },
     "Corner %@" : {
-      "comment" : "A movable corner, like Corner A",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6426,8 +6373,65 @@
         }
       }
     },
+    "Correct answer:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtige Antwort:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta correcta:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonne réponse :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risposta corretta:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprawna odpowiedź:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resposta correta:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğru cevap:"
+          }
+        }
+      }
+    },
     "cos" : {
-      "comment" : "Short name of cosine",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6486,7 +6490,6 @@
       }
     },
     "Divided by" : {
-      "comment" : "The ÷ symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6545,7 +6548,6 @@
       }
     },
     "doesn't match" : {
-      "comment" : "A sample the regex doesn't match, as it should",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6720,65 +6722,6 @@
         }
       }
     },
-    "Drag a corner to move it one grid step at a time." : {
-      "comment" : "How to use a geometry board",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziehe eine Ecke, um sie schrittweise auf dem Raster zu bewegen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra un vértice para moverlo una unidad a la vez en la cuadrícula."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fais glisser un sommet pour le déplacer d’un cran à la fois sur la grille."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina un vertice per spostarlo di una casella alla volta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "頂点をドラッグすると、1マスずつ動かせます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "꼭짓점을 드래그해 격자 한 칸씩 움직이세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przeciągnij wierzchołek, aby przesuwać go o jeden krok na siatce."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arraste um vértice para movê-lo uma posição por vez na grade."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir köşeyi sürükleyerek ızgarada birer adım hareket ettir."
-          }
-        }
-      }
-    },
     "Drag a line left or right by its handle." : {
       "localizations" : {
         "de" : {
@@ -6895,8 +6838,65 @@
         }
       }
     },
+    "Drag to split" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Aufteilen ziehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra para dividir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fais glisser pour diviser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascina per dividere"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドラッグして分ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끌어서 나누세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciągnij, aby podzielić"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste para dividir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölmek için sürükle"
+          }
+        }
+      }
+    },
     "End of the text" : {
-      "comment" : "The regex $ button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6955,7 +6955,6 @@
       }
     },
     "Endings for %@" : {
-      "comment" : "The group of endings to pick from",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7014,7 +7013,6 @@
       }
     },
     "Every atom has all its bonds." : {
-      "comment" : "A complete molecule",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7073,7 +7071,6 @@
       }
     },
     "Examples for your formula" : {
-      "comment" : "The table of formula examples",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7248,7 +7245,6 @@
       }
     },
     "Fluorine" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7307,7 +7303,6 @@
       }
     },
     "For comparison, at %@ it's %@." : {
-      "comment" : "A marked comparison on a model's chart, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7372,7 +7367,6 @@
       }
     },
     "From %@ to %@, the margin shrinks to %@ of its size." : {
-      "comment" : "How much a margin of error shrinks as samples grow",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7437,7 +7431,7 @@
       }
     },
     "Group" : {
-      "comment" : "[button] The regex ( ) button",
+      "comment" : "[button] A noun on a palette of pattern parts: a group of characters.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7460,7 +7454,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raggruppa"
+            "value" : "Gruppo"
           }
         },
         "ja" : {
@@ -7478,7 +7472,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grupuj"
+            "value" : "Grupa"
           }
         },
         "pt" : {
@@ -7496,7 +7490,6 @@
       }
     },
     "Heavier" : {
-      "comment" : "Over the heavier pan of a balance",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7555,7 +7548,6 @@
       }
     },
     "Hydrogen" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7614,7 +7606,6 @@
       }
     },
     "Iodine" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7673,7 +7664,6 @@
       }
     },
     "Left side" : {
-      "comment" : "A balance's left pan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7732,7 +7722,6 @@
       }
     },
     "Lower handle" : {
-      "comment" : "A distribution's left handle",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7791,7 +7780,6 @@
       }
     },
     "matched" : {
-      "comment" : "A sample the regex shouldn't match but does",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7850,7 +7838,6 @@
       }
     },
     "matches" : {
-      "comment" : "A sample the regex matches, as it should",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7909,7 +7896,6 @@
       }
     },
     "Minus" : {
-      "comment" : "The − symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8145,7 +8131,6 @@
       }
     },
     "Move the line %@" : {
-      "comment" : "A line's handle on a two-line chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8263,7 +8248,6 @@
       }
     },
     "Neither line has moved yet." : {
-      "comment" : "A two-line chart before a move, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8322,7 +8306,6 @@
       }
     },
     "Nitrogen" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8499,7 +8482,6 @@
       }
     },
     "no match" : {
-      "comment" : "A sample the regex should match but doesn't",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8558,7 +8540,6 @@
       }
     },
     "No what ifs switched on." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8617,7 +8598,6 @@
       }
     },
     "Nothing selected." : {
-      "comment" : "Announced when no atom is selected",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8676,7 +8656,6 @@
       }
     },
     "Now" : {
-      "comment" : "Legend of the solid curve",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8735,7 +8714,6 @@
       }
     },
     "One correct build" : {
-      "comment" : "Above a complete molecule after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8794,7 +8772,6 @@
       }
     },
     "One of these characters" : {
-      "comment" : "The regex [ ] button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8853,7 +8830,6 @@
       }
     },
     "One or more" : {
-      "comment" : "The regex + button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8971,7 +8947,6 @@
       }
     },
     "Or" : {
-      "comment" : "The regex | button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9030,7 +9005,6 @@
       }
     },
     "Oxygen" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9089,7 +9063,6 @@
       }
     },
     "Parentheses" : {
-      "comment" : "The ( ) symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9206,7 +9179,6 @@
       }
     },
     "Phosphorus" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9264,8 +9236,123 @@
         }
       }
     },
+    "Pick a part of the chart to measure it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl einen Teil des Diagramms aus, um ihn zu messen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una parte de la gráfica para medirla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis une partie du graphique pour la mesurer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una parte del grafico per misurarla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グラフの測りたい部分を選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차트에서 측정할 부분을 고르세요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz część wykresu, aby ją zmierzyć"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma parte do gráfico para medir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ölçmek için grafiğin bir bölümünü seç"
+          }
+        }
+      }
+    },
+    "Pick an element to start your molecule." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl ein Element aus, um dein Molekül zu starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un elemento para empezar a formar tu molécula."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis un élément pour commencer ta molécule."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un elemento per iniziare la tua molecola."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分子を作り始めるには、元素を選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분자를 만들려면 원소를 선택하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz pierwiastek, aby rozpocząć budowanie cząsteczki."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um elemento para começar sua molécula."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molekülünü oluşturmaya başlamak için bir element seç."
+          }
+        }
+      }
+    },
     "Pick the next move" : {
-      "comment" : "Group of next moves on a balance",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9324,7 +9411,6 @@
       }
     },
     "Pick your guess, then check it to run the simulation." : {
-      "comment" : "Before a simulation runs",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9383,7 +9469,6 @@
       }
     },
     "Plus sign" : {
-      "comment" : "The + symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9442,7 +9527,6 @@
       }
     },
     "Point on the circle" : {
-      "comment" : "The unit circle's point, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9501,7 +9585,7 @@
       }
     },
     "Remove" : {
-      "comment" : "[activity-remove] Removes the selected atom",
+      "comment" : "[activity-remove] Button that removes the atom the learner selected from the molecule.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9560,7 +9644,6 @@
       }
     },
     "Remove %@" : {
-      "comment" : "Removes an atom, like Remove Oxygen 2",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9678,7 +9761,6 @@
       }
     },
     "Removed %@." : {
-      "comment" : "Announced after removing an atom",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9737,7 +9819,6 @@
       }
     },
     "Repeat a number of times" : {
-      "comment" : "The regex { } button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9853,67 +9934,7 @@
         }
       }
     },
-    "Right answer: %@" : {
-      "comment" : "The right form after a miss, for VoiceOver",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richtige Antwort: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Respuesta correcta: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bonne réponse : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Risposta corretta: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正解：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "정답: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poprawna odpowiedź: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resposta certa: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doğru cevap: %@"
-          }
-        }
-      }
-    },
     "Right side" : {
-      "comment" : "A balance's right pan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9972,7 +9993,6 @@
       }
     },
     "Run again" : {
-      "comment" : "Runs a simulation with a new seed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10031,7 +10051,6 @@
       }
     },
     "Running %@ of %@…" : {
-      "comment" : "A sampling run filling in",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10096,7 +10115,6 @@
       }
     },
     "Sample size" : {
-      "comment" : "A slider's label",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10155,7 +10173,6 @@
       }
     },
     "Should give" : {
-      "comment" : "Column of a formula example's expected output",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10214,7 +10231,6 @@
       }
     },
     "Should match" : {
-      "comment" : "Examples a regex should match",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10273,7 +10289,6 @@
       }
     },
     "Should not match" : {
-      "comment" : "Examples a regex should not match",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10332,7 +10347,6 @@
       }
     },
     "Show a hint" : {
-      "comment" : "Reveals the first hint",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10391,7 +10405,6 @@
       }
     },
     "Show another hint" : {
-      "comment" : "Reveals one more hint",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10450,7 +10463,6 @@
       }
     },
     "Sides: %@, adding up to a perimeter of %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10515,7 +10527,6 @@
       }
     },
     "Sides: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10574,7 +10585,6 @@
       }
     },
     "Silicon" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10633,7 +10643,6 @@
       }
     },
     "sin" : {
-      "comment" : "Short name of sine (sen in Portuguese and Spanish)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10751,7 +10760,6 @@
       }
     },
     "Sliders and a chart of %@ across %@." : {
-      "comment" : "A formula model, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10816,7 +10824,6 @@
       }
     },
     "Split across the height" : {
-      "comment" : "A split line across an area model's height",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10875,7 +10882,6 @@
       }
     },
     "Split across the width" : {
-      "comment" : "A split line across an area model's width",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11374,7 +11380,6 @@
       }
     },
     "Squares on the two shorter sides: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11433,7 +11438,6 @@
       }
     },
     "Squares on the two shorter sides: %@. Square on the longest side: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11498,7 +11502,6 @@
       }
     },
     "Start of the text" : {
-      "comment" : "The regex ^ button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11557,7 +11560,6 @@
       }
     },
     "Sulfur" : {
-      "comment" : "A chemical element",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11616,7 +11618,6 @@
       }
     },
     "Symbols" : {
-      "comment" : "The row of symbol buttons",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11675,7 +11676,6 @@
       }
     },
     "Take off the left side: %@" : {
-      "comment" : "Takes one thing off a balance's left pan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11734,7 +11734,6 @@
       }
     },
     "Take off the right side: %@" : {
-      "comment" : "Takes one thing off a balance's right pan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11793,7 +11792,6 @@
       }
     },
     "tan" : {
-      "comment" : "Short name of tangent",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11847,65 +11845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tan"
-          }
-        }
-      }
-    },
-    "Tap a part of the chart to measure it" : {
-      "comment" : "Above the buttons that measure parts of a chart",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf einen Bereich des Diagramms, um ihn zu messen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca una parte de la gráfica para medirla"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur une partie du graphique pour la mesurer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca una parte del grafico per misurarla"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "グラフの測りたい部分をタップしてください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "차트에서 측정할 부분을 누르세요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dotknij części wykresu, aby ją zmierzyć"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque na parte do gráfico que você quer medir"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grafikte ölçmek istediğin bölüme dokun"
           }
         }
       }
@@ -11965,65 +11904,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seçmek için bir atoma dokun."
-          }
-        }
-      }
-    },
-    "Tap an element to start your molecule." : {
-      "comment" : "An empty molecule build",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf ein Element, um dein Molekül zu starten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca un elemento para empezar tu molécula."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur un élément pour commencer ta molécule."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca un elemento per iniziare la tua molecola."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "元素をタップして、分子を作り始めましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원소를 눌러 분자 만들기를 시작해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dotknij pierwiastka, aby zacząć budować cząsteczkę."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em um elemento para começar sua molécula."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Molekülünü oluşturmaya başlamak için bir elemente dokun."
           }
         }
       }
@@ -12088,7 +11968,6 @@
       }
     },
     "Tear off the corners and put them side by side" : {
-      "comment" : "Above a geometry board's corners laid side by side",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12205,7 +12084,6 @@
       }
     },
     "The jumps go %@ and land at %@." : {
-      "comment" : "A number line's jumps after the check, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12270,7 +12148,6 @@
       }
     },
     "The left pan is heavier." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12329,7 +12206,6 @@
       }
     },
     "The pans are level." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12388,7 +12264,6 @@
       }
     },
     "The question asks about %@, where %@ = %@." : {
-      "comment" : "The checked angle on a unit circle, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12453,7 +12328,6 @@
       }
     },
     "The right pan is heavier." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12577,7 +12451,6 @@
       }
     },
     "Times" : {
-      "comment" : "The × symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12636,7 +12509,6 @@
       }
     },
     "To the power of" : {
-      "comment" : "The ^ symbol button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12695,7 +12567,6 @@
       }
     },
     "Together they make %@." : {
-      "comment" : "An area or bar model's total, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12813,7 +12684,6 @@
       }
     },
     "True value: %@" : {
-      "comment" : "The population's real value on a sampling chart",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12872,7 +12742,6 @@
       }
     },
     "undefined" : {
-      "comment" : "A tangent that doesn't exist, at 90°",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12931,7 +12800,6 @@
       }
     },
     "Undo" : {
-      "comment" : "Undoes the last move",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12990,7 +12858,6 @@
       }
     },
     "Undone." : {
-      "comment" : "Announced after undo",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13049,7 +12916,6 @@
       }
     },
     "Upper handle" : {
-      "comment" : "A distribution's right handle",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13167,7 +13033,6 @@
       }
     },
     "What ifs switched on: %@." : {
-      "comment" : "For VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13226,7 +13091,6 @@
       }
     },
     "What the math says" : {
-      "comment" : "Title above the expected margins",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13285,7 +13149,6 @@
       }
     },
     "What-if events" : {
-      "comment" : "A group of what-if switches",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13344,7 +13207,6 @@
       }
     },
     "Which ending does %@ take?" : {
-      "comment" : "Above a pattern table's endings, like Which ending does nosotros take?",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13521,7 +13383,6 @@
       }
     },
     "Your answer on the number line" : {
-      "comment" : "The number line's dot, for VoiceOver",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13580,7 +13441,6 @@
       }
     },
     "Your formula" : {
-      "comment" : "Label of a formula field",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13639,7 +13499,6 @@
       }
     },
     "Your guess: %@" : {
-      "comment" : "The learner's guess next to a simulation",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13698,7 +13557,6 @@
       }
     },
     "Your pattern" : {
-      "comment" : "Label of a regex field",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13757,7 +13615,6 @@
       }
     },
     "Your result" : {
-      "comment" : "Column of the learner's formula result",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13816,7 +13673,6 @@
       }
     },
     "Zero or more" : {
-      "comment" : "The regex * button",
       "localizations" : {
         "de" : {
           "stringUnit" : {

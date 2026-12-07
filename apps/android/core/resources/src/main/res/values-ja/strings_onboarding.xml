@@ -11,7 +11,6 @@
   "onboarding_aim_beyond": "b401716acdc9c92cdd24605b346fa30c3dc6e7abbc1e86151736297f240a6ece",
   "onboarding_aim_by_month": "d2ab1d5371bcdcbe606d8682c08d4e3ba0a88a6e88ea0c20e035baaad1387824",
   "onboarding_aim_change": "11fbe2a885f26b71c03c0cb12206871168dc7ba6b8a37ebf449974b01123f650",
-  "onboarding_aim_description": "8541cd8ebcacd93cb65b61f067f2d9e52045a10ebbfb6fb7b84ff740287fc65e",
   "onboarding_aim_fluent": "905a1e4a8dde12006f4eb09ca0111da364dd8e9d704b6b6b04ef419cd4ced35f",
   "onboarding_aim_from_advanced": "771322c7b1ed24d5acd4f7120f4d41b6983e17978759ec74ef8e27d970e2e29a",
   "onboarding_aim_from_basic": "afd29f814922fe6085fd759e991f510ab2ae91d194cc3d90f04c230316ba9e4e",
@@ -753,7 +752,6 @@
     <string name="onboarding_aim_from_advanced">上級から、1日%1$sずつ学びます。</string>
     <string name="onboarding_aim_from_level">%1$sから、1日%2$sずつ学びます。</string>
     <string name="onboarding_reason_choices">学ぶ理由</string>
-    <string name="onboarding_aim_description">コースで目指すレベルによって、学習計画の期間が決まります。</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
     <string name="onboarding_variety_title">国</string>
     <!-- Under the title of the sheet choosing the country whose way of speaking a language goal follows; %1$s is the language as lessons teach it, such as "Spanish (Mexico)", lowercase mid-sentence where the language needs it. -->

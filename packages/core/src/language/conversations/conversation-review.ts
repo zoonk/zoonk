@@ -1,6 +1,6 @@
 import "server-only";
 import { type CefrLevel, isCefrLevel, parseCefrScore } from "@zoonk/utils/cefr";
-import { type AnalyticsEvent } from "../../analytics/events";
+import { type AnalyticsEvent, CONVERSATION_EVENT_KINDS } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
@@ -202,13 +202,6 @@ function getSpeakingEvidence({
   };
 }
 
-const LEDGER_KIND = {
-  checkpoint: "checkpoint",
-  examSpeaking: "exam_speaking",
-  practice: "practice",
-  speakingMock: "speaking_mock",
-} as const;
-
 async function trackCall({
   objectives,
   objectivesMet,
@@ -227,7 +220,7 @@ async function trackCall({
   const finished: AnalyticsEvent = {
     name: "Conversation Finished",
     properties: {
-      conversation_kind: LEDGER_KIND[owned.row.kind],
+      conversation_kind: CONVERSATION_EVENT_KINDS[owned.row.kind],
       objectives,
       objectives_met: objectivesMet,
       spoken_seconds: spokenSeconds,

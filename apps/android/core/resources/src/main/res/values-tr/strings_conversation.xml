@@ -101,7 +101,7 @@
   "conversation_phrases": "38ee3229224d9d06d05d982cd4372e24d71af64f1211a0cef4228ac00a8dfab1",
   "conversation_practice": "71134e430d3190ac3f350b90768cd355f18b13c2bfa6bfb57b826be5e5202f10",
   "conversation_practice_call": "f7eb43da3377636f485b1261edb0425e10b68ccc8d660fca4a6f6167b7950b16",
-  "conversation_practice_with": "10c813d320ec6d876a343fd804990ffdc6d867a93b959c7515516b2bc8b890fd",
+  "conversation_practice_with": "a32d5487372d592dc3d4e96a0e1d8251db5883091888b7aed1f4151dae4de57e",
   "conversation_prep": "fdf8e7fd6310681cd3580e80615b424c178038d62c19e32271f721572f2dfcc1",
   "conversation_prep_again": "6329b90233d2b615c292f492bfe42117d0ece939db63759a37efd19b5ed229dc",
   "conversation_prep_over": "0f86e1056ee6ffb34dae6952d0bec6c082d6599474294d6686b3e77e4fc0d6e4",
@@ -175,18 +175,15 @@
 }
 -->
 <resources>
-    <!-- A call is a spoken conversation with an AI character who plays a role (a waiter, a receptionist) in the language the learner studies. -->
     <string name="conversation_practice_call">Sohbet pratiği</string>
     <string name="conversation_unit_challenge">Ünite meydan okuması</string>
     <string name="conversation_ielts_mock">IELTS konuşma deneme sınavı</string>
     <string name="conversation_toefl_mock">TOEFL konuşma deneme sınavı</string>
-    <!-- How long the call lasts and its language level, such as "5 min · Level A2". -->
     <string name="conversation_intro_meta">%1$s · Seviye %2$s</string>
     <!-- The character's role and where the call takes place, such as "Waiter · Café in Madrid". -->
     <string name="conversation_character_detail">%1$s · %2$s</string>
     <string name="conversation_get_across">Anlatman gerekenler</string>
     <string name="conversation_sound_note">Cihazının sesini aç.</string>
-    <!-- Starts a phone call with the character, whose name follows. -->
     <string name="conversation_call">%1$s ile sohbet et</string>
     <string name="conversation_start">Sohbeti başlat</string>
     <string name="conversation_start_failed">Sohbet başlamadı. Biraz sonra tekrar dene.</string>
@@ -194,7 +191,6 @@
     <string name="conversation_challenge_gate_line">Planın onsuz da devam eder.</string>
     <!-- [android-permission] The microphone permission was denied; the character's name. -->
     <string name="conversation_mic_off">%1$s ile konuşmak için Ayarlar’dan mikrofon izni ver ya da sohbete yazarak katıl.</string>
-    <!-- Starts the call without the microphone, answering by typing. -->
     <string name="conversation_type_instead">Yazarak devam et</string>
     <!-- Read before what the learner said in the call's transcript. -->
     <string name="conversation_you_said">Sen: %1$s</string>
@@ -206,37 +202,31 @@
     <!-- Over a call's one suggested phrase; conversation_phrases is the title over several. -->
     <string name="conversation_phrase">Kullanabileceğin bir ifade</string>
     <string name="conversation_phrases">Kullanabileceğin ifadeler</string>
-    <!-- A hint for the call's next goal. -->
     <string name="conversation_tip">İpucu: %1$s</string>
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Sohbet süresi</string>
     <string name="conversation_scroll_to_latest">En sona kaydır</string>
     <string name="conversation_goals">Sohbetin hedefleri</string>
-    <!-- How many of the call's goals the learner has met, such as "1 of 3". -->
     <string name="conversation_goals_met">%1$s / %2$s</string>
     <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">Tamamlandı</string>
     <!-- [goal-status] The conversation goal has yet to be met. -->
     <string name="conversation_goal_not_yet">Henüz değil</string>
     <string name="conversation_reconnecting">Yeniden bağlanıyoruz…</string>
-    <!-- The call is connecting; the character's name. -->
     <string name="conversation_calling">%1$s ile sohbeti başlatıyoruz…</string>
     <string name="conversation_answers_first">%1$s önce cevap verir.</string>
     <string name="conversation_muted">Mikrofon kapalı</string>
     <string name="conversation_muted_detail">Sesli cevap vermek için mikrofonu aç ya da cevabını yaz.</string>
-    <!-- Says whose turn it is: the character, whose name comes first, is speaking. -->
     <string name="conversation_talking">%1$s konuşuyor</string>
     <string name="conversation_listen_then_answer">Dinle, sonra cevap ver.</string>
     <string name="conversation_saying_goodbye">%1$s vedalaşıyor</string>
-    <!-- The learner is speaking and the app hears them. -->
+    <!-- Call status while Zoonk hears the learner speak. -->
     <string name="conversation_listening">Dinliyoruz…</string>
     <string name="conversation_your_turn">Sıra sende</string>
     <string name="conversation_type_below">Cevabını aşağıya yaz.</string>
     <string name="conversation_take_your_time">Acele etme.</string>
     <string name="conversation_answer_out_loud">%1$s ile konuşurken sesli cevap ver.</string>
-    <!-- The call reached its length: the character says goodbye once the learner answers. -->
     <string name="conversation_wrap_up_time">Süre dolmak üzere. %1$s cevabından sonra vedalaşacak.</string>
-    <!-- The learner did every goal of the call: the character ends the call once they answer. -->
     <string name="conversation_wrap_up_done">Tüm hedefler tamamlandı. %1$s cevabından sonra sohbeti bitirecek.</string>
     <string name="conversation_call_ended">Sohbet bitti</string>
     <!-- [call-hints] The control that reveals suggested phrases during a practice call. -->
@@ -255,9 +245,11 @@
     <string name="conversation_paused_title">Sohbetlere ara verildi</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
     <string name="conversation_row_paused">Duraklatıldı</string>
+    <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">Şu anda herkes için durum aynı. Daha sonra tekrar dene.</string>
     <string name="conversation_in_progress_title">Başka bir sohbettesin</string>
     <string name="conversation_in_progress">Bu sohbet başka bir cihazda veya tarayıcında açık. Bunu başlatırsan önceki sohbet geri bildirim verilmeden sona erer.</string>
+    <!-- Starts this call on this device and ends it in the other tab or device. -->
     <string name="conversation_take_over">Buradan başla</string>
     <string name="conversation_dropped_title">Sohbet bağlantısı kesildi</string>
     <string name="conversation_dropped">Tekrar bağlan veya söylediklerin hakkında geri bildirim almak için sohbeti bitir.</string>
@@ -276,10 +268,10 @@
         <item quantity="one">%1$d / 3 yıldız</item>
         <item quantity="other">%1$d / 3 yıldız</item>
     </plurals>
+    <!-- The learner passed this challenge, not just finished it. -->
     <string name="conversation_challenge_passed">Meydan okuma başarıyla tamamlandı</string>
     <string name="conversation_not_this_time">Bu kez olmadı</string>
     <string name="conversation_brain_power">Beyin Gücü</string>
-    <!-- Under the first of a call's three stars: finishing the call earns it. -->
     <string name="conversation_star_finished">Tamamlandı</string>
     <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
     <plurals name="conversation_star_goals_met">
@@ -290,23 +282,22 @@
     <string name="conversation_star_no_help">Yardım almadan</string>
     <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
     <string name="conversation_star_earned">Kazanıldı</string>
-    <!-- Said by TalkBack after a star's label: the learner doesn't have that star. -->
     <string name="conversation_star_not_earned">Kazanılmadı</string>
-    <!-- A week's live voice call in the language being learned, a lesson with no pass mark. -->
+    <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
+The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Sohbet</string>
     <string name="conversation_try_again_later">Bir sonraki çalışmanda rövanş</string>
     <string name="conversation_went_well">İyi gidenler</string>
     <string name="conversation_said_well">İyi kullandığın ifadeler</string>
     <string name="conversation_to_improve">Geliştirilecekler</string>
+    <!-- The call's goals, things to say, that the learner hasn't said yet. -->
     <string name="conversation_still_to_get_across">Henüz söylemediklerin</string>
     <string name="conversation_words_to_practice">Sesli söyleyerek çalışacağın kelimeler</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">Söylediğin</string>
     <string name="conversation_better">Daha iyisi</string>
-    <!-- A button that plays a word or sentence aloud, such as "Listen to por favor". -->
     <string name="conversation_listen_to">%1$s ifadesini dinle</string>
     <string name="conversation_practice">Konuşma pratiği yap</string>
-    <!-- Who the practice call is with, such as "with Lucía · Waiter". -->
     <string name="conversation_practice_with">%1$s ile · %2$s</string>
     <string name="conversation_call_length">Sohbet süresi</string>
     <string name="conversation_longer_calls_gate">Daha uzun sohbetler için abonelik gerekiyor</string>
@@ -328,16 +319,13 @@
     <string name="conversation_your_card">Kartın</string>
     <!-- [prep-timer] The time allotted to prepare for a speaking task. -->
     <string name="conversation_preparation">Hazırlık</string>
-    <!-- How long the exam gives to prepare, such as "1 min". -->
     <string name="conversation_prep">%1$s, sınavdaki gibi</string>
     <string name="conversation_start_preparing">Hazırlanmaya başla</string>
     <string name="conversation_prep_over">Hazırlık süresi doldu.</string>
     <string name="conversation_prep_again">Yeniden başla</string>
-    <!-- A task's length when the exam gives a range, such as "3–4 min". -->
     <string name="conversation_minutes_range">%1$s–%2$s dk.</string>
     <string name="conversation_role_partner_label">Diğer adayla (yapay zekâ)</string>
     <string name="conversation_role_examiner_label">Değerlendiriciyle (yapay zekâ)</string>
-    <!-- Who the AI plays in a task, after its name: "Ana · other candidate (AI)". -->
     <string name="conversation_role_partner">diğer aday (yapay zekâ)</string>
     <string name="conversation_role_examiner">değerlendirici (yapay zekâ)</string>
     <string name="conversation_criterion_accuracy">Doğruluk</string>
@@ -355,14 +343,10 @@
     <string name="conversation_criterion_vocabulary">Kelime bilgisi</string>
     <string name="conversation_criterion_pronunciation">Telaffuz</string>
     <string name="conversation_criterion_questions">Sorular ve cevaplar</string>
-    <!-- A speaking exam criterion: how varied the learner's vocabulary and grammar are. -->
     <string name="conversation_criterion_range">İfade zenginliği</string>
     <string name="conversation_criterion_task">Bölümde istenenleri yapma</string>
-    <!-- An estimate on the exam's scale for points, such as "18–20 of 25 points". -->
     <string name="conversation_band_points">%1$s / %2$s puan</string>
-    <!-- An estimate on the exam's band scale, such as "3–4 of 5". -->
     <string name="conversation_band">%1$s / %2$s</string>
-    <!-- How an estimate stands against the exam's level, such as "At B2". -->
     <string name="conversation_at_level">%1$s seviyesinde</string>
     <string name="conversation_near_level">%1$s seviyesine yakın</string>
     <string name="conversation_below_level">%1$s seviyesinin altında</string>

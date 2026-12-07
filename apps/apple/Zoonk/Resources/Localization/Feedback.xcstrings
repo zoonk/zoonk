@@ -658,7 +658,6 @@
       }
     },
     "How can we help you?" : {
-      "comment" : "Placeholder in the feedback message field.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -717,7 +716,6 @@
       }
     },
     "I couldn't save my answers." : {
-      "comment" : "Editable starting message when reporting repeated answer save failures",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -776,7 +774,7 @@
       }
     },
     "Idea" : {
-      "comment" : "A kind of message on the Help form: an idea for Zoonk.",
+      "comment" : "A kind of message on the Help page: an idea for Zoonk.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -835,7 +833,6 @@
       }
     },
     "Message" : {
-      "comment" : "Message field label in the feedback form.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -894,7 +891,7 @@
       }
     },
     "Problem" : {
-      "comment" : "[feedback-topic] A kind of message on the Help form: something in Zoonk that went wrong.",
+      "comment" : "[feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -953,7 +950,7 @@
       }
     },
     "Question" : {
-      "comment" : "[feedback-topic] A kind of message on the Help form: a question about Zoonk.",
+      "comment" : "[feedback-topic] A kind of message on the Help page: a question about Zoonk.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1012,7 +1009,6 @@
       }
     },
     "Report a problem" : {
-      "comment" : "Navigation title for the form reporting a problem with a page\nOpens the feedback form to report a problem",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1077,7 +1073,6 @@
       }
     },
     "Send feedback" : {
-      "comment" : "Navigation title for the feedback form.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1194,7 +1189,6 @@
       }
     },
     "Thanks! We got your message." : {
-      "comment" : "Confirmation after feedback is sent.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1253,7 +1247,6 @@
       }
     },
     "This screen is attached" : {
-      "comment" : "Says the message is sent with the page it was written on",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1370,7 +1363,6 @@
       }
     },
     "We couldn't send your message. Try again, or email us at hello@zoonk.com." : {
-      "comment" : "Feedback could not be sent; the learner can retry or email support",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1604,7 +1596,7 @@
       }
     },
     "What's your message about?" : {
-      "comment" : "Names the Question, Problem and Idea choices on the Help form.",
+      "comment" : "Names the Question, Problem and Idea choices on the Help page.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1722,7 +1714,6 @@
       }
     },
     "Your email, if you'd like a reply" : {
-      "comment" : "Optional reply email for a report about answers that repeatedly failed to save",
       "localizations" : {
         "de" : {
           "stringUnit" : {

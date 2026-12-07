@@ -37,7 +37,6 @@
 -->
 <resources>
     <string name="mistakes_practice_title">間違えたところの練習</string>
-    <!-- The close button's spoken label once a question is answered: closing ends the practice. -->
     <string name="mistakes_practice_end">練習を終了する。ここまでの解答は結果に反映されます。</string>
     <string name="mistakes_nothing_title">練習する問題はありません</string>
     <string name="mistakes_notebook_title">間違いノート</string>
@@ -50,22 +49,24 @@
     <string name="mistakes_to_fix_count">未克服 %1$s件</string>
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">克服済み %1$s件</string>
-    <!-- The notebook's tab of mistakes the learner hasn't fixed yet. -->
     <string name="mistakes_tab_open">未克服</string>
-    <!-- [notebook-tab] The notebook's tab of mistakes the learner fixed in practice. -->
+    <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">克服済み</string>
-    <!-- Mistakes on questions that aren't tied to a skill. -->
     <string name="mistakes_other_questions">その他の問題</string>
     <string name="mistakes_empty_open">今は未克服の問題はありません。レッスンや復習で間違えた問題がここに表示されます。</string>
     <string name="mistakes_empty_fixed">練習で克服した間違いがここに表示されます。</string>
+    <!-- A button under a list that loads more of its rows. -->
     <string name="mistakes_show_more">もっと見る</string>
     <string name="mistakes_more_failed">読み込めませんでした。もう一度試してください。</string>
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">知らなかった</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
     <string name="mistakes_cause_misread">問題の読み違い</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">ひっかけに惑わされた</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
     <string name="mistakes_cause_time">時間が足りなかった</string>
+    <!-- Why the learner got a question wrong, as a short tag on a mistake card: they guessed. -->
     <string name="mistakes_cause_guess">予想で答えた</string>
     <string name="mistakes_practice_topic">このトピックを練習する</string>
     <!-- After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day. -->

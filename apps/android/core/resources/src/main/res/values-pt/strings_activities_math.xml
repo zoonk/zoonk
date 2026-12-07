@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "activities_math_area_drag_to_split": "cb3519a0ee23da064b552d81e1c49a11d62671ae3ee349d03f92997fcfb3eb1d",
   "activities_math_area_parts": "e9701ed4865f18078d07ce04222e034f87242cdde05bc92bdaf46282a0d9f633",
   "activities_math_area_split_height": "b102ca364b74cd60c920128e3e1fccb96345d4838d04f76a4b3d0eeee8d6f7e5",
   "activities_math_area_split_width": "8da7bb9062c4de87800ad29b655dc3566f57f1d43ae3c4795e44121ebbcd5b0d",
@@ -51,13 +52,13 @@
   "activities_math_formula_comparison": "6f0c308a371750b46398e43ce8f89b655f5caa57d1b9bf9cbe870fe8727d01be",
   "activities_math_formula_description": "6b155281eb8adb1e9042822393845f42907713ca4fa7c5b4fba01056757c4ff4",
   "activities_math_formula_from_start": "ba89bc94e9c0d29e2cfd2ed9daf510a58b6ab985f51102baea60b8fa995c5d4a",
-  "activities_math_formula_no_what_ifs": "bdaad67f30bf461e88523a866241b32a3011d717f2800a25124fe5525d9c9e91",
+  "activities_math_formula_no_what_ifs": "d4c900e4e72ca9aa046b788ccc22f1782c7ef2a0588841a4a53011de46ca99da",
   "activities_math_formula_now": "d1b06690ff482e90971ca954ee53d84e1a6eb0d636bca4d91b939e67885b5ed0",
   "activities_math_formula_readout": "66e8c31e485927813ce20ff2d1be42aac0da0e550adf0c5208967ceb33c01270",
   "activities_math_formula_readout_note": "9273c11c5bd81898094f78c464f50ecf591e91ad43b99bfead2c1b2a6ce0b935",
   "activities_math_formula_slider_value": "3aeb956d78714fc26631a986c6b746d526f0bb8dd8bfb8152e2a699a659ba676",
   "activities_math_formula_what_if_events": "40c058d0b9e4f2630384ceeaa63743ab4f47d8e1d16e86c229723f030fd3301f",
-  "activities_math_formula_what_ifs_on": "a72fad9ec8c9060d7e8ee83372f6b8a9b0cb7b63602fdd5f5b7bdce516bfc539",
+  "activities_math_formula_what_ifs_on": "79f29a40d92f190f3dfcb83bd7666218e1b32c23b740bdcae02ab7b5e3695396",
   "activities_math_formula_with_what_ifs": "126039b3a483c6316bea8315ae6cad8a4e2f1229701c379b22eb67c12c1c31df",
   "activities_math_number_line_answer": "0f273b480615b2cbd25e900eca629276d1afaefc0abea7b5567c9a3b887fe5ce",
   "activities_math_number_line_description": "8356afd9528bc635e13345165e3a53617dcd883bd4b3702a82812985110f8f58",
@@ -91,65 +92,41 @@
     <string name="activities_math_badge_explore">Explore</string>
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
     <string name="activities_math_badge_split_it">Divida em partes</string>
-    <!-- A short badge on an activity where the learner guesses how often something random happens before a simulation runs it. -->
     <string name="activities_math_badge_predict_first">Dê seu palpite primeiro</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
     <string name="activities_math_badge_simulate">Simule</string>
     <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
     <string name="activities_math_number_line_label">%1$s em %2$s</string>
-    <!-- The dot the learner drags along the number line, for TalkBack. -->
     <string name="activities_math_number_line_answer">Sua resposta na reta numérica</string>
-    <!-- What the number line shows, for TalkBack: its name, its ends, where it starts and where the learner's dot is, like "A number line for Temperature from -5 to 7. It starts at -3 °C, and your dot is at 5 °C." -->
     <string name="activities_math_number_line_description">Uma reta numérica para %1$s, de %2$s a %3$s. Ela começa em %4$s, e seu ponto está em %5$s.</string>
-    <!-- What an explained number line shows, for TalkBack: its name, its ends and where it starts, like "A number line for Temperature from -5 to 7. It starts at -3 °C." -->
     <string name="activities_math_number_line_explore_description">Uma reta numérica para %1$s, de %2$s a %3$s. Ela começa em %4$s.</string>
-    <!-- Once checked, the jumps the line takes and where they land, like "The jumps go +3, +5 and land at 5 °C." -->
     <string name="activities_math_number_line_jumps">Os saltos são %1$s e chegam a %2$s.</string>
-    <!-- One result of a model at another value of its slider, like "Value after 20 years at 5%: $2,653". -->
     <string name="activities_math_formula_compared">%1$s em %2$s: %3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
-    <!-- A result's value before the what-ifs were switched on, like "$1,500 before". -->
     <string name="activities_math_formula_before">%1$s antes</string>
-    <!-- How much a result changed since the sliders' starting values, like "+$1,216 from the start". -->
     <string name="activities_math_formula_from_start">%1$s desde o início</string>
-    <!-- What a model shows, for TalkBack: the result it charts and the slider across its axis, like "Sliders and a chart of Value after 20 years across Rate per year." -->
     <string name="activities_math_formula_description">Controles deslizantes e um gráfico de %1$s em função de %2$s.</string>
-    <!-- What-ifs are events that change a model, like "Rent goes up $500". -->
-    <string name="activities_math_formula_no_what_ifs">Nenhuma hipótese ativada.</string>
-    <!-- The what-ifs switched on, listed, like "What-ifs switched on: Rent goes up $500." -->
-    <string name="activities_math_formula_what_ifs_on">Hipóteses ativadas: %1$s.</string>
+    <string name="activities_math_formula_no_what_ifs">Nenhum cenário hipotético ativado.</string>
+    <string name="activities_math_formula_what_ifs_on">Cenários hipotéticos ativados: %1$s.</string>
     <!-- One result and its value, for TalkBack, like "Monthly profit: $1,000." -->
     <string name="activities_math_formula_readout">%1$s: %2$s.</string>
     <!-- One result, its value and how it changed, for TalkBack, like "Monthly profit: $1,000, $1,500 before." -->
     <string name="activities_math_formula_readout_note">%1$s: %2$s, %3$s.</string>
-    <!-- The charted result at the model's comparison point, for TalkBack, like "For comparison, at 5% it's $2,653." -->
     <string name="activities_math_formula_comparison">Para comparar, em %1$s o valor é %2$s.</string>
-    <!-- The name of the group of what-if switches, for TalkBack. -->
     <string name="activities_math_formula_what_if_events">Eventos hipotéticos</string>
     <!-- The chart legend's solid line when what-ifs are on. -->
     <string name="activities_math_formula_with_what_ifs">Com as hipóteses</string>
-    <!-- The chart legend's solid line: the model as the sliders set it now. -->
     <string name="activities_math_formula_now">Agora</string>
-    <!-- The chart legend's dashed line: the model before the what-ifs were switched on. -->
     <string name="activities_math_formula_before_curve">Antes</string>
-    <!-- The chart legend's dashed line: the model at the sliders' starting values. -->
     <string name="activities_math_formula_at_start">No início</string>
-    <!-- The range between a distribution's two handles, like "IQ score from 90 to 110". -->
     <string name="activities_math_distribution_range">%1$s de %2$s a %3$s</string>
-    <!-- What a distribution handle says to TalkBack: its value, then the share between the handles, like "90 IQ points. 49.5% between the handles." -->
     <string name="activities_math_distribution_handle_value">%1$s. %2$s entre os marcadores.</string>
-    <!-- Once checked, the target range and its share, like "70 to 130: 95.4%". -->
     <string name="activities_math_distribution_target">%1$s a %2$s: %3$s</string>
-    <!-- The handle at the low end of the range, for TalkBack. -->
     <string name="activities_math_distribution_lower">Marcador inferior</string>
-    <!-- The handle at the high end of the range, for TalkBack. -->
     <string name="activities_math_distribution_upper">Marcador superior</string>
-    <!-- What a normal distribution shows, for TalkBack, like "A bell curve of IQ score, with an average of 100 IQ points and a standard deviation of 15 IQ points." -->
     <string name="activities_math_distribution_normal">Uma curva em forma de sino de %1$s, com média de %2$s e desvio padrão de %3$s.</string>
-    <!-- What a uniform distribution shows, for TalkBack, like "A flat distribution of Waiting time, from 0 min to 10 min." -->
     <string name="activities_math_distribution_uniform">Uma distribuição uniforme de %1$s, de %2$s a %3$s.</string>
-    <!-- The shares inside and outside the handles, for TalkBack, like "49.5% of values fall between 90 IQ points and 110 IQ points, 25.2% below and 25.2% above." -->
     <string name="activities_math_distribution_shares">%1$s dos valores ficam entre %2$s e %3$s, %4$s abaixo e %5$s acima.</string>
     <!-- The parts a rectangle or bar is split into, for TalkBack, like "Split into 4 parts: 200, 30, 80, 12." -->
     <plurals name="activities_math_area_parts">
@@ -157,81 +134,53 @@
         <item quantity="many">Dividido em %1$d partes: %2$s.</item>
         <item quantity="other">Dividido em %1$d partes: %2$s.</item>
     </plurals>
-    <!-- The parts' sum with its unit, like "Together they make 322 m²." -->
     <string name="activities_math_area_total">Juntas, as partes somam %1$s.</string>
-    <!-- A handle that moves where the rectangle's width is split, for TalkBack. -->
+    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
+    <string name="activities_math_area_drag_to_split">Arraste para dividir</string>
     <string name="activities_math_area_split_width">Dividir na largura</string>
-    <!-- A handle that moves where the rectangle's height is split, for TalkBack. -->
     <string name="activities_math_area_split_height">Dividir na altura</string>
-    <!-- What the balance shows, for TalkBack: each pan as an expression, like "A balance. Left pan: 4x + 1. Right pan: 2x + 7." -->
     <string name="activities_math_balance_description">Uma balança. Prato esquerdo: %1$s. Prato direito: %2$s.</string>
-    <!-- After the balance's description, for TalkBack, when both pans weigh the same. -->
     <string name="activities_math_balance_level">Os pratos estão equilibrados.</string>
-    <!-- After the balance's description, for TalkBack, when the left pan weighs more. -->
     <string name="activities_math_balance_left_heavier">O prato esquerdo está mais pesado.</string>
-    <!-- After the balance's description, for TalkBack, when the right pan weighs more. -->
     <string name="activities_math_balance_right_heavier">O prato direito está mais pesado.</string>
-    <!-- A short label under the pan of a balance scale that weighs more. -->
     <string name="activities_math_balance_heavier">Mais pesado</string>
-    <!-- Before a hint after a move that tipped the scale, like "Not quite: Take the same off both sides." -->
+    <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_math_balance_not_quite">Não é bem isso:</string>
-    <!-- The name of the buttons that take things off the scale's left pan. -->
     <string name="activities_math_balance_left_side">Lado esquerdo</string>
-    <!-- The name of the buttons that take things off the scale's right pan. -->
     <string name="activities_math_balance_right_side">Lado direito</string>
-    <!-- A button, for TalkBack: take one of something off the left pan, like "Take off the left side: One bag of rice". -->
     <string name="activities_math_balance_take_left">Tirar do lado esquerdo: %1$s</string>
-    <!-- A button, for TalkBack: take one of something off the right pan, like "Take off the right side: 1 kg". -->
     <string name="activities_math_balance_take_right">Tirar do lado direito: %1$s</string>
-    <!-- A button that divides both pans into as many equal groups as there are bags, like "Split both sides into 2 equal groups". -->
     <string name="activities_math_balance_split">Dividir os dois lados em %1$s grupos iguais</string>
-    <!-- A button that takes back the last move on the balance. -->
     <string name="activities_math_balance_undo">Desfazer</string>
-    <!-- The name of the list of a balance problem's worked steps, for TalkBack. -->
     <string name="activities_math_balance_steps">Passos da solução</string>
-    <!-- Before a worked step the learner has reached, for TalkBack. -->
     <string name="activities_math_balance_done">Feito:</string>
-    <!-- Before the worked step the learner hasn't reached yet, for TalkBack. -->
     <string name="activities_math_balance_next">Próximo:</string>
     <!-- A worked step: the move, then the equation it gives, like "Take 2 bags off each side: 2x + 1 = 7". -->
     <string name="activities_math_balance_step">%1$s: %2$s</string>
-    <!-- The name of the list of moves to pick from when solving an equation step by step, for TalkBack. -->
     <string name="activities_math_balance_pick_move">Escolha o próximo passo</string>
-    <!-- How many times a random experiment runs, then what one run is, like "1,000 runs of 10 flips". -->
     <string name="activities_math_chance_runs">%1$s simulações de %2$s</string>
-    <!-- The chance the learner guessed, as a percent, like "Your guess: 25%". -->
     <string name="activities_math_chance_your_guess">Seu palpite: %1$s</string>
-    <!-- Shown where the simulation's chart will be, before the learner checks a guess. -->
     <string name="activities_math_chance_pick_first">Escolha seu palpite e confira para iniciar a simulação.</string>
-    <!-- Once the runs are in, beside "Run again": the event's exact chance, like "The exact chance is 25%." -->
     <string name="activities_math_chance_exact">A chance exata é %1$s.</string>
-    <!-- What the simulation shows, for TalkBack: the runs, the event and how often it came up, like "1,000 runs of 10 flips: Exactly 5 heads came up in 24% of them." -->
     <string name="activities_math_chance_description">%1$s: %2$s ocorreu em %3$s delas.</string>
     <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
     <string name="activities_math_chance_yes">Sim</string>
     <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
     <string name="activities_math_chance_no">Não</string>
-    <!-- A button that runs the random simulation again with new random draws. -->
     <string name="activities_math_run_again">Executar de novo</string>
     <!-- Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%". -->
     <string name="activities_math_sampling_within">%1$s das amostras ficam dentro de</string>
-    <!-- The name of the slider that picks how big each random sample is. -->
     <string name="activities_math_sampling_size">Tamanho da amostra</string>
     <!-- What the sampling simulation shows, for TalkBack, like "200 samples of 400 from Example town. The true value is 50%; 95% of samples landed between 45% and 55%." -->
     <string name="activities_math_sampling_summary">%1$s amostras de %2$s retiradas de %3$s. O valor real é %4$s; 95%% das amostras ficaram entre %5$s e %6$s.</string>
-    <!-- Under the chart, where the middle 95% of the samples landed, like "45% to 55%". -->
     <string name="activities_math_sampling_range">%1$s a %2$s</string>
-    <!-- Above a dashed line on the chart at the population's real value, like "True value: 50%". -->
     <string name="activities_math_sampling_truth">Valor real: %1$s</string>
     <!-- What the sample size slider says to TalkBack: the size, then the margin it gives, like "400. 95% of samples within ±4.9 points." -->
     <string name="activities_math_sampling_slider_value">%1$s. 95%% das amostras ficam dentro de %2$s.</string>
-    <!-- Once every sample is drawn, how many and of what size, like "200 samples of 400". -->
+    <!-- {size} is how many items each sample has. -->
     <string name="activities_math_sampling_done">%1$s amostras de %2$s</string>
-    <!-- While samples are being drawn, like "Running 120 of 200…". -->
     <string name="activities_math_sampling_running">Simulando %1$s de %2$s…</string>
-    <!-- The heading of a box with each sample size's margin of error as the formula gives it. -->
     <string name="activities_math_sampling_math">O que a matemática diz</string>
-    <!-- How the margin of error changes from the smallest sample to the largest, like "From 100 to 400, the margin shrinks to 50% of its size." -->
     <string name="activities_math_sampling_shrinks">De %1$s para %2$s, a margem diminui para %3$s do tamanho inicial.</string>
     <!-- A margin of error around a mean, plus or minus an amount with its unit, like "±3 cm". -->
     <string name="activities_math_sampling_margin">±%1$s</string>

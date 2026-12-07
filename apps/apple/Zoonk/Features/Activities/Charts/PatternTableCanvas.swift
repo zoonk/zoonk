@@ -147,8 +147,7 @@ struct PatternTableCanvas: View {
         let row = fields.rows[active]
 
         Text(
-          "Which ending does \(row.label) take?", tableName: "ActivitiesCharts",
-          comment: "Above a pattern table's endings, like Which ending does nosotros take?"
+          "Which ending does \(row.label) take?", tableName: "ActivitiesCharts"
         )
         .typeStyle(.body.weight(.medium))
         .opacity(isChecked ? 0.6 : 1)
@@ -170,8 +169,7 @@ struct PatternTableCanvas: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(
           Text(
-            "Endings for \(row.label)", tableName: "ActivitiesCharts",
-            comment: "The group of endings to pick from")
+            "Endings for \(row.label)", tableName: "ActivitiesCharts")
         )
         .disabled(isChecked)
         .opacity(isChecked ? 0.6 : 1)
@@ -244,8 +242,7 @@ struct PatternTableCanvas: View {
     .buttonStyle(.plain)
     .accessibilityLabel(
       Text(
-        "\(row.label): \(stem + (chosen ?? "…")), choose the ending", tableName: "ActivitiesCharts",
-        comment: "A blank in a pattern table, for VoiceOver")
+        "\(row.label): \(stem + (chosen ?? "…")), choose the ending", tableName: "ActivitiesCharts")
     )
     .accessibilityAddTraits(isActive ? .isSelected : [])
   }
@@ -268,10 +265,7 @@ struct PatternTableCanvas: View {
       right.foregroundColor = .successText
       line += right
       label +=
-        ", "
-        + String(
-          localized: "Right answer: \(stem + expected)", table: "ActivitiesCharts",
-          comment: "The right form after a miss, for VoiceOver")
+        ", \(String(localized: "Correct answer:", table: "ActivitiesCharts")) \(stem + expected)"
     }
 
     return Text(line, strong: .semibold, legibility: legibility)

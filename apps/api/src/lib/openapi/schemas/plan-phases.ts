@@ -15,6 +15,21 @@ const phaseKindSchema = z
       "afterExam: an exam plan that studies everything goes on after the exam with what didn't fit before it",
   });
 
+const planUnitCallSchema = z.object({
+  block: z
+    .object({ blockId: uuidSchema(), sessionId: uuidSchema() })
+    .optional()
+    .meta({
+      description: "The pending or active study block holding this call today, when accessible",
+    }),
+  characterName: z.string().optional(),
+  locked: z.boolean(),
+  minutes: z.int().positive().meta({ description: "Minutes the call lasts" }),
+  planItemId: uuidSchema().nullable(),
+  scenarioTitle: z.string().optional(),
+  state: z.enum(["todo", "done", "skipped"]),
+});
+
 export const planPhaseSchema = z
   .object({
     challengeLeftOut: z
@@ -74,6 +89,7 @@ export const planPhaseSchema = z
                 "Every lesson in it was tested out (placement or a test-out), so it's done without being studied",
             }),
           title: z.string(),
+          unitCall: planUnitCallSchema.optional(),
           writing: z
             .boolean()
             .meta({

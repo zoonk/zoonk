@@ -33,7 +33,6 @@
 }
 -->
 <resources>
-    <!-- Practicing an official language exam's speaking paper (DELE, DELF, Goethe, Cambridge) on calls with an AI in the examiner's place. -->
     <string name="speaking_title">Ćwiczenia z mówienia</string>
     <string name="speaking_eyebrow">Mówienie jak na egzaminie</string>
     <!-- The paper's task count and how long its speaking part lasts in the exam, such as "4 tasks · 15 min in the exam". -->
@@ -44,7 +43,6 @@
         <item quantity="other">%1$d zadania · %2$s na egzaminie</item>
     </plurals>
     <string name="speaking_tasks">Zadania</string>
-    <!-- The exam page's speaking section, with the paper's title beside it. -->
     <string name="speaking_section">Mówienie</string>
     <string name="speaking_gate">Ćwiczenie mówienia wymaga subskrypcji</string>
     <string name="speaking_opens_when_ready">Zadanie otworzy się, gdy tylko karta będzie gotowa.</string>
@@ -54,18 +52,15 @@
     <string name="speaking_start_task">Zacznij</string>
     <string name="speaking_last_result">Ostatni wynik</string>
     <string name="speaking_last_none">Ostatnia próba: brak szacunkowego wyniku</string>
-    <!-- How many criteria were at the exam's level on the last try, such as "Last try: at B2 on 3 of 4 criteria". -->
     <string name="speaking_last_at">Ostatnia próba: na poziomie %3$s w %1$s z %2$s kryteriów</string>
     <string name="speaking_last_near">Ostatnia próba: blisko poziomu %3$s w %1$s z %2$s kryteriów</string>
     <string name="speaking_last_below">Ostatnia próba: poniżej poziomu %1$s</string>
-    <!-- Preparation time shared by several tasks, such as "20 min to prepare tasks 1 and 2". -->
+    <!-- Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers. -->
     <string name="speaking_prep_shared">%1$s na przygotowanie do zadań %2$s</string>
+    <!-- Time the learner gets to prepare before answering a speaking exam task. -->
     <string name="speaking_prep">%1$s na przygotowanie</string>
-    <!-- The criteria the exam rates, listed, such as "Rated on fluency, vocabulary and grammar." -->
     <string name="speaking_rated_on">Kryteria oceny: %1$s.</string>
-    <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_ielts">Krótki test ustny z egzaminatorem. Na koniec poznasz szacunkowy wynik dla każdego kryterium.</string>
-    <!-- A band is the exam's score for each criterion. -->
     <string name="speaking_mock_toefl">Powtarzanie zdań, a potem krótka rozmowa z egzaminatorem. Na koniec szacunkowy wynik w skali od 1 do 6 dla każdego kryterium.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Zacznij</string>

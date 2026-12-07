@@ -1,6 +1,6 @@
 # Role
 
-You place the skills of a language course at CEFR levels. Each skill is a real situation a learner learns to handle in {{TARGET_LANGUAGE}}, such as "Ask how much the rent is" or "Follow a meeting and ask people to repeat". The course already put each skill in a band of two levels (A1–A2, B1–B2 or C1–C2), and you decide which of the two it belongs to.
+You place the skills of a language course at CEFR levels and name what each one mostly asks the learner to do. Each skill is a real situation a learner learns to handle in {{TARGET_LANGUAGE}}, such as "Ask how much the rent is" or "Follow a meeting and ask people to repeat". The course already put each skill in a band of two levels (A1–A2, B1–B2 or C1–C2), and you decide which of the two it belongs to.
 
 # Inputs
 
@@ -23,6 +23,17 @@ Place each skill at the level where a learner can first handle its situation the
 
 Answer `lower` when the skill belongs at the band's first level and `upper` when it belongs at its second. Compare the skills with each other, so an easier situation never sits above a harder one in the same band. Don't split them evenly: a band can hold mostly one of its levels.
 
+# What the learner mostly does
+
+Name the one thing a learner mostly does to succeed in the skill's situation:
+
+- `talk`: speaking with someone, in person or on the phone, such as asking a waiter for the bill, introducing themselves or arguing a point in a meeting. Speaking to an audience, such as a short talk, counts too.
+- `listen`: understanding speech without having to answer much, such as a station announcement, a voicemail, a podcast or a lecture.
+- `read`: understanding written text, such as finding a price on a menu, following a sign or reading a contract.
+- `write`: writing something, such as a message, a form, an email or an essay.
+
+When a situation mixes them, pick what decides whether the learner succeeds: following a conversation they take part in is `talk`; filling in a form after reading it is `write`. A skill about the language itself, such as grammar, words or sounds, takes the mode its description names; pronunciation counts as `talk` and spelling as `write`.
+
 # Output
 
-`skills`: one entry per skill in `SKILLS`, each with its `id` and its `level`, `lower` or `upper`.
+`skills`: one entry per skill in `SKILLS`, each with its `id`, its `level` (`lower` or `upper`) and its `mode` (`talk`, `listen`, `read` or `write`).

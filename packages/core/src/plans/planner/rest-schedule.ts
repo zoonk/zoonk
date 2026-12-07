@@ -24,7 +24,7 @@ import { splitStandIns } from "./stand-in-parts";
 import { arrangeStudyCycle } from "./study-cycle";
 import { type CadencedArea, orderOwnPrerequisites } from "./study-cycle-lanes";
 import { splitIntoParts } from "./study-cycle-parts";
-import { rotateTopics } from "./topic-rotation";
+import { type TalkFirst, rotateTopics } from "./topic-rotation";
 import { type ScoredTopic, getAskedScore } from "./topic-weights";
 
 type RestInput = {
@@ -51,6 +51,7 @@ type RestInput = {
     values: ReadonlyMap<string, number>;
   };
   settings: PlanSettings;
+  talkFirst?: TalkFirst;
   topics: ReadonlyMap<string, readonly ScoredTopic[]>;
   units: readonly QueueUnit[];
 };
@@ -176,10 +177,10 @@ function scheduleWith({
 
   const rotates = input.goal.kind === "language";
 
+  const rotation = { ...input, prerequisites: queue.prerequisites };
+
   const arrange = (list: readonly QueueUnit[]) =>
-    rotates
-      ? rotateTopics({ order: input.order, prerequisites: queue.prerequisites, units: list })
-      : list;
+    rotates ? rotateTopics({ ...rotation, units: list }) : list;
 
   const whole = schedulePending(arrange(input.units));
 

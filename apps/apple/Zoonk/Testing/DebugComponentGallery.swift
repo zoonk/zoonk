@@ -809,7 +809,7 @@
         }
 
         ForEach(Array(Self.challengeDays.enumerated()), id: \.offset) { _, when in
-          PlanChallengeLabel(when: when, explains: false, isLanguage: false)
+          PlanChallengeLabel(when: when, isLanguage: false)
         }
 
         ForEach(Array(Self.finishDays.enumerated()), id: \.offset) { _, when in

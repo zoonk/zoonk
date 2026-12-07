@@ -80,6 +80,32 @@ describe(getPlayableLibraryLesson, () => {
     mockSession(randomUUID());
   });
 
+  it("serves legacy chart numbers without their unconfirmed source", async () => {
+    const visual = {
+      axisStart: null,
+      categories: ["Norte", "Sul"],
+      categoryLabel: "Region",
+      chart: "bar",
+      kind: "chart",
+      series: [{ name: "Literacy rate", values: [90, 95] }],
+      source: "IBGE, Censo Demográfico 2022",
+      title: "Literacy by region",
+      unit: "%",
+      valueLabel: "Literacy rate",
+    };
+
+    const { lesson } = await setupPlayableLesson({
+      steps: [{ content: { ...playableStepContent.explanation, visual }, kind: "explanation" }],
+    });
+
+    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
+
+    expect(result).toMatchObject({
+      lesson: { steps: [{ content: { visual: { ...visual, source: null, sourceUrl: null } } }] },
+      status: "ready",
+    });
+  });
+
   it("keeps the same reading tiles across lesson reads when more than four distractors are stored", async () => {
     const { lesson, sentence } = await languageLessonFixture();
     const distractors = ["are", "many", "cost", "pay", "house", "flat"];

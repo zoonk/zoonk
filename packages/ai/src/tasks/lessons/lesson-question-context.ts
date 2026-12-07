@@ -1,4 +1,5 @@
 import { type TutorLink } from "../tutor/goal-tutor-pages";
+import { type CallScopeContext } from "./call-scope-context";
 
 /** Built on the server from stored content and the learner's records, never from client text. */
 export type LessonQuestionStepContext = {
@@ -357,6 +358,7 @@ export type ItemScopeContext = {
 
 /** Subjects and session questions belong to a goal, so they're only asked about with its plan. */
 export type TutorScreenContext =
+  | CallScopeContext
   | ChapterScopeContext
   | ItemScopeContext
   | LessonScopeContext
@@ -364,6 +366,7 @@ export type TutorScreenContext =
   | SubjectScopeContext;
 
 export type LessonQuestionContextSnapshot =
+  | CallScopeContext
   | ChapterScopeContext
   | LessonScopeContext
   | MockScopeContext

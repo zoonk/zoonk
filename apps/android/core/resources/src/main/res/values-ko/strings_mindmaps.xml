@@ -102,19 +102,13 @@
     <string name="mindmaps_chapter_number">챕터 %1$s</string>
     <string name="mindmaps_empty">아직 챕터 마인드맵이 없어요. 챕터를 끝낼 때마다 하나씩 생겨요.</string>
     <string name="mindmaps_empty_stopped">아직 챕터 마인드맵이 없어요.</string>
-    <!-- A mind map's description for screen readers when it has no words yet. -->
     <string name="mindmaps_alt_chapter">%1$s 마인드맵</string>
-    <!-- A mind map's description for screen readers: its title, then its central idea. -->
     <string name="mindmaps_alt">마인드맵: %1$s. %2$s</string>
-    <!-- The same, for a title that already ends a sentence. -->
     <string name="mindmaps_alt_sentence">마인드맵: %1$s %2$s</string>
-    <!-- A map whose picture had mistakes, in its row on the Mind maps page; also what screen readers say for the viewer's switch that shows the map in words. -->
     <string name="mindmaps_as_text">텍스트로</string>
-    <!-- The title of a chapter's mind map row on the chapter's page. -->
     <string name="mindmaps_row_title">마인드맵</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_row_description_finish">핵심 내용을 정리한 마인드맵</string>
-    <!-- A mind map whose picture failed, so it opens as text. -->
     <string name="mindmaps_shown_as_text">텍스트로 표시됨</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -128,7 +122,6 @@
     <plurals name="mindmaps_lessons_to_write">
         <item quantity="other">만들 레슨 %1$s개</item>
     </plurals>
-    <!-- Above the chapters whose maps aren't made yet, for a free learner or a guest, when some need their lessons written first. -->
     <string name="mindmaps_lessons_count_free">맵을 만들면 무료 레슨 이용 횟수에 포함돼요.</string>
     <string name="mindmaps_writing_lessons">레슨, 마인드맵 순서로 만들고 있어요…</string>
     <string name="mindmaps_writing_lessons_wait">몇 분 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요.</string>
@@ -136,11 +129,8 @@
     <string name="mindmaps_drawing_wait">30초 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요.</string>
     <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
     <string name="mindmaps_ready">마인드맵 준비 완료</string>
-    <!-- Where a lesson or a test ends, over the row of the chapter it finished and its mind map. -->
     <string name="mindmaps_chapter_finished">챕터 완료</string>
-    <!-- Makes a chapter's mind map. -->
     <string name="mindmaps_create">만들기</string>
-    <!-- Opens a chapter's mind map. -->
     <string name="mindmaps_open">열기</string>
     <string name="mindmaps_try_again">다시 시도</string>
     <!-- What screen readers say for a row's Create, naming its chapter. -->
@@ -152,16 +142,15 @@
     <string name="mindmaps_failed">이번에는 만들지 못했어요.</string>
     <string name="mindmaps_unreachable">서버에 연결하지 못했어요. 인터넷 연결을 확인해 보세요.</string>
     <string name="mindmaps_as_text_note">그림에 잘못된 부분이 있어 마인드맵을 글로 보여 드려요.</string>
-    <!-- Saves the mind map's picture. -->
     <string name="mindmaps_download">다운로드</string>
     <string name="mindmaps_saved">마인드맵을 저장했어요</string>
     <string name="mindmaps_save_failed">마인드맵을 저장하지 못했어요. 다시 시도해 보세요.</string>
-    <!-- Starts the one-line gist at the end of a mind map in words. -->
     <string name="mindmaps_in_short">요약:</string>
     <string name="mindmaps_zoom_in">확대</string>
     <string name="mindmaps_zoom_out">축소</string>
     <string name="mindmaps_fit">화면에 맞추기</string>
     <string name="mindmaps_viewer_hint">두 손가락을 오므리거나 벌리거나, 스크롤하거나, +와 -를 눌러 확대·축소하세요. 드래그하거나 방향키로 이동하세요.</string>
+    <!-- Button on the Mind maps page that starts studying its maps. -->
     <string name="mindmaps_study">마인드맵 학습하기</string>
     <string name="mindmaps_create_all">모두 만들기</string>
     <!-- Heading over the chapters whose mind map hasn't been made yet. -->
@@ -170,7 +159,7 @@
     <string name="mindmaps_tab_chapters">챕터 마인드맵</string>
     <!-- A tab's name: the small mind maps of single lessons, grouped by chapter. -->
     <string name="mindmaps_tab_lessons">레슨 마인드맵</string>
-    <!-- [saved-tab] The Saved tab that lists the learner's saved mind maps. -->
+    <!-- [saved-tab] A tab's name: the list of mind maps the learner saved. -->
     <string name="mindmaps_tab_saved">저장한 항목</string>
     <!-- What screen readers say for a tab: its name and how many maps it holds. -->
     <plurals name="mindmaps_tab_spoken">
@@ -180,15 +169,14 @@
     <plurals name="mindmaps_lesson_maps">
         <item quantity="other">레슨 마인드맵 %1$s개</item>
     </plurals>
-    <!-- A kind of mind map, under a saved map's title: one for a whole chapter. -->
+    <!-- A kind of mind map: one for a whole chapter. -->
     <string name="mindmaps_chapter_map">챕터 마인드맵</string>
-    <!-- A kind of mind map, under a saved map's title: a small diagram of one lesson's main ideas, not the chapter's mind map. -->
+    <!-- A small diagram of one lesson's main ideas. Not the chapter's mind map. -->
     <string name="mindmaps_lesson_map">레슨 개념도</string>
     <!-- Shows every row of a long list. %1$s is how many there are. -->
     <string name="mindmaps_show_all">%1$s개 모두 보기</string>
     <string name="mindmaps_lessons_empty">아직 레슨 마인드맵이 없어요. 레슨을 마칠 때마다 하나씩 생겨요.</string>
     <string name="mindmaps_saved_empty">아직 저장한 마인드맵이 없어요. 마인드맵의 북마크를 눌러 여기에 저장하세요.</string>
-    <!-- Over saved maps that can't open anymore, such as a chapter that left the plan. -->
     <string name="mindmaps_no_longer_available">더 이상 이용할 수 없음</string>
     <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">삭제</string>
@@ -206,9 +194,8 @@
     <plurals name="mindmaps_chapters_with_no_map">
         <item quantity="other">마인드맵이 없는 챕터 %1$d개</item>
     </plurals>
-    <!-- Saves a map to study again. -->
     <string name="mindmaps_save">저장</string>
-    <!-- [map-status] A map the learner saved; tapping it again removes it. -->
+    <!-- [map-status] A mind map the learner saved: the Save button's state, and a mark on its row. -->
     <string name="mindmaps_saved_state">저장됨</string>
     <string name="mindmaps_save_named">%1$s 저장</string>
     <!-- [map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
@@ -224,22 +211,15 @@
     <string name="mindmaps_next">다음</string>
     <!-- [button] Closes the maps being studied after the last one. -->
     <string name="mindmaps_done">완료</string>
-    <!-- In the study menu: goes back to the first map. -->
     <string name="mindmaps_start_from_first">첫 마인드맵부터 시작하기</string>
-    <!-- In the study menu: opens the chapter of the map shown. -->
     <string name="mindmaps_open_chapter">챕터 열기</string>
-    <!-- In the study menu: opens the lesson of the map shown. -->
     <string name="mindmaps_open_lesson">레슨 열기</string>
     <!-- What screen readers say a tap on a map's picture does. -->
     <string name="mindmaps_zoom">확대하기</string>
-    <!-- A map the deck counted that can't open anymore. -->
     <string name="mindmaps_map_gone">이 마인드맵은 더 이상 볼 수 없어요.</string>
-    <!-- Names the study screen's switch between a map's picture and its text. -->
     <string name="mindmaps_shown_as">마인드맵 보기 방식</string>
-    <!-- The study screen's switch: shows a map as its picture. -->
     <string name="mindmaps_shown_map">맵</string>
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">글</string>
-    <!-- Under a map's picture on the study screen: tapping it opens the picture to zoom. -->
     <string name="mindmaps_zoom_hint">맵을 탭하면 확대돼요</string>
 </resources>

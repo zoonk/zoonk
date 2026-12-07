@@ -11,7 +11,6 @@
   "onboarding_aim_beyond": "3470ae55c668e4bb77d3a01800addc776a555868a4e5a15eb1de00b8684307af",
   "onboarding_aim_by_month": "8821a9447d5f6337619998c53d524300e2ee75f1f5ddb5cfbe5d542a653eb739",
   "onboarding_aim_change": "8146e604d16a766277aa5091b21e0e67d5fd8ca87052aec6c3b3ebdbdc18b0d5",
-  "onboarding_aim_description": "788d63711e1a12694ceae6e754c02ed4a6d3a037542b20448831bc5ddfe78429",
   "onboarding_aim_fluent": "9fb446e4280b44cd98c99707d2605a3f4c545c91ac0318c71a483f4a962f2824",
   "onboarding_aim_from_advanced": "ef8196bbb2ec1fad77bbf55513177f65c0942a0cf55b74d4069ad60fb0d00b11",
   "onboarding_aim_from_basic": "3537e61cef91eab7a2e1086b8c06d6da1309e65fbef58bb37fd3928c6910f64b",
@@ -753,7 +752,6 @@
     <string name="onboarding_aim_from_advanced">고급부터 하루에 %1$s씩 공부해요.</string>
     <string name="onboarding_aim_from_level">%1$s부터 하루에 %2$s씩 공부해요.</string>
     <string name="onboarding_reason_choices">배우는 이유</string>
-    <string name="onboarding_aim_description">코스에서 어디까지 배울지에 따라 계획 기간이 정해져요.</string>
     <!-- The title of the sheet choosing the country whose way of speaking a language goal follows; its choices are countries and "No preference". -->
     <string name="onboarding_variety_title">국가</string>
     <!-- Under the title of the sheet choosing the country whose way of speaking a language goal follows; %1$s is the language as lessons teach it, such as "Spanish (Mexico)", lowercase mid-sentence where the language needs it. -->

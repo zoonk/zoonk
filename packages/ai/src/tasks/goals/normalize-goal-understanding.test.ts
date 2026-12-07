@@ -14,6 +14,7 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     classTest: false,
     contentCountry: null,
     countryDependent: false,
+    examCountries: null,
     examDay: null,
     examMonth: null,
     examName: null,
@@ -25,6 +26,7 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     followUps: [],
     institution: null,
     kind: "learn",
+    languageFocus: null,
     level: null,
     nativeLanguage: null,
     ownLevel: null,
@@ -203,6 +205,28 @@ describe(normalizeGoalUnderstanding, () => {
       "bounded",
       undefined,
     ]);
+  });
+
+  it("keeps whether a language goal asks to speak with people, and no other goal's", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({
+            kind: "language",
+            languageFocus: "conversation",
+            targetLanguage: "es",
+            title: "Speak Spanish",
+          }),
+          rawGoal({ kind: "learn", languageFocus: "conversation", title: "Learn cooking" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(
+      result.route === "goals" && result.goals.map((goal) => goal.languageFocus),
+    ).toStrictEqual(["conversation", undefined]);
   });
 
   it("keeps the month the learner named for an exam, only a real one, and only for exams", () => {
@@ -401,6 +425,75 @@ describe(normalizeGoalUnderstanding, () => {
         { contentCountry: "CA", countryDependent: true },
       ],
     });
+  });
+
+  it("offers an exam's likely countries only while the app still asks whose it is", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({
+            countryDependent: true,
+            examCountries: [" pl", "AT", "pl", "ZZ"],
+            examName: "Matura",
+            kind: "exam",
+            title: "Matura",
+          }),
+          rawGoal({
+            contentCountry: "PL",
+            countryDependent: true,
+            examCountries: ["PL", "AT"],
+            examName: "Matura",
+            kind: "exam",
+            title: "Polish Matura",
+          }),
+          rawGoal({ countryDependent: true, examCountries: ["DE"], title: "Steuern" }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(result).toMatchObject({
+      goals: [
+        { contentCountry: undefined, examCountries: ["PL", "AT"] },
+        { contentCountry: "PL", examCountries: undefined },
+        { contentCountry: undefined, examCountries: undefined },
+      ],
+    });
+  });
+
+  it("keeps one listed country as a choice to offer, never as the exam's country", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [
+          rawGoal({
+            countryDependent: true,
+            examCountries: ["pl"],
+            examName: "Matura",
+            kind: "exam",
+            title: "Matura",
+          }),
+        ],
+      }),
+      today: TODAY,
+    });
+
+    expect(result).toMatchObject({
+      goals: [{ contentCountry: undefined, countryDependent: true, examCountries: ["PL"] }],
+    });
+  });
+
+  it("never asks whose a test the learner's own teacher sets is", () => {
+    const result = normalizeGoalUnderstanding({
+      dailyMinutesLimits: DAILY_MINUTES_LIMITS,
+      raw: raw({
+        goals: [rawGoal({ classTest: true, countryDependent: true, kind: "exam", title: "Quiz" })],
+      }),
+      today: TODAY,
+    });
+
+    expect(result).toMatchObject({ goals: [{ countryDependent: false }] });
   });
 
   it("drops the country named with an exam that is the same everywhere", () => {

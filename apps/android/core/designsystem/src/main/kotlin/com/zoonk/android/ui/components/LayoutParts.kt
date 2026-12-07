@@ -77,6 +77,11 @@ val LayoutNoWordsKey = SemanticsPropertyKey<Boolean>("ZoonkLayoutNoWords")
 
 fun Modifier.layoutNoWords(): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutNoWordsKey] = true } else this
 
+/** The margin a page keeps its words from each side of its room (`pageMargin`): the capture's column for the page's text. */
+val LayoutPageMarginKey = SemanticsPropertyKey<Dp>("ZoonkLayoutPageMargin") { parent, _ -> parent }
+
+fun Modifier.layoutPageMargin(margin: Dp): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutPageMarginKey] = margin } else this
+
 val ReservedRoomKey = SemanticsPropertyKey<Unit>("ZoonkReservedRoom") { parent, _ -> parent }
 
 /**
@@ -87,6 +92,15 @@ fun Modifier.reservesRoom(): Modifier =
     drawWithContent {}.clearAndSetSemantics {
         if (BuildConfig.DEBUG) this[ReservedRoomKey] = Unit
     }
+
+/**
+ * What a correction that wraps under the learner's struck answer adds to its row: the gap and the line it takes, in dp, or 0
+ * while both share a line. Read by the board sweeps, which let a checked row grow by that and no more. Put it before a
+ * `clearAndSetSemantics`, which clears what follows it.
+ */
+val WrappedLineKey = SemanticsPropertyKey<() -> Float>("ZoonkWrappedLine") { parent, _ -> parent }
+
+fun Modifier.wrappedLine(added: () -> Float): Modifier = if (BuildConfig.DEBUG) semantics { this[WrappedLineKey] = added } else this
 
 /** How many descriptions a row drew: the row's own presence decision, read by the layout capture. */
 val DrawnDescriptionsKey = SemanticsPropertyKey<() -> Int>("ZoonkDrawnDescriptions") { parent, _ -> parent }

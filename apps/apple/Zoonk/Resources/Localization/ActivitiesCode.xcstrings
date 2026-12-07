@@ -61,7 +61,6 @@
       }
     },
     "%@ didn't load. Check your connection and try again." : {
-      "comment" : "A code runtime (Python) failed to download",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1026,7 +1025,6 @@
       }
     },
     "A query that works" : {
-      "comment" : "The lesson's own query, after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1085,7 +1083,6 @@
       }
     },
     "Before the first line" : {
-      "comment" : "A code trace before any line ran",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1378,7 +1375,6 @@
       }
     },
     "Expected" : {
-      "comment" : "The output a program should print",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1437,7 +1433,6 @@
       }
     },
     "Expected result" : {
-      "comment" : "Rows a query should return",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1496,7 +1491,6 @@
       }
     },
     "Expected result, in this order" : {
-      "comment" : "Rows a query should return, in order",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1555,7 +1549,6 @@
       }
     },
     "Line %lld, yours to edit" : {
-      "comment" : "VoiceOver: a line of a program the learner edits",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1802,7 +1795,6 @@
       }
     },
     "not set" : {
-      "comment" : "A variable before a program sets it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1861,7 +1853,6 @@
       }
     },
     "Nothing printed" : {
-      "comment" : "A program ran without printing",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1978,7 +1969,6 @@
       }
     },
     "Predict first. Then step forward to see what happens." : {
-      "comment" : "Before a prediction in a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2095,7 +2085,6 @@
       }
     },
     "Run" : {
-      "comment" : "Run a program or query",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2154,7 +2143,6 @@
       }
     },
     "Run again" : {
-      "comment" : "Run a program or query again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2213,7 +2201,6 @@
       }
     },
     "Run the code to see it" : {
-      "comment" : "Before a program's first run",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2505,7 +2492,6 @@
       }
     },
     "SQL words, tables and columns" : {
-      "comment" : "VoiceOver: buttons that type SQL",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2681,7 +2667,6 @@
       }
     },
     "Step %lld of %lld" : {
-      "comment" : "Where a code trace is",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2811,7 +2796,6 @@
       }
     },
     "Step back" : {
-      "comment" : "Go back one step in a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2870,7 +2854,6 @@
       }
     },
     "Step forward" : {
-      "comment" : "Run the next line of a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2929,7 +2912,6 @@
       }
     },
     "Step forward to see if you're right." : {
-      "comment" : "After a prediction in a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3179,7 +3161,6 @@
       }
     },
     "Stopped because it printed too much. Is there a loop that never ends?" : {
-      "comment" : "A program printed past the output limit",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3296,7 +3277,6 @@
       }
     },
     "Table %@" : {
-      "comment" : "VoiceOver: one of a lesson's SQL tables",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3355,7 +3335,6 @@
       }
     },
     "That's the whole run." : {
-      "comment" : "At the end of an explored code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3414,7 +3393,6 @@
       }
     },
     "That's the whole run. Check your predictions when you're ready." : {
-      "comment" : "At the end of a code trace, before the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3473,7 +3451,6 @@
       }
     },
     "The query ran but didn't return a table. Use SELECT to get rows." : {
-      "comment" : "A SQL statement that returned no table",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3532,7 +3509,6 @@
       }
     },
     "The query returned too many rows. Is a join missing its condition?" : {
-      "comment" : "A query returned more rows than a lesson's small tables could need, most often by joining tables without saying how they match",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3834,7 +3810,6 @@
       }
     },
     "Try again" : {
-      "comment" : "Load a code runtime again",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3893,7 +3868,6 @@
       }
     },
     "Variables" : {
-      "comment" : "VoiceOver: a code trace's watched variables",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4068,7 +4042,6 @@
       }
     },
     "You changed the code. Run it again to see the new output." : {
-      "comment" : "Under the output of a program the learner edited since running it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4127,7 +4100,6 @@
       }
     },
     "You changed the query. Run it again to see the new result." : {
-      "comment" : "Under the result of a query the learner edited since running it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4186,7 +4158,6 @@
       }
     },
     "You said %@, and it was." : {
-      "comment" : "A right prediction in a code trace",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4245,7 +4216,6 @@
       }
     },
     "You said %@; it was %@." : {
-      "comment" : "A wrong prediction in a code trace, then the traced value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4310,7 +4280,6 @@
       }
     },
     "Your result" : {
-      "comment" : "VoiceOver: the rows a query returned",
       "localizations" : {
         "de" : {
           "stringUnit" : {

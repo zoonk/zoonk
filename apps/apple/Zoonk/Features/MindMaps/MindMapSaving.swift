@@ -9,7 +9,9 @@ struct SavedMark: View {
       .accessibilityLabel(
         Text(
           "Saved", tableName: "MindMaps",
-          comment: "[map-status] A map the learner saved to study again"))
+          comment:
+            "[map-status] A mind map the learner saved: the Save button's state, and a mark on its row."
+        ))
   }
 }
 
@@ -34,12 +36,14 @@ struct MindMapSaveButton: View {
 /// A saved map's words, the map's own: other saved things agree differently in some languages.
 enum MindMapSaveWords {
   static var save: Text {
-    Text("Save", tableName: "MindMaps", comment: "Saves a map to study again")
+    Text("Save", tableName: "MindMaps")
   }
 
   static var saved: Text {
     Text(
-      "Saved", tableName: "MindMaps", comment: "[map-status] A map the learner saved to study again"
+      "Saved", tableName: "MindMaps",
+      comment:
+        "[map-status] A mind map the learner saved: the Save button's state, and a mark on its row."
     )
   }
 }

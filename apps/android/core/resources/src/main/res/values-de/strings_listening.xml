@@ -25,7 +25,6 @@
     <string name="listening_play_again">Noch einmal abspielen</string>
     <string name="listening_playing">Wird abgespielt</string>
     <string name="listening_stop">Stopp</string>
-    <!-- How far the recording played: "0:42 of 2:10". -->
     <string name="listening_elapsed">%1$s von %2$s</string>
     <string name="listening_note_free">Hör dir die Aufnahme so oft noch einmal an, wie du möchtest.</string>
     <string name="listening_note_restarted">Die Aufnahme wurde vor dem Ende unterbrochen. Du kannst sie noch einmal von Anfang an abspielen.</string>

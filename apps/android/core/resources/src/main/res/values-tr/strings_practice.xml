@@ -11,6 +11,7 @@
   "practice_finish_now": "37f0543f72b19494b0354e1f0ffe269efb431049e801f51166827d90754606c4",
   "practice_finish_ready_detail": "6b52f3f89ce6a8e08449143523d496d83cc653ecc727286fe19add988f039886",
   "practice_finish_ready_title": "26fd11375173637c0a4b8aa22008bbd8f12170f78568f382f3ef51244a77ca36",
+  "practice_leave_saved": "7a1385b0981fe4d4fed9aaa2aa53653e2831f94d6aa0a4a3078e30bf02a4eea5",
   "practice_net": "50596108b62f0c77a52f711d979ab6e623c81e7629158a4096576379348cf5a2",
   "practice_net_hint": "d7e89ccf5228f637d942e10014b92242e5430cdde307957adceb760077d86446",
   "practice_net_right": "7e2d3adf9f56b7868716d384d60eccea48c067249e5de90cfe903d7185b0ed12",
@@ -31,13 +32,13 @@
     <string name="practice_continue">Devam et</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Bitir</string>
+    <string name="practice_leave_saved">Çık. Cevapların kaydedildi.</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Sonraki</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Bu cevaplarla bitir</string>
     <string name="practice_undo">Geri al</string>
     <string name="practice_undo_failed">Kaydedilemedi. Tekrar dene.</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d / %2$d</string>
     <string name="practice_try_again">Tekrar dene</string>
     <string name="practice_finish_ready_title">Cevaplanacak soru kalmadı</string>
@@ -53,7 +54,6 @@
         <item quantity="one">%d yanlış</item>
         <item quantity="other">%d yanlış</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
     <string name="practice_net">%1$d net</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>

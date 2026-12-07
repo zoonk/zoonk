@@ -61,7 +61,6 @@
   "catalog_plan_weeks": "1f2ee898b1aaa403b4afcb63af411cbd18c938d36ee3577cdf4fc00dd3526b48",
   "catalog_plan_whole_course": "19f18b3f8c8296186c93768c94acbd3d6425fa692c5b4f29c0057c6b5e21dc10",
   "catalog_quick_question": "5ab9ed42797b6a38a02841e4794e8593cca7b0e963c4e99ed87428e30ed3efd1",
-  "catalog_short_lessons": "f599bb459fe3ce253fb5cf0f1c2ba4efe15d1b079fa13e49135cca998a00093a",
   "catalog_show_fewer_chapters": "3bdfadcb61f42c8bbd8aa72701258c5f65b7af0a28471b543cb6d231f3d2cad8",
   "catalog_show_more_chapters": "72c4b022f0c6d738c814a06b5a3b22e732e03ca1d6d3a5fe13e823bc6c54ed3e",
   "catalog_start_free": "e33db33084fe26cb7eabb09fac70fe9b0eedb0a9149f1ac79b2e61bc9681cbf2",
@@ -195,12 +194,6 @@
         <item quantity="few">%1$d rozdziały</item>
         <item quantity="many">%1$d rozdziałów</item>
         <item quantity="other">%1$d rozdziału</item>
-    </plurals>
-    <plurals name="catalog_short_lessons">
-        <item quantity="one">%1$d krótka lekcja</item>
-        <item quantity="few">%1$d krótkie lekcje</item>
-        <item quantity="many">%1$d krótkich lekcji</item>
-        <item quantity="other">%1$d krótkich lekcji</item>
     </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
     <string name="catalog_level_unwritten">Gdy dotrzesz do tego poziomu, rozdziały będą już gotowe.</string>

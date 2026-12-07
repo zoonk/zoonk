@@ -131,7 +131,6 @@
       }
     },
     "%@ BCE" : {
-      "comment" : "A year before the common era",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -255,7 +254,6 @@
       }
     },
     "%@ CE" : {
-      "comment" : "A year of the common era",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -314,7 +312,6 @@
       }
     },
     "%@ didn't lead straight to %@ here. Try another link." : {
-      "comment" : "A link the learner drew that isn't in the story; the arguments are the cause and the effect",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -444,7 +441,6 @@
       }
     },
     "%@ is in %@." : {
-      "comment" : "VoiceOver, after the last card is sorted or a card is moved",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -509,7 +505,7 @@
       }
     },
     "%@ is in %@. Next: %@." : {
-      "comment" : "VoiceOver, after a card is sorted, with the next card",
+      "comment" : "Read by screen readers after a card is sorted; {next} is the card to sort now.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -704,7 +700,6 @@
       }
     },
     "%@ on spot %@." : {
-      "comment" : "VoiceOver, after a name is put on a spot",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -769,7 +764,6 @@
       }
     },
     "%@ picked. Now pick what it led to." : {
-      "comment" : "A cause is picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -828,7 +822,6 @@
       }
     },
     "%@ taken off." : {
-      "comment" : "VoiceOver, after a name is taken off a spot",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -887,7 +880,6 @@
       }
     },
     "%@ times less" : {
-      "comment" : "How many times smaller a fact is after a change",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -946,7 +938,6 @@
       }
     },
     "%@ times more" : {
-      "comment" : "How many times bigger a fact is after a change",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1278,7 +1269,6 @@
       }
     },
     "%@: %@ (%@) down the side, %@ (%@) across the top, each square their product." : {
-      "comment" : "VoiceOver: what a grid of products shows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1343,7 +1333,6 @@
       }
     },
     "%@: %@ (%@) down the side, %@ (%@) across the top, each square their sum." : {
-      "comment" : "VoiceOver: what a grid of sums shows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1538,7 +1527,6 @@
       }
     },
     "%@. Your guess: %@" : {
-      "comment" : "An event's real year, then where the learner placed it",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1667,7 +1655,6 @@
       }
     },
     "%lld of %lld explored" : {
-      "comment" : "How many places of a map the learner has looked at",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2965,7 +2952,6 @@
       }
     },
     "A Punnett square for %@: %@ (%@) down the side, %@ (%@) across the top." : {
-      "comment" : "VoiceOver: what a Punnett square shows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3274,7 +3260,7 @@
       }
     },
     "Africa" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3333,7 +3319,7 @@
       }
     },
     "All sorted. Choose a card to move it." : {
-      "comment" : "Every card of a sorting activity has a group; choosing a card moves it",
+      "comment" : "Shown once every card has a group. Choosing a card opens a menu that moves it to another group.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3392,7 +3378,7 @@
       }
     },
     "Antarctica" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3451,7 +3437,7 @@
       }
     },
     "Asia" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3510,7 +3496,7 @@
       }
     },
     "Austria-Hungary" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3628,7 +3614,6 @@
       }
     },
     "Best reply:" : {
-      "comment" : "Before why the best reply of a conversation fits",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3687,7 +3672,6 @@
       }
     },
     "Borders are simplified." : {
-      "comment" : "Under a historical map",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3746,7 +3730,6 @@
       }
     },
     "Claim" : {
-      "comment" : "The claim an argument is built for",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3800,6 +3783,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İddia"
+          }
+        }
+      }
+    },
+    "Correct answer:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtige Antwort:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta correcta:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonne réponse :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risposta corretta:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정답:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprawna odpowiedź:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resposta correta:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğru cevap:"
           }
         }
       }
@@ -3923,7 +3964,6 @@
       }
     },
     "Drag to guess" : {
-      "comment" : "Before the learner guesses on a scale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3982,7 +4022,7 @@
       }
     },
     "Europe" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4040,67 +4080,65 @@
         }
       }
     },
-    "Every spot has a name. Tap a spot to change it." : {
-      "comment" : "Every numbered spot of a picture has a name",
+    "Every spot has a name. Pick a spot to change it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Stelle hat einen Namen. Tippe auf eine Stelle, um ihren Namen zu ändern."
+            "value" : "Jede Stelle hat einen Namen. Wähl eine aus, um ihn zu ändern."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada punto tiene un nombre. Toca un punto para cambiar su nombre."
+            "value" : "Todos los puntos tienen nombre. Elige uno para cambiar su nombre."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque repère a un nom. Appuie sur un repère pour le changer."
+            "value" : "Chaque emplacement a un nom. Choisis-en un pour changer son nom."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni punto ha un nome. Tocca un punto per cambiarlo."
+            "value" : "Ogni punto ha un nome. Scegli un punto per cambiarne il nome."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべての場所に名前が付いています。場所をタップすると名前を変更できます。"
+            "value" : "すべての場所に名前が付いています。変更する場所を選んでください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 자리에 이름이 있어요. 바꾸려면 자리를 누르세요."
+            "value" : "모든 자리에 이름이 있어요. 바꾸려면 자리를 고르세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każde miejsce ma nazwę. Dotknij miejsca, aby ją zmienić."
+            "value" : "Każde miejsce ma nazwę. Wybierz miejsce, aby ją zmienić."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os pontos têm um nome. Toque em um ponto para mudar o nome."
+            "value" : "Todos os pontos têm um nome. Escolha um ponto para mudar o nome."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her noktanın bir adı var. Adını değiştirmek için bir noktaya dokun."
+            "value" : "Her noktaya bir ad verildi. Değiştirmek için bir nokta seç."
           }
         }
       }
     },
     "Every square is filled. Tap one to change it." : {
-      "comment" : "Every square of a grid has a value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4159,7 +4197,6 @@
       }
     },
     "Evidence" : {
-      "comment" : "Label of the argument's part that backs the claim with a quote from a source",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4218,7 +4255,7 @@
       }
     },
     "France" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4277,7 +4314,7 @@
       }
     },
     "German Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4336,7 +4373,6 @@
       }
     },
     "Hear the best reply" : {
-      "comment" : "Plays the best reply of a conversation aloud",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4395,7 +4431,6 @@
       }
     },
     "Hear this line" : {
-      "comment" : "Plays a line of a conversation aloud",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4454,7 +4489,7 @@
       }
     },
     "How they connect" : {
-      "comment" : "Names the list of a cause-and-effect chain's links that the lesson drew",
+      "comment" : "Names the list of an explained cause-and-effect chain's links, which the lesson drew.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4513,7 +4548,7 @@
       }
     },
     "Italy" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4631,7 +4666,6 @@
       }
     },
     "Linked: %@ led to %@." : {
-      "comment" : "A cause-effect link was made",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4755,7 +4789,6 @@
       }
     },
     "Map of Africa" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4814,7 +4847,6 @@
       }
     },
     "Map of Asia" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4873,7 +4905,6 @@
       }
     },
     "Map of Brazil by state" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4932,7 +4963,6 @@
       }
     },
     "Map of Europe" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4991,7 +5021,6 @@
       }
     },
     "Map of Europe in 1914" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5050,7 +5079,6 @@
       }
     },
     "Map of Soho, London, in 1854" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5109,7 +5137,6 @@
       }
     },
     "Map of the Americas" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5168,7 +5195,7 @@
       }
     },
     "Map of the Roman Empire in 117 CE" : {
-      "comment" : "A base map's name",
+      "comment" : "A map's name: the Roman Empire in the year 117 AD.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5227,7 +5254,6 @@
       }
     },
     "Map of the United States by state" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5468,7 +5494,6 @@
       }
     },
     "Missed link" : {
-      "comment" : "After the check: a cause-effect link the learner missed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5586,7 +5611,7 @@
       }
     },
     "Move to" : {
-      "comment" : "Title of the menu that moves a sorted card into another group",
+      "comment" : "Title of the menu that moves a sorted card to another group.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5704,7 +5729,6 @@
       }
     },
     "Next: explain how the quote proves the claim" : {
-      "comment" : "An argument's empty reasoning part, waiting for the evidence first",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5763,7 +5787,7 @@
       }
     },
     "No cards here" : {
-      "comment" : "A group of a sorting activity that no card was sorted into",
+      "comment" : "A group that holds no cards once every card is sorted.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5822,7 +5846,6 @@
       }
     },
     "No change" : {
-      "comment" : "A fact that is the same before and after",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5881,7 +5904,6 @@
       }
     },
     "No guess yet" : {
-      "comment" : "VoiceOver: a guess slider not moved yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5940,7 +5962,7 @@
       }
     },
     "North America" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5999,7 +6021,7 @@
       }
     },
     "Not a link in this story" : {
-      "comment" : "After the check: a wrong cause-effect link",
+      "comment" : "Marks a cause-and-effect link the learner made that isn't part of the story.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6058,7 +6080,7 @@
       }
     },
     "Not quite:" : {
-      "comment" : "Before why two picked cards don't match",
+      "comment" : "Starts the explanation of why the learner's answer is wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6117,7 +6139,6 @@
       }
     },
     "Nothing marked yet." : {
-      "comment" : "VoiceOver: no passage of a source is marked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6235,7 +6256,7 @@
       }
     },
     "Oceania" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6294,7 +6315,7 @@
       }
     },
     "Ottoman Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6353,7 +6374,7 @@
       }
     },
     "Parthian Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6412,7 +6433,6 @@
       }
     },
     "Pick a cause, then pick what it led to." : {
-      "comment" : "How to link causes and effects",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6471,7 +6491,6 @@
       }
     },
     "Pick a name" : {
-      "comment" : "The numbered spot waiting for a name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6525,6 +6544,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir ad seç"
+          }
+        }
+      }
+    },
+    "Pick a name for spot %@, or drag it onto any spot." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl einen Namen für Stelle %@ aus oder zieh ihn auf eine beliebige Stelle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un nombre para el punto %@ o arrástralo a cualquier punto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis un nom pour l’emplacement %@ ou fais-le glisser sur l’emplacement de ton choix."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un nome per il punto %@, oppure trascinalo su un punto qualsiasi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@番に付ける名前を選ぶか、名前を好きな場所にドラッグしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@번 자리에 넣을 이름을 고르거나 원하는 자리로 끌어다 놓으세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz nazwę dla miejsca %@ lub przeciągnij ją na dowolne miejsce."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um nome para o ponto %@ ou arraste um nome para qualquer ponto."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ numaralı nokta için bir ad seç veya bir adı istediğin noktaya sürükle."
           }
         }
       }
@@ -6646,7 +6723,6 @@
       }
     },
     "Place %@ on the timeline" : {
-      "comment" : "Puts the next event on the timeline, to move to its year",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6764,7 +6840,6 @@
       }
     },
     "Put %@ on spot %@" : {
-      "comment" : "VoiceOver: puts a name on the open numbered spot of a picture",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6888,7 +6963,6 @@
       }
     },
     "Quotes" : {
-      "comment" : "Above the quotes to pick as evidence",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6947,7 +7021,6 @@
       }
     },
     "Real value: %@" : {
-      "comment" : "The real value revealed after a guess",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7006,7 +7079,6 @@
       }
     },
     "Reasoning" : {
-      "comment" : "Above the reasoning lines to pick\nThe part of an argument that explains the quote",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7065,7 +7137,6 @@
       }
     },
     "Remove the link from %@ to %@" : {
-      "comment" : "Takes out a cause-effect link",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7130,7 +7201,6 @@
       }
     },
     "Removed: %@ led to %@." : {
-      "comment" : "A cause-effect link was taken out",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7254,7 +7324,7 @@
       }
     },
     "Roman Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7313,7 +7383,7 @@
       }
     },
     "Russian Empire" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7372,7 +7442,7 @@
       }
     },
     "Serbia" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7431,7 +7501,6 @@
       }
     },
     "Show after: %@" : {
-      "comment" : "Reveals the after state of a before-and-after comparison",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7490,7 +7559,6 @@
       }
     },
     "Show the real dates" : {
-      "comment" : "Reveals the real years on a timeline",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7549,7 +7617,6 @@
       }
     },
     "Simplified street plan, after John Snow's 1854 map." : {
-      "comment" : "Under the 1854 map of Soho, London",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7608,7 +7675,6 @@
       }
     },
     "Someone asked an AI assistant" : {
-      "comment" : "Above the question an AI assistant answered, with one wrong step",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7667,7 +7733,7 @@
       }
     },
     "South America" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7726,7 +7792,7 @@
       }
     },
     "Spain" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7915,7 +7981,6 @@
       }
     },
     "Spot %@: empty" : {
-      "comment" : "VoiceOver: a numbered spot with no name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8103,6 +8168,71 @@
         }
       }
     },
+    "Square %lld, %@ and %@: %@. Your answer: %@" : {
+      "comment" : "VoiceOver after the check: a square the learner filled wrong, its row and column values, the right value, then the learner's",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feld %1$lld, %2$@ und %3$@: %4$@. Deine Antwort: %5$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Square %1$lld, %2$@ and %3$@: %4$@. Your answer: %5$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casilla %1$lld, %2$@ y %3$@: %4$@. Tu respuesta: %5$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case %1$lld, %2$@ et %3$@ : %4$@. Ta réponse : %5$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casella %1$lld, %2$@ e %3$@: %4$@. La tua risposta: %5$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マス%1$lld、%2$@、%3$@：%4$@。回答：%5$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정사각형 %1$lld, %2$@, %3$@: %4$@. 내 답: %5$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pole %1$lld, %2$@ i %3$@: %4$@. Twoja odpowiedź: %5$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadrado %1$lld, %2$@ e %3$@: %4$@. Sua resposta: %5$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld karesi, %2$@ ve %3$@: %4$@. Cevabın: %5$@"
+          }
+        }
+      }
+    },
     "Square %lld, %@ and %@: empty" : {
       "comment" : "VoiceOver: an empty square of a grid, with its row and column values",
       "localizations" : {
@@ -8169,7 +8299,7 @@
       }
     },
     "Squares showing %@: %lld of %lld" : {
-      "comment" : "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". The first value is that result.",
+      "comment" : "How many squares of the grid show one result, such as \"Squares showing 7: 6 of 36\". {what} is that result.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8364,7 +8494,6 @@
       }
     },
     "Step %lld: %@" : {
-      "comment" : "VoiceOver: one step of a worked answer",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8429,7 +8558,6 @@
       }
     },
     "Strong" : {
-      "comment" : "After the check: a strong pick in an argument",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8488,7 +8616,6 @@
       }
     },
     "Stronger evidence" : {
-      "comment" : "In Explain: the strong quote, after a weak one was picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8547,7 +8674,6 @@
       }
     },
     "Stronger reasoning" : {
-      "comment" : "In Explain: the strong reasoning, after a weak one was picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8606,7 +8732,6 @@
       }
     },
     "Take the quote out" : {
-      "comment" : "Empties an argument's evidence part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8665,7 +8790,6 @@
       }
     },
     "Take the reasoning out" : {
-      "comment" : "Empties an argument's reasoning part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8723,67 +8847,7 @@
         }
       }
     },
-    "Tap a name for spot %@, or drag it onto any spot." : {
-      "comment" : "Above the names to put on a picture's numbered spots",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf einen Namen für Position %@ oder ziehe ihn auf eine beliebige Position."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca un nombre para el punto %@ o arrástralo a cualquier punto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur un nom pour le repère %@, ou fais-le glisser sur un repère."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca un nome per il punto %@ o trascinalo su un punto qualsiasi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@番に置く名前をタップするか、置きたい番号の場所にドラッグしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@번 자리에 놓을 이름을 탭하거나 원하는 자리로 끌어다 놓으세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stuknij nazwę, by umieścić ją w miejscu %@, lub przeciągnij ją na dowolne miejsce."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em um nome para o ponto %@ ou arraste até qualquer ponto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ numaralı nokta için bir ada dokun veya adı istediğin noktaya sürükle."
-          }
-        }
-      }
-    },
     "The AI's answer. One step is wrong: spot the AI's mistake." : {
-      "comment" : "Above an AI assistant's answer to check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8842,7 +8906,6 @@
       }
     },
     "The right order" : {
-      "comment" : "Above a process's steps, after the check",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8960,7 +9023,6 @@
       }
     },
     "The wrong step is step %lld." : {
-      "comment" : "After a missed pick: which step of a worked answer was wrong",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9084,7 +9146,6 @@
       }
     },
     "This map can't be shown. Continue to the next screen." : {
-      "comment" : "A map activity whose map isn't available",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9143,7 +9204,7 @@
       }
     },
     "Took back %@." : {
-      "comment" : "VoiceOver, after Undo puts the last card sorted back in hand",
+      "comment" : "Read by screen readers after Undo: this card is back to be sorted again.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9202,7 +9263,7 @@
       }
     },
     "Triple Alliance" : {
-      "comment" : "A map label",
+      "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9261,7 +9322,7 @@
       }
     },
     "Triple Entente" : {
-      "comment" : "A map label",
+      "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9320,7 +9381,6 @@
       }
     },
     "Undo" : {
-      "comment" : "Takes back the last card sorted",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9438,7 +9498,7 @@
       }
     },
     "United Kingdom" : {
-      "comment" : "A map label",
+      "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9619,67 +9679,71 @@
         }
       }
     },
-    "Use as evidence: %@" : {
-      "comment" : "VoiceOver: puts a quote in an argument's evidence part",
+    "Use as evidence: %@, %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als Beleg verwenden: %@"
+            "value" : "Als Beleg verwenden: %1$@, %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use as evidence: %1$@, %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar como evidencia: %@"
+            "value" : "Usar como evidencia: %1$@, %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser comme preuve : %@"
+            "value" : "Utiliser comme preuve : %1$@, %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa come prova: %@"
+            "value" : "Usa come prova: %1$@, %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "根拠として使う：%@"
+            "value" : "根拠として使う：%1$@、%2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "증거로 사용하기: %@"
+            "value" : "근거로 사용하기: %1$@, %2$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyj jako dowodu: %@"
+            "value" : "Użyj jako dowodu: %1$@, %2$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar como evidência: %@"
+            "value" : "Usar como evidência: %1$@, %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kanıt olarak kullan: %@"
+            "value" : "Kanıt olarak kullan: %1$@, %2$@"
           }
         }
       }
     },
     "Use as reasoning: %@" : {
-      "comment" : "VoiceOver: puts a line in an argument's reasoning part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9738,7 +9802,6 @@
       }
     },
     "Weak" : {
-      "comment" : "After the check: a weak pick in an argument",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9856,7 +9919,6 @@
       }
     },
     "What to mark" : {
-      "comment" : "Legend: the passages the question was about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9915,7 +9977,6 @@
       }
     },
     "What to mark: %@." : {
-      "comment" : "VoiceOver: the passages of a source the question was about, shown in place of the learner's marks",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10033,7 +10094,7 @@
       }
     },
     "Which group does it belong in?" : {
-      "comment" : "Under the card to sort, above the groups it can go in",
+      "comment" : "Under the card being sorted, above the groups to choose from.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10092,7 +10153,6 @@
       }
     },
     "World map" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10151,7 +10211,6 @@
       }
     },
     "World map of the continents" : {
-      "comment" : "A base map's name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10269,7 +10328,7 @@
       }
     },
     "Wrong mark" : {
-      "comment" : "Legend: a passage the learner marked by mistake",
+      "comment" : "Legend entry: a passage the learner marked by mistake.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10328,7 +10387,6 @@
       }
     },
     "You had it at %lld" : {
-      "comment" : "After the check: where the learner put a misplaced step",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10387,7 +10445,6 @@
       }
     },
     "You marked: %@." : {
-      "comment" : "VoiceOver: the passages of a source the learner marked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10510,132 +10567,65 @@
         }
       }
     },
-    "Your answer: %@" : {
-      "comment" : "VoiceOver in Explain: the reply the learner picked",
+    "Your answer:" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Antwort: %@"
+            "value" : "Deine Antwort:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu respuesta: %@"
+            "value" : "Tu respuesta:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta réponse : %@"
+            "value" : "Ta réponse :"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua risposta: %@"
+            "value" : "La tua risposta:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回答：%@"
+            "value" : "回答："
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 답: %@"
+            "value" : "내 답:"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja odpowiedź: %@"
+            "value" : "Twoja odpowiedź:"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua resposta: %@"
+            "value" : "Sua resposta:"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cevabın: %@"
-          }
-        }
-      }
-    },
-    "Your answer: %@, correct answer: %@" : {
-      "comment" : "VoiceOver in Explain: a name the learner put on the wrong spot, then the right one",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Antwort: %1$@, richtige Antwort: %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Your answer: %1$@, correct answer: %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu respuesta: %1$@, respuesta correcta: %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta réponse : %1$@, bonne réponse : %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua risposta: %1$@, risposta corretta: %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答：%1$@、正解：%2$@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 답: %1$@, 정답: %2$@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoja odpowiedź: %1$@, poprawna odpowiedź: %2$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua resposta: %1$@, resposta certa: %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevabın: %1$@, doğru cevap: %2$@"
+            "value" : "Cevabın:"
           }
         }
       }
     },
     "Your argument is ready. Check it, or take a part out to change it." : {
-      "comment" : "Both parts of an argument are picked",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10812,7 +10802,6 @@
       }
     },
     "Your guess is about %@ times too big." : {
-      "comment" : "After the check: how many times bigger the guess was than the real value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10871,7 +10860,6 @@
       }
     },
     "Your guess is about %@ times too small." : {
-      "comment" : "After the check: how many times smaller the guess was than the real value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10930,7 +10918,6 @@
       }
     },
     "Your guess is close to the real value." : {
-      "comment" : "After the check: the guess was close enough",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10989,7 +10976,6 @@
       }
     },
     "Your guess is off by %@." : {
-      "comment" : "After the check: how far the guess was from the real value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11048,7 +11034,6 @@
       }
     },
     "Your guess: %@" : {
-      "comment" : "The learner's guess on a scale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11107,7 +11092,6 @@
       }
     },
     "Your links" : {
-      "comment" : "Names the list of the cause-and-effect links the learner made",
       "localizations" : {
         "de" : {
           "stringUnit" : {

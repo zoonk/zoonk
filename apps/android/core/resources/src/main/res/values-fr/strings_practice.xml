@@ -11,6 +11,7 @@
   "practice_finish_now": "0455693431e5cf8fb94726c040ca32ff17f5d8f5363eefb968d496218dc35ffb",
   "practice_finish_ready_detail": "3519650036cef727ded8b3479d7ef4829f769f1b02a19a8b82446369340e6667",
   "practice_finish_ready_title": "018e4c22b8531efd14a0510b8fc3edfaff28b0305b556aa61717f7da02c6ae34",
+  "practice_leave_saved": "6611c4014ad677f3b9ac599503de5a9a359f55e1b5b67d3695a4a6b188b9ae90",
   "practice_net": "773e400b823978fdded4ac71e7ad4c2fcbc2ff93a11178bb6ed7c7fb25652b61",
   "practice_net_hint": "8085f0e6b68879fd4654f669a428dcdb044551b897c4014f363478ffb0c0e1fd",
   "practice_net_right": "e813ce58a66a6446aea5559704f3cd7829c4193ee096e9226bb7be6cc821e8dc",
@@ -31,13 +32,13 @@
     <string name="practice_continue">Continuer</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Terminer</string>
+    <string name="practice_leave_saved">Quitter. Tes réponses sont enregistrées.</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Suivant</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Terminer avec ces réponses</string>
     <string name="practice_undo">Annuler</string>
     <string name="practice_undo_failed">Ça n’a pas été enregistré. Réessaie.</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d sur %2$d</string>
     <string name="practice_try_again">Réessayer</string>
     <string name="practice_finish_ready_title">Tu as répondu à tout</string>
@@ -55,7 +56,6 @@
         <item quantity="many">%d mauvaises réponses</item>
         <item quantity="other">%d mauvaises réponses</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
     <string name="practice_net">net : %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>

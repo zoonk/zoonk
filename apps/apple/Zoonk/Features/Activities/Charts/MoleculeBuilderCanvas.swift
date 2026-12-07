@@ -83,8 +83,7 @@ struct MoleculeBuilderCanvas: View {
       Spacer()
       if !build.atoms.isEmpty {
         Text(
-          "Built: \(built)", tableName: "ActivitiesCharts",
-          comment: "What the learner built so far, like Built: CO"
+          "Built: \(built)", tableName: "ActivitiesCharts"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
@@ -115,15 +114,13 @@ struct MoleculeBuilderCanvas: View {
     return VStack(alignment: .leading, spacing: 4) {
       if build.atoms.isEmpty {
         Text(
-          "Tap an element to start your molecule.", tableName: "ActivitiesCharts",
-          comment: "An empty molecule build"
+          "Pick an element to start your molecule.", tableName: "ActivitiesCharts"
         )
         .foregroundStyle(.mutedForeground)
       } else if let over {
         Text(
           "\(MoleculeWords.name(over)) has more bonds than it can make.",
-          tableName: "ActivitiesCharts",
-          comment: "An atom with too many bonds"
+          tableName: "ActivitiesCharts"
         )
         .foregroundStyle(.destructiveText)
         .typeWeight(.medium)
@@ -135,8 +132,7 @@ struct MoleculeBuilderCanvas: View {
         .foregroundStyle(.mutedForeground)
       } else {
         Text(
-          "Every atom has all its bonds.", tableName: "ActivitiesCharts",
-          comment: "A complete molecule"
+          "Every atom has all its bonds.", tableName: "ActivitiesCharts"
         )
         .foregroundStyle(.successText)
         .typeWeight(.medium)
@@ -146,8 +142,8 @@ struct MoleculeBuilderCanvas: View {
         Group {
           if let selectedName {
             Text(
-              "\(selectedName) is selected. Tap another atom to bond them, or an element to add one bonded to it.",
-              tableName: "ActivitiesCharts", comment: "What to do with a selected atom")
+              "\(selectedName) is selected. Pick another atom to bond them, or an element to add one bonded to it.",
+              tableName: "ActivitiesCharts")
           } else {
             Text(
               "Tap an atom to select it.", tableName: "ActivitiesCharts",
@@ -166,7 +162,7 @@ struct MoleculeBuilderCanvas: View {
     HStack {
       Button(action: undo) {
         Label {
-          Text("Undo", tableName: "ActivitiesCharts", comment: "Undoes the last move")
+          Text("Undo", tableName: "ActivitiesCharts")
         } icon: {
           Image(systemName: "arrow.uturn.backward")
         }
@@ -177,7 +173,9 @@ struct MoleculeBuilderCanvas: View {
         Label {
           Text(
             "Remove", tableName: "ActivitiesCharts",
-            comment: "[activity-remove] Removes the selected atom")
+            comment:
+              "[activity-remove] Button that removes the atom the learner selected from the molecule."
+          )
         } icon: {
           Image(systemName: "trash")
         }
@@ -186,8 +184,7 @@ struct MoleculeBuilderCanvas: View {
       .accessibilityLabel(
         selectedName.map {
           Text(
-            "Remove \($0)", tableName: "ActivitiesCharts",
-            comment: "Removes an atom, like Remove Oxygen 2")
+            "Remove \($0)", tableName: "ActivitiesCharts")
         }
           ?? Text(
             "Remove the selected atom", tableName: "ActivitiesCharts",
@@ -219,12 +216,10 @@ struct MoleculeBuilderCanvas: View {
           selectedName.map {
             Text(
               "Add \(MoleculeWords.elementName(element)) bonded to \($0)",
-              tableName: "ActivitiesCharts",
-              comment: "Adds an atom bonded to the selected one")
+              tableName: "ActivitiesCharts")
           }
             ?? Text(
-              "Add \(MoleculeWords.elementName(element))", tableName: "ActivitiesCharts",
-              comment: "Adds an atom, like Add Oxygen"))
+              "Add \(MoleculeWords.elementName(element))", tableName: "ActivitiesCharts"))
       }
     }
   }
@@ -262,11 +257,10 @@ struct MoleculeBuilderCanvas: View {
         String(
           localized:
             "Added \(atom.map(MoleculeWords.name) ?? ""), bonded to \(MoleculeWords.name(anchor)).",
-          table: "ActivitiesCharts", comment: "Announced after adding a bonded atom")
+          table: "ActivitiesCharts")
       }
       ?? String(
-        localized: "Added \(atom.map(MoleculeWords.name) ?? "").", table: "ActivitiesCharts",
-        comment: "Announced after adding an atom")
+        localized: "Added \(atom.map(MoleculeWords.name) ?? "").", table: "ActivitiesCharts")
 
     commit(
       Snapshot(
@@ -283,12 +277,10 @@ struct MoleculeBuilderCanvas: View {
       let text =
         atom.map {
           String(
-            localized: "\(MoleculeWords.name($0)) selected.", table: "ActivitiesCharts",
-            comment: "Announced when an atom is selected")
+            localized: "\(MoleculeWords.name($0)) selected.", table: "ActivitiesCharts")
         }
         ?? String(
-          localized: "Nothing selected.", table: "ActivitiesCharts",
-          comment: "Announced when no atom is selected")
+          localized: "Nothing selected.", table: "ActivitiesCharts")
       announcePolitely(text)
       return
     }
@@ -319,8 +311,7 @@ struct MoleculeBuilderCanvas: View {
       Snapshot(
         build: build, layout: MoleculeModel.relax(layout, bonds: build.bonds), selectedId: nil),
       announce: String(
-        localized: "Removed \(atom.map(MoleculeWords.name) ?? "").", table: "ActivitiesCharts",
-        comment: "Announced after removing an atom"))
+        localized: "Removed \(atom.map(MoleculeWords.name) ?? "").", table: "ActivitiesCharts"))
   }
 
   private func undo() {
@@ -330,7 +321,7 @@ struct MoleculeBuilderCanvas: View {
 
     state = previous
     changed(
-      String(localized: "Undone.", table: "ActivitiesCharts", comment: "Announced after undo"))
+      String(localized: "Undone.", table: "ActivitiesCharts"))
   }
 
 }
@@ -451,25 +442,25 @@ private struct MoleculeDrawing: View {
 enum MoleculeWords {
   static func elementName(_ element: String) -> String {
     switch element {
-    case "B": String(localized: "Boron", table: "ActivitiesCharts", comment: "A chemical element")
+    case "B": String(localized: "Boron", table: "ActivitiesCharts")
     case "Br":
-      String(localized: "Bromine", table: "ActivitiesCharts", comment: "A chemical element")
-    case "C": String(localized: "Carbon", table: "ActivitiesCharts", comment: "A chemical element")
+      String(localized: "Bromine", table: "ActivitiesCharts")
+    case "C": String(localized: "Carbon", table: "ActivitiesCharts")
     case "Cl":
-      String(localized: "Chlorine", table: "ActivitiesCharts", comment: "A chemical element")
+      String(localized: "Chlorine", table: "ActivitiesCharts")
     case "F":
-      String(localized: "Fluorine", table: "ActivitiesCharts", comment: "A chemical element")
+      String(localized: "Fluorine", table: "ActivitiesCharts")
     case "H":
-      String(localized: "Hydrogen", table: "ActivitiesCharts", comment: "A chemical element")
-    case "I": String(localized: "Iodine", table: "ActivitiesCharts", comment: "A chemical element")
+      String(localized: "Hydrogen", table: "ActivitiesCharts")
+    case "I": String(localized: "Iodine", table: "ActivitiesCharts")
     case "N":
-      String(localized: "Nitrogen", table: "ActivitiesCharts", comment: "A chemical element")
-    case "O": String(localized: "Oxygen", table: "ActivitiesCharts", comment: "A chemical element")
+      String(localized: "Nitrogen", table: "ActivitiesCharts")
+    case "O": String(localized: "Oxygen", table: "ActivitiesCharts")
     case "P":
-      String(localized: "Phosphorus", table: "ActivitiesCharts", comment: "A chemical element")
-    case "S": String(localized: "Sulfur", table: "ActivitiesCharts", comment: "A chemical element")
+      String(localized: "Phosphorus", table: "ActivitiesCharts")
+    case "S": String(localized: "Sulfur", table: "ActivitiesCharts")
     case "Si":
-      String(localized: "Silicon", table: "ActivitiesCharts", comment: "A chemical element")
+      String(localized: "Silicon", table: "ActivitiesCharts")
     default: element
     }
   }
@@ -513,8 +504,7 @@ enum MoleculeWords {
     }
     .map {
       String(
-        localized: "\(name($0)) has no bonds.", table: "ActivitiesCharts",
-        comment: "An atom with no bonds, for VoiceOver")
+        localized: "\(name($0)) has no bonds.", table: "ActivitiesCharts")
     }
 
     return (bonds + loose).joinedSentences()

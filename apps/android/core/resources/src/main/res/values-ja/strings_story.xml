@@ -26,11 +26,8 @@
 }
 -->
 <resources>
-    <!-- A screen's title after a finished review of earlier lessons. -->
     <string name="story_review_complete">復習完了</string>
-    <!-- A screen's title after a finished practice. -->
     <string name="story_practice_complete">練習完了</string>
-    <!-- A screen's title after a finished writing task. -->
     <string name="story_writing_complete">ライティング完了</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
@@ -40,13 +37,12 @@
     <string name="story_score">スコア</string>
     <!-- Under a duration such as "6 min": how long the task just finished took. -->
     <string name="story_time">時間</string>
-    <!-- Under a new level's title: the Brain Power the learner has now reached; %1$s is the formatted number. -->
+    <!-- Under a new level's title: the Brain Power the learner has now reached. -->
     <string name="story_level_brain_power">%1$s脳力</string>
     <!-- Under a row of checks: how many mistakes a practice fixed. -->
     <plurals name="story_mistakes_fixed">
         <item quantity="other">%d件のミスを修正</item>
     </plurals>
-    <!-- A screen's title when a task finished the last of today's missions. -->
     <string name="story_missions_all_done">今日のミッション完了</string>
     <!-- A story screen's title: the task just finished one mission. -->
     <string name="story_mission_done">ミッション完了</string>

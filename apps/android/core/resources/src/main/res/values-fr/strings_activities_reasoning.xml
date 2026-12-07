@@ -23,7 +23,6 @@
   "activities_reasoning_grid_value_trait": "399b7b8ba5a70437048d3438e9f85ac25fd413afeacd5a643f31a4595a96e2aa",
   "activities_reasoning_grid_what_goes": "0aa580822227f773727798a6dc9b677ea59ea26250aa1cd0809ed3429bc3cbdd",
   "activities_reasoning_grid_which_genotype": "85b0d089adf7350b1360716c74ee50d95408321f1caecc92b3dadb5aec52553a",
-  "activities_reasoning_grid_your_answer": "a4cdb43d31c11c6f9d73b3a05de60906284da29ecff2ca427f8cd57f39ec69f3",
   "activities_reasoning_map_africa": "71670c39074c74554f2baf4b6e11aae2d805a192f00088d60f554bb80f2f8687",
   "activities_reasoning_map_americas": "5a80e95faad3dd8c88ea00cbe8932b3af7cdde48075011110e7dd7c6c9b56352",
   "activities_reasoning_map_asia": "2bdd70b08cfd88b3889d9b8efc63091bddf8b430c223caf6570f791be8eb87d2",
@@ -91,21 +90,15 @@
 <resources>
     <!-- A grid like a Punnett square, where the learner fills each square. -->
     <string name="activities_reasoning_badge_fill_square">Remplis la case</string>
-    <!-- What a Punnett square shows, for TalkBack: the trait, then each parent with its alleles, like "A Punnett square for Flower color: Purple parent (Pp) down the side, White parent (pp) across the top." -->
     <string name="activities_reasoning_grid_punnett">Un échiquier de Punnett pour %1$s : %2$s (%3$s) sur le côté, %4$s (%5$s) en haut.</string>
-    <!-- What a grid of sums shows, for TalkBack, like "Two dice: First die (1, 2, 3) down the side, Second die (1, 2, 3) across the top, each square their sum." -->
     <string name="activities_reasoning_grid_sums">%1$s : %2$s (%3$s) sur le côté, %4$s (%5$s) en haut. Chaque case contient leur somme.</string>
-    <!-- What a grid of products shows, for TalkBack, like "Times table: Number (2, 3, 4) down the side, Times (1, 2, 3) across the top, each square their product." -->
     <string name="activities_reasoning_grid_products">%1$s : %2$s (%3$s) sur le côté, %4$s (%5$s) en haut. Chaque case contient leur produit.</string>
-    <!-- An empty square of the grid, for TalkBack: its number, then its row's and its column's values, like "Square 2, P and p: empty". -->
     <string name="activities_reasoning_grid_square_empty">Case %1$d, %2$s et %3$s : vide</string>
     <!-- A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple". -->
     <string name="activities_reasoning_grid_square">Case %1$d, %2$s et %3$s : %4$s</string>
     <!-- A genotype and the trait it shows, for TalkBack, like "Pp, Purple". -->
     <string name="activities_reasoning_grid_value_trait">%1$s, %2$s</string>
-    <!-- A checked square the learner filled wrong, for TalkBack: the right value, then the learner's, like "Pp, Purple. Your answer: pp". -->
-    <string name="activities_reasoning_grid_your_answer">%1$s. Ta réponse : %2$s</string>
-    <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". %3$s is that result. -->
+    <!-- How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result. -->
     <string name="activities_reasoning_grid_counted">Cases affichant %3$s : %1$d sur %2$d</string>
     <!-- After the check, like "3 of 4 squares right". -->
     <plurals name="activities_reasoning_grid_right">
@@ -132,21 +125,17 @@
     <string name="activities_reasoning_source_mark">Marquer : %1$s</string>
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
     <string name="activities_reasoning_source_unmark">Retirer le marquage : %1$s</string>
-    <!-- For TalkBack, after a source's text: the passages the learner marked in it, separated by semicolons. -->
     <string name="activities_reasoning_source_you_marked">Tu as marqué : %1$s.</string>
-    <!-- For TalkBack, after a source's text with no passage marked. -->
     <string name="activities_reasoning_source_nothing_marked">Aucun passage marqué pour l’instant.</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner should have marked, separated by semicolons. -->
     <string name="activities_reasoning_source_missed_passages">Oubliés : %1$s.</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons. -->
     <string name="activities_reasoning_source_wrong_passages">Passages marqués par erreur : %1$s.</string>
-    <!-- For TalkBack once checked, after a source's text when the learner's own marks weren't kept: the passages the question was about, separated by semicolons. -->
     <string name="activities_reasoning_source_to_mark">Passages à marquer : %1$s.</string>
-    <!-- Legend once checked: the tint of the passages the question was about. -->
     <string name="activities_reasoning_source_what_to_mark">À marquer</string>
     <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
     <string name="activities_reasoning_source_missed">Non repéré</string>
-    <!-- Legend once checked: the tint of a passage the learner marked by mistake. -->
+    <!-- Legend entry: a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">Marqué par erreur</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">Explorer la carte</string>
@@ -172,46 +161,58 @@
     <string name="activities_reasoning_map_brazil_states">Carte des États du Brésil</string>
     <string name="activities_reasoning_map_europe">Carte de l’Europe</string>
     <string name="activities_reasoning_map_europe_1914">Carte de l’Europe en 1914</string>
-    <!-- Soho is a district of London. -->
     <string name="activities_reasoning_map_london_1854">Carte de Soho, à Londres, en 1854</string>
+    <!-- A map's name: the Roman Empire in the year 117 AD. -->
     <string name="activities_reasoning_map_roman_empire_117">Carte de l’Empire romain en 117 de notre ère</string>
     <string name="activities_reasoning_map_usa_states">Carte des États-Unis par État</string>
     <string name="activities_reasoning_map_world">Carte du monde</string>
     <string name="activities_reasoning_map_world_continents">Carte des continents</string>
-    <!-- Below a historical map whose borders are drawn simply. -->
     <string name="activities_reasoning_map_note_borders">Les frontières sont simplifiées.</string>
-    <!-- Below the 1854 map of Soho, drawn after the map the physician John Snow made of a cholera outbreak. -->
     <string name="activities_reasoning_map_note_london_1854">Plan des rues simplifié, d’après la carte de 1854 de John Snow.</string>
-    <!-- Names written on the maps. -->
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_africa">Afrique</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_antarctica">Antarctique</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_asia">Asie</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_austria_hungary">Autriche-Hongrie</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_europe">Europe</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_france">France</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_german_empire">Empire allemand</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_italy">Italie</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_north_america">Amérique du Nord</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_oceania">Océanie</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_ottoman_empire">Empire ottoman</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_parthian_empire">Empire parthe</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_roman_empire">Empire romain</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_russian_empire">Empire russe</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_serbia">Serbie</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_south_america">Amérique du Sud</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_spain">Espagne</string>
-    <!-- The alliance of Germany, Austria-Hungary and Italy before the First World War. -->
+    <!-- A historical alliance on a map of Europe in 1914: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_triple_alliance">Triple-Alliance</string>
-    <!-- The alliance of France, the United Kingdom and Russia before the First World War. -->
+    <!-- A historical alliance on a map of Europe in 1914: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_triple_entente">Triple-Entente</string>
+    <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_united_kingdom">Royaume-Uni</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
     <string name="activities_reasoning_badge_build_argument">Construire un argument</string>
-    <!-- The statement the argument sets out to support. -->
     <string name="activities_reasoning_claim">Affirmation</string>
-    <!-- The part of an argument that quotes a source. -->
     <string name="activities_reasoning_evidence">Preuve</string>
-    <!-- The part of an argument that explains how the quote proves the claim; also above the lines to pick for it. -->
     <string name="activities_reasoning_reasoning">Raisonnement</string>
     <!-- For TalkBack, after the learner puts a quote in the argument, like "Evidence: “It is too rash.”". The quote comes with its quotation marks. -->
     <string name="activities_reasoning_evidence_chosen">Preuve : %1$s</string>
@@ -219,24 +220,18 @@
     <string name="activities_reasoning_reasoning_chosen">Raisonnement : %1$s</string>
     <string name="activities_reasoning_evidence_hint">Choisis ou fais glisser la citation qui appuie le mieux l’affirmation</string>
     <string name="activities_reasoning_reasoning_hint">Choisis ou fais glisser l’explication qui montre comment la citation prouve l’affirmation</string>
-    <!-- The empty reasoning part while the evidence is still to pick. -->
     <string name="activities_reasoning_reasoning_next">Ensuite : explique comment la citation prouve l’affirmation</string>
     <string name="activities_reasoning_take_quote_out">Retirer la citation</string>
     <string name="activities_reasoning_take_reasoning_out">Retirer le raisonnement</string>
-    <!-- Above the quotes the learner picks the evidence from. -->
     <string name="activities_reasoning_quotes">Citations</string>
     <!-- What tapping a quote does, read by TalkBack as "Double-tap to use as evidence". -->
     <string name="activities_reasoning_use_as_evidence">Utiliser comme preuve</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">Utiliser comme raisonnement</string>
     <string name="activities_reasoning_argument_ready">Ton argument est prêt. Vérifie-le ou retire une partie pour le modifier.</string>
-    <!-- After the check, on a part of the argument that supports the claim well. -->
     <string name="activities_reasoning_strong">Solide</string>
-    <!-- After the check, on a part of the argument that supports the claim poorly. -->
     <string name="activities_reasoning_weak">Faible</string>
-    <!-- After the check, above the strong quote the learner didn't pick. -->
     <string name="activities_reasoning_stronger_evidence">Preuve plus solide</string>
-    <!-- After the check, above the strong reasoning the learner didn't pick. -->
     <string name="activities_reasoning_stronger_reasoning">Raisonnement plus solide</string>
     <!-- A quote from a source, in the language's quotation marks. -->
     <string name="activities_reasoning_quote">« %1$s »</string>

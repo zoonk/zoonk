@@ -61,7 +61,6 @@
   "catalog_plan_weeks": "e84c6fe5924c2bcee7a95db127e16fbb0dbb032995d1677844d20772e7e051a6",
   "catalog_plan_whole_course": "d72d38cca9289bc6b383620a59da582bc9484525bf6181d9cd91708db76423a5",
   "catalog_quick_question": "5ddecec9769628de7aecfafe7ca35b9570baa3369dcedd584e084e0f6d73310c",
-  "catalog_short_lessons": "a0fe78bc2f8a982dec4fca192c3ecf6e29666247b48bebe4c49b253ae1ba66da",
   "catalog_show_fewer_chapters": "35f061c36fbab033a171d929376e9e1de5c2a448c40a272d991c14e912348bff",
   "catalog_show_more_chapters": "b16dbe8babbfd3b9252381c285e1a845870ce707d8dd12bbb6a09f06698857e1",
   "catalog_start_free": "330ef007ad4296768a4fc8630e9f7b50b22307dd3d752d684ef896e656cab8de",
@@ -171,9 +170,6 @@
     <string name="catalog_outline">コースの構成</string>
     <plurals name="catalog_chapters">
         <item quantity="other">%1$d章</item>
-    </plurals>
-    <plurals name="catalog_short_lessons">
-        <item quantity="other">短時間で学べる%1$dレッスン</item>
     </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
     <string name="catalog_level_unwritten">このレベルに到達する頃には、章が用意されています。</string>

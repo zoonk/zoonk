@@ -16,7 +16,8 @@
   "activities_chart_rate": "d7f5bc50dbe954ca67517ceba6b779d96a07655974e07a695fe10746de6a25b4",
   "activities_chart_span": "3b6a269fda02457d7d28a8acf13be615fc5e7f26cf3cb899c4687171df09190a",
   "activities_chart_spans": "78fd5c41046301f06f167d16b1d00dba10424598957ca5c1f3fd6c5ce726f07d",
-  "activities_chart_tap_span": "bd2bd8cc2cc4c7a2e29d56eb284b5adcf1ecc384664431784d50f0eadc2d2542",
+  "activities_chart_tap_span": "1b999f7d90e204ee320a3e2fea2cbc32a9131124101509ec274e03fde72e35a0",
+  "activities_correct_answer": "58d487710b0c8ead507a0ceafe91976abaf17893d56eebc41697f79145a06d13",
   "activities_dialogue_best_reply": "c6c1ce92d3280404a27841dbf4d326fe3d04f0d1cdf0a0689f56b7f50afdb9d9",
   "activities_dialogue_conversation": "9878106a84de990d9c39331b2c1af434fb698900acdd4405436c26b2505c5475",
   "activities_dialogue_hear_best": "acd2fa592d5f784d51c97ade445364db12f805617015cb97d5961e40c9acc40d",
@@ -45,7 +46,6 @@
   "activities_guess_too_small": "eb30e1ae88b7a3990243460fe1a80dc1e7bb248ebe84660c7938d686290427ce",
   "activities_guess_yours": "d18a880353808a087e74eaa88b1abef98236b41b8401adaede29d35a12e18074",
   "activities_pattern_blank": "8590d916e459a39b1fee6ae5f3beb479d0e2ce60abc85d811c1376073fa6a267",
-  "activities_pattern_correct": "985c0cbc8d5ad6adf344ab847adb5a7a817e793e266ded1d3e2fd8f9ddb5b95f",
   "activities_pattern_endings": "2d81cd5e3a021193035ecc615fcfdee72c0b2f7d0cb85aae066897a304fe3dd5",
   "activities_pattern_which_ending": "25828fa04e3a774f7f6e1acdee9ec73691d0d8c57dc2a254318ba5976666da40",
   "activities_solver_first_pick": "48d7ffec4d2730fd94505633e8caf1064a6da672284c21d07f68606d70c5c747",
@@ -58,7 +58,8 @@
   "activities_sortable_move_up": "dafc37dcb568ec546f0bc5039c5ec6f2d2eced6a88e980be90f47ab198e7fd8b",
   "activities_sortable_over": "e6712f33953bc0ed1ab948c8eef784ea967aa790936176010a5e1f335144c0ed",
   "activities_sortable_picked_up": "a950781f6279de5ed117c84f8d51d7fa85135a299a81f03f387df6a9242d25ce",
-  "activities_sortable_stopped": "a117fdd33e08dad1e48c3220a3260235f80a46f2d060a3615d2f924db60665d6"
+  "activities_sortable_stopped": "a117fdd33e08dad1e48c3220a3260235f80a46f2d060a3615d2f924db60665d6",
+  "activities_your_answer": "9d691c10df6e6e08e50f1f1c93bc707abfb42a5010b9526636379240f05c27c6"
 }
 -->
 <resources>
@@ -70,9 +71,7 @@
     <string name="activities_badge_step_by_step">Siga passo a passo</string>
     <string name="activities_badge_spot_pattern">Encontre o padrão</string>
     <string name="activities_badge_reply">Responda</string>
-    <!-- The guess scale's ends, written with their unit, like "1 day" and "3,650 days". -->
     <string name="activities_guess_scale">Uma escala de %1$s a %2$s.</string>
-    <!-- The guess scale once checked; the last value is the real one. -->
     <string name="activities_guess_scale_revealed">Uma escala de %1$s a %2$s. O valor real é %3$s.</string>
     <string name="activities_guess_real_value">Valor real: %1$s</string>
     <string name="activities_guess_drag">Arraste para dar seu palpite</string>
@@ -81,35 +80,24 @@
     <string name="activities_guess_slider">Seu palpite</string>
     <string name="activities_guess_none">Ainda sem palpite</string>
     <string name="activities_guess_close">Seu palpite está perto do valor real.</string>
-    <!-- How far a guess was, written with its unit, like "3 days". -->
     <string name="activities_guess_off_by">Seu palpite está a %1$s do valor real.</string>
-    <!-- How many times bigger the guess was than the real value, like "3.5". -->
     <string name="activities_guess_too_big">Seu palpite é cerca de %1$s vezes maior que o valor real.</string>
-    <!-- How many times smaller the guess was than the real value, like "3.5". -->
     <string name="activities_guess_too_small">Seu palpite é cerca de %1$s vezes menor que o valor real.</string>
-    <!-- Button that shows the "after" state of a before-and-after comparison; %1$s names it, like "With the assembly line". -->
     <string name="activities_before_after_show">Mostrar o depois: %1$s</string>
     <string name="activities_before_after_no_change">Sem mudança</string>
-    <!-- How a fact shrank, like "3 times less". -->
     <string name="activities_before_after_less">%1$s vezes menos</string>
-    <!-- How a fact grew, like "8 times more". -->
     <string name="activities_before_after_more">%1$s vezes mais</string>
-    <!-- What a line chart shows, for TalkBack: its value name, its axis name, then its first and last values with where they sit, like "A line chart of CO₂ by Year, from 316 ppm at 1960 to 421 ppm at 2023." -->
     <string name="activities_chart_description">Gráfico de linhas de %1$s em função de %2$s, de %3$s em %4$s até %5$s em %6$s.</string>
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
-    <string name="activities_chart_tap_span">Toque na parte do gráfico que você quer medir</string>
+    <string name="activities_chart_tap_span">Escolha uma parte do gráfico para medir</string>
     <string name="activities_chart_spans">Partes do gráfico para medir</string>
-    <!-- A change per unit of the chart's axis, like "+1.3 ppm per Year". -->
     <string name="activities_chart_rate">%1$s por %2$s</string>
-    <!-- Above a problem that was given to an AI assistant, whose answer has a mistake. -->
     <string name="activities_find_error_ai_asked">Alguém fez uma pergunta a um assistente de IA</string>
     <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Problema</string>
     <string name="activities_find_error_ai_note">Resposta da IA. Um dos passos está errado: encontre o erro da IA.</string>
-    <!-- The name of the list of the AI's steps, for TalkBack. -->
     <string name="activities_find_error_ai_answer">A resposta do assistente de IA</string>
-    <!-- The name of the list of a worked answer's steps, for TalkBack. -->
     <string name="activities_find_error_worked">Resolução</string>
     <!-- Read before a step of the answer, for TalkBack, like "Step 2". -->
     <string name="activities_find_error_step">Passo %1$d</string>
@@ -118,42 +106,28 @@
     <!-- For TalkBack, on the learner's pick once checked, when it wasn't the wrong step. -->
     <string name="activities_find_error_your_pick">Sua escolha</string>
     <string name="activities_find_error_wrong_step">O passo %1$d está errado.</string>
-    <!-- The name of the list of a problem's steps, for TalkBack. -->
     <string name="activities_solver_steps">Passos</string>
-    <!-- Which step of a step-by-step solution the learner is on, for TalkBack, like "Step 1 of 2." -->
     <string name="activities_solver_step_of">Passo %1$d de %2$d.</string>
-    <!-- Lead-in to why a pick is wrong, like "Not quite: that adds the tax first." It means "that isn't right", not "better luck next time". -->
+    <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_solver_not_quite">Não é bem isso:</string>
-    <!-- Before why the right pick is right. -->
     <string name="activities_solver_right">Certo:</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
     <string name="activities_solver_first_pick">Sua primeira escolha: %1$s</string>
-    <!-- Asks which ending a row's person takes, like "Which ending does nosotros take?" -->
     <string name="activities_pattern_which_ending">Qual é a terminação para %1$s?</string>
-    <!-- The name of the group of endings to pick, for TalkBack, like "Endings for nosotros". -->
     <string name="activities_pattern_endings">Terminações para %1$s</string>
-    <!-- An open cell, for TalkBack: the row's person and the word so far, like "nosotros: habl…, choose the ending". -->
     <string name="activities_pattern_blank">%1$s: %2$s, escolha a terminação</string>
-    <!-- Read after a wrong form, for TalkBack, like "Correct answer: hablamos". -->
-    <string name="activities_pattern_correct">Resposta correta: %1$s</string>
-    <!-- The name of the list of lines spoken so far, for TalkBack. -->
+    <string name="activities_correct_answer">Resposta correta:</string>
+    <string name="activities_your_answer">Sua resposta:</string>
     <string name="activities_dialogue_conversation">A conversa até agora</string>
-    <!-- Read before the other person's line, for TalkBack. -->
     <string name="activities_dialogue_they_say">A outra pessoa diz:</string>
-    <!-- Read before the learner's own earlier line, for TalkBack. -->
     <string name="activities_dialogue_you_said">Você disse:</string>
     <string name="activities_dialogue_hear_line">Ouvir esta fala</string>
     <string name="activities_dialogue_hear_best">Ouvir a melhor resposta</string>
     <string name="activities_dialogue_best_reply">Melhor resposta:</string>
-    <!-- The name of the list of replies the learner picks from in a conversation, for TalkBack. -->
     <string name="activities_dialogue_your_reply">Sua resposta</string>
-    <!-- Read by TalkBack when a row is lifted with the keyboard, like "Picked up Water is split at position 2." -->
     <string name="activities_sortable_picked_up">Você pegou %1$s na posição %2$d.</string>
-    <!-- Read by TalkBack as a lifted row moves, like "Water is split is over position 3." -->
     <string name="activities_sortable_over">%1$s está sobre a posição %2$d.</string>
-    <!-- Read by TalkBack when a row is put down, like "Water is split dropped at position 3." -->
     <string name="activities_sortable_dropped">%1$s foi solto na posição %2$d.</string>
-    <!-- Read by TalkBack when moving a row is cancelled. -->
     <string name="activities_sortable_stopped">Você parou de mover %1$s. Continua onde estava.</string>
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">Mover para cima</string>

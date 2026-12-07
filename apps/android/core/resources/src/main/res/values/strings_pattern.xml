@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- A rule the learner keeps getting wrong, found in their recent answers. -->
     <string name="pattern_title">Mistake pattern</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
@@ -14,10 +13,8 @@
     <string name="pattern_rule">The rule</string>
     <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
     <string name="pattern_you_said">You said</string>
-    <!-- Read aloud before the corrected sentence. -->
     <string name="pattern_correct_version">Correct version</string>
     <string name="pattern_see_rule">See the rule</string>
-    <!-- After the practice's last question, opens its result. -->
     <string name="pattern_see_how_it_went">See result</string>
     <string name="pattern_got_it">You\'ve got this rule.</string>
     <!-- [button] The button that closes the practice result or the typos note and leaves the screen. -->

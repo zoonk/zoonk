@@ -77,9 +77,9 @@
   "activities_geometry_molecule_removed": "d19880ec01edb0add67602d5bf8ae4f4ee58130610912451542a0de247188403",
   "activities_geometry_molecule_select_hint": "39ae95e4d0ee18984c531ee37431ac1ac5a41bd964f709c695abb4c5fa68e9c1",
   "activities_geometry_molecule_selected": "f4c06b35ab652cfeb2a4b258809120382b6616011682ce7b1436d5a6943b58c0",
-  "activities_geometry_molecule_selected_hint": "94f915d3614064f39867d278fb2e0b529b8851fe16995d87545216b55428064e",
+  "activities_geometry_molecule_selected_hint": "1ef738a1e5de2cd4af4f0b67eaca351565b1fe7de968e935847ee4c4f8dc8c05",
   "activities_geometry_molecule_single_bond": "43c4c5ed5b121e9eac724424e54aa73a0ec11434c374e07419b447c3d8bc43f2",
-  "activities_geometry_molecule_start": "63b80499295fb31af69dc9ab58ea216824d3623b492cfa683172e4e40c007664",
+  "activities_geometry_molecule_start": "242449145ea837083c7cd6eb117262ccc7eeaef23661a952a7980fe4a840ef92",
   "activities_geometry_molecule_target": "d78a667b68f8a49655fea93c11d3e201ba6d66d7b97fe816c4f4205e04772ac8",
   "activities_geometry_molecule_triple_bond": "3cd90e67d23bdc8f8e82b71e0bfc928332e336859c2e0fc6eb85ad83034c3ada",
   "activities_geometry_molecule_undo": "8a08e36a75a50754622c73a746ab77b91923a3f0274a4e0baa945bc0a72d3c95",
@@ -97,37 +97,25 @@
 -->
 <resources>
     <string name="activities_geometry_badge_turn_it">Obróć</string>
-    <!-- The unit circle's draggable point, for TalkBack. -->
     <string name="activities_geometry_unit_circle_point">Punkt na okręgu</string>
     <!-- [text-pair] The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_value">%1$s. %2$s</string>
-    <!-- The unit circle, for TalkBack: the angle, then the values at it, like "sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_description">Okrąg o promieniu 1 z punktem pod kątem %1$s. Wysokość punktu to sinus, a jego odległość od środka w poziomie to cosinus: %2$s.</string>
-    <!-- The checked angle on a unit circle, for TalkBack, like "The question asks about 30°, where sin = 0.5." -->
     <string name="activities_geometry_unit_circle_asks">Pytanie dotyczy kąta %1$s, dla którego %2$s = %3$s.</string>
-    <!-- Above the sine and cosine waves. -->
     <string name="activities_geometry_unit_circle_as_turns">Gdy punkt porusza się po okręgu</string>
-    <!-- Short name of sine ("sen" in Portuguese and Spanish). -->
     <string name="activities_geometry_sin">sin</string>
-    <!-- Short name of cosine. -->
     <string name="activities_geometry_cos">cos</string>
-    <!-- Short name of tangent. -->
     <string name="activities_geometry_tan">tg</string>
-    <!-- A tangent that doesn't exist, at 90°. -->
     <string name="activities_geometry_undefined">nie istnieje</string>
-    <!-- An angle in radians, like "2.5 rad". -->
     <string name="activities_geometry_radians">%1$s rad</string>
     <string name="activities_geometry_badge_drag_corner">Przeciągnij narożnik</string>
-    <!-- A movable corner of a shape, for TalkBack, like "Corner A". -->
     <string name="activities_geometry_board_corner">Wierzchołek %1$s</string>
-    <!-- Where a corner is, then what the board measures, like "At 1, 3. Angles: 72°, 45°, 63°." -->
     <string name="activities_geometry_board_corner_value">Współrzędne: %1$s, %2$s. %3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
     <string name="activities_geometry_board_move_left">Przesuń w lewo</string>
     <string name="activities_geometry_board_move_right">Przesuń w prawo</string>
     <string name="activities_geometry_board_move_up">Przesuń w górę</string>
     <string name="activities_geometry_board_move_down">Przesuń w dół</string>
-    <!-- Puts a shape's corners back where they started. -->
     <string name="activities_geometry_board_back_to_start">Wróć do początku</string>
     <!-- A geometry board, for TalkBack. -->
     <plurals name="activities_geometry_board_shape">
@@ -142,28 +130,20 @@
         <item quantity="many">Przesuwa się %1$d wierzchołków.</item>
         <item quantity="other">Przesuwa się %1$d wierzchołka.</item>
     </plurals>
-    <!-- A shape's angles, like "72°, 45°, 63°". -->
     <string name="activities_geometry_board_angles">Kąty: %1$s.</string>
     <string name="activities_geometry_board_angles_total">Kąty: %1$s, w sumie %2$s.</string>
-    <!-- A shape's side lengths, like "4, 4.2, 3.2". -->
     <string name="activities_geometry_board_sides">Boki: %1$s.</string>
     <string name="activities_geometry_board_sides_total">Boki: %1$s, co daje obwód równy %2$s.</string>
     <string name="activities_geometry_board_area_total">Pole: %1$s.</string>
-    <!-- The areas of the squares on a right triangle's two shorter sides, like "9, 16". -->
     <string name="activities_geometry_board_squares">Kwadraty na dwóch krótszych bokach: %1$s.</string>
     <string name="activities_geometry_board_squares_total">Kwadraty na dwóch krótszych bokach: %1$s. Kwadrat na najdłuższym boku: %2$s.</string>
-    <!-- Above a shape's angles drawn side by side. -->
     <string name="activities_geometry_board_fan">Oderwij rogi i ułóż je obok siebie</string>
-    <!-- What a triangle's three angles side by side make. -->
     <string name="activities_geometry_board_straight_line">linia prosta</string>
-    <!-- What a four-sided shape's angles side by side make. -->
     <string name="activities_geometry_board_full_turn">pełny obrót</string>
-    <!-- Before a shape's area, like "Area 6". -->
     <string name="activities_geometry_board_area">Pole</string>
     <string name="activities_geometry_badge_build_it">Zbuduj</string>
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">Cel: %1$s</string>
-    <!-- The molecule built so far, like "Built: CO". -->
     <string name="activities_geometry_molecule_built">Zbudowano: %1$s</string>
     <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>
@@ -186,9 +166,7 @@
     <string name="activities_geometry_element_phosphorus">Fosfor</string>
     <string name="activities_geometry_element_sulfur">Siarka</string>
     <string name="activities_geometry_element_silicon">Krzem</string>
-    <!-- An element button, for TalkBack, like "Add Carbon". -->
     <string name="activities_geometry_molecule_add">Dodaj atom: %1$s</string>
-    <!-- An element button while an atom is selected, like "Add Oxygen bonded to Carbon 1". -->
     <string name="activities_geometry_molecule_add_bonded">Dodaj atom: %1$s (wiązanie z: %2$s)</string>
     <!-- How many bonds an element makes, under its symbol. -->
     <plurals name="activities_geometry_molecule_bonds">
@@ -198,11 +176,9 @@
         <item quantity="other">%1$d wiązania</item>
     </plurals>
     <string name="activities_geometry_molecule_undo">Cofnij</string>
-    <!-- Removes the selected atom, like "Remove Oxygen 2". -->
     <string name="activities_geometry_molecule_remove">Usuń: %1$s</string>
     <string name="activities_geometry_molecule_remove_selected">Usuń wybrany atom</string>
-    <string name="activities_geometry_molecule_start">Dotknij pierwiastka, aby zacząć budować cząsteczkę.</string>
-    <!-- An atom with too many bonds, like "Oxygen 1 has more bonds than it can make." -->
+    <string name="activities_geometry_molecule_start">Wybierz pierwiastek, aby rozpocząć budowanie cząsteczki.</string>
     <string name="activities_geometry_molecule_over">%1$s ma więcej wiązań, niż może utworzyć.</string>
     <plurals name="activities_geometry_molecule_open">
         <item quantity="one">%1$d atom ma wolne wiązania oznaczone kropkami.</item>
@@ -211,30 +187,21 @@
         <item quantity="other">%1$d atomów ma wolne wiązania oznaczone kropkami.</item>
     </plurals>
     <string name="activities_geometry_molecule_full">Każdy atom ma komplet wiązań.</string>
-    <!-- Like "Carbon 1 is selected. Tap another atom to bond them, or an element to add one bonded to it." -->
-    <string name="activities_geometry_molecule_selected_hint">Wybrany atom: %1$s. Stuknij inny atom, aby utworzyć między nimi wiązanie, lub pierwiastek, aby dodać atom połączony z wybranym.</string>
+    <string name="activities_geometry_molecule_selected_hint">Wybrany atom: %1$s. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym.</string>
     <string name="activities_geometry_molecule_select_hint">Dotknij atomu, aby go wybrać.</string>
-    <!-- Said to TalkBack after adding an atom, like "Added Carbon 1." -->
     <string name="activities_geometry_molecule_added">Dodano atom: %1$s.</string>
-    <!-- Said to TalkBack after adding a bonded atom, like "Added Oxygen 1, bonded to Carbon 1." -->
     <string name="activities_geometry_molecule_added_bonded">Dodano atom: %1$s. Połączono go z: %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->
     <string name="activities_geometry_molecule_no_bond">%1$s i %2$s: brak wiązania.</string>
     <string name="activities_geometry_molecule_single_bond">%1$s i %2$s: wiązanie pojedyncze.</string>
     <string name="activities_geometry_molecule_double_bond">%1$s i %2$s: wiązanie podwójne.</string>
     <string name="activities_geometry_molecule_triple_bond">%1$s i %2$s: wiązanie potrójne.</string>
-    <!-- Said to TalkBack after removing an atom, like "Removed Oxygen 2." -->
     <string name="activities_geometry_molecule_removed">Usunięto atom: %1$s.</string>
-    <!-- Said to TalkBack after undoing a change. -->
     <string name="activities_geometry_molecule_undone">Cofnięto.</string>
-    <!-- Said to TalkBack after selecting an atom, like "Carbon 1 selected." -->
     <string name="activities_geometry_molecule_selected">Wybrano atom: %1$s.</string>
     <string name="activities_geometry_molecule_none_selected">Nic nie wybrano.</string>
-    <!-- The molecule builder, for TalkBack, like "Build CO₂." -->
     <string name="activities_geometry_molecule_build">Zbuduj %1$s.</string>
-    <!-- An atom without bonds, for TalkBack, like "Hydrogen 3 has no bonds." -->
     <string name="activities_geometry_molecule_loose">%1$s nie ma wiązań.</string>
-    <!-- Above a complete molecule shown after checking. -->
     <string name="activities_geometry_molecule_example">Przykład poprawnej cząsteczki</string>
     <plurals name="activities_geometry_molecule_bonds_in_all">
         <item quantity="one">Łącznie %1$d wiązanie, licząc wiązanie podwójne jako dwa.</item>
@@ -242,38 +209,24 @@
         <item quantity="many">Łącznie %1$d wiązań, licząc wiązanie podwójne jako dwa.</item>
         <item quantity="other">Łącznie %1$d wiązania, licząc wiązanie podwójne jako dwa.</item>
     </plurals>
-    <!-- The badge of an activity where the learner drags a line on a chart; "curve" as in a supply or demand curve. -->
     <string name="activities_geometry_badge_move_curve">Przesuń linię</string>
-    <!-- A line's draggable handle on a chart, for TalkBack, like "Move the line Supply". -->
     <string name="activities_geometry_line_move">Przesuń linię: %1$s</string>
-    <!-- A line on a chart that the learner hasn't dragged, like "Supply hasn't moved." -->
     <string name="activities_geometry_line_unmoved_line">%1$s pozostaje w tym samym miejscu.</string>
-    <!-- A line on a chart dragged to the right, like "Supply moved right." -->
     <string name="activities_geometry_line_moved_right">Linia „%1$s” przesunęła się w prawo.</string>
-    <!-- A line on a chart dragged to the left, like "Supply moved left." -->
     <string name="activities_geometry_line_moved_left">Linia „%1$s” przesunęła się w lewo.</string>
-    <!-- A line on a chart dragged up, like "Cost moved up." -->
     <string name="activities_geometry_line_moved_up">Linia „%1$s” przesunęła się w górę.</string>
-    <!-- A line on a chart dragged down, like "Cost moved down." -->
     <string name="activities_geometry_line_moved_down">Linia „%1$s” przesunęła się w dół.</string>
-    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: up". -->
+    <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: up”: the value went up, not a direction to move. -->
     <string name="activities_geometry_line_axis_up">%1$s: wzrost</string>
-    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: down". -->
+    <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move. -->
     <string name="activities_geometry_line_axis_down">%1$s: spadek</string>
-    <!-- How a chart axis's value where two lines cross changed, its label and the change, like "Eggs sold: no change". -->
     <string name="activities_geometry_line_axis_same">%1$s: bez zmian</string>
-    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves sideways. -->
     <string name="activities_geometry_line_hint_sideways">Przeciągnij uchwyt linii w lewo lub w prawo.</string>
-    <!-- A hint under a chart of two lines, before the learner moves either, when a line moves up and down. -->
     <string name="activities_geometry_line_hint_up_down">Przeciągnij uchwyt linii w górę lub w dół.</string>
-    <!-- Beside the dashed line showing where a line was before the learner moved it. -->
     <string name="activities_geometry_line_before">Wcześniej</string>
     <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">Co się stało</string>
-    <!-- A chart of two lines, for TalkBack: the lines' names, then the vertical axis against the horizontal one, like "A chart of two lines, Supply and Demand, with Price per dozen against Eggs sold." -->
     <string name="activities_geometry_line_description">Wykres z dwiema liniami: %1$s i %2$s. Oś pionowa: %3$s, oś pozioma: %4$s.</string>
-    <!-- A chart of two lines, for TalkBack, before the learner moves either. -->
     <string name="activities_geometry_line_unmoved">Nie przesunięto jeszcze żadnej z linii.</string>
-    <!-- After checking, for TalkBack: the value where the two lines now cross, like "The new crossing is at 250." -->
     <string name="activities_geometry_line_new_crossing">Nowy punkt przecięcia: %1$s.</string>
 </resources>

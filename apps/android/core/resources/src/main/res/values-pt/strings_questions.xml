@@ -35,7 +35,7 @@
   "questions_place_right": "71968d44b7cd4a7e0c1ac506921de3934f5a69af0cec5c09547c27e367cec01e",
   "questions_place_wrong": "20de412472a81696e160d0cef8b1833d22536ea5a2bcc2b7ea286f3990dbac59",
   "questions_placement_note": "a7c99836d2bfdcc84fc32b59d6c20b7bd40916081f23c998797a600076e5c5b7",
-  "questions_quoted_source": "591f5bb40369d9fa526f33e9fe80c120c53ca4f55066e654a2a012b0067096c8",
+  "questions_quoted_source": "c2513b3cf47c2601981b3f96b3e31ede1349c4ca5144cca420801df5eff8c260",
   "questions_read_again": "03e35336b3ebbe43047ff9acda2f3dcb08892638c4d8624d9511b6dea0b00270",
   "questions_result": "062e76836c422c5dbe4995293e30c49be647430dfeaa18c695b528a96e46f9fc",
   "questions_right": "0601a4a91208cd71a19c1daf83a6776bc43876f25ab9dc41267fb5cea3fe2476",
@@ -96,7 +96,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_left_blank">Deixou em branco</string>
     <string name="questions_dont_know_yet">Ainda não sei</string>
     <string name="questions_right_answer">Resposta certa: %1$s</string>
-    <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Resultado</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
@@ -111,7 +110,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Pergunta %1$d de %2$d sobre este gráfico</string>
     <string name="questions_set_place_text">Pergunta %1$d de %2$d sobre este texto</string>
     <string name="questions_placement_note">Ajustando seu plano. Um erro aqui nunca é salvo no caderno de erros.</string>
-    <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Questão de prova anterior · %1$s</string>
     <string name="questions_drill_spot_the_trap">Tem uma pegadinha aqui. Encontre ela antes de responder.</string>
     <string name="questions_drill_no_guessing">Responda só quando tiver certeza. Tudo bem dizer que não tem certeza.</string>

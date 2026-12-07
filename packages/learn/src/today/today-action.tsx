@@ -9,6 +9,7 @@ import { PageHasMainAction } from "../_components/suggestion";
 import { usePendingSender } from "../_utils/use-pending-sender";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { type WaitState } from "../_utils/wait-state";
+import { useUnitCallName } from "../language/conversation/use-unit-call-name";
 import { useLearnRoutes } from "../learn-context";
 import { useMoreMapsLabel } from "../session/extra-time-button";
 import { useSessionAction } from "../session/use-session-action";
@@ -106,9 +107,28 @@ function TodayContinueStatus() {
   );
 }
 
-function ContinueLink({ href }: { href: string }) {
+function useContinueLabel(): string {
   const t = useExtracted();
   const { started } = useSessionState();
+  const { today } = useTodayScreen();
+  const unitCallName = useUnitCallName();
+  const { blocks, nextPosition } = today.session;
+  const call = blocks.find((block) => block.position === nextPosition)?.checkpoint?.unitCall;
+
+  if (call?.characterName) {
+    return unitCallName(call).title;
+  }
+
+  return started
+    ? t("Continue")
+    : t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      });
+}
+
+function ContinueLink({ href }: { href: string }) {
+  const label = useContinueLabel();
   const switching = useGoalSwitchPending();
 
   return (
@@ -119,21 +139,15 @@ function ContinueLink({ href }: { href: string }) {
         href={href}
         lessonWritten={href.startsWith("/learn/")}
       >
-        {started
-          ? t("Continue")
-          : t({
-              description: "[start-button] Button that starts a learning activity.",
-              message: "Start",
-            })}
+        {label}
       </EnterLink>
     </TodayBar>
   );
 }
 
 function ContinueButton() {
-  const t = useExtracted();
   const { actions } = useTodayScreen();
-  const { started } = useSessionState();
+  const label = useContinueLabel();
   const { isPending, run } = useTodayContinue();
   const speaking = useTodayContinueSpeaking();
 
@@ -144,12 +158,7 @@ function ContinueButton() {
   return (
     <TodayBar note={speaking && <TodayContinueStatus />}>
       <EnterButton aria-describedby={NEXT_TITLE_ID} busy={isPending} enter="host" onClick={run}>
-        {started
-          ? t("Continue")
-          : t({
-              description: "[start-button] Button that starts a learning activity.",
-              message: "Start",
-            })}
+        {label}
       </EnterButton>
     </TodayBar>
   );

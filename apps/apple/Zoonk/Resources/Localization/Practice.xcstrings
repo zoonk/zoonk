@@ -2,7 +2,6 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ of %@" : {
-      "comment" : "How far a recording has played, as in “0:42 of 3:19”.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1294,7 +1293,6 @@
       }
     },
     "%lld of %lld" : {
-      "comment" : "Where a test is: question n of total.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5177,7 +5175,6 @@
       }
     },
     "A few questions on this chapter. Do well, and your plan skips what you already know." : {
-      "comment" : "What a chapter test-out does.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5236,7 +5233,6 @@
       }
     },
     "A fraction, like 2/3, or a decimal." : {
-      "comment" : "Rule under a math answer field that takes a fraction.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5354,7 +5350,6 @@
       }
     },
     "A whole number." : {
-      "comment" : "Rule under a math answer field that takes a whole number.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5471,7 +5466,6 @@
       }
     },
     "A wrong answer cancels a right one. Not sure? Leave it blank." : {
-      "comment" : "Why a net-scored block offers 'Leave blank'.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5654,7 +5648,6 @@
       }
     },
     "Already know this?" : {
-      "comment" : "Title of a chapter test-out's start.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5713,7 +5706,6 @@
       }
     },
     "Back" : {
-      "comment" : "Leaves an empty practice.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5772,7 +5764,6 @@
       }
     },
     "Beat the Trickster" : {
-      "comment" : "Title of a Trickster duel's intro.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6362,67 +6353,8 @@
         }
       }
     },
-    "Close. Your answers are saved." : {
-      "comment" : "VoiceOver label of a practice task's close button.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schließen. Deine Antworten sind gespeichert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerrar. Tus respuestas están guardadas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer. Tes réponses sont enregistrées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiudi. Le tue risposte sono state salvate."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "閉じる。回答は保存されています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "닫기. 답변은 저장됐어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zamknij. Twoje odpowiedzi są zapisane."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fechar. Suas respostas estão salvas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kapat. Cevapların kaydedildi."
-          }
-        }
-      }
-    },
     "Continue" : {
-      "comment" : "Goes back into a challenge already started.\nMoves on after a grade.",
+      "comment" : "Moves on after a grade.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6599,7 +6531,6 @@
       }
     },
     "Correct version" : {
-      "comment" : "Label of the corrected sentence in a pattern.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6658,7 +6589,6 @@
       }
     },
     "Correct!" : {
-      "comment" : "Verdict after a right answer.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6717,7 +6647,7 @@
       }
     },
     "Didn't know it" : {
-      "comment" : "Label of a mistake's cause: the learner didn't know or misunderstood the idea.",
+      "comment" : "Why the learner got a question wrong: they didn't know the content yet. Not missing course content.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6953,7 +6883,6 @@
       }
     },
     "False" : {
-      "comment" : "Answer to a true-or-false statement.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7012,7 +6941,7 @@
       }
     },
     "Fell for a trap" : {
-      "comment" : "Mistake cause: fell for a trap answer.",
+      "comment" : "Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7189,7 +7118,6 @@
       }
     },
     "Finish to see how it went." : {
-      "comment" : "Under the title of a block opened again with every answer in.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7543,7 +7471,6 @@
       }
     },
     "Getting your challenge ready" : {
-      "comment" : "While a challenge's questions are written.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7602,7 +7529,6 @@
       }
     },
     "Getting your test ready" : {
-      "comment" : "Title while a test's questions are written.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7661,7 +7587,6 @@
       }
     },
     "Go over the lesson" : {
-      "comment" : "Opens the lesson a content-gap drill is about.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7720,7 +7645,6 @@
       }
     },
     "Good call. Saying you're not sure beats a guess." : {
-      "comment" : "After saying 'I'm not sure' in a no-guessing drill.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7779,7 +7703,7 @@
       }
     },
     "Guessed" : {
-      "comment" : "Mistake cause: guessed.",
+      "comment" : "Why the learner got a question wrong, as a short tag on a mistake card: they guessed.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7956,7 +7880,6 @@
       }
     },
     "How to solve it" : {
-      "comment" : "VoiceOver name of a math problem's worked steps.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8015,7 +7938,6 @@
       }
     },
     "I don't know yet" : {
-      "comment" : "Answers a question as not known yet.\nVerdict after the learner said they don't know.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8074,7 +7996,6 @@
       }
     },
     "I'm not sure" : {
-      "comment" : "Honest way out of a guess in a no-guessing drill.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8430,7 +8351,6 @@
       }
     },
     "Just typos" : {
-      "comment" : "Title when recent mistakes were only typos.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8489,7 +8409,6 @@
       }
     },
     "Leave" : {
-      "comment" : "VoiceOver label: leaves mistake practice.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8548,7 +8467,6 @@
       }
     },
     "Leave blank" : {
-      "comment" : "Answer that leaves a statement blank where a wrong answer cancels a right one.\nLeaves an exam question unanswered.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8607,7 +8525,6 @@
       }
     },
     "Leave. What you answered counts." : {
-      "comment" : "VoiceOver label: ends mistake practice early.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8665,8 +8582,65 @@
         }
       }
     },
+    "Leave. Your answers are saved." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlassen. Deine Antworten sind gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir. Tus respuestas están guardadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter. Tes réponses sont enregistrées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci. Le tue risposte restano salvate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中断する。回答は保存されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나가기. 답한 내용은 저장되어 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyjdź. Twoje odpowiedzi są zapisane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair. Suas respostas estão salvas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çık. Cevapların kaydedildi."
+          }
+        }
+      }
+    },
     "Left blank" : {
-      "comment" : "Verdict after leaving a net-scored statement blank.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8725,7 +8699,6 @@
       }
     },
     "Listen again as often as you like." : {
-      "comment" : "Under a recording once its questions are answered.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8843,7 +8816,7 @@
       }
     },
     "Misread" : {
-      "comment" : "Mistake cause: misread the question.",
+      "comment" : "Why the learner got a question wrong: they misread the question.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8961,7 +8934,6 @@
       }
     },
     "Mistake pattern" : {
-      "comment" : "Eyebrow over a noticed mistake pattern.\nTitle of a mistake pattern screen.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9020,7 +8992,6 @@
       }
     },
     "Mistakes" : {
-      "comment" : "VoiceOver name of the notebook's list picker.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9079,7 +9050,6 @@
       }
     },
     "Mistakes notebook" : {
-      "comment" : "Title of the mistakes notebook.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9138,7 +9108,6 @@
       }
     },
     "Mistakes you fix in practice show up here." : {
-      "comment" : "Empty fixed list of the notebook.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9315,7 +9284,6 @@
       }
     },
     "Mock exams need a subscription" : {
-      "comment" : "A mock exam's gate",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9610,7 +9578,7 @@
       }
     },
     "Not quite" : {
-      "comment" : "Gentle verdict after a wrong answer, without saying it was almost right.",
+      "comment" : "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.\nMarks the learner's answer as wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9669,7 +9637,6 @@
       }
     },
     "Not this time" : {
-      "comment" : "A lost Trickster duel.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9728,7 +9695,6 @@
       }
     },
     "Not yet, and that's fine" : {
-      "comment" : "A failed test-out's result.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9787,7 +9753,6 @@
       }
     },
     "Nothing to fix right now. Mistakes from your lessons and reviews show up here." : {
-      "comment" : "Empty open list of the notebook.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9963,7 +9928,6 @@
       }
     },
     "Only answer when you're sure. Saying you're not sure is fine." : {
-      "comment" : "How a no-guessing drill goes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10022,7 +9986,6 @@
       }
     },
     "Open the lesson" : {
-      "comment" : "Opens the lesson that teaches a mistake's idea.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10425,7 +10388,6 @@
       }
     },
     "Other questions" : {
-      "comment" : "Notebook group of mistakes without a skill.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10483,8 +10445,7 @@
         }
       }
     },
-    "Past exam question · %@" : {
-      "comment" : "Source of a real past exam question shown with it.",
+    "Past exam question · %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10543,7 +10504,6 @@
       }
     },
     "Play it again" : {
-      "comment" : "Plays a recording another time.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10602,7 +10562,6 @@
       }
     },
     "Play the recording" : {
-      "comment" : "Plays a set's recording.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10661,7 +10620,6 @@
       }
     },
     "Playing" : {
-      "comment" : "The recording is playing.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10720,7 +10678,6 @@
       }
     },
     "Playing. It doesn't pause, like in the exam." : {
-      "comment" : "Under a recording while it plays in exam conditions.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11082,7 +11039,6 @@
       }
     },
     "Practice done" : {
-      "comment" : "End of a practice run.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11141,7 +11097,6 @@
       }
     },
     "Practice mistakes" : {
-      "comment" : "Title of the mistakes practice run.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11200,7 +11155,6 @@
       }
     },
     "Practice this topic" : {
-      "comment" : "Practices only this topic's mistakes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12111,7 +12065,7 @@
       }
     },
     "Ran out of time" : {
-      "comment" : "Mistake cause: ran out of time.",
+      "comment" : "Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12170,7 +12124,6 @@
       }
     },
     "Read it all again" : {
-      "comment" : "Unfolds a shared text read before.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12288,7 +12241,6 @@
       }
     },
     "Rematch next time you study" : {
-      "comment" : "A lost Trickster duel is back in the plan for the next session.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13788,7 +13740,6 @@
       }
     },
     "See result" : {
-      "comment" : "Ends a pattern drill to see its result.\nOpens a finished checkpoint's result.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13847,7 +13798,6 @@
       }
     },
     "See the rule" : {
-      "comment" : "Opens a pattern's rule during its drill.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14023,7 +13973,6 @@
       }
     },
     "Show less" : {
-      "comment" : "Folds a shared text read before.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14082,7 +14031,7 @@
       }
     },
     "Show more" : {
-      "comment" : "Loads the notebook's next page.",
+      "comment" : "A button under a list that loads more of its rows.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14259,7 +14208,6 @@
       }
     },
     "Start the questions" : {
-      "comment" : "Starts a content-gap drill's questions after its idea.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14318,7 +14266,6 @@
       }
     },
     "Start the test" : {
-      "comment" : "Asks for a test's questions and starts it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14377,7 +14324,6 @@
       }
     },
     "Still not going through. You can come back later." : {
-      "comment" : "Second or later save failure in a row; the learner can retry or return later",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14495,7 +14441,6 @@
       }
     },
     "Subscribe" : {
-      "comment" : "Opens the subscription page.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14730,7 +14675,6 @@
       }
     },
     "That didn't go through. Your answers are kept." : {
-      "comment" : "An answer or finish didn't reach the server; the learner's answers stay on screen",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14848,7 +14792,6 @@
       }
     },
     "The chapter stays in your plan, and your answers help it start at the right level." : {
-      "comment" : "A failed test-out keeps the chapter.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15084,7 +15027,6 @@
       }
     },
     "The recording didn't load. Check your connection and try again." : {
-      "comment" : "Shown when a set's recording fails to load.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15143,7 +15085,6 @@
       }
     },
     "The rule" : {
-      "comment" : "Title of a pattern's rule.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15438,7 +15379,6 @@
       }
     },
     "There's a trap in here. Find it before you answer." : {
-      "comment" : "How a trap drill goes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15556,7 +15496,6 @@
       }
     },
     "This call needs a subscription" : {
-      "comment" : "A challenge call's gate",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15910,7 +15849,6 @@
       }
     },
     "To fix" : {
-      "comment" : "Notebook list of open mistakes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16211,7 +16149,6 @@
       }
     },
     "Transcript" : {
-      "comment" : "Folds who said what in a recording.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16329,7 +16266,6 @@
       }
     },
     "True" : {
-      "comment" : "Answer to a true-or-false statement.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16447,7 +16383,6 @@
       }
     },
     "Type a fraction, like 2/3, or a number, like %@." : {
-      "comment" : "Hint after typing something a fraction answer field can't read.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16506,7 +16441,6 @@
       }
     },
     "Type a number, like %@." : {
-      "comment" : "Hint after typing something a number answer field can't read.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16565,7 +16499,6 @@
       }
     },
     "Type a whole number, like 12." : {
-      "comment" : "Hint after typing something a whole-number answer field can't read.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17037,7 +16970,6 @@
       }
     },
     "We noticed a pattern" : {
-      "comment" : "Eyebrow over a noticed mistake pattern.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17096,7 +17028,6 @@
       }
     },
     "We're writing a few questions on this chapter. The test opens here when they're ready." : {
-      "comment" : "While a test-out's questions are written.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17391,7 +17322,6 @@
       }
     },
     "You already answered this question." : {
-      "comment" : "Shown when an answer was saved before.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17509,7 +17439,6 @@
       }
     },
     "You can listen one more time." : {
-      "comment" : "Under a recording with one play left.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17568,7 +17497,6 @@
       }
     },
     "You can still review and practice your mistakes." : {
-      "comment" : "A Trickster duel's gate once the free plan's lessons are used",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17686,7 +17614,6 @@
       }
     },
     "You hear it once, like in the exam. Read the questions first." : {
-      "comment" : "Under a recording that plays once.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17745,7 +17672,6 @@
       }
     },
     "You hear it twice, like in the exam. Read the questions first." : {
-      "comment" : "Under a recording that plays twice.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17804,7 +17730,6 @@
       }
     },
     "You passed the test" : {
-      "comment" : "A passed chapter test's result.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18098,7 +18023,6 @@
       }
     },
     "You've got this rule." : {
-      "comment" : "End of a pattern drill, all right.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18157,7 +18081,6 @@
       }
     },
     "You've used every play. Answer from what you heard." : {
-      "comment" : "Under a recording with no plays left.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18216,7 +18139,6 @@
       }
     },
     "You've used your free lessons" : {
-      "comment" : "A Trickster duel's gate once the free plan's lessons are used",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18275,7 +18197,6 @@
       }
     },
     "Your answer" : {
-      "comment" : "Placeholder of an answer field.\nVoiceOver value of the learner's wrong answer shown after the fact.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18334,7 +18255,7 @@
       }
     },
     "Your guess" : {
-      "comment" : "[option-tag] Mark beside the learner's pick when it counts as neither right nor wrong.",
+      "comment" : "[option-tag] Tags the learner's pick when it counts as neither right nor wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18629,7 +18550,6 @@
       }
     },
     "Your plan goes on without it." : {
-      "comment" : "A challenge call's gate",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -14,11 +14,10 @@
   "activities_sorting_cause_picked": "6400b6f47df9ee307a8d6f4bfa5e507747e7a0bcec8aaa2fe90dda7321b52674",
   "activities_sorting_causes_and_effects": "3d87bdee568f257fd015c4ed6d0a2fd656d9bcbe6fe2f36da8a4cc00a9444324",
   "activities_sorting_checked_group": "9b6a67b41f6974bdeb526a408af8cccf44032b5e2f4e4a762b47a095bd9a030a",
-  "activities_sorting_correct_answer": "1ded5f140673a2b8ecdc789e5efa37a26e619616731b7ad0facf5f2ea8ac2c28",
   "activities_sorting_drag_onto_timeline": "53597caa82f7007d2aa747cee182c48a79afe0ea123881fb76c45ddcb382355f",
   "activities_sorting_drag_steps": "40517eebe0abc5dfcc9b5d14dd04b4ff4f40c9155be49d09893ea56b07fdecfa",
   "activities_sorting_events_placed": "18f67b19a0b00fbff179e2bceee3a39a8df4c540aa179397bb4b81c8ba74c961",
-  "activities_sorting_every_spot_named": "85ace62f4a7bc07e44252ae2330a31e4e39a4f0122e0bd3898b416a966ee8d1e",
+  "activities_sorting_every_spot_named": "8f8e86805f3235e7cfc648ec779a3a2d0e4ed479f9b062b43eb2964be59bf76b",
   "activities_sorting_gap_between": "fccd6394a93af7b2245f6a9d351e7b0e5491f942fc779905061980c9eda0bfd9",
   "activities_sorting_how_they_connect": "dd3e0eefc160ed2b7546fd3dd6adc4fef8b5286ce9cf790a9aee701a7388b5c2",
   "activities_sorting_is_in": "629b9b504d4a4692465972c5c427e0f2ee24af27cd1354c325898a4f73c730b0",
@@ -81,17 +80,15 @@
     </plurals>
     <!-- Under the card being sorted, above the groups to choose from. -->
     <string name="activities_sorting_which_group">어느 그룹에 들어갈까요?</string>
-    <!-- Takes back the card sorted last. -->
     <string name="activities_sorting_undo">실행 취소</string>
     <!-- On a group, beside the last card sorted into it: how many more cards it holds, like "+2". -->
     <string name="activities_sorting_more_count">+%1$d</string>
-    <!-- Read by TalkBack after a card is sorted; the last one is the card to sort now, like "Melting ice is in Same substance. Next: Rusting iron." -->
+    <!-- Read by screen readers after a card is sorted; {next} is the card to sort now. -->
     <string name="activities_sorting_is_in_next">%1$s 카드는 %2$s 그룹에 있어요. 다음은 %3$s 카드예요.</string>
-    <!-- Read by TalkBack after the last card is sorted or a card is moved, like "Melting ice is in Same substance." -->
     <string name="activities_sorting_is_in">%1$s 카드는 %2$s 그룹에 있어요.</string>
-    <!-- Read by TalkBack after Undo: this card is back to be sorted again, like "Took back Melting ice." -->
+    <!-- Read by screen readers after Undo: this card is back to be sorted again. -->
     <string name="activities_sorting_took_back">%1$s 카드를 되돌렸어요.</string>
-    <!-- Once every card has a group; choosing a card opens a menu to move it to another group. -->
+    <!-- Shown once every card has a group. Choosing a card opens a menu that moves it to another group. -->
     <string name="activities_sorting_all_sorted">모두 분류했어요. 옮길 카드를 선택하세요.</string>
     <!-- Title of the menu that moves a sorted card to another group. -->
     <string name="activities_sorting_move_to">옮길 그룹</string>
@@ -112,17 +109,13 @@
     <string name="activities_sorting_badge_put_in_order">순서대로 놓기</string>
     <string name="activities_sorting_steps_in_your_order">내가 정한 단계 순서</string>
     <string name="activities_sorting_drag_steps">단계를 길게 눌러 순서대로 끌어 놓으세요.</string>
-    <!-- In Explain, above a process's steps in their true order with why each comes there. -->
     <string name="activities_sorting_right_order">올바른 순서</string>
-    <!-- Where the learner had a step that's out of place, like "You had it at 3". -->
     <string name="activities_sorting_you_had_it_at">%1$d번째에 놓았어요</string>
-    <!-- For TalkBack, before a checked step the learner had in its right place, like "Step 2, where you had it:". -->
     <string name="activities_sorting_step_where_you_had_it">%1$d단계, 내가 놓은 위치:</string>
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">단계 %1$d, %2$d번 위치에 있었음:</string>
-    <!-- The name of the two columns of cards, for TalkBack. -->
     <string name="activities_sorting_cards_to_match">짝을 맞출 카드</string>
-    <!-- Before why a picked pair is wrong, like "Not quite: those two don't go together." The pair is wrong, not almost right. -->
+    <!-- Starts the explanation of why the learner's answer is wrong. -->
     <string name="activities_sorting_not_quite">맞지 않아요:</string>
     <string name="activities_sorting_badge_link_causes">원인 연결하기</string>
     <string name="activities_sorting_pick_cause">원인을 고른 다음 그 결과를 고르세요.</string>
@@ -132,48 +125,34 @@
     <plurals name="activities_sorting_links_count">
         <item quantity="other">연결 고리 %1$d/%2$d개 완성</item>
     </plurals>
-    <!-- On the picked card: what it caused comes next. -->
     <string name="activities_sorting_cause">원인</string>
-    <!-- A link that isn't in the story, like "Dust storms didn't lead straight to Prairie plowed for wheat here. Try another link." -->
     <string name="activities_sorting_not_straight">여기서는 %1$s에서 %2$s(으)로 바로 이어지지 않았어요. 다른 연결 고리를 만들어 보세요.</string>
-    <!-- After a link is taken away, like "Removed: Years of drought led to Dust storms." -->
     <string name="activities_sorting_removed">%1$s에서 %2$s(으)로 이어지는 연결 고리를 지웠어요.</string>
-    <!-- After a link is made, like "Linked: Years of drought led to Dust storms." -->
     <string name="activities_sorting_linked">%1$s에서 %2$s(으)로 이어지는 연결 고리를 만들었어요.</string>
-    <!-- After a cause is picked, like "Years of drought picked. Now pick what it led to." -->
     <string name="activities_sorting_cause_picked">%1$s을(를) 골랐어요. 이제 그 결과를 고르세요.</string>
-    <!-- The name of the list of causes and effects, for TalkBack. -->
     <string name="activities_sorting_causes_and_effects">원인과 결과</string>
-    <!-- The name of the list of links made, for TalkBack. -->
     <string name="activities_sorting_your_links">내 연결 고리</string>
-    <!-- The name of the list of an explained cause-and-effect chain's links, which the lesson drew, for TalkBack. -->
+    <!-- Names the list of an explained cause-and-effect chain's links, which the lesson drew. -->
     <string name="activities_sorting_how_they_connect">어떻게 이어지는지</string>
-    <!-- Read by TalkBack in place of the arrow between a cause and its effect. -->
     <string name="activities_sorting_led_to">그 결과</string>
-    <!-- Under a link the learner made that the story doesn't have. -->
+    <!-- Marks a cause-and-effect link the learner made that isn't part of the story. -->
     <string name="activities_sorting_not_a_link">이 이야기에는 없는 연결 고리</string>
-    <!-- Under a link the story has that the learner didn't make. -->
     <string name="activities_sorting_missed_link">놓친 연결 고리</string>
-    <!-- A button that takes a link away, like "Remove the link from Years of drought to Dust storms". -->
     <string name="activities_sorting_remove_link">%1$s에서 %2$s(으)로 이어지는 연결 고리 삭제하기</string>
     <string name="activities_sorting_badge_place_in_time">연표에 놓기</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">기원전 %1$s년</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_ce">서기 %1$s년</string>
-    <!-- What TalkBack reads for an event once the real dates show: its real year, then the learner's guess, like "51 BCE. Your guess: 2000 CE". -->
     <string name="activities_sorting_year_and_guess">%1$s. 내 예상: %2$s</string>
-    <!-- Where the learner placed an event, like "Your guess: 2000 CE". -->
     <string name="activities_sorting_your_guess">내 예상: %1$s</string>
     <!-- How many of a timeline's events the learner placed, of all of them, like "2 of 5 events placed". -->
     <plurals name="activities_sorting_events_placed">
         <item quantity="other">%2$d개 이벤트 중 %1$d개 배치 완료</item>
     </plurals>
-    <!-- Places the next event on the timeline, like "Place Moon landing on the timeline". -->
     <string name="activities_sorting_place_on_timeline">연표에 %1$s 배치하기</string>
     <string name="activities_sorting_drag_onto_timeline">눌러서 배치하거나 길게 눌러 연표로 끌어 놓으세요.</string>
     <string name="activities_sorting_show_real_dates">실제 연도 보기</string>
-    <!-- The name of the list of gaps between dates, for TalkBack. -->
     <string name="activities_sorting_time_between">날짜 사이의 간격</string>
     <!-- An exact gap in years, like "66 years". -->
     <plurals name="activities_sorting_years">
@@ -185,36 +164,24 @@
     </plurals>
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">%1$s(%2$s)부터 %3$s(%4$s)까지</string>
-    <!-- What the timeline's drawing covers, for TalkBack, like "A timeline from 3000 BCE to 2000 CE." -->
     <string name="activities_sorting_timeline_from">%1$s부터 %2$s까지의 연대표예요.</string>
     <string name="activities_sorting_badge_label_it">이름 붙이기</string>
-    <!-- Read by TalkBack when a name goes on a numbered spot of the picture, like "Aorta on spot 5." -->
     <string name="activities_sorting_name_on_spot">%1$s을(를) %2$s번 자리에 놓았어요.</string>
-    <!-- Read by TalkBack when a name is taken off its spot, like "Aorta taken off." -->
     <string name="activities_sorting_name_taken_off">%1$s을(를) 자리에서 뺐어요.</string>
     <!-- Above the names while a spot waits for one, like "Tap a name for spot 2, or hold and drag it onto any spot." -->
     <string name="activities_sorting_tap_a_name">%1$d번 자리에 놓을 이름을 누르거나, 길게 눌러 원하는 자리로 끌어다 놓으세요.</string>
-    <string name="activities_sorting_every_spot_named">모든 자리에 이름이 있어요. 바꾸려면 자리를 누르세요.</string>
-    <!-- The name of the list of names to place, for TalkBack. -->
+    <string name="activities_sorting_every_spot_named">모든 자리에 이름이 있어요. 바꾸려면 자리를 고르세요.</string>
     <string name="activities_sorting_names">이름</string>
-    <!-- The name of the names no spot took, once the diagram is checked, for TalkBack. -->
     <string name="activities_sorting_names_left_over">남은 이름</string>
     <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
     <plurals name="activities_sorting_names_dont_belong">
         <item quantity="other">도표에 들어갈 곳이 없는 이름이 %1$d개 있어요.</item>
     </plurals>
-    <!-- Puts a name on a numbered spot, like "Put Aorta on spot 5". Also a TalkBack action on each name. -->
     <string name="activities_sorting_put_on_spot">%1$s을(를) %2$d번 자리에 놓기</string>
-    <!-- The name of the list of numbered spots, for TalkBack. -->
     <string name="activities_sorting_spots_to_label">이름을 붙일 자리</string>
-    <!-- The name of the list that says what each number on an explored picture shows, for TalkBack. -->
     <string name="activities_sorting_what_each_number_shows">각 번호가 가리키는 것</string>
-    <!-- A numbered spot with no name yet, for TalkBack, like "Spot 3: empty". -->
     <string name="activities_sorting_spot_empty">%1$d번 자리: 비어 있음</string>
     <!-- A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle". -->
     <string name="activities_sorting_spot_named">%1$d번 자리: %2$s</string>
-    <!-- On the spot waiting for a name. -->
     <string name="activities_sorting_pick_a_name">이름 고르기</string>
-    <!-- For TalkBack, after a spot's wrong name once checked, like "Correct answer: Right atrium". -->
-    <string name="activities_sorting_correct_answer">정답: %1$s</string>
 </resources>

@@ -1,11 +1,8 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { trimPunctuation } from "@zoonk/utils/string";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getLearnerModelCacheTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { normalizeWordKey } from "../../player/contracts/build-word-bank-options";
 import { schedulePronunciationMiss } from "./pronunciation-rules";
 import { toSentencePieces } from "./sentence-pieces";
@@ -103,31 +100,30 @@ function findMissedSentence({ language, text }: { language: string; text: string
     : null;
 }
 
+export type PronunciationReviewWords = {
+  missedIn: ReviewSentence | null;
+  orgSlug: string | null;
+  rows: ReviewWord[];
+  targetLanguage: string;
+};
+
 /**
- * Internal grader bridge: the caller must already have authorized the session and answer. Each
- * word is practiced inside the sentence it was missed in, so a word with no sentence that holds it
- * gets no new review. A review keeps its sentence while that still holds the word, so a round
- * that's open never changes under the learner.
+ * The shared words a miss practices, found or added, and the sentence it was missed in, read
+ * before the write that counts the miss. Null when the miss leaves no word to practice.
  */
-export async function schedulePronunciationReviews({
+export async function findPronunciationReviewWords({
   missedIn: missedText,
   targetLanguage,
-  timeZone,
-  userId,
-  userLanguage,
   words,
 }: {
   missedIn: string | null;
   targetLanguage: string;
-  timeZone: string;
-  userId: string;
-  userLanguage: string;
   words: readonly string[];
-}): Promise<string[]> {
+}): Promise<PronunciationReviewWords | null> {
   const texts = [...new Set(words.map((word) => trimPunctuation(word)).filter(Boolean))];
 
   if (texts.length === 0) {
-    return [];
+    return null;
   }
 
   const [{ orgSlug, words: rows }, missedIn] = await Promise.all([
@@ -135,66 +131,76 @@ export async function schedulePronunciationReviews({
     findMissedSentence({ language: targetLanguage, text: missedText }),
   ]);
 
-  const schedule = schedulePronunciationMiss({ now: new Date(), timeZone });
+  return { missedIn, orgSlug, rows, targetLanguage };
+}
 
-  const reviews = await writeLearnerChange({ userId }, async (tx) => {
-    const existing = await tx.pronunciationReview.findMany({
-      include: { sentence: { select: { id: true, sentence: true, targetLanguage: true } } },
-      where: { userId, wordId: { in: rows.map((row) => row.id) } },
-    });
+/**
+ * Internal grader bridge, called in the transaction that counts the miss, so a counted miss never
+ * loses its reviews: the caller must already have authorized the session and answer. Each word is
+ * practiced inside the sentence it was missed in, so a word with no sentence that holds it gets no
+ * new review. A review keeps its sentence while that still holds the word, so a round that's open
+ * never changes under the learner.
+ */
+export async function schedulePronunciationReviews(
+  tx: TransactionClient,
+  {
+    found: { missedIn, orgSlug, rows, targetLanguage },
+    now,
+    timeZone,
+    userId,
+    userLanguage,
+  }: {
+    found: PronunciationReviewWords;
+    /** When the word was missed: a held take counts at the time it was said. */
+    now: Date;
+    timeZone: string;
+    userId: string;
+    userLanguage: string;
+  },
+): Promise<string[]> {
+  const schedule = schedulePronunciationMiss({ now, timeZone });
 
-    const planned = rows.flatMap((row) => {
-      const review = existing.find((item) => item.wordId === row.id);
-      const current = review?.sentenceId ?? null;
-
-      const keeps = holdsWord({
-        language: targetLanguage,
-        sentence: review?.sentence,
-        word: row.word,
-      });
-
-      const fresh = holdsWord({ language: targetLanguage, sentence: missedIn, word: row.word });
-
-      const nextSentenceId = !keeps && fresh && missedIn ? missedIn.id : current;
-
-      return review || nextSentenceId ? [{ nextSentenceId, review, row }] : [];
-    });
-
-    const same = planned.every(
-      ({ nextSentenceId, review }) =>
-        review &&
-        review.stage === schedule.stage &&
-        review.dueAt?.getTime() === schedule.dueAt?.getTime() &&
-        review.userLanguage === userLanguage &&
-        review.sentenceId === nextSentenceId,
-    );
-
-    if (same) {
-      return unchanged(planned.flatMap(({ review }) => (review ? [review] : [])));
-    }
-
-    return Promise.all(
-      planned.map(({ nextSentenceId, row }) =>
-        tx.pronunciationReview.upsert({
-          create: {
-            ...schedule,
-            language: targetLanguage,
-            sentenceId: nextSentenceId,
-            userId,
-            userLanguage,
-            wordId: row.id,
-          },
-          update: { ...schedule, sentenceId: nextSentenceId, userLanguage },
-          where: { userWord: { userId, wordId: row.id } },
-        }),
-      ),
-    );
+  const existing = await tx.pronunciationReview.findMany({
+    include: { sentence: { select: { id: true, sentence: true, targetLanguage: true } } },
+    where: { userId, wordId: { in: rows.map((row) => row.id) } },
   });
 
-  revalidateCacheTags([getLearnerModelCacheTag(userId)]);
+  const planned = rows.flatMap((row) => {
+    const review = existing.find((item) => item.wordId === row.id);
+    const current = review?.sentenceId ?? null;
+
+    const keeps = holdsWord({
+      language: targetLanguage,
+      sentence: review?.sentence,
+      word: row.word,
+    });
+
+    const fresh = holdsWord({ language: targetLanguage, sentence: missedIn, word: row.word });
+    const nextSentenceId = !keeps && fresh && missedIn ? missedIn.id : current;
+
+    return review || nextSentenceId ? [{ nextSentenceId, row }] : [];
+  });
+
+  const reviews = await Promise.all(
+    planned.map(({ nextSentenceId, row }) =>
+      tx.pronunciationReview.upsert({
+        create: {
+          ...schedule,
+          language: targetLanguage,
+          sentenceId: nextSentenceId,
+          userId,
+          userLanguage,
+          wordId: row.id,
+        },
+        update: { ...schedule, sentenceId: nextSentenceId, userLanguage },
+        where: { userWord: { userId, wordId: row.id } },
+      }),
+    ),
+  );
 
   if (orgSlug) {
     await oweFollowUps({
+      db: tx,
       followUps: rows
         .filter(
           (row) =>

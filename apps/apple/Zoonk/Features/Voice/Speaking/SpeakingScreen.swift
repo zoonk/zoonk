@@ -11,7 +11,7 @@ struct SpeakingScreen: View {
       } else {
         StateMessage {
           Label {
-            Text("Speaking practice", tableName: "Voice", comment: "Speaking practice page title")
+            Text("Speaking practice", tableName: "Voice")
           } icon: {
             Image(systemName: "mic")
           }
@@ -25,7 +25,7 @@ struct SpeakingScreen: View {
     }
     .barTitleAfterHero(
       String(
-        localized: "Speaking practice", table: "Voice", comment: "Speaking practice page title"))
+        localized: "Speaking practice", table: "Voice"))
   }
 }
 
@@ -107,11 +107,12 @@ private struct SpeakingPaperView: View {
       Section {
         Label {
           VStack(alignment: .leading, spacing: 2) {
-            Text("Calls are paused", tableName: "Voice", comment: "Calls are off for everyone")
+            Text("Calls are paused", tableName: "Voice")
               .typeStyle(.body.weight(.semibold))
             Text(
               "It's the same for everyone right now. Try again later.", tableName: "Voice",
-              comment: "Calls are paused for everyone"
+              comment:
+                "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
             )
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
@@ -137,14 +138,14 @@ private struct SpeakingPaperView: View {
         }
       }
     } header: {
-      SectionTitle(Text("Tasks", tableName: "Voice", comment: "The speaking paper's tasks"))
+      SectionTitle(Text("Tasks", tableName: "Voice"))
     } footer: {
       SectionFooter {
         VStack(alignment: .leading, spacing: 8) {
           if let source = URL(string: paper.source) {
             Link(destination: source) {
               Text(
-                "Official format", tableName: "Voice", comment: "Link to the exam's official page"
+                "Official format", tableName: "Voice"
               )
               .underline()
             }
@@ -200,18 +201,16 @@ private struct SpeakingPaperView: View {
       if isWriting {
         WritingWait(
           title: Text(
-            "Writing your task", tableName: "Voice", comment: "An exam task's card is being written"
+            "Writing your task", tableName: "Voice"
           ),
           hint: Text(
-            "Your task opens as soon as its card is ready.", tableName: "Voice",
-            comment: "An exam task opens by itself once its card is written"))
+            "Your task opens as soon as its card is ready.", tableName: "Voice"))
       }
 
       if isGated {
         SubscribeGate(
           title: Text(
-            "Speaking practice needs a subscription", tableName: "Voice",
-            comment: "A free learner tried to start an exam speaking task")
+            "Speaking practice needs a subscription", tableName: "Voice")
         )
         .padding(.top, 4)
       }
@@ -238,7 +237,7 @@ private struct SpeakingPaperView: View {
             Button {
               router.open(.conversation(conversationId: lastTry.conversationId))
             } label: {
-              Text("Last result", tableName: "Voice", comment: "Opens a task's last result")
+              Text("Last result", tableName: "Voice")
             }
             .buttonStyle(.outline)
           }
@@ -255,8 +254,7 @@ private struct SpeakingPaperView: View {
       case .failed:
         FailureLine(
           message: LocalizedStringResource(
-            "The task didn't start. Try again in a moment.", table: "Voice",
-            comment: "Starting an exam task failed")
+            "The task didn't start. Try again in a moment.", table: "Voice")
         )
         .typeStyle(.body)
       case .opened, nil:
@@ -270,10 +268,9 @@ private struct SpeakingPaperView: View {
     let role =
       task.role == .partner
       ? String(
-        localized: "With another candidate (AI)", table: "Voice",
-        comment: "Whom the learner talks to")
+        localized: "With another candidate (AI)", table: "Voice")
       : String(
-        localized: "With an examiner (AI)", table: "Voice", comment: "Whom the learner talks to")
+        localized: "With an examiner (AI)", table: "Voice")
 
     var facts = [role, speakingTaskMinutes(min: task.minutes.min, max: task.minutes.max)]
 
@@ -282,7 +279,9 @@ private struct SpeakingPaperView: View {
         String(
           localized:
             "\(ExamPrepTimer.duration(minutes: task.prepMinutes)) to prepare",
-          table: "Voice", comment: "How long the exam gives to prepare"))
+          table: "Voice",
+          comment:
+            "Time the learner gets to prepare before answering a speaking exam task."))
     }
 
     return facts
@@ -293,24 +292,22 @@ private struct SpeakingPaperView: View {
   ) -> String {
     if lastTry.rated == 0 {
       return String(
-        localized: "Last try: no estimate", table: "Voice", comment: "A try without rating")
+        localized: "Last try: no estimate", table: "Voice")
     }
 
     if lastTry.atLevel > 0 {
       return String(
         localized: "Last try: at \(level) on \(lastTry.atLevel) of \(lastTry.rated) criteria",
-        table: "Voice", locale: .appLanguage,
-        comment: "Criteria rated at the exam's level on the last try")
+        table: "Voice", locale: .appLanguage)
     }
 
     return lastTry.nearLevel > 0
       ? String(
         localized: "Last try: near \(level) on \(lastTry.nearLevel) of \(lastTry.rated) criteria",
         table: "Voice",
-        locale: .appLanguage, comment: "Criteria rated near the exam's level on the last try")
+        locale: .appLanguage)
       : String(
-        localized: "Last try: below \(level)", table: "Voice",
-        comment: "Every criterion below the exam's level on the last try")
+        localized: "Last try: below \(level)", table: "Voice")
   }
 
   /// Only on the learner's tap.

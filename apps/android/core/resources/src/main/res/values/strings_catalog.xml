@@ -92,10 +92,6 @@
         <item quantity="one">%1$d chapter</item>
         <item quantity="other">%1$d chapters</item>
     </plurals>
-    <plurals name="catalog_short_lessons">
-        <item quantity="one">%1$d short lesson</item>
-        <item quantity="other">%1$d short lessons</item>
-    </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
     <string name="catalog_level_unwritten">Chapters are ready by the time you reach this level.</string>
     <!-- Marks the chapter (or level) of the next lesson in the learner's plan on the course's outline. -->

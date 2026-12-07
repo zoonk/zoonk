@@ -24,6 +24,7 @@ type MasteryState = "learning" | "mastered" | "new" | "solid";
 type MistakeCause = "gap" | "guess" | "misread" | "time" | "trap";
 type MemoryCategory = "background" | "context" | "goals" | "learning" | "preferences" | "routine";
 type InsightKind = "plan_change" | "tip";
+type SpokenTakeSurface = "lesson" | "replay" | "review";
 type ConversationKind = "checkpoint" | "exam_speaking" | "practice" | "speaking_mock";
 
 type CallEndReason =
@@ -128,6 +129,22 @@ type LearningEvents = {
   };
   "Writing Prompt Wait Viewed": { generation_id: string; surface: "practice" | "mock" };
   "Pronunciation Tip Shown": { skill_id: string | null; target_language: string };
+  "Say It Answered": {
+    assessment_status: "saved" | "noSpeech" | "missedStart" | "slowDown" | "superseded" | "failed";
+    session_id: string;
+    block_kind: "practice" | "review";
+    charged: boolean;
+    fallback_reason: "cantTalk" | "helpRefused" | "noMicrophone" | null;
+    is_correct: boolean | null;
+    mode: "listening" | "spoken";
+    source: "due" | "missed";
+  };
+  /** A spoken take was heard as wrong and held, so the learner can still say they said it right. */
+  "Spoken Verdict Wrong": { surface: SpokenTakeSurface; target_language: string };
+  /** The learner said a held take was right, so it doesn't count. */
+  "Spoken Take Disputed": { surface: SpokenTakeSurface; target_language: string };
+  /** The learner sent a disputed take's recording for the team to listen to. */
+  "Disputed Recording Sent": { surface: SpokenTakeSurface; target_language: string };
   /**
    * Sent by the app once per connection, best effort, however it ended. A reply gap runs from the
    * learner's microphone going quiet to the next character transcript arriving: a proxy for the
@@ -177,6 +194,7 @@ type LearningEvents = {
         suggestion: LessonScreenSuggestion | null;
       }
     | { mock_id: string; scope: "mock" }
+    | { call_id: string; call_kind: ConversationKind; scope: "call" }
     | { scope: "material" };
 };
 
@@ -311,3 +329,11 @@ export type ServerAnalyticsEvent =
 export type TrackEvent = (event: AnalyticsEvent, options?: TrackOptions) => void;
 
 export const INSIGHT_EVENT_KINDS = { planChange: "plan_change", tip: "tip" } as const;
+
+/** A call's kind as its events name it. */
+export const CONVERSATION_EVENT_KINDS = {
+  checkpoint: "checkpoint",
+  examSpeaking: "exam_speaking",
+  practice: "practice",
+  speakingMock: "speaking_mock",
+} as const satisfies Record<string, ConversationKind>;

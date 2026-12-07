@@ -112,7 +112,6 @@
 }
 -->
 <resources>
-    <!-- %1$s is a runtime's name, like Python, JavaScript or SQLite. -->
     <string name="activities_code_runtime_failed">%1$s을(를) 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요.</string>
     <string name="activities_code_run">실행</string>
     <string name="activities_code_run_again">다시 실행</string>
@@ -126,17 +125,13 @@
     <string name="activities_code_run_offline">%1$s 코드를 실행하려면 연결이 필요해요.</string>
     <string name="activities_code_run_failed">코드를 실행하지 못했어요.</string>
     <string name="activities_code_too_long">이 프로그램은 실행하기에 너무 길어요. 줄인 다음 다시 시도해 보세요.</string>
-    <!-- The name of a block of program code, for TalkBack. -->
     <string name="activities_code_code">코드</string>
     <!-- The lines of a program the learner may edit; %1$s lists their numbers, like "2 and 3". -->
     <plurals name="activities_code_edit_lines">
         <item quantity="other">%1$s번 줄을 수정하세요</item>
     </plurals>
-    <!-- A line of code the learner may edit, for TalkBack. -->
     <string name="activities_code_line_yours">직접 수정할 수 있는 %1$d번 줄</string>
-    <!-- What a program printed. -->
     <string name="activities_code_output">출력</string>
-    <!-- The output the program should print. -->
     <string name="activities_code_expected">예상 출력</string>
     <string name="activities_code_run_to_see">출력 결과를 보려면 코드를 실행하세요</string>
     <string name="activities_code_nothing_printed">출력 없음</string>
@@ -151,62 +146,37 @@
     </plurals>
     <string name="activities_code_took_too_long">너무 오래 걸려서 실행이 중지됐어요. 끝나지 않는 반복문이 있나요?</string>
     <string name="activities_code_too_much_output">출력이 너무 많아 실행을 멈췄어요. 끝나지 않는 반복문이 있나요?</string>
-    <!-- The field for a regular expression, for TalkBack. -->
     <string name="activities_code_your_pattern">내 패턴</string>
     <string name="activities_code_your_formula">내 수식</string>
-    <!-- The row of buttons that type regular expression or formula symbols, for TalkBack. -->
     <string name="activities_code_symbols">기호</string>
-    <!-- What the regular expression symbol ^ means, for TalkBack. -->
     <string name="activities_code_snippet_start">텍스트의 시작</string>
-    <!-- What the regular expression symbol $ means, for TalkBack. -->
     <string name="activities_code_snippet_end">텍스트 끝</string>
-    <!-- What the regular expression symbol \d means, for TalkBack. -->
     <string name="activities_code_snippet_digit">숫자 한 자리</string>
-    <!-- What the regular expression symbol \w means, for TalkBack. -->
     <string name="activities_code_snippet_word">글자, 숫자 또는 밑줄 하나</string>
-    <!-- What the regular expression symbol \s means, for TalkBack. -->
     <string name="activities_code_snippet_space">공백 문자 하나</string>
-    <!-- What the regular expression symbol . means, for TalkBack. -->
     <string name="activities_code_snippet_any">문자 하나</string>
-    <!-- What the regular expression brackets [ ] mean, for TalkBack. -->
     <string name="activities_code_snippet_one_of">이 문자 중 하나</string>
-    <!-- What the regular expression braces { } mean, for TalkBack. -->
     <string name="activities_code_snippet_repeat">지정한 횟수만큼 반복</string>
-    <!-- [noun] What the regular expression parentheses ( ) mean, for TalkBack. -->
+    <!-- [noun] A noun on a palette of pattern parts: a group of characters. -->
     <string name="activities_code_snippet_group">그룹</string>
     <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">생략 가능</string>
-    <!-- What the regular expression symbol + means, for TalkBack. -->
     <string name="activities_code_snippet_one_or_more">한 번 이상</string>
-    <!-- What the regular expression symbol * means, for TalkBack. -->
     <string name="activities_code_snippet_zero_or_more">0번 이상</string>
-    <!-- What the regular expression symbol | means, for TalkBack. -->
     <string name="activities_code_snippet_or">또는</string>
-    <!-- The + sign in a formula, for TalkBack. Not "Plus", the subscription's name. -->
     <string name="activities_code_snippet_plus">더하기 기호</string>
-    <!-- The − sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_minus">빼기</string>
-    <!-- The × sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_times">곱하기</string>
-    <!-- The ÷ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_divided_by">나누기</string>
-    <!-- The ^ sign in a formula, for TalkBack. -->
     <string name="activities_code_snippet_power">거듭제곱</string>
-    <!-- Parentheses in a formula, for TalkBack. -->
     <string name="activities_code_snippet_parentheses">소괄호</string>
-    <!-- Example texts the regular expression should match. -->
     <string name="activities_code_should_match">일치해야 하는 예시</string>
     <string name="activities_code_finish_pattern">패턴을 완성하세요</string>
     <string name="activities_code_repeating_group">반복 그룹을 다시 반복하지 마세요</string>
-    <!-- Example texts the regular expression should not match. -->
     <string name="activities_code_should_not_match">일치하면 안 되는 예시</string>
-    <!-- An example text the pattern matches, as it should. -->
     <string name="activities_code_sample_matches">일치함</string>
-    <!-- An example text the pattern doesn't match, as it should. -->
     <string name="activities_code_sample_doesnt_match">일치하지 않음</string>
-    <!-- An example text the pattern should match but doesn't. -->
     <string name="activities_code_sample_no_match">일치하지 않음</string>
-    <!-- An example text the pattern shouldn't match but does. -->
     <string name="activities_code_sample_matched">일치함</string>
     <!-- How many examples of a list pass, like "1 of 3 pass". -->
     <plurals name="activities_code_pass_count">
@@ -235,23 +205,17 @@
     <string name="activities_code_hint_mistake">%1$s:</string>
     <string name="activities_code_pattern_that_works">조건에 맞는 패턴</string>
     <string name="activities_code_formula_that_works">들어맞는 식</string>
-    <!-- Above the SQL query and its field. -->
     <string name="activities_code_query">쿼리</string>
-    <!-- The row of buttons that type SQL words and the tables' names, for TalkBack. -->
     <string name="activities_code_sql_words">SQL 키워드, 테이블, 열</string>
     <plurals name="activities_code_query_timeout">
         <item quantity="other">쿼리 실행 시간이 %d초를 넘어 중단됐어요.</item>
     </plurals>
-    <!-- A query that returned more rows than a lesson's small tables could need, most often by joining tables without saying how they match. -->
     <string name="activities_code_query_too_many_rows">쿼리 결과에 행이 너무 많아요. 조인 조건이 빠졌나요?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="other">%d개의 행</item>
     </plurals>
-    <!-- A database table's name, for TalkBack, like "Table countries". -->
     <string name="activities_code_table_named">%1$s 테이블</string>
-    <!-- A row of the learner's result that the expected result doesn't have, for TalkBack. -->
     <string name="activities_code_row_extra">예상 결과에 없음</string>
-    <!-- A row of the expected result that the learner's result doesn't have, for TalkBack. -->
     <string name="activities_code_row_missing">내 결과에 없음</string>
     <string name="activities_code_no_table">쿼리는 실행됐지만 결과 테이블이 없어요. SELECT로 행을 가져오세요.</string>
     <string name="activities_code_result_no_rows">결과에 행 없음</string>
@@ -265,30 +229,21 @@
     <string name="activities_code_badge_step_through">한 단계씩 실행하기</string>
     <string name="activities_code_step_back">이전 단계</string>
     <string name="activities_code_step_forward">다음 단계</string>
-    <!-- Where a code trace stands before any line ran. -->
     <string name="activities_code_before_first_line">첫 줄 실행 전</string>
-    <!-- Where a code trace stands, like "Step 2 of 4". -->
     <string name="activities_code_step_of">%1$d단계, 전체 %2$d단계</string>
     <!-- The line of code that just ran, for TalkBack. -->
     <string name="activities_code_current_line">방금 실행한 줄</string>
-    <!-- The variables a code trace watches, for TalkBack. -->
     <string name="activities_code_variables">변수</string>
     <!-- A variable's value before the step that changed it, shown before its new value, like "3 →". -->
     <string name="activities_code_value_was">%1$s →</string>
-    <!-- A variable with no value yet. -->
     <string name="activities_code_not_set">값 없음</string>
     <string name="activities_code_predict_first">먼저 예상해 보세요. 그다음 한 단계 진행해 결과를 확인해 보세요.</string>
     <string name="activities_code_step_to_see">다음 단계로 넘어가 예상이 맞는지 확인해 보세요.</string>
-    <!-- Under a code trace whose predictions aren't all made yet. -->
     <string name="activities_code_predict_ahead">값을 예상해 볼 수 있도록 잠시 멈출게요.</string>
     <string name="activities_code_whole_run">실행이 모두 끝났어요. 준비가 되면 예상이 맞는지 확인하세요.</string>
-    <!-- At the last step of a code trace shown to explore, with nothing to predict. -->
     <string name="activities_code_whole_run_explored">실행이 모두 끝났어요.</string>
-    <!-- The learner's predictions of a code trace's values, for TalkBack. -->
     <string name="activities_code_your_predictions">내 예상</string>
-    <!-- A right prediction, like "You said 6, and it was." -->
     <string name="activities_code_you_said_right">예상대로 %1$s(이)가 나왔어요.</string>
-    <!-- A wrong prediction and the real value, like "You said 5; it was 6." -->
     <string name="activities_code_you_said_wrong">%1$s(으)로 예상했지만, 실제로는 %2$s(이)가 나왔어요.</string>
     <plurals name="activities_code_runner_explore_summary">
         <item quantity="other">%1$s 프로그램은 %2$d줄로 되어 있어요. 실행해서 무엇이 출력되는지 확인해 보세요.</item>

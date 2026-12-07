@@ -35,7 +35,7 @@
   "questions_place_right": "2d6591776863ba1f10e3a9c650048aa902369ca1273f9554641f9f0e95c37865",
   "questions_place_wrong": "18005a2a4785490f44b18695ab10b044a9fcb395bbf14da550abc4cdb8382be0",
   "questions_placement_note": "3b720a2c33b6e6e97a45e0d54dd9a16a53c67f0d74e547d14e8299c0cb8175d3",
-  "questions_quoted_source": "07f914c433375dbf4c773b61576c3a5ac3bc9d8a292d45392a613c515500adb9",
+  "questions_quoted_source": "27675a50128a60222f68fd273bd3e680a96334e06de7c1f93c6dea7046b70e87",
   "questions_read_again": "328760e123c7fd4730cda8be468b086bf396618a51c6538d583a2695165a2c61",
   "questions_result": "49d4d62ad386d6ad4eb88d796647ecc46cb397ff50c7a164f9271054f91c21d7",
   "questions_right": "a6de96fdc470204f67467381174840309f3834b80e36ed6459f8f034fc2a59cf",
@@ -96,7 +96,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_left_blank">En blanco</string>
     <string name="questions_dont_know_yet">Aún no lo sé</string>
     <string name="questions_right_answer">Respuesta correcta: %1$s</string>
-    <!-- Names the last line of a worked solution for TalkBack, read before it as in "Result: x = 4". -->
     <string name="questions_result">Resultado</string>
     <!-- Always several: one fixed mistake reads questions_mistake_fixed. -->
     <plurals name="questions_mistakes_fixed">
@@ -111,7 +110,6 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Pregunta %1$d de %2$d sobre esta gráfica</string>
     <string name="questions_set_place_text">Pregunta %1$d de %2$d sobre este texto</string>
     <string name="questions_placement_note">Afinando tu plan. Aquí, las respuestas incorrectas nunca se guardan como errores.</string>
-    <!-- %1$s names the exam and year the question was printed in. -->
     <string name="questions_quoted_source">Pregunta de un examen anterior · %1$s</string>
     <string name="questions_drill_spot_the_trap">Aquí hay una trampa. Encuéntrala antes de responder.</string>
     <string name="questions_drill_no_guessing">Responde solo si no tienes dudas. Está bien decir que tienes dudas.</string>

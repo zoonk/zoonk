@@ -5,13 +5,13 @@
     <string name="practice_continue">Continue</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Finish</string>
+    <string name="practice_leave_saved">Leave. Your answers are saved.</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Next</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Finish with these answers</string>
     <string name="practice_undo">Undo</string>
     <string name="practice_undo_failed">That didn\'t save. Try again.</string>
-    <!-- Where the learner is in a test, such as "3 of 10". -->
     <string name="practice_count">%1$d of %2$d</string>
     <string name="practice_try_again">Try again</string>
     <string name="practice_finish_ready_title">Nothing left to answer</string>
@@ -27,7 +27,6 @@
         <item quantity="one">%d wrong</item>
         <item quantity="other">%d wrong</item>
     </plurals>
-    <!-- Right answers minus wrong ones, which can be negative. -->
     <string name="practice_net">net %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>

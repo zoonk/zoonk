@@ -13,6 +13,7 @@
   "study_block_skip_lesson": "13d5ced98ad51edda2d0583df5eedf3727df95d44ba34822243404935a13b5a0",
   "study_block_skip_practice": "7bc104a91a03d8eff2d741c60eceeeb4057789963a4488efc4a379033f1c9564",
   "study_block_skip_review": "93e8203f4ec0becc45751b7ec586d6215b9ede3ceb30d115c75111141c0198d7",
+  "study_block_skip_unit_call": "c2bcdc31a94afde63a54f213fecfe27df565875db38c249eb6cf263e0e54ee0b",
   "study_block_skip_writing": "5c1db539f1a68e475f27196dc42ece4a853bf034137d1a7e212d7197f27c88b4",
   "today_add_to_today": "c43eecd9359376950b7ea76cb3969219850b8cd05dbd63676a116425e265b2fd",
   "today_adjust_your_plan": "4ab254677122e8ee9843e1946820b34bdb5f65a6471be7df0846b0b283172bb9",
@@ -364,6 +365,8 @@
     <string name="study_block_skip_review">Diese Wiederholung heute überspringen</string>
     <!-- A menu item that takes a writing exercise, or an exam's written answer, off today's study plan. -->
     <string name="study_block_skip_writing">Diese Schreibaufgabe heute überspringen</string>
+    <!-- A menu item that skips the short live call after a unit. It doesn't come back another day. -->
+    <string name="study_block_skip_unit_call">Gespräch überspringen</string>
     <string name="study_block_put_back">Heute wieder einplanen</string>
     <string name="today_step_more_options">Weitere Optionen für %1$s</string>
     <string name="today_nothing_left">Für heute ist nichts mehr übrig</string>
