@@ -87,10 +87,11 @@ export type CreateGoalsOutcome =
   | { status: "failed" }
   | ({ status: "limitReached" } & GoalLimit);
 
+/** `refused`: the server won't take that answer as sent; `failed`: it didn't get it, so sending again can work. */
 export type AnswerOutcome =
   | { onboarding: OnboardingView; status: "saved" }
   | { goals: number; minutes: number; status: "dayTooShort" }
-  | { status: "failed" };
+  | { status: "failed" | "refused" };
 
 export type WaitlistOutcome = "failed" | "joined" | "signInRequired";
 

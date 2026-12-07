@@ -10,7 +10,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { getString } from "@zoonk/utils/json";
 import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { LearnLink } from "../../learn-link";
 import { useExclusiveLabels } from "../../profile-questions/profile-body-parts";
 import {
@@ -57,14 +57,9 @@ function initialDraft({
   return draft;
 }
 
-/**
- * Saving first keeps the lesson's link as the way in: once the answer is saved, the same click
- * goes through.
- */
-function LessonOffer({ answer, href }: { answer: (() => Promise<boolean>) | null; href: string }) {
+/** The answer on screen goes out as the lesson opens: answers save behind the screen. */
+function LessonOffer({ answer, href }: { answer: (() => void) | null; href: string }) {
   const t = useExtracted();
-  const link = useRef<HTMLAnchorElement>(null);
-  const saved = useRef(false);
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -76,21 +71,7 @@ function LessonOffer({ answer, href }: { answer: (() => Promise<boolean>) | null
         )}
         href={href}
         lessonWritten
-        onClick={(event) => {
-          if (!answer || saved.current) {
-            return;
-          }
-
-          event.preventDefault();
-
-          void answer().then((ok) => {
-            if (ok) {
-              saved.current = true;
-              link.current?.click();
-            }
-          });
-        }}
-        ref={link}
+        onClick={() => answer?.()}
       >
         {t("Start")}
         <ChevronRightIcon aria-hidden="true" data-icon="inline-end" />
@@ -143,7 +124,9 @@ function ProfileStep({
     <StepForm
       canContinue={input !== null}
       description={description}
-      notice={lessonHref && <LessonOffer answer={input ? send : null} href={lessonHref} />}
+      notice={
+        lessonHref && <LessonOffer answer={input ? () => void send() : null} href={lessonHref} />
+      }
       onContinue={() => void send()}
       onSkip={() => {
         onConditions([]);

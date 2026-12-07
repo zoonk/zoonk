@@ -21,6 +21,7 @@ import {
 import { OnboardingScreenPage, OnboardingSectionFrame } from "./onboarding-page";
 import { useOnboardingRail } from "./onboarding-rail";
 import { OnboardingTaskScreen } from "./onboarding-task";
+import { useStaleTapCapture } from "./stale-tap-guard";
 import { PlanStartNotice, usePlanStartFailure } from "./steps/plan-start-notice";
 
 export { OnboardingEmbedded, OnboardingPage, OnboardingTask } from "./onboarding-host";
@@ -260,11 +261,13 @@ export function OnboardingActions({ children, ...props }: ActionsProps) {
 export function OnboardingBottomBar({ children, failed = false, note }: ActionsProps) {
   const { failure } = useOnboardingScreen();
   const planFailure = usePlanStartFailure();
+  const staleTap = useStaleTapCapture();
   const said = failure || failed || note || planFailure;
   const Bar = useOnboardingHost()?.kind === "task" ? TaskActionBar : BottomBar;
 
   return (
     <Bar
+      {...staleTap}
       note={
         said && (
           <div className="flex flex-col gap-2">

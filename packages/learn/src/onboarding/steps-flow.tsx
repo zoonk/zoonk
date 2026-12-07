@@ -3,28 +3,29 @@
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-contract";
 import {
   type OnboardingAnswerInput,
-  type OnboardingStep,
   type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
-import { ChangeSaveError } from "../_components/save-error";
+import { type ReactNode, useEffect, useState, useTransition } from "react";
+import { AnswersSaveError, ChangeSaveError } from "../_components/save-error";
 import { useFormatDuration } from "../_utils/time-format";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
 import { type PlanActions } from "../plan/plan-context";
 import {
+  type DayTooShort,
   type FlowState,
-  applyAnswer,
-  getAnsweredScreens,
+  getStepsAhead,
+  goBack,
   isStepScreen,
+  isWaitingForAnswers,
   openStep,
 } from "./_utils/answered-step";
+import { AnswersWait } from "./answers-wait";
 import {
-  type AnswerOutcome,
   type OnboardingActions,
   type OnboardingNavigation,
   type OnboardingRoutes,
@@ -38,16 +39,15 @@ import { FirstLessonReadContext } from "./onboarding-host";
 import { OnboardingRailProvider } from "./onboarding-rail";
 import { OnboardingStepScreen } from "./onboarding-step-screen";
 import { PlanReceipt } from "./plan-receipt";
+import { StaleTapGuard } from "./stale-tap-guard";
 import { StepsBarEnd } from "./start-over-menu";
 import { PlanStartNoticeProvider } from "./steps/plan-start-notice";
 import { useProfileStepState } from "./steps/profile-step";
+import { EVERY_DAY } from "./steps/study-week";
 import { type ScheduleDraft } from "./steps/use-schedule";
 import { getFirstLesson, isRunStopped } from "./steps/wait-run";
+import { useAnswerQueue } from "./use-answer-queue";
 import { useFocusTitleOnNewScreen } from "./use-focus-title";
-
-type DayTooShort = Omit<Extract<AnswerOutcome, { status: "dayTooShort" }>, "status">;
-
-type Failed = { dayTooShort: DayTooShort | null; step: OnboardingStep };
 
 function DayTooShortWords({ goals, minutes }: DayTooShort) {
   const t = useExtracted();
@@ -59,7 +59,7 @@ function DayTooShortWords({ goals, minutes }: DayTooShort) {
   );
 }
 
-function StepSaveError({ dayTooShort }: Pick<Failed, "dayTooShort">) {
+function StepSaveError({ dayTooShort }: { dayTooShort: DayTooShort | null }) {
   return <ChangeSaveError>{dayTooShort && <DayTooShortWords {...dayTooShort} />}</ChangeSaveError>;
 }
 
@@ -149,6 +149,76 @@ function StepsFlowFrame({
   );
 }
 
+/** A refused time answer comes back with the minutes and days it sent; else what a date change kept. */
+function pickScheduleDraft({
+  kept,
+  state,
+}: {
+  kept: ScheduleDraft | null;
+  state: FlowState;
+}): ScheduleDraft | null {
+  const input = state.queue.refused?.input;
+
+  if (input?.question !== "schedule") {
+    return kept;
+  }
+
+  return {
+    days: input.studyDays ?? [...EVERY_DAY],
+    picked: input.dailyMinutes,
+    weekendOn: input.weekendMinutes !== undefined,
+    weekendPicked: input.weekendMinutes ?? null,
+  };
+}
+
+/** Start over drops the answers still on their way, then sets the goals aside. */
+function useStartOver({
+  actions,
+  dropAnswers,
+  goalIds,
+  navigation,
+}: {
+  actions: Pick<OnboardingActions, "startOver">;
+  dropAnswers: () => void;
+  goalIds: string[];
+  navigation: Pick<OnboardingNavigation, "toStart">;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+
+  const startOver = () => {
+    setFailed(false);
+    dropAnswers();
+
+    startTransition(async () => {
+      const { error } = await safeAsync(() => actions.startOver(goalIds));
+
+      if (error) {
+        setFailed(true);
+        return;
+      }
+
+      navigation.toStart();
+    });
+  };
+
+  return { clearFailure: () => setFailed(false), failed, pending, startOver };
+}
+
+function StepFailure({ onRetry, state }: { onRetry: () => void; state: FlowState }) {
+  const { failed, failures, refused } = state.queue;
+
+  if (failed) {
+    return <AnswersSaveError failures={failures} onRetry={onRetry} />;
+  }
+
+  if (refused?.step === state.current) {
+    return <StepSaveError dayTooShort={refused.dayTooShort} />;
+  }
+
+  return null;
+}
+
 export function StepsFlow({
   actions,
   buddy,
@@ -160,73 +230,30 @@ export function StepsFlow({
   planActions,
   routes,
 }: StepsFlowProps) {
-  const [isPending, startTransition] = useTransition();
-  const [failed, setFailed] = useState<Failed | null>(null);
+  const queue = useAnswerQueue({ actions, navigation, onboarding });
+  const { setState, state } = queue;
   const [scheduleDraft, setScheduleDraft] = useState<ScheduleDraft | null>(null);
+
+  const restart = useStartOver({
+    actions,
+    dropAnswers: queue.dropAnswers,
+    goalIds: state.view.goalIds,
+    navigation,
+  });
 
   // Current only when the page opened on the plan; after the steps the reveal reads it fresh.
   const pagePlan = (onboarding.steps[0] ?? "plan") === "plan" ? initialPlan : null;
 
-  const [state, setState] = useState<FlowState>(() => ({
-    current: onboarding.steps[0] ?? "plan",
-    history: getAnsweredScreens(onboarding),
-    view: onboarding,
-  }));
+  // What the learner sees ahead: the steps whose answers are on their way are behind them.
+  const shown: FlowState = { ...state, view: { ...state.view, steps: getStepsAhead(state) } };
+  const waitingOnAnswer = state.queue.waitingOn !== null && !state.queue.failed;
 
-  // One answer saves at a time, so a pick that moves on by itself and a Continue never save twice.
-  const saving = useRef(false);
-
-  // While the request is open every screen waits; once it answers, only the screen that sent it
-  // waits for the refresh, so the next one answers at once.
-  const [sending, setSending] = useState<{ open: boolean; step: OnboardingStep } | null>(null);
-
-  /** Resolves whether the answer saved; `quiet` leaves saying a failure to the caller. */
-  const answer = (input: OnboardingAnswerInput, { quiet = false } = {}) =>
-    new Promise<boolean>((resolve) => {
-      if (saving.current) {
-        resolve(false);
-        return;
-      }
-
-      saving.current = true;
-      const step = state.current;
-      setSending({ open: true, step });
-
-      setFailed(null);
-
-      startTransition(async () => {
-        // A save that fails, even by throwing, keeps the learner here with what they picked.
-        const { data: outcome } = await safeAsync(() =>
-          actions.answer({ goalId: state.view.goal.id, input }),
-        );
-
-        saving.current = false;
-        setSending({ open: false, step });
-
-        if (!outcome || outcome.status !== "saved") {
-          if (!quiet) {
-            setFailed({
-              dayTooShort:
-                outcome?.status === "dayTooShort"
-                  ? { goals: outcome.goals, minutes: outcome.minutes }
-                  : null,
-              step,
-            });
-          }
-
-          resolve(false);
-          return;
-        }
-
-        // "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal's page.
-        if (outcome.onboarding.goal.id !== state.view.goal.id) {
-          navigation.replaceSteps(outcome.onboarding.goal.id);
-        }
-
-        setState((previous) => applyAnswer({ state: previous, step, view: outcome.onboarding }));
-        resolve(true);
-      });
-    });
+  /** The screen moves on with the answer; it always took, so callers that wait for it go on at once. */
+  const answer = (input: OnboardingAnswerInput) => {
+    restart.clearFailure();
+    queue.answer(input);
+    return Promise.resolve(true);
+  };
 
   const back = () => {
     // What the time screen kept for a date change is stale once the learner leaves it by Back.
@@ -234,11 +261,7 @@ export function StepsFlow({
       setScheduleDraft(null);
     }
 
-    setState((previous) => ({
-      ...previous,
-      current: previous.history.at(-1) ?? previous.current,
-      history: previous.history.slice(0, -1),
-    }));
+    setState(goBack);
   };
 
   const changeDate = (draft: ScheduleDraft) => {
@@ -246,77 +269,68 @@ export function StepsFlow({
     setState((previous) => openStep({ state: previous, step: "targetDate" }));
   };
 
-  const startOver = () => {
-    const step = state.current;
-    setSending({ open: true, step });
-    setFailed(null);
-
-    startTransition(async () => {
-      const { error } = await safeAsync(() => actions.startOver(state.view.goalIds));
-
-      if (error) {
-        setSending({ open: false, step });
-        setFailed({ dayTooShort: null, step });
-        return;
-      }
-
-      navigation.toStart();
-    });
-  };
-
   const isPlan = state.current === "plan";
   const isProfile = isProfileQuestion(state.current);
   const showDots = isStepScreen(state.current) || isProfile;
-  const profile = useProfileStepState(state);
+  const profile = useProfileStepState(shown);
   useFocusTitleOnNewScreen(state.current);
 
   return (
     <StepsFlowFrame actions={actions} generation={generation} setState={setState} state={state}>
-      <OnboardingFrame
-        bar={{
-          end: isPlan ? null : (
-            <StepsBarEnd
-              canSkipAll={profile.progress?.canSkipAll ?? false}
-              disabled={isPending}
-              onSkipProfile={(forever) => void answer({ forever, question: "skipProfile" })}
-              profile={isProfile}
-              onStartOver={startOver}
-            />
-          ),
-          middle: stepBarProgress(state),
-          // Answers change in "Adjust" now, not by going back through the questions.
-          onBack: state.history.length > 0 && !isPlan ? back : undefined,
-        }}
-        failure={
-          failed?.step === state.current && <StepSaveError dayTooShort={failed.dayTooShort} />
-        }
-      >
-        {/* Placement follows the run itself, so only the questions say it stopped. */}
-        <PlanStartNoticeProvider
-          run={showDots && state.current !== "placement" ? generation : null}
+      <StaleTapGuard screen={state.current}>
+        <OnboardingFrame
+          bar={{
+            end: isPlan ? null : (
+              <StepsBarEnd
+                canSkipAll={profile.progress?.canSkipAll ?? false}
+                disabled={restart.pending || waitingOnAnswer}
+                onSkipProfile={(forever) => void answer({ forever, question: "skipProfile" })}
+                profile={isProfile}
+                onStartOver={restart.startOver}
+              />
+            ),
+            middle: stepBarProgress(shown),
+            // Answers change in "Adjust" now, not by going back through the questions.
+            onBack: state.history.length > 0 && !isPlan && !waitingOnAnswer ? back : undefined,
+          }}
+          failure={
+            restart.failed ? (
+              <StepSaveError dayTooShort={null} />
+            ) : (
+              <StepFailure onRetry={queue.retry} state={state} />
+            )
+          }
         >
-          <OnboardingStepScreen
-            actions={actions}
-            isGuest={isGuest}
-            onAnswer={answer}
-            onPlacementDone={(attemptId) =>
-              answer({ attemptId, question: "placement" }, { quiet: true })
-            }
-            onViewChange={(view) => setState((previous) => ({ ...previous, view }))}
-            pending={
-              isPending && sending !== null && (sending.open || sending.step === state.current)
-            }
-            plan={{ buddy, initialPlan: pagePlan, planActions }}
-            profile={profile}
-            routes={routes}
-            run={generation}
-            schedule={{ draft: scheduleDraft, onChangeDate: changeDate }}
-            step={state.current}
-            toToday={navigation.toToday}
-            view={state.view}
-          />
-        </PlanStartNoticeProvider>
-      </OnboardingFrame>
+          {/* Placement follows the run itself, so only the questions say it stopped. */}
+          <PlanStartNoticeProvider
+            run={showDots && state.current !== "placement" ? generation : null}
+          >
+            {isWaitingForAnswers(state) ? (
+              <AnswersWait failed={state.queue.failed} onRetry={queue.retry} />
+            ) : (
+              <OnboardingStepScreen
+                actions={actions}
+                isGuest={isGuest}
+                onAnswer={answer}
+                onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
+                onViewChange={(view) => setState((previous) => ({ ...previous, view }))}
+                pending={waitingOnAnswer || restart.pending}
+                plan={{ buddy, initialPlan: pagePlan, planActions }}
+                profile={profile}
+                routes={routes}
+                run={generation}
+                schedule={{
+                  draft: pickScheduleDraft({ kept: scheduleDraft, state }),
+                  onChangeDate: changeDate,
+                }}
+                step={state.current}
+                toToday={navigation.toToday}
+                view={shown.view}
+              />
+            )}
+          </PlanStartNoticeProvider>
+        </OnboardingFrame>
+      </StaleTapGuard>
     </StepsFlowFrame>
   );
 }
