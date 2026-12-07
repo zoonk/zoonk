@@ -1,4 +1,5 @@
 import { toWarmUpCards } from "@zoonk/ai/tasks/warm-up/warm-up-cards";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type PrismaClient } from "../../../generated/prisma/client";
 import { daysFrom, localDayFrom } from "../_utils/dates";
 import { localizeObject, localizeText } from "../_utils/localize";
@@ -9,7 +10,6 @@ import { type CourseLookup } from "./course-lookup";
 import { buildPlanGraph, itemLessonKeys } from "./plan-graph";
 import { type SeedGoal, type SeedLearner, type SeedPlanItem } from "./types";
 
-const DAYS_PER_WEEK = 7;
 const SUNDAY = 0;
 
 /**

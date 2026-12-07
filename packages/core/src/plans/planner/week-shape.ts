@@ -1,6 +1,7 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+
 const SUNDAY = 0;
 const SATURDAY = 6;
-const DAYS_PER_WEEK = 7;
 const WEEKEND = [SUNDAY, SATURDAY];
 
 const WEEKDAYS = Array.from({ length: DAYS_PER_WEEK }, (_, day) => day).filter(

@@ -32,6 +32,38 @@ struct APIRequestMiddleware: ClientMiddleware {
   }
 }
 
+/// A response that names base maps arrives with their drawings loaded or failed, so what it shows
+/// is laid out once (`BaseMapStore`).
+struct BaseMapMiddleware: ClientMiddleware {
+  let requests: BaseMapRequests
+
+  func intercept(
+    _ request: HTTPRequest,
+    body: HTTPBody?,
+    baseURL: URL,
+    operationID: String,
+    next:
+      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    let (response, responseBody) = try await next(request, body, baseURL)
+
+    guard operationID != "getBaseMap", response.status == .ok, let responseBody,
+      response.headerFields[.contentType]?.hasPrefix("application/json") == true
+    else {
+      return (response, responseBody)
+    }
+
+    let data = try await Data(collecting: responseBody, upTo: .max)
+    let ids = BaseMapRequests.named(in: data)
+
+    if !ids.isEmpty {
+      await requests.load(ids)
+    }
+
+    return (response, HTTPBody(data))
+  }
+}
+
 /// Hears a response's `Date`, the server's clock as it answered, as this device's clock minus it.
 struct ServerClockMiddleware: ClientMiddleware {
   let heard: @Sendable (TimeInterval) -> Void
@@ -98,6 +130,28 @@ struct ExplicitNullMiddleware: ClientMiddleware {
     }
 
     return object
+  }
+}
+
+/// For a header the generated client would percent-encode, such as an ETag's quotes.
+struct HeaderFieldsMiddleware: ClientMiddleware {
+  let fields: HTTPFields
+
+  func intercept(
+    _ request: HTTPRequest,
+    body: HTTPBody?,
+    baseURL: URL,
+    operationID: String,
+    next:
+      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    var request = request
+
+    for field in fields {
+      request.headerFields[field.name] = field.value
+    }
+
+    return try await next(request, body, baseURL)
   }
 }
 

@@ -1,7 +1,7 @@
 import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
+import { clamp } from "@zoonk/utils/clamp";
 import { type NumericDomain } from "@zoonk/utils/plot-scale";
 import { binomialCount, seededRandom, standardNormal } from "@zoonk/utils/seeded-random";
-import { clamp } from "../_utils/snap-value";
 
 export type Population = Extract<
   ActivityContentFor<"randomSimulation">["fields"],

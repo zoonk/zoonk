@@ -1,7 +1,5 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { toStudiedMinutes } from "../sessions/daily-goal";
-
-const DAYS_PER_WEEK = 7;
 
 const MIN_TURNAROUND_GAIN = 0.2;
 
@@ -22,7 +20,7 @@ export function summarizeWeek({
   days: readonly RecapDay[];
   weekStart: Date;
 }): WeekNumbers {
-  const end = weekStart.getTime() + DAYS_PER_WEEK * MS_PER_DAY;
+  const end = weekStart.getTime() + MS_PER_WEEK;
 
   const inWeek = days.filter(
     (day) => day.date.getTime() >= weekStart.getTime() && day.date.getTime() < end,

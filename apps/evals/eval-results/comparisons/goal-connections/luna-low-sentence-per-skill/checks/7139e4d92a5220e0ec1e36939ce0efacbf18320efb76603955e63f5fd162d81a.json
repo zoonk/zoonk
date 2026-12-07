@@ -1,0 +1,11 @@
+{
+  "caseId": "en-antibiotics-uti-pregnancy",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 12,
+  "problems": [],
+  "run": 2,
+  "side": "challenger",
+  "total": 12
+}

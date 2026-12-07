@@ -11,7 +11,7 @@ import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { writtenVisualSchema } from "../visuals/visual-schema";
 import { type ItemExamFormat } from "./generate-items";
-import { withItemRules, withPlotRule } from "./item-rules";
+import { withItemRules, withVisualRules } from "./item-rules";
 import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
 import { formatPastQuestions } from "./past-question-lines";
@@ -154,7 +154,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
 
   // The questions share the stimulus's chart; the prompt's own rules describe it.
   const setPrompt = selectPromptVariants({
-    template: withPlotRule(taskPrompt),
+    template: withVisualRules(taskPrompt),
     variants: {
       data: Boolean(params.data?.length),
       noData: !params.data?.length,

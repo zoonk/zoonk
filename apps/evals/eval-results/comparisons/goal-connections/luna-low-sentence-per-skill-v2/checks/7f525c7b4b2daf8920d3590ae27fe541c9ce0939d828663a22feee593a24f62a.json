@@ -1,0 +1,11 @@
+{
+  "caseId": "pt-anemia-insuficiencia-cardiaca",
+  "costUsd": 0,
+  "criteria": [],
+  "name": "code checks",
+  "passed": 26,
+  "problems": [],
+  "run": 2,
+  "side": "incumbent",
+  "total": 26
+}

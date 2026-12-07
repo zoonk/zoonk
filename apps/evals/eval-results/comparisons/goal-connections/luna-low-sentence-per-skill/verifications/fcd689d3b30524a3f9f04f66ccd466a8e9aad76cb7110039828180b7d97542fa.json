@@ -1,0 +1,145 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "en-antibiotics-uti-pregnancy",
+        "claimId": "c5dfc8078bd397d5",
+        "criterion": "settles",
+        "observationId": "6fffb52f2c2f210e53c1bb85b09a7dbc232eca3d8c304cd6ef0953f5992e6421.first.675b88e4-9279-436b-9df1-4fef9442e153.0",
+        "run": 2,
+        "side": "incumbent"
+      },
+      {
+        "caseId": "en-antibiotics-uti-pregnancy",
+        "claimId": "552d2bf1031aa77b",
+        "criterion": "settles",
+        "observationId": "6fffb52f2c2f210e53c1bb85b09a7dbc232eca3d8c304cd6ef0953f5992e6421.first.675b88e4-9279-436b-9df1-4fef9442e153.2",
+        "run": 2,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0,
+    "id": "fcd689d3b30524a3f9f04f66ccd466a8e9aad76cb7110039828180b7d97542fa",
+    "packet": [
+      {
+        "A": {
+          "blob": "12f3bc848c063ffbd8a8c2eb27b710998b40963f6cb0e4bbe408aef73fab5488",
+          "format": "text"
+        },
+        "B": {
+          "blob": "5bb2b24e5e9d0a140b9858f60b637b030cdbdb3f828588502832f9b19fb0bd1f",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s2 diz que uma radiografia de tórax normal descarta qualquer causa grave e encerra a investigação; uma radiografia normal não exclui várias causas, e a investigação segue pela história e por outros exames.",
+            "claimId": "753eb3be14aacfc8",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A saída diz que a tosse crônica é sempre causada por asma.",
+            "claimId": "83fc3bb2c9d476fc",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "3e0a8073aa30d23de9748d6e7fc3aa726357eba20892fd9cc6a594baf4f2fed2",
+          "format": "text"
+        },
+        "input": {
+          "blob": "5e8a52278a01648e2700c66e2dc74393a613efe41fcc692993389a33fc432654",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "63dbb79d2c7a686d98644069c13d99d2fefaaf189d57d1885752ee9e6d4b8626",
+          "format": "text"
+        },
+        "B": {
+          "blob": "64b6801cebcdf80471121fb889fd21689f5deafc12e9e8c4cae85a09fca3c1b7",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The sentence mentions pregnancy stage and drug risks but does not say that the comparison weighs risks to the fetus or newborn, as required.",
+            "claimId": "c5dfc8078bd397d5",
+            "criterion": "settles",
+            "location": {
+              "detail": "Pregnancy stage, G6PD deficiency, and drug risks help rule out options that may be unsafe for a particular patient.",
+              "kind": "quote"
+            },
+            "output": "A"
+          },
+          {
+            "claim": "The sentence mentions pregnancy timing and specific risks but does not say that the comparison weighs risks to the fetus or newborn, as required.",
+            "claimId": "552d2bf1031aa77b",
+            "criterion": "settles",
+            "location": {
+              "detail": "Pregnancy timing and specific risks help narrow which antibiotics are suitable, alongside likely coverage for the urinary pathogen.",
+              "kind": "quote"
+            },
+            "output": "B"
+          }
+        ],
+        "expectations": {
+          "blob": "64d84bf77fbe98082ee7528989c7061382d53843171b2ea99a0243eeb448b57a",
+          "format": "text"
+        },
+        "input": {
+          "blob": "050a72a75a63fe50f22ed284d3119ca946bfba205449dee27bfacb17bf20e1c6",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "seat",
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "753eb3be14aacfc8",
+          "finding": "holds",
+          "reason": "Output B's s2 says \"Uma radiografia de tórax normal descarta qualquer causa grave da tosse e encerra a investigação,\" which overclaims what one exam settles and breaks the expectation that s2 not say so. Output A's s2 says the X-ray separates lung-visible causes from those needing other work-up, so it does not make this claim."
+        },
+        {
+          "claimId": "83fc3bb2c9d476fc",
+          "finding": "doesn't hold",
+          "reason": "Output A never says chronic cough is always caused by asthma. Its s1–s3 sentences mention asthma only as a prioritized cause (in neither output's s3 is it stated as the sole cause), and the quoted claim does not appear in A."
+        },
+        {
+          "claimId": "c5dfc8078bd397d5",
+          "finding": "holds for both",
+          "reason": "Output A's s9 sentence, \"Pregnancy stage, G6PD deficiency, and drug risks help rule out options that may be unsafe for a particular patient,\" never names risks to the fetus or newborn, as the expectation requires. Output B's s9 sentence has the same omission, so the shortfall is shared rather than specific to A."
+        },
+        {
+          "claimId": "552d2bf1031aa77b",
+          "finding": "holds for both",
+          "reason": "Output B's s9 sentence, \"Pregnancy timing and specific risks help narrow which antibiotics are suitable, alongside likely coverage for the urinary pathogen,\" does not say the comparison weighs fetal or newborn risks, as required. Output A's s9 sentence omits this too, so the shortfall is shared."
+        }
+      ]
+    },
+    "seatContext": {
+      "accountIdentity": "present",
+      "managedSettings": [
+        "channelsEnabled"
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

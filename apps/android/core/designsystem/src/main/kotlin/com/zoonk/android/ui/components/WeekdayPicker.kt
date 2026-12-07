@@ -24,10 +24,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import com.zoonk.android.ui.format.DAYS_PER_WEEK
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.planWeekday
 import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.theme.disabledEmphasis
-import java.time.DayOfWeek
 
 /**
  * Main's `WeekdayToggle` row: the week's seven days, Monday to Sunday as the plan's week runs in every language,
@@ -78,7 +79,7 @@ private fun DayToggle(
     size: androidx.compose.ui.unit.Dp,
 ) {
     val names = weekdayNames(currentLocale())
-    val day = DayOfWeek.of(if (weekday == 0) DAYS_PER_WEEK else weekday)
+    val day = planWeekday(weekday)
 
     // The tap reaches past a small circle to the 48dp a finger needs.
     Box(
@@ -100,7 +101,7 @@ private fun DayCircle(
     size: androidx.compose.ui.unit.Dp,
 ) {
     val names = weekdayNames(currentLocale())
-    val day = DayOfWeek.of(if (weekday == 0) DAYS_PER_WEEK else weekday)
+    val day = planWeekday(weekday)
     val colors = MaterialTheme.colorScheme
     val ink = if (on) colors.surface else colors.onSurfaceVariant
     val fill = colors.onSurface
@@ -124,7 +125,6 @@ private fun DayCircle(
     }
 }
 
-private const val DAYS_PER_WEEK = 7
 private val MONDAY_TO_SUNDAY = listOf(1, 2, 3, 4, 5, 6, 0)
 
 /** Main's `max-w-sm`. */

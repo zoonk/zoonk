@@ -1,0 +1,17 @@
+{
+  "caseId": "pt-anemia-insuficiencia-cardiaca",
+  "costUsd": 0,
+  "criteria": [
+    "settles"
+  ],
+  "name": "code checks",
+  "passed": 23,
+  "problems": [
+    "s1: null, though s4, s5 build on it",
+    "s2: left out",
+    "s3: left out"
+  ],
+  "run": 1,
+  "side": "incumbent",
+  "total": 26
+}

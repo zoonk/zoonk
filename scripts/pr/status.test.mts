@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
 import { type PrFacts } from "./pr-facts.mts";
-import { opensWithOutcome, prProgress } from "./status.mts";
+import { opensWithOutcome, prProgress, reviewGrowthNote } from "./status.mts";
 
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
+    baseRef: "main",
     body: "",
     checks: [
       { name: "code-quality", outcome: "passed", workflow: "Code Quality" },
@@ -11,10 +12,12 @@ function facts(overrides: Partial<PrFacts> = {}): PrFacts {
     ],
     closesIssues: false,
     conflicts: false,
+    headRef: "cw/plan-order",
     headSha: "abc",
     isDraft: false,
     number: 1,
     open: true,
+    readyAt: "2026-12-01T11:00:00Z",
     requiredChecks: ["code-quality", "vitest"],
     reviewersNotStarted: [],
     reviewersWorking: [],
@@ -139,4 +142,13 @@ test("an Outcome section counts only as the body's first heading, with something
   expect(opensWithOutcome("## Outcome\n\n<!-- to do -->\n\n## What changes")).toBe(false);
   expect(opensWithOutcome("## What changes\n\nA check.\n\n## Outcome\n\nLater.")).toBe(false);
   expect(opensWithOutcome("Example:\n\n```md\n## Outcome\n\nText\n```")).toBe(false);
+});
+
+test("a branch half again as big as the one reviewers were shown gets a note, and small fixes or cuts don't", () => {
+  expect(reviewGrowthNote({ atReady: 480, now: 5080 })).toContain("grew from 480 to 5080");
+  expect(reviewGrowthNote({ atReady: 400, now: 600 })).not.toBeNull();
+  expect(reviewGrowthNote({ atReady: 1200, now: 1450 })).toBeNull();
+  expect(reviewGrowthNote({ atReady: 40, now: 190 })).toBeNull();
+  expect(reviewGrowthNote({ atReady: 400, now: 100 })).toBeNull();
+  expect(reviewGrowthNote(null)).toBeNull();
 });

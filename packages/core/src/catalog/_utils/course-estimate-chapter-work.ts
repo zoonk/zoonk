@@ -1,3 +1,4 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type CourseOutlineChapter } from "../../goals/_utils/course-plan-graph";
 import { type BuiltPlan } from "../../plans/planner/build-plan";
 import { daysBetween } from "../../plans/planner/plan-calendar";
@@ -78,8 +79,8 @@ export function getCourseEstimateChapterWork({
       : [];
   });
 
-  const weeks = work.map(({ date }) => Math.floor(daysBetween(today, date) / 7) + 1);
-  const endWeeks = work.map(({ end }) => Math.floor(daysBetween(today, end) / 7) + 1);
+  const weeks = work.map(({ date }) => Math.floor(daysBetween(today, date) / DAYS_PER_WEEK) + 1);
+  const endWeeks = work.map(({ end }) => Math.floor(daysBetween(today, end) / DAYS_PER_WEEK) + 1);
 
   const unknownEnd = work.some((entry) => entry.kind === "unwritten");
 

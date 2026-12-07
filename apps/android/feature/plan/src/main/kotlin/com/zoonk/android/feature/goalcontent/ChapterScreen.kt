@@ -312,6 +312,7 @@ private fun ChapterLesson.listed() =
         done = state == ChapterLesson.State.DONE,
         next = state == ChapterLesson.State.NEXT,
         plan = plan.listed(),
+        goalConnection = goalConnection,
     )
 
 private fun ChapterLesson.Plan.listed() =

@@ -2,21 +2,22 @@
   "modelId": "openai/gpt-6.2-sol",
   "results": [
     {
+      "outputHash": "5105fdbd875cebca9be2413b1332db4d72dbbbf35464a4156db23613ce3bc24f",
       "steps": [
         {
-          "conclusion": "Facts kept 13/13 (read 13). passages found 89/89. problems left 0",
+          "conclusion": "Facts kept 16/18 (read 16). passages found 89/89. problems left 0. missing: {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}",
           "kind": "majorErrors",
-          "score": 10
+          "score": 9.644444444444446
         },
         {
-          "conclusion": "Facts kept 13/13 (read 13). passages found 89/89. problems left 0",
+          "conclusion": "Facts kept 16/18 (read 16). passages found 89/89. problems left 0. missing: {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}",
           "kind": "minorErrors",
-          "score": 10
+          "score": 9.644444444444446
         },
         {
-          "conclusion": "Facts kept 13/13 (read 13). passages found 89/89. problems left 0",
+          "conclusion": "Facts kept 16/18 (read 16). passages found 89/89. problems left 0. missing: {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 9.644444444444446
         }
       ],
       "testCase": {
@@ -61,6 +62,30 @@
               "group": "P2",
               "kind": "group",
               "subject": "Linguística"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Ciência Política"
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 20,
+              "points": 15
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 50,
+              "points": 30
+            },
+            {
+              "count": 3,
+              "kind": "writtenTasks"
             },
             {
               "kind": "topic",
@@ -98,21 +123,22 @@
       }
     },
     {
+      "outputHash": "20bb11f9fe86b1af212a9c71c5a70e06a187d215adb76aff264319195aa5c5a1",
       "steps": [
         {
-          "conclusion": "Facts kept 13/13 (read 13). passages found 90/90. problems left 0",
+          "conclusion": "Facts kept 16/18 (read 16). passages found 90/90. problems left 0. missing: {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}",
           "kind": "majorErrors",
-          "score": 10
+          "score": 9.644444444444446
         },
         {
-          "conclusion": "Facts kept 13/13 (read 13). passages found 90/90. problems left 0",
+          "conclusion": "Facts kept 16/18 (read 16). passages found 90/90. problems left 0. missing: {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}",
           "kind": "minorErrors",
-          "score": 10
+          "score": 9.644444444444446
         },
         {
-          "conclusion": "Facts kept 13/13 (read 13). passages found 90/90. problems left 0",
+          "conclusion": "Facts kept 16/18 (read 16). passages found 90/90. problems left 0. missing: {\"count\":2,\"kind\":\"writtenTask\",\"lines\":20,\"points\":15}; {\"count\":1,\"kind\":\"writtenTask\",\"lines\":50,\"points\":30}",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 9.644444444444446
         }
       ],
       "testCase": {
@@ -157,6 +183,30 @@
               "group": "P2",
               "kind": "group",
               "subject": "Linguística"
+            },
+            {
+              "group": "P2",
+              "kind": "group",
+              "subject": "Ciência Política"
+            },
+            {
+              "kind": "noChoice"
+            },
+            {
+              "count": 2,
+              "kind": "writtenTask",
+              "lines": 20,
+              "points": 15
+            },
+            {
+              "count": 1,
+              "kind": "writtenTask",
+              "lines": 50,
+              "points": 30
+            },
+            {
+              "count": 3,
+              "kind": "writtenTasks"
             },
             {
               "kind": "topic",

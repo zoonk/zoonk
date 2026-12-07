@@ -1,9 +1,8 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { addDays } from "../../plans/planner/plan-calendar";
 import { type SourceTopic } from "./source-contract";
 
 const FINAL_STRETCH_DAYS = 14;
-const WEEK_DAYS = 7;
 const REGULATION_VALID_DAYS = 30;
 const DATA_AND_SOFTWARE_VALID_DAYS = 90;
 const SYLLABUS_VALID_DAYS = 365;
@@ -12,7 +11,7 @@ const VALID_DAYS: Record<SourceTopic, number> = {
   data: DATA_AND_SOFTWARE_VALID_DAYS,
   dataArtifact: DATA_AND_SOFTWARE_VALID_DAYS,
   exam: REGULATION_VALID_DAYS,
-  product: WEEK_DAYS,
+  product: DAYS_PER_WEEK,
   regulation: REGULATION_VALID_DAYS,
   software: DATA_AND_SOFTWARE_VALID_DAYS,
   syllabus: SYLLABUS_VALID_DAYS,
@@ -44,7 +43,7 @@ function isFinalStretch({ now, examDate }: { now: Date; examDate: Date | null })
 
 function getWeeklyCheck({ now, dates }: { now: Date; dates: ExamDates }): Date {
   const candidates = [
-    addDays(now, WEEK_DAYS),
+    addDays(now, DAYS_PER_WEEK),
     dates.registrationStartsAt,
     dates.examDate ? addDays(dates.examDate, -FINAL_STRETCH_DAYS) : null,
   ].filter((date): date is Date => date !== null && date > now);
@@ -78,7 +77,7 @@ export function getNextSourceCheck({
   validUntil: Date | null;
 }): Date {
   if (!validUntil) {
-    return addDays(now, WEEK_DAYS);
+    return addDays(now, DAYS_PER_WEEK);
   }
 
   return validUntil > now ? validUntil : addDays(now, 1);

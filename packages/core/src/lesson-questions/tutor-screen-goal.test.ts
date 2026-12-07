@@ -7,7 +7,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import {
   setupPlayableLesson,
@@ -195,6 +195,37 @@ describe("the buddy on a screen inside a goal", () => {
       scope: { kind: "plan" },
       screen: { lesson: { title: lesson.title }, scope: { kind: "step" } },
     });
+  });
+
+  it("reads what the lesson settles in a narrow goal's question beside the screen, never in it", async () => {
+    const { lesson, skill, steps, user } = await setupPlayableLesson();
+    const sentence = "Ferritin tells iron deficiency apart when inflammation raises it.";
+    const goal = await goalFixture({ title: "Anemia in heart failure", userId: user.id });
+
+    await planFixture({
+      goalId: goal.id,
+      graph: {
+        phases: [],
+        skills: [
+          { goalConnection: sentence, lessons: 1, name: skill.name, phase: 0, skillId: skill.id },
+        ],
+      },
+    });
+
+    mockSession(user.id);
+    const step = stepOfKind(steps, "explanation");
+
+    const { claim } = await askAndClaim({
+      context: { kind: "step", stepId: step.id, stepNumber: 2 },
+      question: "Why am I studying this?",
+      target: { kind: "lesson", lessonId: lesson.id },
+    });
+
+    const snapshot = claim.contextSnapshot;
+    assert(snapshot.scope.kind === "plan" && "screen" in snapshot);
+
+    expect(snapshot).toMatchObject({ lessonConnection: sentence });
+    expect(JSON.stringify(snapshot.screen)).not.toContain(sentence);
   });
 
   it("looks up and changes the goal it was asked under when the learner opens another one mid-answer", async () => {

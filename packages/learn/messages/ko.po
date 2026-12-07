@@ -913,9 +913,9 @@ msgstr "저장하지 못했어요. 다시 시도해 보세요."
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
+#: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
-#: src/mind-maps/mind-map-viewer.tsx
 #: src/onboarding/onboarding-task.tsx
 #: src/plan/plan-editor.tsx
 msgctxt "rbrahO"
@@ -1407,6 +1407,26 @@ msgstr "주말 학습 시간"
 msgctxt "f4Zmb7"
 msgid "Different time on weekends"
 msgstr "주말 학습 시간 따로 설정"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "Mxc7gH"
+msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
+msgstr "두 손가락을 오므리거나 벌리거나, 스크롤하거나, +와 -를 눌러 확대·축소하세요. 드래그하거나 방향키로 이동하세요."
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "_UnJ3S"
+msgid "Zoom out"
+msgstr "축소"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "5s6Fcu"
+msgid "Fit to screen"
+msgstr "화면에 맞추기"
+
+#: src/_components/zoom-dialog.tsx
+msgctxt "xbi38c"
+msgid "Zoom in"
+msgstr "확대"
 
 #: src/_utils/count-of.ts
 #: src/journey/preparation/use-preparation-parts.ts
@@ -7335,26 +7355,6 @@ msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
 msgstr "{title} 저장됨"
 
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "_UnJ3S"
-msgid "Zoom out"
-msgstr "축소"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "5s6Fcu"
-msgid "Fit to screen"
-msgstr "화면에 맞추기"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "xbi38c"
-msgid "Zoom in"
-msgstr "확대"
-
-#: src/mind-maps/mind-map-viewer.tsx
-msgctxt "Mxc7gH"
-msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-msgstr "두 손가락을 오므리거나 벌리거나, 스크롤하거나, +와 -를 눌러 확대·축소하세요. 드래그하거나 방향키로 이동하세요."
-
 #. Button on the Mind maps page that starts studying its maps.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "Ktc-vQ"
@@ -8185,10 +8185,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "실기 시험은 모의고사에 포함할 수 없어요."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "이번 모의고사는 분량이 짧아서 {name}을(를) 포함하지 않았어요."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "전체 모의고사에만 {name} 파트가 있어요."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8211,6 +8212,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "실제 시험 점수로는 약 {score}에 해당해요(범위: {min}~{max})."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "이 모의고사는 점수를 보여 줘요."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "이 모의고사는 실제 시험에서 환산하기 전 원점수를 보여 줘요."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "이번 모의고사에서는 맞힌 문제 수를 보여 줘요."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "실제 시험의 채점 방식: {rule}"
@@ -8219,11 +8235,6 @@ msgstr "실제 시험의 채점 방식: {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "실제 시험에서는 다른 응시자와 비교해 순위가 정해져요."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "이번 모의고사에서는 맞힌 문제 수를 보여 줘요."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8592,6 +8603,12 @@ msgstr "{before}에서 하락"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before}에서 상승"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "원점수"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -10414,6 +10431,16 @@ msgid "Added to your plan"
 msgstr "계획에 추가"
 
 #: src/plan-diff/use-change-rows.ts
+msgctxt "HNBTD7"
+msgid "Fits at {time} a day"
+msgstr "하루 {time} 학습으로 가능"
+
+#: src/plan-diff/use-change-rows.ts
+msgctxt "WviXKR"
+msgid "Fits with an end date of {date}"
+msgstr "종료일이 {date}이면 가능"
+
+#: src/plan-diff/use-change-rows.ts
 msgctxt "Yv-EZa"
 msgid "Plan ends"
 msgstr "계획 종료"
@@ -10654,6 +10681,31 @@ msgctxt "pt_Ckx"
 msgid "Study exam strategy too?"
 msgstr "시험 전략도 공부할까요?"
 
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "9zhrfm"
+msgid "Nothing changed. All {areas} lessons are already in your plan."
+msgstr "변경된 내용이 없어요. {areas} 레슨은 모두 이미 계획에 있어요."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "xA81r5"
+msgid "Nothing changed. To fit more of {areas}, move your end date."
+msgstr "변경된 내용이 없어요. {areas}을(를) 더 넣으려면 종료일을 늦춰 보세요."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "G4PbI_"
+msgid "Nothing changed. To fit more of {areas}, study longer each day."
+msgstr "변경된 내용이 없어요. {areas}를 더 포함하려면 매일 더 오래 공부하세요."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "h-q-oq"
+msgid "Study {time} a day"
+msgstr "하루 {time} 학습하기"
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "J1n0If"
+msgid "Move end date to {date}"
+msgstr "종료일을 {date}로 옮기기"
+
 #. Link that opens the Focus test, for a learner who has not taken it.
 #: src/plan/plan-focus-test.tsx
 msgctxt "rSLsxO"
@@ -10677,16 +10729,6 @@ msgstr "{parts} 포함"
 msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "{part}만"
-
-#: src/plan/plan-focus.tsx
-msgctxt "9zhrfm"
-msgid "Nothing changed. All {areas} lessons are already in your plan."
-msgstr "변경된 내용이 없어요. {areas} 레슨은 모두 이미 계획에 있어요."
-
-#: src/plan/plan-focus.tsx
-msgctxt "G4PbI_"
-msgid "Nothing changed. To fit more of {areas}, study longer each day."
-msgstr "변경된 내용이 없어요. {areas}를 더 포함하려면 매일 더 오래 공부하세요."
 
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx
@@ -12101,6 +12143,11 @@ msgid "Question {position, number} of {count, number} on this case"
 msgstr "이 사례에 관한 {position, number}번째 문제(총 {count, number}문제)"
 
 #: src/questions/item-set-stimulus.tsx
+msgctxt "R6ohrT"
+msgid "Question {position, number} of {count, number} on this map"
+msgstr "이 지도 문제 {count, number}개 중 {position, number}번"
+
+#: src/questions/item-set-stimulus.tsx
 msgctxt "GN0N5F"
 msgid "Question {position, number} of {count, number} on this chart"
 msgstr "이 도표에 관한 {position, number}번째 문제(총 {count, number}문제)"
@@ -12581,6 +12628,11 @@ msgstr "사례"
 msgctxt "nFVuBO"
 msgid "Chart"
 msgstr "도표"
+
+#: src/session/question-block/block-aside.tsx
+msgctxt "zuqMfZ"
+msgid "Map"
+msgstr "맵"
 
 #: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
@@ -14180,6 +14232,11 @@ msgstr "{dateKind, select, month {{start}에 시작} other {{start} 시작}}"
 msgctxt "83fmM5"
 msgid "{dateKind, select, month {{count} · starts in {start}} other {{count} · starts {start}}}"
 msgstr "{dateKind, select, month {{count} · {start}에 시작} other {{count} · {start} 시작}}"
+
+#: src/visuals/map-enlarged.tsx
+msgctxt "jCJVuW"
+msgid "Enlarge map"
+msgstr "지도 크게 보기"
 
 #: src/visuals/plot-visual.tsx
 msgctxt "VlX3Tz"

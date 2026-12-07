@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type Goal, type TransactionClient } from "@zoonk/db";
 import { type findActiveSubscription } from "../../auth/subscription";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
 import { type GoalSkillNode } from "../../learner/_utils/goal-skill-graph";
@@ -45,11 +45,13 @@ export async function loadBossQuestions({
   examBlueprintId,
   listeningSkillIds,
   skillIds,
+  tx,
   userId,
 }: {
   examBlueprintId: string | null;
   listeningSkillIds: ReadonlySet<string>;
   skillIds: readonly string[];
+  tx?: TransactionClient;
   userId: string;
 }): Promise<{ itemIds: string[]; skillIds: string[] }> {
   const asked = getBossQuestionSkills({ listeningSkillIds, skillIds });
@@ -58,6 +60,7 @@ export async function loadBossQuestions({
     const itemIds = await loadBossRecordingItems({
       examBlueprintId,
       skillIds: asked.skillIds,
+      tx,
       userId,
     });
 
@@ -67,6 +70,7 @@ export async function loadBossQuestions({
   const candidates = await loadCheckpointCandidates({
     examBlueprintId,
     skillIds: asked.skillIds,
+    tx,
     userId,
   });
 

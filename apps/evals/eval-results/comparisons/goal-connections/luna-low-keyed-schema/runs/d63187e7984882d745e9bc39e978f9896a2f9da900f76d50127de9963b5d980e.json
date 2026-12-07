@@ -1,0 +1,19 @@
+{
+  "caseId": "en-antibiotic-doses-kidney-function",
+  "challenger": {
+    "costUsd": 0.0002114,
+    "durationMs": 2120.7166670000006,
+    "hash": "b97a535fd6ebfadde3abc96aefbff916508c30012eb124f5a7a837c5082af3d0",
+    "systemPromptHash": "675ed9960892961bc060c6e1472c0e805d82a6c3a9d9099bcc7fce036fef91f8",
+    "userPromptHash": "464cad8d1197afc557dd7abde0f964786e9782b50cc6edead5a075f53b7ac38b"
+  },
+  "failures": [],
+  "incumbent": {
+    "costUsd": 0.0002624,
+    "durationMs": 2557.5715420000015,
+    "hash": "7ea62be6de5e4075d6e71b50ee6b6f043805378e45a18cf0ae39158abc92f1fd",
+    "systemPromptHash": "9cc03282af9402545377eb3778fcb50a3abce930dc24408c43c9e059aa6dc5e7",
+    "userPromptHash": "464cad8d1197afc557dd7abde0f964786e9782b50cc6edead5a075f53b7ac38b"
+  },
+  "run": 2
+}
