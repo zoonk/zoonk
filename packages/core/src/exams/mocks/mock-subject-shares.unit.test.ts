@@ -49,4 +49,23 @@ describe(splitPartShares, () => {
       { group: "P1", name: "English", questions: 10 },
     ]);
   });
+
+  it("estimates a nested subject only in the parts that give it no count", () => {
+    const shares = splitPartShares({
+      candidates: [skill("Languages"), skill("English")],
+      shares: [
+        { group: "P1", name: "Languages", questions: 20 },
+        { group: "P2", name: "Languages", questions: 10 },
+        { group: "P1", name: "English", partOf: "Languages", questions: 5 },
+        { group: "P2", name: "English", partOf: "Languages", questions: null },
+      ],
+    });
+
+    expect(shares.map(({ group, name, questions }) => ({ group, name, questions }))).toStrictEqual([
+      { group: "P1", name: "Languages", questions: 20 },
+      { group: "P2", name: "Languages", questions: 5 },
+      { group: "P1", name: "English", questions: 5 },
+      { group: "P2", name: "English", questions: 5 },
+    ]);
+  });
 });

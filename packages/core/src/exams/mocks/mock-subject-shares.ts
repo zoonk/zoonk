@@ -45,22 +45,27 @@ export function splitPartShares({
       return [];
     }
 
-    const named = shares.flatMap((other) =>
-      other.name === share.name && other.group ? [other.group] : [],
+    const own = shares.filter((other) => other.name === share.name);
+    const named = own.flatMap((other) => (other.group ? [other.group] : []));
+
+    const counted = new Set(
+      own.flatMap((other) => (other.questions !== null && other.group ? [other.group] : [])),
     );
 
     const wholes = shares.filter(
       (other) =>
-        other.name === share.partOf && (named.length === 0 || named.includes(other.group ?? "")),
+        other.name === share.partOf &&
+        (named.length === 0 || named.includes(other.group ?? "")) &&
+        !counted.has(other.group ?? ""),
     );
 
     if (wholes.length === 0) {
       return [{ ...share, questions: 0 }];
     }
 
-    const own = countSkills({ candidates, name: share.name });
+    const skills = countSkills({ candidates, name: share.name });
     const theirs = countSkills({ candidates, name: share.partOf });
-    const fraction = own + theirs > 0 ? own / (own + theirs) : 0;
+    const fraction = skills + theirs > 0 ? skills / (skills + theirs) : 0;
 
     return wholes.map(({ group, questions }) => ({
       ...share,
