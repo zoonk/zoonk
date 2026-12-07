@@ -197,35 +197,66 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_writing_task_line_3">Preparing what the examiner says…</string>
     <string name="conversation_writing_task_line_4">Adding phrases you can lean on…</string>
     <string name="conversation_time_used">%1$s</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_argue_view">Argue a point of view</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_collaborative">Work on a task together</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_conversation">Take part in a conversation</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_debate">Debate</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_describe_photo">Describe a photo</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_describe_photo_and_talk">Describe a photo and talk about it</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_discussion">Discuss a topic</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_exchange_information">Ask for and give information</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_headlines">Discuss news headlines</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_imagine_photo">Imagine the scene in a photo and talk about it</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_interview">Answer questions about yourself</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_interview_on_talk">Answer questions on your talk</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_interview_on_topic">Answer questions on a topic</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_introduce_yourself">Introduce yourself</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_make_requests">Make requests and respond to them</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_monologue">Talk on your own</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_monologue_and_discussion">Talk on your own, then discuss</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_negotiate">Negotiate in a casual conversation</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_plan_together">Plan something together</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_point_of_view">Give your point of view</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_present_document">Present a document</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_present_topic">Present a topic</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_questions_about_you">Ask and answer questions about yourselves</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_role_play">Act out a situation</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_short_presentation">Give a short presentation</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_survey_opinion">Give your view on survey results</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_talk">Give a talk</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_talk_about_topic">Talk about a topic</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_talk_about_yourself">Talk about yourself</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_talk_with_examiner">Talk with the examiner</string>
+    <!-- What a speaking exam task asks -->
     <string name="conversation_activity_weigh_proposals">Weigh up proposals and discuss them</string>
 </resources>

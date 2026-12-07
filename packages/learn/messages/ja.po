@@ -6227,160 +6227,191 @@ msgctxt "0z-9Cc"
 msgid "Doing the task"
 msgstr "タスクの達成度"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "oYmqpP"
 msgid "Argue a point of view"
-msgstr ""
+msgstr "自分の意見を主張する"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "VPoY32"
 msgid "Work on a task together"
-msgstr ""
+msgstr "一緒にタスクに取り組む"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "kRxkw6"
 msgid "Take part in a conversation"
-msgstr ""
+msgstr "会話に参加する"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "6GzaOk"
 msgid "Debate"
-msgstr ""
+msgstr "ディベート"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "GRN0Ol"
 msgid "Describe a photo"
-msgstr ""
+msgstr "写真を描写する"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "lM8Hzn"
 msgid "Describe a photo and talk about it"
-msgstr ""
+msgstr "写真を描写して、それについて話す"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "0yFjVv"
 msgid "Discuss a topic"
-msgstr ""
+msgstr "トピックについて話し合う"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "qwUuHa"
 msgid "Ask for and give information"
-msgstr ""
+msgstr "情報を尋ねたり伝えたりする"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "AoaykJ"
 msgid "Discuss news headlines"
-msgstr ""
+msgstr "ニュースの見出しについて話し合う"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "7vrLGT"
 msgid "Imagine the scene in a photo and talk about it"
-msgstr ""
+msgstr "写真の場面を想像して話す"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "cT2bBa"
 msgid "Answer questions about yourself"
-msgstr ""
+msgstr "自分についての質問に答える"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "kcL6fu"
 msgid "Answer questions on your talk"
-msgstr ""
+msgstr "発表した内容についての質問に答える"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "N8kIXp"
 msgid "Answer questions on a topic"
-msgstr ""
+msgstr "トピックについての質問に答える"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "of4q2G"
 msgid "Introduce yourself"
-msgstr ""
+msgstr "自己紹介をする"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "8T3v74"
 msgid "Make requests and respond to them"
-msgstr ""
+msgstr "依頼をしたり、それに応じたりする"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "SkrPkm"
 msgid "Talk on your own"
-msgstr ""
+msgstr "一人で話す"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "Kei4vG"
 msgid "Talk on your own, then discuss"
-msgstr ""
+msgstr "一人で話してから、話し合う"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "zvcV1F"
 msgid "Negotiate in a casual conversation"
-msgstr ""
+msgstr "カジュアルな会話で交渉する"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "Z_AvD-"
 msgid "Plan something together"
-msgstr ""
+msgstr "一緒に何かを計画する"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "KQ8Ntz"
 msgid "Give your point of view"
-msgstr ""
+msgstr "自分の意見を伝える"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "85SAoy"
 msgid "Present a document"
-msgstr ""
+msgstr "資料を発表する"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "fl258Y"
 msgid "Present a topic"
-msgstr ""
+msgstr "トピックを発表する"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "he6Deu"
 msgid "Ask and answer questions about yourselves"
-msgstr ""
+msgstr "お互いについて質問したり、答えたりする"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "CPE9Mg"
 msgid "Act out a situation"
-msgstr ""
+msgstr "状況を演じる"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "7AdarY"
 msgid "Give a short presentation"
-msgstr ""
+msgstr "短いプレゼンテーションをする"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "l9h8Fr"
 msgid "Give your view on survey results"
-msgstr ""
+msgstr "アンケート結果について自分の意見を伝える"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "UJ4G0D"
 msgid "Give a talk"
-msgstr ""
+msgstr "スピーチをする"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "gN4GZq"
 msgid "Talk about a topic"
-msgstr ""
+msgstr "トピックについて話す"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "cYQ9-5"
 msgid "Talk about yourself"
-msgstr ""
+msgstr "自分について話す"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "G276if"
 msgid "Talk with the examiner"
-msgstr ""
+msgstr "試験官と話す"
 
+#. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "VydQ0E"
 msgid "Weigh up proposals and discuss them"
-msgstr ""
+msgstr "提案を比較検討して話し合う"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "_5gLPg"

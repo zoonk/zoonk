@@ -46,37 +46,112 @@ export function useTaskActivity() {
   const t = useExtracted();
 
   const activities: Record<string, string> = {
-    argueView: t("Argue a point of view"),
-    collaborative: t("Work on a task together"),
-    conversation: t("Take part in a conversation"),
-    debate: t("Debate"),
-    describePhoto: t("Describe a photo"),
-    describePhotoAndTalk: t("Describe a photo and talk about it"),
-    discussion: t("Discuss a topic"),
-    exchangeInformation: t("Ask for and give information"),
-    headlines: t("Discuss news headlines"),
-    imaginePhoto: t("Imagine the scene in a photo and talk about it"),
-    interview: t("Answer questions about yourself"),
-    interviewOnTalk: t("Answer questions on your talk"),
-    interviewOnTopic: t("Answer questions on a topic"),
-    introduceYourself: t("Introduce yourself"),
-    makeRequests: t("Make requests and respond to them"),
-    monologue: t("Talk on your own"),
-    monologueAndDiscussion: t("Talk on your own, then discuss"),
-    negotiate: t("Negotiate in a casual conversation"),
-    planTogether: t("Plan something together"),
-    pointOfView: t("Give your point of view"),
-    presentDocument: t("Present a document"),
-    presentTopic: t("Present a topic"),
-    questionsAboutYou: t("Ask and answer questions about yourselves"),
-    rolePlay: t("Act out a situation"),
-    shortPresentation: t("Give a short presentation"),
-    surveyOpinion: t("Give your view on survey results"),
-    talk: t("Give a talk"),
-    talkAboutTopic: t("Talk about a topic"),
-    talkAboutYourself: t("Talk about yourself"),
-    talkWithExaminer: t("Talk with the examiner"),
-    weighProposals: t("Weigh up proposals and discuss them"),
+    argueView: t({
+      description: "What a speaking exam task asks",
+      message: "Argue a point of view",
+    }),
+    collaborative: t({
+      description: "What a speaking exam task asks",
+      message: "Work on a task together",
+    }),
+    conversation: t({
+      description: "What a speaking exam task asks",
+      message: "Take part in a conversation",
+    }),
+    debate: t({ description: "What a speaking exam task asks", message: "Debate" }),
+    describePhoto: t({
+      description: "What a speaking exam task asks",
+      message: "Describe a photo",
+    }),
+    describePhotoAndTalk: t({
+      description: "What a speaking exam task asks",
+      message: "Describe a photo and talk about it",
+    }),
+    discussion: t({ description: "What a speaking exam task asks", message: "Discuss a topic" }),
+    exchangeInformation: t({
+      description: "What a speaking exam task asks",
+      message: "Ask for and give information",
+    }),
+    headlines: t({
+      description: "What a speaking exam task asks",
+      message: "Discuss news headlines",
+    }),
+    imaginePhoto: t({
+      description: "What a speaking exam task asks",
+      message: "Imagine the scene in a photo and talk about it",
+    }),
+    interview: t({
+      description: "What a speaking exam task asks",
+      message: "Answer questions about yourself",
+    }),
+    interviewOnTalk: t({
+      description: "What a speaking exam task asks",
+      message: "Answer questions on your talk",
+    }),
+    interviewOnTopic: t({
+      description: "What a speaking exam task asks",
+      message: "Answer questions on a topic",
+    }),
+    introduceYourself: t({
+      description: "What a speaking exam task asks",
+      message: "Introduce yourself",
+    }),
+    makeRequests: t({
+      description: "What a speaking exam task asks",
+      message: "Make requests and respond to them",
+    }),
+    monologue: t({ description: "What a speaking exam task asks", message: "Talk on your own" }),
+    monologueAndDiscussion: t({
+      description: "What a speaking exam task asks",
+      message: "Talk on your own, then discuss",
+    }),
+    negotiate: t({
+      description: "What a speaking exam task asks",
+      message: "Negotiate in a casual conversation",
+    }),
+    planTogether: t({
+      description: "What a speaking exam task asks",
+      message: "Plan something together",
+    }),
+    pointOfView: t({
+      description: "What a speaking exam task asks",
+      message: "Give your point of view",
+    }),
+    presentDocument: t({
+      description: "What a speaking exam task asks",
+      message: "Present a document",
+    }),
+    presentTopic: t({ description: "What a speaking exam task asks", message: "Present a topic" }),
+    questionsAboutYou: t({
+      description: "What a speaking exam task asks",
+      message: "Ask and answer questions about yourselves",
+    }),
+    rolePlay: t({ description: "What a speaking exam task asks", message: "Act out a situation" }),
+    shortPresentation: t({
+      description: "What a speaking exam task asks",
+      message: "Give a short presentation",
+    }),
+    surveyOpinion: t({
+      description: "What a speaking exam task asks",
+      message: "Give your view on survey results",
+    }),
+    talk: t({ description: "What a speaking exam task asks", message: "Give a talk" }),
+    talkAboutTopic: t({
+      description: "What a speaking exam task asks",
+      message: "Talk about a topic",
+    }),
+    talkAboutYourself: t({
+      description: "What a speaking exam task asks",
+      message: "Talk about yourself",
+    }),
+    talkWithExaminer: t({
+      description: "What a speaking exam task asks",
+      message: "Talk with the examiner",
+    }),
+    weighProposals: t({
+      description: "What a speaking exam task asks",
+      message: "Weigh up proposals and discuss them",
+    }),
   };
 
   return (task: Pick<SpeakingTaskView, "activity" | "name">) =>
