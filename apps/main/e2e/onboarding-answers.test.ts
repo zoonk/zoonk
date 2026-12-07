@@ -152,7 +152,9 @@ test("Finish later waits for both answers and resumes after them", async ({
 
   await page.getByRole("link", { exact: true, name: "Continue" }).click();
 
+  await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));
   await expect(page.getByRole("heading", { name: "What do you like to watch?" })).toBeVisible();
+  await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeEnabled();
 });
 
 test("skipping the role opens the date question while the declined answer saves", async ({

@@ -5,7 +5,7 @@ import {
   type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { goBackToApp } from "../shell/app-history";
 import {
   EMPTY_QUEUE,
@@ -46,6 +46,17 @@ export function useAnswerQueue({
 
   const [leaving, setLeaving] = useState<LeaveControl | null>(null);
   const leaveRequested = useRef(false);
+
+  // The router can keep this screen hidden for the next visit.
+  useLayoutEffect(
+    () => () => {
+      if (leaveRequested.current) {
+        leaveRequested.current = false;
+        setLeaving(null);
+      }
+    },
+    [],
+  );
 
   // The answer out now, so a re-run effect never sends it twice; and the visit replies belong to.
   const out = useRef<number | null>(null);
@@ -116,7 +127,7 @@ export function useAnswerQueue({
   const drained = state.queue.answers.length === 0;
 
   useEffect(() => {
-    if (leaving && drained) {
+    if (leaving && drained && leaveRequested.current) {
       leave();
     }
   }, [drained, leaving]);
