@@ -73,13 +73,21 @@ function keepFirstOutcomes({
   const bases = listBuiltOnSkills({ prerequisites, skillIds: first });
   const keeps = (unit: QueueUnit) => first.includes(getSkill(unit)) || bases.has(getSkill(unit));
   const outcomes = units.filter((unit) => isKeptOutcome(unit) && !keeps(unit));
+  const givenWay = new Set(outcomes.map((unit) => getSkill(unit)));
 
-  const others = units.filter(
-    (unit) => unit.kind === "lesson" && !isKeptOutcome(unit) && (unit.depth || !keeps(unit)),
-  );
+  // A lesson built on an outcome that gave way would be taught without it, so it gives way too.
+  const needsGivenWay = (unit: QueueUnit) =>
+    [...listBuiltOnSkills({ prerequisites, skillIds: [getSkill(unit)] })].some((id) =>
+      givenWay.has(id),
+    );
+
+  const lessons = units.filter((unit) => unit.kind === "lesson" && !isKeptOutcome(unit));
+  const stranded = lessons.filter((unit) => needsGivenWay(unit));
+
+  const others = lessons.filter((unit) => !stranded.includes(unit) && (unit.depth || !keeps(unit)));
 
   const leaveOut = (fitted: number) =>
-    keepUnits({ leftOut: new Set([...outcomes, ...others.slice(fitted)]), units });
+    keepUnits({ leftOut: new Set([...outcomes, ...stranded, ...others.slice(fitted)]), units });
 
   const fitted = findLargestCount({
     high: others.length,

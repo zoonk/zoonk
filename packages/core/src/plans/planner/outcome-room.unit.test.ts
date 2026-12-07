@@ -51,4 +51,19 @@ describe(makeRoomForOutcomes, () => {
     expect(room.kept).toStrictEqual([intro, sql, sqlProject]);
     expect(room.leftOut).toStrictEqual([python, fullProject]);
   });
+
+  it("leaves out what builds on an outcome that gave way, so nothing is taught without it", () => {
+    const small = unit({ key: "skill:small-project", outcome: true });
+    const big = unit({ key: "skill:big-project", minutes: 12, outcome: true });
+    const followUp = unit({ key: "skill:follow-up" });
+
+    const room = makeRoomForOutcomes({
+      dropsOutcome: (list) => list.reduce((total, item) => total + item.minutes, 0) > 9,
+      prerequisites: new Map([["skill:follow-up", ["skill:big-project"]]]),
+      units: [small, big, followUp],
+    });
+
+    expect(room.kept).toStrictEqual([small]);
+    expect(room.leftOut).toStrictEqual([big, followUp]);
+  });
 });
