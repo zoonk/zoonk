@@ -51,4 +51,19 @@ test.describe("Learning tabs frame", () => {
 
     await page.context().close();
   });
+
+  test("a public page's bar switches the learner's goal", async ({ browser }) => {
+    const { second, user } = await createTwoGoalLearner();
+    const page = await openAs(browser, user);
+
+    await page.goto("/pricing");
+
+    await page.getByRole("button", { name: /^Bake sourdough bread.*Switch goal$/u }).click();
+    await page.getByRole("menuitemradio", { name: "Learn to cook" }).click();
+
+    await expect(page.getByRole("button", { name: /^Learn to cook.*Switch goal$/u })).toBeVisible();
+    await expect.poll(() => readActiveGoalId(user.id)).toBe(second.id);
+
+    await page.context().close();
+  });
 });
