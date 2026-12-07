@@ -190,7 +190,7 @@ class LessonPlayerScreenshots {
             "explanation" to { at(*pastHook()) },
             "worked-example" to { at(*toWorked(), LessonAction.Continue) },
             "check-wrong" to {
-                val wrong = checkResult(false, "That's the trap.").toStepResult("Wrong").copy(correctAnswer = "Right")
+                val wrong = checkResult(false, MISS_REASON).toStepResult(WRONG_OPTION).copy(correctAnswer = RIGHT_OPTION)
                 at(
                     *toQuiz(),
                     LessonAction.SelectAnswer("quiz", LessonAnswer.Check("wrong")),
@@ -233,7 +233,7 @@ class LessonPlayerScreenshots {
                 at(
                     *toQuiz(),
                     LessonAction.SelectAnswer("quiz", LessonAnswer.Check("wrong")),
-                    LessonAction.CheckResolved("quiz", checkResult(false).toStepResult("Wrong"), counts = true),
+                    LessonAction.CheckResolved("quiz", checkResult(false).toStepResult(WRONG_OPTION), counts = true),
                     LessonAction.Continue,
                     LessonAction.SelectAnswer("why", LessonAnswer.Typed("Rain")),
                     LessonAction.CheckStarted("why"),
@@ -364,7 +364,7 @@ class LessonPlayerScreenshots {
         at(
             *toQuiz(),
             LessonAction.SelectAnswer("quiz", LessonAnswer.Check("right")),
-            LessonAction.CheckResolved("quiz", checkResult(true).toStepResult("Right"), counts = true),
+            LessonAction.CheckResolved("quiz", checkResult(true).toStepResult(RIGHT_OPTION), counts = true),
             LessonAction.Continue,
             LessonAction.SkipSteps(listOf("why", "say", "act", "case")),
             LessonAction.Continue,

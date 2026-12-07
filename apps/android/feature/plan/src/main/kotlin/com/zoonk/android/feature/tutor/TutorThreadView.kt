@@ -70,6 +70,7 @@ import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.LoadFailureRetry
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.DateStyle
@@ -183,8 +184,9 @@ private fun Turns(
     val sending = state.sending
     val latest = if (sending != null) SENDING else thread.turns.lastOrNull()?.id
     var shown by rememberSaveable { mutableStateOf<String?>(null) }
-    val today = remember { LocalDate.now() }
-    val days = thread.turns.map { it.day }
+    val clock = LocalClock.current
+    val today = remember(clock) { LocalDate.now(clock) }
+    val days = thread.turns.map { it.day(clock.zone) }
     // A page opens with its hello, dated by the conversation's first day when that wasn't today.
     val firstDay = days.firstOrNull()?.takeIf { page != null && it != today }
     val leading = (if (firstDay != null) 1 else 0) + (if (page != null) 1 else 0) + (if (thread.hasMore) 1 else 0)
@@ -240,12 +242,11 @@ private fun Turns(
     }
 }
 
-private val TutorTurn.day: LocalDate
-    get() =
-        java.time.Instant
-            .ofEpochMilli(createdAt.toEpochMilliseconds())
-            .atZone(ZoneId.systemDefault())
-            .toLocalDate()
+private fun TutorTurn.day(zone: ZoneId): LocalDate =
+    java.time.Instant
+        .ofEpochMilli(createdAt.toEpochMilliseconds())
+        .atZone(zone)
+        .toLocalDate()
 
 @Composable
 private fun DayLabel(

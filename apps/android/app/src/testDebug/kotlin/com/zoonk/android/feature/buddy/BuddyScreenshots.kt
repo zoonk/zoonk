@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -42,6 +43,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.characters.BuddyGlassesPicker
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.testing.appString
@@ -65,9 +67,12 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.Clock
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.UUID
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.toKotlinInstant
 
 /** Review screenshots of the buddy tab with a conversation, its day and first steps: `-Pzoonk.shots=<folder>`. */
 @RunWith(AndroidJUnit4::class)
@@ -229,13 +234,15 @@ class BuddyScreenshots {
                 }
             }
             val navigator = rememberAppNavigator()
-            ZoonkTheme(darkTheme = dark) {
-                Surface {
-                    WithTabRootBar(app, navigator) {
-                        TabRootScaffold { padding ->
-                            Box(
-                                Modifier.padding(padding),
-                            ) { BuddyPage(status, GOAL, AppRoute.Buddy(), app, navigator, access = TutorAccess.Ask) }
+            CompositionLocalProvider(LocalClock provides CLOCK) {
+                ZoonkTheme(darkTheme = dark) {
+                    Surface {
+                        WithTabRootBar(app, navigator) {
+                            TabRootScaffold { padding ->
+                                Box(
+                                    Modifier.padding(padding),
+                                ) { BuddyPage(status, GOAL, AppRoute.Buddy(), app, navigator, access = TutorAccess.Ask) }
+                            }
                         }
                     }
                 }
@@ -288,27 +295,28 @@ class BuddyScreenshots {
         const val RESTORE_TRIES = 100
         const val RESTORE_WAIT_MILLIS = 20L
 
+        /** The learner's morning, on the day [STATUS] is for. */
+        val CLOCK: Clock = LocalDateTime.of(2026, 10, 29, 9, 24).atZone(ZoneId.systemDefault()).let { Clock.fixed(it.toInstant(), it.zone) }
+        val NOW = CLOCK.instant().toKotlinInstant()
+
         val ROWS by lazy {
-            val now = Clock.System.now()
             listOf(
-                BuddyConversation(CONVERSATION, "I want to study less this week", now),
-                BuddyConversation("a1", "Why does the membrane let water through but not salt?", now - 1.days),
-                BuddyConversation("a2", "Can we swap Friday's lesson for a review?", now - 3.days),
+                BuddyConversation(CONVERSATION, "I want to study less this week", NOW),
+                BuddyConversation("a1", "Why does the membrane let water through but not salt?", NOW - 1.days),
+                BuddyConversation("a2", "Can we swap Friday's lesson for a review?", NOW - 3.days),
             )
         }
 
         val MANY by lazy {
-            val now = Clock.System.now()
-            ROWS + (4..12).map { BuddyConversation("b$it", "What should I review before my mock on chapter $it?", now - it.days) }
+            ROWS + (4..12).map { BuddyConversation("b$it", "What should I review before my mock on chapter $it?", NOW - it.days) }
         }
 
         val TURNS by lazy {
-            val now = Clock.System.now()
             listOf(
                 turn("q1", TutorTurn.Status.Completed, "Today you're learning **cell membranes**, since they open the next topic.")
-                    .copy(question = "Why am I studying this today?", createdAt = now - 1.days),
+                    .copy(question = "Why am I studying this today?", createdAt = NOW - 1.days),
                 turn("q2", TutorTurn.Status.Completed, "Sure: I made this week lighter. Take a look below.")
-                    .copy(question = "I want to study less this week", createdAt = now),
+                    .copy(question = "I want to study less this week", createdAt = NOW),
             )
         }
 

@@ -162,6 +162,7 @@ private fun ImageBitmap.withLayout(
     anchors: Map<String, SemanticsMatcher>,
 ): ImageBitmap {
     if (LayoutCapture.enabled) {
+        RenderWatchdog.rendered()
         val bitmap = asAndroidBitmap()
         LayoutCapture.remember(bitmap, LayoutCapture.read(node.fetchSemanticsNode(), view, bitmap, scenario, anchors))
     }

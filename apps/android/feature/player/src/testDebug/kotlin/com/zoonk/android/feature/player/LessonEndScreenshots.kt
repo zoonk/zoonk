@@ -252,7 +252,7 @@ class LessonEndScreenshots {
     private fun captureDismissedOffer(name: String) {
         val player = LessonPlayerHarness(compose) { temporary.newFolder() }
         player.play(steps) { completion = LEVEL_CHECK }
-        (listOf("Right", appString(R.string.player_action_check)) + List(5) { appString(R.string.player_action_continue) }).forEach {
+        (listOf(RIGHT_OPTION, appString(R.string.player_action_check)) + List(5) { appString(R.string.player_action_continue) }).forEach {
             compose.onNodeWithText(it).tapForRender()
         }
         write("$name-before", compose.onRoot().captureRender().asAndroidBitmap())
@@ -309,7 +309,7 @@ class LessonEndScreenshots {
                 )
         }
         (
-            listOf("Right", appString(R.string.player_action_check)) +
+            listOf(RIGHT_OPTION, appString(R.string.player_action_check)) +
                 List(6) {
                     appString(R.string.player_action_continue)
                 }
@@ -382,7 +382,7 @@ class LessonEndScreenshots {
             )
         return listOf(
             LessonAction.SelectAnswer("quiz", LessonAnswer.Check("right")),
-            LessonAction.CheckResolved("quiz", checkResult(true).toStepResult("Right"), counts = true),
+            LessonAction.CheckResolved("quiz", checkResult(true).toStepResult(RIGHT_OPTION), counts = true),
             LessonAction.Continue,
             LessonAction.Continue,
             LessonAction.CompletionSaved(ApiJson.decodeFromString(LibraryLessonCompletion.serializer(), json)),
