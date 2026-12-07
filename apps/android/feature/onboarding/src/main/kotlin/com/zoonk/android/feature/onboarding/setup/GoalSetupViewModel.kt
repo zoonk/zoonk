@@ -184,7 +184,7 @@ internal class GoalSetupViewModel(
     private val exitRequested = visit.outcome<SetupExit>()
     val readyToLeave = visit.outcome<SetupExit>()
 
-    val leaving get() = exitRequested.value?.takeUnless { flow.queue.failed }
+    val leaving get() = exitRequested.value
 
     /** Ordinary answers save behind the next question. Leaving waits for all of them. */
     val answerPending get() = flow.waitingOnAnswer || isStartingOver || leaving != null
@@ -299,6 +299,7 @@ internal class GoalSetupViewModel(
                 }
 
                 WriteOutcome.Failed -> {
+                    exitRequested.clear()
                     update(flow.failed())
                 }
 
@@ -337,9 +338,20 @@ internal class GoalSetupViewModel(
         send()
     }
 
+    /**
+     * Leaving waits for the answers on their way. Once one failed or was refused, it goes now: what didn't save is asked
+     * again next time, so a learner with no network is never held here.
+     */
     fun requestExit(exit: SetupExit) {
+        if (isStartingOver || leaving != null) return
         val queue = flow.queue
-        if (isStartingOver || leaving != null || (queue.refused != null && queue.answers.isNotEmpty())) return
+        if (queue.failed || queue.refused != null) {
+            answers++
+            unsentWords.clear()
+            update(flow.dropped())
+            readyToLeave.send(visit.number, exit)
+            return
+        }
         exitRequested.send(visit.number, exit)
         send()
         leaveWhenSaved()

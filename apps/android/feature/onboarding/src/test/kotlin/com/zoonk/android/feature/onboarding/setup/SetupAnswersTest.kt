@@ -104,6 +104,21 @@ class SetupAnswersTest {
     }
 
     @Test
+    fun aWaitingAnswerWhoseSaveFailedIsReplacedByTheCorrection() {
+        val waiting = start(REASON, LEVEL, SCHEDULE).answer(CERTIFICATE, waits = true)
+        val failed = waiting.sending(waiting.queue.toSend!!.id).failed()
+
+        assertFalse(failed.waitingOnAnswer)
+
+        val corrected = failed.answer(TRAVEL, waits = true)
+
+        assertEquals(REASON, corrected.current)
+        assertTrue(corrected.waitingOnAnswer)
+        assertEquals(listOf(TRAVEL), corrected.queue.answers.map { it.input })
+        assertEquals(TRAVEL, corrected.queue.toSend?.input)
+    }
+
+    @Test
     fun goesOnAtTheOtherGoalWhenTheAnswerMovedTheGoal() {
         val waiting = start(REASON, LEVEL, SCHEDULE).answer(CERTIFICATE, waits = true)
         val moved = waiting.saveNext(TARGET, LEVEL, SCHEDULE, goalId = "exam")
@@ -276,6 +291,7 @@ class SetupAnswersTest {
         val LEVEL_ADVANCED = input("""{"question":"level","level":"advanced"}""")
         val SKIP = input("""{"question":"skipProfile","forever":false}""")
         val CERTIFICATE = input("""{"question":"reason","reason":"certificate"}""")
+        val TRAVEL = input("""{"question":"reason","reason":"travel"}""")
         val BUDDY_NONE = input("""{"question":"buddy","buddy":null}""")
 
         fun input(json: String): OnboardingAnswerInput = ApiJson.decodeFromString(OnboardingAnswerInput.serializer(), json)

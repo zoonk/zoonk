@@ -106,7 +106,9 @@ internal fun SetupFlow.answering(
     step: OnboardingStep,
     waits: Boolean = false,
 ): SetupFlow {
-    if (current != step || queue.waitingOn != null) return this
+    val waiting = queue.waitingOn
+    // A waiting answer whose save failed can be corrected on its screen; anything else waits for its reply.
+    if (current != step || (waiting != null && !(queue.failed && queue.answers.any { it.id == waiting && it.step == step }))) return this
     val answer = QueuedAnswer(queue.nextId, input, step, skipsProfile = input.question == SKIP_PROFILE)
     val kept = queue.answers.filter { it.step != step || it.id == queue.sending }
     // A refused answer's new one goes first and lets the answers held behind it go.
@@ -118,7 +120,7 @@ internal fun SetupFlow.answering(
             nextId = answer.id + 1,
             refused = queue.refused.takeUnless { answersRefused },
         )
-    if (waits) return copy(queue = queued.copy(waitingOn = answer.id))
+    if (waits || waiting != null) return copy(queue = queued.copy(waitingOn = answer.id))
     val next = nextStep(queued.answers, steps)
     return copy(current = next, history = (history + step).arriving(next), queue = queued)
 }

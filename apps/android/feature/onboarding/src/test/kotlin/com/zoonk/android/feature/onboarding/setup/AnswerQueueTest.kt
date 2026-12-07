@@ -245,6 +245,68 @@ class AnswerQueueTest {
         }
 
     @Test
+    fun leavingAfterASaveFailedGoesNowAndDropsWhatDidNotSave() =
+        check(listOf("level", "buddy", "plan")) { vm, api ->
+            api.refusal = ApiException(ApiError.Network)
+            vm.answer(LEVEL)
+            runCurrent()
+            assertTrue(vm.flow.queue.failed)
+
+            vm.requestExit(SetupExit.FinishLater)
+            runCurrent()
+
+            assertEquals(SetupExit.FinishLater, vm.readyToLeave.value)
+            assertTrue(
+                vm.flow.queue.answers
+                    .isEmpty(),
+            )
+            assertEquals(1, api.answers.size)
+        }
+
+    @Test
+    fun aLeaveWaitingOnASaveThatFailsStaysAndTryAgainDoesNotCloseSetup() =
+        check(listOf("level", "buddy", "plan")) { vm, api ->
+            val held = CompletableDeferred<Unit>()
+            api.answerGate = held
+            api.refusal = ApiException(ApiError.Network)
+            vm.answer(LEVEL)
+            runCurrent()
+            vm.requestExit(SetupExit.FinishLater)
+            held.complete(Unit)
+            runCurrent()
+
+            assertTrue(vm.flow.queue.failed)
+            assertNull(vm.leaving)
+            assertNull(vm.readyToLeave.value)
+
+            api.answerGate = null
+            api.refusal = null
+            api.reply = { _, _ -> setupView(listOf("buddy", "plan")) }
+            vm.retry()
+            runCurrent()
+
+            assertNull(vm.readyToLeave.value)
+            assertEquals(OnboardingStep.BUDDY, vm.flow.current)
+        }
+
+    @Test
+    fun aCorrectedWaitingAnswerIsTheOneTryAgainSends() =
+        check(listOf("reason", "schedule", "plan"), decidesWhatFollows = listOf("reason")) { vm, api ->
+            api.refusal = ApiException(ApiError.Network)
+            vm.answer(CERTIFICATE)
+            runCurrent()
+            assertTrue(vm.flow.queue.failed)
+
+            api.refusal = null
+            api.reply = { _, _ -> setupView(listOf("schedule", "plan")) }
+            assertTrue(vm.answer(TRAVEL))
+            runCurrent()
+
+            assertEquals(listOf(CERTIFICATE, TRAVEL), api.answers.map { it.second })
+            assertEquals(OnboardingStep.SCHEDULE, vm.flow.current)
+        }
+
+    @Test
     fun startOverDropsTheAnswersNotSentAndIgnoresTheReplyOut() =
         check(listOf("level", "buddy", "schedule", "plan")) { vm, api ->
             val held = CompletableDeferred<Unit>()
@@ -267,6 +329,8 @@ class AnswerQueueTest {
     private companion object {
         val LEVEL = input("""{"question":"level","level":"basic"}""")
         val BUDDY = input("""{"question":"buddy","buddy":null}""")
+        val CERTIFICATE = input("""{"question":"reason","reason":"certificate","words":"DELE"}""")
+        val TRAVEL = input("""{"question":"reason","reason":"travel"}""")
 
         fun schedule(minutes: Int) = input("""{"question":"schedule","dailyMinutes":$minutes}""")
 
