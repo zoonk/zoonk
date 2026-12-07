@@ -16,18 +16,14 @@ import { isRunStopped } from "./wait-run";
 /** Where the learner goes once the plan is ready: the time question, or the plan itself. */
 export type PlanNext = "plan" | "timeQuestion";
 
+/** Before the time question the plan isn't shown yet, so the heading says what comes first. */
 export function PlanReadyHeading({ next }: { next: PlanNext }) {
   const t = useExtracted();
 
-  return (
-    <WaitHeading
-      description={
-        next === "plan"
-          ? t("See it whenever you're ready.")
-          : t("One last question, then you'll see it.")
-      }
-      title={t("Your plan is ready")}
-    />
+  return next === "plan" ? (
+    <WaitHeading description={t("See it whenever you're ready.")} title={t("Your plan is ready")} />
+  ) : (
+    <WaitHeading description={t("Then you'll see your plan.")} title={t("One last question")} />
   );
 }
 

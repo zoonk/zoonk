@@ -21,37 +21,48 @@ import {
   OnboardingDescription,
   OnboardingHeading,
   OnboardingPrimaryButton,
-  OnboardingSecondaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
 import { OnboardingRailSection } from "../onboarding-rail";
 import { SavePlanNote } from "../save-plan-note";
 import { UsualStructureNote } from "./notice-reading";
+import { RevealFirstStep } from "./reveal-first-step";
 import { RevealNoticeDay } from "./reveal-notice-day";
 import { RevealReadouts } from "./reveal-readouts";
 import { RevealDayOpener, findRevealStart } from "./reveal-start";
 import { RevealStructure } from "./reveal-structure";
 
+/** The action says where it leads: lesson 1, the day's next step, or Today when nothing opens yet. */
+function useStartLabel({ started, step }: { started: boolean; step: DayStep | null }): string {
+  const t = useExtracted();
+
+  if (started) {
+    return t("Continue");
+  }
+
+  if (!step) {
+    return t("Go to Today");
+  }
+
+  return step.kind === "learn" ? t("Start lesson 1") : t("Start");
+}
+
 function RevealActions({
   failure,
   isGuest,
-  onAdjust,
+  label,
   onStart,
   pending,
   signUpHref,
-  started,
 }: {
   /** What failed, so the learner reads whether the plan didn't save or its step didn't open. */
   failure: StartFailure | null;
   isGuest: boolean;
-  onAdjust: () => void;
+  label: string;
   onStart: () => void;
   pending: boolean;
   signUpHref: string;
-  started: boolean;
 }) {
-  const t = useExtracted();
-
   return (
     <OnboardingActions
       failed={failure === "save"}
@@ -66,12 +77,8 @@ function RevealActions({
         )
       }
     >
-      <OnboardingSecondaryButton aria-haspopup="dialog" onClick={onAdjust}>
-        {t("Adjust plan")}
-      </OnboardingSecondaryButton>
-
       <OnboardingPrimaryButton busy={pending} onClick={onStart}>
-        {started ? t("Continue") : t("Start")}
+        {label}
       </OnboardingPrimaryButton>
     </OnboardingActions>
   );
@@ -84,12 +91,12 @@ type StartFailure = "open" | "save";
  * exam's options, and the lines that only show when the plan needs something from them. Under the
  * title, and beside what the plan holds from 72rem.
  */
-function RevealPlan({ onAdjust }: { onAdjust: (section: PlanEditorSection) => void }) {
+function RevealPlan({ onAdjust }: { onAdjust: (section: PlanEditorSection | null) => void }) {
   const { plan } = usePlanScreen();
 
   return (
     <div className="flex min-w-0 flex-col gap-5" data-slot="reveal-plan">
-      <RevealReadouts />
+      <RevealReadouts onAdjust={() => onAdjust(null)} />
       <PlanChoiceLines choices={plan.examChoices} onChange={() => onAdjust("choices")} />
       <RevealNoticeDay />
       {plan.notice === "usual" && <UsualStructureNote />}
@@ -159,7 +166,8 @@ function RevealColumn({
   });
 
   const planTitleId = useId();
-  const adjust = (section: PlanEditorSection) => setEditor({ open: true, section });
+  const startLabel = useStartLabel({ started, step: startStep });
+  const adjust = (section: PlanEditorSection | null) => setEditor({ open: true, section });
 
   return (
     <OnboardingColumn
@@ -167,11 +175,10 @@ function RevealColumn({
         <RevealActions
           failure={startFailure}
           isGuest={isGuest}
-          onAdjust={() => setEditor({ open: true, section: null })}
+          label={startLabel}
           onStart={start}
           pending={starting}
           signUpHref={signUpHref}
-          started={started}
         />
       }
       className="gap-8"
@@ -201,6 +208,10 @@ function RevealColumn({
       <div className="min-[72rem]:hidden">
         <RevealPlan onAdjust={adjust} />
       </div>
+
+      {startStep && (
+        <RevealFirstStep first={!started} onStart={start} pending={starting} step={startStep} />
+      )}
 
       <RevealStructure syllabus={syllabus} />
 

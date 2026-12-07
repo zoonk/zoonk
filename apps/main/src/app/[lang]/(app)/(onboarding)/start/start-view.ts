@@ -8,6 +8,7 @@ import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-lim
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
+import { getOnboardingResume } from "@zoonk/core/view-models/onboarding/get-onboarding-resume";
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
@@ -51,4 +52,10 @@ export async function loadStartView(draftId: string | null) {
     hasSession: Boolean(session),
     needsAccount: isGuestLimit,
   };
+}
+
+/** The goal whose questions the learner hasn't finished, read fresh; null when there's none. */
+export async function findGoalInSetup(): Promise<string | null> {
+  const result = await getOnboardingResume();
+  return result.status === "ready" && result.resume?.kind === "goal" ? result.resume.goalId : null;
 }

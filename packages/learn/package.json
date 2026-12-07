@@ -205,6 +205,7 @@
     "./onboarding/start-flow": "./src/onboarding/start-flow.tsx",
     "./onboarding/steps-flow": "./src/onboarding/steps-flow.tsx",
     "./onboarding/steps/level-choices": "./src/onboarding/steps/level-choices.tsx",
+    "./onboarding/steps/plan-reveal": "./src/onboarding/steps/plan-reveal.tsx",
     "./placement-test/placement-test-actions": "./src/placement-test/placement-test-actions.ts",
     "./placement-test/placement-test-flow": "./src/placement-test/placement-test-flow.tsx",
     "./plan-diff/plan-effect-diff": "./src/plan-diff/plan-effect-diff.tsx",
