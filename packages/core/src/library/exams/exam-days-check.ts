@@ -95,7 +95,13 @@ function monthNames({ date, language }: { date: string; language: string }): str
   );
 }
 
-/** The quoted line names the day's month, in words or with the day in numbers ("10.06", "6/10"). */
+/** A form with a number in it counts only where no digit runs into the number: "12月" isn't "2月". */
+function statesForm({ form, line }: { form: string; line: string }): boolean {
+  const after = /\d$/u.test(form) ? String.raw`(?!\d)` : "";
+  return new RegExp(String.raw`(?<!\d)${RegExp.escape(form)}${after}`, "u").test(line);
+}
+
+/** The quoted line names the day's month, in words or in numbers ("10.06", "6/10", "6月", "6월"). */
 function statesMonth({
   date,
   language,
@@ -113,10 +119,12 @@ function statesMonth({
     `${Number(day)}.${month}`,
     `${Number(month)}/${Number(day)}`,
     `${Number(day)}/${Number(month)}`,
+    `${Number(month)}月`,
+    `${Number(month)}월`,
   ];
 
   return (
-    [...numeric, ...short].some((form) => line.includes(form)) ||
+    [...numeric, ...short].some((form) => statesForm({ form, line })) ||
     monthNames({ date, language }).some((name) => name.length >= 3 && line.includes(name))
   );
 }

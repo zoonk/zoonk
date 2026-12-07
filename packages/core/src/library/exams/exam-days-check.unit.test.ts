@@ -40,11 +40,15 @@ function found(
   };
 }
 
-function stated(finding: Exclude<ExamDaysFinding, { status: "unknown" }>, text: string | null) {
+function stated(
+  finding: Exclude<ExamDaysFinding, { status: "unknown" }>,
+  text: string | null,
+  language = "ru",
+) {
   return toStatedExamDays({
     edition: EDITION,
     finding,
-    language: "ru",
+    language,
     now: NOW,
     sourceId: "order",
     text,
@@ -195,6 +199,28 @@ describe("what a looked-up day must prove", () => {
     };
 
     expect(stated(found("draft", february), text)).toBeNull();
+  });
+
+  it("reads a month written as a number, as Japanese and Korean timetables write it, never inside another", () => {
+    const japanese = "2027年度 実施日程\n2027年6月10日（木） 物理";
+    const korean = "2027학년도 시행 일정\n2027년 6월 10일(목) 물리";
+
+    const june = (passage: string) => found("official", { date: "2027-06-10", passage });
+
+    expect(stated(june("2027年6月10日（木） 物理"), japanese, "ja")).toMatchObject({
+      days: [{ date: "2027-06-10" }],
+      status: "official",
+    });
+
+    expect(stated(june("2027년 6월 10일(목) 물리"), korean, "ko")).toMatchObject({
+      days: [{ date: "2027-06-10" }],
+      status: "official",
+    });
+
+    const december = "2027年度 実施日程\n2027年12月10日（金） 物理";
+    const february = { date: "2027-02-10", passage: "2027年12月10日（金） 物理" };
+
+    expect(stated(found("official", february), december, "ja")).toBeNull();
   });
 
   it("keeps an order's sittings still ahead when one already passed", () => {
