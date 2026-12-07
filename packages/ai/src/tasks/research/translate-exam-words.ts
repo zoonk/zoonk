@@ -7,7 +7,11 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { type ExamWordLine, readExamWordTranslations } from "./exam-word-translations";
+import {
+  type ExamWordLine,
+  formatExamWordLines,
+  readExamWordTranslations,
+} from "./exam-word-translations";
 import promptTemplate from "./translate-exam-words.prompt.md";
 
 /**
@@ -59,12 +63,6 @@ function buildSystemPrompt({
   });
 }
 
-function formatLines(lines: readonly ExamWordLine[]): string {
-  return lines
-    .map((line, index) => `${index + 1}. [${line.kind}] ${line.text.replaceAll(/\s+/gu, " ")}`)
-    .join("\n");
-}
-
 /**
  * A shared exam's words serve every learner who reads that language, so they're written once.
  * Throws when a line has no usable wording: the caller's step runs again.
@@ -86,7 +84,7 @@ export async function translateExamWords({
   const userPrompt = formatUntrustedInput({
     EXAM: exam,
     KNOWN: known.map(({ text, translation }) => `${text} => ${translation}`).join("\n") || "none",
-    LINES: formatLines(lines),
+    LINES: formatExamWordLines(lines),
   });
 
   const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });

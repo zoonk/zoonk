@@ -34,7 +34,7 @@ const EN: Record<string, string> = {
   Физика: "Physics",
   Фотоэффект: "Photoelectric effect",
   "Часть 1": "Part 1",
-  "Часть 2": "Part 2",
+  "Часть 2": "Part 2: extended-response problems",
   "Электрическое поле": "Electric field",
   Электродинамика: "Electrodynamics",
 };
@@ -285,12 +285,21 @@ describe("placing pre-existing exam plans after their first wording", () => {
 
     expect(checkCoverage).toHaveBeenCalledOnce();
 
+    expect(
+      vi
+        .mocked(translateExamWords)
+        .mock.calls.flatMap(([input]) => input.lines)
+        .filter((line) => line.text === "Часть 2"),
+    ).toStrictEqual(
+      written ? [{ asks: ["Задача с развёрнутым ответом"], kind: "part", text: "Часть 2" }] : [],
+    );
+
     expect(after.subjects?.map((row) => row.name)).toStrictEqual([
       "Mechanics",
       "Molecular Physics. Thermodynamics",
       "Electrodynamics",
       "Quantum Physics",
-      ...(written ? ["Part 2"] : []),
+      ...(written ? ["Part 2: extended-response problems"] : []),
     ]);
 
     expect(

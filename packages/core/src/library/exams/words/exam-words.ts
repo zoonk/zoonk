@@ -39,13 +39,20 @@ export function toExamWords(stored: unknown): ExamWords {
   );
 }
 
-/** Every distinct text of the exam a learner can read, with the first kind it's used as. */
+/**
+ * Every distinct text of the exam a learner can read, with the first kind it's used as and what a
+ * written section by that name asks, wherever the walk meets it.
+ */
 export function listExamWords(exam: ExamText): ExamWord[] {
   const found = new Map<string, ExamWord>();
 
   mapExamText(exam, (word) => {
-    if (!found.has(word.text)) {
+    const first = found.get(word.text);
+
+    if (!first) {
       found.set(word.text, word);
+    } else if (word.asks && !first.asks) {
+      found.set(word.text, { ...first, asks: word.asks });
     }
 
     return word.text;

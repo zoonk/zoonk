@@ -26,6 +26,61 @@ describe(listExamWords, () => {
     expect(list).toContainEqual({ kind: "rule", text: EGE_PASS_MARK });
   });
 
+  it("notes what a written section asks, though its name is first met as a scored part", () => {
+    const mock = EGE.structure.mock;
+
+    if (!mock) {
+      throw new Error("The fixture has a mock");
+    }
+
+    const written = {
+      ...EGE,
+      structure: {
+        ...EGE.structure,
+        mock: {
+          ...mock,
+          scoring: {
+            ...mock.scoring,
+            parts: [
+              ...(mock.scoring.parts ?? []),
+              {
+                citation: { passage: "", sourceId: "notice" },
+                maxPoints: 22,
+                minimum: null,
+                name: "Часть 2",
+                qualifying: false,
+                questions: null,
+              },
+            ],
+          },
+          sections: [
+            ...mock.sections,
+            {
+              day: 1,
+              kind: "written" as const,
+              minutes: 115,
+              name: "Часть 2",
+              questions: null,
+              tasks: [
+                { count: 6, description: "Задача с развёрнутым ответом", key: "long", points: 3 },
+              ],
+            },
+          ],
+        },
+      },
+    };
+
+    const list = listExamWords(written);
+
+    expect(list).toContainEqual({
+      asks: ["Задача с развёрнутым ответом"],
+      kind: "part",
+      text: "Часть 2",
+    });
+
+    expect(list).toContainEqual({ kind: "part", text: "Часть 1" });
+  });
+
   it("finds nothing more to write in an exam it already localized", () => {
     const localized = localizeExam(EGE, EGE_WORDS);
     const words = Object.fromEntries(Object.values(EGE_WORDS).map((text) => [text, text]));

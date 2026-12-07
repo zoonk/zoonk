@@ -38,7 +38,8 @@ const EXAM_WORD_KINDS = [
 
 export type ExamWordKind = (typeof EXAM_WORD_KINDS)[number];
 
-export type ExamWord = { kind: ExamWordKind; text: string };
+/** `asks` is what a written section asks of the candidate, so a name that only numbers it can say. */
+export type ExamWord = { kind: ExamWordKind; text: string; asks?: readonly string[] };
 
 /** An exam's record as its documents word it, or the same record in a learner's language. */
 export type ExamText = BlueprintContent & {
@@ -149,8 +150,16 @@ function mapSection({
   say: SayExamWord;
   section: Section;
 }): Section {
+  const asks =
+    section.kind === "written"
+      ? (section.tasks ?? []).map((task) => task.description).filter((text) => isText(text))
+      : [];
+
   return rewrite(section, {
-    name: name("section"),
+    name: (text) =>
+      isText(text)
+        ? (say({ kind: "section", text, ...(asks.length > 0 && { asks }) }) ?? text)
+        : text,
     session: name("session"),
     tasks: (tasks) =>
       tasks.map((task) =>

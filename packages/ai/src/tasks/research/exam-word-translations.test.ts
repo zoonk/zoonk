@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { findExamWordingProblems, readExamWordTranslations } from "./exam-word-translations";
+import {
+  findExamWordingProblems,
+  formatExamWordLines,
+  readExamWordTranslations,
+} from "./exam-word-translations";
 
 const lines = [
   { kind: "subject", text: "Алгебра" },
@@ -154,5 +158,16 @@ describe(findExamWordingProblems, () => {
     expect(findExamWordingProblems({ language: "en", lines: certificate })).toStrictEqual([
       "Line 1 isn't in the learner's language",
     ]);
+  });
+});
+
+describe(formatExamWordLines, () => {
+  it("numbers each line with its kind, and notes what a written section asks after its name", () => {
+    expect(
+      formatExamWordLines([
+        { kind: "part", text: "Часть 1" },
+        { asks: ["Задача с\nразвёрнутым ответом", "Эссе"], kind: "section", text: "Часть  2" },
+      ]),
+    ).toBe("1. [part] Часть 1\n2. [section] Часть 2 (asks: Задача с развёрнутым ответом; Эссе)");
   });
 });

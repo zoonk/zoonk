@@ -1,6 +1,7 @@
 import { replaceEmDashes } from "@zoonk/utils/string";
 
-export type ExamWordLine = { kind: string; text: string };
+/** `asks` is what a written section asks, so a name that only numbers the section can say it. */
+export type ExamWordLine = { kind: string; text: string; asks?: readonly string[] };
 
 export type ExamWordOutput = { translations: { id: number; text: string }[] };
 
@@ -211,4 +212,16 @@ export function readExamWordTranslations({
       read.flatMap(({ line, translation }) => (translation ? [[line.text, translation]] : [])),
     ),
   };
+}
+
+const flat = (text: string) => text.replaceAll(/\s+/gu, " ");
+
+/** `LINES` as the prompt reads them: `number. [kind] text`, then what a written section asks. */
+export function formatExamWordLines(lines: readonly ExamWordLine[]): string {
+  return lines
+    .map(({ asks = [], kind, text }, index) => {
+      const note = asks.length > 0 ? ` (asks: ${asks.map((task) => flat(task)).join("; ")})` : "";
+      return `${index + 1}. [${kind}] ${flat(text)}${note}`;
+    })
+    .join("\n");
 }
