@@ -107,7 +107,12 @@ export async function translateExamWords({
     task: "translate-exam-words",
   });
 
-  const { problems, words } = readExamWordTranslations({ lines, output: result.output });
+  const { problems, words } = readExamWordTranslations({
+    language,
+    lines,
+    output: result.output,
+    testedLanguage,
+  });
 
   if (problems.length > 0) {
     throw new ExamWordTranslationError(problems);
