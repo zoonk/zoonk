@@ -124,7 +124,7 @@ function estimateNextEdition({
 }
 
 /** The days estimated from the looked-up basis alone, whatever the notice states. */
-export function getExpectedDays({
+function getExpectedDays({
   basis,
   examYear,
   from,
