@@ -66,8 +66,21 @@ test("says adb wasn't found, not that a booted emulator isn't there", async () =
   );
 });
 
+test("reports an adb that can't run instead of reading it as a missing emulator", async () => {
+  run.mockRejectedValue(Object.assign(new Error("spawn adb EACCES"), { code: "EACCES" }));
+
+  await expect(deviceBridge({ platform: "android" }).describe("emulator-5554")).rejects.toThrow(
+    "spawn adb EACCES",
+  );
+});
+
 test("reads an emulator adb doesn't list as not booted", async () => {
-  run.mockRejectedValue(Object.assign(new Error("device 'emulator-5554' not found"), { code: 1 }));
+  run.mockRejectedValue(
+    Object.assign(new Error("Command failed"), {
+      code: 1,
+      stderr: "error: device 'emulator-5554' not found\n",
+    }),
+  );
 
   await expect(deviceBridge({ platform: "android" }).describe("emulator-5554")).resolves.toBeNull();
 });

@@ -6,7 +6,7 @@ import { getAdbPath } from "../../apps/android/scripts/emulators.mts";
 const run = promisify(execFile);
 
 /** An adb that couldn't be started, so no device's state is known. */
-export class AdbNotFoundError extends Error {
+class AdbNotFoundError extends Error {
   override name = "AdbNotFoundError";
 }
 

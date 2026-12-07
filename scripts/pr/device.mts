@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { z } from "zod";
-import { AdbNotFoundError, adb } from "./adb.mts";
+import { adb } from "./adb.mts";
 import { carryReads } from "./carry.mts";
 import { emulatorScale, simulatorScale } from "./device-density.mts";
 import { REFERENCE, captionWords, unwritablePath } from "./device-section.mts";
@@ -80,6 +80,17 @@ const simulator: Omit<DeviceBridge, "screenshot"> = {
   scale: simulatorScale,
 };
 
+/** adb ran and answered that it has no such device, or that it's offline. */
+function isMissingDevice(error: unknown): boolean {
+  if (!(error instanceof Error) || !("code" in error) || typeof error.code !== "number") {
+    return false;
+  }
+
+  const said = "stderr" in error && typeof error.stderr === "string" ? error.stderr : error.message;
+
+  return /device '[^']*' not found|device offline|no devices\/emulators found/u.test(said);
+}
+
 /** A booted emulator, by its adb serial. */
 const emulator: Omit<DeviceBridge, "screenshot"> = {
   appearance: async (serial) => {
@@ -87,15 +98,16 @@ const emulator: Omit<DeviceBridge, "screenshot"> = {
     return stdout.includes("Night mode: yes") ? "dark" : "light";
   },
   describe: async (serial) => {
-    // Only an adb that ran and named another state means the emulator isn't there.
+    // Only adb saying the device is missing or offline means the emulator isn't there; any other
+    // failure (adb missing or not runnable, its server not starting) is reported as itself.
     const state = await adb(["-s", serial, "get-state"]).then(
       ({ stdout }) => stdout.trim(),
       (error: unknown) => {
-        if (error instanceof AdbNotFoundError) {
-          throw error;
+        if (isMissingDevice(error)) {
+          return "";
         }
 
-        return "";
+        throw error;
       },
     );
 
