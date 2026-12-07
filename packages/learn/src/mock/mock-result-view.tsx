@@ -77,7 +77,11 @@ function ScoreStep({ result }: { result: MockResult }) {
   return (
     <StepCard className="gap-8">
       <div className="flex w-full flex-col items-start gap-6">
-        <ScoreHeading result={result} title={title(runner.view)} />
+        <ScoreHeading
+          counts={runner.view.scoreNotes.counts}
+          result={result}
+          title={title(runner.view)}
+        />
 
         {!missed && verdict && (
           <p className="text-reading font-medium" data-slot="mock-verdict">

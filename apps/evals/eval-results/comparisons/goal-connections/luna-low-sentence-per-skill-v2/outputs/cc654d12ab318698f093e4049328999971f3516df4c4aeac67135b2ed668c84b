@@ -1,0 +1,69 @@
+{
+  "connections": [
+    {
+      "connection": "Distinguir el sistema adolescente del de adultos permite encuadrar la responsabilidad penal del menor y orientar los pasos posteriores.",
+      "key": "s1",
+      "skill": "Distinguir la responsabilidad penal adolescente"
+    },
+    {
+      "connection": "La edad al momento de la conducta ayuda a identificar qué vía corresponde antes de examinar la responsabilidad.",
+      "key": "s2",
+      "skill": "Determinar la vía según la edad"
+    },
+    {
+      "connection": "Verificar si la conducta está prevista como delito evita atribuir responsabilidad penal por hechos que no encajan en esa condición.",
+      "key": "s3",
+      "skill": "Identificar una conducta prevista como delito"
+    },
+    {
+      "connection": "Separar la atribución de la conducta de la responsabilidad prepara el examen de cómo influye el trastorno mental.",
+      "key": "s4",
+      "skill": "Distinguir conducta y responsabilidad"
+    },
+    {
+      "connection": "Distinguir el diagnóstico de la responsabilidad evita tomar el nombre del trastorno como respuesta jurídica del caso.",
+      "key": "s5",
+      "skill": "Distinguir diagnóstico y responsabilidad penal"
+    },
+    {
+      "connection": "Relacionar comprensión y capacidad de actuar con la imputabilidad permite examinar cómo el estado mental incide en la responsabilidad.",
+      "key": "s6",
+      "skill": "Relacionar capacidad e imputabilidad penal"
+    },
+    {
+      "connection": "Ubicar el estado mental al ocurrir la conducta evita confundirlo con el observado durante el proceso.",
+      "key": "s7",
+      "skill": "Ubicar el estado mental relevante"
+    },
+    {
+      "connection": "Las garantías del proceso adolescente delimitan cómo se examina la responsabilidad y sostienen la valoración de la atención y las medidas.",
+      "key": "s8",
+      "skill": "Reconocer garantías del proceso adolescente"
+    },
+    {
+      "connection": "Separar la atención de salud mental de las medidas judiciales evita inferir que el diagnóstico define la respuesta del caso.",
+      "key": "s9",
+      "skill": "Distinguir atención y medidas judiciales"
+    },
+    {
+      "connection": "Al integrar edad, conducta, estado mental y garantías, este análisis explica qué debe examinarse en el caso completo.",
+      "key": "s10",
+      "skill": "Analizar un caso sencillo"
+    },
+    {
+      "connection": "Examinar síntomas e intensidad ayuda a valorar su posible efecto en las capacidades, sin atribuirlo solo al diagnóstico.",
+      "key": "s11",
+      "skill": "Relacionar síntomas y capacidades relevantes"
+    },
+    {
+      "connection": "La evaluación retrospectiva puede aportar indicios sobre el estado mental durante la conducta, pero también tiene límites para reconstruirlo.",
+      "key": "s12",
+      "skill": "Interpretar una evaluación forense retrospectiva"
+    },
+    {
+      "connection": "Distinguir el peritaje de la decisión judicial aclara cómo las conclusiones clínicas aportan al examen jurídico sin sustituirlo.",
+      "key": "s13",
+      "skill": "Distinguir peritaje y decisión judicial"
+    }
+  ]
+}

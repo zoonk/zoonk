@@ -1,0 +1,1214 @@
+{
+  "cases": [
+    {
+      "caseId": "pt-anemia-insuficiencia-cardiaca",
+      "language": "pt",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    },
+    {
+      "caseId": "pt-anemia-ic-abre-na-pergunta",
+      "language": "pt",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {
+        "anthropic": "split",
+        "openai": "split"
+      }
+    },
+    {
+      "caseId": "en-diabetes-with-kidney-disease",
+      "language": "en",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {
+        "anthropic": "tie",
+        "openai": "incumbent"
+      }
+    },
+    {
+      "caseId": "en-shallow-foundations-expansive-clay-seismic",
+      "language": "en",
+      "owner": null,
+      "result": "challenger",
+      "votes": {
+        "anthropic": "challenger",
+        "openai": "challenger"
+      }
+    },
+    {
+      "caseId": "en-antibiotics-uti-pregnancy",
+      "language": "en",
+      "owner": null,
+      "result": "challenger",
+      "votes": {
+        "anthropic": "challenger",
+        "openai": "challenger"
+      }
+    },
+    {
+      "caseId": "es-responsabilidad-menor-trastorno-mental",
+      "language": "es",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {
+        "anthropic": "tie",
+        "openai": "incumbent"
+      }
+    },
+    {
+      "caseId": "de-begriff-reichsbuerger",
+      "language": "de",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    },
+    {
+      "caseId": "de-schuldenbremse",
+      "language": "de",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    },
+    {
+      "caseId": "en-term-p-hacking",
+      "language": "en",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    },
+    {
+      "caseId": "pt-termo-taxa-selic",
+      "language": "pt",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    },
+    {
+      "caseId": "en-antibiotic-doses-kidney-function",
+      "language": "en",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    },
+    {
+      "caseId": "pt-tesouro-ipca-ou-prefixado",
+      "language": "pt",
+      "owner": null,
+      "result": "unresolved",
+      "votes": {}
+    }
+  ],
+  "outcome": "insufficient evidence",
+  "preferences": [
+    {
+      "families": [
+        {
+          "challenger": 5,
+          "incumbent": 2,
+          "tie": 5,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 6,
+          "incumbent": 6,
+          "tie": 0,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 11,
+        "incumbent": 8,
+        "tie": 5
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 2,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 2,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": "challenger",
+          "total": {
+            "challenger": 4,
+            "incumbent": 2,
+            "tie": 0
+          },
+          "language": "pt"
+        },
+        {
+          "families": [
+            {
+              "challenger": 3,
+              "incumbent": 0,
+              "tie": 3,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 4,
+              "incumbent": 2,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": "challenger",
+          "total": {
+            "challenger": 7,
+            "incumbent": 2,
+            "tie": 3
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 2,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 0,
+            "incumbent": 2,
+            "tie": 2
+          },
+          "language": "es"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 0,
+            "incumbent": 2,
+            "tie": 0
+          },
+          "language": "de"
+        }
+      ],
+      "criterion": null,
+      "label": "Overall"
+    },
+    {
+      "families": [
+        {
+          "challenger": 5,
+          "incumbent": 5,
+          "tie": 2,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 5,
+          "incumbent": 7,
+          "tie": 0,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 10,
+        "incumbent": 12,
+        "tie": 2
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 2,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 2,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": "challenger",
+          "total": {
+            "challenger": 4,
+            "incumbent": 2,
+            "tie": 0
+          },
+          "language": "pt"
+        },
+        {
+          "families": [
+            {
+              "challenger": 2,
+              "incumbent": 2,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 3,
+              "incumbent": 3,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 5,
+            "incumbent": 5,
+            "tie": 2
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 2,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 1,
+            "incumbent": 3,
+            "tie": 0
+          },
+          "language": "es"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 0,
+            "incumbent": 2,
+            "tie": 0
+          },
+          "language": "de"
+        }
+      ],
+      "criterion": "settles",
+      "label": "What each skill settles in the question"
+    },
+    {
+      "families": [
+        {
+          "challenger": 1,
+          "incumbent": 1,
+          "tie": 10,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 3,
+          "incumbent": 0,
+          "tie": 9,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 4,
+        "incumbent": 1,
+        "tie": 19
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 3,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 1,
+            "incumbent": 0,
+            "tie": 5
+          },
+          "language": "pt"
+        },
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 5,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 2,
+              "incumbent": 0,
+              "tie": 4,
+              "family": "openai"
+            }
+          ],
+          "lean": "challenger",
+          "total": {
+            "challenger": 3,
+            "incumbent": 0,
+            "tie": 9
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 0,
+            "incumbent": 0,
+            "tie": 4
+          },
+          "language": "es"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 1,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 0,
+            "incumbent": 1,
+            "tie": 1
+          },
+          "language": "de"
+        }
+      ],
+      "criterion": "accuracy",
+      "label": "True, and never overclaimed"
+    },
+    {
+      "families": [
+        {
+          "challenger": 1,
+          "incumbent": 3,
+          "tie": 8,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 1,
+          "incumbent": 4,
+          "tie": 7,
+          "family": "openai"
+        }
+      ],
+      "lean": "incumbent",
+      "total": {
+        "challenger": 2,
+        "incumbent": 7,
+        "tie": 15
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 1,
+              "tie": 1,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 2,
+            "incumbent": 1,
+            "tie": 3
+          },
+          "language": "pt"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 2,
+              "tie": 4,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 5,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 0,
+            "incumbent": 3,
+            "tie": 9
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 1,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 1,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 0,
+            "incumbent": 2,
+            "tie": 2
+          },
+          "language": "es"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 1,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 0,
+            "incumbent": 1,
+            "tie": 1
+          },
+          "language": "de"
+        }
+      ],
+      "criterion": "phoneLine",
+      "label": "One light line under a lesson title"
+    },
+    {
+      "families": [
+        {
+          "challenger": 3,
+          "incumbent": 2,
+          "tie": 7,
+          "family": "anthropic"
+        },
+        {
+          "challenger": 3,
+          "incumbent": 5,
+          "tie": 4,
+          "family": "openai"
+        }
+      ],
+      "lean": null,
+      "total": {
+        "challenger": 6,
+        "incumbent": 7,
+        "tie": 11
+      },
+      "byLanguage": [
+        {
+          "families": [
+            {
+              "challenger": 1,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 2,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": "challenger",
+          "total": {
+            "challenger": 3,
+            "incumbent": 1,
+            "tie": 2
+          },
+          "language": "pt"
+        },
+        {
+          "families": [
+            {
+              "challenger": 2,
+              "incumbent": 1,
+              "tie": 3,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 1,
+              "incumbent": 2,
+              "tie": 3,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 3,
+            "incumbent": 3,
+            "tie": 6
+          },
+          "language": "en"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 0,
+              "tie": 2,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 1,
+              "family": "openai"
+            }
+          ],
+          "lean": null,
+          "total": {
+            "challenger": 0,
+            "incumbent": 1,
+            "tie": 3
+          },
+          "language": "es"
+        },
+        {
+          "families": [
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "anthropic"
+            },
+            {
+              "challenger": 0,
+              "incumbent": 1,
+              "tie": 0,
+              "family": "openai"
+            }
+          ],
+          "lean": "incumbent",
+          "total": {
+            "challenger": 0,
+            "incumbent": 2,
+            "tie": 0
+          },
+          "language": "de"
+        }
+      ],
+      "criterion": "plainLanguage",
+      "label": "Easy to follow"
+    }
+  ],
+  "readers": [
+    {
+      "failedPackets": 1,
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 1,
+      "family": "openai",
+      "model": "openai/gpt-6-luna",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "owner",
+      "model": "owner",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    },
+    {
+      "failedPackets": 0,
+      "family": "google",
+      "model": "google/gemini-4-neon",
+      "ownOpportunities": 0,
+      "ownWins": 0,
+      "ownerAgrees": 0,
+      "ownerCompared": 0
+    }
+  ],
+  "reason": "Outstanding major claims could change the quality trade.",
+  "rows": [
+    {
+      "attempted": 24,
+      "casesByLanguage": {
+        "pt": 4,
+        "en": 5,
+        "es": 1,
+        "de": 2
+      },
+      "costPer1000": 0.39867083333333336,
+      "date": "2026-12-05T18:42:50.158Z",
+      "deliveryByLanguage": {
+        "pt": {
+          "costPer1000": 0.45096250000000004,
+          "p50": 4.875059832999999,
+          "p95": 6.259520209000001,
+          "successful": 8
+        },
+        "en": {
+          "costPer1000": 0.3579299999999999,
+          "p50": 3.799056124999999,
+          "p95": 4.676405042000001,
+          "successful": 10
+        },
+        "es": {
+          "costPer1000": 0.41805,
+          "p50": 4.112896541999999,
+          "p95": 4.444355166000001,
+          "successful": 2
+        },
+        "de": {
+          "costPer1000": 0.38625,
+          "p50": 3.8016499159999984,
+          "p95": 4.213713667,
+          "successful": 4
+        }
+      },
+      "losses": 2,
+      "missingMatches": 0,
+      "p50": 4.158985791999999,
+      "p95": 5.7170323750000005,
+      "quality": [
+        {
+          "affected": [
+            {
+              "caseId": "pt-anemia-insuficiencia-cardiaca",
+              "run": 1
+            },
+            {
+              "caseId": "pt-anemia-ic-abre-na-pergunta",
+              "run": 1
+            },
+            {
+              "caseId": "pt-anemia-ic-abre-na-pergunta",
+              "run": 2
+            }
+          ],
+          "both": [
+            {
+              "caseId": "pt-anemia-insuficiencia-cardiaca",
+              "run": 1
+            },
+            {
+              "caseId": "pt-anemia-ic-abre-na-pergunta",
+              "run": 1
+            },
+            {
+              "caseId": "pt-anemia-ic-abre-na-pergunta",
+              "run": 2
+            }
+          ],
+          "criterion": "settles",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "pt",
+          "weight": 3
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-anemia-insuficiencia-cardiaca",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "criterion": "phoneLine",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "plainLanguage",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "pt-anemia-insuficiencia-cardiaca",
+              "run": 1
+            }
+          ],
+          "both": [],
+          "check": true,
+          "criterion": "settles",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "en-shallow-foundations-expansive-clay-seismic",
+              "run": 1
+            },
+            {
+              "caseId": "en-shallow-foundations-expansive-clay-seismic",
+              "run": 2
+            }
+          ],
+          "both": [
+            {
+              "caseId": "en-shallow-foundations-expansive-clay-seismic",
+              "run": 2
+            }
+          ],
+          "criterion": "settles",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "en-shallow-foundations-expansive-clay-seismic",
+              "run": 2
+            }
+          ],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "phoneLine",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "plainLanguage",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "es-responsabilidad-menor-trastorno-mental",
+              "run": 1
+            },
+            {
+              "caseId": "es-responsabilidad-menor-trastorno-mental",
+              "run": 2
+            }
+          ],
+          "both": [
+            {
+              "caseId": "es-responsabilidad-menor-trastorno-mental",
+              "run": 1
+            },
+            {
+              "caseId": "es-responsabilidad-menor-trastorno-mental",
+              "run": 2
+            }
+          ],
+          "criterion": "settles",
+          "language": "es",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "es",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "phoneLine",
+          "language": "es",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "plainLanguage",
+          "language": "es",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "settles",
+          "language": "de",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "de",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "phoneLine",
+          "language": "de",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "plainLanguage",
+          "language": "de",
+          "weight": 1
+        }
+      ],
+      "side": "incumbent",
+      "status": "eligible",
+      "succeeded": 24,
+      "ties": 0,
+      "unresolved": 10,
+      "weightedMajorsByLanguage": {
+        "pt": 3,
+        "en": 4,
+        "es": 2,
+        "de": 0
+      },
+      "wins": 0
+    },
+    {
+      "attempted": 24,
+      "casesByLanguage": {
+        "pt": 4,
+        "en": 5,
+        "es": 1,
+        "de": 2
+      },
+      "costPer1000": 0.3607575,
+      "date": "2026-12-05T18:42:50.158Z",
+      "deliveryByLanguage": {
+        "pt": {
+          "costPer1000": 0.385285,
+          "p50": 3.5995178330000015,
+          "p95": 5.318892417000001,
+          "successful": 8
+        },
+        "en": {
+          "costPer1000": 0.33936,
+          "p50": 3.233949625000001,
+          "p95": 4.677260083999999,
+          "successful": 10
+        },
+        "es": {
+          "costPer1000": 0.36065,
+          "p50": 3.0467745829999986,
+          "p95": 3.3601317500000003,
+          "successful": 2
+        },
+        "de": {
+          "costPer1000": 0.36525,
+          "p50": 3.424904416999998,
+          "p95": 4.1911827499999985,
+          "successful": 4
+        }
+      },
+      "losses": 0,
+      "missingMatches": 0,
+      "p50": 3.4910972919999996,
+      "p95": 5.140077208000001,
+      "quality": [
+        {
+          "affected": [
+            {
+              "caseId": "pt-anemia-insuficiencia-cardiaca",
+              "run": 1
+            },
+            {
+              "caseId": "pt-anemia-ic-abre-na-pergunta",
+              "run": 1
+            },
+            {
+              "caseId": "pt-anemia-ic-abre-na-pergunta",
+              "run": 2
+            }
+          ],
+          "both": [
+            {
+              "caseId": "pt-anemia-insuficiencia-cardiaca",
+              "run": 1
+            },
+            {
+              "caseId": "pt-anemia-ic-abre-na-pergunta",
+              "run": 1
+            },
+            {
+              "caseId": "pt-anemia-ic-abre-na-pergunta",
+              "run": 2
+            }
+          ],
+          "criterion": "settles",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "pt",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "phoneLine",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "plainLanguage",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "check": true,
+          "criterion": "settles",
+          "language": "pt",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "en-shallow-foundations-expansive-clay-seismic",
+              "run": 2
+            }
+          ],
+          "both": [
+            {
+              "caseId": "en-shallow-foundations-expansive-clay-seismic",
+              "run": 2
+            }
+          ],
+          "criterion": "settles",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "en",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "phoneLine",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "plainLanguage",
+          "language": "en",
+          "weight": 1
+        },
+        {
+          "affected": [
+            {
+              "caseId": "es-responsabilidad-menor-trastorno-mental",
+              "run": 1
+            },
+            {
+              "caseId": "es-responsabilidad-menor-trastorno-mental",
+              "run": 2
+            }
+          ],
+          "both": [
+            {
+              "caseId": "es-responsabilidad-menor-trastorno-mental",
+              "run": 1
+            },
+            {
+              "caseId": "es-responsabilidad-menor-trastorno-mental",
+              "run": 2
+            }
+          ],
+          "criterion": "settles",
+          "language": "es",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "es",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "phoneLine",
+          "language": "es",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "plainLanguage",
+          "language": "es",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "settles",
+          "language": "de",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "accuracy",
+          "language": "de",
+          "weight": 3
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "phoneLine",
+          "language": "de",
+          "weight": 1
+        },
+        {
+          "affected": [],
+          "both": [],
+          "criterion": "plainLanguage",
+          "language": "de",
+          "weight": 1
+        }
+      ],
+      "side": "challenger",
+      "status": "eligible",
+      "succeeded": 24,
+      "ties": 0,
+      "unresolved": 10,
+      "weightedMajorsByLanguage": {
+        "pt": 3,
+        "en": 1,
+        "es": 2,
+        "de": 0
+      },
+      "wins": 2
+    }
+  ]
+}

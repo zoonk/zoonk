@@ -1,8 +1,14 @@
+import "server-only";
 import { type PlanEditInput } from "@zoonk/ai/tasks/plans/plan-edit-intent";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import {
+  loadLearnerBlueprint,
+  readLearnerExamStructure,
+} from "../../library/exams/words/learner-exam";
 import { getSkillArea, getWrittenTestAreas } from "../planner/graph-areas";
 import { getWeekdayMinutes, toIsoDate } from "../planner/plan-calendar";
-import { DAYS_PER_WEEK } from "../planner/plan-state";
 import { keptWritingArea } from "../planner/plan-writing-scope";
+import { listSkillHeadings } from "../planner/skill-headings";
 import { type OpenDeepening, type PlanEditLesson } from "./deepen-request";
 import { type PlanContext } from "./plan-context";
 
@@ -11,11 +17,32 @@ function getAreas(context: PlanContext): string[] {
   return [...new Set(graph.skills.map((skill) => getSkillArea({ graph, skill })))];
 }
 
-export function toPlanEditInput(
-  context: PlanContext,
-  lesson?: PlanEditLesson,
-  open?: OpenDeepening,
-): Omit<PlanEditInput, "memory" | "request"> & {
+/** So "more history" can name the skills of its heading in an area that also holds geography. */
+export async function loadSkillHeadings(context: PlanContext): Promise<Map<string, string>> {
+  const { examBlueprintId, kind, language } = context.goal;
+
+  const blueprint =
+    kind === "exam" && examBlueprintId
+      ? await loadLearnerBlueprint({ examBlueprintId, language })
+      : null;
+
+  return listSkillHeadings({
+    graph: context.state.graph,
+    structure: readLearnerExamStructure(blueprint),
+  });
+}
+
+export function toPlanEditInput({
+  context,
+  headings = new Map(),
+  lesson,
+  open,
+}: {
+  context: PlanContext;
+  headings?: ReadonlyMap<string, string>;
+  lesson?: PlanEditLesson;
+  open?: OpenDeepening;
+}): Omit<PlanEditInput, "memory" | "request"> & {
   analytics: { contentScope: "personal"; distinctId: string; goalId: string };
 } {
   const { goal, state } = context;
@@ -52,11 +79,16 @@ export function toPlanEditInput(
     goalKind: goal.kind,
     language: goal.language,
     ...(state.goal.languageFocus && { languageFocus: state.goal.languageFocus }),
-    skills: state.graph.skills.map((skill) => ({
-      area: getSkillArea({ graph: state.graph, skill }),
-      name: skill.name,
-      skillId: skill.skillId,
-    })),
+    skills: state.graph.skills.map((skill) => {
+      const subject = headings.get(skill.skillId);
+
+      return {
+        area: getSkillArea({ graph: state.graph, skill }),
+        name: skill.name,
+        skillId: skill.skillId,
+        ...(subject && { subject }),
+      };
+    }),
     targetDate: state.goal.targetDate,
     today: toIsoDate(context.today),
     weekdayMinutes: Array.from({ length: DAYS_PER_WEEK }, (_, weekday) =>

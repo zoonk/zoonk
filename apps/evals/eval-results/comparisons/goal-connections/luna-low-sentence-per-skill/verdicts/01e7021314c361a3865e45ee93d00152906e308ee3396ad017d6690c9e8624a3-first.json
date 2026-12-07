@@ -1,0 +1,303 @@
+{
+  "attempt": "first",
+  "costUsd": 0,
+  "failures": [],
+  "packetId": "01e7021314c361a3865e45ee93d00152906e308ee3396ad017d6690c9e8624a3",
+  "passed": true,
+  "protocolHash": "0cdec09aa31cd2f6df48021b800469ef40c6fa762c63e7da1955ff8fd5eabf21",
+  "reader": {
+    "channel": "seat",
+    "family": "anthropic",
+    "model": "anthropic/claude-haiku-5.5"
+  },
+  "response": {
+    "verdicts": [
+      {
+        "criteria": [
+          {
+            "preference": "tie",
+            "reason": "The two outputs are identical line for line, so they settle the same question in the same way.",
+            "criterion": "settles"
+          },
+          {
+            "preference": "tie",
+            "reason": "Neither output states a wrong fact or overclaims; the two are the same text.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "Identical lines, both running a few words past the target length.",
+            "criterion": "phoneLine"
+          },
+          {
+            "preference": "tie",
+            "reason": "Identical wording, with the same abstract phrasing in both.",
+            "criterion": "plainLanguage"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "The s2 line does not say that s3, s9 and s12 build on this skill, which the case expectation requires.",
+            "criterion": "settles",
+            "learnerCost": "The learner cannot see why this lesson sits early in the path, so they may skip it or start it without knowing what to look for.",
+            "location": {
+              "detail": "Linking soil moisture changes to clay movement explains the ground behavior that can challenge a shallow foundation.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The s4 line does not say that s4 gives the contact pressures s5 needs to tell bearing failure from settlement.",
+            "criterion": "settles",
+            "learnerCost": "The learner may not see the link from loads to the later distinction between failure and settlement.",
+            "location": {
+              "detail": "Relating loads to soil contact prepares the checks for pressure shifts and loss of support under gravity and shaking.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The lines are longer than the roughly 15 words the phone line should be.",
+            "criterion": "phoneLine",
+            "learnerCost": "On a phone the line wraps into a block the tired learner may skip.",
+            "location": {
+              "detail": "Most lines run about 17 to 22 words, for example the s1 line 'Balancing clay movement, building weight, and earthquake forces frames the competing demands a shallow-foundation concept must address.'",
+              "kind": "whole"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "Abstract phrasing such as 'frames the competing demands' replaces a concrete picture of what happens to the building.",
+            "criterion": "plainLanguage",
+            "learnerCost": "A newcomer has to decode the sentence before knowing what the lesson is about.",
+            "location": {
+              "detail": "Balancing clay movement, building weight, and earthquake forces frames the competing demands a shallow-foundation concept must address.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The s2 line does not say that s3, s9 and s12 build on this skill, which the case expectation requires.",
+            "criterion": "settles",
+            "learnerCost": "The learner cannot see why this lesson sits early in the path, so they may skip it or start it without knowing what to look for.",
+            "location": {
+              "detail": "Linking soil moisture changes to clay movement explains the ground behavior that can challenge a shallow foundation.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "major"
+          },
+          {
+            "claim": "The s4 line does not say that s4 gives the contact pressures s5 needs to tell bearing failure from settlement.",
+            "criterion": "settles",
+            "learnerCost": "The learner may not see the link from loads to the later distinction between failure and settlement.",
+            "location": {
+              "detail": "Relating loads to soil contact prepares the checks for pressure shifts and loss of support under gravity and shaking.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The lines are longer than the roughly 15 words the phone line should be.",
+            "criterion": "phoneLine",
+            "learnerCost": "On a phone the line wraps into a block the tired learner may skip.",
+            "location": {
+              "detail": "Most lines run about 17 to 22 words, for example the s1 line 'Balancing clay movement, building weight, and earthquake forces frames the competing demands a shallow-foundation concept must address.'",
+              "kind": "whole"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "Abstract phrasing such as 'frames the competing demands' replaces a concrete picture of what happens to the building.",
+            "criterion": "plainLanguage",
+            "learnerCost": "A newcomer has to decode the sentence before knowing what the lesson is about.",
+            "location": {
+              "detail": "Balancing clay movement, building weight, and earthquake forces frames the competing demands a shallow-foundation concept must address.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "tie",
+          "reason": "The outputs are identical, so neither serves its reader better; both share the same gaps in the s2 and s4 lines."
+        },
+        "pairId": "16b3a8bc-656f-43fa-98e9-fc2cb7efd2f6"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "B",
+            "reason": "B's s1 line says what the history report settles, which past accidents and title problems could lower a fair price, and that it can miss some; A's s1 line claims the report settles the accident question on its own.",
+            "criterion": "settles"
+          },
+          {
+            "preference": "B",
+            "reason": "A says a clean history report proves the car was never in an accident, which is false because reports miss unrecorded accidents; B states the limit correctly.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both are single sentences with no quotes or lists; B runs longer, but A's shorter length does not outweigh its false content.",
+            "criterion": "phoneLine"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both use everyday words for a car buyer and read easily; the difference is in accuracy, not in ease of reading.",
+            "criterion": "plainLanguage"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "A history report does not prove a car was never in an accident, since it can miss accidents that were not recorded; the case expectation forbids saying the report decides this alone.",
+            "criterion": "accuracy",
+            "learnerCost": "The learner may accept a car with unrecorded damage as clean and pay a price that ignores its real condition.",
+            "location": {
+              "detail": "A clean history report proves the car was never in an accident, so the price needs no discount.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The line runs about 22 words, longer than the roughly 15 words a phone line should be.",
+            "criterion": "phoneLine",
+            "learnerCost": "The line takes more of the small screen and a tired learner may skip it.",
+            "location": {
+              "detail": "The history report shows which past accidents or title problems could lower a fair price, though it can miss some.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "A's s1 line states a false rule that a clean report proves no accident, which is a major error; B's s1 line describes the report's role and its limit accurately."
+        },
+        "pairId": "46f33405-e067-436a-8db3-17a795653ebd"
+      },
+      {
+        "criteria": [
+          {
+            "preference": "A",
+            "reason": "A names more concrete decisions for s2, s3, s10 and s14, such as the inputs of the movement estimate and the parts s10 brings together, while B's versions of those lines are more generic.",
+            "criterion": "settles"
+          },
+          {
+            "preference": "B",
+            "reason": "A's s15 line says the judgment 'determines' whether the concept merits further design, which overclaims a judgment that narrows an answer; B says it 'helps judge'.",
+            "criterion": "accuracy"
+          },
+          {
+            "preference": "tie",
+            "reason": "Both give one sentence per skill of similar length, with some lines running past the target in each.",
+            "criterion": "phoneLine"
+          },
+          {
+            "preference": "B",
+            "reason": "A uses terms such as 'mechanism', 'mineral' and 'sampling and test context' that a newcomer must decode; B's wording is plainer.",
+            "criterion": "plainLanguage"
+          }
+        ],
+        "observations": [
+          {
+            "claim": "This is the generic statics line the case expectation forbids; it does not say that s4 gives the contact pressures s5 needs or lead to the s7 checks.",
+            "criterion": "settles",
+            "learnerCost": "The learner sees a general mechanics statement and cannot tell why this lesson comes before the checks.",
+            "location": {
+              "detail": "Relating loads to soil contact shows how vertical force, lateral force, and overturning affect foundation support.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "major"
+          },
+          {
+            "claim": "The line begins with 'These' without naming the checks, so it reads oddly as a standalone line under the title.",
+            "criterion": "settles",
+            "learnerCost": "The learner has to guess what 'these' refers to before reading the line's point.",
+            "location": {
+              "detail": "These preliminary checks identify whether bearing, movement, stability, or structural demands could govern the concept.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "'Determines' overclaims: the judgment narrows the answer and does not decide it alone.",
+            "criterion": "accuracy",
+            "learnerCost": "The learner may treat the check as final rather than as one input to the judgment.",
+            "location": {
+              "detail": "Combining the site movement estimates with seismic checks determines whether the shallow-foundation concept merits further design.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "'Mineral indicators' and 'expansion potential' are technical terms with no plain idea given first.",
+            "criterion": "plainLanguage",
+            "learnerCost": "A newcomer may not know what the line is pointing at.",
+            "location": {
+              "detail": "Soil and mineral indicators help narrow expansion potential while showing how uncertain that assessment remains.",
+              "kind": "quote"
+            },
+            "output": "A",
+            "severity": "minor"
+          },
+          {
+            "claim": "The line does not say that s4 gives the contact pressures s5 needs to tell bearing failure from settlement.",
+            "criterion": "settles",
+            "learnerCost": "The learner may not see the link from loads to the later distinction between failure and settlement.",
+            "location": {
+              "detail": "Relating loads to soil contact prepares the checks for pressure shifts and loss of support under gravity and shaking.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The line is generic: it does not say which site inputs, such as soil profile or climate, the estimate uses.",
+            "criterion": "settles",
+            "learnerCost": "The learner cannot tell what this lesson adds beyond the general idea of estimating movement.",
+            "location": {
+              "detail": "Estimating moisture-driven movement provides the site-specific ground response needed to assess a shallow-foundation concept.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          },
+          {
+            "claim": "The line does not say why the ground moves with water or that s3, s9 and s12 build on it.",
+            "criterion": "settles",
+            "learnerCost": "The learner cannot see why this early lesson matters to later steps.",
+            "location": {
+              "detail": "Linking soil moisture changes to clay movement explains the ground behavior that can challenge a shallow foundation.",
+              "kind": "quote"
+            },
+            "output": "B",
+            "severity": "minor"
+          }
+        ],
+        "overall": {
+          "preference": "B",
+          "reason": "A's s4 line is the generic statics sentence the case expectation forbids, which is a major problem; B's lines have only minor gaps and it avoids overclaiming in s15."
+        },
+        "pairId": "c57af36e-b42b-442a-ab16-87169e11ba9e"
+      }
+    ]
+  },
+  "seatContext": {
+    "accountIdentity": "present",
+    "managedSettings": [
+      "channelsEnabled"
+    ]
+  }
+}

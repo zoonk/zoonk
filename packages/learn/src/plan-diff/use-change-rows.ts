@@ -3,6 +3,7 @@
 import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate, useFormatWeekday } from "../_utils/iso-date";
 import { toLabelCase } from "../_utils/label-case";
+import { useFormatDuration } from "../_utils/time-format";
 import {
   type ChangeOptions,
   type GoalDateMove,
@@ -105,10 +106,28 @@ function moved({ after, before, key, label }: Omit<ChangeRow, "detail">): Change
   return after === before ? [] : [{ after, before, key, label }];
 }
 
+type AreaStart = NonNullable<PlanEffect["areaStarts"]>[number];
+
+/** What brings a focused area that doesn't fit into the plan: a daily time, or else an end date. */
+function useFitsWith() {
+  const t = useExtracted();
+  const formatDate = useFormatIsoDate();
+  const formatDuration = useFormatDuration();
+
+  return ({ date, minutes }: AreaStart): string | undefined => {
+    if (minutes) {
+      return t("Fits at {time} a day", { time: formatDuration(minutes) });
+    }
+
+    return date ? t("Fits with an end date of {date}", { date: formatDate(date) }) : undefined;
+  };
+}
+
 function useDateRows() {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
   const endMoveText = useEndMoveText();
+  const fitsWith = useFitsWith();
 
   return (effect: PlanEffect, goalDate?: GoalDateMove): ChangeRow[] => {
     const end = endMoveText(effect);
@@ -133,16 +152,27 @@ function useDateRows() {
           label: t("{name} ends", { name: phase.name }),
         }),
       ),
-      ...(effect.areaStarts ?? []).flatMap((area) =>
-        area.after
+      ...(effect.areaStarts ?? []).flatMap((area) => {
+        if (area.leftOut) {
+          return [
+            {
+              after: t("Not in your plan"),
+              detail: fitsWith(area),
+              key: `start:${area.area}`,
+              label: area.area,
+            },
+          ];
+        }
+
+        return area.after
           ? moved({
               after: formatDate(area.after),
               before: area.before ? formatDate(area.before) : undefined,
               key: `start:${area.area}`,
               label: t("{name} starts", { name: area.area }),
             })
-          : [],
-      ),
+          : [];
+      }),
       ...(effect.areaEnds ?? []).flatMap((area) =>
         moved({
           after: formatDate(area.after),

@@ -1,0 +1,245 @@
+/* A numbers card: one before-and-after chart, up to three numbers beside it, the method under it. */
+#card {
+  --page: #000;
+  --text: #f0f0f2;
+  --soft: #9a9aa3;
+  --quiet: #6e6e77;
+  --before: #5b5b63;
+  --rule: #1c1c20;
+  --tile-rule: #2a2a30;
+  --glow: rgba(255, 255, 255, 0.07);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 72px 88px 64px;
+  background: radial-gradient(900px 600px at 18% 0%, var(--glow), transparent 70%), var(--page);
+  color: var(--text);
+  font-family: "Geist", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+#card[data-scheme="light"] {
+  --page: #fff;
+  --text: oklch(0.185 0.004 286);
+  --soft: oklch(0.505 0.012 286);
+  --quiet: oklch(0.6 0.01 286);
+  --before: oklch(0.8 0.006 286);
+  --rule: oklch(0 0 0 / 7%);
+  --tile-rule: oklch(0 0 0 / 12%);
+  --glow: oklch(0.96 0.003 286);
+}
+:where(#card *) {
+  margin: 0;
+  padding: 0;
+}
+.kicker,
+.legend,
+.val,
+.foot {
+  font-family: "GeistMono", ui-monospace, monospace;
+}
+.kicker {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--soft);
+}
+.kicker b {
+  color: var(--text);
+  font-weight: 500;
+}
+h1 {
+  margin-top: 20px;
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+h1 .line {
+  display: block;
+  text-wrap: balance;
+}
+.body {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 72px;
+  margin-top: 52px;
+  min-height: 0;
+}
+#card.no-stats .body {
+  grid-template-columns: 1fr;
+}
+#card.no-stats .stats {
+  display: none;
+}
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+.chart-title {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.legend {
+  display: flex;
+  gap: 22px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.row {
+  display: grid;
+  grid-template-columns: var(--label-width, 112px) 1fr var(--delta-width, 92px);
+  align-items: center;
+  column-gap: 20px;
+  padding: 13px 0;
+  border-top: 1px solid var(--rule);
+}
+.row:first-child {
+  border-top: 0;
+}
+.label {
+  font-size: 24px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.bars {
+  display: grid;
+  row-gap: 5px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 18px;
+}
+.fill {
+  flex: none;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+.before .fill,
+.swatch.before {
+  background: var(--before);
+}
+.after .fill,
+.swatch.after {
+  background: var(--text);
+}
+.val {
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--soft);
+}
+.after .val {
+  color: var(--text);
+}
+.delta {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.stats {
+  display: grid;
+  grid-auto-rows: min-content;
+  row-gap: 34px;
+  padding-top: 44px;
+}
+.stat {
+  border-top: 1px solid var(--tile-rule);
+  padding-top: 18px;
+}
+.num {
+  font-size: 56px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.what {
+  margin-top: 10px;
+  font-size: 21px;
+  line-height: 1.3;
+  color: var(--soft);
+  text-wrap: balance;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 32px;
+}
+.foot {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--quiet);
+}
+.foot code {
+  font: inherit;
+  color: var(--soft);
+}
+.brand {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* 4:5 stacks the numbers under the chart, three across. */
+#card[data-fmt="4x5"] {
+  padding: 64px 64px 56px;
+}
+#card[data-fmt="4x5"] h1 {
+  font-size: 60px;
+}
+#card[data-fmt="4x5"] .body {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 64px;
+}
+#card[data-fmt="4x5"] .stats {
+  grid-template-columns: repeat(var(--stat-count, 3), 1fr);
+  column-gap: 32px;
+  padding-top: 0;
+}
+#card[data-fmt="4x5"] .num {
+  font-size: 52px;
+}
+#card[data-fmt="4x5"] .what {
+  font-size: 20px;
+}
+#card[data-fmt="4x5"] .row {
+  padding: 22px 0;
+}
+#card[data-fmt="4x5"] .bar {
+  height: 22px;
+}
+#card[data-fmt="4x5"] .label {
+  font-size: 26px;
+}
+#card[data-fmt="4x5"] .val {
+  font-size: 19px;
+}
+#card[data-fmt="4x5"] .delta {
+  font-size: 32px;
+}

@@ -1,5 +1,5 @@
 import "server-only";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
@@ -31,8 +31,6 @@ const PREPARATION_ACTIVITY = {
   mockExams: "mockExam",
   weeklyChallenges: "trickster",
 } as const;
-
-const WEEK_DAYS = 7;
 
 type SelectedPreparationPlan = Pick<
   PlanReadContext,
@@ -100,7 +98,7 @@ export async function loadOwnedGoalPreparation({
 
   const today = selectedPlan?.today ?? getDateInTimeZone({ date: now, timeZone });
   const weekStart = getStartOfLocalDay({ localDate: getStartOfWeek(today), timeZone });
-  const weekAgo = new Date(now.getTime() - WEEK_DAYS * MS_PER_DAY);
+  const weekAgo = new Date(now.getTime() - MS_PER_WEEK);
 
   const [inputs, savedPlan, blueprint, catchUp, phaseChallengesRequired] = await Promise.all([
     readPreparationInputs(userId, goalId),

@@ -30,6 +30,9 @@ const EXAM_DATE_KINDS = [
   "other",
 ] as const;
 
+/** A subject with one heading is that heading: shares and parts need two to split between. */
+export const MIN_HEADINGS = 2;
+
 const blueprintFormatSchema = z.object({
   citation: citationSchema,
   description: z.string(),

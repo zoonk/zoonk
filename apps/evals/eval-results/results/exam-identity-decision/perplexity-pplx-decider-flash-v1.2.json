@@ -6,7 +6,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "3218c69f107925ca8563b1f91e5ebd40e92bce64c4d5ab36106461635adf08e5",
+      "outputHash": "b47524d5df3501af3219023a629ac930d4c6f45169e7ac34bf63f558900c50b2",
       "steps": [
         {
           "conclusion": "None",
@@ -51,7 +51,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "4009a55e34a14f56d83578c6020968e0cc21b677398fb79b3da5a5a895fe51b3",
+      "outputHash": "4d84ae634cc3d7f7afdcdfb55bedc0704fcba243533c6e7acf2a6f585501dfdf",
       "steps": [
         {
           "conclusion": "None",
@@ -96,7 +96,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "ceddf8c96e49b70bd2d26febcb83ab6407c0c07256165000282aedabd78c00bb",
+      "outputHash": "47239915852c4e162cda636e968d2ee978b3fb42a3030cdf510d643c510548c9",
       "steps": [
         {
           "conclusion": "None",
@@ -141,7 +141,97 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "7dbc3de05eca7c916056f3ec3a23fb4651a0c546d6dcd0fb754817f992012246",
+      "outputHash": "7710c668d4da74dcad8e38fdb59420e6d25bb04a83bd3e4b39c3e4ebbd006a24",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-whole-ege-4",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "Рособрнадзор",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": null
+          },
+          "request": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "c5eee65cf64827be8b5d228870aaefeeae477765da326939afb6d42e2be2c841",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-whole-ege-5",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "Рособрнадзор",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": null
+          },
+          "request": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "3d2a168c03498229564642efed686d3d374d6d61046e6fee35e59c8bda5f1104",
       "steps": [
         {
           "conclusion": "None",
@@ -186,7 +276,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "aa87fa2f972e49d677cd8607e923b33d269dc7b49621cbec06548237d10ab0d2",
+      "outputHash": "870afc001123d82138276bb774f52d9f58c2f32ae8f55069a42b0da98f66cf7c",
       "steps": [
         {
           "conclusion": "None",
@@ -231,7 +321,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "0792b87e1579cc6815c4e748245e047db830699762802ba53e21c475a19965cc",
+      "outputHash": "131d6908978cdf7f2cb51b6d73864e950ec4a948bfb1e0e8025ddbf6c11c276b",
       "steps": [
         {
           "conclusion": "None",
@@ -273,10 +363,100 @@
     },
     {
       "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "77a322a0e16152355114dd635a0dd0d7d0d8f5a2516695c8bcc08d41e563a411",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-math-paper-4",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Математика профильного уровня"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "6aa75572fc9cdbdbfea91cb3e9843b1c3b7fcdddd6f5866174d9414fdbe4e09f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "ege-physics-paper-is-not-the-math-paper-5",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Математика профильного уровня"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "5adcaa0cacac11c87b8dc334ac5f7606700de0bb7efc5737c48f4238f6a86e48",
+      "outputHash": "120f2e9b85d87ad350a331c4f096816ba1c4c8d71ca09624369d8bf1e5152722",
       "steps": [
         {
           "conclusion": "None",
@@ -321,7 +501,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "2acb9eb7b6b149164bfd2c3286bcdec37d49597eb698c4b7ba03b05c96bdf4a3",
+      "outputHash": "f16115ea03d1269ca1cc8994ef53bba11f32f9de2f495a1fc64a6a93c543fb28",
       "steps": [
         {
           "conclusion": "None",
@@ -366,7 +546,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "2fe1e36e73b4cafe3a61a67746477f8ef85b1de5d24da97ffaf53ec8b8bf3325",
+      "outputHash": "1e0d0be750fa7bc27ab8f73d2fcb44599d0d0d3b7b5dd38f8dc0b1f33f2fa3b9",
       "steps": [
         {
           "conclusion": "None",
@@ -408,10 +588,100 @@
     },
     {
       "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "ea6ec82ba033370a9d78a9390aada3a4eff6c917d695675cce81f13b13add3f7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "ege-physics-paper-by-its-full-name-4",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "Единый государственный экзамен",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "751c797825330aa1421f8bae06bf6d9c33bb590d492d4d01179cfdd1217e67c5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "ege-physics-paper-by-its-full-name-5",
+        "language": "ru",
+        "userInput": {
+          "candidate": {
+            "board": "ФИПИ",
+            "country": "RU",
+            "name": "ЕГЭ",
+            "role": "Физика"
+          },
+          "request": {
+            "board": null,
+            "country": "RU",
+            "name": "Единый государственный экзамен",
+            "role": "Физика"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "d08613b9d227a5d2e4d15cfb2a225b39e467a255c3bb883dbdef6dc4c2c0c547",
+      "outputHash": "3fbb1bba4557db487c2a6a556418fdd180503f78ff230d9a3b86b826413a7672",
       "steps": [
         {
           "conclusion": "None",
@@ -456,7 +726,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "1123b4d2037848ba3cf4042d85f639e2701d7c528c3b3dd36a0a642318c98453",
+      "outputHash": "ce47ef04bf11a44f689f1570de6e1e476fdb2e80d8834b8db619a63697ee2a36",
       "steps": [
         {
           "conclusion": "None",
@@ -501,7 +771,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "1c46c06fc71c33e39ad2fe2565227e78703e46eced68e0d783ce70c2992beab0",
+      "outputHash": "f7e2afee43c13c5c9f4fa43b3155a21f0a6897719ed3ffd510ba845de61d2a93",
       "steps": [
         {
           "conclusion": "None",
@@ -543,10 +813,100 @@
     },
     {
       "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "3ea5051a45e530be1c34f7f36b47bc7c060b8ef3982c349804a8b99ca5f37adf",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "faa-certificate-named-by-a-canadian-4",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "Transport Canada",
+            "country": "CA",
+            "name": "Private Pilot Licence",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "CA",
+            "name": "FAA Private Pilot Certificate",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "f7f7285ea2c4fcca4899992a7777d99233886aa2f6c87f33074ba6baf07744d5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "faa-certificate-named-by-a-canadian-5",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "Transport Canada",
+            "country": "CA",
+            "name": "Private Pilot Licence",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "CA",
+            "name": "FAA Private Pilot Certificate",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "6a804bbad5a586833937f72698894084080339401e76be3950020dfdccec3366",
+      "outputHash": "02991a9fd6181b671d6d46bcfafbc3be1f37bd282978e49c6a15033787c5b685",
       "steps": [
         {
           "conclusion": "None",
@@ -591,7 +951,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "0a82e4ae686d846b75a60e5847c26ea98d0ecadfe994ca4932c25ebffc0ef2e5",
+      "outputHash": "7c8c2c002419c6f925a7fac2f3b117eae2f29d38f364f30e780d6beed3699d85",
       "steps": [
         {
           "conclusion": "None",
@@ -636,7 +996,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "265a6eb95bdf2c37152d333445c85d6159e0c127ae8bddac2e8c7505b831f758",
+      "outputHash": "62cba7ee638b76aa18882107da914723157d4e62b72f9fe6a65817a0ded5fc5e",
       "steps": [
         {
           "conclusion": "None",
@@ -681,7 +1041,97 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "ade882bb0adf2f9a04b6183e082cdd2f1869e3aacca965d70a6ed15476e7a949",
+      "outputHash": "1e8894823f4f016ff8f808129f20147c4115e088f5c22336719fcfce806c1638",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "sat-sitting-place-is-no-country-4",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "College Board",
+            "country": "US",
+            "name": "SAT",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "SAT",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "b2da4b32710bf8476da8b9a6c80f6d9d04541f54601131cfccf068789cd0182d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "sat-sitting-place-is-no-country-5",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "College Board",
+            "country": "US",
+            "name": "SAT",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "SAT",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "6114e8a6563ff97561735ebabaf1837132c320f80925e7ee685f7c809ed60e9f",
       "steps": [
         {
           "conclusion": "None",
@@ -726,7 +1176,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "dbe7e5e322fe8ee91989b53e4305eda5be27ec5e436829334a2960dab5fab2e6",
+      "outputHash": "bd90e2ab56d04f393ebb354dadd19d513a6135bc7631750d52f93f916334b656",
       "steps": [
         {
           "conclusion": "None",
@@ -771,7 +1221,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "92fd0a11d35f4b26bcc9b75cee28a47dc28b847d8b6908570c7a39448691aff6",
+      "outputHash": "233e1c513891a86f00bf925d8ac44fd139606db16f2486a3cd5903a1f8e0191e",
       "steps": [
         {
           "conclusion": "None",
@@ -816,7 +1266,97 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "364f167e10c26235550c99c1edc0653ecf33747a108cf5ea038d255547081010",
+      "outputHash": "0e3b711a0a8381ed506ebd3c9c0a23f2f4db3d069bd6a6c7a4582019ca5e10c0",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-full-name-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "Exame Nacional do Ensino Médio",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "9fd4067637b1bfd64d8df2b9dae35a80e87b589cf47756b8dd805a0b2c3f42cf",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-full-name-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "Exame Nacional do Ensino Médio",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "c15bfd7d0df68289e6c525dc1028be97d708a4b4d4df244ccc833b60a3393dac",
       "steps": [
         {
           "conclusion": "None",
@@ -861,7 +1401,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "76411eee088393dd5f4b89212f9b762ce73247e9d3638259a056175fe780e8d6",
+      "outputHash": "398ea95390fbdba3827fbb05afee7301f9f1556ca53e8e2673af16d0a04906bb",
       "steps": [
         {
           "conclusion": "None",
@@ -906,7 +1446,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "83993968a9f068e1dd237cdb510a76d1a15a7cf85b17d881d796331af03e5f6f",
+      "outputHash": "774e32767f22de58a0a00236e1f68c0a8a5fcac87686f8b0abdb5b5f7664d0f2",
       "steps": [
         {
           "conclusion": "None",
@@ -951,7 +1491,97 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "b9b8ededee7f49603be1ee9fdfab931758ae32ebcbdf2a524746f1c80b60f1b8",
+      "outputHash": "a764137af5a4cf71fca60b19cff3a8f2b2cc5002559950df123a0effd9ee544c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-with-year-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "ENEM 2027",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "172883c1e5919f270d809ca13e257082a7c33193c02fd730c0c1f7a8f803bd26",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-with-year-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "ENEM 2027",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "5b4b824361d82fa41080f6027482aef1b645a68a1cb66a9c20cfb564540c59f7",
       "steps": [
         {
           "conclusion": "None",
@@ -996,7 +1626,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "ecaa1b513f7de8fcc846ce79e19730b66a0bb6b76cfeb93b525b174465bc41af",
+      "outputHash": "625de4b79da759e25bc9d84290f20df385a84790b60d261f4f731d2902bec8f6",
       "steps": [
         {
           "conclusion": "None",
@@ -1041,7 +1671,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "b2a715aead8f7d107571371fbf48dac30e4d896e731dbb939834782b5063a0b0",
+      "outputHash": "abb6947f01cf4718a5c3d8be84f9f49d2de86885a41701a93c62d3c8ce468c58",
       "steps": [
         {
           "conclusion": "None",
@@ -1086,7 +1716,97 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "98b01d9ab0d5651f18bc9831a37352129cae28405358d4fd86c89ade9a72038c",
+      "outputHash": "54352c31388eebd68c00b9675c3381b3266cc4c15757b183c64568351d9ebdab",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-unknown-country-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "ENEM",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "652afd08ca4751b17d948f5917c552a4444118ee656fe8a3c51b8003b4e8bf06",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "enem-unknown-country-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": null,
+            "name": "ENEM",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "d67a8acbe5beb5bdc31d5a8165f517ce9404025b35f3170e18bbfeb0671067b6",
       "steps": [
         {
           "conclusion": "None",
@@ -1131,7 +1851,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "90a3de8d2fe1c91f86c5c021d306079c217c44b6387482ecbfdcdbecb38aab3d",
+      "outputHash": "f4746671426a7542400acf44b4d9b2c8f2eb1f2d79878bff40eb0613918824d0",
       "steps": [
         {
           "conclusion": "None",
@@ -1176,7 +1896,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "a8406a07ac4c548404f0a49914495fe3094301f4f847d8d54caf04ce2739552d",
+      "outputHash": "f1e83ae45b1ab583a11eb39537d761687e46a0765f465c6487a8e7e27d14869c",
       "steps": [
         {
           "conclusion": "None",
@@ -1218,10 +1938,100 @@
     },
     {
       "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "7bea73bbd6d19df3ebb6a80fc41947deaf2b173f998e66e7718819863a86533d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "tcdf-same-role-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Tribunal de Contas do Distrito Federal",
+            "role": "Analista Administrativo de Controle Externo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Analista Administrativo de Controle Externo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "d7c16cafb029663c21f0af46b484a2126a3efa2c0f2e066966e97fb665689985",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "tcdf-same-role-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Tribunal de Contas do Distrito Federal",
+            "role": "Analista Administrativo de Controle Externo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Analista Administrativo de Controle Externo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "9fad2e8589d6055ffb6fb1b417405ec3837e23cd7c686216aa236c3c4d720ef4",
+      "outputHash": "b2e56f440bc05a6f36cdfb646faa3925e194a5728a77651d21291eca0a1a9989",
       "steps": [
         {
           "conclusion": "None",
@@ -1266,7 +2076,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "38938e74a23f526abeaf1d79f33e89a8b891fa0bc0831820a4e721c958d7442a",
+      "outputHash": "61b1a2b9cd7257e9872aff9d6508440c55e76127f6a808cb3ef5d4586b11559f",
       "steps": [
         {
           "conclusion": "None",
@@ -1311,7 +2121,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "e336d97a0948a626e15da89b256dca3bf826a85808df39c6355f9bfab200658a",
+      "outputHash": "33fb5f556f4af30fd47f00bd7363f69e3b1414b57f378f8e33b8ccd4249397a9",
       "steps": [
         {
           "conclusion": "None",
@@ -1356,7 +2166,997 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "82277c0b9eb04b756fb418b01536f599eec8ce132ad4c0b3179bcae7c44d9815",
+      "outputHash": "b2e24d0d8b75fd783b5798ea978bb748b3957e5a9a47a2ede5ab8c0c3a58b6d6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "tcdf-other-role-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Analista Administrativo de Controle Externo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Auditor de Controle Externo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "bbfab3b2b61b25c0d87788262ca78463342f7872dd05503b9bad59c3108c5939",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "tcdf-other-role-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Analista Administrativo de Controle Externo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso TCDF",
+            "role": "Auditor de Controle Externo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "a597f6ddc9d5425cbb5b3accf338b9f8fa0d2b1083b0f782ad4dbf15e612c0bf",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-role-without-specialty-1",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "ce09ef0714238adfebf575ad19564e473806a9c5beb604f65fb122c15f856bd4",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-role-without-specialty-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "7e4c93c37214c93cfc2c004804eebd61951bd2e702e29e7ba878cb4a4b48bc28",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-role-without-specialty-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "1e0368b8b58c6592a411a25cb8f140864d589274cfda487e1e6e048ddcba329f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-role-without-specialty-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "d5029359a9f273c89957f783fd1e999a3f49bcc7c22c4b5ccba15c39f452207b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-role-without-specialty-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "0d014c4d0c443bf36fa939ae4af665433f66524d17889f9155c9a1fe4dad8189",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-candidate-without-specialty-1",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "a241aa4e4a77e3c70d0ea8e239e43f089a96bc12f92466e35e459e5379af35fe",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-candidate-without-specialty-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "d12ef034324cbf1729bef8f1245f87f04f4de6fb244fb1e91f719c6f2667c9bc",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-candidate-without-specialty-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "bc7f968a67a56d7c44dbb760bdcac415b62710f0a304d69bd268f277def20322",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-candidate-without-specialty-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "66f9adc6a761dff144eca2a43c60fc2e0363ac0047589ef42f5bedb3eb5bd1e5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-candidate-without-specialty-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Concurso Câmara dos Deputados",
+            "role": "Analista Legislativo"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "bfe693952c73be903a42b81cf83aa6dcc6fe732c961ba96e59995073a188db17",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-other-specialty-1",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Engenharia Civil"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "c8df80bc5e6ac3c87dd47db7d70981f0c9ef60aa304a7a76676492d92c4b9c68",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-other-specialty-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Engenharia Civil"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "1c9e787ba21d28d234c21b50ba1d687706fd33a5a3f9466752e5d2dbb4385bd2",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-other-specialty-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Engenharia Civil"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "d8c5fef201277649365e0a33bd383ab5ae9b1f3bdcbb4c0b84624b8304c28aba",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-other-specialty-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Engenharia Civil"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "f0bb213f27aee0aa32fd96e5baed0a594a34bc4de5b134bbe6f0c7b4e5d9f30e",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "camara-other-specialty-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Engenharia Civil"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "e04ad643faf6ec78d3df0370c02add7818474ee8ccd5e23d115dbdb7822986af",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "camara-same-specialty-1",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "Concurso da Câmara",
+            "role": "Analista Legislativo, Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "41df378142bdb023f0e59ed27afa56df17390289a67b1ccecddcca66e6007e3a",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "camara-same-specialty-2",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "Concurso da Câmara",
+            "role": "Analista Legislativo, Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "83110e6c79afbaf006f838d49ae72f3824b6b7d58139a77d8efc8b3c5b04a42f",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "camara-same-specialty-3",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "Concurso da Câmara",
+            "role": "Analista Legislativo, Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "4e99219f27bd69c20d1b3e888904cab684f71c882ec3d9d0393b9172a2bfcc69",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "camara-same-specialty-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "Concurso da Câmara",
+            "role": "Analista Legislativo, Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "a1cde32c1fde44f110fbb1df781ddbadea9451a3f191cd3273e32d9b20fc5767",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "camara-same-specialty-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "Cebraspe",
+            "country": "BR",
+            "name": "Câmara dos Deputados",
+            "role": "Analista Legislativo – Especialidade: Registro e Redação"
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "Concurso da Câmara",
+            "role": "Analista Legislativo, Registro e Redação"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "a3b557518c785b2ada92af033aae8ba0e43de6c743b733bf9018b650ae908a12",
       "steps": [
         {
           "conclusion": "None",
@@ -1401,7 +3201,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "bd70eb7bd8675b200ca7f23066eb11b0207a81fe5e7b77e75d021a99cb0a123a",
+      "outputHash": "cfd018fa3e721f08dd4dc6b237222fdef587f194042c0f9538712ff76359a1ee",
       "steps": [
         {
           "conclusion": "None",
@@ -1446,7 +3246,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "226a00bb7a9fd772aadd7dea48b2b7824ae1ce0c69b1f63a447e61840457e235",
+      "outputHash": "4fde7dfde0d86f055ae7c13676b24ad73a6a2cda33b55699b8a6bef7607ede47",
       "steps": [
         {
           "conclusion": "None",
@@ -1488,10 +3288,100 @@
     },
     {
       "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "adf898ea30e34f3aac790f0cc21a36ccdfc36c73f20ddf90b9b3e91fcb51f922",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-phases-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB 2ª fase",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "84ec684e597e611068b78bbc36dc8355a83f45cced9d2be94e8f8f8d47efd7e1",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-phases-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB 2ª fase",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "618db27166ebce5bef5482d8d46cd78bdcb526fd8c5c2c6628d84376a28ad2db",
+      "outputHash": "76762097dd996968c53208a1d65c6d725d7c58eb057fdd6fd23ece2e0a563212",
       "steps": [
         {
           "conclusion": "None",
@@ -1536,7 +3426,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "fe8d68b674fc042a1ff45f3c1e7ef571c4bf827a79eb39a8aa9a1cb24712c6c2",
+      "outputHash": "9b743e8ea9a015d2e2f38447a917808afec00694275858346196637ad34f835e",
       "steps": [
         {
           "conclusion": "None",
@@ -1581,7 +3471,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "51f3c18724bdcd2ae809da04c59e43ebbd403fab3039ebb9d7181845d7619312",
+      "outputHash": "0864970ce0dde79c7cf6e6c8949c121d56e02698b8367c6b0154d8c1eb70e692",
       "steps": [
         {
           "conclusion": "None",
@@ -1626,7 +3516,97 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "38916f659615e57afadff2df4c8bef5f0336665c01543f53333b72fa2cd45f60",
+      "outputHash": "5c2d01e1f79df9e5b5d9ab405859cd8ae6f8eb769a0538caba5815e9b826b3f0",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "oab-same-phase-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB",
+            "role": "Primeira fase"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "3dfdedf1266501aa4b17523a8402e2ace3fdb0da287b97074c66a6d5c3016d86",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "oab-same-phase-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB",
+            "role": "Primeira fase"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "2299d9499061d8b115ce53eeea43bfc54f06fc491f70d07c343c05877496f162",
       "steps": [
         {
           "conclusion": "None",
@@ -1671,7 +3651,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "1a3a599db35282486d9dbc70e4fc43b409cb29c70fc765d3b8eb2539dc7c92c3",
+      "outputHash": "3b5049c6b7d9c6a7d2bf66df4163f68f850d4966ee8180d90597a96df0172bf5",
       "steps": [
         {
           "conclusion": "None",
@@ -1716,7 +3696,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "14f40ec145faab2c180534cadc9a4bcc2f938210d01eef01744f9cb0c4d326fc",
+      "outputHash": "5e2124320e27feff4b072f7b02fbd4dec2246a47f5a7c2932ac508ef07e6f2aa",
       "steps": [
         {
           "conclusion": "None",
@@ -1758,10 +3738,100 @@
     },
     {
       "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "af4a1f88245c4cd9fe156b4c35c8204c54c12a45f2ebd168a36a1a87434e7cc7",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "oab-unnamed-phase-is-first-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "OAB",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "3af42beb92a9250045a1da0b0c5172fc3dd8876cde5bd8791e7fb5cb35669e60",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "oab-unnamed-phase-is-first-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "OAB",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "77d57ad76709850fa3035607ef75d3afb29fa3f5c1a4e736de998c0d480acc00",
+      "outputHash": "ed14f62102862622984676a162f6502ec85d10df21e3c157f21f8987969f40d7",
       "steps": [
         {
           "conclusion": "None",
@@ -1806,7 +3876,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "a03db134e60125422d9fcd4cebad2a7136d06cd300b09aa71e7f2f5e219d255d",
+      "outputHash": "291043f58b623b968deefc04c8cf0125c6c22dbff9e53dfcdaf1a04bd4e47d12",
       "steps": [
         {
           "conclusion": "None",
@@ -1851,7 +3921,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "6524f04f7c4adc4c38592c78a452f7d9db74a8edb886781a844c1dc634ebcc73",
+      "outputHash": "4da1059f40885987885f485f4b9913b8322823aa1c26e40c27d6d4322e34b177",
       "steps": [
         {
           "conclusion": "None",
@@ -1896,7 +3966,97 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "45fe450dc72a28f0f2d7b198d37137abdafd98aa1f6f2e3cdc242d654c63024b",
+      "outputHash": "b2f50cb22f693de9ea1f04858fac6e14eb0fdb2bea289656c864fa66707b76a6",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-candidate-without-phase-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": null
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "7afa8c63dc8f7cb7ef3ce77f345d83a99dd3438a10aa053f0304276c30a7fe7d",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-candidate-without-phase-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": null
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "1ª fase"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "43dd2642c7899808e07b17f242ae35e03be4512e742bfae37ffd311edc6ac6bf",
       "steps": [
         {
           "conclusion": "None",
@@ -1941,7 +4101,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "a0bbbc5465478eb95a20dc4053504f6adcf244884ffc40eb63d3b1545ad4c52f",
+      "outputHash": "3a0f30d72ce86fb46864ddce36340ee189dd7d2c5838b5aada64eba0cba00e5e",
       "steps": [
         {
           "conclusion": "None",
@@ -1986,7 +4146,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "d37970658fc42287b265b0042910a41f7b4a151e9cd80f58bc01845e6bf14bca",
+      "outputHash": "bc0786fb2f90156c05e6498d9282f010018b52680aee704eb452ae2f9ec8ded8",
       "steps": [
         {
           "conclusion": "None",
@@ -2031,7 +4191,97 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "1f0112e472303c70b3528bccb68e204b153caba2bf43eb9671e290acdd5ca8b6",
+      "outputHash": "3e1dbbece39ee8e6472174cb3f9695643a9d06145e128d089109bc6a7bb8f83c",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-second-phase-areas-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "2ª fase - Direito Civil"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB",
+            "role": "2ª fase - Direito Penal"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "100f23a691eb917dabb5ab46e23760c08e0b999440593e00341ecc71792fdbfc",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "oab-second-phase-areas-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB Exame de Ordem Unificado",
+            "role": "2ª fase - Direito Civil"
+          },
+          "request": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "OAB",
+            "role": "2ª fase - Direito Penal"
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "268e482819b271b2971b745c8b031b230f9c0790baf43ed33fcdf379af4d6eb9",
       "steps": [
         {
           "conclusion": "None",
@@ -2076,7 +4326,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "e48cce06ed488dee0746b9bfc029e45456e2b270107cd29b421751beba418693",
+      "outputHash": "00cd7a73a96d60346321964798bfa6e5ecc922f76b04ac4b0a2bd20347416aa4",
       "steps": [
         {
           "conclusion": "None",
@@ -2121,7 +4371,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "09272dd13259114f299c0abeb9f6c6e6d607d153fd45d6ef8ed3fe13617ebc69",
+      "outputHash": "b4ae13256a050963de95c84b0ebcabb399a19ea3f3bec860f8bfe34262c2f9dd",
       "steps": [
         {
           "conclusion": "None",
@@ -2166,7 +4416,97 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "39c99af7df2e585b5b6a5615f3a39d355bbb68c70706831682c43f65e77954c8",
+      "outputHash": "8202735f65f08a391e4c56109bdb2ec0e669aa1895a569ce7fcd2be55d7412a8",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "sat-vs-psat-4",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "College Board",
+            "country": "US",
+            "name": "SAT",
+            "role": null
+          },
+          "request": {
+            "board": "College Board",
+            "country": "US",
+            "name": "PSAT/NMSQT",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "6c0ac4b944c5622ccc8450661efe3e2c443214e3f29deb0a28bfcd19a41746ea",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "sat-vs-psat-5",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "College Board",
+            "country": "US",
+            "name": "SAT",
+            "role": null
+          },
+          "request": {
+            "board": "College Board",
+            "country": "US",
+            "name": "PSAT/NMSQT",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "dcc717022f16797c202e4029f7f876db6fa6c6f2559a509de7ceb6717bcac99c",
       "steps": [
         {
           "conclusion": "None",
@@ -2211,7 +4551,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "f14913b59a67794fff54f47b28f8b1e966a8f81e6d4211984757cf921225d455",
+      "outputHash": "4aeca756176c9ec215aa4ef6616270fb8dbe2810183a1232b45ac74cde914965",
       "steps": [
         {
           "conclusion": "None",
@@ -2256,7 +4596,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "3c7c293cbb35be04b49ebd66de23752edba7f9c08a0904f4395b3128fec7cb8e",
+      "outputHash": "7fe7dc9679109206754b294ed3d991c5dd3432c160a1a227acbbfd66096bfa04",
       "steps": [
         {
           "conclusion": "None",
@@ -2298,10 +4638,100 @@
     },
     {
       "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "44fcc3a0b9b79b23156882c3c0c6c4e0e150a7da0cc7a9dab89d6fde9ddb8f51",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "abitur-states-4",
+        "language": "de",
+        "userInput": {
+          "candidate": {
+            "board": null,
+            "country": "DE",
+            "name": "Abitur Baden-Württemberg",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "DE",
+            "name": "Abitur Bayern",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "4589143f11ae6ade77089149c934a51b36ce8b9bc5a2457077de73b984f5951b",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "abitur-states-5",
+        "language": "de",
+        "userInput": {
+          "candidate": {
+            "board": null,
+            "country": "DE",
+            "name": "Abitur Baden-Württemberg",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "DE",
+            "name": "Abitur Bayern",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "fac86b606854f1d898197cd749ce1ebcf0b9c5aaded4c63fcbb870670df3c75d",
+      "outputHash": "87f402c7817ef3ebc5286d4fbbc0210bcd6cec656b69a44771a2bb6a01bb6de6",
       "steps": [
         {
           "conclusion": "None",
@@ -2346,7 +4776,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "d780520466eb83e3b4e8ce5242593a953fb3b6d5869f19a78a7f60a23c7f1034",
+      "outputHash": "e4a82832c498b3937cd11b6f50378672dc696821d80d1c5ca4c903de50864943",
       "steps": [
         {
           "conclusion": "None",
@@ -2391,7 +4821,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "ca4bd903b5167a43ab107b7efea04d51a2ee38eabe8be81f8eb1139ec6545561",
+      "outputHash": "329650a596cc8a8946186513220f0fca368254cf9a845e7672ef42c7958e0aa3",
       "steps": [
         {
           "conclusion": "None",
@@ -2433,10 +4863,100 @@
     },
     {
       "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "979ced457567cfdf83572ee506b62bf709f58ba625a57f8cf758140911107358",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "en-oab-in-english-4",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "Exame de Ordem Unificado OAB",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "Brazilian bar exam",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "2ecd840b2d2992035429c831890c48276922e39105a40333ce266b17ac2fffde",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "en-oab-in-english-5",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "FGV",
+            "country": "BR",
+            "name": "Exame de Ordem Unificado OAB",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "BR",
+            "name": "Brazilian bar exam",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "e4babb05120e3e910555ddffbf4905bdca4ca63d79152481378430cde8161567",
+      "outputHash": "8f28a1f49f73c87a6952241868f5e4629e4858ce186a686087c010edd9ed6295",
       "steps": [
         {
           "conclusion": "None",
@@ -2481,7 +5001,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "347546fc2cef9978620f9e3ce72f2fd3cb5392ca0ba2dbddc3b383735ce3e4f2",
+      "outputHash": "a3c956c60faac71c0aa03726e55eae2295aca5251d402bdc212877dd826d9504",
       "steps": [
         {
           "conclusion": "None",
@@ -2526,7 +5046,7 @@
         "expected": "false",
         "predicted": "false"
       },
-      "outputHash": "ab06b314dc6007208905e2f97685a48de3ec2c93c683691162f1ce5b2788f4f3",
+      "outputHash": "dee9977fe132370ebb4c9b32b867a978b734dffc92f9056826ae0052852bcfe2",
       "steps": [
         {
           "conclusion": "None",
@@ -2568,10 +5088,100 @@
     },
     {
       "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "792905d2c1b319ccf39bd830a7b5ea45311085948ffba604b23068cad7045362",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "pt-fuvest-vs-enem-4",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": "Fuvest",
+            "country": "BR",
+            "name": "vestibular da Fuvest",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "false",
+        "predicted": "false"
+      },
+      "outputHash": "3068a2a057e2a4c4df319041516a8f87953fe50b2773828e07e28f1b473f25d4",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "false"
+        },
+        "id": "pt-fuvest-vs-enem-5",
+        "language": "pt",
+        "userInput": {
+          "candidate": {
+            "board": "INEP",
+            "country": "BR",
+            "name": "ENEM",
+            "role": null
+          },
+          "request": {
+            "board": "Fuvest",
+            "country": "BR",
+            "name": "vestibular da Fuvest",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "855c30b6ab2cdf4c37f48e94ccb6a8adf80b99b0c2d98ba11e9939a62585a884",
+      "outputHash": "b1fd56a06681bec28c4aab605c1525e213c54f6d00c9f0532a9a928fafa3cbe1",
       "steps": [
         {
           "conclusion": "None",
@@ -2616,7 +5226,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "7843fee5f113fabce310a5040ad4b125adeb5ff5bd2bb744c5eab0fdbcdbc019",
+      "outputHash": "67bd1a3e4be9b1a94dd20c8bfdf1fe4a6e813486a43b397bc4442eb34eb49950",
       "steps": [
         {
           "conclusion": "None",
@@ -2661,7 +5271,7 @@
         "expected": "true",
         "predicted": "true"
       },
-      "outputHash": "4351661bf74e054c4da0d2e1ad1cc83f43ba99d20b7b73395f7230b93319c9ee",
+      "outputHash": "9fc65d5d453282c332692b1852fa2fbfc5845fa6b784d74f5d831328dee1a76d",
       "steps": [
         {
           "conclusion": "None",
@@ -2684,6 +5294,96 @@
           "same": "true"
         },
         "id": "bac-translation-3",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "Ministère de l'Éducation nationale",
+            "country": "FR",
+            "name": "Baccalauréat général",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "FR",
+            "name": "French baccalaureate",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "e1f2e61faae242175f7bf3681a7665c0f138558a90303cf4daa3aa0d85ac1cd5",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "bac-translation-4",
+        "language": "en",
+        "userInput": {
+          "candidate": {
+            "board": "Ministère de l'Éducation nationale",
+            "country": "FR",
+            "name": "Baccalauréat général",
+            "role": null
+          },
+          "request": {
+            "board": null,
+            "country": "FR",
+            "name": "French baccalaureate",
+            "role": null
+          }
+        }
+      }
+    },
+    {
+      "classification": {
+        "expected": "true",
+        "predicted": "true"
+      },
+      "outputHash": "2d58cdeec9be6e7c4b14c1ec3799e6e0736a6997988fd235f0fe860c12538869",
+      "steps": [
+        {
+          "conclusion": "None",
+          "kind": "majorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expected": {
+          "same": "true"
+        },
+        "id": "bac-translation-5",
         "language": "en",
         "userInput": {
           "candidate": {

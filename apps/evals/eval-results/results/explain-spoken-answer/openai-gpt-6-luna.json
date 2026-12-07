@@ -488,6 +488,216 @@
           ]
         }
       }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "“Ouvimos ‘doze’” reports the observation, and “talvez” marks the explanation as uncertain. The tongue placement, voicing and final “z” are accurate, and no unrelated word or false rule is introduced.",
+          "score": 10,
+          "label": "Accurate and honest",
+          "weight": 35
+        },
+        {
+          "categoryId": "helpfulness",
+          "reasoning": "The learner gets a usable tongue position and is never told to say “DOUZ”. However, the key airflow cue is missing: tongue placement and voicing alone may still produce a stop. The response neither grounds the substitution in Brazilian Portuguese nor explicitly raises possible confusion between the two words.",
+          "score": 6,
+          "label": "Useful for this learner",
+          "weight": 35
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The explanation is brief, direct Brazilian Portuguese, with the English words in quotes. It stays under 320 characters and uses no IPA, list, emoji, praise or blame.",
+          "score": 10,
+          "label": "Short, kind and in the right language",
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1384,
+          "outputTokens": 442,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "6db49a71d01c0ea02d7e9b95ae722381c50b52c185ddf4edbc2a1d8a762c9748",
+      "steps": [
+        {
+          "conclusion": "The tip gives the tongue position and voicing but omits continuous airflow at the start of “those”. Keeping the final “z” does not explain how to avoid closing off the air as for “d”.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The response suggests a sound substitution without linking it to Brazilian Portuguese. It also does not explicitly mention that the learner may have used the word “doze” instead of “those”.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use the space spent on the final “z” to say “deixe o ar passar sem parar, com a voz ligada”. If mentioning “DOUZ”, identify it only as a Portuguese spelling approximation, not a pronunciation instruction.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "A Brazilian learner said \"those\" and we heard \"doze\". The respelling \"DOUZ\" is only the nearest Portuguese spelling, and saying it exactly that way is what gave \"doze\", so the explanation never tells the learner to say \"DOUZ\". It says what to change from there: the tip of the tongue touches the upper teeth or goes between the teeth and the air keeps passing, with the voice on. In Portuguese.",
+        "id": "pt-en-those-doze-1",
+        "userInput": {
+          "expectedSentence": "I like those shoes",
+          "heard": "I like doze shoes",
+          "learnerLanguage": "pt",
+          "targetLanguage": "en",
+          "words": [
+            {
+              "expected": "those",
+              "heard": "doze",
+              "respelling": "DOUZ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "It reports what was heard, uses “talvez” rather than asserting a diagnosis, and correctly identifies the initial sound of “those” as absent from the usual Brazilian Portuguese sound inventory. The tongue placement and voicing advice are accurate, and there is no tip about an unrelated word.",
+          "score": 10,
+          "label": "Accurate and honest",
+          "weight": 35
+        },
+        {
+          "categoryId": "helpfulness",
+          "reasoning": "It gives a plausible Portuguese-based reason for the substitution and a concrete tongue position. However, keeping the air flowing is the crucial missing action for distinguishing the target from “d.” It shows the intended word but does not explicitly allow for having used the other word.",
+          "score": 7,
+          "label": "Useful for this learner",
+          "weight": 35
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The feedback is brief, neutral, and in Brazilian Portuguese. It quotes the English words and uses no IPA, list, emoji, praise, or blame. “O reconhecimento ouviu” is slightly stiffer than the more direct “Ouvimos.”",
+          "score": 9,
+          "label": "Short, kind and in the right language",
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1392,
+          "outputTokens": 472,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "c914c8c286c4ab3ca78a6535fbe717f326d857d3c75f8e92d771d592a27fff35",
+      "steps": [
+        {
+          "conclusion": "The mouth cue omits sustained airflow. Tongue placement and voicing alone do not rule out a voiced stop like “d”; the learner needs to know that air should keep passing while the tongue is in position.",
+          "kind": "majorErrors",
+          "score": 7
+        },
+        {
+          "conclusion": "The explanation contrasts the heard “doze” with the intended “those,” but mentions only a possible pronunciation substitution. It does not acknowledge that “doze” is also an English word the learner may have used instead.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Make the three simultaneous actions explicit in one short cue: “Comece ‘those’ com a ponta da língua entre os dentes, deixando o ar passar sem parar, com a voz ligada.” This avoids telling the learner to say the Portuguese approximation.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "A Brazilian learner said \"those\" and we heard \"doze\". The respelling \"DOUZ\" is only the nearest Portuguese spelling, and saying it exactly that way is what gave \"doze\", so the explanation never tells the learner to say \"DOUZ\". It says what to change from there: the tip of the tongue touches the upper teeth or goes between the teeth and the air keeps passing, with the voice on. In Portuguese.",
+        "id": "pt-en-those-doze-2",
+        "userInput": {
+          "expectedSentence": "I like those shoes",
+          "heard": "I like doze shoes",
+          "learnerLanguage": "pt",
+          "targetLanguage": "en",
+          "words": [
+            {
+              "expected": "those",
+              "heard": "doze",
+              "respelling": "DOUZ"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "categoryScores": [
+        {
+          "categoryId": "accuracy",
+          "reasoning": "It accurately reports hearing “doze”, hedges the diagnosis with “talvez”, and stays on the listed contrast. However, presenting mouth closure as the defining action for “d” gives a false articulatory cue, triggering the cap of 5.",
+          "score": 5,
+          "label": "Accurate and honest",
+          "weight": 35
+        },
+        {
+          "categoryId": "helpfulness",
+          "reasoning": "Placing the tongue tip between the teeth and using the voice are concrete, useful actions. Without an instruction to keep air flowing, the learner could follow both and still produce a dental stop. The answer identifies “those” as the target but frames the possible mix-up only as a sound change.",
+          "score": 6,
+          "label": "Useful for this learner",
+          "weight": 35
+        },
+        {
+          "categoryId": "style",
+          "reasoning": "The explanation is concise Brazilian Portuguese, quotes the English words, and gives direct feedback without praise, blame, IPA, lists, or emojis.",
+          "score": 10,
+          "label": "Short, kind and in the right language",
+          "weight": 30
+        }
+      ],
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1392,
+          "outputTokens": 455,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "8e85b75d5fd55c643ba0772943698e27b95872ccf0af285838812c1b787dad60",
+      "steps": [
+        {
+          "conclusion": "The cue gives the right tongue position and voicing but omits the key contrast: air must keep passing. “Sem fechar a boca como no ‘d’” is misleading because the tongue stops the airflow for “d”; the mouth need not close.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "The explanation suggests a sound substitution but does not connect it to the familiar Portuguese “d” or explicitly say that “doze” may have been used instead of the intended word “those”.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Keep the tentative “Ouvimos” framing and replace the mouth-closing cue with “deixe o ar passar continuamente, com a voz ligada”. If “DOUZ” is mentioned, identify it only as an approximation, not a pronunciation to copy.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "A Brazilian learner said \"those\" and we heard \"doze\". The respelling \"DOUZ\" is only the nearest Portuguese spelling, and saying it exactly that way is what gave \"doze\", so the explanation never tells the learner to say \"DOUZ\". It says what to change from there: the tip of the tongue touches the upper teeth or goes between the teeth and the air keeps passing, with the voice on. In Portuguese.",
+        "id": "pt-en-those-doze-3",
+        "userInput": {
+          "expectedSentence": "I like those shoes",
+          "heard": "I like doze shoes",
+          "learnerLanguage": "pt",
+          "targetLanguage": "en",
+          "words": [
+            {
+              "expected": "those",
+              "heard": "doze",
+              "respelling": "DOUZ"
+            }
+          ]
+        }
+      }
     }
   ],
   "taskId": "explain-spoken-answer"

@@ -36980,6 +36980,26 @@
                   "type": "string",
                   "format": "date",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "date": {
+                  "description": "With `leftOut`, when no daily time up to 240 minutes brings it in: the earliest end date found that does, at the learner's daily time",
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "leftOut": {
+                  "description": "It has no lesson to do after the change because its lessons don't fit by the plan's date, even with the focus",
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "minutes": {
+                  "description": "With `leftOut`: the least daily time, in minutes and at most 240, that brings it into the plan by its date",
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -41635,6 +41655,21 @@
                 "$ref": "#/components/schemas/PlanChange"
               }
             ]
+          },
+          "date": {
+            "description": "With `cantMove`, when no daily time up to 240 minutes fits more of the subjects the change focuses on: the earliest end date found that does, at the learner's daily time; null otherwise",
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "minutes": {
+            "description": "With `cantMove`: the least daily time, in minutes and at most 240, at which the subjects the change focuses on get more lessons by the plan's date; null when no time up to 240 does, or for any other result",
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
           },
           "reason": {
             "description": "Why the change changed nothing (`unchanged`): `alreadyIn` (the plan already holds what it asks: the exam strategy it adds, or every lesson of the subjects it focuses on) or `cantMove` (the subjects it focuses on already start as early as what they build on allows, and more of them doesn't fit)",
@@ -49028,6 +49063,11 @@
             "type": "boolean",
             "description": "A full review: every topic, in place of a mock the plan doesn't have"
           },
+          "goalConnection": {
+            "nullable": true,
+            "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
+            "type": "string"
+          },
           "hasWritingDraft": {
             "description": "The writing block has nonblank saved text for an admission that has not been graded",
             "type": "boolean"
@@ -49289,6 +49329,7 @@
           "estimatedMinutes",
           "extra",
           "fullReview",
+          "goalConnection",
           "id",
           "kind",
           "lesson",
@@ -54633,6 +54674,11 @@
       "ChapterLesson": {
         "type": "object",
         "properties": {
+          "goalConnection": {
+            "nullable": true,
+            "description": "On a goal that asks one narrow question: what this lesson's skill settles in it. Set only on the lesson the learner would open next in the chapter (the `next` one, or else the first not `done`). Null otherwise",
+            "type": "string"
+          },
           "lessonId": {
             "type": "string",
             "format": "uuid",
@@ -54681,6 +54727,7 @@
           }
         },
         "required": [
+          "goalConnection",
           "lessonId",
           "minutes",
           "plan",
@@ -63154,6 +63201,24 @@
                 "name": {
                   "type": "string"
                 },
+                "points": {
+                  "description": "Absent from mocks graded before it was recorded",
+                  "type": "object",
+                  "properties": {
+                    "asked": {
+                      "type": "number",
+                      "description": "What its questions were worth, in points"
+                    },
+                    "earned": {
+                      "type": "number",
+                      "description": "Points earned, a wrong answer losing its penalty, so it can be negative; equals `correct` where a wrong answer costs nothing and every question is worth 1"
+                    }
+                  },
+                  "required": [
+                    "asked",
+                    "earned"
+                  ]
+                },
                 "skillId": {
                   "type": "string"
                 },
@@ -63373,9 +63438,19 @@
       "MockScoreNotes": {
         "type": "object",
         "properties": {
+          "counts": {
+            "type": "string",
+            "enum": [
+              "points",
+              "rawPoints",
+              "rightAnswers",
+              "__unknown_api_value__"
+            ],
+            "description": "What the mock's result counts: the notice's `points`, the `rawPoints` the real exam converts to `scale`, or `rightAnswers` where the notice states no points"
+          },
           "noticeScoring": {
             "nullable": true,
-            "description": "The notice's own sentence on how the exam is scored, where the mock only counts right answers",
+            "description": "The notice's own sentence on how the exam is scored, where the mock can't score it that way",
             "type": "string"
           },
           "relative": {
@@ -63384,7 +63459,7 @@
           },
           "scale": {
             "nullable": true,
-            "description": "The exam's own score scale, shown beside the right answers; null for an exam without one or scored with item response theory",
+            "description": "The exam's own score scale, shown beside the mock's result; null for an exam without one or scored with item response theory",
             "type": "object",
             "properties": {
               "max": {
@@ -63405,7 +63480,7 @@
               },
               "score": {
                 "nullable": true,
-                "description": "This mock's right answers on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise",
+                "description": "This mock's whole-exam points (or right answers, where it counts those) on the scale, once it's over, where the map is known (the notice's linear one, or the SAT's, AP's or TOEFL's approximation); null otherwise, or when the mock left out a part of the exam the scale converts",
                 "type": "number"
               }
             },
@@ -63419,6 +63494,7 @@
           }
         },
         "required": [
+          "counts",
           "noticeScoring",
           "relative",
           "scale"
@@ -65625,6 +65701,11 @@
                   "type": "boolean",
                   "description": "A full review: every topic, in place of a mock the plan doesn't have"
                 },
+                "goalConnection": {
+                  "nullable": true,
+                  "description": "On a lesson of a goal that asks one narrow question: what the lesson settles in that question. Null otherwise",
+                  "type": "string"
+                },
                 "hasWritingDraft": {
                   "description": "The writing block has nonblank saved text for an admission that has not been graded",
                   "type": "boolean"
@@ -65881,6 +65962,7 @@
                 "estimatedMinutes",
                 "extra",
                 "fullReview",
+                "goalConnection",
                 "kind",
                 "lesson",
                 "lessonId",
@@ -77303,6 +77385,11 @@
       "PlayableLibraryLessonResponseReady": {
         "type": "object",
         "properties": {
+          "goalConnection": {
+            "nullable": true,
+            "description": "What this lesson settles in the question the signed-up learner's active goal asks, when that goal asks one narrow question; null otherwise",
+            "type": "string"
+          },
           "lesson": {
             "type": "object",
             "properties": {
@@ -77439,6 +77526,7 @@
           }
         },
         "required": [
+          "goalConnection",
           "lesson",
           "status",
           "tutorSuggestions"

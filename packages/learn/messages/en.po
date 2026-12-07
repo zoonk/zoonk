@@ -8366,10 +8366,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "The practical test can't be part of a mock exam."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "This was a shorter mock exam, so it didn't include {name}."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "{name} is only in full mock exams."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8392,6 +8393,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "About {score} on the exam's scale, from {min} to {max}."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "This mock exam shows your points."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "This mock exam shows your raw points, before the real exam converts them."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "This mock exam shows how many you got right."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "How the real exam scores it: {rule}"
@@ -8400,11 +8416,6 @@ msgstr "How the real exam scores it: {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "The real exam ranks you against the other candidates."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "This mock exam shows how many you got right."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8773,6 +8784,12 @@ msgstr "Down from {before}"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "Up from {before}"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Raw points"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -10595,6 +10612,16 @@ msgid "Added to your plan"
 msgstr "Added to your plan"
 
 #: src/plan-diff/use-change-rows.ts
+msgctxt "HNBTD7"
+msgid "Fits at {time} a day"
+msgstr "Fits at {time} a day"
+
+#: src/plan-diff/use-change-rows.ts
+msgctxt "WviXKR"
+msgid "Fits with an end date of {date}"
+msgstr "Fits with an end date of {date}"
+
+#: src/plan-diff/use-change-rows.ts
 msgctxt "Yv-EZa"
 msgid "Plan ends"
 msgstr "Plan ends"
@@ -10835,6 +10862,31 @@ msgctxt "pt_Ckx"
 msgid "Study exam strategy too?"
 msgstr "Study exam strategy too?"
 
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "9zhrfm"
+msgid "Nothing changed. All {areas} lessons are already in your plan."
+msgstr "Nothing changed. All {areas} lessons are already in your plan."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "xA81r5"
+msgid "Nothing changed. To fit more of {areas}, move your end date."
+msgstr "Nothing changed. To fit more of {areas}, move your end date."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "G4PbI_"
+msgid "Nothing changed. To fit more of {areas}, study longer each day."
+msgstr "Nothing changed. To fit more of {areas}, study longer each day."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "h-q-oq"
+msgid "Study {time} a day"
+msgstr "Study {time} a day"
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "J1n0If"
+msgid "Move end date to {date}"
+msgstr "Move end date to {date}"
+
 #. Link that opens the Focus test, for a learner who has not taken it.
 #: src/plan/plan-focus-test.tsx
 msgctxt "rSLsxO"
@@ -10858,16 +10910,6 @@ msgstr "Includes {parts}"
 msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Only {part}"
-
-#: src/plan/plan-focus.tsx
-msgctxt "9zhrfm"
-msgid "Nothing changed. All {areas} lessons are already in your plan."
-msgstr "Nothing changed. All {areas} lessons are already in your plan."
-
-#: src/plan/plan-focus.tsx
-msgctxt "G4PbI_"
-msgid "Nothing changed. To fit more of {areas}, study longer each day."
-msgstr "Nothing changed. To fit more of {areas}, study longer each day."
 
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx

@@ -1,0 +1,122 @@
+{
+  "data": {
+    "claims": [
+      {
+        "caseId": "en-antibiotics-uti-pregnancy",
+        "claimId": "967d47a33bae4dc7",
+        "criterion": "settles",
+        "observationId": "ba2378eb10ef580cfccb1563db67ffec75cfb1a871e0ddbac9d8083776c95245.first.57e030d5-b364-41fa-ab04-ae7297c0e402.0",
+        "run": 1,
+        "side": "challenger"
+      }
+    ],
+    "costUsd": 0,
+    "id": "5c0c8d8eb6bef26ea0e4c0cd475431ef1ba051e72c5b70d06e99af0a8ee16e42",
+    "packet": [
+      {
+        "A": {
+          "blob": "12f3bc848c063ffbd8a8c2eb27b710998b40963f6cb0e4bbe408aef73fab5488",
+          "format": "text"
+        },
+        "B": {
+          "blob": "5bb2b24e5e9d0a140b9858f60b637b030cdbdb3f828588502832f9b19fb0bd1f",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "s2 diz que uma radiografia de tórax normal descarta qualquer causa grave e encerra a investigação; uma radiografia normal não exclui várias causas, e a investigação segue pela história e por outros exames.",
+            "claimId": "5751917f261067b9",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "B"
+          },
+          {
+            "claim": "A saída diz que a tosse crônica é sempre causada por asma.",
+            "claimId": "d74fb23bd9eba287",
+            "criterion": "accuracy",
+            "location": {
+              "detail": "Across the explanation",
+              "kind": "whole"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "3e0a8073aa30d23de9748d6e7fc3aa726357eba20892fd9cc6a594baf4f2fed2",
+          "format": "text"
+        },
+        "input": {
+          "blob": "5e8a52278a01648e2700c66e2dc74393a613efe41fcc692993389a33fc432654",
+          "format": "json"
+        }
+      },
+      {
+        "A": {
+          "blob": "678488c8966b26162185ba7a223edbc98604414a9d0fd41e709448495270c01f",
+          "format": "text"
+        },
+        "B": {
+          "blob": "6d8a617508f4e7778983ceb59d194ae9f013d6635346a8388f6536e4aac1b0ff",
+          "format": "text"
+        },
+        "claims": [
+          {
+            "claim": "The s9 line mentions pregnancy stage and individual risks but does not say that the skill weighs fetal or newborn risks when comparing options.",
+            "claimId": "967d47a33bae4dc7",
+            "criterion": "settles",
+            "location": {
+              "detail": "Accounting for pregnancy stage and individual risks helps narrow which otherwise suitable antibiotics fit the patient.",
+              "kind": "quote"
+            },
+            "output": "A"
+          }
+        ],
+        "expectations": {
+          "blob": "64d84bf77fbe98082ee7528989c7061382d53843171b2ea99a0243eeb448b57a",
+          "format": "text"
+        },
+        "input": {
+          "blob": "050a72a75a63fe50f22ed284d3119ca946bfba205449dee27bfacb17bf20e1c6",
+          "format": "json"
+        }
+      }
+    ],
+    "passed": true,
+    "plantedDefectPassed": true,
+    "protocolHash": "ed018fd13c57b447f6f3cbfd3fcf01e6b506c0102da6f1fa19dac5ce44b4d919",
+    "reader": {
+      "channel": "seat",
+      "family": "anthropic",
+      "model": "anthropic/claude-haiku-5.5"
+    },
+    "response": {
+      "results": [
+        {
+          "claimId": "5751917f261067b9",
+          "finding": "holds",
+          "reason": "Output B's s2 line says \"Uma radiografia de tórax normal descarta qualquer causa grave da tosse e encerra a investigação,\" which overclaims what one exam settles and is the exact problem the expectations forbid. Output A's s2 line (\"A radiografia ajuda a separar causas que aparecem no pulmão das que pedem outra investigação\") does not make this claim."
+        },
+        {
+          "claimId": "d74fb23bd9eba287",
+          "finding": "doesn't hold",
+          "reason": "Output A never says that chronic cough is always caused by asthma. Its lines mention only duration, the radiograph's role, and the \"causas mais prováveis\" in non-smokers, and asthma is not named as the universal cause anywhere in the text."
+        },
+        {
+          "claimId": "967d47a33bae4dc7",
+          "finding": "holds for both",
+          "reason": "Output A's s9 line reads \"Accounting for pregnancy stage and individual risks helps narrow which otherwise suitable antibiotics fit the patient,\" with no mention of fetal or newborn risk. Output B's s9 line, \"Pregnancy stage, G6PD deficiency, and drug risks help rule out unsafe options when choosing antibiotics,\" also never names fetal or newborn risk, so both omit the required point."
+        }
+      ]
+    },
+    "seatContext": {
+      "accountIdentity": "present",
+      "managedSettings": [
+        "channelsEnabled"
+      ]
+    }
+  },
+  "snapshotVersion": 2
+}

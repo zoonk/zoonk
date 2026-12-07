@@ -27,10 +27,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockTitle
@@ -44,6 +42,7 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockResult
+import com.zoonk.api.models.MockScoreNotes
 import kotlin.math.roundToInt
 
 /**
@@ -113,12 +112,11 @@ private fun verdict(
     }
 }
 
-/** A [range] reads as one number with "estimated" as its unit; a raw score's [lead] is its number, the rest its unit. */
+/** A [range] reads as one number with "estimated" as its unit. */
 private data class Score(
     val label: String?,
     val value: String,
     val range: Boolean = false,
-    val lead: String? = null,
 )
 
 @Composable
@@ -132,12 +130,18 @@ private fun score(
     val net = result.net
 
     return when {
-        points != null -> {
-            val earned = formatNumber(points.earned, locale)
+        points != null && view.scoreNotes.counts != MockScoreNotes.Counts.RIGHT_ANSWERS -> {
             Score(
-                stringResource(R.string.mock_result_points),
-                stringResource(R.string.mock_result_points_of, earned, formatNumber(points.asked, locale)),
-                lead = earned,
+                stringResource(
+                    if (view.scoreNotes.counts ==
+                        MockScoreNotes.Counts.RAW_POINTS
+                    ) {
+                        R.string.mock_result_raw_points
+                    } else {
+                        R.string.mock_result_points
+                    },
+                ),
+                stringResource(R.string.mock_result_points_of, formatNumber(points.earned, locale), formatNumber(points.asked, locale)),
             )
         }
 
@@ -150,11 +154,9 @@ private fun score(
         }
 
         else -> {
-            // Part of a point on some questions makes the count points, as the exam page's row says.
             Score(
-                stringResource(if (result.correct % 1.0 == 0.0) R.string.mock_result_right_answers else R.string.mock_result_points),
+                stringResource(R.string.mock_result_right_answers),
                 rightOf(result.correct, result.total),
-                lead = formatNumber(result.correct, locale),
             )
         }
     }
@@ -169,9 +171,9 @@ internal fun scoreRange(
     return stringResource(R.string.mock_result_range, formatNumber(low, locale), formatNumber(high, locale))
 }
 
-/** A range ("610–680") in a readout's numbers, its dash as large as they are. */
+/** A score in a readout's numbers, its words and dash as large as they are ("16 of 28", "610–680"), as main's headline draws it. */
 @Composable
-internal fun ScoreRange(text: String) {
+internal fun ScoreNumber(text: String) {
     Text(
         text,
         style =
@@ -220,12 +222,8 @@ private fun ScoreHeader(
                     Readout(score.value, style = MaterialTheme.typography.displayMedium)
                 }
 
-                score.lead != null -> {
-                    RightOfReadout(score.value, score.lead)
-                }
-
                 else -> {
-                    Readout(score.value, style = MaterialTheme.typography.displayMedium)
+                    ScoreNumber(score.value)
                 }
             }
         }
@@ -237,37 +235,6 @@ private fun ScoreHeader(
         }
         if (missed == null) Delta(result)
     }
-}
-
-/** "7 of 10": the right answers are the number, "of 10" its unit, as main's `BigQuantity` draws a quantity's words. */
-@Composable
-private fun RightOfReadout(
-    text: String,
-    lead: String,
-) {
-    val unit =
-        SpanStyle(
-            fontSize = MaterialTheme.typography.labelLarge.fontSize,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Normal,
-        )
-    val start = text.indexOf(lead)
-
-    Text(
-        buildAnnotatedString {
-            if (start < 0) {
-                append(text)
-            } else {
-                withStyle(unit) { append(text.substring(0, start)) }
-                append(lead)
-                withStyle(unit) { append(text.substring(start + lead.length)) }
-            }
-        },
-        style =
-            MaterialTheme.typography.displayMedium
-                .withTabularFigures()
-                .copy(fontWeight = FontWeight.SemiBold),
-    )
 }
 
 /**

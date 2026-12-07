@@ -159,10 +159,17 @@ struct MockCurrent: Hashable, Decodable, Sendable {
 }
 
 struct MockResult: Hashable, Decodable, Sendable {
+  /// What a subject's or a topic's questions were worth and what they earned; nil on mocks graded before it was kept.
+  struct Tally: Hashable, Decodable, Sendable {
+    var asked: Double
+    var earned: Double
+  }
+
   struct Area: Hashable, Decodable, Sendable {
     var colorKey: ExamAreaColor
     var correct: Double
     var name: String
+    var points: Tally?
     var score: IRT?
     var secondsPerQuestion: Double
     var targetSecondsPerQuestion: Double?
@@ -206,6 +213,7 @@ struct MockResult: Hashable, Decodable, Sendable {
     var area: String?
     var correct: Int
     var name: String
+    var points: Tally?
     var skillId: String
     var total: Int
 
@@ -409,6 +417,12 @@ struct MockAdapt: Hashable, Decodable, Sendable {
 }
 
 struct MockScoreNotes: Hashable, Decodable, Sendable {
+  enum Counts: String, Decodable, Sendable {
+    case points
+    case rawPoints
+    case rightAnswers
+  }
+
   struct Scale: Hashable, Decodable, Sendable {
     var max: Double
     var min: Double
@@ -417,6 +431,7 @@ struct MockScoreNotes: Hashable, Decodable, Sendable {
     var score: Double?
   }
 
+  var counts: Counts
   var noticeScoring: String?
   var relative: Bool
   var scale: Scale?

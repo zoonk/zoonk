@@ -40,7 +40,7 @@
   "mock_result_keep_them": "cbd0208134dd8006e8b26cafd2cf2333b3fe047f3729a9c1f1a2c80d0cc4fea3",
   "mock_result_left_at_timeout": "fbd18da8915e7e26c69484c23125a62526c8aa4550db5d37f37b06c02a655d33",
   "mock_result_left_blank": "df018ebd7a131459b756918f4622c94004eb7a66764e737efe5b5884f9f392cb",
-  "mock_result_left_out_choice": "705ac5156bafa0723800abde90e468e89375276824b5d32b34edd7beea4523ce",
+  "mock_result_left_out_choice": "4ef5096d7d2dd708f85eefc5fa5a11fd6721bf0e839127c875b3b4864bf4b510",
   "mock_result_left_out_listening": "910df83f417636b324bbcc36b23a57a55fa6e7ae222251284ab63e83b8a0acc7",
   "mock_result_left_out_named": "0b9e2e957b4fc6f93efa00880b109fb1679b50de7e6fb8ff8f6025f1e6105803",
   "mock_result_left_out_practical": "ca72e82c4e5051da55d6161016f56ec27dea0b11c4b2f80bf7357961711e9897",
@@ -74,6 +74,7 @@
   "mock_result_question": "0610ecd98dbe955fd9d063e649fd29c63d74785b784b7ca634b24aed1365527f",
   "mock_result_range": "956c9d51dafdffd554b21ae318d34372addf2f7d7f135d4f236f36457dab82e0",
   "mock_result_range_estimated": "c1e6cf721d015d1061df17066f18d3dd263bcaeaef20c322f05045fe16457d2f",
+  "mock_result_raw_points": "948c1525e67d00ffbde052be2e6d4c4fc48ca56b7b97adc618f46820f29f23df",
   "mock_result_reached_percent": "b390216addc2a4ff17155aa1c3b6af4c1ed0754f2ca880c70f52744285272fc1",
   "mock_result_reached_points": "2f07f58d613b865d077555b2a08aa0fdedadd60e7e0dac0fec886bb9542c7e90",
   "mock_result_reached_points_decimal": "a556df0cbd390cb52cc03b2a1662405e46f0f5ba8b82674913d97b901479c31d",
@@ -90,6 +91,8 @@
   "mock_result_see_feedback": "d79eafeb8e7fa5f0c0de7a1811a7d770b4b67a2a6feb00fe68339321ceba04d2",
   "mock_result_short_points": "4ad8b05b6eba491dffa622c121fd86917cddc20e7b339ed537c07de2823cd206",
   "mock_result_short_points_decimal": "baa1e353865683f1a17c1a974f534f2eb2382d5904a8a0f03d28c579d2a211f6",
+  "mock_result_shows_points": "bcbda29f39262d791a59bc8093300b505116613a2296c66347812928bb5c2372",
+  "mock_result_shows_raw_points": "9f8f010669ea3bde29385ee11df72b2f37a872233b0ff343c71dacc6ea08f952",
   "mock_result_shows_right": "764e835442ff0f4d397ae53053773fade5d514363fc6e934e94ce5eaa1075c65",
   "mock_result_size_guide": "0d5f7e816914fd4db1256474e1e959eab0712c9f59a86393ee494177fcdf7c2e",
   "mock_result_size_material": "2b8a6394d5a8dd1cce22a62d33350bd7ab7bda071ee0bbaea8988852ab837709",
@@ -173,6 +176,8 @@
     <string name="mock_result_notice_scoring">Como a prova real calcula a pontuação: %1$s</string>
     <string name="mock_result_relative">Na prova real, sua classificação depende do desempenho dos outros candidatos.</string>
     <string name="mock_result_shows_right">Este simulado mostra quantas questões você acertou.</string>
+    <string name="mock_result_shows_points">Este simulado mostra sua pontuação.</string>
+    <string name="mock_result_shows_raw_points">Este simulado mostra sua pontuação bruta, antes de a prova real convertê-la.</string>
     <string name="mock_result_left_out_written_in_full">%1$s só aparece em simulados completos.</string>
     <!-- %1$s is a part of the exam no mock exam has yet, such as "Listening" or "Essay". -->
     <string name="mock_result_left_out_named">%1$s ainda não faz parte dos simulados.</string>
@@ -182,7 +187,7 @@
     <string name="mock_result_left_out_practical_named">%1$s não pode fazer parte de um simulado.</string>
     <string name="mock_result_left_out_practical">A prova prática não pode fazer parte de um simulado.</string>
     <!-- %1$s is a part of the exam, such as a specialty's own test, that the learner hasn't picked an option for yet. -->
-    <string name="mock_result_left_out_choice">%1$s só entra no simulado depois que você escolhe qual opção vai fazer.</string>
+    <string name="mock_result_left_out_choice">%1$s não aparece nos seus simulados até você escolher qual vai fazer.</string>
     <!-- %1$d is how many questions this mock exam had; %2$s how many the real exam has. -->
     <plurals name="mock_result_had_of">
         <item quantity="one">Este simulado teve %1$d das %2$s questões da prova.</item>
@@ -208,6 +213,8 @@
     </plurals>
     <!-- The label under a mock's score when it's counted in the exam's own points. -->
     <string name="mock_result_points">Pontos</string>
+    <!-- Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score). -->
+    <string name="mock_result_raw_points">Pontuação bruta</string>
     <!-- Points earned of the points possible, such as "182 of 260"; either can be a decimal. -->
     <string name="mock_result_points_of">%1$s de %2$s</string>
     <!-- A section of a mock's result: one row for each test of the exam, with its points and the least it must reach. -->

@@ -26,6 +26,7 @@ import { CHOICE_CARD_PICKED_CLASS } from "../onboarding/choice-styles";
 import { PlanBases } from "./plan-bases";
 import { PlanChangeApplied } from "./plan-change-applied";
 import { type PlanChangeOutcome, usePlanScreen } from "./plan-context";
+import { type Remedy, UnchangedFocusText, toRemedy, useRemedyLabel } from "./plan-focus-remedy";
 import { usePlanChange } from "./use-plan-change";
 
 const CARD_ROW_CLASS =
@@ -137,8 +138,10 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
   const [chosen, setChosen] = useState<string[]>(current);
   const [outcome, setOutcome] = useState<PlanChangeOutcome | null>(null);
 
-  const save = () =>
-    change([{ areas: chosen, kind: "focusAreas" }], (saved) => {
+  const remedyLabel = useRemedyLabel();
+
+  const save = (remedy: Remedy | null = null) =>
+    change([{ areas: chosen, kind: "focusAreas" }, ...(remedy ? [remedy] : [])], (saved) => {
       // A plan not built yet keeps the focus for when it is: there's no change to show.
       if (saved?.status === "applied" && !saved.change) {
         onSaved();
@@ -152,7 +155,8 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
     return <PlanChangeApplied change={outcome.change} icon={CrosshairIcon} onDone={onSaved} />;
   }
 
-  const unchanged = outcome?.status === "unchanged" ? outcome.reason : null;
+  const unchanged = outcome?.status === "unchanged" ? outcome : null;
+  const remedy = chosen.length > 0 ? toRemedy(unchanged) : null;
   const names = format.list(chosen, { type: "conjunction" });
 
   return (
@@ -160,13 +164,7 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
       <DrawerContent className="flex flex-col gap-5 pt-2">
         {unchanged && chosen.length > 0 && (
           <p className="bg-muted/60 rounded-xl p-4 text-sm" role="status">
-            {unchanged === "alreadyIn"
-              ? t("Nothing changed. All {areas} lessons are already in your plan.", {
-                  areas: names,
-                })
-              : t("Nothing changed. To fit more of {areas}, study longer each day.", {
-                  areas: names,
-                })}
+            <UnchangedFocusText areas={names} unchanged={unchanged} />
           </p>
         )}
         {plan.focusTest && testHref && <FocusTestLink focusTest={plan.focusTest} href={testHref} />}
@@ -212,15 +210,21 @@ function FocusChoices({ onSaved }: { onSaved: () => void }) {
       </DrawerContent>
 
       <DrawerFooter>
-        <EnterButton
-          busy={isPending}
-          disabled={sameAreas(chosen, current) || unchanged !== null}
-          form={formId}
-          size="lg"
-          type="submit"
-        >
-          {chosen.length === 0 && current.length > 0 ? t("Remove focus") : t("Save")}
-        </EnterButton>
+        {remedy ? (
+          <EnterButton busy={isPending} onClick={() => void save(remedy)} size="lg" type="button">
+            {remedyLabel(remedy)}
+          </EnterButton>
+        ) : (
+          <EnterButton
+            busy={isPending}
+            disabled={sameAreas(chosen, current) || unchanged !== null}
+            form={formId}
+            size="lg"
+            type="submit"
+          >
+            {chosen.length === 0 && current.length > 0 ? t("Remove focus") : t("Save")}
+          </EnterButton>
+        )}
       </DrawerFooter>
     </>
   );

@@ -26,6 +26,7 @@ import { SILENT_AUDIO_TOKEN, silentAudioWorkflow } from "../language/silent-audi
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import { listSilentAudioStep } from "../language/steps/silent-audio-steps";
 import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraws";
+import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { checkOwedPlanMembers } from "../plans/member-check-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import {
@@ -267,6 +268,7 @@ async function sweep(): Promise<SweepCounts> {
     countAbandonedSpokenTakes(),
     deleteExpiredSpokenTakes(),
     voiceSilentAudio(),
+    writeOwedGoalConnections(),
     startOwedMindMapRedraws(),
     startExamNoticeRepairs(),
     startOwedExamWords(),

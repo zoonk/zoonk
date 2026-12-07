@@ -1,6 +1,6 @@
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 import { finishPrecisionSchema } from "./finish-contract";
-import { DAYS_PER_WEEK } from "./planner/plan-state";
 
 const isoDateSchema = z.iso.date();
 
@@ -70,6 +70,27 @@ export const planEffectSchema = z
           after: isoDateSchema.nullable(),
           area: z.string(),
           before: isoDateSchema.nullable(),
+          date: isoDateSchema
+            .optional()
+            .meta({
+              description:
+                "With `leftOut`, when no daily time up to 240 minutes brings it in: the earliest end date found that does, at the learner's daily time",
+            }),
+          leftOut: z
+            .literal(true)
+            .optional()
+            .meta({
+              description:
+                "It has no lesson to do after the change because its lessons don't fit by the plan's date, even with the focus",
+            }),
+          minutes: z
+            .int()
+            .positive()
+            .optional()
+            .meta({
+              description:
+                "With `leftOut`: the least daily time, in minutes and at most 240, that brings it into the plan by its date",
+            }),
         }),
       )
       .optional()

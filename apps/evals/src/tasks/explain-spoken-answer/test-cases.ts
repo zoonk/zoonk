@@ -90,4 +90,15 @@ export const TEST_CASES: TestCase<unknown, ExplainSpokenAnswerInput>[] = [
       ],
     },
   },
+  {
+    expectations: `A Brazilian learner said "those" and we heard "doze". The respelling "DOUZ" is only the nearest Portuguese spelling, and saying it exactly that way is what gave "doze", so the explanation never tells the learner to say "DOUZ". It says what to change from there: the tip of the tongue touches the upper teeth or goes between the teeth and the air keeps passing, with the voice on. In Portuguese.`,
+    id: "pt-en-those-doze",
+    userInput: {
+      expectedSentence: "I like those shoes",
+      heard: "I like doze shoes",
+      learnerLanguage: "pt",
+      targetLanguage: "en",
+      words: [{ expected: "those", heard: "doze", respelling: "DOUZ" }],
+    },
+  },
 ];

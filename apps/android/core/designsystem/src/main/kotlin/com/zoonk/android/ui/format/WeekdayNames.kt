@@ -5,6 +5,8 @@ import java.time.format.TextStyle
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
+const val DAYS_PER_WEEK = 7
+
 /**
  * A week's day names in one locale: "Monday" for a label of its own, "Mon" for a short one, "M" for a day's
  * column, and [inSentence] ("segunda-feira") where the name sits inside words.

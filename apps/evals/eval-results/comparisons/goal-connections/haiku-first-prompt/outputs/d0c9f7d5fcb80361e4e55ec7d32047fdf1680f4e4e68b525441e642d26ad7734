@@ -1,0 +1,64 @@
+{
+  "connections": [
+    {
+      "connection": "Dieser Begriff legt fest, wen die Frage meint, und bildet die Grundlage jeder weiteren Einordnung.",
+      "key": "s1",
+      "skill": "Den Begriff Reichsbürger einordnen"
+    },
+    {
+      "connection": "Die Kenntnis der staatlichen Ordnung liefert den Maßstab, an dem Aussagen über den Staat geprüft werden.",
+      "key": "s2",
+      "skill": "Die staatliche Ordnung Deutschlands erfassen"
+    },
+    {
+      "connection": "Hier wird entschieden, ob Behauptungen über fehlende Staatlichkeit mit der geltenden Rechtslage übereinstimmen.",
+      "key": "s3",
+      "skill": "Behauptungen zur Staatlichkeit Deutschlands prüfen"
+    },
+    {
+      "connection": "Sie trennt die rechtliche Aussage zur Kontinuität vom Vorwurf, die Bundesrepublik sei kein legitimer Staat.",
+      "key": "s4",
+      "skill": "Rechtliche Kontinuität und Reichsbehauptungen unterscheiden"
+    },
+    {
+      "connection": "Sie zeigt, dass Anhänger verschiedene Positionen vertreten, was Bewertungen von Ideen und Risiken erst präzise macht.",
+      "key": "s5",
+      "skill": "Die Vielfalt der Reichsbürgerszene beschreiben"
+    },
+    {
+      "connection": "Sie verhindert, dass Menschen mit bloßem Unabhängigkeitsstreben vorschnell der Reichsbürgerszene zugeordnet werden.",
+      "key": "s6",
+      "skill": "Reichsbürger und Selbstverwalter unterscheiden"
+    },
+    {
+      "connection": "Sie hilft, erfundene Dokumente und Staatsgründungen als Ausdruck der Ideologie zu erkennen statt als harmlose Kuriositäten.",
+      "key": "s7",
+      "skill": "Typische Praktiken und Fantasiedokumente einordnen"
+    },
+    {
+      "connection": "Sie trennt ideologische Erzählungen über verborgene Mächte von belegter Kritik und bereitet die Einordnung extremer Inhalte vor.",
+      "key": "s8",
+      "skill": "Verschwörungserzählungen der Szene erkennen"
+    },
+    {
+      "connection": "Sie prüft, ob antisemitische oder rechtsextreme Bezüge vorliegen, ohne sie jedem Anhänger pauschal zu unterstellen.",
+      "key": "s9",
+      "skill": "Antisemitische und rechtsextreme Bezüge erkennen"
+    },
+    {
+      "connection": "Sie zeigt, dass einzelne Symbole oder Schlagworte oft nur Hinweise liefern und allein selten eine sichere Zuordnung tragen.",
+      "key": "s10",
+      "skill": "Hinweise auf Reichsbürgerideologie vorsichtig einordnen"
+    },
+    {
+      "connection": "Sie ordnet die Bandbreite von Falschbehauptungen bis zu Gewalt, damit Risiken weder über- noch unterschätzt werden.",
+      "key": "s11",
+      "skill": "Risiken der Reichsbürgerszene differenziert beurteilen"
+    },
+    {
+      "connection": "Hier fließen Begriff, Rechtslage, Praktiken und Risiken zusammen, sodass ein konkreter Fall begründet und fair eingeordnet wird.",
+      "key": "s12",
+      "skill": "Einen Reichsbürgerfall begründet einordnen"
+    }
+  ]
+}

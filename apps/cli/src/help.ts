@@ -55,6 +55,13 @@ Language bands repair
                                            no situations in. --apply rebuilds the plan so its graph
                                            covers every band; finished lessons stay.
 
+Language start repair
+  staff repair-language-start <goalId> [--apply]
+                                           Preview where an active language goal's plan starts and
+                                           what it aims for under today's rules, from a level test
+                                           cut short too. --apply saves that start and lays the
+                                           plan out again; finished lessons stay.
+
 Warm-up deck repair
   staff repair-warm-up <goalId> [--apply]
                                            Preview whether an active goal with a built plan lacks

@@ -1,5 +1,6 @@
 import { type PlanItem, prisma } from "@zoonk/db";
 import "server-only";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isUuid } from "@zoonk/utils/uuid";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { readUnitCallFact } from "../../plans/_utils/unit-call-fact";
@@ -20,7 +21,6 @@ import { canMoveChallengeBlock } from "./movable-challenge-block";
 import { type ChallengeBlock, type OwnedChallenge } from "./owned-challenge";
 
 const MONDAY = 1;
-const DAYS_PER_WEEK = 7;
 
 export type ChallengeMove = {
   changeId: string | null;

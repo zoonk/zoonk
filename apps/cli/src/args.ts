@@ -94,6 +94,7 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: 0, build: () => post("/staff/exam-wording-jobs", {}), options: [] },
   ],
   ["staff repair-language-bands", goalRepair("/staff/language-bands-repair")],
+  ["staff repair-language-start", goalRepair("/staff/language-start-repair")],
   ["staff repair-warm-up", goalRepair("/staff/warm-up-repair")],
   [
     "staff audit-clips",

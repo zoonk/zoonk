@@ -8366,10 +8366,11 @@ msgctxt "C-di6H"
 msgid "The practical test can't be part of a mock exam."
 msgstr "Uygulamalı sınav deneme sınavında yer alamaz."
 
+#. A written part only full mock exams ask
 #: src/mock/mock-notes.tsx
-msgctxt "HImQYk"
-msgid "This was a shorter mock exam, so it didn't include {name}."
-msgstr "Bu deneme sınavı daha kısa olduğu için {name} yer almadı."
+msgctxt "XOPRn8"
+msgid "{name} is only in full mock exams."
+msgstr "{name} yalnızca tam deneme sınavlarında var."
 
 #: src/mock/mock-notes.tsx
 msgctxt "jvTx9o"
@@ -8392,6 +8393,21 @@ msgid "About {score} on the exam's scale, from {min} to {max}."
 msgstr "Yaklaşık {score} puan (sınavın ölçeği: {min}–{max})."
 
 #: src/mock/mock-notes.tsx
+msgctxt "zJm9WG"
+msgid "This mock exam shows your points."
+msgstr "Bu deneme sınavı puanlarını gösterir."
+
+#: src/mock/mock-notes.tsx
+msgctxt "uZdZvD"
+msgid "This mock exam shows your raw points, before the real exam converts them."
+msgstr "Bu deneme sınavı, gerçek sınav bunları dönüştürmeden önceki ham puanlarını gösterir."
+
+#: src/mock/mock-notes.tsx
+msgctxt "ICvZGI"
+msgid "This mock exam shows how many you got right."
+msgstr "Bu deneme sınavı kaç soruyu doğru cevapladığını gösterir."
+
+#: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
 msgid "How the real exam scores it: {rule}"
 msgstr "Gerçek sınavdaki puanlama kuralı: {rule}"
@@ -8400,11 +8416,6 @@ msgstr "Gerçek sınavdaki puanlama kuralı: {rule}"
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
 msgstr "Gerçek sınavda sıralaman diğer adaylara göre belirlenir."
-
-#: src/mock/mock-notes.tsx
-msgctxt "ICvZGI"
-msgid "This mock exam shows how many you got right."
-msgstr "Bu deneme sınavı kaç soruyu doğru cevapladığını gösterir."
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
@@ -8773,6 +8784,12 @@ msgstr "{before} değerinden düştü"
 msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before} değerinden yükseldi"
+
+#. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
+#: src/mock/mock-result-score.tsx
+msgctxt "9qJc_n"
+msgid "Raw points"
+msgstr "Ham puanlar"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -10595,6 +10612,16 @@ msgid "Added to your plan"
 msgstr "Planına eklenenler"
 
 #: src/plan-diff/use-change-rows.ts
+msgctxt "HNBTD7"
+msgid "Fits at {time} a day"
+msgstr "Günde {time} çalışmayla sığar"
+
+#: src/plan-diff/use-change-rows.ts
+msgctxt "WviXKR"
+msgid "Fits with an end date of {date}"
+msgstr "Bitiş tarihi {date} olduğunda sığar"
+
+#: src/plan-diff/use-change-rows.ts
 msgctxt "Yv-EZa"
 msgid "Plan ends"
 msgstr "Planın bitişi"
@@ -10835,6 +10862,31 @@ msgctxt "pt_Ckx"
 msgid "Study exam strategy too?"
 msgstr "Sınav stratejisini de çalışmak ister misin?"
 
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "9zhrfm"
+msgid "Nothing changed. All {areas} lessons are already in your plan."
+msgstr "Değişiklik yok. {areas} için tüm dersler zaten planında."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "xA81r5"
+msgid "Nothing changed. To fit more of {areas}, move your end date."
+msgstr "Hiçbir şey değişmedi. Daha fazla {areas} sığdırmak için bitiş tarihini ileri al."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "G4PbI_"
+msgid "Nothing changed. To fit more of {areas}, study longer each day."
+msgstr "Değişiklik yok. {areas} için daha fazla ders sığdırmak üzere her gün daha uzun çalış."
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "h-q-oq"
+msgid "Study {time} a day"
+msgstr "Günde {time} çalış"
+
+#: src/plan/plan-focus-remedy.tsx
+msgctxt "J1n0If"
+msgid "Move end date to {date}"
+msgstr "Bitiş tarihini {date} yap"
+
 #. Link that opens the Focus test, for a learner who has not taken it.
 #: src/plan/plan-focus-test.tsx
 msgctxt "rSLsxO"
@@ -10858,16 +10910,6 @@ msgstr "{parts} dahil"
 msgctxt "gQwma2"
 msgid "Only {part}"
 msgstr "Yalnızca {part}"
-
-#: src/plan/plan-focus.tsx
-msgctxt "9zhrfm"
-msgid "Nothing changed. All {areas} lessons are already in your plan."
-msgstr "Değişiklik yok. {areas} için tüm dersler zaten planında."
-
-#: src/plan/plan-focus.tsx
-msgctxt "G4PbI_"
-msgid "Nothing changed. To fit more of {areas}, study longer each day."
-msgstr "Değişiklik yok. {areas} için daha fazla ders sığdırmak üzere her gün daha uzun çalış."
 
 #. Use a gender-neutral invitation to pick exam subjects manually.
 #: src/plan/plan-focus.tsx

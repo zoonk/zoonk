@@ -49,6 +49,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "find-target-cutoff": "Looks up the last cut-off for a learner's target",
   "find-topic-frequency": "Looks up how often past papers asked each topic",
   "generate-items": "Writes practice questions for a skill",
+  "goal-connections": "Says why a narrow goal's plan needs each skill",
   "goal-opening": "Picks a goal's first skill and lesson",
   "goal-specificity": "Splits a goal into shared and personal parts",
   "goal-tutor": "The buddy's answers about a goal and its plan",

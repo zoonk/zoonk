@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
@@ -47,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -77,7 +80,11 @@ import kotlin.math.roundToInt
  * a glyph passes [chevronSpace], so its value ends where theirs do (main's `ListRowChevronSpace`). [onLongClick] opens what else a tappable row offers,
  * such as a menu, which TalkBack names with [onLongClickLabel]. The mark is centered on the words beside one
  * or two lines (the title however it wraps, a value moved under it, each description) and on the first line
- * beside three or more (E5); a text lead is always on the first.
+ * beside three or more (E5); a text lead is always on the first. A [footer] runs under the row's first line, from where
+ * its words start to its end, past its value and its end control, which stay on that line: Today's next block holds
+ * what it settles in the learner's question, its subject and its test there, as main's next row does. Each of the
+ * footer's children is a line of its own, [FOOTER_GAP] apart, and counts toward E5's lines. A headline set larger than
+ * `titleSmall` passes its style as [headlineStyle], so a mark on the first line sits on a line of its size.
  */
 @Composable
 fun ListRow(
@@ -99,6 +106,8 @@ fun ListRow(
     leading: (@Composable () -> Unit)? = null,
     lead: (@Composable () -> Unit)? = null,
     supporting: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
+    headlineStyle: TextStyle = MaterialTheme.typography.titleSmall,
     meta: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     chevron: Boolean = onClick != null && expanded == null && trailing == null,
@@ -117,55 +126,51 @@ fun ListRow(
     val ink = MaterialTheme.colorScheme.onSurface
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
-
-    Row(
-        modifier =
-            modifier
-                .layoutPart(
-                    LayoutPart.LIST,
-                    LayoutPart.Part.Row,
-                    // A row keeping an empty end slot ends its value where the slot starts.
-                    endInset = if (keepsSlot) LIST_ITEM_INSET + endSlot + LEADING_GAP else LIST_ITEM_INSET,
-                ).fillMaxWidth()
-                .heightIn(min = MIN_HEIGHT)
-                // The whole row takes the tap; its ripple stays inside the highlight's rounded shape.
-                .then(
-                    if (onClick != null) {
-                        Modifier.busyClickable(
-                            busy,
-                            interaction,
-                            indication = null,
-                            enabled,
-                            focusableWhenDisabled,
-                            onLongClickLabel,
-                            onLongClick,
-                            onClick,
-                        )
-                    } else {
-                        Modifier.semantics(mergeDescendants = true) {}
-                    },
-                ).semantics {
-                    if (state != null) this.stateDescription = state
-                    if (expanded != null && onClick != null) {
-                        val toggle = {
-                            onClick()
-                            true
-                        }
-                        if (expanded) collapse(action = toggle) else expand(action = toggle)
+    val row =
+        modifier
+            .layoutPart(
+                LayoutPart.LIST,
+                LayoutPart.Part.Row,
+                // A row keeping an empty end slot ends its value where the slot starts.
+                endInset = if (keepsSlot) LIST_ITEM_INSET + endSlot + LEADING_GAP else LIST_ITEM_INSET,
+            ).fillMaxWidth()
+            .heightIn(min = MIN_HEIGHT)
+            // The whole row takes the tap; its ripple stays inside the highlight's rounded shape.
+            .then(
+                if (onClick != null) {
+                    Modifier.busyClickable(
+                        busy,
+                        interaction,
+                        indication = null,
+                        enabled,
+                        focusableWhenDisabled,
+                        onLongClickLabel,
+                        onLongClick,
+                        onClick,
+                    )
+                } else {
+                    Modifier.semantics(mergeDescendants = true) {}
+                },
+            ).semantics {
+                if (state != null) this.stateDescription = state
+                if (expanded != null && onClick != null) {
+                    val toggle = {
+                        onClick()
+                        true
                     }
-                }.padding(horizontal = LIST_ITEM_INSET - HIGHLIGHT_OUTSET, vertical = HIGHLIGHT_INSET)
-                .clipDrawing(highlightShape)
-                .background(if (highlighted) highlightColor else Color.Transparent)
-                .indication(interaction, ripple())
-                .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)
-                .padding(start = HIGHLIGHT_OUTSET + indent, end = HIGHLIGHT_OUTSET, top = WORDS_PADDING, bottom = WORDS_PADDING),
-        horizontalArrangement = Arrangement.spacedBy(LEADING_GAP),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val parts = remember { RowParts() }
+                    if (expanded) collapse(action = toggle) else expand(action = toggle)
+                }
+            }.padding(horizontal = LIST_ITEM_INSET - HIGHLIGHT_OUTSET, vertical = HIGHLIGHT_INSET)
+            .clipDrawing(highlightShape)
+            .background(if (highlighted) highlightColor else Color.Transparent)
+            .indication(interaction, ripple())
+            .alpha(if (onClick != null && !enabled && !busy) DISABLED_ALPHA else 1f)
+            .padding(start = HIGHLIGHT_OUTSET + indent, end = HIGHLIGHT_OUTSET, top = WORDS_PADDING, bottom = WORDS_PADDING)
+    val parts = remember { RowParts() }
+    val line: @Composable RowScope.() -> Unit = {
         RowContent(
             parts = parts,
-            firstLine = MaterialTheme.typography.titleSmall,
+            firstLine = headlineStyle,
             headlineBasis = headlineBasis,
             leadingOnFirstLine = lead != null,
             modifier = Modifier.weight(1f),
@@ -236,6 +241,52 @@ fun ListRow(
         when {
             chevron -> BusyContent(busy) { ListRowChevron() }
             keepsSlot -> Spacer(Modifier.width(endSlot))
+        }
+    }
+
+    if (footer == null) {
+        parts.footerLines = 0
+        Row(row, horizontalArrangement = Arrangement.spacedBy(LEADING_GAP), verticalAlignment = Alignment.CenterVertically, content = line)
+    } else {
+        val footerStart = if (leading != null || lead != null) markSize() + LEADING_GAP else 0.dp
+        Layout(
+            contents =
+                listOf(
+                    {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(LEADING_GAP),
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = line,
+                        )
+                    },
+                    {
+                        CompositionLocalProvider(LocalContentColor provides quiet) {
+                            ProvideTextStyle(MaterialTheme.typography.bodySmall) { footer() }
+                        }
+                    },
+                ),
+            modifier = row,
+        ) { (lines, footers), constraints ->
+            val gap = FOOTER_GAP.roundToPx()
+            val start = footerStart.roundToPx()
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            // The footer first: the row's first line places its mark by how many lines the footer adds.
+            val footerPlaceables =
+                footers
+                    .map { it.measure(loose.copy(maxWidth = (constraints.maxWidth - start).coerceAtLeast(0))) }
+                    .filter { it.width > 0 && it.height > 0 }
+            parts.footerLines = footerPlaceables.size
+            val linePlaceable = lines.first().measure(loose)
+            val height = linePlaceable.height + footerPlaceables.sumOf { it.height + gap }
+            layout(constraints.maxWidth, maxOf(height, constraints.minHeight)) {
+                linePlaceable.placeRelative(0, 0)
+                var y = linePlaceable.height + gap
+                footerPlaceables.forEach {
+                    it.placeRelative(start, y)
+                    y += it.height + gap
+                }
+            }
         }
     }
 }
@@ -420,12 +471,13 @@ private fun RowContent(
 
 /**
  * What a row's words hold, counted as E5 counts lines: the title (wrapped or not), a value moved under it,
- * and each description. Its layouts write it while they measure, before the mark is placed.
+ * each description and each line of its footer. Its layouts write it while they measure, before the mark is placed.
  */
 private class RowParts {
     var stacked = false
     var descriptions = 0
-    val lines get() = 1 + (if (stacked) 1 else 0) + descriptions
+    var footerLines = 0
+    val lines get() = 1 + (if (stacked) 1 else 0) + descriptions + footerLines
 }
 
 /**
@@ -464,6 +516,19 @@ fun listRowDescription(
     text: String?,
     color: Color = Color.Unspecified,
 ): (@Composable () -> Unit)? = text?.takeUnless(::isBlankWords)?.let { { Text(it, color = color) } }
+
+/**
+ * A row's description that is a sentence, such as why a lesson is in the learner's path: it fills its lines and only
+ * avoids a lone last word, as main's `text-pretty` does, where a row's other descriptions balance theirs.
+ */
+@Composable
+fun ListRowSentence(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val style = LocalTextStyle.current
+    Text(text, modifier, style = style.copy(lineBreak = style.lineBreak.copy(strategy = LineBreak.Strategy.HighQuality)))
+}
 
 /** Says nothing: empty, or only spaces and invisible characters (a zero-width space, a joiner). */
 fun isBlankWords(text: String): Boolean =
@@ -523,6 +588,9 @@ private const val STACKED_REMS = 11
 
 /** E5: beside three lines or more, a row's mark goes with the first. */
 private const val THREE_LINES = 3
+
+/** Between a row's first line and its [ListRow] footer, and between the footer's own lines. */
+private val FOOTER_GAP = 8.dp
 
 /** Main's `gap-3` between a row's mark and its words. */
 private val LEADING_GAP = 12.dp

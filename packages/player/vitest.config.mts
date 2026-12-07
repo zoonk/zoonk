@@ -8,8 +8,12 @@ import { stalledRunReporter } from "@zoonk/testing/stalled-run-reporter";
 import { type BrowserContext, type CDPSession, type Page, type Route } from "playwright";
 import { configDefaults, defineConfig } from "vitest/config";
 import { type BrowserCommand } from "vitest/node";
+import { generatePrismaClient } from "../../scripts/dev/prisma-generate.mts";
 
 assertBrowserLaunchAllowed();
+
+// Without the client, `@zoonk/db/enums` doesn't resolve, Vite's dependency scan fails, and pre-bundling mid-run reloads the tests.
+await generatePrismaClient(fileURLToPath(new URL("../..", import.meta.url)));
 
 const browserTests = ["src/**/*.browser.test.tsx"];
 const unitTests = ["src/**/*.test.ts", "src/**/*.test.tsx"];
