@@ -49,6 +49,7 @@
       var block: UUID?
       var flowRow: UUID?
       var anchor: String?
+      var target: String?
       var frame: CGRect = .null
       var baseline: CGFloat?
       var inherited: TypeStyle?
@@ -97,6 +98,8 @@
     @Entry var layoutNestID: UUID?
     @Entry var layoutSurfaceID: UUID?
     @Entry var layoutAnchor: String?
+    @Entry var layoutActionTarget: String?
+    @Entry var layoutActionFillsCell = false
   }
 
   struct LayoutTypeKey: PreferenceKey {
@@ -498,6 +501,8 @@
 
     @Environment(\.layoutSurfaceID) private var surface
     @Environment(\.layoutAnchor) private var anchor
+    @Environment(\.layoutActionTarget) private var target
+    @Environment(\.layoutActionFillsCell) private var fillsCell
     @Environment(\.isEnabled) private var isEnabled
     @State private var id = UUID()
 
@@ -509,8 +514,9 @@
               $0.frame = frame
               $0.surface = surface
               $0.anchor = anchor
+              $0.target = target
               $0.disabled = !isEnabled
-              $0.isCellControl = isCellControl
+              $0.isCellControl = isCellControl || fillsCell
             }
           } host: { host in
             LayoutRegistry.shared.update(id, kind: .action(variant)) { $0.host = host }
@@ -1427,6 +1433,9 @@
           ]
           if let anchor = record.anchor {
             element["anchor"] = "\(surface)/\(anchor).\(variant)"
+          }
+          if let target = record.target {
+            element["target"] = target
           }
           if record.disabled {
             element["disabled"] = true
