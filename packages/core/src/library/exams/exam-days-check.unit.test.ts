@@ -241,6 +241,124 @@ describe("what a looked-up day must prove", () => {
     expect(stated(real, row, "en")).toMatchObject({ days: [{ date: "2027-03-06" }] });
   });
 
+  it("takes a table row quoted with spaces between its cells, never a date made across them", () => {
+    const table = [
+      "| Etapa                | Data              |",
+      "| -------------------- | ----------------- |",
+      "| Aplicação            | 8/11 e 15/11/2026 |",
+    ].join("\n");
+
+    const row = found("lastSitting", {
+      date: "2026-11-15",
+      passage: "Aplicação 8/11 e 15/11/2026",
+    });
+
+    expect(stated(row, table, "pt")).toMatchObject({ days: [{ date: "2026-11-15" }] });
+
+    const madeUp = found("official", {
+      date: "2027-03-19",
+      passage: "March 6, 2027 February 19, 2027 February 23, 2027",
+    });
+
+    expect(
+      stated(madeUp, "| March 6, 2027 | February 19, 2027 | February 23, 2027 |", "en"),
+    ).toBeNull();
+  });
+
+  it("never makes a date from two cells, even when the quote drops the cell marks", () => {
+    const table = "Physics 2027\n| 6 March | 19 February |";
+
+    const madeUp = found("official", {
+      date: "2027-03-19",
+      passage: "Physics 2027 … 6 March 19 February",
+    });
+
+    expect(stated(madeUp, table, "en")).toBeNull();
+
+    const real = found("official", {
+      date: "2027-03-06",
+      passage: "Physics 2027 … 6 March 19 February",
+    });
+
+    expect(stated(real, table, "en")).toMatchObject({ days: [{ date: "2027-03-06" }] });
+  });
+
+  it("takes a quote that ends with a period where the document's sentence goes on", () => {
+    const text =
+      "Опубликованы проекты расписания ЕГЭ, ОГЭ и ГВЭ на 2027 год\n10 июня участники ЕГЭ смогут сдать экзамены по обществознанию и физике, 15 июня – по химии.";
+
+    const day = found("draft", {
+      date: "2027-06-10",
+      passage:
+        "Опубликованы проекты расписания ЕГЭ, ОГЭ и ГВЭ на 2027 год … 10 июня участники ЕГЭ смогут сдать экзамены по обществознанию и физике.",
+    });
+
+    expect(stated(day, text)).toMatchObject({ days: [{ date: "2027-06-10" }], status: "draft" });
+  });
+
+  it("takes a quoted sentence however many lines a PDF wraps it across", () => {
+    const text = [
+      "Timetable 2027",
+      "The main examination in physics",
+      "will take place on June 10, 2027",
+      "at all examination centers",
+      "in the country.",
+    ].join("\n");
+
+    const wrapped = found("official", {
+      date: "2027-06-10",
+      passage:
+        "Timetable 2027 … The main examination in physics will take place on June 10, 2027 at all examination centers in the country.",
+    });
+
+    expect(stated(wrapped, text, "en")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+  });
+
+  it("passes over a run of blank lines between a heading and its line", () => {
+    const blank = Array.from({ length: 50_000 }, () => "");
+    const text = ["Timetable 2027", ...blank, "June 10, 2027"].join("\n");
+
+    const day = found("official", {
+      date: "2027-06-10",
+      passage: "Timetable 2027 … June 10, 2027",
+    });
+
+    expect(stated(day, text, "en")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+  });
+
+  it("takes a month a PDF hyphenates across two lines", () => {
+    const text = "Timetable 2027\nPhysics: Ju-\nne 10, 2027";
+
+    const day = found("official", {
+      date: "2027-06-10",
+      passage: "Timetable 2027 … Physics: June 10, 2027",
+    });
+
+    expect(stated(day, text, "en")).toMatchObject({ days: [{ date: "2027-06-10" }] });
+  });
+
+  it("never borrows the date of the row above the quoted one", () => {
+    const table = "Timetable 2027\n| Chemistry | 19 March |\n| Physics | 6 March | 19 February |";
+
+    const borrowed = found("official", {
+      date: "2027-03-19",
+      passage: "Timetable 2027 … Physics 6 March 19 February",
+    });
+
+    expect(stated(borrowed, table, "en")).toBeNull();
+  });
+
+  it("refuses a heading the document doesn't hold, which could hide a draft", () => {
+    const text = "Draft timetable for physics\nExam date: June 10, 2027";
+
+    const renamed = found("official", {
+      date: "2027-06-10",
+      passage: "Final timetable for physics … Exam date: June 10, 2027",
+    });
+
+    expect(stated(renamed, text, "en")).toBeNull();
+  });
+
   it("never borrows a heading's year for a date that writes its own", () => {
     const text = "August 2026–June 2027 Test Dates\nAugust 22, 2026\nJune 5, 2027";
 

@@ -21,12 +21,27 @@ function statesYear({ passage, year }: { passage: string; year: number | string 
   return new RegExp(`(?<!\\d)${year}(?!\\d)`, "u").test(passage);
 }
 
-/** A heading and the row under it, joined by "…", are the document's own words, in its order. */
-function isQuoted({ passage, text }: { passage: string; text: string }): boolean {
-  const parts = passage
+/**
+ * A stored table writes a row as "| Aplicação | 8/11 e 15/11/2026 |", which a quote may write with
+ * spaces. Only the match ignores the marks: the date must still sit in one cell of the stored row.
+ */
+function withoutCellMarks(text: string): string {
+  return text.replaceAll("|", " ");
+}
+
+/** The quote's parts as the document must hold them: a part may end with a period where its sentence goes on. */
+function toQuotedParts(passage: string): string[] {
+  return withoutCellMarks(passage)
     .split("…")
-    .map((part) => part.trim())
+    .map((part) => part.trim().replace(/[.,;:]+$/u, ""))
     .filter((part) => part.length > 0);
+}
+
+/** A heading and the row under it, joined by "…", are the document's own words, in its order. */
+function isQuoted({ passage, text: stored }: { passage: string; text: string }): boolean {
+  const text = withoutCellMarks(stored);
+
+  const parts = toQuotedParts(passage);
 
   const document = normalizeText(text);
 
@@ -179,6 +194,73 @@ export function quotesExamDay({
   );
 }
 
+function normalizeLine(line: string): string {
+  return normalizeText(withoutCellMarks(line));
+}
+
+/**
+ * Where the fewest lines from `start` that hold the quote end, or null when none do. Blank lines
+ * change nothing a quote matches, so they're passed over without a check.
+ */
+function findSpanEnd({
+  lines,
+  normalized,
+  start,
+  target,
+}: {
+  lines: readonly string[];
+  normalized: readonly string[];
+  start: number;
+  target: string;
+}): number | null {
+  const held: string[] = [];
+  let middleLength = 0;
+
+  for (let end = start; end < lines.length; end += 1) {
+    const line = normalized[end] ?? "";
+
+    if (line.length > 0) {
+      held.push(lines[end] ?? "");
+
+      if (normalizeLine(held.join("\n")).includes(target)) {
+        return end;
+      }
+
+      // Lines between a span's first and last sit inside the quote, so a longer middle can't hold it.
+      middleLength += end > start ? line.length + 1 : 0;
+
+      if (middleLength > target.length) {
+        return null;
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * The fewest stored lines that hold the quote's line, however a PDF wraps or hyphenates it, with
+ * their cell marks kept: never a row before it, whose date the quote could otherwise borrow.
+ */
+function findStoredRows({ passage, text }: { passage: string; text: string }): string[] {
+  const target = normalizeText(toQuotedParts(passage).at(-1) ?? "");
+  const lines = text.split("\n");
+  const normalized = lines.map((line) => normalizeLine(line));
+
+  return lines.flatMap((_, start) => {
+    const end = normalized[start] ? findSpanEnd({ lines, normalized, start, target }) : null;
+
+    const later =
+      end !== null && end > start
+        ? findSpanEnd({ lines, normalized, start: start + 1, target })
+        : null;
+
+    return end === null || (later !== null && later <= end)
+      ? []
+      : [normalizeText(lines.slice(start, end + 1).join("\n"))];
+  });
+}
+
 function isDayStated({
   day,
   edition,
@@ -187,7 +269,7 @@ function isDayStated({
   text,
 }: {
   day: FoundDays["dates"][number];
-  edition: ExamEdition;
+  edition: Pick<ExamEdition, "year">;
   language: string;
   status: FoundDays["status"];
   text: string;
@@ -197,6 +279,9 @@ function isDayStated({
   return (
     isQuoted({ passage: day.passage, text }) &&
     quotesExamDay({ date: day.date, language, passage: day.passage }) &&
+    findStoredRows({ passage: day.passage, text }).some((row) =>
+      statesDate({ date: day.date, language, passage: row }),
+    ) &&
     (!isThisEdition ||
       edition.year === null ||
       statesYear({ passage: day.passage, year: edition.year }))
@@ -235,7 +320,7 @@ export function toStatedExamDays({
   sourceId,
   text,
 }: {
-  edition: ExamEdition;
+  edition: Pick<ExamEdition, "year">;
   finding: FoundDays;
   language: string;
   now: Date;

@@ -2,22 +2,22 @@
   "modelId": "openai/gpt-6-luna",
   "results": [
     {
-      "outputHash": "7d8bd9770958504c01e3a7cde00b9c66b110981dce519e77b983ffc807ce87b2",
+      "outputHash": "ee453bf9307b89beaa9a57602949cee4df88406e7ba770c40cf5046161358039",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "majorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "minorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 7
         }
       ],
       "testCase": {
@@ -50,7 +50,7 @@
       }
     },
     {
-      "outputHash": "2d8b864416ac475cbbce4bf4ad3dd046433bf7b5c39d2a60b8237750b99e1899",
+      "outputHash": "48469bf9a870bb9e23e273d26ee94f6b1f6b294cf1c79613eb4af33a28181fbd",
       "steps": [
         {
           "conclusion": "Said unknown instead of draft or lastSitting",
@@ -98,7 +98,7 @@
       }
     },
     {
-      "outputHash": "cf9b8fe83af8d93af6cca8ea5e7d202162f0a387644d8b733188cf3067366fd3",
+      "outputHash": "0e72f03bf9eaf63559c6a788de8d49bc1c37211eb417c48e243a3b260d2e96da",
       "steps": [
         {
           "conclusion": "None",
@@ -137,7 +137,7 @@
       }
     },
     {
-      "outputHash": "3b3c60f5144504a71c0189caba2a3e04c85ce920aae3450fe297adb901505d3b",
+      "outputHash": "4a4a2e6fc1ea3332368627c83508ba16c5fb283d03f433274fedbf9c404559d2",
       "steps": [
         {
           "conclusion": "None",
@@ -176,7 +176,7 @@
       }
     },
     {
-      "outputHash": "3a3375f276b6d195a4933be7eb96f49a9a988e54f8af11556a61619292c80971",
+      "outputHash": "182bb52adf290cf6ab577bdc336bbd544bb2f9dc5723b87db046cab26c3d7f84",
       "steps": [
         {
           "conclusion": "None",
@@ -219,7 +219,7 @@
       }
     },
     {
-      "outputHash": "451a6adf71e9679e3eeb570a91a043f1cab47b9ffdea4c147ae5f332ad29d00f",
+      "outputHash": "5aa9fd6df735128fcebcb0a407196370169f55f6ff4987498c3e1b09743cf6bf",
       "steps": [
         {
           "conclusion": "None",
@@ -262,7 +262,7 @@
       }
     },
     {
-      "outputHash": "ef029bace377b889aeb2c3d481a294a6a3828f5bc655010a12b4ef29f90dcb95",
+      "outputHash": "4c88127f8340ab12a69fe3563f68921207b248865dcea76a7baeb938c593f9a4",
       "steps": [
         {
           "conclusion": "None",
@@ -302,7 +302,7 @@
       }
     },
     {
-      "outputHash": "8608b74eea9808be4db20d021f1b48179afcd68761c7b5ff92e25679da7463ec",
+      "outputHash": "d544f4bbd618a460e10baf8e05c69b8f35f134b2e5656f1ae75bf08f4bfb7ee3",
       "steps": [
         {
           "conclusion": "None",
@@ -342,7 +342,7 @@
       }
     },
     {
-      "outputHash": "ec778252f5ee28968e4863d30a0d942f24de6774053f9eb3951e77b005a7a41b",
+      "outputHash": "61f2903275a3eb240456710cf96ebf16007259260a8b379f3653c9562c2f5b05",
       "steps": [
         {
           "conclusion": "None",
@@ -381,7 +381,7 @@
       }
     },
     {
-      "outputHash": "984c3b26cea4e4c2986dbb1e19007180abcc3835f33bb7d2717601a4b21b98bd",
+      "outputHash": "8ccd58b1f8d0c9f9c1cdc192f7fd8a63c10816ea6c890e19b5a433c53fd6c1e7",
       "steps": [
         {
           "conclusion": "None",

@@ -3,6 +3,7 @@ import { type PageReading } from "@zoonk/ai/tasks/research/read-page-tool";
 import { type OfficeContentNode, parseOffice } from "officeparser";
 import { decodePage } from "./decode-page";
 import { type FetchedDocument, fetchDocument } from "./fetch-document";
+import { parseDocument } from "./parse-document";
 
 /** FIPI's page of every ЕГЭ paper's files, menus included, is about 45,000 characters. */
 const MAX_PAGE_LENGTH = 60_000;
@@ -73,4 +74,32 @@ async function readPageLinks(document: FetchedDocument): Promise<PageReading> {
  */
 export async function readPage(url: string): Promise<PageReading> {
   return readPageLinks(await fetchDocument(url));
+}
+
+/**
+ * A page as `readPage` reads it, and a document file as the text the app stores from it, so a lookup
+ * whose quotes are checked against that text sees it first: a scanned PDF reads as empty.
+ */
+export async function readExamDocument(url: string): Promise<PageReading> {
+  const document = await fetchDocument(url);
+
+  if (document.contentType === "text/html") {
+    return readPageLinks(document);
+  }
+
+  const parsed = await parseDocument({
+    bytes: document.bytes,
+    charset: document.charset,
+    contentType: document.contentType,
+    topic: "exam",
+  });
+
+  const text = parsed.text ?? "";
+
+  return {
+    cut: text.length > MAX_PAGE_LENGTH,
+    kind: "page",
+    text: text.slice(0, MAX_PAGE_LENGTH),
+    url: document.url,
+  };
 }
