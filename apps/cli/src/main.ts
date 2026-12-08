@@ -27,16 +27,13 @@ function apiError({ origin, result }: { origin: string; result: HttpResult }): C
   const error =
     isJsonObject(result.body) && isJsonObject(result.body.error) ? result.body.error : null;
 
-  if (result.status === FORBIDDEN && error?.code === "SCOPE_REQUIRED") {
+  if (
+    result.status === FORBIDDEN &&
+    (error?.code === "SCOPE_REQUIRED" || error?.code === "REPAIR_SCOPE_REQUIRED")
+  ) {
     return new CliError(
-      `This login to ${origin} can only read. Log in again to propose fixes or start staff jobs: ` +
+      `This login to ${origin} was approved before staff logins could do this. Log in again: ` +
         `\`${loginCommand(origin)}\`.`,
-    );
-  }
-
-  if (result.status === FORBIDDEN && error?.code === "REPAIR_SCOPE_REQUIRED") {
-    return new CliError(
-      `Log in to ${origin} with repair access: \`${loginCommand(origin)} --repair\`.`,
     );
   }
 
@@ -150,7 +147,7 @@ async function run(argv: string[]) {
   }
 
   if (command.name === "login") {
-    await logIn({ file, origin, repair: command.repair });
+    await logIn({ file, origin });
     await runRequest({ file, origin, request: WHOAMI_REQUEST });
     return;
   }

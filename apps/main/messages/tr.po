@@ -2207,10 +2207,27 @@ msgctxt "IpYj6L"
 msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
 msgstr "Kurs içerikleri için düzeltme önerebilir. Her öneri, bir kişi Admin’de geçiş anahtarıyla onaylayana kadar bekler."
 
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "ngUvxA"
-msgid "It can't change anything by itself."
-msgstr "Kendi başına hiçbir şeyi değiştiremez."
+msgctxt "KWweZc"
+msgid "Repair plans"
+msgstr "Planları düzelt"
+
+#. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "vA7UyT"
+msgid "after a release"
+msgstr "bir sürüm yayımlandıktan sonra"
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "K3qArd"
+msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
+msgstr "Bir sürümle gelen ve öğrencilerin planlarına ve ilerlemelerine eklenen düzeltmeleri uygulayabilir. Her düzeltme senin adına kaydedilir."
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "z06lTS"
+msgid "It can't change course content by itself."
+msgstr "Tek başına ders içeriğini değiştiremez."
 
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx

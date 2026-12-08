@@ -2207,10 +2207,27 @@ msgctxt "IpYj6L"
 msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
 msgstr "Może proponować poprawki treści kursów. Każda czeka, aż ktoś zatwierdzi ją w panelu Admin za pomocą klucza dostępu."
 
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "ngUvxA"
-msgid "It can't change anything by itself."
-msgstr "Nie może niczego zmienić samodzielnie."
+msgctxt "KWweZc"
+msgid "Repair plans"
+msgstr "Naprawianie planów"
+
+#. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "vA7UyT"
+msgid "after a release"
+msgstr "po wydaniu aktualizacji"
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "K3qArd"
+msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
+msgstr "Może uruchamiać poprawki, które dana wersja wprowadza do planów i postępów osób uczących się. Każda poprawka jest rejestrowana jako wykonana przez ciebie."
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "z06lTS"
+msgid "It can't change course content by itself."
+msgstr "Nie może samodzielnie zmieniać treści kursu."
 
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx

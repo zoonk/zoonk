@@ -1,4 +1,4 @@
-import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
+import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { startNoticeReadingAgain } from "@/lib/freshness";
 import { readBody } from "@/lib/request-input";
@@ -12,6 +12,7 @@ import { logInfo } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { repairScopeRequired } from "../_utils/response";
 
 const inputSchema = z.strictObject({
   after: uuidSchema().optional(),
@@ -37,11 +38,7 @@ async function repairWriting(request: Request) {
     );
 
     if (actor.status === "missingScope" && input.apply) {
-      return createErrorResponse({
-        code: "REPAIR_SCOPE_REQUIRED",
-        message: "Log in with pnpm zoonk login --repair to apply repairs.",
-        status: httpStatus.forbidden,
-      });
+      return repairScopeRequired();
     }
 
     return actor.status === "unauthorized" ? errors.unauthorized() : errors.forbidden();

@@ -4,8 +4,7 @@ import { type StoredLogin, isPlainToken } from "./credentials.ts";
 import { type HttpResult, RequestError, postForm, unexpectedResponse } from "./http.ts";
 
 const CLIENT_ID = "zoonk-cli";
-const SCOPE = "staff:read staff:propose offline_access";
-const REPAIR_SCOPE = "staff:repair";
+const SCOPE = "staff:read staff:propose staff:repair offline_access";
 const DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 /** RFC 8628 section 3.2: clients poll every 5 seconds when the server names no interval. */
 const DEFAULT_POLL_SECONDS = 5;
@@ -83,10 +82,10 @@ function tokenError(result: HttpResult): TokenResult {
   return { error: oauthError(result) ?? `HTTP ${result.status}`, ok: false };
 }
 
-export async function requestDeviceCode(origin: string, repair = false): Promise<DeviceCode> {
+export async function requestDeviceCode(origin: string): Promise<DeviceCode> {
   const result = await postForm(new URL(ENDPOINTS.deviceCode, origin), {
     client_id: CLIENT_ID,
-    scope: repair ? `${SCOPE} ${REPAIR_SCOPE}` : SCOPE,
+    scope: SCOPE,
   });
 
   const body = isJsonObject(result.body) ? result.body : {};
