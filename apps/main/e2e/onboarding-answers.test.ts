@@ -204,6 +204,48 @@ test("skipping the role opens the date question while the declined answer saves"
   expect(saved.details).not.toHaveProperty("targetPosition");
 });
 
+test("Continue on the date question goes on without a date when it's empty or today", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const goal = await goalFixture({
+    dailyMinutes: 30,
+    details: { answered: ["purpose", "level", "buddy"], level: "none" },
+    planRevealedAt: null,
+    prompt: `learn algebra ${randomUUID()}`,
+    timezone: "UTC",
+    title: "Learn algebra",
+    userId: noProgressUser.id,
+  });
+
+  await mapGoalSkills({ goalId: goal.id });
+  await page.goto(`/start/${goal.id}`);
+
+  await expect(
+    page.getByRole("heading", { name: "Is there a date you're aiming for?" }),
+  ).toBeVisible();
+
+  const continueButton = page.getByRole("button", { exact: true, name: "Continue" });
+
+  await expect(continueButton).toBeEnabled();
+
+  // A phone's date picker fills in today when the field is tapped.
+  await page.getByLabel("Date", { exact: true }).fill(new Date().toISOString().slice(0, 10));
+
+  await expect(page.getByText("Pick a date after today.")).toBeHidden();
+
+  await continueButton.click();
+
+  await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+
+  await expect
+    .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
+    .toMatchObject({
+      details: { answered: expect.arrayContaining(["targetDate"]) },
+      targetDate: null,
+    });
+});
+
 test("closing setup waits for the save and stays on failure so it can be retried", async ({
   noProgressUser,
   userWithoutProgress: page,
