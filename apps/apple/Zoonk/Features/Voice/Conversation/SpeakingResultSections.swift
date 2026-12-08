@@ -106,7 +106,7 @@ private struct ExamCriteriaStep: View {
     Section {
       VStack(alignment: .leading, spacing: 6) {
         PageHeader(
-          Text(task.task.name).typesettingLanguage(.init(identifier: language)),
+          Text(speakingTaskActivity(task.task.activity, officialName: task.task.name)),
           chip: Chip(
             Text(
               "\(task.title)\u{00A0}· Task \(task.number) of \(task.taskCount)", tableName: "Voice",

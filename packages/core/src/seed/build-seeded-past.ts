@@ -1,5 +1,5 @@
-import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
+import "server-only";
 import { type PastCheckpoint, type SeededPast } from "@zoonk/db/prisma/seed";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
@@ -28,6 +28,7 @@ import { getItemMarking } from "../exams/scoring/mock-points";
 import { getPickOutcome } from "../exams/scoring/partial-credit";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { loadSkillHistory } from "../learner/_utils/skill-answer-history";
+import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { inferMistakeCause } from "../mistakes/mistake-cause";
 import { type MistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";
@@ -385,7 +386,11 @@ async function fillMock({
   past: SeededPast;
 }): Promise<void> {
   const blueprint = goal.examBlueprintId
-    ? await prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+    ? await loadLearnerBlueprint({
+        examBlueprintId: goal.examBlueprintId,
+        language: goal.language,
+        wording: "store",
+      })
     : null;
 
   const [plan, settings, block] = await Promise.all([

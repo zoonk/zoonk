@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -37,13 +36,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.LinkButton
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.TextButton
@@ -54,7 +55,7 @@ import java.util.UUID
 /** Main's `PlanTools`: tools only later phases use are listed under "More later" instead of asked now. */
 @Composable
 internal fun PlanTools(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     drafts: EditorDrafts,
 ) {
@@ -67,9 +68,7 @@ internal fun PlanTools(
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SectionLabel(stringResource(R.string.plan_tools_title))
-        Column {
-            tools.filterNot { it.later }.forEach { tool -> ToolRow(tool, onChoose = { choose(tool) }) }
-        }
+        ToolRows(tools.filterNot { it.later }, onChoose = ::choose)
         LaterTools(tools.filter { it.later }, onChoose = ::choose)
         NoToolsPath(tools, edits)
     }
@@ -103,9 +102,12 @@ private fun ToolRow(
     val button =
         @Composable {
             val described = Modifier.semantics { contentDescription = action }
-            // One kind of button down the list, whether the tool is chosen yet.
-            OutlinedButton(onClick = onChoose, modifier = described) {
-                Text(stringResource(if (tool.choice == null) R.string.plan_choose else R.string.plan_tool_change))
+            if (tool.choice == null) {
+                OutlinedButton(onClick = onChoose, modifier = described) { Text(stringResource(R.string.plan_choose)) }
+            } else {
+                TextButton(onClick = onChoose, modifier = described, edge = ButtonEdge.End) {
+                    Text(stringResource(R.string.plan_tool_change))
+                }
             }
         }
 
@@ -131,9 +133,6 @@ private fun ToolRow(
     }
 }
 
-/** The link starts where the section's text does; the button keeps its 48dp target. */
-private val FLUSH_START = PaddingValues(start = 0.dp, top = 8.dp, end = 12.dp, bottom = 8.dp)
-
 /** Main's `@max-2xs` (18rem): a row narrower than this, grown with the learner's font size, puts its button under the text. */
 private val STACKED_BELOW = 288.dp
 
@@ -149,7 +148,6 @@ private fun ToolStatus(tool: PlanTool) {
             Text(
                 text = stringResource(R.string.plan_tool_have_it),
                 style = style,
-                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
@@ -216,7 +214,21 @@ private fun LaterTools(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (open) tools.forEach { tool -> ToolRow(tool, onChoose = { onChoose(tool) }) }
+        if (open) ToolRows(tools, onChoose)
+    }
+}
+
+/** Main's tool list: a line between rows. */
+@Composable
+private fun ToolRows(
+    tools: List<PlanTool>,
+    onChoose: (PlanTool) -> Unit,
+) {
+    Column {
+        tools.forEachIndexed { index, tool ->
+            if (index > 0) ListDivider()
+            ToolRow(tool, onChoose = { onChoose(tool) })
+        }
     }
 }
 
@@ -251,17 +263,14 @@ private fun NoToolsPath(
         )
         return
     }
-    TextButton(
+    LinkButton(
+        text = stringResource(R.string.plan_tools_none),
         onClick = {
             asked = true
             edits.chooseTools(ToolAnswer(tools.map { it.name }, PlanTool.Choice.NONE), PlanAsker.Sheet(opening))
         },
         modifier = Modifier.focusRequester(link),
-        shape = MaterialTheme.shapes.small,
-        contentPadding = FLUSH_START,
-    ) {
-        Text(stringResource(R.string.plan_tools_none))
-    }
+    )
     if (failed) SaveFailedText()
 }
 

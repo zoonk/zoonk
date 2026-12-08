@@ -28,7 +28,7 @@ describe("explicit course exam links", () => {
 
     const subject = await courseFixture({ isPublished: true, visibility: "public" });
 
-    await prisma.examSkillGraph.update({
+    await prisma.examSkillGraph.updateMany({
       data: {
         graph: {
           ...fixture.graph,
@@ -72,7 +72,7 @@ describe("explicit course exam links", () => {
       courseId: subject.id,
     });
 
-    await prisma.examSkillGraph.update({
+    await prisma.examSkillGraph.updateMany({
       data: {
         graph: {
           ...fixture.graph,

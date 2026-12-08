@@ -57,7 +57,14 @@ describe(toExamOutline, () => {
 
     expect(getWrittenTasks({ structure, subject: spanish })).toStrictEqual(["Write an argument"]);
 
-    const outline = toExamOutline({ name: "Language exam", structure, topicFrequency: [] });
+    const outline = toExamOutline({
+      name: "Language exam",
+      officialName: null,
+      officialRole: null,
+      structure,
+      topicFrequency: [],
+    });
+
     const formatted = formatExamOutline(outline);
 
     expect(formatted).toContain("Writing | Write a letter | Subjects: French\n");

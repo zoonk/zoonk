@@ -27,19 +27,13 @@ import {
 } from "../../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
 import { useExamQuestionCount } from "../../exam/use-exam-question-count";
-import {
-  JourneyChapters,
-  LeftOutTopicsRow,
-  hasListedChapters,
-  hasPhaseTopics,
-} from "../../journey/journey-chapters";
+import { FoldedNames, getListedChapters, useChapterTitle } from "../../journey/journey-chapters";
 import {
   PATH_ROW_CLASS,
   PATH_ROW_LEADING_CLASS,
   PathRowBody,
 } from "../../journey/journey-phase-events";
-import { PHASE_END_CLASS, PhaseTitleText, usePhaseRowName } from "../../journey/path-phase-row";
-import { PhaseWhen } from "../../journey/phase-when";
+import { PhaseTitleText, usePhaseRowName } from "../../journey/path-phase-row";
 import {
   PhaseNode,
   RailProvider,
@@ -51,42 +45,44 @@ import { usePlanScreen } from "../../plan/plan-context";
 import { LeftOutTopicsLine } from "../../syllabus/left-out-topics";
 import { namesModules } from "../../syllabus/names-modules";
 import { SubjectGroups } from "../../syllabus/subject-groups";
-import { TopicChapters } from "../../syllabus/subject-topic-chapters";
-import { SubjectTopics } from "../../syllabus/subject-topics";
 import { hasSyllabusSection } from "../../syllabus/syllabus-section";
 import { useNotPlannedReason } from "../../syllabus/topic-note";
 
-function PhaseRow({
-  alignChevron,
-  edge,
-  phase,
-}: {
-  alignChevron: boolean;
-  edge?: "end" | "start";
-  phase: PlanPhaseView;
-}) {
+/** "3 chapters" under a phase or a subject: what its fold names. */
+function useChapterCount() {
+  const t = useExtracted();
+
+  return (count: number) => t("{count, plural, one {# chapter} other {# chapters}}", { count });
+}
+
+function PhaseRow({ edge, phase }: { edge?: "end" | "start"; phase: PlanPhaseView }) {
   const phaseRowName = usePhaseRowName();
+  const chapterTitle = useChapterTitle();
+  const chapterCount = useChapterCount();
   const rail = railProps(usePhaseRail(phase), edge);
+  const names = getListedChapters(phase.chapters).map((chapter) => chapterTitle(chapter));
 
   const row = (
     <>
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
         <PhaseNode state={phase.state} />
       </span>
-      <PathRowBody value={<PhaseWhen className={PHASE_END_CLASS} monthly phase={phase} />}>
+      <PathRowBody>
         <span className="font-medium">
           <PhaseTitleText name={phaseRowName(phase)} />
         </span>
+        {names.length > 0 && (
+          <span className="text-muted-foreground text-xs">{chapterCount(names.length)}</span>
+        )}
         <LeftOutTopicsLine count={phase.leftOut.length} />
       </PathRowBody>
     </>
   );
 
-  if (!hasPhaseTopics(phase)) {
+  if (names.length === 0) {
     return (
       <div className={PATH_ROW_CLASS} data-slot="path-row" {...rail}>
         {row}
-        {alignChevron && <ListRowChevronSpace />}
       </div>
     );
   }
@@ -103,14 +99,7 @@ function PhaseRow({
       </CollapsibleTrigger>
 
       <CollapsibleContent>
-        <div className="flex flex-col" data-slot="path-nested">
-          <JourneyChapters
-            chapters={phase.chapters}
-            leftOut={phase.leftOut}
-            links={null}
-            phase={phase}
-          />
-        </div>
+        <FoldedNames names={names} />
       </CollapsibleContent>
     </Collapsible>
   );
@@ -128,10 +117,8 @@ function RevealPath() {
   const t = useExtracted();
   const titleId = useId();
   const { plan } = usePlanScreen();
-  const [only, ...rest] = plan.phases;
-  const alignChevron = plan.phases.some(hasPhaseTopics);
 
-  if (!only) {
+  if (plan.phases.length === 0) {
     return null;
   }
 
@@ -141,38 +128,37 @@ function RevealPath() {
         <PageSectionTitle id={titleId}>{t("Your path")}</PageSectionTitle>
       </PageSectionHeader>
 
-      {rest.length === 0 && hasListedChapters(only.chapters) ? (
-        <JourneyChapters
-          chapters={only.chapters}
-          leftOut={only.leftOut}
-          links={null}
-          phase={null}
-        />
-      ) : (
-        <RailProvider value={{ place: findPlacePhase(plan.phases) }}>
-          <ol className="flex flex-col" data-slot="journey-path-list">
-            {plan.phases.map((phase, position) => (
-              <li key={phase.index}>
-                <PhaseRow
-                  alignChevron={alignChevron}
-                  edge={getEdge({ position, total: plan.phases.length })}
-                  phase={phase}
-                />
-              </li>
-            ))}
-          </ol>
-        </RailProvider>
-      )}
+      <RailProvider value={{ place: findPlacePhase(plan.phases) }}>
+        <ol className="flex flex-col" data-slot="journey-path-list">
+          {plan.phases.map((phase, position) => (
+            <li key={phase.index}>
+              <PhaseRow edge={getEdge({ position, total: plan.phases.length })} phase={phase} />
+            </li>
+          ))}
+        </ol>
+      </RailProvider>
     </PageSection>
   );
 }
 
+/** What a subject's fold names: its topics, else its chapters. */
+function getSubjectNames(subject: SyllabusSubject): string[] {
+  return subject.topics.length > 0
+    ? subject.topics.map((topic) => topic.name)
+    : subject.chapters.map((chapter) => chapter.title);
+}
+
+/**
+ * The learner's own choices about a subject say why it isn't planned; lessons still being written
+ * aren't the learner's business on a plan made a minute ago.
+ */
 function useSubjectLine({ isModule }: { isModule: boolean }) {
   const t = useExtracted();
   const reasonText = useNotPlannedReason({ isModule });
+  const chapterCount = useChapterCount();
 
   return function subjectLine(subject: SyllabusSubject): string | null {
-    if (subject.notPlannedReason) {
+    if (subject.notPlannedReason && subject.notPlannedReason !== "missing") {
       return reasonText(subject.notPlannedReason);
     }
 
@@ -180,25 +166,21 @@ function useSubjectLine({ isModule }: { isModule: boolean }) {
       return t("{total, plural, one {# topic} other {# topics}}", { total: subject.topics.length });
     }
 
-    return subject.chapters.length > 0
-      ? t("{count, plural, one {# chapter} other {# chapters}}", { count: subject.chapters.length })
-      : null;
+    return subject.chapters.length > 0 ? chapterCount(subject.chapters.length) : null;
   };
 }
 
 function SubjectRow({ isModule, subject }: { isModule: boolean; subject: SyllabusSubject }) {
   const questionCount = useExamQuestionCount();
   const subjectLine = useSubjectLine({ isModule });
-  const titleId = useId();
   const line = subjectLine(subject);
+  const names = [...getSubjectNames(subject), ...subject.leftOut];
+  const notPlanned = subject.notPlannedReason !== null && subject.notPlannedReason !== "missing";
 
   const row = (
     <ListRowBody>
       <ListRowContent>
-        <ListRowTitle
-          className={cn("wrap-anywhere", subject.notPlannedReason && "text-muted-foreground")}
-          id={titleId}
-        >
+        <ListRowTitle className={cn("wrap-anywhere", notPlanned && "text-muted-foreground")}>
           {subject.shortName}
         </ListRowTitle>
         {line && <ListRowDescription>{line}</ListRowDescription>}
@@ -210,11 +192,7 @@ function SubjectRow({ isModule, subject }: { isModule: boolean; subject: Syllabu
     </ListRowBody>
   );
 
-  if (
-    subject.topics.length === 0 &&
-    subject.chapters.length === 0 &&
-    subject.leftOut.length === 0
-  ) {
+  if (names.length === 0) {
     return (
       <ListRow>
         {row}
@@ -231,16 +209,7 @@ function SubjectRow({ isModule, subject }: { isModule: boolean; subject: Syllabu
       </CollapsibleTrigger>
 
       <CollapsibleContent className={ROW_FOLD_CLASS}>
-        <div className="flex flex-col gap-3 pb-4">
-          {subject.topics.length > 0 ? (
-            <SubjectTopics chapterHref={null} labelledBy={titleId} topics={subject.topics} />
-          ) : (
-            <TopicChapters chapterHref={null} chapters={subject.chapters} />
-          )}
-          {subject.leftOut.length > 0 && (
-            <LeftOutTopicsRow className="min-h-control" names={subject.leftOut} />
-          )}
-        </div>
+        <FoldedNames names={names} />
       </CollapsibleContent>
     </Collapsible>
   );
@@ -271,9 +240,9 @@ function RevealSubjects({ syllabus }: { syllabus: SyllabusView }) {
 }
 
 /**
- * Everything the plan holds, in the groups the Plan page shows it in: an exam's subjects with their
- * topics, or the path's phases with their chapters. Each group opens in place, and nothing here
- * leaves the screen: changing the plan is "Adjust plan".
+ * Everything the plan holds, in the groups the Plan page shows it in: an exam's subjects, or the
+ * path's phases. Each group opens to the names it holds, and nothing here leaves the screen or
+ * looks like it would: changing the plan is the readouts above.
  */
 export function RevealStructure({ syllabus }: { syllabus: SyllabusView | null }) {
   return hasSyllabusSection(syllabus) ? <RevealSubjects syllabus={syllabus} /> : <RevealPath />;

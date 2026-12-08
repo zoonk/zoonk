@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { z } from "zod";
+import { type BlogPreview, readBlogPreviewFacts, workflowRunSchema } from "./blog-preview.mts";
 
 const statusContextSchema = z.object({ context: z.string(), state: z.string() });
 
@@ -37,6 +38,8 @@ type Check = { name: string; outcome: "failed" | "passed" | "running"; workflow?
 
 export type PrFacts = {
   baseRef: string;
+  blogPosts: string[];
+  blogPreview: BlogPreview;
   body: string;
   checks: Check[];
   closesIssues: boolean;
@@ -186,8 +189,8 @@ export function codexReviewOf(
   };
 }
 
-export async function gh(args: string[]): Promise<string> {
-  const { stdout } = await execFileAsync("gh", args, { encoding: "utf8" });
+export async function gh(args: string[], options?: { maxBuffer?: number }): Promise<string> {
+  const { stdout } = await execFileAsync("gh", args, { encoding: "utf8", ...options });
   return stdout;
 }
 
@@ -232,49 +235,68 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
   const repository = repositoryOf(view.url);
   const issue = `repos/${repository}/issues/${view.number}`;
 
-  const [requiredOutput, runsOutput, readyOutput, commentsOutput, reactionsOutput, threadsOutput] =
-    await Promise.all([
-      gh([
-        "api",
-        `repos/${repository}/rules/branches/${view.baseRefName}`,
-        "--jq",
-        '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]',
-      ]),
-      gh([
-        "run",
-        "list",
-        "--repo",
-        repository,
-        "--commit",
-        view.headRefOid,
-        "--json",
-        "createdAt,name,status",
-        "--limit",
-        "100",
-      ]),
-      gh([
-        "api",
-        `${issue}/timeline`,
-        "--paginate",
-        "--jq",
-        '.[] | select(.event == "ready_for_review") | .created_at',
-      ]),
-      gh([
-        "api",
-        `${issue}/comments`,
-        "--paginate",
-        "--jq",
-        `.[] | select((.user.login == "${CODEX_LOGIN}" and (.body | contains("codex-review-state:v1"))) or (.body | test("@codex\\\\s+(security\\\\s+)?review"; "i"))) | {body, createdAt: .created_at, login: .user.login, updatedAt: .updated_at}`,
-      ]),
-      gh(["api", `${issue}/reactions`]),
-      gh(unresolvedThreadsQuery(repository, view.number)),
-    ]);
+  const [
+    requiredOutput,
+    runsOutput,
+    readyOutput,
+    commentsOutput,
+    reactionsOutput,
+    threadsOutput,
+    filesOutput,
+  ] = await Promise.all([
+    gh([
+      "api",
+      `repos/${repository}/rules/branches/${view.baseRefName}`,
+      "--jq",
+      '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]',
+    ]),
+    gh([
+      "run",
+      "list",
+      "--repo",
+      repository,
+      "--commit",
+      view.headRefOid,
+      "--json",
+      "conclusion,createdAt,databaseId,event,name,status",
+      "--limit",
+      "100",
+    ]),
+    gh([
+      "api",
+      `${issue}/timeline`,
+      "--paginate",
+      "--jq",
+      '.[] | select(.event == "ready_for_review") | .created_at',
+    ]),
+    gh([
+      "api",
+      `${issue}/comments`,
+      "--paginate",
+      "--jq",
+      `.[] | select((.user.login == "${CODEX_LOGIN}" and (.body | contains("codex-review-state:v1"))) or (.body | test("@codex\\\\s+(security\\\\s+)?review"; "i"))) | {body, createdAt: .created_at, login: .user.login, updatedAt: .updated_at}`,
+    ]),
+    gh(["api", `${issue}/reactions`]),
+    gh(unresolvedThreadsQuery(repository, view.number)),
+    gh([
+      "api",
+      `repos/${repository}/pulls/${view.number}/files`,
+      "--paginate",
+      "--jq",
+      ".[] | {path: .filename, status}",
+    ]),
+  ]);
 
   const requiredChecks = z.array(z.string()).parse(JSON.parse(requiredOutput));
 
-  const runs = z
-    .array(z.object({ createdAt: z.string(), name: z.string(), status: z.string() }))
-    .parse(JSON.parse(runsOutput));
+  const runs = z.array(workflowRunSchema).parse(JSON.parse(runsOutput));
+
+  const { blogPosts, blogPreview } = await readBlogPreviewFacts({
+    filesOutput,
+    gh,
+    repository,
+    runs,
+  });
 
   const comments = commentsOutput
     .split("\n")
@@ -314,6 +336,8 @@ export async function readPrFacts(pr?: string): Promise<PrFacts> {
 
   return {
     baseRef: view.baseRefName,
+    blogPosts,
+    blogPreview,
     body: view.body,
     checks,
     closesIssues: view.closingIssuesReferences.length > 0,

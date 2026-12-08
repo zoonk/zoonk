@@ -13,7 +13,7 @@ import {
 } from "../../exams/essays/_utils/writing-scope";
 import { writtenItemSchema } from "../../exams/essays/writing-contract";
 import { type WritingRequest, findWritingPrompts } from "../../exams/essays/writing-supply";
-import { readBlueprintContent } from "../exams/save-exam-blueprint";
+import { readLearnerExamContent, toLearnerBlueprint } from "../exams/words/learner-exam";
 import { fitsWrittenSitting } from "../exams/written-grading";
 
 const USED_PROMPTS = 50;
@@ -98,13 +98,19 @@ export async function loadWritingSupply(input: WritingSupplyInput, expectedPoolT
     where: { id: goalId, kind: "exam", userId },
   });
 
-  const blueprint = goal?.examBlueprint;
+  const official = goal?.examBlueprint;
 
-  if (!goal || !blueprint || (blueprint.ownerId !== userId && blueprint.visibility !== "public")) {
+  if (!goal || !official || (official.ownerId !== userId && official.visibility !== "public")) {
     return null;
   }
 
-  const { structure } = readBlueprintContent(blueprint);
+  const blueprint = await toLearnerBlueprint({
+    blueprint: official,
+    language: goal.language,
+    wording: "store",
+  });
+
+  const { structure } = readLearnerExamContent(blueprint);
 
   const task = listPracticeWritingTasks({ classTest: Boolean(blueprint.ownerId), structure }).find(
     ({ key }) => key === input.taskKey,

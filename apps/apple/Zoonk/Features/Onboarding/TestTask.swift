@@ -79,6 +79,7 @@ extension View {
 /// back to the test, or end it with the answers given. Otherwise it leaves.
 struct TestClose: View {
   let top: TestTop?
+  var isBusy = false
   let leave: () -> Void
 
   @State private var asksWayOut = false
@@ -87,12 +88,16 @@ struct TestClose: View {
 
   var body: some View {
     Button(role: .close) {
+      guard !isBusy else { return }
+
       if question?.stop != nil {
         asksWayOut = true
       } else {
         finishLater()
       }
     }
+    .coveredBySpinner(isBusy)
+    .accessibilityBusy(isBusy)
     .leavesOnEscape()
     // On the button, so the dialog comes from it.
     .confirmationDialog(

@@ -13,7 +13,6 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { useFormatShare } from "../_utils/percent";
-import { usePassMarksNote } from "../_utils/use-pass-marks-note";
 import { useExamScreen } from "./exam-context";
 import { TargetCutoffRow } from "./target-cutoff";
 
@@ -99,7 +98,6 @@ function PassMarksRow() {
   const t = useExtracted();
   const { exam } = useExamScreen();
   const { passMarks } = exam;
-  const note = usePassMarksNote(passMarks);
 
   if (!passMarks) {
     return null;
@@ -119,7 +117,6 @@ function PassMarksRow() {
             {text}
           </ListRowDescription>
         ))}
-        {note && <ListRowDescription>{note}</ListRowDescription>}
       </ListRowContent>
     </ListRow>
   );

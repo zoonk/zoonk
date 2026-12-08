@@ -22,6 +22,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   ConversationScenario: "Conversation scenario",
   Course: "Course",
   ExamBlueprint: "Exam blueprint",
+  ExamBlueprintWords: "Exam words",
   ExamCourseWeights: "Exam course weights",
   ExamSkillGraph: "Exam skill graph",
   Item: "Practice question",

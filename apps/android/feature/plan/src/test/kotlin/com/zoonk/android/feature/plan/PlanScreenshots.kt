@@ -994,26 +994,28 @@ class PlanScreenshots {
         val everything = preview(listOf(PlanOp.TargetDate(null)), "2028-03-10", 40)
         val parts: Map<String, @Composable ColumnScope.() -> Unit> =
             mapOf(
-                "plan-coverage-found" to { PlanScheduleSection(goal, PlanEdits(timeToCover = found), EditorDrafts()) },
-                "plan-coverage-ask" to { PlanScheduleSection(goal, PlanEdits(), EditorDrafts()) },
-                "plan-coverage-working-out" to { PlanScheduleSection(goal, PlanEdits(pending = setOf(PlanPart.Schedule)), EditorDrafts()) },
-                "plan-coverage-exam" to { PlanScheduleSection(examPage, PlanEdits(), EditorDrafts()) },
-                "plan-sheet-focus" to { ChooseFocusBody(goal, PlanEdits(), onFocusTest = {}, onDone = {}) },
+                "plan-coverage-found" to { PlanScheduleSection(goal.editorState(), PlanEdits(timeToCover = found), EditorDrafts()) },
+                "plan-coverage-ask" to { PlanScheduleSection(goal.editorState(), PlanEdits(), EditorDrafts()) },
+                "plan-coverage-working-out" to
+                    { PlanScheduleSection(goal.editorState(), PlanEdits(pending = setOf(PlanPart.Schedule)), EditorDrafts()) },
+                "plan-coverage-exam" to { PlanScheduleSection(examPage.editorState(), PlanEdits(), EditorDrafts()) },
+                "plan-sheet-focus" to { ChooseFocusBody(goal.editorState(), PlanEdits(), onFocusTest = {}, onDone = {}) },
                 "plan-sheet-focus-saving" to {
-                    ChooseFocusBody(goal, PlanEdits(pending = setOf(PlanPart.Focus)), onFocusTest = {}, onDone = {})
+                    ChooseFocusBody(goal.editorState(), PlanEdits(pending = setOf(PlanPart.Focus)), onFocusTest = {}, onDone = {})
                 },
-                "plan-exam-choices" to { PlanExamChoices(examChoices, PlanEdits()) },
+                "plan-exam-choices" to { PlanExamChoices(examChoices.editorState(), PlanEdits()) },
                 "plan-exam-choices-saving" to {
-                    PlanExamChoices(examChoices, PlanEdits(pending = setOf(PlanPart.ExamChoices), asked = modulesSaving))
+                    PlanExamChoices(examChoices.editorState(), PlanEdits(pending = setOf(PlanPart.ExamChoices), asked = modulesSaving))
                 },
-                "plan-activities" to { PlanActivities(activities, PlanEdits()) },
+                "plan-activities" to { PlanActivities(activities.editorState(), PlanEdits()) },
                 "plan-activities-saving" to {
-                    PlanActivities(activities, PlanEdits(pending = setOf(PlanPart.Activities), asked = writingBack))
+                    PlanActivities(activities.editorState(), PlanEdits(pending = setOf(PlanPart.Activities), asked = writingBack))
                 },
-                "plan-sheet-study-everything" to { StudyEverythingBody(goal, PlanEdits(), everything, onPreview = {}, onDone = {}) },
+                "plan-sheet-study-everything" to
+                    { StudyEverythingBody(goal.editorState(), PlanEdits(), everything, onPreview = {}, onDone = {}) },
                 "plan-sheet-study-everything-checking" to {
                     StudyEverythingBody(
-                        goal,
+                        goal.editorState(),
                         PlanEdits(),
                         PlanPreviewState.Loading(listOf(PlanOp.TargetDate(null)), goalPlan),
                         onPreview = {},
@@ -1022,7 +1024,7 @@ class PlanScreenshots {
                 },
                 "plan-sheet-focus-applied" to {
                     PlanChangeApplied(
-                        page = goal,
+                        page = goal.editorState(),
                         title = "Where to focus",
                         description = "The subjects you pick come first and get more depth.",
                         latest =
@@ -1041,7 +1043,7 @@ class PlanScreenshots {
                 "plan-focus-test-row-continue" to { PlanFocusTestRow(focusTest(SITTING), onOpen = {}) },
                 "plan-focus-test-row-result" to { PlanFocusTestRow(focusTest(CHECKED), onOpen = {}) },
                 "plan-focus-test-row-paused" to { PlanFocusTestRow(focusTest(PAUSED), onOpen = {}) },
-                "plan-sheet-focus-test" to { ChooseFocusBody(examFocusPage, PlanEdits(), onFocusTest = {}, onDone = {}) },
+                "plan-sheet-focus-test" to { ChooseFocusBody(examFocusPage.editorState(), PlanEdits(), onFocusTest = {}, onDone = {}) },
             )
         var shown by mutableStateOf(parts.keys.first())
         compose.setContent {
@@ -1087,7 +1089,7 @@ class PlanScreenshots {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column(Modifier.padding(top = 24.dp)) {
-                        PlanEditorBody(page, PlanEdits(latest = latest), onClose = if (panel) ({}) else null)
+                        PlanEditorBody(page.editorState(), PlanEdits(latest = latest), onClose = if (panel) ({}) else null)
                     }
                 }
             }
@@ -1155,7 +1157,7 @@ class PlanScreenshots {
         compose.setContent {
             ZoonkTheme(darkTheme = dark) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Column(Modifier.padding(top = 24.dp)) { PlanEditorBody(page, PlanEdits(timeToCover = found)) }
+                    Column(Modifier.padding(top = 24.dp)) { PlanEditorBody(page.editorState(), PlanEdits(timeToCover = found)) }
                 }
             }
         }
@@ -1215,8 +1217,20 @@ class PlanScreenshots {
                     Column(Modifier.padding(top = 24.dp)) {
                         val edits = PlanEdits(preview = { preview }, basesAdvice = advice)
                         when (sheet) {
-                            "bases" -> BasesChoices(page, page.plan.bases!!, edits, bases, onDraft = { bases = it }, onDone = {})
-                            else -> ToolChoiceForm(page.plan.tools.first(), tool, edits, onDraft = { tool = it }, onDone = {})
+                            "bases" -> {
+                                BasesChoices(
+                                    page.editorState(),
+                                    page.plan.bases!!,
+                                    edits,
+                                    bases,
+                                    onDraft = { bases = it },
+                                    onDone = {},
+                                )
+                            }
+
+                            else -> {
+                                ToolChoiceForm(page.plan.tools.first(), tool, edits, onDraft = { tool = it }, onDone = {})
+                            }
                         }
                     }
                 }

@@ -103,7 +103,7 @@ async function examCourse(
 }
 
 async function examCourseGraph(examBlueprintId: string) {
-  const stored = await prisma.examSkillGraph.findUnique({ where: { examBlueprintId } });
+  const stored = await prisma.examSkillGraph.findFirst({ where: { examBlueprintId } });
   return stored ? parsePlanGraph(stored.graph) : null;
 }
 
@@ -169,7 +169,7 @@ describe("course-start deadlines", () => {
     },
   );
 
-  it("answers a course date, then clears it on skip and restores the undated plan", async () => {
+  it("plans a course date with the time a day, then clears it on skip and restores the undated plan", async () => {
     const { course } = await courseLibrary();
 
     const result = await startCourseWithPlan({
@@ -190,6 +190,8 @@ describe("course-start deadlines", () => {
         input: { question: "targetDate", targetDate: "2020-09-29" },
       }),
     ).resolves.toStrictEqual({ movedTo: null, status: "saved" });
+
+    await answerOnboardingQuestion({ goalId, input: { dailyMinutes: 5, question: "schedule" } });
 
     const dated = await readGoal(goalId);
 

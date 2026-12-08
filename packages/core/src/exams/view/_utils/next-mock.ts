@@ -1,7 +1,8 @@
+import { type Goal, prisma } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
 import { WEEKLY_CHALLENGE_KINDS } from "../../../checkpoints/_utils/load-weekly-challenge";
 import { loadMockCard } from "../../../checkpoints/_utils/mock-card";
+import { type LearnerExamBlueprint } from "../../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { type ExamNextMock } from "../exam-view-contract";
 
@@ -10,7 +11,7 @@ export async function loadNextMock({
   goal,
   today,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   goal: Goal;
   today: Date;
 }): Promise<ExamNextMock | null> {

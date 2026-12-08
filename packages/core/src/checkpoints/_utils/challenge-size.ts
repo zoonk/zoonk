@@ -7,7 +7,7 @@ import { getMock } from "../../exams/mocks/get-mock";
 import { estimateMockMinutes } from "../../exams/mocks/mock-estimate";
 import { readMockWrittenParts } from "../../exams/mocks/mock-left-out";
 import { CHECKPOINT_CALL_BLOCK_MINUTES } from "../../language/conversations/conversation-rules";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { getWeeklyActivity } from "../../plans/_utils/selected-item-contract";
 import { WEEKLY_CHECKPOINT_MINUTES } from "../../plans/planner/plan-days";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
@@ -59,7 +59,7 @@ async function loadMockSize({
       essays: mock.sections.reduce((sum, section) => sum + section.essays, 0),
       fullLength: mock.fullLength,
       structure: challenge.goal.examBlueprint
-        ? readBlueprintContent(challenge.goal.examBlueprint).structure
+        ? readLearnerExamContent(challenge.goal.examBlueprint).structure
         : null,
     });
 
@@ -85,7 +85,7 @@ async function loadMockSize({
 
   const colorFor = getExamAreaColor({
     graph: parsePlanGraph(challenge.plan.graph),
-    structure: goal.examBlueprint ? readBlueprintContent(goal.examBlueprint).structure : null,
+    structure: goal.examBlueprint ? readLearnerExamContent(goal.examBlueprint).structure : null,
   });
 
   const [card, finished] = await Promise.all([

@@ -1,10 +1,10 @@
 import "server-only";
-import { type ExamBlueprint } from "@zoonk/db";
 import { loadOftenTestedSkillIds } from "../../exams/map/load-often-tested";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadPendingBlockMistakes } from "../../mistakes/_utils/practice-block";
 import { getReplayMinutes } from "../../mistakes/mistake-practice-eligibility";
 import { loadGoalConnections } from "../../plans/load-goal-connections";
@@ -32,7 +32,7 @@ export async function loadSessionBlockViews({
   userId,
 }: {
   answers?: readonly SessionAnswer[];
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   preparing?: ReadonlySet<number>;
   plan?: SavedPlan | null;
   readLessonStates?: LessonStatesReader;

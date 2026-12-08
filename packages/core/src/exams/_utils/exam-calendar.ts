@@ -2,8 +2,11 @@ import { type ExamBlueprint, type Goal } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { type ExamDate, type ExamEdition } from "../../library/exams/blueprint-contract";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import {
+  type ExamDate,
+  type ExamEdition,
+  examEditionSchema,
+} from "../../library/exams/blueprint-contract";
 import { fromIsoDate, toIsoDate } from "../../plans/planner/plan-calendar";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDay } from "../view/exam-view-contract";
@@ -95,10 +98,10 @@ export function getExamCalendar({
   blueprint,
   goal,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: Pick<ExamBlueprint, "edition" | "ownerId"> | null;
   goal: Pick<Goal, "createdAt" | "details" | "targetDate" | "timezone">;
 }): ExamCalendar {
-  const edition = blueprint ? readBlueprintContent(blueprint).edition : null;
+  const edition = examEditionSchema.safeParse(blueprint?.edition).data ?? null;
   const startedOn = toIsoDate(getGoalStartDate(goal));
   const goalDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 
@@ -216,7 +219,7 @@ export function getGoalDateKind(input: Parameters<typeof getExamCalendar>[0]): G
   const goalDate = toIsoDate(goal.targetDate);
   const calendar = getExamCalendar(input);
   const isPlanned = calendar.days.some((day) => day.date === goalDate);
-  const edition = blueprint ? readBlueprintContent(blueprint).edition : null;
+  const edition = examEditionSchema.safeParse(blueprint?.edition).data ?? null;
   const examYear = readExamYear(goal.details) ?? Number(goalDate.slice(0, YEAR_LENGTH));
 
   return {

@@ -61,7 +61,6 @@
   "mock_result_partly_right": "a0b1ea0f71473c83c6eb8dd5d1062237c0d0eb3154e1f298cd4cb54aaeb7674b",
   "mock_result_pass_floor": "7c421dccc0f5ab742fd86ae4d09d57de9a5e6c794de76dc1286487ce7f56d69a",
   "mock_result_pass_group": "1e1f7f7a5b2baa1926f11f8c348c4ebf1ebb55389aaaf952945c2035102c365d",
-  "mock_result_pass_marks_language": "3431b31e9b13f3c8503673df2c23e98302c835e3e585d5593eb3731e19c8fab5",
   "mock_result_pass_paper": "a92e5abdcbcc37ac6eb51d3cfed2d4ece8752cf95d7e99334b91ba8d504260bf",
   "mock_result_pass_score": "a83e92fe758aaf01c08be992b0e3a815b7dbe91faa4adedc0d198f758d45a00e",
   "mock_result_plan_moved": "c77e5237a208185fc9c80050e42cc8d583ca3ce907a2081998ac5476a21a9ceb",
@@ -166,7 +165,6 @@
     <string name="mock_result_blank_wrong">Les réponses laissées vides sont comptées comme fausses.</string>
     <string name="mock_result_to_pass">Pour réussir</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">Pour %1$s, selon les documents de l’examen.</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
     <string name="mock_result_scale_named">L’examen réel utilise l’échelle %1$s, de %2$s à %3$s.</string>
     <string name="mock_result_scale">L’examen réel donne des notes de %1$s à %2$s.</string>

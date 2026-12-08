@@ -1,6 +1,7 @@
 import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { describe, expect, it } from "vitest";
-import { applyGraphCoverage, needsCoverageCheck } from "./add-coverage-skills";
+import { applyGraphCoverage } from "./add-coverage-skills";
+import { needsCoverageCheck } from "./needs-coverage-check";
 import { type GoalSkillGraph } from "./save-goal-skills";
 import { toTopicSkillName } from "./uncovered-topic-skill";
 

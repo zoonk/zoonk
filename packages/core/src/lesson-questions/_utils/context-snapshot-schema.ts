@@ -2,6 +2,7 @@ import "server-only";
 import { type LessonQuestionContextSnapshot } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { GOAL_TUTOR_PAGES } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { z } from "zod";
+import { examQuestionsSourceSchema } from "../../library/exams/blueprint-past-contract";
 import { screenSnapshotSchema, standaloneScreenSnapshotSchema } from "./screen-snapshot-schema";
 
 const courseLevelSchema = z.object({
@@ -78,9 +79,7 @@ const planScopeSnapshotSchema = z.object({
       official: z.boolean(),
       otherDates: z.array(z.object({ date: z.string(), label: z.string() })),
       questionCount: z.number().nullable(),
-      questionsSource: z
-        .object({ edition: z.string().nullable(), title: z.string().nullable(), url: z.string() })
-        .nullable(),
+      questionsSource: examQuestionsSourceSchema,
       rules: z.array(z.string()),
       scoring: z.string().nullable(),
       source: z.string().nullable(),

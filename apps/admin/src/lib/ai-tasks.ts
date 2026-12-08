@@ -117,7 +117,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "topic-skill-names": "Names the topics a learner adds as skills",
   "transcribe-material": "Writes down a learner's photo or scanned page",
   "transcribe-speech": "Writes down a spoken answer as said",
-  "translate-pass-marks": "Translates an exam's pass marks",
+  "translate-exam-words": "Writes an exam's text in a learner's language",
   "understand-goal": "Reads a goal typed in the learner's own words",
   "upload-visibility": "Decides whether an upload is public or private",
   "warm-up-cards": "Writes the guess cards shown while a plan is built",

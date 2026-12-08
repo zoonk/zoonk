@@ -1,4 +1,3 @@
-import { type getExamBlueprint } from "@zoonk/core/library/exams/get-exam-blueprint";
 import {
   type SourceReadStatus,
   reusePolicySchema,
@@ -19,8 +18,6 @@ type SourceRow = Pick<
   | "validUntil"
   | "visibility"
 > & { readStatus: SourceReadStatus };
-
-type ExamBlueprintView = NonNullable<Awaited<ReturnType<typeof getExamBlueprint>>>;
 
 /** Stored JSON may predate the policy shape; such a policy reads as none. */
 function toReusePolicy(value: unknown) {
@@ -45,10 +42,6 @@ export function toSourceResource(source: SourceRow) {
   };
 }
 
-function toEditionResource({ check: _check, ...edition }: ExamBlueprintView["edition"]) {
-  return edition;
-}
-
 export function toChangeNoticeResource(notice: SourceChangeNotice) {
   return {
     createdAt: notice.createdAt.toISOString(),
@@ -57,33 +50,5 @@ export function toChangeNoticeResource(notice: SourceChangeNotice) {
     id: notice.id,
     message: notice.message,
     sourceId: notice.sourceId,
-  };
-}
-
-export function toExamBlueprintResource(blueprint: ExamBlueprintView) {
-  return {
-    board: blueprint.board,
-    country: blueprint.country,
-    edition: toEditionResource(blueprint.edition),
-    examDate: blueprint.examDate?.toISOString() ?? null,
-    id: blueprint.id,
-    language: blueprint.language,
-    name: blueprint.name,
-    registrationEndsAt: blueprint.registrationEndsAt?.toISOString() ?? null,
-    role: blueprint.role,
-    source: blueprint.source
-      ? {
-          fetchedAt: blueprint.source.fetchedAt.toISOString(),
-          id: blueprint.source.id,
-          kind: blueprint.source.kind,
-          publisher: blueprint.source.publisher,
-          reusePolicy: toReusePolicy(blueprint.source.reusePolicy),
-          title: blueprint.source.title,
-          url: blueprint.source.url,
-        }
-      : null,
-    structure: blueprint.structure,
-    topicFrequency: blueprint.topicFrequency,
-    updatedAt: blueprint.updatedAt.toISOString(),
   };
 }

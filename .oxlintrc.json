@@ -194,7 +194,8 @@
     "zoonk/one-stage": "error",
     "zoonk/shortcut-keys": "error",
     "zoonk/padding-around-multiline-statements": "error",
-    "zoonk/tailwind-canonical-classes": "error"
+    "zoonk/tailwind-canonical-classes": "error",
+    "zoonk/unique-sibling-keys": "error"
   },
   "overrides": [
     {
@@ -393,7 +394,10 @@
         "packages/core/src/**",
         "packages/learn/src/**"
       ],
-      "rules": { "zoonk/no-current-prompt-version": "error" }
+      "rules": {
+        "zoonk/no-current-prompt-version": "error",
+        "zoonk/no-official-exam-text": "error"
+      }
     },
     {
       "files": [

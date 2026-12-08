@@ -53,7 +53,13 @@ function listeningView(listening: Listening) {
 }
 
 /** Clips of the same text side by side, in a new order per text, named only in a fold at the end. */
-export function buildListenPage(listenings: Listening[]): PackedPage {
+export function buildListenPage({
+  build,
+  listenings,
+}: {
+  build: string;
+  listenings: Listening[];
+}): PackedPage {
   return packPage({
     body: html`<main class="read">
       <p class="eyebrow">Listen</p>
@@ -63,6 +69,7 @@ export function buildListenPage(listenings: Listening[]): PackedPage {
       </p>
       ${listenings.map((listening) => listeningView(listening))}
     </main>`.markup,
+    build,
     script: `(${listenClient.toString()})();`,
     title: "Listen",
   });

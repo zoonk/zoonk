@@ -23,15 +23,18 @@ import {
 } from "./blueprint-contract";
 import { type BlueprintChange, mergeBlueprintContent, movesExamDays } from "./blueprint-diff";
 import { carryLookups } from "./blueprint-lookups";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 import { isSameNotice } from "./stored-facts";
 import { readOverStored } from "./stored-reading";
+import { requireExamWording } from "./words/exam-publication";
 import { withoutImplausibleWrittenCounts } from "./written-grading";
 import { withWrittenTaskKeys } from "./written-tasks";
 
 export type BlueprintNotice = { message: string; provenance: LibraryProvenance };
 
 export type SaveExamBlueprintInput = {
+  deferred?: string[];
   /** The board this reading's search named for its edition, when one did. */
   board?: string | null;
   content: BlueprintContent;
@@ -52,25 +55,11 @@ export type SavedExamBlueprint = {
   noticeId: string | null;
 };
 
-const EMPTY_CONTENT: Pick<BlueprintContent, "edition" | "structure"> = {
-  edition: {
-    check: null,
-    citations: [],
-    dates: [],
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
-    timeZone: null,
-    year: null,
-  },
-  structure: { formats: [], mock: null, rules: [], subjects: [] },
-};
-
 export function readBlueprintContent(blueprint: ExamBlueprint): BlueprintContent {
   return {
-    edition: examEditionSchema.safeParse(blueprint.edition).data ?? EMPTY_CONTENT.edition,
+    edition: examEditionSchema.safeParse(blueprint.edition).data ?? EMPTY_BLUEPRINT_CONTENT.edition,
     structure: withoutImplausibleWrittenCounts(
-      examStructureSchema.safeParse(blueprint.structure).data ?? EMPTY_CONTENT.structure,
+      examStructureSchema.safeParse(blueprint.structure).data ?? EMPTY_BLUEPRINT_CONTENT.structure,
     ),
     topicFrequency: topicFrequencySchema.safeParse(blueprint.topicFrequency).data ?? [],
   };
@@ -192,13 +181,13 @@ async function listReadDocuments({
   return [...new Set([...(next.edition.sourceIds ?? []), ...kept.map((source) => source.id)])];
 }
 
-async function updateBlueprint({
+async function prepareUpdatedBlueprint({
   current,
   input,
 }: {
   current: ExamBlueprint;
-  input: SaveExamBlueprintInput;
-}): Promise<SavedExamBlueprint> {
+  input: Pick<SaveExamBlueprintInput, "board" | "content" | "notDownloaded">;
+}) {
   const read = readBlueprintContent(current);
   const notDownloaded = input.notDownloaded ?? [];
 
@@ -212,6 +201,21 @@ async function updateBlueprint({
 
   const next = { ...carried, edition: { ...carried.edition, sourceIds } };
   const { changes, content } = mergeBlueprintContent({ current: stored, next });
+
+  return { board, changes, content, next, read, stored };
+}
+
+async function updateBlueprint({
+  current,
+  input,
+}: {
+  current: ExamBlueprint;
+  input: SaveExamBlueprintInput;
+}): Promise<SavedExamBlueprint> {
+  const { board, changes, content, next, read, stored } = await prepareUpdatedBlueprint({
+    current,
+    input,
+  });
 
   const { blueprint, noticeId } = await writePlanInputs(async (tx) => {
     await lockPlanBlueprintWrite(tx, current.id);
@@ -243,14 +247,16 @@ async function updateBlueprint({
       where: { id: current.id },
     });
 
+    await requireExamWording(tx, current.id, {
+      captions: input.notice ? [{ kind: "changeNotice", text: input.notice.message }] : [],
+      deferred: input.deferred,
+      published: true,
+    });
+
     if (
       changes.some(({ field }) => field === "mock" || field === "subjects" || field === "formats")
     ) {
-      await refreshBlueprintWritingSkills({
-        blueprintId: updated.id,
-        structure: content.structure,
-        tx,
-      });
+      await refreshBlueprintWritingSkills({ blueprint: updated, tx });
     }
 
     if (!input.notice || changes.length === 0) {

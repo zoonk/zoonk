@@ -161,10 +161,15 @@ describe("a challenge intro is a read", () => {
 
     const [currentGoal, recording] = await Promise.all([
       prisma.goal.update({
-        data: { examBlueprintId: blueprint.id, kind: "exam", targetLanguage: "en" },
+        data: {
+          examBlueprintId: blueprint.id,
+          kind: "exam",
+          language: blueprint.language,
+          targetLanguage: "en",
+        },
         where: { id: goal.id },
       }),
-      listeningSetFixture({ examBlueprintId: blueprint.id }),
+      listeningSetFixture({ examBlueprintId: blueprint.id, language: blueprint.language }),
       prisma.plan.update({
         data: {
           graph: {

@@ -443,7 +443,8 @@ struct PlanPhaseLabel: View {
   var byPlace = false
   /// Its node on the path's rail, else its status mark.
   var rail: (state: RailState, edge: RailEdge?)?
-  var monthly = false
+  /// A new plan's reveal names its phases without their dates.
+  var showsEnd = true
 
   var body: some View {
     let reason =
@@ -481,7 +482,7 @@ struct PlanPhaseLabel: View {
   }
 
   private var end: PhaseEnd? {
-    context.isPaused ? nil : context.plan.phaseEnd(phase, monthly: monthly)
+    context.isPaused || !showsEnd ? nil : context.plan.phaseEnd(phase)
   }
 
   /// "You are here" on the current phase, then its end.
@@ -585,16 +586,7 @@ struct PlanChapterRow: View {
   }
 
   private var title: Text {
-    if !chapter.skills.isEmpty {
-      return Text(
-        "\(chapter.skills.count) chapters you already know", tableName: "Plan")
-    }
-
-    return chapter.title.isEmpty
-      ? Text(
-        "More lessons", tableName: "Plan",
-        comment: "A chapter whose lessons are still being written")
-      : Text(chapter.title)
+    Text(verbatim: chapter.shownTitle)
   }
 
   /// What its mark says that no other words do; its skipped mark is spoken as `markWords`.
@@ -948,10 +940,7 @@ struct PlanStudyPlaceRows: View {
     if tabBarPlacement?.listsStudyPlaces != true, let places = learner.summary.value?.places {
       if places.savedLessons {
         PageLink(route: .savedLessons) {
-          Label {
-            Text(
-              "Saved lessons", tableName: "Plan")
-          } icon: {
+          ListRow(Text("Saved lessons", tableName: "Plan")) {
             Image(systemName: AppTab.savedLessons.systemImage)
           }
         }
@@ -959,21 +948,21 @@ struct PlanStudyPlaceRows: View {
 
       if places.completedLessons {
         PageLink(route: .completedLessons) {
-          Label {
+          ListRow(
             Text(
               "Completed lessons", tableName: "Plan",
               comment: "Opens the page of the lessons the learner finished")
-          } icon: {
-            Image(systemName: "clock.arrow.circlepath")
+          ) {
+            Image(systemName: AppTab.completedLessons.systemImage)
           }
         }
       }
 
       if places.mindMaps {
         PageLink(route: .mindMaps()) {
-          Label {
+          ListRow(
             Text("Mind maps", tableName: "Plan", comment: "Opens the goal's mind maps")
-          } icon: {
+          ) {
             Image(systemName: LearnKind.mindMap.systemImage)
           }
         }
@@ -1334,6 +1323,23 @@ struct LeftOutTopicsRows: View {
         FoldedNames(names: names)
       }
     }
+  }
+}
+
+extension PlanChapter {
+  /// Core leaves the title empty for lessons being written in the goal's own course.
+  var shownTitle: String {
+    if !skills.isEmpty {
+      return String(
+        localized: "\(skills.count) chapters you already know", table: "Plan",
+        locale: .appLanguage)
+    }
+
+    return title.isEmpty
+      ? String(
+        localized: "More lessons", table: "Plan",
+        comment: "A chapter whose lessons are still being written")
+      : title
   }
 }
 

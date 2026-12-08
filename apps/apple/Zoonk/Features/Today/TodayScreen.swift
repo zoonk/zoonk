@@ -6,9 +6,12 @@ struct TodayScreen: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(SessionStore.self) private var session
   @Environment(TodayStore.self) private var store
+  @State private var revealStart = VisitRequest<RevealStartFailure>()
 
   var body: some View {
     content
+      .environment(\.revealStart, revealStart)
+      .onDisappear { revealStart.leave() }
       .barTitleAfterHero(String(localized: "Today", table: "Today", comment: "Today tab's title"))
   }
 
@@ -236,6 +239,7 @@ private struct TodayPreparing: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(PlanStore.self) private var plans
   @Environment(TodayStore.self) private var store
+  @Environment(\.revealStart) private var revealStart
   @State private var attempt = 0
   @State private var stoppedFollowing = false
 
@@ -245,15 +249,15 @@ private struct TodayPreparing: View {
   var body: some View {
     let setup = onboarding.onboarding(goalID: goalID)
     let answersLeft = setup.value?.steps.hasSetupQuestions == true
-    // A made plan is shown once before its first day, so Today leads there instead of opening it.
-    let revealLeft = setup.value.map { $0.planReadiness.ready && !$0.planRevealed } == true
+    // A made plan is shown once before its first day: Today shows it, so lesson 1 is one press away.
+    // It stays while its start ends the reveal and opens the step.
+    let revealLeft =
+      setup.value.map { $0.planReadiness.ready && !$0.planRevealed } == true
+      || revealStart?.isRunning == true
 
     Group {
-      if !answersLeft, revealLeft {
-        setupLeft(
-          title: Text("Your plan is ready", tableName: "Today"), expression: .cheer,
-          action: Text(
-            "See plan", tableName: "Today", comment: "Opens the goal's plan before its first day"))
+      if !answersLeft, revealLeft, let view = setup.value {
+        PlanStep(view: view, placement: .today)
       } else if answersLeft, let steps = setup.value?.steps {
         setupLeft(
           title: Text(
@@ -304,13 +308,11 @@ private struct TodayPreparing: View {
   }
 
   /// Main's `TodayOnboardingLeft`.
-  private func setupLeft(
-    title: Text, expression: BuddyExpression? = nil, line: Text? = nil, action: Text
-  ) -> some View {
+  private func setupLeft(title: Text, line: Text? = nil, action: Text) -> some View {
     ZoonkList {
       Section {
         VStack(alignment: .leading, spacing: 6) {
-          TitleBuddy(expression: expression)
+          TitleBuddy()
 
           PageHeader(title)
 

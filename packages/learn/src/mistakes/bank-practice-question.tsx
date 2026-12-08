@@ -47,15 +47,9 @@ export function BankPracticeQuestion({
 
   return (
     <>
-      {question.set && (
-        <ItemSetStimulus askedIn={runId} key={question.itemId} practice set={question.set} />
-      )}
+      {question.set && <ItemSetStimulus askedIn={runId} practice set={question.set} />}
 
-      <section
-        aria-label={spoken.blocks(question.question)}
-        className="flex flex-col gap-4"
-        key={question.itemId}
-      >
+      <section aria-label={spoken.blocks(question.question)} className="flex flex-col gap-4">
         <QuestionLead
           graded={graded !== null}
           question={question}

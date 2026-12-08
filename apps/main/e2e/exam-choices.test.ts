@@ -40,6 +40,27 @@ function choiceBlueprintFixture() {
 async function createChoiceGoal(userId: string) {
   const blueprint = await choiceBlueprintFixture();
 
+  await prisma.examBlueprintWords.create({
+    data: {
+      examBlueprintId: blueprint.id,
+      language: "en",
+      wordedAt: new Date(),
+      words: Object.fromEntries([
+        [ENGLISH, "English language"],
+        [FOREIGN, "Foreign language"],
+        [LANGUAGES, "Languages"],
+        [SPANISH, "Spanish language"],
+        ["Cinco alternativas", "Five options"],
+        ["ENEM", "ENEM"],
+        ["Espanhol", "Spanish"],
+        ["Inglês", "English"],
+        ["Lectura", "Reading"],
+        ["Leitura", "Reading comprehension"],
+        ["Reading", "Reading"],
+      ]),
+    },
+  });
+
   const goal = await goalFixture({
     details: { answered: ["target"], examName: "ENEM" },
     examBlueprintId: blueprint.id,
@@ -60,14 +81,14 @@ test("a new exam goal asks which option the learner takes, saves it for the plan
 
   await page.goto(`/start/${goal.id}`);
 
-  const options = page.getByRole("radiogroup", { name: FOREIGN });
-  const spanish = options.getByRole("radio", { name: /Espanhol/u });
+  const options = page.getByRole("radiogroup", { name: "Foreign language" });
+  const spanish = options.getByRole("radio", { name: /Spanish/u });
   await spanish.click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect
     .poll(() => loadPicks(goal.id))
-    .toStrictEqual([{ group: FOREIGN, subjects: [SPANISH] }]);
+    .toStrictEqual([{ group: "Foreign language", subjects: ["Spanish language"] }]);
 
   await expect(
     page.getByRole("heading", { name: "Which subjects do you already know well?" }),

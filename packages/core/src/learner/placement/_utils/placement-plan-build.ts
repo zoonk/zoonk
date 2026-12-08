@@ -1,8 +1,9 @@
-import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import "server-only";
 import { toListeningExam } from "../../../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../../../exams/listening/listening-skills";
 import { awaitsExamBlueprint } from "../../../library/exams/notice-formats";
+import { toLearnerExamGoal } from "../../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../../library/skills/skill-prerequisites";
 import { parsePlanGraph } from "../../../plans/planner/plan-state";
 import { pickPlacementItemSkillIds } from "../placement-item-picks";
@@ -56,7 +57,13 @@ export async function loadPlanBuild({
       createdAt: true,
       generatedAt: true,
       goal: {
-        select: { examBlueprint: true, examBlueprintId: true, kind: true, targetLanguage: true },
+        select: {
+          examBlueprint: true,
+          examBlueprintId: true,
+          kind: true,
+          language: true,
+          targetLanguage: true,
+        },
       },
       graph: true,
       placementPreparedAt: true,
@@ -76,6 +83,8 @@ export async function loadPlanBuild({
 
   const graph = parsePlanGraph(plan.graph);
 
+  const goal = writing && !requestedSkillIds ? await toLearnerExamGoal(plan.goal, tx) : null;
+
   return {
     failed: plan.buildFailedAt !== null,
     preparingSkillIds: new Set(
@@ -86,7 +95,10 @@ export async function loadPlanBuild({
               focusAreas,
               graph,
               knownAreas,
-              listeningSkillIds: getListeningSkillIds({ exam: toListeningExam(plan.goal), graph }),
+              listeningSkillIds: getListeningSkillIds({
+                exam: goal ? toListeningExam(goal) : null,
+                graph,
+              }),
               ownLevel,
               prerequisites: await loadSkillPrerequisites(
                 graph.skills.map((skill) => skill.skillId),

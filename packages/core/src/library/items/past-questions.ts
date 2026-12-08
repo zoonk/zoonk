@@ -6,7 +6,7 @@ import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getExamChoiceFormat } from "../exams/exam-choice-format";
-import { readBlueprintContent } from "../exams/save-exam-blueprint";
+import { readLearnerExamContent, toLearnerBlueprint } from "../exams/words/learner-exam";
 import { getKnownReusePolicy } from "../sources/reuse-policy";
 import { reusePolicySchema } from "../sources/source-contract";
 import { toStoredItem } from "./item-content";
@@ -70,13 +70,19 @@ export async function listPastQuestionPapers({
     where: { id: goalId },
   });
 
-  const blueprint = goal?.examBlueprint;
+  const official = goal?.examBlueprint;
 
-  if (!goal || goal.kind !== "exam" || !blueprint || blueprint.ownerId) {
+  if (!goal || goal.kind !== "exam" || !official || official.ownerId) {
     return [];
   }
 
-  const content = readBlueprintContent(blueprint);
+  const blueprint = await toLearnerBlueprint({
+    blueprint: official,
+    language: goal.language,
+    wording: "store",
+  });
+
+  const content = readLearnerExamContent(blueprint);
   const format = getExamChoiceFormat(content.structure);
 
   const paperIds = [

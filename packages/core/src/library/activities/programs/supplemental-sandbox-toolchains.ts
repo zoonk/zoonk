@@ -1,7 +1,10 @@
 import "server-only";
 import { type SandboxToolchain, apt, defaultResources, nativeRun } from "./sandbox-toolchain";
+import { PINNED_SANDBOX_TOOLCHAINS } from "./sandbox-toolchain-versions";
 
-const scalaVersion = "3.10.1";
+const { version: juliaVersion } = PINNED_SANDBOX_TOOLCHAINS.julia;
+const { version: scalaVersion } = PINNED_SANDBOX_TOOLCHAINS.scala;
+const juliaSeries = juliaVersion.split(".").slice(0, 2).join(".");
 const scalaArchive = `https://github.com/scala/scala3/releases/download/${scalaVersion}/scala3-${scalaVersion}.tar.gz`;
 const scalaLibrary = `/opt/scala/maven2/org/scala-lang/scala-library/${scalaVersion}/scala-library-${scalaVersion}.jar`;
 
@@ -71,7 +74,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
   dart: {
     ...defaultResources,
     errorLine: /main\.dart:(?<line>\d+):/u,
-    install: `${apt("unzip")} && curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.2/sdk/dartsdk-linux-x64-release.zip -o dart.zip && echo '0cd47a07ebb8dc45d97ad8451448c08db545441005b4592773441e58640acd61  dart.zip' | sha256sum -c - && unzip -q -o dart.zip -d /opt && rm dart.zip`,
+    install: `${apt("unzip")} && curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/${PINNED_SANDBOX_TOOLCHAINS.dart.version}/sdk/dartsdk-linux-x64-release.zip -o dart.zip && echo '0cd47a07ebb8dc45d97ad8451448c08db545441005b4592773441e58640acd61  dart.zip' | sha256sum -c - && unzip -q -o dart.zip -d /opt && rm dart.zip`,
     run: ["/opt/dart-sdk/bin/dart", "--disable-dart-dev", "main.dart"],
     smoke: {
       hello: 'void main() { print("hello"); }',
@@ -158,8 +161,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     errorLine: /main\.jl:(?<line>\d+)(?::|$)/mu,
     errorMessage:
       /^ERROR: (?:LoadError: )?(?:ParseError:\n[\s\S]*?^#[^\n]*?──[ \t]*)?(?<message>[^\n]+)/mu,
-    install:
-      "curl -fsSL https://julialang-s3.julialang.org/bin/linux/x64/1.13/julia-1.13.4-linux-x86_64.tar.gz -o julia.tar.gz && echo 'cf1658f13b91facccd57d41464d7125a0e48a1d24f49062d71532d04d4ec4130  julia.tar.gz' | sha256sum -c - && mkdir -p /opt/julia && tar -xzf julia.tar.gz -C /opt/julia --strip-components=1 && rm julia.tar.gz",
+    install: `curl -fsSL https://julialang-s3.julialang.org/bin/linux/x64/${juliaSeries}/julia-${juliaVersion}-linux-x86_64.tar.gz -o julia.tar.gz && echo 'cf1658f13b91facccd57d41464d7125a0e48a1d24f49062d71532d04d4ec4130  julia.tar.gz' | sha256sum -c - && mkdir -p /opt/julia && tar -xzf julia.tar.gz -C /opt/julia --strip-components=1 && rm julia.tar.gz`,
     run: [
       "env",
       "OPENBLAS_NUM_THREADS=1",

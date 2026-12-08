@@ -1,7 +1,11 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readTestedLanguage } from "../../library/exams/blueprint-language";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+  toLearnerExamGoal,
+} from "../../library/exams/words/learner-exam";
 import { formatExamName } from "../exam-name";
 import { type ListeningPart, listListeningParts } from "./listening-parts";
 
@@ -13,8 +17,8 @@ export type ListeningExam = {
   scriptLanguage: string;
 };
 
-export type ListeningGoal = Pick<Goal, "kind" | "targetLanguage"> & {
-  examBlueprint: ExamBlueprint | null;
+export type ListeningGoal = Pick<Goal, "kind" | "language" | "targetLanguage"> & {
+  examBlueprint: LearnerExamBlueprint | null;
 };
 
 export function toListeningExam(goal: ListeningGoal): ListeningExam | null {
@@ -25,7 +29,7 @@ export function toListeningExam(goal: ListeningGoal): ListeningExam | null {
   }
 
   const scriptLanguage = readTestedLanguage(blueprint.structure) ?? goal.targetLanguage;
-  const parts = listListeningParts(readBlueprintContent(blueprint).structure);
+  const parts = listListeningParts(readLearnerExamContent(blueprint).structure);
 
   if (!scriptLanguage || parts.length === 0) {
     return null;
@@ -33,7 +37,7 @@ export function toListeningExam(goal: ListeningGoal): ListeningExam | null {
 
   return {
     blueprintId: blueprint.id,
-    language: blueprint.language,
+    language: goal.language,
     name: formatExamName(blueprint),
     parts,
     scriptLanguage,
@@ -43,11 +47,12 @@ export function toListeningExam(goal: ListeningGoal): ListeningExam | null {
 export async function loadListeningExam(
   goalId: string,
   tx: TransactionClient = prisma,
+  wording?: "read" | "store",
 ): Promise<ListeningExam | null> {
   const goal = await tx.goal.findUnique({
-    select: { examBlueprint: true, kind: true, targetLanguage: true },
+    select: { examBlueprint: true, kind: true, language: true, targetLanguage: true },
     where: { id: goalId },
   });
 
-  return goal ? toListeningExam(goal) : null;
+  return goal ? toListeningExam(await toLearnerExamGoal(goal, tx, wording)) : null;
 }

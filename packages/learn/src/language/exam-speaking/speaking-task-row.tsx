@@ -26,7 +26,7 @@ import {
 import { SubscribeGate } from "../../_components/subscribe-gate";
 import { useFormatDuration } from "../../_utils/time-format";
 import { LearnLink } from "../../learn-link";
-import { useCriterionGloss, useTaskRoleLabel } from "./exam-speaking-labels";
+import { useCriterionGloss, useTaskActivity, useTaskRoleLabel } from "./exam-speaking-labels";
 
 /** A range keeps its own label, since the shared duration has no range form. */
 export function useTaskMinutes() {
@@ -139,17 +139,23 @@ export function TaskRow({
   const format = useFormatter();
   const facts = useTaskFacts();
   const gloss = useCriterionGloss();
+  const activity = useTaskActivity();
   const lastTryText = useLastTryText();
   const [gated, setGated] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
+  const asks = activity(task);
 
   return (
-    <Collapsible data-slot="speaking-task" defaultOpen={defaultOpen}>
+    <Collapsible data-slot="speaking-task" onOpenChange={setOpen} open={open}>
       <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS} id={getTaskRowId(task.key)}>
         <ListRowLeading>
           <ListRowIcon className="font-mono text-xs tabular-nums">{index + 1}</ListRowIcon>
         </ListRowLeading>
         <ListRowContent>
-          <ListRowTitle lang={language}>{task.name}</ListRowTitle>
+          <ListRowTitle>{asks}</ListRowTitle>
+          {open && asks !== task.name && (
+            <ListRowDescription lang={language}>{task.name}</ListRowDescription>
+          )}
           <ListRowDescription>{facts(task)}</ListRowDescription>
           {task.lastTry && (
             <ListRowDescription>{lastTryText(task.lastTry, level)}</ListRowDescription>

@@ -56,13 +56,13 @@ import java.util.TimeZone
 internal fun ColumnScope.ScheduleStep(
     goal: Goal,
     recommendedMinutes: Int,
+    startsOnRecommended: Boolean,
     timeChoices: List<OnboardingTimeChoicesInner>,
     planReadiness: OnboardingPlanReadiness,
     run: GenerationRun,
     store: OnboardingStore,
     vm: GoalSetupViewModel,
     pending: Boolean,
-    startsOnRecommended: Boolean,
 ) {
     var choice by rememberSaveable(stateSaver = jsonSaver(ScheduleChoice.serializer())) {
         mutableStateOf(ScheduleChoice(startingDays(goal.studyDays.map(Long::toInt))))
@@ -72,6 +72,7 @@ internal fun ColumnScope.ScheduleStep(
         ScheduleTime(
             goal,
             recommendedMinutes,
+            startsOnRecommended,
             timeChoices,
             planReadiness,
             run,
@@ -79,7 +80,6 @@ internal fun ColumnScope.ScheduleStep(
             vm,
             pending,
             choice,
-            startsOnRecommended,
         ) {
             choice =
                 it
@@ -107,6 +107,7 @@ private fun ForDate(
 private fun ColumnScope.ScheduleTime(
     goal: Goal,
     recommendedMinutes: Int,
+    startsOnRecommended: Boolean,
     timeChoices: List<OnboardingTimeChoicesInner>,
     planReadiness: OnboardingPlanReadiness,
     run: GenerationRun,
@@ -114,7 +115,6 @@ private fun ColumnScope.ScheduleTime(
     vm: GoalSetupViewModel,
     pending: Boolean,
     choice: ScheduleChoice,
-    startsOnRecommended: Boolean,
     onChoiceChange: (ScheduleChoice) -> Unit,
 ) {
     val exam = goal.kind == Goal.Kind.EXAM
@@ -138,20 +138,12 @@ private fun ColumnScope.ScheduleTime(
         )
     val found = covering.answer?.takeIf { it.ready }
     val lastFound = covering.last?.takeIf { it.ready }
-    val first = covering.first
     val dated = lastFound?.let { it.targetDate != null } ?: (goal.targetDate != null || exam)
     val findFailed = covering.status == PollStatus.Failed
     val shownFound = found ?: lastFound
-    val minutes =
-        shownMinutes(
-            recommendedMinutes,
-            first,
-            shownFound,
-            picked,
-            settled = !dated || findFailed,
-            startsOnRecommended = startsOnRecommended,
-        )
-    val asked = studyWeek(days, minutes ?: recommendedMinutes, weekend)
+    val first = covering.first?.takeIf { it.ready }
+    val minutes = shownMinutes(recommendedMinutes, first, found, picked, startsOnRecommended)
+    val asked = studyWeek(days, minutes, weekend)
 
     val setupAim = LocalSetupAim.current.aim
     val aim = setupAim?.aim?.value
@@ -161,7 +153,7 @@ private fun ColumnScope.ScheduleTime(
             store.timeAdvice,
             AdviceQuery(
                 goal,
-                asked.adviceInput(minutes ?: recommendedMinutes).copy(
+                asked.adviceInput(minutes).copy(
                     aim =
                         com.zoonk.api.models.PlanTimeAdviceInput.Aim.entries.firstOrNull {
                             it.value ==
@@ -235,25 +227,22 @@ private fun ColumnScope.ScheduleTime(
             ?.takeIf { dated }
             ?.let { GoalDate(it, shownFound.targetDateNamedMonth) }
     val answers = listOf(covering.answer, covering.last, covering.first)
-    val choose = { next: Int, followed: PlanTimeToCover? ->
+    val pick = { next: Int ->
         pickedSplit = daySplit(next, timeChoices, answers) ?: pickedSplit.takeIf { next == picked }
-        onChoiceChange(choice.copy(picked = pickedMinutes(first, followed, next, startsOnRecommended)))
+        onChoiceChange(choice.copy(picked = pickedMinutes(first, found, next, startsOnRecommended)))
     }
-    val pick = { next: Int -> choose(next, shownFound) }
-    val stale = hasDays && !startsOnRecommended && waitsForSuggestion(findFailed, first, found, picked)
 
     com.zoonk.android.data
         .TrackOnboardingQuestion(goal.id.toString(), "schedule", goal.details.text("onboardingId"))
     StepForm(
         title = stringResource(R.string.onboarding_schedule_title),
-        canContinue = hasDays && minutes != null,
-        pending = pending || waitsToSave(line, picked),
+        canContinue = hasDays,
+        pending = pending,
         onContinue = {
-            val time = minutes ?: return@StepForm
             vm.answer(
                 OnboardingAnswerInput.OnboardingAnswerInputScheduleValue(
                     OnboardingAnswerInputSchedule(
-                        dailyMinutes = time.toLong(),
+                        dailyMinutes = minutes.toLong(),
                         question = OnboardingAnswerInputSchedule.Question.SCHEDULE,
                         studyDays = days.takeIf { it.size < EVERY_DAY.size }?.map(Int::toLong),
                         timeZone = TimeZone.getDefault().id,
@@ -275,7 +264,6 @@ private fun ColumnScope.ScheduleTime(
                 label = stringResource(R.string.onboarding_schedule_time_label),
                 onChange = pick,
                 suggested = suggestedMinutes(found),
-                stale = stale,
             )
         }
 
@@ -286,14 +274,14 @@ private fun ColumnScope.ScheduleTime(
                 checked = choice.weekendOn,
                 missing = missingDays(days),
                 times = timeChoices.map { it.minutes },
-                minutes = choice.weekendPicked ?: minutes ?: recommendedMinutes,
+                minutes = choice.weekendPicked ?: minutes,
                 onCheckedChange = { onChoiceChange(choice.copy(weekendOn = it, weekendPicked = null)) },
                 onPick = { onChoiceChange(choice.copy(weekendPicked = it)) },
                 labelStyle = LocalTextStyle.current.copy(fontWeight = FontWeight.Medium),
             )
         }
 
-        ScheduleAim(advice?.forecast, minutes, goal, store, asked.adviceInput(minutes ?: recommendedMinutes))
+        ScheduleAim(advice?.forecast, minutes, goal, store, asked.adviceInput(minutes))
 
         DateLink(dated = dated, exam = exam, enabled = !pending, onClick = vm::changeDate)
 
@@ -304,7 +292,7 @@ private fun ColumnScope.ScheduleTime(
             line = shown.line,
             offer = timeOffer(shown.line, minutes),
             onRetry = if (findFailed) covering.restart else timeAdvice.restart,
-            onUseOffer = { choose(it, found) },
+            onUseOffer = pick,
             split =
                 (
                     daySplit(

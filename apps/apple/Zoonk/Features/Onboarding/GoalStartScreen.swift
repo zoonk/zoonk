@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A guest whose one goal is taken is asked to create an account before typing anything.
+/// A guest with one goal resumes its setup or needs an account to start another goal.
 struct GoalStartScreen: View {
   /// Words a link or another screen filled in; the learner sends them.
   var goal: String?
@@ -9,6 +9,7 @@ struct GoalStartScreen: View {
 
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(SessionStore.self) private var session
   @Environment(SettingsStore.self) private var settings
 
   var body: some View {
@@ -19,9 +20,9 @@ struct GoalStartScreen: View {
     .loads(settings.allowance, refreshable: false)
   }
 
-  private var needsAccount: Bool {
+  private var needsAccount: Bool? {
     guard let summary = learner.summary.value else {
-      return false
+      return session.state == .restoring || session.authenticatedSession != nil ? nil : false
     }
 
     return summary.identity.isAnonymous && !summary.followedGoals.isEmpty
@@ -102,9 +103,11 @@ private enum DraftState {
 
 private struct GoalStartFlow: View {
   let limit: GoalLimitReason?
+  let accountGate: Bool?
   /// Decided when the flow opens: the goal this flow creates mustn't turn it into the gate.
-  @State private var needsAccount: Bool
+  @State private var needsAccount: Bool?
 
+  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
   @State private var path: [StartPage] = []
   @State private var words: String
@@ -119,10 +122,11 @@ private struct GoalStartFlow: View {
   @State private var materialDraft = MaterialDraft()
 
   init(
-    sentGoal: SentGoal?, prefill: String?, draftID: String?, needsAccount: Bool,
+    sentGoal: SentGoal?, prefill: String?, draftID: String?, needsAccount: Bool?,
     limit: GoalLimitReason?
   ) {
     self.limit = limit
+    accountGate = needsAccount
     _needsAccount = State(initialValue: needsAccount)
     _words = State(initialValue: sentGoal?.words ?? prefill ?? "")
     _material = State(initialValue: sentGoal?.material ?? [])
@@ -143,20 +147,37 @@ private struct GoalStartFlow: View {
   }
 
   var body: some View {
-    if needsAccount {
-      NavigationStack {
-        GuestGoalGate()
-          .closesTask()
-          .barName(title)
+    content.onChange(of: accountGate) { _, accountGate in
+      if needsAccount == nil {
+        needsAccount = accountGate
       }
-    } else if let goalID {
+    }
+  }
+
+  @ViewBuilder private var content: some View {
+    if let goalID {
       NavigationStack {
         GoalSetupContent(goalID: goalID) {
           self.goalID = nil
+          needsAccount = false
           words = ""
           draft = nil
           path = []
         }
+      }
+    } else if needsAccount == true {
+      guestStart
+    } else if needsAccount == nil {
+      NavigationStack {
+        Group {
+          if case .failed = learner.summary.state {
+            GoalLoadFailure { await learner.summary.refresh() }
+          } else {
+            StepLoading()
+          }
+        }
+        .closesTask()
+        .barName(title)
       }
     } else {
       NavigationStack(path: $path) {
@@ -238,6 +259,31 @@ private struct GoalStartFlow: View {
         sending?.cancel()
       }
     }
+  }
+
+  private var guestStart: some View {
+    let resume = onboarding.resume
+    let setupGoalID = resume.freshValue?.goalID
+
+    return NavigationStack {
+      Group {
+        if case .failed = resume.freshState {
+          GoalLoadFailure { await resume.refresh() }
+        } else if resume.freshState.hasContent, setupGoalID == nil {
+          GuestGoalGate()
+        } else {
+          StepLoading()
+        }
+      }
+      .closesTask()
+      .barName(title)
+    }
+    .onChange(of: setupGoalID, initial: true) { _, setupGoalID in
+      if let setupGoalID {
+        goalID = setupGoalID
+      }
+    }
+    .loads(resume, refreshable: false)
   }
 
   /// Main's: at the goals studied at once, the screen is only the gate, with no box to type in. A

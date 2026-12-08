@@ -51,7 +51,6 @@
   "exam_no_sitting_detail_several": "3f455eabe7084cac7275a8ce7bf999aee5a8d242789884cb973d3e17be5a4c17",
   "exam_no_sitting_title": "8cae48517e522d7664f39c8df8efe8e8d233c447a57667fb2ca8feed67b8f909",
   "exam_out_of": "9decc8fddecd4691cce19f921395f0338997ed6a46ef33363cc3d9d34aced3b0",
-  "exam_pass_marks_language": "37110978f2322da17672db89cfee36a9a905b6a19401007f4367944ea6e2ccab",
   "exam_passed_no": "abee8d8ca9c4024c14f3b92d205d84bda36e80552a199ba619d283af5ab5109f",
   "exam_passed_unknown": "aeb042ee416b949c6bafd269e63a99b223320e019acc9dad0b76503c7cf6dc20",
   "exam_passed_yes": "20f7e197845dc8b713393983ddaf5a479adf44afbbd6dea468801003a1b79f22",
@@ -201,7 +200,6 @@
     <string name="exam_calibration_keep_answering">Emin olmasan da cevapla: bu cevaplar puan kazandırıyor.</string>
     <string name="exam_to_pass">Geçmek için</string>
     <!-- %1$s is a language's name, such as Spanish. -->
-    <string name="exam_pass_marks_language">Sınav belgelerinde yazıldığı gibi, %1$s.</string>
     <!-- %1$s is the scale's name, such as CEFR. -->
     <string name="exam_scale_named">%1$s ölçeğinde puanlanır</string>
     <string name="exam_scale_own">Kendi ölçeğiyle puanlanır</string>

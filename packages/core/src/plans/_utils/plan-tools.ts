@@ -1,4 +1,3 @@
-import "server-only";
 import {
   type ExamBlueprint,
   type Goal,
@@ -6,8 +5,14 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
+import "server-only";
 import { getToolKey, parseChapterTools } from "../../library/chapters/chapter-tools";
-import { examStructureSchema } from "../../library/exams/blueprint-contract";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import {
+  type LearnerBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamStructure,
+} from "../../library/exams/words/learner-exam";
 import { type PlanToolView } from "../plan-view-contract";
 import { type PlanGraph, type PlanSettings } from "../planner/plan-state";
 import { type PlanReadContext } from "./plan-read-projection";
@@ -41,20 +46,20 @@ export function usesTools({
   examStructure,
   kind,
 }: {
-  examStructure: unknown;
+  examStructure: ExamStructure | null;
   kind: Goal["kind"];
 }): boolean {
   if (kind !== "exam") {
     return true;
   }
 
-  const formats = examStructureSchema.safeParse(examStructure).data?.formats ?? [];
+  const formats = examStructure?.formats ?? [];
   return formats.some((format) => format.kind === "practical");
 }
 
 export async function goalUsesTools(
-  goal: Pick<Goal, "examBlueprintId" | "kind">,
-  known?: Pick<ExamBlueprint, "structure"> | null,
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language">,
+  known?: LearnerBlueprint<Pick<ExamBlueprint, "structure">> | null,
   db: TransactionClient = prisma,
 ): Promise<boolean> {
   if (goal.kind !== "exam" || !goal.examBlueprintId) {
@@ -63,13 +68,13 @@ export async function goalUsesTools(
 
   const blueprint =
     known === undefined
-      ? await db.examBlueprint.findUnique({
-          select: { structure: true },
-          where: { id: goal.examBlueprintId },
-        })
+      ? await loadLearnerBlueprint(
+          { examBlueprintId: goal.examBlueprintId, language: goal.language },
+          db,
+        )
       : known;
 
-  return usesTools({ examStructure: blueprint?.structure, kind: goal.kind });
+  return usesTools({ examStructure: readLearnerExamStructure(blueprint), kind: goal.kind });
 }
 
 export async function loadPlanTools({
@@ -78,7 +83,7 @@ export async function loadPlanTools({
   items,
 }: {
   currentPhase: number | null;
-  goal: Pick<Goal, "examBlueprintId" | "kind">;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
   items: PlanReadContext["items"];
 }): Promise<PlanTool[]> {
   if (!(await goalUsesTools(goal))) {

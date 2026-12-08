@@ -1,5 +1,5 @@
 import { courseGoalStartInputSchema } from "@zoonk/core/goals/course-start-contract";
-import { goalSchema } from "../schemas/goals";
+import { goalSchema } from "@zoonk/core/goals/goal-view-schema";
 import { coursePathParamsSchema } from "../schemas/paths";
 import { targetDateOutOfRangeResponse } from "../schemas/plan-errors";
 import {

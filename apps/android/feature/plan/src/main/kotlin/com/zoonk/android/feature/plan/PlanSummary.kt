@@ -179,17 +179,21 @@ private fun StandingReadout(
 fun PlanTopReadouts(
     plan: Plan,
     isExam: Boolean,
+    end: (@Composable () -> Unit)? = null,
     time: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            itemVerticalAlignment = Alignment.Bottom,
-        ) {
-            time()
-            PlanEndReadout(plan, plan.finish(if (isExam) LearnerSummaryGoal.Kind.EXAM else LearnerSummaryGoal.Kind.LEARN), isExam)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
+            FlowRow(
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.Bottom,
+            ) {
+                time()
+                PlanEndReadout(plan, plan.finish(if (isExam) LearnerSummaryGoal.Kind.EXAM else LearnerSummaryGoal.Kind.LEARN), isExam)
+            }
+            end?.invoke()
         }
         plan.roadmapPhases.takeIf { it.isNotEmpty() }?.let { PhasesMeter(it, Modifier.padding(top = 12.dp).fillMaxWidth()) }
     }

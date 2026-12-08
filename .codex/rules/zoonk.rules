@@ -1,5 +1,5 @@
 # Commands the repository's instructions forbid, so a Codex session can't run them by accident.
-# A prefix matches only leading words: forms with a global flag (`git -C <path> push --force`) or the flag after free text (`git commit -m <message> --amend`) are caught only by the Claude Code hook, `scripts/agents/guard-command.mts`.
+# Codex and Claude Code both run `scripts/agents/guard-command.mts` before each shell command (`.codex/hooks.json`), which also catches forms a prefix can't, such as `git -C <path> push --force`. Codex skips a project hook until it's trusted with `/hooks`, and again after each change to it, so these prefix rules stay as the guard until then.
 prefix_rule(
     pattern = ["git", "add", ["-A", "--all", ".", "./"]],
     decision = "forbidden",

@@ -13,10 +13,7 @@ export async function loadOpenExamChoice(goal: Goal): Promise<ExamChoiceView | n
 
   const saved = await readSavedPlan(goal.userId, goal.id);
 
-  const choices = await loadExamChoiceViews({
-    examBlueprintId: goal.examBlueprintId,
-    picks: readExamPicks(saved?.settings),
-  });
+  const choices = await loadExamChoiceViews({ goal, picks: readExamPicks(saved?.settings) });
 
   return choices.find((choice) => choice.subjects.length === 0) ?? null;
 }

@@ -7,6 +7,7 @@ import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshne
 import { getGoalContentToken, goalContentWorkflow } from "../goals/goal-content-workflow";
 import { type ResearchAnalytics, toResearchAnalytics } from "./_utils/research-analytics";
 import { lookUpExamDays } from "./exam-days";
+import { ensureExamWords } from "./exam-words";
 import {
   type SavedBlueprint,
   describeExam,
@@ -91,6 +92,11 @@ async function finishExam({
   isShared: boolean;
   saved?: SavedBlueprint | null;
 }): Promise<ResearchResult> {
+  const words = { analytics, examBlueprintId, language: goal.language };
+
+  // Linking saves the options the learner named, so the exam has their language's names first.
+  await ensureExamWords({ ...words, wait: "learner" });
+
   // Refused when the notice is another country's than the one the learner gave for their exam.
   if (!(await linkGoalToBlueprintStep({ examBlueprintId, goalId: goal.id }))) {
     return { reason: "noOfficialSource", status: "needsUpload" };

@@ -1,6 +1,7 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ContentAnalytics, toContentAnalytics } from "../_shared/content-analytics";
+import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 import {
   type CheckedSkillItems,
@@ -119,6 +120,7 @@ export async function preparePlacementItems(
   request: PlacementItemsRequest,
 ): Promise<PlacementItemsWritten> {
   const { analytics, later = false, workflowRunId } = request;
+  await ensureGoalExamWordsStep(request.goalId);
   const { batches, prioritySkillIds, quickFormat } = await pickPlacementBatchesStep(request);
 
   const first = batches[0]?.[0]?.id;

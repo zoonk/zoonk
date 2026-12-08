@@ -4,7 +4,9 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
+import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { type ExamStructure, examStructureSchema } from "./blueprint-contract";
+import { requireExamWording } from "./words/exam-publication";
 
 const RETRY_AFTER_DAYS = 30;
 
@@ -46,6 +48,7 @@ export async function findChoiceOptionsLookup({
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */
 export async function recordChoiceOptions({
+  deferred,
   board,
   edition,
   examBlueprintId,
@@ -53,6 +56,7 @@ export async function recordChoiceOptions({
   options,
   source,
 }: {
+  deferred?: string[];
   board: string | null;
   edition: string | null;
   examBlueprintId: string;
@@ -68,12 +72,18 @@ export async function recordChoiceOptions({
     source: options === null ? null : source,
   };
 
-  await prisma.$executeRaw`
+  await prisma.$transaction(async (tx) => {
+    await lockSourceBlueprint(tx, examBlueprintId);
+
+    await tx.$executeRaw`
     UPDATE exam_blueprints
     SET structure = jsonb_set(structure, '{pastOptions}', ${JSON.stringify(pastOptions)}::jsonb),
       updated_at = ${now}
     WHERE id = ${examBlueprintId}::uuid
   `;
+
+    await requireExamWording(tx, examBlueprintId, { deferred, published: true });
+  });
 
   revalidateCacheTags([getExamBlueprintCacheTag(examBlueprintId)]);
 }

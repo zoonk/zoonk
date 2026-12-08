@@ -143,7 +143,10 @@ internal fun TestTask(
             }
         }
     }
-    TestWaysOut(sitting, waysOut, leave)
+    TestWaysOut(sitting, waysOut) {
+        waysOut.value = false
+        leave()
+    }
 }
 
 @Composable

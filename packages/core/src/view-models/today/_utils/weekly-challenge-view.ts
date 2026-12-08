@@ -14,7 +14,7 @@ import {
 } from "../../../checkpoints/get-weekly-challenge";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { readActiveSubscription } from "../../../learner/facts/subscription";
-import { readExamBlueprint } from "../../../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../../library/exams/read-exam-blueprint";
 import { getWeeklyActivity } from "../../../plans/_utils/selected-item-contract";
 import { getStartOfWeek } from "../../../plans/planner/plan-calendar";
 import { type SelectedDayPlan } from "../../../sessions/_utils/selected-day-plan";
@@ -60,7 +60,12 @@ async function readSelectedCard({
   const weeklyActivity = getWeeklyActivity(item);
 
   const blueprint =
-    isMock && goal.examBlueprintId ? await readExamBlueprint(goal.examBlueprintId) : null;
+    isMock && goal.examBlueprintId
+      ? await readLearnerExamBlueprint({
+          blueprintId: goal.examBlueprintId,
+          language: goal.language,
+        })
+      : null;
 
   const card = isMock
     ? await loadMockCard({

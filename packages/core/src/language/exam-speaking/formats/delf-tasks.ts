@@ -5,6 +5,7 @@ const SILENT_JURY = "The examiner does not intervene.";
 
 const A1: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "interview",
     brief:
       "A guided interview without preparation: the examiner asks the candidate simple questions about themself, their family, tastes and activities.",
     key: "p1",
@@ -15,6 +16,7 @@ const A1: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "exchangeInformation",
     brief:
       'An exchange of information: from six word cards (such as "Date of birth"), the candidate asks the examiner questions to get to know them, and the examiner answers briefly.',
     key: "p2",
@@ -26,6 +28,7 @@ const A1: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "rolePlay",
     brief:
       "A simulated dialogue with the examiner in an everyday situation, such as asking prices and quantities and paying in a shop, with polite phrases.",
     key: "p3",
@@ -41,6 +44,7 @@ const A1: SpeakingTaskFormat[] = [
 
 const A2: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "interview",
     brief:
       "A guided interview without preparation: the candidate introduces themself (family, friends, studies, tastes), then the examiner asks follow-up questions.",
     key: "p1",
@@ -51,6 +55,7 @@ const A2: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "monologue",
     brief:
       "The candidate talks about an everyday topic chosen from two, answering every guiding question on the card; the examiner may then ask a question or two.",
     key: "p2",
@@ -63,6 +68,7 @@ const A2: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "rolePlay",
     brief:
       "A simulated dialogue with the examiner to sort out an everyday situation (buying, booking, inviting), with greetings and polite forms.",
     key: "p3",
@@ -78,6 +84,7 @@ const A2: SpeakingTaskFormat[] = [
 
 const B1: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "interview",
     brief:
       "A guided interview without preparation: the examiner asks about the candidate, their activities, interests, past and plans; the candidate should talk on their own for at least a minute and a half.",
     key: "p1",
@@ -88,6 +95,7 @@ const B1: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "rolePlay",
     brief:
       "A role-play without preparation in an unusual everyday situation (such as asking for a refund): the candidate solves a problem, gives an opinion and makes proposals while the examiner plays the other person.",
     key: "p2",
@@ -99,6 +107,7 @@ const B1: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "pointOfView",
     brief:
       "From a short document of a few lines, the candidate identifies its theme and gives a personal talk of about three minutes with their point of view; the examiner then asks a few questions.",
     cues: [
@@ -120,6 +129,7 @@ const B1: SpeakingTaskFormat[] = [
 
 const B2: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "argueView",
     brief: `From a short trigger document, the candidate draws out the problem it raises and defends a clear, argued point of view: a question to answer, an announced plan, examples, an introduction and a conclusion. ${SILENT_JURY}`,
     key: "p1",
     minutes: { max: 7, min: 5 },
@@ -131,6 +141,7 @@ const B2: SpeakingTaskFormat[] = [
     stimulus: "text",
   }),
   speakingTask({
+    activity: "debate",
     brief:
       "A debate with the examiner on the point of view the candidate defended: the examiner challenges it with questions and counterarguments, and the candidate defends, nuances and clarifies it.",
     continues: "p1",
@@ -145,6 +156,7 @@ const B2: SpeakingTaskFormat[] = [
 
 const C1: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "talk",
     brief: `From a dossier of several short documents on one theme, the candidate gives an ordered talk with an introduction, a conclusion and three or four main points; the documents are a source, never just summarized. ${SILENT_JURY}`,
     key: "p1",
     minutes: { max: 10, min: 8 },
@@ -156,6 +168,7 @@ const C1: SpeakingTaskFormat[] = [
     stimulus: "text",
   }),
   speakingTask({
+    activity: "interviewOnTalk",
     brief:
       "An interview with the jury on the talk: the examiner asks questions and discusses the candidate's positions, which the candidate defends and develops.",
     continues: "p1",
@@ -171,6 +184,7 @@ const C1: SpeakingTaskFormat[] = [
 /** In the exam the document is a recording of about 15 minutes, heard twice; here it's read. */
 const C2: SpeakingTaskFormat[] = [
   speakingTask({
+    activity: "presentDocument",
     brief: `The candidate reports the content of a document (a radio programme or a talk) they studied during preparation. ${SILENT_JURY}`,
     key: "p1",
     minutes: { max: 10, min: 5 },
@@ -181,6 +195,7 @@ const C2: SpeakingTaskFormat[] = [
     stimulus: "text",
   }),
   speakingTask({
+    activity: "argueView",
     brief: `In a given role (such as a citizen speaking on a radio show), the candidate develops a personal, argued point of view on the issue the document raises. ${SILENT_JURY}`,
     continues: "p1",
     key: "p2",
@@ -193,6 +208,7 @@ const C2: SpeakingTaskFormat[] = [
     stimulus: "topic",
   }),
   speakingTask({
+    activity: "debate",
     brief:
       "A debate with the jury on the candidate's point of view: they defend, nuance and clarify it, and no specialist knowledge is needed.",
     continues: "p2",

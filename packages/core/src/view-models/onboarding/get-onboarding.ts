@@ -44,6 +44,7 @@ import {
 import {
   getFollowUpQuestions,
   getOnboardingSteps,
+  getStepsThatDecideWhatFollows,
   isBookedExam,
   isClassTest,
   isCourseDateSkipped,
@@ -264,6 +265,7 @@ export async function getOnboarding({
       bookedExam,
       contentCountry: getCountryQuestion({ kind: goal.kind, view }),
       dateProblem,
+      decidesWhatFollows: getStepsThatDecideWhatFollows(goal.kind),
       examChoices: notice.choices,
       examDays: bookedExam ? null : notice.examDays,
       examSubjects: notice.subjects,

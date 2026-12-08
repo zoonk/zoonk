@@ -1,26 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { PAST_DATE, TOO_CLOSE, everythingAt, foundTime } from "../../_test-utils/time-answers";
-import {
-  getShownMinutes,
-  toPickedMinutes,
-  toStudyWeek,
-  waitsForSuggestion,
-  waitsToSave,
-} from "./schedule-time";
-
-const SUGGESTION = { focus: false, kind: "suggestion", minutes: 35 } as const;
+import { getShownMinutes, toPickedMinutes, toStudyWeek, waitsForSuggestion } from "./schedule-time";
 
 describe(getShownMinutes, () => {
-  const SHOWN = {
-    fallback: 60,
-    first: foundTime(),
-    found: foundTime(),
-    picked: null,
-    settled: false,
-  };
+  const SHOWN = { fallback: 60, first: foundTime(), found: foundTime(), picked: null };
 
-  it("shows nothing while the first time a dated goal needs is being worked out", () => {
-    expect(getShownMinutes({ ...SHOWN, first: null, found: null })).toBeNull();
+  it("shows the screen's own time until the plan's first answer, so there's always a time to save", () => {
+    expect(getShownMinutes({ ...SHOWN, first: null, found: null })).toBe(60);
   });
 
   it("starts on the plan's suggestion and follows it as the days change", () => {
@@ -37,8 +23,8 @@ describe(getShownMinutes, () => {
   });
 
   it("opens on the recommended time when the screen starts on it, whatever the plan suggests", () => {
-    expect(getShownMinutes({ ...SHOWN, first: null, settled: true })).toBe(60);
-    expect(getShownMinutes({ ...SHOWN, first: null, picked: 35, settled: true })).toBe(35);
+    expect(getShownMinutes({ ...SHOWN, first: null })).toBe(60);
+    expect(getShownMinutes({ ...SHOWN, first: null, picked: 35 })).toBe(35);
   });
 
   it("keeps the screen's own time when it started without a suggestion, whatever the days find later", () => {
@@ -48,19 +34,23 @@ describe(getShownMinutes, () => {
     expect(getShownMinutes({ ...SHOWN, first: tooClose, found: foundTime() })).toBe(60);
   });
 
-  it.each([{ first: foundTime(PAST_DATE), settled: false }])(
-    "falls back to the screen's own time when no suggestion comes: %o",
-    ({ first, settled }) => {
-      expect(getShownMinutes({ ...SHOWN, first, found: first, settled })).toBe(60);
-    },
-  );
+  it("falls back to the screen's own time when no suggestion comes", () => {
+    const first = foundTime(PAST_DATE);
+
+    expect(getShownMinutes({ ...SHOWN, first, found: first })).toBe(60);
+  });
 });
 
 describe(waitsForSuggestion, () => {
-  const WAITING = { failed: false, first: foundTime(), found: null, picked: null };
+  const WAITING = { failed: false, first: foundTime(), follows: true, found: null, picked: null };
 
-  it("waits while the suggestion shown is still the one for the days before", () => {
+  it("marks the time while the suggestion shown is still the one for the days before", () => {
     expect(waitsForSuggestion(WAITING)).toBe(true);
+  });
+
+  it("marks the screen's own time until the plan's first answer, where the suggestion will take its place", () => {
+    expect(waitsForSuggestion({ ...WAITING, first: null })).toBe(true);
+    expect(waitsForSuggestion({ ...WAITING, first: null, follows: false })).toBe(false);
   });
 
   it("goes on with the plan's answer for the days shown, or the learner's own time", () => {
@@ -73,7 +63,6 @@ describe(waitsForSuggestion, () => {
 
   it("never waits for an answer that isn't coming, or on a time that doesn't follow one", () => {
     expect(waitsForSuggestion({ ...WAITING, failed: true })).toBe(false);
-    expect(waitsForSuggestion({ ...WAITING, first: null })).toBe(false);
     expect(waitsForSuggestion({ ...WAITING, first: foundTime(PAST_DATE) })).toBe(false);
   });
 });
@@ -108,21 +97,5 @@ describe(toStudyWeek, () => {
       studyDays: [1, 6],
       weekendMinutes: 60,
     });
-  });
-});
-
-describe(waitsToSave, () => {
-  it("waits while the screen works out what the time shown means", () => {
-    expect(waitsToSave({ line: { kind: "asking" }, picked: null })).toBe(true);
-    expect(waitsToSave({ line: { kind: "working" }, picked: null })).toBe(true);
-  });
-
-  it("saves a time the learner picked, even while it's being worked out", () => {
-    expect(waitsToSave({ line: { kind: "asking" }, picked: 830 })).toBe(false);
-  });
-
-  it("saves the time shown once the screen says what it means, or that it couldn't", () => {
-    expect(waitsToSave({ line: SUGGESTION, picked: null })).toBe(false);
-    expect(waitsToSave({ line: { kind: "findFailed" }, picked: null })).toBe(false);
   });
 });

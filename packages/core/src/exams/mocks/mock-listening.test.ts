@@ -40,6 +40,7 @@ async function listeningSetup({
       const set = await listeningSetFixture({
         content: { ...listeningContent(), task: part.task },
         examBlueprintId: blueprint.id,
+        language: goal.language,
         mediaAssetId: media?.id ?? null,
         mockOnly: true,
       });
@@ -276,6 +277,7 @@ describe("a mock's listening section", () => {
 
     const picks = await pickListeningSets({
       examBlueprintId: blueprint.id,
+      language: goal.language,
       mockOnly: true,
       parts: [part, part],
       scriptLanguage: "en",

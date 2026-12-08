@@ -26,7 +26,7 @@ import { ExamChoiceStep } from "./steps/exam-choice-step";
 import { readLevelChoice } from "./steps/level-choices";
 import { PlacementStepScreen } from "./steps/placement-step-screen";
 import { PlanReveal } from "./steps/plan-reveal";
-import { ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
+import { type LessonOpening, ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
 import { FollowUpsStep, LevelStep, PurposeStep, TextStep } from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
 import { RoleStep } from "./steps/role-step";
@@ -182,7 +182,7 @@ function StepScreen({
     initialPlan: RevealedPlan | null;
     planActions: Omit<PlanActions, "readPlanAgain">;
   };
-  profile: ProfileStepState;
+  profile: ProfileStepState & { lessonOpening: LessonOpening };
   routes: OnboardingRoutes;
   schedule: { draft: ScheduleDraft | null; onChangeDate: (draft: ScheduleDraft) => void };
   run: GenerationRun | null;

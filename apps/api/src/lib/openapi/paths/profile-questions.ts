@@ -2,7 +2,7 @@ import { profileAnswerInputSchema } from "@zoonk/core/profile/questions/profile-
 import {
   profileAnswerResponseSchema,
   profileQuestionsResponseSchema,
-} from "../schemas/profile-questions";
+} from "@zoonk/core/profile/questions/profile-question-view-schemas";
 import {
   conflictResponse,
   unauthorizedResponse,

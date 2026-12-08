@@ -6,11 +6,11 @@ import XCTest
 
 @testable import Zoonk
 
-/// "Start" from an About you question saves its answer first. The learner closes Setup
-/// while it saves: the answer lands, and nothing opens over wherever they went.
+/// "Start" from an About you question opens lesson 1 at once; its answer saves on the way, and
+/// lands even after Setup closes.
 @MainActor
 final class SetupLessonStartTests: XCTestCase {
-  func testASaveThatLandsAfterSetupClosedOpensNothing() async throws {
+  func testStartOpensLessonOneAtOnceAndItsAnswerStillLands() async throws {
     let server = HeldAnswer()
     let router = AppRouter()
     let dependencies = AppDependencies.hosted(transport: server)
@@ -26,7 +26,10 @@ final class SetupLessonStartTests: XCTestCase {
         .zoonkStyles())
 
     try await activate(String(localized: "Start", table: "AboutYou"), in: window)
-    try await waitUntilAnswering(server, in: window)
+
+    XCTAssertEqual(router.tasks, [.lesson(lessonId: HeldAnswer.lessonID)])
+
+    try await waitForTestCondition("The answer never went out") { await server.isAnswering }
     setup.isShown = false
     try await waitForTestCondition("Setup did not close") { spoken(in: window).isEmpty }
     await server.release()
@@ -34,15 +37,8 @@ final class SetupLessonStartTests: XCTestCase {
       await server.finished && consumed.isInvalidated
     }
 
-    XCTAssertEqual(router.tasks, [], "Nothing opens once Setup is closed")
+    XCTAssertEqual(router.tasks, [.lesson(lessonId: HeldAnswer.lessonID)], "Nothing else opens")
   }
-
-  private func waitUntilAnswering(
-    _ server: HeldAnswer, in window: UIWindow, file: StaticString = #filePath, line: UInt = #line
-  ) async throws {
-    try await waitForTestCondition("The answer never went out") { await server.isAnswering }
-  }
-
 }
 
 @MainActor
@@ -101,6 +97,6 @@ private actor HeldAnswer: ClientTransport {
   }
 
   private static let onboarding = #"""
-    {"profile":{"memoryEnabled":true,"questions":[{"id":"watch","options":[{"description":null,"id":"documentaries","label":"Documentaries"}],"saved":{"picks":["documentaries"],"studies":[],"text":""},"status":"answered","version":1}]},"bookedExam":false,"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":{"id":"00000000-0000-4000-8000-0000000000f1","status":"ready","title":"Lesson one"},"followUps":[],"generationId":null,"goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00.000Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-4000-8000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"libraryCourse":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":["watch"],"timeChoices":[],"warmUp":null}
+    {"profile":{"memoryEnabled":true,"questions":[{"id":"watch","options":[{"description":null,"id":"documentaries","label":"Documentaries"}],"saved":{"picks":["documentaries"],"studies":[],"text":""},"status":"answered","version":1}]},"bookedExam":false,"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":{"id":"00000000-0000-4000-8000-0000000000f1","status":"ready","title":"Lesson one"},"followUps":[],"generationId":null,"goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00.000Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-4000-8000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"libraryCourse":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":["watch"],"timeChoices":[],"warmUp":null}
     """#
 }

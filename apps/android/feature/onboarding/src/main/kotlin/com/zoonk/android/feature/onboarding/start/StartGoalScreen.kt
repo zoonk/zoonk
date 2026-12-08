@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -57,6 +58,7 @@ import com.zoonk.android.ui.components.GoalExamples
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.QuestionPanel
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
@@ -70,6 +72,8 @@ import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.GoalUnderstanding
 import com.zoonk.api.models.OnboardingDraft
+import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeGoalValue
+import kotlinx.coroutines.launch
 
 @Composable
 fun StartGoalScreen(
@@ -174,7 +178,7 @@ fun StartGoalScreen(
             SetupColumn {
                 when {
                     upFront == GoalLimitReason.Guest && screen == StartScreen.Entry -> {
-                        GuestGoalGate(actions.createAccount, onBackToToday = { navigator.showRoot(AppTab.Today) })
+                        GuestGoalEntry(store, actions, onBackToToday = { navigator.showRoot(AppTab.Today) })
                     }
 
                     upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {
@@ -214,6 +218,36 @@ fun StartGoalScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.GuestGoalEntry(
+    store: OnboardingStore,
+    actions: StartActions,
+    onBackToToday: () -> Unit,
+) {
+    val resume by store.resume.collectShown()
+    val fresh by store.resume.freshState.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val read = resume.value
+    when {
+        fresh is LoadState.Loaded && read != null -> {
+            val goal = read.resume as? OnboardingResumeResumeGoalValue
+            if (goal == null) {
+                GuestGoalGate(actions.createAccount, onBackToToday)
+            } else {
+                LaunchedEffect(goal.value.goalId) { actions.toSetup(goal.value.goalId.toString()) }
+            }
+        }
+
+        fresh is LoadState.Failed -> {
+            LoadFailedMessage(onRetry = { scope.launch { store.resume.refresh() } })
+        }
+
+        else -> {
+            PageLoading()
         }
     }
 }

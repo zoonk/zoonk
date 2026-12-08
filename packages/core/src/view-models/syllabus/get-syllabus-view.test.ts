@@ -15,6 +15,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { CGU } from "../../exams/mocks/_test-utils/cgu-written";
 import { placementItemBank } from "../../learner/_test-utils/placement-tap-items";
+import { EGE_ROW, EGE_WORDS } from "../../library/exams/words/_test-utils/ege-exam";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { getGoalPreparation } from "../../preparation/get-goal-preparation";
 import { getSyllabusView } from "./get-syllabus-view";
@@ -228,6 +229,61 @@ describe(getSyllabusView, () => {
       areas: ["Writing"],
       group: "Written test",
       writtenPart: "Written test",
+    });
+  });
+
+  it("captions the course weights in the learner's language, never the source's", async () => {
+    const [user, blueprint, algebra] = await Promise.all([
+      userFixture(),
+      examBlueprintFixture(EGE_ROW),
+      skillFixture({ name: "Solve equations" }),
+    ]);
+
+    await prisma.examBlueprintWords.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        language: "en",
+        wordedAt: new Date(),
+        words: {
+          ...EGE_WORDS,
+          "Основной период 2026": "Main period 2026",
+          "Разбор экзамена": "Exam review",
+        },
+      },
+    });
+
+    const goal = await goalFixture({
+      details: {
+        courseWeights: {
+          course: "Medicine",
+          edition: "Основной период 2026",
+          institution: "Moscow State University",
+          source: { title: "Разбор экзамена", url: "https://example.com/weights" },
+          status: "found",
+          subjects: [{ name: "Algebra", weight: 2 }],
+        },
+        institution: "Moscow State University",
+        targetCourse: "Medicine",
+      },
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      language: "en",
+      userId: user.id,
+    });
+
+    await planFixture({
+      goalId: goal.id,
+      graph: { phases: [{ name: "Basics" }], skills: [oneLessonSkill(algebra, "Algebra")] },
+    });
+
+    mockSession(user.id);
+
+    const result = await getSyllabusView({ goalId: goal.id });
+    const syllabus = result.status === "ready" ? result.syllabus : null;
+
+    expect(syllabus?.courseWeights).toMatchObject({
+      edition: "Main period 2026",
+      source: { title: "Exam review", url: "https://example.com/weights" },
     });
   });
 

@@ -3,6 +3,15 @@ import XCTest
 @testable import Zoonk
 
 final class GoalStartLimitTests: XCTestCase {
+  func testResumeKeepsTheUnfinishedGoalForStartToOpen() throws {
+    let response = Data(
+      #"{"resume":{"kind":"goal","goalId":"unfinished-goal","title":"Stocks"}}"#.utf8)
+    let resume = try JSONDecoder().decode(OnboardingResume.self, from: response)
+
+    XCTAssertEqual(resume.goalID, "unfinished-goal")
+    XCTAssertNil(resume.draft)
+  }
+
   func testAFreeLearnerAtTheActiveGoalCapIsToldToPauseOrGetPlus() {
     XCTAssertEqual(allowance(activeGoals: 3).goalStartLimit, .activeGoals)
   }

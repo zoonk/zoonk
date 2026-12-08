@@ -24,31 +24,31 @@ struct PlanDateSection: View {
 
     Section {
       if day != nil || isPicking {
-        DatePicker(
-          selection: Binding(
-            get: { picked ?? day ?? Self.clamp(stored ?? bounds.lowerBound, to: bounds) },
-            set: { picked = $0 }),
-          in: bounds, displayedComponents: .date
-        ) {
-          label
+        // The system draws the date's button, so the capture reads it by its ink.
+        ListRow(title, valuePart: .glyphs) {
+          Image(systemName: "flag")
+        } trailing: {
+          DatePicker(
+            selection: Binding(
+              get: { picked ?? day ?? Self.clamp(stored ?? bounds.lowerBound, to: bounds) },
+              set: { picked = $0 }),
+            in: bounds, displayedComponents: .date
+          ) {
+            title
+          }
+          .labelsHidden()
         }
-        .font(.body)
       } else {
         Button {
           isPicking = true
         } label: {
-          LabeledContent {
-            if namedMonth, let date = schedule.targetDate {
-              Text(PlanDate.text(date, today: plan.today, month: true))
-            } else if estimated, let date = schedule.targetDate {
-              Text(PlanDate.goalText(date, month: false, estimated: true))
-            } else if isExam {
-              Text("To be confirmed", tableName: "Plan")
-            } else {
-              Text("None set", tableName: "Plan")
+          ListRow(title) {
+            Image(systemName: "flag")
+          } trailing: {
+            if let finish {
+              Text(verbatim: finish)
+                .foregroundStyle(Color(.foreground))
             }
-          } label: {
-            label.foregroundStyle(.primary)
           }
         }
       }
@@ -64,6 +64,7 @@ struct PlanDateSection: View {
         } label: {
           Text("Save", tableName: "Plan", comment: "Saves the goal's date")
         }
+        .layoutCellControl("button")
       }
 
       if let noticeDay = schedule.noticeDay {
@@ -80,6 +81,7 @@ struct PlanDateSection: View {
           .buttonStyle(.outline)
           .controlSize(.small)
         }
+        .layoutSectionText(planNoticeDayText(noticeDay, document: plan.examDocument))
       }
 
       if !isExam, schedule.targetDate != nil {
@@ -105,15 +107,45 @@ struct PlanDateSection: View {
     }
   }
 
-  /// Main's date row: the goal's flag before its name.
-  private var label: some View {
-    Label {
-      goal.kind == .exam
-        ? Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")
-        : Text("End date", tableName: "Plan", comment: "Setting: the goal's end date")
-    } icon: {
-      Image(systemName: "flag")
+  private var title: Text {
+    goal.kind == .exam
+      ? Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date")
+      : Text(
+        "Finish", tableName: "Plan",
+        comment:
+          "A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”)."
+      )
+  }
+
+  /// Main's `FinishValue`: the day the learner or the exam set, "~" when it's the exam's likely day.
+  /// An exam without one never shows the month its plan finishes, which isn't the exam's date.
+  private var finish: String? {
+    let schedule = plan.schedule
+
+    if let target = schedule.targetDate, schedule.targetDateNamedMonth {
+      return PlanDate.format(target, .rowMonth, today: plan.today, year: .always)
     }
+
+    if let target = schedule.targetDate {
+      let date = PlanDate.format(target, .row, today: plan.today, year: .always)
+
+      return schedule.targetDateEstimated
+        ? String(
+          localized: "~\(date)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'")
+        : date
+    }
+
+    if goal.kind == .exam {
+      return String(localized: "To be confirmed", table: "Plan")
+    }
+
+    guard goal.status != .paused, plan.end == nil, let endDate = plan.estimate.endDate,
+      endDate >= plan.today
+    else {
+      return nil
+    }
+
+    return PlanDate.format(endDate, .rowMonth, today: plan.today, year: .always)
   }
 
   /// True once saved.
@@ -137,6 +169,7 @@ struct PlanDateSection: View {
       BusyButton(isBusy: isPreviewing, isRow: true, action: ask) {
         title
       }
+      .layoutCellControl("button")
     }
   }
 

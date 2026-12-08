@@ -161,7 +161,7 @@ function PlanWaitBar({
   if (lessonReady) {
     return (
       <WaitBar note={t("Your plan will be waiting when you finish.")}>
-        <WaitLinkAction href={lessonHref(firstLesson.id)}>{t("Start")}</WaitLinkAction>
+        <WaitLinkAction href={lessonHref(firstLesson.id)}>{t("Start lesson 1")}</WaitLinkAction>
       </WaitBar>
     );
   }

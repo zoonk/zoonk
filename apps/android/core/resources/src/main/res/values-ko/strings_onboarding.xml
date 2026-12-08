@@ -212,6 +212,8 @@
   "onboarding_reveal_building_description": "217fd7d1a260a60cbdceba37e7128b4172ef2d52a03193e1483e346b3bccae19",
   "onboarding_reveal_building_title": "ddd1bb1a2e36002f78d3b842a67ff43e816b58f689427103bd00bef69ff2f62b",
   "onboarding_reveal_estimated_finish": "af0ece7c55cd892a2c86fbcea9a082ea45f1ee2b9d7f378c88d569b33dbec111",
+  "onboarding_reveal_go_to_today": "cad9689b00200bf9ee08a1f2cd32bd284ac0aa142d0ce478e592f088b91b2dbb",
+  "onboarding_reveal_lesson_one": "0a458a6b18062d693f58178edadfe169c852914ee9716b29e7c505375419ac4e",
   "onboarding_reveal_no_sitting": "ad4bbd500f5419e0ddbe235976cf0e9483d1b2583c656f0c9381c7b2e790d4cf",
   "onboarding_reveal_notice_day_estimated": "4e6acd6b322ffb995dd420282ba323b2cf25e04a94f8aa6ed4bcf6a0f71523a9",
   "onboarding_reveal_notice_day_notice": "a91516be110415bab2522604720d4abc62fc194a7c135dfc5c376d29340ed683",
@@ -292,6 +294,7 @@
   "onboarding_source": "11dcbda09c33491dba7d678c3191be2a9878f9f33b0dfa2457fc44cd201811c8",
   "onboarding_start_description_shared": "b31089d005e11c7e96420125154ca97baa56dd491e3223e1b4ffffdbf4f45e43",
   "onboarding_start_free": "081b3898192a307b55922f77a141164987f96bce877508f95c63334cb0ec9d3c",
+  "onboarding_start_lesson_one": "0bf5f3e2f84fbeaab13f515a3a3e32172e773a5e1ea4f6a372224b44fc4aa325",
   "onboarding_start_musicianship": "9234af7f7f5ea103157b40f16df9b03a33ecc5b4280081d50df13c9efd8e25b6",
   "onboarding_start_over": "43287ea27e367ea08c2c6ff679960d5a5b2ef0b326fda0c51f0627e37a5a5e3b",
   "onboarding_start_over_confirm": "b53fd871360be0e9bc1c9d6db9024b5a4bf756d0272263adb1958a72a474891d",
@@ -576,6 +579,12 @@
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
     <!-- The study time a plan adds up to. %1$s is a duration, such as "12 hr". -->
     <string name="onboarding_reveal_start">시작</string>
+    <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
+    <string name="onboarding_start_lesson_one">1레슨 시작하기</string>
+    <!-- Over the first lesson's title in the row at the head of a new plan. -->
+    <string name="onboarding_reveal_lesson_one">1레슨</string>
+    <!-- The plan reveal's main button when nothing of the day can open yet; it goes to the Today tab. -->
+    <string name="onboarding_reveal_go_to_today">오늘로 이동</string>
     <string name="onboarding_reveal_save_note">다음에도 볼 수 있도록 계획을 저장하세요.</string>
     <string name="onboarding_reveal_phases">단계</string>
     <string name="onboarding_reveal_usual_structure">공식 문서를 다 읽기 전까지는 시험의 일반적인 구성에 맞춘 계획이에요. 문서 내용에 따라 계획을 바꿀 필요가 생기면 오늘 화면에서 변경 여부를 결정할 수 있어요.</string>

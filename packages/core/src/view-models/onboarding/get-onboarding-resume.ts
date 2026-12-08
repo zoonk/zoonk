@@ -21,6 +21,7 @@ type ResumeGoal = Pick<
   | "examBlueprintId"
   | "id"
   | "kind"
+  | "language"
   | "planRevealedAt"
   | "replacesGoalId"
   | "status"
@@ -119,6 +120,7 @@ export async function getOnboardingResume(): Promise<OnboardingResumeResult> {
         examBlueprintId: true,
         id: true,
         kind: true,
+        language: true,
         planRevealedAt: true,
         replacesGoalId: true,
         status: true,

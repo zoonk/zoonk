@@ -57,7 +57,7 @@ class PlanEditorTest {
                     },
                     sheetAnswers = sheetAnswers,
                 )
-            ZoonkTheme { Column { PlanEditorBody(page, edits) } }
+            ZoonkTheme { Column { PlanEditorBody(page.editorState(), edits) } }
         }
     }
 
@@ -93,7 +93,13 @@ class PlanEditorTest {
         val changes = mutableListOf<PlanOp>()
         val edits = PlanEdits(change = { _, operations, _ -> changes += operations })
         compose.setContent {
-            ZoonkTheme { PlanScheduleSection(PlanPageState(summary.goals.first(), plan.copy(schedule = schedule), summary), edits, drafts) }
+            ZoonkTheme {
+                PlanScheduleSection(
+                    PlanPageState(summary.goals.first(), plan.copy(schedule = schedule), summary).editorState(),
+                    edits,
+                    drafts,
+                )
+            }
         }
 
         compose
@@ -117,7 +123,13 @@ class PlanEditorTest {
         val changes = mutableListOf<PlanOp>()
         val edits = PlanEdits(change = { _, operations, _ -> changes += operations })
         compose.setContent {
-            ZoonkTheme { PlanScheduleSection(PlanPageState(summary.goals.first(), plan.copy(schedule = schedule), summary), edits, drafts) }
+            ZoonkTheme {
+                PlanScheduleSection(
+                    PlanPageState(summary.goals.first(), plan.copy(schedule = schedule), summary).editorState(),
+                    edits,
+                    drafts,
+                )
+            }
         }
         compose.onNodeWithText(appString(R.string.weekend_time_label)).performClick()
         compose.onNode(hasText(formatMinutes(30, appLocale())) and hasAnyAncestor(isPopup())).assertExists()
@@ -142,7 +154,7 @@ class PlanEditorTest {
                 change = { _, operations, _ -> changes += operations },
             )
         compose.setContent {
-            ZoonkTheme { MoveDateSwitch(page, edits.copy(timeToCover = search), remember { CoverageFocus() }) }
+            ZoonkTheme { MoveDateSwitch(page.editorState(), edits.copy(timeToCover = search), remember { CoverageFocus() }) }
         }
         compose.onNodeWithText(appString(R.string.plan_move_date)).assertIsDisplayed()
 

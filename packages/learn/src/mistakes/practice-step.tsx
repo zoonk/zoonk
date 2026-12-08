@@ -311,21 +311,10 @@ export function PracticeStepView({
         <DrillNote answered={graded !== null} drill={drill} lessonHref={lessonHref} />
       )}
 
-      <ReplayQuestion
-        ask={ask}
-        key={step.entry.mistakeId}
-        run={run}
-        step={step}
-        renderLesson={renderLesson}
-      />
+      <ReplayQuestion ask={ask} run={run} step={step} renderLesson={renderLesson} />
 
       {question && (
-        <BankPracticeQuestion
-          key={question.itemId}
-          question={question}
-          run={run}
-          trueFalseLabels={trueFalseLabels}
-        />
+        <BankPracticeQuestion question={question} run={run} trueFalseLabels={trueFalseLabels} />
       )}
 
       {graded && question && (
@@ -333,7 +322,6 @@ export function PracticeStepView({
           checked={{ answer: graded.answer, feedback: graded.feedback, question, trueFalseLabels }}
           end={getVerdictEnd(graded)}
           explainBar={<ExplainBar ask={ask} run={run} />}
-          key={question.itemId}
           notes={getNotes({ drill, graded })}
         />
       )}

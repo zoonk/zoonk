@@ -1,6 +1,12 @@
-import "server-only";
 import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
+import "server-only";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import {
+  type LearnerBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamStructure,
+} from "../../library/exams/words/learner-exam";
 import { type ExamChoiceView } from "./exam-choice-contract";
 import {
   type UnpickedChoices,
@@ -20,8 +26,9 @@ export async function loadExamPicks(
 
 async function loadStructure(
   examBlueprintId: string | null,
-  knownBlueprint?: Pick<ExamBlueprint, "structure"> | null,
-  tx: TransactionClient = prisma,
+  language: string,
+  knownBlueprint?: LearnerBlueprint<Pick<ExamBlueprint, "structure">> | null,
+  tx?: TransactionClient,
 ): Promise<ExamStructure | null> {
   if (!examBlueprintId) {
     return null;
@@ -29,34 +36,33 @@ async function loadStructure(
 
   const blueprint =
     knownBlueprint === undefined
-      ? await tx.examBlueprint.findUnique({
-          select: { structure: true },
-          where: { id: examBlueprintId },
-        })
+      ? await (tx
+          ? loadLearnerBlueprint({ examBlueprintId, language }, tx)
+          : readLearnerExamBlueprint({ blueprintId: examBlueprintId, language }))
       : knownBlueprint;
 
-  return examStructureSchema.safeParse(blueprint?.structure).data ?? null;
+  return readLearnerExamStructure(blueprint);
 }
 
 export async function loadExamChoiceViews({
   blueprint,
-  examBlueprintId,
+  goal,
   picks,
 }: {
-  blueprint?: Pick<ExamBlueprint, "structure"> | null;
-  examBlueprintId: string | null;
+  blueprint?: LearnerBlueprint<Pick<ExamBlueprint, "structure">> | null;
+  goal: Pick<Goal, "examBlueprintId" | "language">;
   picks: ExamPicks;
 }): Promise<ExamChoiceView[]> {
-  const structure = await loadStructure(examBlueprintId, blueprint);
+  const structure = await loadStructure(goal.examBlueprintId, goal.language, blueprint);
   return structure ? listExamChoiceViews({ picks, structure }) : [];
 }
 
 /** Onboarding asks a choice only when nothing the learner stated as theirs names one of its options. */
 export async function loadUnpickedChoices(
-  goal: Pick<Goal, "details" | "examBlueprintId" | "id">,
+  goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "language">,
 ): Promise<UnpickedChoices> {
   const [structure, saved] = await Promise.all([
-    loadStructure(goal.examBlueprintId),
+    loadStructure(goal.examBlueprintId, goal.language),
     loadExamPicks(goal.id),
   ]);
 
@@ -72,12 +78,14 @@ export async function loadUnpickedChoices(
 export async function loadPartAreas({
   areas,
   examBlueprintId,
+  language,
   tx,
 }: {
   areas: readonly string[];
   examBlueprintId: string | null;
+  language: string;
   tx?: TransactionClient;
 }): Promise<Map<string, string>> {
-  const structure = await loadStructure(examBlueprintId, undefined, tx);
+  const structure = await loadStructure(examBlueprintId, language, undefined, tx);
   return structure ? findPartAreas({ areas, structure }) : new Map();
 }

@@ -20,11 +20,12 @@ function isActionOn(path: string) {
     Boolean(request.headers()["next-action"]);
 }
 
-function isOnboardingAnswer({ path, question }: { path: string; question: string }) {
-  const isAction = isActionOn(path);
-
+/** Answers go from the browser to the API, which saves them while the next question shows. */
+function isOnboardingAnswer({ goalId, question }: { goalId: string; question: string }) {
   return (request: Request) =>
-    isAction(request) && (request.postData()?.includes(`"question":"${question}"`) ?? false);
+    request.method() === "POST" &&
+    new URL(request.url()).pathname === `/v1/goals/${goalId}/onboarding/answers` &&
+    (request.postData()?.includes(`"question":"${question}"`) ?? false);
 }
 
 function count(page: Page, matches: (request: Request) => boolean) {
@@ -154,7 +155,7 @@ test.describe("Presses made before the page hydrates", () => {
   }) => {
     const goal = await openOnboardingStep(noProgressUser.id, "buddy");
     const path = `/start/${goal.id}`;
-    const isAnswer = isOnboardingAnswer({ path, question: "buddy" });
+    const isAnswer = isOnboardingAnswer({ goalId: goal.id, question: "buddy" });
     const saves = count(page, isAnswer);
 
     const submissions = count(page, (request) => {
@@ -213,7 +214,7 @@ test.describe("Presses made before the page hydrates", () => {
   }) => {
     const goal = await openOnboardingStep(noProgressUser.id, "buddy");
     const path = `/start/${goal.id}`;
-    const isAnswer = isOnboardingAnswer({ path, question: "buddy" });
+    const isAnswer = isOnboardingAnswer({ goalId: goal.id, question: "buddy" });
     const release = await holdScripts(page);
 
     await page.goto(path, { waitUntil: "domcontentloaded" });
@@ -254,7 +255,7 @@ test.describe("Presses made before the page hydrates", () => {
   }) => {
     const goal = await openOnboardingStep(noProgressUser.id, "schedule");
     const path = `/start/${goal.id}`;
-    const isAnswer = isOnboardingAnswer({ path, question: "schedule" });
+    const isAnswer = isOnboardingAnswer({ goalId: goal.id, question: "schedule" });
     const saves = count(page, isAnswer);
     const release = await holdScripts(page);
 

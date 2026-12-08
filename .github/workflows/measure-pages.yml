@@ -24,6 +24,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
+
 jobs:
   measure:
     runs-on: ubuntu-latest

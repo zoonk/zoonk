@@ -118,7 +118,7 @@ import { teachingChaptersTask } from "./teaching-chapters/task";
 import { topicSkillNamesTask } from "./topic-skill-names/task";
 import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
-import { translatePassMarksTask } from "./translate-pass-marks/task";
+import { translateExamWordsTask } from "./translate-exam-words/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { warmUpCardsTask } from "./warm-up-cards/task";
@@ -182,7 +182,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       uploadVisibilityTask,
       transcribeMaterialTask,
       sourceChangeNoticeTask,
-      translatePassMarksTask,
+      translateExamWordsTask,
       citeMaterialTask,
       answerFromMaterialTask,
     ],

@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { type History, buildHas } from "./fix-shown.mts";
 import { type CaptureItem, type Finding, buildOf, isRecorded } from "./media.mts";
 import { resolveCommit } from "./provenance.mts";
@@ -18,6 +19,25 @@ function label({ id, picture }: Asked): string {
 
 function names(answers: string[], { id, picture }: Asked): boolean {
   return answers.some((answer) => answer === id || answer === `${id}@${picture}`);
+}
+
+/**
+ * `read` takes one folder, so ids typed after one `--gone` or `--still` land here: as extra folders,
+ * or with no folder given, as the folder itself.
+ */
+export function readFolder(positionals: string[]): string | undefined {
+  const [folder] = positionals;
+
+  if (
+    positionals.length > 1 ||
+    (folder && !statSync(folder, { throwIfNoEntry: false })?.isDirectory())
+  ) {
+    throw new Error(
+      `read takes one folder, not ${positionals.join(", ")}. Give each id its own flag: --gone <id> --gone <id> --still <id>.`,
+    );
+  }
+
+  return folder;
 }
 
 export function answerFor(answers: Answers, asked: Asked): "gone" | "still" | undefined {

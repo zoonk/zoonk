@@ -88,6 +88,7 @@ struct PlanTimeSection: View {
     }
     .buttonStyle(.outline)
     .controlSize(.small)
+    .layoutFillsCell()
   }
 
   private func setMinutes(_ minutes: Int) async {

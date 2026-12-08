@@ -2,8 +2,8 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { readFinishedMockCount } from "../../learner/facts/finished-mocks";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
-import { readExamBlueprint } from "../../library/exams/read-exam-blueprint";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import {
   type ShortPlanToday,
   getDayBeforePlan,
@@ -49,6 +49,7 @@ export async function loadExamMoment({
     | "examBlueprintId"
     | "id"
     | "kind"
+    | "language"
     | "targetDate"
     | "timezone"
     | "title"
@@ -62,7 +63,9 @@ export async function loadExamMoment({
   }
 
   const [blueprint, finalStretchStart] = await Promise.all([
-    goal.examBlueprintId ? readExamBlueprint(goal.examBlueprintId) : null,
+    goal.examBlueprintId
+      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+      : null,
     readSavedPlan(goal.userId, goal.id).then((plan) =>
       getFinalStretchStart(parsePlanPhases(plan?.phases)),
     ),
@@ -83,7 +86,7 @@ export async function loadExamMoment({
   ]);
 
   const hasChecklist = CHECKLIST_STAGES.has(stage);
-  const structure = blueprint ? readBlueprintContent(blueprint).structure : null;
+  const structure = blueprint ? readLearnerExamContent(blueprint).structure : null;
 
   return {
     checklist: hasChecklist ? getExamDayChecklist(blueprint) : [],

@@ -4,13 +4,19 @@ import { isContradiction } from "@zoonk/core/library/exams/reading-check";
 import { reconcileExamNotice } from "../freshness/reconcile-exam-notice";
 import { prepareNoticeGraphRepairStep, repairNoticePlanStep } from "../goals/steps/notice-steps";
 import { type ResearchAnalytics } from "./_utils/research-analytics";
+import { keepExamWordsWhole } from "./exam-words";
 import { forEachNoticeGoal } from "./notice-goals";
+import { publishWithExamWords } from "./publish-exam-words";
 import { readDomainSharesStep } from "./steps/domain-shares-step";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
 import { findNoticeReadingStep } from "./steps/is-notice-read-step";
 import { refreshFollowerSummariesStep } from "./steps/link-goal-step";
 import { logPartNumbersFailureStep, readPartNumbersStep } from "./steps/part-numbers-step";
-import { saveBlueprintStep, setAsideReadingStep } from "./steps/save-blueprint-step";
+import {
+  saveBlueprintStep,
+  setAsideReadingStep,
+  writeNoticeStep,
+} from "./steps/save-blueprint-step";
 
 export type SavedBlueprint = {
   created: boolean;
@@ -36,6 +42,7 @@ export async function reconcileReadExamBlueprint({
     }
   } finally {
     await updateExamNoticePlans({
+      analytics,
       examBlueprintId: saved.examBlueprintId,
       exceptGoalId,
       movesExamDays: saved.movesExamDays,
@@ -49,19 +56,24 @@ export function describeExam(identity: ExamIdentity): string {
 }
 
 export async function updateExamNoticePlans({
+  analytics = { contentScope: "shared" },
   droppedSkillIds,
   examBlueprintId,
   exceptGoalId,
   movesExamDays,
   noticeId,
 }: {
+  analytics?: ResearchAnalytics;
   droppedSkillIds?: string[];
   examBlueprintId: string;
   exceptGoalId: string | null;
   movesExamDays: boolean;
   noticeId: string | null;
 }): Promise<void> {
-  // Prunes the shared graph once; each plan's repair then reads it as it stands.
+  // A plan keeps the names it reads here, so the notice's new text is worded first.
+  await keepExamWordsWhole({ analytics, examBlueprintId, wait: "later" });
+
+  // Prunes the shared graphs once; each plan's repair then reads its language's as it stands.
   if (!(await prepareNoticeGraphRepairStep(examBlueprintId))) {
     return;
   }
@@ -160,16 +172,24 @@ export async function readExamBlueprint({
     },
   );
 
-  const saved = await saveBlueprintStep({
+  const notice = await writeNoticeStep({ analytics, identity, reading: withPartNumbers });
+
+  const saved = await publishWithExamWords(
+    (deferred) =>
+      saveBlueprintStep({
+        board,
+        check: shared && reading.problems ? { problems: reading.problems } : null,
+        deferred,
+        identity,
+        notDownloaded,
+        notice,
+        reading: withPartNumbers,
+        reread: force,
+        sourceId: noticeId,
+      }),
     analytics,
-    board,
-    check: shared && reading.problems ? { problems: reading.problems } : null,
-    identity,
-    notDownloaded,
-    reading: withPartNumbers,
-    reread: force,
-    sourceId: noticeId,
-  });
+    background ? "later" : "learner",
+  );
 
   await refreshFollowerSummariesStep(saved.examBlueprintId);
 

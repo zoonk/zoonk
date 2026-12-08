@@ -10,7 +10,7 @@ export type BlueprintMerge = { changes: BlueprintChange[]; content: BlueprintCon
 
 type Section = { after: unknown; before: unknown; field: string; isEmpty: boolean };
 
-const RESTATING_KEYS = new Set(["citation", "citations", "translations"]);
+const RESTATING_KEYS = new Set(["citation", "citations"]);
 
 function withoutRestatements(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -31,29 +31,6 @@ function withoutRestatements(value: unknown): unknown {
 
 function isSame(first: unknown, second: unknown): boolean {
   return JSON.stringify(withoutRestatements(first)) === JSON.stringify(withoutRestatements(second));
-}
-
-type ExamRule = ExamStructure["rules"][number];
-
-function keepRulesWithTranslations({
-  current,
-  next,
-}: {
-  current: ExamRule[];
-  next: ExamRule[];
-}): ExamRule[] {
-  const translated = new Map(
-    next.flatMap((rule) => (rule.translations ? [[rule.text, rule.translations] as const] : [])),
-  );
-
-  if (!current.some((rule) => translated.has(rule.text))) {
-    return current;
-  }
-
-  return current.map((rule) => {
-    const translations = translated.get(rule.text);
-    return translations ? { ...rule, translations } : rule;
-  });
 }
 
 function isEmptyValue(value: unknown): boolean {
@@ -314,12 +291,7 @@ export function mergeBlueprintContent({
           next: next.structure,
           subjectsChanged: has("subjects"),
         }),
-        rules: has("rules")
-          ? next.structure.rules
-          : keepRulesWithTranslations({
-              current: current.structure.rules,
-              next: next.structure.rules,
-            }),
+        rules: has("rules") ? next.structure.rules : current.structure.rules,
         subjects,
         testedLanguage: next.structure.testedLanguage ?? current.structure.testedLanguage ?? null,
       },

@@ -5,7 +5,7 @@ import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reve
 import { BEAT_MS } from "@zoonk/ui/lib/motion";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { StepOpenFailed } from "../../_components/step-open-failed";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
@@ -13,6 +13,7 @@ import { PlanChoiceLines } from "../../plan/plan-choice-lines";
 import { usePlanScreen } from "../../plan/plan-context";
 import { PlanEditor } from "../../plan/plan-editor";
 import { type PlanEditorSection } from "../../plan/plan-editor-sections";
+import { type DayStepOpen } from "../../session/day-step-opener";
 import { type DayStep } from "../../session/session-types";
 import { isFinished } from "../../today/today-queue";
 import {
@@ -21,44 +22,56 @@ import {
   OnboardingDescription,
   OnboardingHeading,
   OnboardingPrimaryButton,
-  OnboardingSecondaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
+import { useOnboardingSection } from "../onboarding-host";
 import { OnboardingRailSection } from "../onboarding-rail";
 import { SavePlanNote } from "../save-plan-note";
 import { UsualStructureNote } from "./notice-reading";
+import { RevealFirstStep } from "./reveal-first-step";
 import { RevealNoticeDay } from "./reveal-notice-day";
 import { RevealReadouts } from "./reveal-readouts";
 import { RevealDayOpener, findRevealStart } from "./reveal-start";
 import { RevealStructure } from "./reveal-structure";
 
+/** The action says where it leads: lesson 1, the day's next step, or Today when nothing opens yet. */
+function useStartLabel({ started, step }: { started: boolean; step: DayStep | null }): string {
+  const t = useExtracted();
+
+  if (started) {
+    return t("Continue");
+  }
+
+  if (!step) {
+    return t("Go to Today");
+  }
+
+  return step.kind === "learn" ? t("Start lesson 1") : t("Start");
+}
+
 function RevealActions({
   failure,
   isGuest,
-  onAdjust,
+  label,
   onStart,
   pending,
   signUpHref,
-  started,
 }: {
   /** What failed, so the learner reads whether the plan didn't save or its step didn't open. */
   failure: StartFailure | null;
   isGuest: boolean;
-  onAdjust: () => void;
+  label: string;
   onStart: () => void;
   pending: boolean;
   signUpHref: string;
-  started: boolean;
 }) {
-  const t = useExtracted();
-
   return (
     <OnboardingActions
-      failed={failure === "save"}
+      failed={failure === "saveFailed"}
       note={
-        (failure === "open" || isGuest) && (
+        (failure === "openFailed" || isGuest) && (
           <>
-            {failure === "open" && <StepOpenFailed />}
+            {failure === "openFailed" && <StepOpenFailed />}
             {isGuest && (
               <SavePlanNote className="text-left lg:text-right" signUpHref={signUpHref} />
             )}
@@ -66,30 +79,26 @@ function RevealActions({
         )
       }
     >
-      <OnboardingSecondaryButton aria-haspopup="dialog" onClick={onAdjust}>
-        {t("Adjust plan")}
-      </OnboardingSecondaryButton>
-
       <OnboardingPrimaryButton busy={pending} onClick={onStart}>
-        {started ? t("Continue") : t("Start")}
+        {label}
       </OnboardingPrimaryButton>
     </OnboardingActions>
   );
 }
 
-type StartFailure = "open" | "save";
+type StartFailure = "openFailed" | "saveFailed";
 
 /**
  * What the learner chose, to check before starting: the time a day and where the plan ends, an
  * exam's options, and the lines that only show when the plan needs something from them. Under the
  * title, and beside what the plan holds from 72rem.
  */
-function RevealPlan({ onAdjust }: { onAdjust: (section: PlanEditorSection) => void }) {
+function RevealPlan({ onAdjust }: { onAdjust: (section: PlanEditorSection | null) => void }) {
   const { plan } = usePlanScreen();
 
   return (
     <div className="flex min-w-0 flex-col gap-5" data-slot="reveal-plan">
-      <RevealReadouts />
+      <RevealReadouts onAdjust={() => onAdjust(null)} />
       <PlanChoiceLines choices={plan.examChoices} onChange={() => onAdjust("choices")} />
       <RevealNoticeDay />
       {plan.notice === "usual" && <UsualStructureNote />}
@@ -110,46 +119,40 @@ type RevealBodyProps = {
 function RevealColumn({
   buddy,
   isGuest,
-  markRevealed,
   onStart,
   openStep,
   reveal,
   signUpHref,
   syllabus,
-}: RevealBodyProps & {
-  markRevealed: () => Promise<boolean>;
-  openStep: ((step: DayStep) => Promise<boolean>) | null;
-}) {
+}: RevealBodyProps & { openStep: DayStepOpen | null }) {
   const t = useExtracted();
   const { goal } = usePlanScreen();
+  const embedded = useOnboardingSection();
   const started = reveal?.today.blocks.some((block) => isFinished(block)) ?? false;
   const startStep = findRevealStart(reveal);
 
-  // Saved first on its own, so a failure says whether the plan or the step is what didn't go.
-  const openStart =
-    openStep && startStep
-      ? async (): Promise<StartFailure | null> => {
-          if (!(await markRevealed())) {
-            return "save";
-          }
-
-          return (await openStep(startStep)) ? null : "open";
-        }
-      : null;
-
+  const startRequested = useRef(false);
   const [starting, startTransition] = useTransition();
   const [startFailure, setStartFailure] = useState<StartFailure | null>(null);
 
   // Busy until the next page opens; a failed start keeps the learner here.
   const start = () => {
+    if (starting || startRequested.current) {
+      return;
+    }
+
+    startRequested.current = true;
     setStartFailure(null);
 
     startTransition(async () => {
-      const { data, error } = await safeAsync(
-        openStart ?? (async () => ((await onStart()) ? null : "save")),
+      const { data } = await safeAsync(
+        openStep && startStep
+          ? () => openStep(startStep)
+          : async () => ((await onStart()) ? ("opened" as const) : ("saveFailed" as const)),
       );
 
-      setStartFailure(error ? "save" : data);
+      startRequested.current = false;
+      setStartFailure(data === "opened" || data === "left" ? null : (data ?? "saveFailed"));
     });
   };
 
@@ -159,7 +162,8 @@ function RevealColumn({
   });
 
   const planTitleId = useId();
-  const adjust = (section: PlanEditorSection) => setEditor({ open: true, section });
+  const startLabel = useStartLabel({ started, step: startStep });
+  const adjust = (section: PlanEditorSection | null) => setEditor({ open: true, section });
 
   return (
     <OnboardingColumn
@@ -167,11 +171,10 @@ function RevealColumn({
         <RevealActions
           failure={startFailure}
           isGuest={isGuest}
-          onAdjust={() => setEditor({ open: true, section: null })}
+          label={startLabel}
           onStart={start}
           pending={starting}
           signUpHref={signUpHref}
-          started={started}
         />
       }
       className="gap-8"
@@ -195,14 +198,21 @@ function RevealColumn({
           )}
         </div>
         <OnboardingTitle className="text-balance">{t("Your plan is ready")}</OnboardingTitle>
-        <OnboardingDescription>{goal.displayName}</OnboardingDescription>
+        {/* On Today the goal's name is already the page's, in its switcher. */}
+        {!embedded && <OnboardingDescription>{goal.displayName}</OnboardingDescription>}
       </OnboardingHeading>
 
       <div className="min-[72rem]:hidden">
         <RevealPlan onAdjust={adjust} />
       </div>
 
-      <RevealStructure syllabus={syllabus} />
+      <div className="flex flex-col gap-4">
+        {startStep && (
+          <RevealFirstStep first={!started} onStart={start} pending={starting} step={startStep} />
+        )}
+
+        <RevealStructure syllabus={syllabus} />
+      </div>
 
       <PlanEditor
         onOpenChange={(open) => setEditor({ ...editor, open })}
@@ -231,7 +241,7 @@ export function RevealBody({
       refresh={refresh}
       reveal={props.reveal}
     >
-      {(openStep) => <RevealColumn {...props} markRevealed={markRevealed} openStep={openStep} />}
+      {(openStep) => <RevealColumn {...props} openStep={openStep} />}
     </RevealDayOpener>
   );
 }
