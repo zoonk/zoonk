@@ -1,15 +1,24 @@
+const goalSelect = { select: { kind: true, title: true } } as const;
+const courseSelect = { select: { id: true, title: true } } as const;
+
 export const lessonQuestionReviewInclude = {
+  goal: goalSelect,
   thread: {
     select: {
+      chapter: { select: { homeCourse: courseSelect, title: true } },
+      goal: goalSelect,
+      itemId: true,
+      kind: true,
+      languageConversation: { select: { titleSnapshot: true } },
       libraryLesson: {
         select: {
-          homeChapter: {
-            select: { homeCourse: { select: { id: true, title: true } }, title: true },
-          },
+          homeChapter: { select: { homeCourse: courseSelect, title: true } },
           id: true,
           title: true,
         },
       },
+      mockExam: { select: { goal: goalSelect } },
+      subjectGoal: goalSelect,
       user: { select: { email: true, id: true, name: true, username: true } },
     },
   },

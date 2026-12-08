@@ -19,7 +19,7 @@ export const generationWorkflowLabels: Record<GenerationWorkflow, string> = {
   chapterOutline: "Chapter outline",
   courseOutline: "Course outline",
   lessonContent: "Lesson content",
-  lessonQuestion: "Lesson question",
+  lessonQuestion: "Buddy answer",
   lessonSpec: "Lesson spec",
 };
 

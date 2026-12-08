@@ -1,10 +1,11 @@
 import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
+import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { getRunAiUsage } from "@/data/ai/get-run-ai-usage";
 import { type getLessonQuestion } from "@/data/questions/get-lesson-question";
 import { formatUsd } from "@/lib/ai-format";
 import { formatDateTime } from "@/lib/format";
-import { getAdminQuestionContextLabel, getAdminQuestionLessonContext } from "@/lib/lesson-question";
+import { getAdminQuestionContextLabel, getAdminQuestionPlace } from "@/lib/lesson-question";
 import { LINK_CLASS } from "@/lib/link-class";
 import Link from "next/link";
 
@@ -13,18 +14,24 @@ type LessonQuestionDetail = NonNullable<Awaited<ReturnType<typeof getLessonQuest
 /** Where the learner was when they asked, and who they are. */
 export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }) {
   const { user } = question.thread;
-  const context = getAdminQuestionLessonContext(question.thread);
+  const place = getAdminQuestionPlace(question);
 
   return (
     <AdminSection title="Asked in">
       <DetailFields>
-        <DetailField label="Lesson">
-          {context ? (
-            <Link className={LINK_CLASS} href={context.lessonHref} prefetch>
-              {context.lessonLabel}
+        <DetailField label={place.label}>
+          {place.title && place.href ? (
+            <Link className={LINK_CLASS} href={place.href} prefetch>
+              {place.goalKind ? (
+                <GoalKindIcon
+                  className="me-1.5 inline-block align-[-0.15em]"
+                  kind={place.goalKind}
+                />
+              ) : null}
+              {place.title}
             </Link>
           ) : (
-            "It was removed."
+            (place.title ?? "It was removed.")
           )}
         </DetailField>
         <DetailField label="Where">
@@ -33,13 +40,13 @@ export function QuestionAskedIn({ question }: { question: LessonQuestionDetail }
             stepNumber: question.stepNumber,
           })}
         </DetailField>
-        {context?.chapterTitle ? (
-          <DetailField label="Chapter">{context.chapterTitle}</DetailField>
+        {place.chapterTitle ? (
+          <DetailField label="Chapter">{place.chapterTitle}</DetailField>
         ) : null}
-        {context?.course ? (
+        {place.course ? (
           <DetailField label="Course">
-            <Link className={LINK_CLASS} href={`/courses/${context.course.id}`} prefetch>
-              {context.course.title}
+            <Link className={LINK_CLASS} href={`/courses/${place.course.id}`} prefetch>
+              {place.course.title}
             </Link>
           </DetailField>
         ) : null}
