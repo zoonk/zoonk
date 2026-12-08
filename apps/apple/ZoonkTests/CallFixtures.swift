@@ -127,8 +127,8 @@ enum CallFixtures {
            "voiceOnly": false}
         ],
         "cues": [], "nextTask": "dele-b1-3", "number": 2, "sectionId": null,
-        "task": {"key": "dele-b1-2", "minutes": {"max": 3, "min": 2}, "mode": "monologue",
-                 "name": "Describir una fotografía", "options": 1, "prepMinutes": 0,
+        "task": {"activity": "describePhoto", "key": "dele-b1-2", "minutes": {"max": 3, "min": 2},
+                 "mode": "monologue", "name": "Describir una fotografía", "options": 1, "prepMinutes": 0,
                  "prepShared": null, "role": "examiner", "stimulus": "photos"},
         "taskCount": 4
       },
