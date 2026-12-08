@@ -29,11 +29,11 @@ internal val planActivities =
 
 @Composable
 internal fun PlanActivities(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     modifier: Modifier = Modifier,
 ) {
-    if (page.goal.kind != LearnerSummaryGoal.Kind.LANGUAGE) return
+    if (page.kind != LearnerSummaryGoal.Kind.LANGUAGE) return
     val asked = edits.asked(PlanPart.Activities)
     val pending = edits.isPending(PlanPart.Activities)
     val skipped =
@@ -63,7 +63,7 @@ internal fun PlanActivities(
 
 @Composable
 internal fun PlanWrittenPractice(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
 ) {
     val practice = page.plan.writtenPractice ?: return

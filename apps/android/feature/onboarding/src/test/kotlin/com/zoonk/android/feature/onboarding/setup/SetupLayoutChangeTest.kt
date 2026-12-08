@@ -34,6 +34,7 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.OnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewOptionsInner
@@ -44,6 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,8 +54,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * "Save and start lesson 1" belongs to the visit that tapped it: a width change, a fold or a rotation while it saves
- * is the same visit, so the lesson opens once; leaving the setup before it saves means the save opens nothing.
+ * "Save and start lesson 1" opens the lesson at the tap, and its answer goes out behind it from the setup's view model:
+ * a width change, a fold, a rotation or a screen over the setup while it saves keeps the answer and what it comes back
+ * with.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w411dp-h891dp")
@@ -67,8 +70,9 @@ class SetupLayoutChangeTest {
     fun close() = scenario.close()
 
     @Test
-    fun saveAndStartOpensTheLessonOnceThoughTheWindowWidensAndNarrowsWhileItSaves() {
+    fun saveAndStartOpensTheLessonAtOnceAndItsAnswerSavesBehindItThoughTheWindowWidensAndNarrows() {
         val held = startSaving()
+        assertEquals(AppRoute.Lesson(LESSON), SetupTest.navigator.currentRoute)
 
         setWindowQualifiers("w1280dp-h900dp")
         scenario.recreate()
@@ -77,25 +81,12 @@ class SetupLayoutChangeTest {
         held.complete(Unit)
         rule.waitForIdle()
 
+        assertEquals(emptyList<QueuedAnswer>(), setupModel().flow.queue.answers)
         assertEquals(AppRoute.Lesson(LESSON), SetupTest.navigator.currentRoute)
     }
 
     @Test
-    fun saveAndStartThatSavesAfterTheLearnerLeftOpensNothingOnTheirReturn() {
-        val held = startSaving()
-
-        SetupTest.visible = false
-        rule.waitForIdle()
-        held.complete(Unit)
-        rule.waitForIdle()
-        SetupTest.visible = true
-        rule.waitForIdle()
-
-        assertEquals(AppRoute.Today, SetupTest.navigator.currentRoute)
-    }
-
-    @Test
-    fun saveAndStartThatFailsWhileTheWindowWidensAndNarrowsSaysSo() {
+    fun anAnswerThatDidNotGoThroughWhileTheWindowWidensAndNarrowsIsKeptForTryAgain() {
         val held = startSaving(fails = true)
 
         setWindowQualifiers("w1280dp-h900dp")
@@ -105,12 +96,17 @@ class SetupLayoutChangeTest {
         held.complete(Unit)
         rule.waitForIdle()
 
-        assertEquals(true, setupModel().saveFailed)
-        assertEquals(AppRoute.Today, SetupTest.navigator.currentRoute)
+        assertTrue(setupModel().flow.queue.failed)
+        assertEquals(
+            listOf(OnboardingStep.ADDRESS_FORM),
+            setupModel()
+                .flow.queue.answers
+                .map { it.step },
+        )
     }
 
     @Test
-    fun saveAndStartThatFailsAfterTheLearnerLeftSaysNothingOnTheirReturn() {
+    fun anAnswerThatDidNotGoThroughWhileTheLearnerWasAwayIsStillKeptOnTheirReturn() {
         val held = startSaving(fails = true)
 
         SetupTest.visible = false
@@ -120,7 +116,13 @@ class SetupLayoutChangeTest {
         SetupTest.visible = true
         rule.waitForIdle()
 
-        assertEquals(false, setupModel().saveFailed)
+        assertTrue(setupModel().flow.queue.failed)
+        assertEquals(
+            listOf(OnboardingStep.ADDRESS_FORM),
+            setupModel()
+                .flow.queue.answers
+                .map { it.step },
+        )
     }
 
     private fun setupModel(): GoalSetupViewModel {

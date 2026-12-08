@@ -136,7 +136,7 @@ test("a learner who guessed stays once the plan is ready, and the first lesson's
 
   await mapGoalSkills({ goalId: goal.id });
 
-  await expect(page.getByRole("heading", { name: "Your plan is ready" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: "One last question" })).toBeVisible({
     timeout: NEXT_CHECK_TIMEOUT_MS,
   });
 
@@ -267,7 +267,7 @@ test("a learner whose first lesson is written before the plan starts it from the
 
   await expect(page.getByText("Your plan will be waiting when you finish.")).toBeVisible();
 
-  await page.getByRole("link", { exact: true, name: "Start" }).click();
+  await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/learn/${lesson.id}`, "u"));
 });

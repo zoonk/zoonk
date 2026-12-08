@@ -4,6 +4,7 @@ import SwiftUI
 /// read its official documents, so the learner sees the plan they follow.
 struct PlanStep: View {
   let view: GoalOnboarding
+  let placement: RevealPlacement
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(PlanStore.self) private var plans
@@ -34,7 +35,7 @@ struct PlanStep: View {
       }
     } ready: {
       if let read {
-        PlanReveal(view: view, plan: read)
+        PlanReveal(view: view, plan: read, placement: placement)
       }
     }
     .taskThroughPush(id: wait) {
@@ -125,7 +126,18 @@ enum PlanNext {
   case reveal
   case timeQuestion
 
-  /// Under "Your plan is ready" while a learner who played stays.
+  /// The wait's title once the plan is ready, while a learner who played stays. Before the time
+  /// question the plan isn't shown yet, so it says what comes first.
+  var readyTitle: LocalizedStringResource {
+    switch self {
+    case .reveal:
+      .planReady
+    case .timeQuestion:
+      LocalizedStringResource("One last question", table: "Onboarding")
+    }
+  }
+
+  /// Under the ready title while a learner who played stays.
   var readyDescription: LocalizedStringResource {
     switch self {
     case .reveal:
@@ -133,9 +145,7 @@ enum PlanNext {
         "See it whenever you're ready.", table: "Onboarding",
         comment: "Under \"Your plan is ready\" when the plan shows next")
     case .timeQuestion:
-      LocalizedStringResource(
-        "One last question, then you'll see it.", table: "Onboarding",
-        comment: "Under \"Your plan is ready\" when the time question comes before the plan")
+      LocalizedStringResource("Then you'll see your plan.", table: "Onboarding")
     }
   }
 
@@ -305,7 +315,7 @@ struct PlanBuilding: View {
     holding == nil
       ? LocalizedStringResource(
         "Building your plan", table: "Onboarding", comment: "Title while a goal's plan is built")
-      : .planReady
+      : next.readyTitle
   }
 
   /// Plan first when both are ready; lesson 1 first offers itself while the plan is still built.
@@ -337,9 +347,7 @@ struct PlanBuilding: View {
       note: LocalizedStringResource(
         "Your plan will be waiting when you finish.", table: "Onboarding",
         comment: "Over Start, while the plan is still built"),
-      label: Text(
-        "Start", tableName: "Onboarding",
-        comment: "Opens the goal's first lesson, written before its plan")
+      label: Text("Start lesson 1", tableName: "Onboarding")
     ) {
       router.open(.lesson(lessonId: lessonID))
     }
@@ -534,7 +542,7 @@ struct NoticeReadingView: View {
 
   private var title: Text {
     guard holding == nil else {
-      return Text(.planReady)
+      return Text(next.readyTitle)
     }
 
     return lastEdition
@@ -573,14 +581,16 @@ struct NoticeReadingView: View {
 private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan
+  let placement: RevealPlacement
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(PlanStore.self) private var plans
   @Environment(TodayStore.self) private var today
+  @Environment(\.revealStart) private var hostedStart
   @State private var adjusting: AdjustPlanSheet.Section?
-  @State private var starting = VisitRequest<StartFailure>()
+  @State private var starting = VisitRequest<RevealStartFailure>()
   @State private var open = Set<String>()
   @State private var isChangingDate = false
   @State private var dateChangeFailed = false
@@ -593,22 +603,24 @@ private struct PlanReveal: View {
     let context = PlanContext(goal: goal, plan: plan, adjust: { adjusting = $0 }, show: { _ in })
 
     // Main's reveal: the title and the plan's structure lead; what the learner chose sits in the
-    // pane beside them, or under the title.
+    // pane beside them, or under the title. Today's reveal is laid out the same.
     OnboardingPaneColumn {
       ZoonkList {
         planSections(goal: goal, titled: true)
       }
     } content: { isBeside in
       ZoonkList {
-        heading(goal)
+        RevealHeading(goalName: goal.displayName, placement: placement)
 
         if !isBeside {
           planSections(goal: goal, titled: false)
         }
 
-        RevealStructure(context: context, syllabus: syllabus, open: $open)
+        RevealStructure(
+          context: context, syllabus: syllabus, firstStep: firstStep(day.value?.today),
+          open: $open)
       }
-      .bottomBar(note: barNote) { actions(day: day.value?.today) }
+      .bottomBar(note: barNote) { action(day: day) }
     }
     .loads(day, syllabus, refreshable: false)
     .task(id: summaryGoal?.planRebuild) {
@@ -623,13 +635,6 @@ private struct PlanReveal: View {
     }
   }
 
-  /// A finished moment says so in its title; the goal's name is the line under it.
-  private func heading(_ goal: LearnerGoal) -> some View {
-    StepHeader(
-      title: Text(.planReady), description: Text(verbatim: goal.displayName),
-      linesUpWithSteps: false, buddy: .cheer)
-  }
-
   /// Main's `RevealPlan`: what the learner chose, to check before starting: the time a day and
   /// where the plan ends, an exam's options, and the lines that only show when the plan needs
   /// something from them.
@@ -638,7 +643,10 @@ private struct PlanReveal: View {
     Section {
       VStack(alignment: .leading, spacing: 20) {
         RevealReadouts(
-          context: PlanContext(goal: goal, plan: plan, adjust: { adjusting = $0 }, show: { _ in }))
+          context: PlanContext(goal: goal, plan: plan, adjust: { adjusting = $0 }, show: { _ in })
+        ) {
+          adjusting = .top
+        }
         ForEach(plan.examChoices) { choice in
           if let line = choice.followingLine {
             PlanChoiceLine(line: line) { adjusting = .choice(choice.group) }
@@ -669,26 +677,30 @@ private struct PlanReveal: View {
     }
   }
 
-  /// Main's `RevealActions`: pinned under the plan, and working from the moment's first frame.
-  @ViewBuilder
-  private func actions(day: StudyDay?) -> some View {
-    Button {
-      adjusting = .top
-    } label: {
-      Text("Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
+  private func firstStep(_ day: StudyDay?) -> RevealFirstStep? {
+    guard let day, let step = day.revealStart else {
+      return nil
     }
-    .buttonStyle(.outline)
 
-    BusyButton(isBusy: starting.isRunning) {
-      start(on: day)
+    return RevealFirstStep(block: step, isFirst: !day.hasFinishedStep, isBusy: start.isRunning) {
+      begin(on: day)
+    }
+  }
+
+  /// Today keeps the start when the reveal is shown there; setup's reveal keeps its own.
+  private var start: VisitRequest<RevealStartFailure> {
+    hostedStart ?? starting
+  }
+
+  /// Main's `RevealActions`: one way in, pinned under the plan. It waits for the day's read, so it
+  /// never offers Today before it knows lesson 1.
+  private func action(day: Resource<PlanRevealRead>) -> some View {
+    let isReading = day.state == .idle || day.state == .loading
+
+    return BusyButton(isBusy: start.isRunning || isReading) {
+      begin(on: day.value?.today)
     } label: {
-      if day?.blocks.contains(where: \.isFinished) == true {
-        Text(
-          "Continue", tableName: "Onboarding",
-          comment: "Opens the plan's next step once a lesson of its first day is done")
-      } else {
-        Text("Start", tableName: "Onboarding", comment: "Opens the plan's first step")
-      }
+      RevealAction(day.value?.today).label
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
@@ -696,7 +708,7 @@ private struct PlanReveal: View {
 
   /// What a tap couldn't do, or, for a guest, that the plan isn't saved yet.
   private var barNote: BarNote? {
-    switch starting.outcome {
+    switch start.outcome {
     case .save:
       return BarNote(
         LocalizedStringResource(
@@ -723,64 +735,22 @@ private struct PlanReveal: View {
     }
   }
 
-  /// Start opens the day's next step the way Today's row does, so the learner comes back from it to
-  /// Today; with none to open, Today. Either way the reveal ends first: until that's saved, Today
-  /// brings the learner back here, so a failed save stays here to try again.
-  private func start(on day: StudyDay?) {
-    guard !starting.isRunning else {
+  private func begin(on day: StudyDay?) {
+    guard !start.isRunning else {
       return
     }
 
-    let shown = router.shown
+    let starter = RevealStarter(
+      router: router,
+      markRevealed: { [onboarding, goalID = view.goal.id] in
+        try await onboarding.markPlanRevealed(goalID: goalID)
+      },
+      readToday: { [today] in await today.today.refresh() },
+      open: { [today, goalID = view.goal.id] block, day in
+        await today.open(block, as: .block, on: day, goalID: goalID)
+      })
 
-    starting.run {
-      do {
-        try await onboarding.markPlanRevealed(goalID: view.goal.id)
-      } catch is CancellationError {
-        return nil
-      } catch {
-        return .save
-      }
-
-      // The step opens over Today, and the session screen reads the day from it.
-      await today.today.refresh()
-
-      // A learner who left the reveal while it saved isn't taken anywhere.
-      guard !Task.isCancelled, router.shown == shown else {
-        return nil
-      }
-
-      guard let day, let next = day.nextBlock, next.opensFromReveal else {
-        router.showRoot(of: .today)
-        return nil
-      }
-
-      if day.waitsForStart(next) {
-        router.showRoot(of: .today)
-        router.showIntro(of: next)
-        return nil
-      }
-
-      switch await today.open(next, as: .block, on: day, goalID: view.goal.id) {
-      // The day changed under the reveal: it reads the day again, as Today would.
-      case .done(.changed):
-        break
-      case .done(let destination) where !Task.isCancelled && router.shown == shown:
-        router.showRoot(of: .today)
-        router.openStudy(destination)
-      case .failed:
-        return .open
-      case .done, .obsolete:
-        break
-      }
-
-      return nil
-    }
-  }
-
-  private enum StartFailure {
-    case save
-    case open
+    start.run { await starter.start(on: day) }
   }
 }
 

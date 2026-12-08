@@ -5,6 +5,8 @@ import { opensWithOutcome, prProgress, reviewGrowthNote } from "./status.mts";
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
     baseRef: "main",
+    blogPosts: [],
+    blogPreview: { status: "missing", url: null },
     body: "",
     checks: [
       { name: "code-quality", outcome: "passed", workflow: "Code Quality" },
@@ -151,4 +153,99 @@ test("a branch half again as big as the one reviewers were shown gets a note, an
   expect(reviewGrowthNote({ atReady: 40, now: 190 })).toBeNull();
   expect(reviewGrowthNote({ atReady: 400, now: 100 })).toBeNull();
   expect(reviewGrowthNote(null)).toBeNull();
+});
+
+test("a PR that adds or edits a blog post isn't done without a fresh Vercel blog preview link", () => {
+  const origin = "https://zoonk-blog-70jg3uyi6-zoonk.vercel.app";
+  const postLink = `${origin}/2026/zoonk-2-8`;
+
+  expect(
+    prProgress(facts({ blogPosts: ["/2026/zoonk-2-8"], body: "Adds the 2.8 post." })).problems,
+  ).toStrictEqual([expect.stringContaining("`pnpm preview`")]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "passed", url: origin },
+        body: `Blog home only: ${origin}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/zoonk-2-8.*`pnpm preview`/u)]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "passed", url: origin },
+        body: `- Post: ${postLink}/`,
+      }),
+    ),
+  ).toStrictEqual({ failed: [], problems: [], running: [] });
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "passed", url: null },
+        body: `- Post: ${postLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/couldn't be read.*`pnpm preview`/u)]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8", "/2026/zoonk-2-7"],
+        blogPreview: { status: "passed", url: origin },
+        body: `- Post: ${postLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringContaining(`${origin}/2026/zoonk-2-7`)]);
+});
+
+test("stale, running and failed blog previews are reported with the right next step", () => {
+  const oldLink = "https://zoonk-blog-old111-zoonk.vercel.app/2026/zoonk-2-8";
+  const newOrigin = "https://zoonk-blog-new222-zoonk.vercel.app";
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "missing", url: null },
+        body: `- Post: ${oldLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/earlier commit.*`pnpm preview`/u)]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "passed", url: newOrigin },
+        body: `- Post: ${oldLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/new222.*`pnpm preview`/u)]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "running", url: null },
+        body: "Adds the 2.8 post.",
+        runningWorkflows: ["PR Preview"],
+      }),
+    ),
+  ).toStrictEqual({ failed: [], problems: [], running: ['workflow "PR Preview"'] });
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "failed", url: null },
+        body: `- Post: ${oldLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/didn't succeed.*`pnpm preview`/u)]);
 });

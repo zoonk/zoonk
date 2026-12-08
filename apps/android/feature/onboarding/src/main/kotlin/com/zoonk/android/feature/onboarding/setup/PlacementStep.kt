@@ -70,10 +70,19 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.seconds
 
+/** [onRetry] is the way on when the wait can't go on by itself: answers before it that didn't go through. */
 @Composable
-internal fun ColumnScope.StepLoading() {
+internal fun ColumnScope.StepLoading(onRetry: (() -> Unit)? = null) {
     SetupContent {
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        if (onRetry != null) {
+            PageActions {
+                Button(
+                    onClick = onRetry,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.generation_try_again)) }
+            }
+        }
     }
 }
 

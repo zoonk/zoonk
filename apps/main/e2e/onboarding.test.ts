@@ -116,12 +116,21 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
 
+    // A career change adds the role question once its answer is saved, at the next move after that.
+    const purposeSaved = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname === `/v1/goals/${created.id}/onboarding/answers`,
+    );
+
     await page.getByRole("radio", { name: /Change careers/u }).click();
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect(
       page.getByRole("heading", { name: "How much do you already know?" }),
     ).toBeVisible();
+
+    await purposeSaved;
 
     await page.getByRole("radio", { name: /^The basics/u }).click();
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
@@ -258,17 +267,18 @@ test.describe("Onboarding from a typed goal", () => {
       memoryEnabled: true,
     });
 
-    // Leaving before Start brings the plan back; Start ends onboarding.
-    const resumePlan = page
-      .getByRole("link", { exact: true, name: "See plan" })
-      .and(page.locator(`a[href="/start/${created.id}"]`));
+    // Leaving before Start shows the plan on Today, with what was chosen; Start ends onboarding.
+    const revealed = page.getByRole("heading", { name: "Your plan is ready" });
 
     await page.goto("/today");
-    await resumePlan.click();
-    await page.getByRole("button", { exact: true, name: "Start" }).click();
+
+    await expect(revealed).toBeVisible();
+    await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Go to Today" }).click();
 
     await expect(page).toHaveURL(/\/today$/u);
-    await expect(resumePlan).toBeHidden();
+    await expect(revealed).toBeHidden();
   });
 });
 
@@ -311,8 +321,16 @@ test("a learner who starts another goal from Today lands on it, never on the goa
 
   const created = await prisma.goal.findFirstOrThrow({ where: { prompt: words } });
 
+  // A career change adds the role question once its answer is saved, at the next move after that.
+  const purposeSaved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === `/v1/goals/${created.id}/onboarding/answers`,
+  );
+
   await page.getByRole("radio", { name: /Change careers/u }).click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
+  await purposeSaved;
   await page.getByRole("radio", { name: /^The basics/u }).click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
   await page.getByRole("textbox", { name: "The role you want" }).fill("Data analyst");
@@ -358,7 +376,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
     });
   }, previousLesson);
 
-  await page.getByRole("button", { exact: true, name: "Start" }).press("Enter");
+  await page.getByRole("button", { exact: true, name: "Go to Today" }).press("Enter");
 
   await expect(page).toHaveURL(/\/today$/u);
 

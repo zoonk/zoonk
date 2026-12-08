@@ -387,9 +387,9 @@ fun revealTodayOf(): com.zoonk.api.models.PlanRevealToday {
                 "unstarted-study-day-blocks-inner",
                 "kind" to "learn",
                 "position" to 0,
-                "title" to "How birds use sound",
+                "title" to "Mean, median and mode",
                 "lessonId" to "019a482c-6a00-7000-8000-000000000011",
-                "subject" to "Birdsong basics",
+                "subject" to "Summarize data with averages and spread",
                 "estimatedMinutes" to 6,
                 "screen" to "lesson",
             ),
@@ -397,7 +397,7 @@ fun revealTodayOf(): com.zoonk.api.models.PlanRevealToday {
                 "unstarted-study-day-blocks-inner",
                 "kind" to "practice",
                 "position" to 1,
-                "subject" to "Birdsong basics",
+                "subject" to "Summarize data with averages and spread",
                 "estimatedMinutes" to 4,
             ),
             com.zoonk.android.feature.session.fixture(
@@ -425,3 +425,27 @@ fun revealTodayOf(): com.zoonk.api.models.PlanRevealToday {
     return com.zoonk.api.models
         .PlanRevealToday(today = todayDay)
 }
+
+/** A Statistics plan in three phases of three chapters each, its first phase current. */
+fun learnPlanOf(): Plan =
+    planOf(
+        targetDate = null,
+        endDate = LocalDate.now().plusDays(120),
+        phases =
+            listOf(
+                "Descriptive statistics" to "Summarize data with averages and spread",
+                "Probability" to "Reason about chance and outcomes",
+                "Inference" to "Draw conclusions from samples",
+            ).mapIndexed { index, (name, milestone) ->
+                val start = LocalDate.now().plusDays(index * 40L)
+                val chapters = listOf("Averages", "Spread", "Charts").joinToString(",", "[", "]") { chapterOf("$name: $it") }
+                """
+                {"chapterCount":3,"chapters":$chapters,"hours":20,"index":$index,"kind":"learn","lessonsDone":0,"lessonsTotal":12,
+                 "mocks":{"count":0,"nextDate":null},"milestone":"$milestone","name":"$name","notPlannedReason":null,
+                 "state":"${if (index == 0) "current" else "upcoming"}","startDate":"$start","endDate":"${start.plusDays(39)}"}
+                """.trimIndent()
+            },
+    )
+
+/** The Statistics goal [learnPlanOf] plans. */
+fun learnGoalOf(): Goal = examGoal().copy(kind = Goal.Kind.LEARN, title = "Learn statistics", displayName = "Statistics")

@@ -27,6 +27,7 @@ import paddingAroundMultilineStatements from "./rules/padding-around-multiline-s
 import shortcutKeys from "./rules/shortcut-keys.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
+import uniqueSiblingKeys from "./rules/unique-sibling-keys.js";
 import visibleMistakes from "./rules/visible-mistakes.js";
 
 /** @public */
@@ -61,6 +62,7 @@ export default eslintCompatPlugin({
     "story-not-dialog": storyNotDialog,
     "padding-around-multiline-statements": paddingAroundMultilineStatements,
     "tailwind-canonical-classes": tailwindCanonicalClasses,
+    "unique-sibling-keys": uniqueSiblingKeys,
     "visible-mistakes": visibleMistakes,
   },
 });

@@ -10732,7 +10732,7 @@
       }
     },
     "See plan" : {
-      "comment" : "Opens the Plan\nOpens the goal's plan before its first day",
+      "comment" : "Opens the Plan",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15689,64 +15689,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çalışmak istersen sıradaki derslerin aşağıda."
-          }
-        }
-      }
-    },
-    "Your plan is ready" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan ist fertig"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan está listo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan est prêt"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo piano è pronto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画ができました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획이 준비됐어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój plan jest gotowy"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano está pronto"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planın hazır"
           }
         }
       }

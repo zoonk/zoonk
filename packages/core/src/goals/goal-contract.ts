@@ -1,4 +1,4 @@
-import { GoalKind } from "@zoonk/db";
+import { GoalKind } from "@zoonk/db/enums";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";

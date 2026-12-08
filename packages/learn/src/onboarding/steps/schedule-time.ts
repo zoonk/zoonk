@@ -35,29 +35,23 @@ export function toFindWeek({
 }
 
 /**
- * Null while the first time is still being worked out: no other time is shown in its place. The time
- * follows the suggestion as the days change only when the screen started on one; `settled` says none
- * is coming (no date, or asking failed), so the screen's own time shows.
+ * The time follows the plan's suggestion while the learner hasn't picked one, where the screen
+ * started on one. Until the plan's first answer, the screen's own time shows, so there's always a
+ * time to save.
  */
 export function getShownMinutes({
   fallback,
   first,
   found,
   picked,
-  settled,
 }: {
   fallback: number;
   first: PlanTimeToCover | null;
   found: PlanTimeToCover | null;
   picked: number | null;
-  settled: boolean;
-}): number | null {
+}): number {
   if (picked !== null) {
     return picked;
-  }
-
-  if (!first) {
-    return settled ? fallback : null;
   }
 
   const firstSuggested = getSuggestedMinutes(first);
@@ -69,24 +63,29 @@ export function getShownMinutes({
   return getSuggestedMinutes(found) ?? firstSuggested;
 }
 
-/** The time shown is a suggestion it follows, still the one for the days before: Continue waits for the new one. */
+/**
+ * The time shown is the one the suggestion will replace: before the plan's first answer, or the
+ * suggestion for the days before a change. It's marked as updating; Continue still saves it.
+ */
 export function waitsForSuggestion({
   failed,
   first,
+  follows,
   found,
   picked,
 }: {
   failed: boolean;
   first: PlanTimeToCover | null;
+  /** The screen starts on the plan's suggestion: a dated goal that doesn't open on its own time. */
+  follows: boolean;
   found: PlanTimeToCover | null;
   picked: number | null;
 }): boolean {
-  return picked === null && found === null && !failed && getSuggestedMinutes(first) !== null;
-}
+  if (picked !== null || found !== null || failed) {
+    return false;
+  }
 
-/** Continue saves only a time the learner picked, or one the screen has said what it means. */
-export function waitsToSave({ line, picked }: { line: TimeLine; picked: number | null }): boolean {
-  return picked === null && isBusyLine(line);
+  return first === null ? follows : getSuggestedMinutes(first) !== null;
 }
 
 /** While the line is worked out again, the last one stays in place, marked as updating. */
@@ -110,9 +109,4 @@ export function toPickedMinutes({
 }): number | null {
   const follows = getSuggestedMinutes(first) !== null;
   return follows && getSuggestedMinutes(found) === minutes ? null : minutes;
-}
-
-/** Only an undated goal's line depends on the time picked: when it would finish. */
-export function asksAboutTime({ dated, minutes }: { dated: boolean; minutes: number | null }) {
-  return minutes !== null && !dated;
 }

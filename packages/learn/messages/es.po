@@ -350,7 +350,6 @@ msgstr "Continuar"
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
-#: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/profile-step.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/placement-test/placement-test-offers.tsx
@@ -649,6 +648,7 @@ msgstr "En tu plan"
 #: src/mind-maps/not-made-yet.tsx
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-schedule.tsx
+#: src/onboarding/answers-wait.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/step-parts.tsx
@@ -4967,7 +4967,7 @@ msgstr "Preguntar a {name}"
 
 #: src/journey/journey-menu.tsx
 #: src/journey/schedule-details.tsx
-#: src/onboarding/steps/reveal-body.tsx
+#: src/onboarding/steps/reveal-readouts.tsx
 #: src/plan/plan-editor.tsx
 #: src/plan/plan-past-date-suggestion.tsx
 #: src/plan/plan-suggestion.tsx
@@ -9827,10 +9827,14 @@ msgid "See it whenever you're ready."
 msgstr "Puedes verlo cuando quieras."
 
 #: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "TTJuzU"
-msgid "One last question, then you'll see it."
-msgstr "Una última pregunta y podrás verlo."
+msgctxt "WHGo-r"
+msgid "Then you'll see your plan."
+msgstr "Después verás tu plan."
+
+#: src/onboarding/steps/plan-building.tsx
+msgctxt "ubr5x_"
+msgid "One last question"
+msgstr "Una última pregunta"
 
 #: src/onboarding/steps/plan-building.tsx
 msgctxt "zCKNAZ"
@@ -9849,9 +9853,20 @@ msgid "Your plan didn't start"
 msgstr "Tu plan no se inició"
 
 #: src/onboarding/steps/plan-wait.tsx
+msgctxt "TTJuzU"
+msgid "One last question, then you'll see it."
+msgstr "Una última pregunta y podrás verlo."
+
+#: src/onboarding/steps/plan-wait.tsx
 msgctxt "x4Kcgs"
 msgid "Your plan will be waiting when you finish."
 msgstr "Tu plan te estará esperando cuando termines."
+
+#: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/reveal-body.tsx
+msgctxt "z2snrT"
+msgid "Start lesson 1"
+msgstr "Empezar la lección 1"
 
 #: src/onboarding/steps/profile-step.tsx
 msgctxt "5o1SSN"
@@ -9977,6 +9992,16 @@ msgctxt "GJAhWB"
 msgid "Why you're learning it"
 msgstr "Por qué aprendes este idioma"
 
+#: src/onboarding/steps/reveal-body.tsx
+msgctxt "4IVFWL"
+msgid "Go to Today"
+msgstr "Ir a Hoy"
+
+#: src/onboarding/steps/reveal-first-step.tsx
+msgctxt "-Hh-eG"
+msgid "Lesson 1"
+msgstr "Lección 1"
+
 #: src/onboarding/steps/reveal-notice-day.tsx
 #: src/plan/notice-day.tsx
 msgctxt "xYZ4fs"
@@ -9989,15 +10014,15 @@ msgid "{time} on weekends"
 msgstr "{time} los fines de semana"
 
 #: src/onboarding/steps/reveal-structure.tsx
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, one {# capítulo} other {# capítulos}}"
+
+#: src/onboarding/steps/reveal-structure.tsx
 #: src/syllabus/use-subject-progress.ts
 msgctxt "gdK5-t"
 msgid "{total, plural, one {# topic} other {# topics}}"
 msgstr "{total, plural, one {# tema} other {# temas}}"
-
-#: src/onboarding/steps/reveal-structure.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, one {# capítulo} other {# capítulos}}"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "_1P3JX"

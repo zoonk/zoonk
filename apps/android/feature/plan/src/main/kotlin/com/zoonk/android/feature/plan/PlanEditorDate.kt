@@ -35,7 +35,7 @@ import java.time.ZoneOffset
  */
 @Composable
 internal fun PlanDateRow(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     drafts: EditorDrafts,
     modifier: Modifier = Modifier,
@@ -67,7 +67,7 @@ internal fun PlanDateRow(
 /** The row's value: the day the learner or the exam set, else the month the plan finishes. */
 @Composable
 private fun finishValue(
-    page: PlanPageState,
+    page: PlanEditorState,
     asked: LocalDate?,
 ): String? {
     val locale = currentLocale()
@@ -89,7 +89,7 @@ private fun finishValue(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateForm(
-    page: PlanPageState,
+    page: PlanEditorState,
     onPick: (LocalDate) -> Unit,
 ) {
     val schedule = page.plan.schedule

@@ -9,7 +9,7 @@ function toRequestBody({
   headers,
 }: {
   body: unknown;
-  headers: Awaited<ReturnType<typeof getWorkflowAuthHeaders>>;
+  headers: Record<string, string>;
 }): Pick<RequestInit, "body" | "headers"> {
   if (body === undefined) {
     return { headers };
@@ -25,7 +25,13 @@ function toRequestBody({
   };
 }
 
-type BrowserWrite = { body?: unknown; path: `/v1/${string}` };
+type BrowserWrite = {
+  body?: unknown;
+  /** The page's language, for answers whose labels and saved words are in it. */
+  language?: string;
+  path: `/v1/${string}`;
+  signal?: AbortSignal;
+};
 
 /**
  * For writes any page can make, a lesson's included: a Server Action that expires tags would render
@@ -34,20 +40,25 @@ type BrowserWrite = { body?: unknown; path: `/v1/${string}` };
 export async function sendFromBrowser({
   body,
   keepalive = false,
+  language,
   method,
   path,
+  signal,
 }: BrowserWrite & {
   /** For a save made as the page goes away: the request outlives the page. */
   keepalive?: boolean;
   method: "DELETE" | "PATCH" | "POST" | "PUT";
 }): Promise<Response | null> {
   const { data: response } = await safeAsync(async () => {
-    const headers = await getWorkflowAuthHeaders();
+    const auth = await getWorkflowAuthHeaders(signal);
+    signal?.throwIfAborted();
+    const headers = language ? { ...auth, "Accept-Language": language } : auth;
 
     return fetch(`${getBrowserApiUrl()}${path}`, {
       ...toRequestBody({ body, headers }),
       keepalive,
       method,
+      signal,
     });
   });
 

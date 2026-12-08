@@ -32,8 +32,8 @@ const REASONS: Record<string, string> = {
   "core/data MockRunStore.step(write)": "Private: the store's own write.",
   "core/data OnboardingStore.attach(upload)":
     "Private: the store's own upload call, awaited at once.",
-  "core/data OnboardingStore.write(replacing, write)":
-    "Private: the store's own write and cache replacement.",
+  "core/data OnboardingStore.write(replacing, refuse, write)":
+    "Private: the store's own write, its cache replacement and which API errors it refuses.",
   "core/data PlanStore.saveGoal(write, saved)":
     "Private: the store's own write and what it records once saved.",
   "core/data PlanStore.write(write)": "Private: the store's own write.",
@@ -50,8 +50,6 @@ const REASONS: Record<string, string> = {
   "feature/account SignInViewModel.run(block)": "Private: the view model's own sign-in call.",
   "feature/exam MockRunnerViewModel.step(request)": "Private: the view model's own request.",
   "feature/onboarding FocusTestViewModel.save(action)": "Private: the view model's own save.",
-  "feature/onboarding GoalSetupViewModel.reveal(opened)":
-    "Private: the view model's own continuation, run only while the visit that asked lasts.",
   "feature/onboarding LevelTestPlanViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding PlacementTestViewModel.save(action)": "Private: the view model's own save.",
   "feature/onboarding PlanLinkViewModel.makeRoom(pause)":

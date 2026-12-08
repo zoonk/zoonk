@@ -54,9 +54,15 @@ test.describe("Content country", () => {
 
     await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
 
-    const saved = await readGoal();
+    // The next question shows while the pick saves.
+    await expect
+      .poll(async () => {
+        const goalNow = await readGoal();
+        return goalNow.contentCountry;
+      })
+      .toBe("PT");
 
-    expect(saved.contentCountry).toBe("PT");
+    const saved = await readGoal();
 
     const answered = isJsonObject(saved.details) ? saved.details.answered : null;
 
@@ -129,13 +135,22 @@ test.describe("Content country", () => {
       await expect(page.getByText("Getting your new plan ready")).toBeVisible();
       await expect(page.locator('[data-slot="journey"]')).toBeVisible();
 
-      // E2E has no models, so the test saves the new graph's mark as the rebuild would; the Plan
-      // stays open and follows the rebuild itself, not the goal's last run.
+      const where = {
+        userKindKey: { key: goal.id, kind: "rebuildGoalCurriculum" as const, userId: goal.userId },
+      };
+
+      // The workflow admits the rebuild before a graph can save. Wait for that write before
+      // substituting for the model, so admission can't overwrite the simulated save.
+      await expect
+        .poll(async () => {
+          const rebuild = await prisma.followUp.findUnique({ select: { input: true }, where });
+          return rebuild?.input;
+        })
+        .toMatchObject({ admitted: true });
+
       await prisma.followUp.update({
         data: { input: { goalId: goal.id, graphSaved: true } },
-        where: {
-          userKindKey: { key: goal.id, kind: "rebuildGoalCurriculum", userId: goal.userId },
-        },
+        where,
       });
 
       await expect(page.getByText("Your new plan is ready.")).toBeVisible({ timeout: 15_000 });

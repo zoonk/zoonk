@@ -135,10 +135,15 @@ fun setupView(
     bookedExam: Boolean = false,
     languageAim: String = if (kind == "language") languageAimOf(targetLanguage = targetLanguage) else "null",
     placement: String = "null",
+    decidesWhatFollows: List<String> = emptyList(),
 ): Onboarding =
     ApiJson.decodeFromString(
         """
-        {"bookedExam":$bookedExam,"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
+        {"bookedExam":$bookedExam,"decidesWhatFollows":[${decidesWhatFollows.joinToString(
+            ",",
+        ) {
+            "\"$it\""
+        }}],"contentCountry":{"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],
          "warmUp":$warmUp,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"libraryCourse":null,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"recommendedMinutes":30,"startsOnRecommended":$startsOnRecommended,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],
@@ -298,10 +303,12 @@ class FakeOnboardingApi : OnboardingApi {
     var generationId: (String) -> String? = { null }
     val generationReads = mutableListOf<String>()
 
+    var revealDay: (String) -> com.zoonk.api.models.PlanRevealToday = { throw ApiException(ApiError.NotFound) }
+
     override suspend fun revealToday(
         session: AuthenticatedSession,
         goalId: String,
-    ): com.zoonk.api.models.PlanRevealToday = throw ApiException(ApiError.NotFound)
+    ): com.zoonk.api.models.PlanRevealToday = revealDay(goalId)
 
     override suspend fun markPlanRevealed(
         session: AuthenticatedSession,
@@ -328,11 +335,17 @@ class FakeOnboardingApi : OnboardingApi {
 
     var advice: (PlanTimeAdviceInput) -> PlanTimeAdvice = { throw ApiException(ApiError.Unavailable) }
 
+    /** Holds every time advice until it completes. */
+    var adviceGate: CompletableDeferred<Unit>? = null
+
     override suspend fun timeAdvice(
         session: AuthenticatedSession,
         goalId: String,
         input: PlanTimeAdviceInput,
-    ) = advice(input)
+    ): PlanTimeAdvice {
+        adviceGate?.await()
+        return advice(input)
+    }
 
     var cover: (PlanTimeToCoverInput) -> PlanTimeToCover = { throw ApiException(ApiError.Unavailable) }
 

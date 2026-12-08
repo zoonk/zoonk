@@ -50,7 +50,7 @@ import kotlinx.coroutines.delay
 /** Main's `PlanBases`: how to study what an exam's or a goal's final work builds on. */
 @Composable
 internal fun PlanBases(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     drafts: EditorDrafts,
 ) {
@@ -79,7 +79,7 @@ internal fun PlanBases(
  */
 @Composable
 internal fun ColumnScope.BasesChoices(
-    page: PlanPageState,
+    page: PlanEditorState,
     bases: PlanBases,
     edits: PlanEdits,
     draft: BasesDraft,
@@ -325,7 +325,7 @@ private fun checkOf(preview: PlanChangePreview?): Check =
 /** A moment after the choices last changed, and again when the plan does; a result counts only for the choices it checked. */
 @Composable
 private fun rememberPreviewCheck(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     operations: List<PlanOp>,
     attempt: Int,

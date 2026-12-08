@@ -20,9 +20,10 @@ export function StepIcon({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function StepLoading() {
+/** `bar` holds a way on when the wait can't go on by itself. */
+export function StepLoading({ bar }: { bar?: React.ReactNode }) {
   return (
-    <OnboardingColumn aria-busy="true">
+    <OnboardingColumn aria-busy={!bar} bar={bar}>
       <Skeleton className="h-9 w-3/4" />
       <Skeleton className="h-5 w-full" />
       <Skeleton className="h-5 w-2/3" />

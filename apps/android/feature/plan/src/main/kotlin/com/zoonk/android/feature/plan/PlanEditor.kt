@@ -245,7 +245,7 @@ internal data class ToolDraft(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PlanEditor(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     section: PlanSection?,
     onDismiss: () -> Unit,
@@ -284,7 +284,7 @@ internal fun PlanEditor(
  */
 @Composable
 internal fun ColumnScope.PlanEditorBody(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     section: PlanSection? = null,
     onClose: (() -> Unit)? = null,
@@ -341,18 +341,18 @@ internal fun ColumnScope.PlanEditorBody(
                 modifier = Modifier.section(PlanSection.Language).bleed(LIST_ITEM_INSET),
             )
         }
-        page.goal.targetLanguage?.takeIf { page.goal.scriptChoices.isNotEmpty() }?.let { language ->
+        page.targetLanguage?.takeIf { page.scriptChoices.isNotEmpty() }?.let { language ->
             ReadingScriptChoice(
-                page.goal.scriptChoices,
-                page.goal.readingScript,
+                page.scriptChoices,
+                page.readingScript,
                 onPick = { edits.setReadingScript(language, it) },
                 pending = edits.isPending(PlanPart.Script),
                 failed = edits.hasFailed(PlanPart.Script),
             )
         }
-        page.goal.editableCountry?.let { country ->
+        page.editableCountry?.let { country ->
             ContentCountryRow(
-                page.goal,
+                page,
                 country,
                 drafts,
                 onPick = edits.setContentCountry,
@@ -361,8 +361,8 @@ internal fun ColumnScope.PlanEditorBody(
                 modifier = Modifier.section(PlanSection.Country).bleed(LIST_ITEM_INSET),
             )
         }
-        CountryFacts(page.goal, Modifier.bleed(LIST_ITEM_INSET))
-        page.goal.audience?.let { audience -> PlanAudienceChoice(audience, edits, drafts, Modifier.section(PlanSection.Audience)) }
+        CountryFacts(page, Modifier.bleed(LIST_ITEM_INSET))
+        page.audience?.let { audience -> PlanAudienceChoice(audience, edits, drafts, Modifier.section(PlanSection.Audience)) }
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
         PlanWrittenPractice(page, edits)
         PlanTools(page, edits, drafts)
@@ -431,7 +431,7 @@ private val PANEL_CORNER = ZoonkRadius.xl
 
 @Composable
 private fun LatestChange(
-    page: PlanPageState,
+    page: PlanEditorState,
     latest: EditorChange,
     onUndo: (PlanChange) -> Unit,
 ) {

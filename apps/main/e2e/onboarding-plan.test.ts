@@ -17,6 +17,9 @@ import {
 } from "./onboarding-fixtures";
 import { createStudyDay, openAs } from "./study-day";
 
+/** The reveal's action names where it leads: lesson 1, the day's next step, or Today. */
+const START_NAME = /^(?:Start(?: lesson 1)?|Go to Today)$/u;
+
 function inMinutes(minutes: number): Date {
   return new Date(Date.now() + minutes * 60_000);
 }
@@ -100,7 +103,7 @@ test.describe("Placement and the plan", () => {
     await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
 
     // Start opens the day: its first step where that can open at once, Today otherwise.
-    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await page.getByRole("button", { name: START_NAME }).click();
 
     await expect(page).toHaveURL((url) => ["/session", "/today"].includes(url.pathname));
 
@@ -129,7 +132,7 @@ test.describe("Placement and the plan", () => {
     const page = await openAs(browser, user);
     const release = await holdScripts(page);
     await page.goto(`/start/${goal.id}`, { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await page.getByRole("button", { name: START_NAME }).click();
     await release();
 
     await expect(page).toHaveURL((url) => url.pathname === "/session");
@@ -138,9 +141,65 @@ test.describe("Placement and the plan", () => {
 
     expect(saved.planRevealedAt).not.toBeNull();
   });
+
+  test("two taps on the first lesson row mark the plan revealed once", async ({ browser }) => {
+    const { goal, lesson, session, user } = await createStudyDay();
+    const details = isJsonObject(goal.details) ? goal.details : {};
+    const setup = Array.isArray(details.answered) ? details.answered : [];
+
+    await Promise.all([
+      prisma.goal.update({
+        data: { details: { ...details, answered: [...setup, ...ANSWERED] }, planRevealedAt: null },
+        where: { id: goal.id },
+      }),
+      prisma.studySessionBlock.deleteMany({ where: { kind: "review", sessionId: session.id } }),
+    ]);
+
+    const page = await openAs(browser, user);
+
+    const planRefresh = page.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/start/${goal.id}`) &&
+        response.request().method() === "POST" &&
+        response.request().postData() === JSON.stringify([goal.id]),
+    );
+
+    await page.goto(`/start/${goal.id}`);
+    const refreshed = await planRefresh;
+    const refreshAction = refreshed.request().headers()["next-action"];
+    const release = Promise.withResolvers<null>();
+    let marks = 0;
+
+    await page.route(`**/start/${goal.id}`, async (route) => {
+      const request = route.request();
+      const action = request.headers()["next-action"];
+
+      if (action && action !== refreshAction && request.postData() === JSON.stringify([goal.id])) {
+        marks += 1;
+        await release.promise;
+      }
+
+      await route.continue();
+    });
+
+    try {
+      await page.getByRole("button", { name: /Lesson 1/u }).dblclick();
+
+      await expect.poll(() => marks).toBeGreaterThan(0);
+    } finally {
+      release.resolve(null);
+    }
+
+    await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
+    expect(marks).toBe(1);
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      planRevealedAt: expect.any(Date),
+    });
+  });
 });
 
-test("keeps the learner's time when saving it fails, and saves it on the next try", async ({
+test("moves on with the learner's time at once, and a save that fails is sent again from Try again", async ({
   noProgressUser,
   userWithoutProgress: page,
 }) => {
@@ -164,13 +223,10 @@ test("keeps the learner's time when saving it fails, and saves it on the next tr
 
   let failSave = true;
 
-  await page.route(`**/start/${goal.id}`, async (route) => {
-    const request = route.request();
-    const savesTime = request.method() === "POST" && request.postData()?.includes('"schedule"');
-
-    if (savesTime && failSave) {
+  await page.route(`**/v1/goals/${goal.id}/onboarding/answers`, async (route) => {
+    if (failSave) {
       failSave = false;
-      await route.abort();
+      await route.abort("failed");
       return;
     }
 
@@ -179,17 +235,18 @@ test("keeps the learner's time when saving it fails, and saves it on the next tr
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(page.getByRole("alert").filter({ hasText: "That didn't save." })).toBeVisible();
-  await expect(page.getByLabel("Time a day", { exact: true })).toHaveValue("45");
+  const failure = page.getByRole("alert").filter({ hasText: "That didn't go through." });
 
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+  await expect(failure).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "Try again" }).first().click();
 
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
   await expect(page.getByText("45 min", { exact: true }).filter({ visible: true })).toBeVisible();
-  await expect(page.getByRole("alert").filter({ hasText: "That didn't save." })).toBeHidden();
+  await expect(failure).toBeHidden();
 });
 
-test("waits for the time new study days need before saving the suggestion", async ({
+test("saves the time shown while the plan works out what new study days need", async ({
   noProgressUser,
   userWithoutProgress: page,
 }) => {
@@ -241,19 +298,20 @@ test("waits for the time new study days need before saving the suggestion", asyn
 
   await page.getByRole("button", { exact: true, name: "Friday" }).click();
 
-  await expect(next).toBeDisabled();
-
-  release.resolve(null);
-
-  await expect(time).toHaveValue("45");
+  await expect(next).toBeEnabled();
 
   await next.click();
 
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
 
-  const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+  release.resolve(null);
 
-  expect(saved.dailyMinutes).toBe(45);
+  const readMinutes = async () => {
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    return saved.dailyMinutes;
+  };
+
+  await expect.poll(readMinutes).toBe(30);
 });
 
 test("an exam plan waits on the reveal while its notice is read, then shows on its own", async ({

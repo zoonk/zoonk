@@ -1,0 +1,361 @@
+import XCTest
+
+@testable import Zoonk
+
+/// Setup moves on while its answers save in the background, in order, one at a time.
+@MainActor
+final class GoalSetupFlowTests: XCTestCase {
+  private typealias Step = Components.Schemas.OnboardingStep
+
+  private let level: [String: Any] = ["level": "basic", "question": "level"]
+  private let skip: [String: Any] = ["forever": false, "question": "skipProfile"]
+
+  private func flow(
+    _ steps: [Step], server: HeldAnswers, deadline: Duration = .seconds(15)
+  ) -> GoalSetupFlow {
+    GoalSetupFlow(answers: SetupAnswers(goalID: "goal", steps: steps), deadline: deadline) {
+      try await server.send($0, goalID: $1)
+    }
+  }
+
+  func testTheNextQuestionShowsWhileTheAnswerIsStillOut() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+
+    XCTAssertEqual(flow.answers.current, .studies)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    XCTAssertEqual(flow.answers.current, .studies)
+  }
+
+  func testAnswersGoOutOneAtATimeOldestFirst() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    flow.answer(skip, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The first answer never went out") { server.isHolding }
+
+    XCTAssertEqual(server.sentQuestions, ["level"])
+
+    server.reply([.studies, .watch])
+    try await waitForTestCondition("The second answer never went out") {
+      server.sentQuestions == ["level", "skipProfile"]
+    }
+  }
+
+  func testFinishLaterWaitsForTheLastQueuedAnswerToSave() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+    var didClose = false
+
+    flow.answer(level, for: .level, steps: steps, waits: false)
+    flow.answer(skip, for: .studies, steps: steps, waits: false)
+    try await waitForTestCondition("The first answer never went out") { server.isHolding }
+
+    flow.leave(from: .finishLater) { didClose = true }
+    XCTAssertEqual(flow.leavingFrom, .finishLater)
+    XCTAssertFalse(didClose)
+
+    server.reply([.studies, .watch])
+    try await waitForTestCondition("The second answer never went out") {
+      server.sentQuestions == ["level", "skipProfile"]
+    }
+    XCTAssertEqual(flow.leavingFrom, .finishLater)
+    XCTAssertFalse(didClose)
+
+    server.reply([.plan])
+    try await waitForTestCondition("Setup never closed after saving both answers") { didClose }
+    XCTAssertNil(flow.leavingFrom)
+  }
+
+  func testAFailedSaveKeepsSetupOpenAndTryAgainSendsItAgain() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+    var didClose = false
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    flow.leave(from: .close) { didClose = true }
+    XCTAssertEqual(flow.leavingFrom, .close)
+    server.fail(OnboardingError.failed(.network))
+    try await waitForTestCondition("The failure never showed") { flow.answers.queue.failed }
+
+    XCTAssertEqual(flow.answers.current, .studies)
+    XCTAssertFalse(server.isHolding)
+    XCTAssertFalse(didClose)
+    XCTAssertNil(flow.leavingFrom)
+
+    flow.retry()
+    try await waitForTestCondition("Try again sent nothing") { server.isHolding }
+    XCTAssertEqual(server.sentQuestions, ["level", "level"])
+    server.reply([.studies, .watch])
+    try await waitForTestCondition("The retry never saved") { flow.answers.queue.answers.isEmpty }
+    XCTAssertFalse(didClose)
+  }
+
+  func testAnAnswerPastItsDeadlineFailsWithoutWaitingForItsReply() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies]
+    let flow = flow(steps, server: server, deadline: .milliseconds(50))
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The deadline never passed") { flow.answers.queue.failed }
+
+    XCTAssertEqual(flow.answers.current, .studies)
+    server.reply([.studies])
+  }
+
+  func testARefusedAnswerBringsItsQuestionBackAndHoldsTheAnswersAfterIt() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    flow.answer(skip, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    server.fail(OnboardingError.refused)
+    try await waitForTestCondition("The question never came back") {
+      flow.answers.current == .level
+    }
+
+    XCTAssertEqual(flow.answers.refusedHere?.refusal, .refused)
+    try await Task.sleep(for: .milliseconds(100))
+    XCTAssertEqual(server.sentQuestions, ["level"])
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The answer again never went out") {
+      server.sentQuestions == ["level", "level"]
+    }
+  }
+
+  func testADayTooShortBringsTheTimeQuestionBackWithWhatWasSent() async throws {
+    let server = HeldAnswers()
+    let flow = flow([.schedule], server: server)
+    let schedule: [String: Any] = ["dailyMinutes": 5, "question": "schedule", "studyDays": [1, 3]]
+
+    flow.answer(schedule, for: flow.answers.current, steps: [.schedule], waits: false)
+
+    XCTAssertEqual(flow.answers.current, .plan)
+    XCTAssertTrue(flow.answers.waitsForAnswers)
+
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    server.fail(OnboardingError.dayTooShort(minutes: 10, goals: 2))
+    try await waitForTestCondition("The time question never came back") {
+      flow.answers.current == .schedule
+    }
+
+    XCTAssertEqual(flow.answers.refusedHere?.refusal, .dayTooShort(minutes: 10, goals: 2))
+    XCTAssertEqual(
+      ScheduleQuestion.Draft(sent: flow.answers.sentHere),
+      ScheduleQuestion.Draft(days: [1, 3], picked: 5, weekendOn: false, weekendPicked: nil))
+  }
+
+  func testAGateWaitsForTheAnswersBeforeItThenGoesWhereTheLatestStepsSay() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .placement, .schedule]
+    let flow = flow(steps, server: server)
+
+    flow.answer(
+      ["level": "none", "question": "level"], for: flow.answers.current, steps: steps, waits: false)
+
+    XCTAssertEqual(flow.answers.current, .placement)
+    XCTAssertTrue(flow.answers.waitsForAnswers)
+
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    server.reply([.schedule])
+    try await waitForTestCondition("The gate never moved on") { flow.answers.current == .schedule }
+  }
+
+  func testAnAnswerThatDecidesWhatFollowsWaitsForItsReplyAndHoldsBack() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.reason, .level, .schedule]
+    let flow = flow(steps, server: server)
+
+    flow.answer(
+      ["question": "reason", "reason": "certificate"], for: flow.answers.current, steps: steps,
+      waits: true)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+
+    XCTAssertEqual(flow.answers.current, .reason)
+    XCTAssertTrue(flow.answers.isWaiting)
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    flow.back { _ in true }
+
+    XCTAssertEqual(flow.answers.current, .reason)
+    XCTAssertEqual(server.sentQuestions, ["reason"])
+
+    server.reply([.target, .level, .schedule], goalID: "exam")
+    try await waitForTestCondition("The answer never moved on") { flow.answers.goalID == "exam" }
+    XCTAssertEqual(flow.answers.current, .target)
+  }
+
+  func testAWaitingAnswerWhoseSaveFailedIsReplacedByTheCorrection() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.reason, .level, .schedule]
+    let flow = flow(steps, server: server)
+
+    flow.answer(
+      ["question": "reason", "reason": "certificate", "words": "DELE"], for: .reason,
+      steps: steps, waits: true)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    server.fail(OnboardingError.failed(.network))
+    try await waitForTestCondition("The failure never showed") { flow.answers.queue.failed }
+
+    XCTAssertFalse(flow.answers.isWaiting)
+
+    flow.answer(
+      ["question": "reason", "reason": "travel"], for: .reason, steps: steps, waits: true)
+    try await waitForTestCondition("The correction never went out") {
+      server.sentQuestions == ["reason", "reason"]
+    }
+
+    XCTAssertTrue(flow.answers.isWaiting)
+    server.reply([.level, .schedule])
+    try await waitForTestCondition("The correction never moved on") {
+      flow.answers.current == .level
+    }
+  }
+
+  func testLeavingAfterAFailedSaveGoesNowAndDropsWhatDidNotSave() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+    var didClose = false
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    server.fail(OnboardingError.failed(.network))
+    try await waitForTestCondition("The failure never showed") { flow.answers.queue.failed }
+
+    flow.leave(from: .close) { didClose = true }
+
+    XCTAssertTrue(didClose)
+    XCTAssertTrue(flow.answers.queue.answers.isEmpty)
+    XCTAssertEqual(server.sentQuestions, ["level"])
+  }
+
+  func testAnAnswerAfterStartOverGoesOutOnceTheReplyFromBeforeEnds() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    flow.abandon()
+    flow.answer(skip, for: flow.answers.current, steps: steps, waits: false)
+    server.reply([.studies, .watch])
+
+    try await waitForTestCondition("The answer after Start over never went out") {
+      server.sentQuestions == ["level", "skipProfile"]
+    }
+    server.reply([.plan])
+  }
+
+  func testBackOpensTheEarlierScreenAtOnceWhileItsAnswerIsOut() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+
+    flow.answer(level, for: flow.answers.current, steps: steps, waits: false)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    flow.back { _ in true }
+
+    XCTAssertEqual(flow.answers.current, .level)
+
+    flow.answer(
+      ["level": "advanced", "question": "level"], for: flow.answers.current, steps: steps,
+      waits: false)
+
+    XCTAssertEqual(flow.answers.current, .studies)
+
+    server.reply(steps)
+    try await waitForTestCondition("The new answer never went out after the one out") {
+      server.sentQuestions == ["level", "level"]
+    }
+  }
+
+  func testOnceSetupClosesTheAnswerOutFinishesAndTheRestStayUnsent() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    var flow: GoalSetupFlow? = flow(steps, server: server)
+
+    flow?.answer(level, for: flow?.answers.current ?? .plan, steps: steps, waits: false)
+    flow?.answer(skip, for: flow?.answers.current ?? .plan, steps: steps, waits: false)
+    try await waitForTestCondition("The answer never went out") { server.isHolding }
+    flow = nil
+    server.reply(steps)
+    try await Task.sleep(for: .milliseconds(100))
+
+    XCTAssertNil(flow)
+    XCTAssertEqual(server.sentQuestions, ["level"])
+  }
+
+  func testAPressFromAScreenAlreadyReplacedAnswersNothing() async throws {
+    let server = HeldAnswers()
+    let steps: [Step] = [.addressForm, .work, .studies]
+    let flow = flow(steps, server: server)
+    let skipAddress: [String: Any] = ["answer": ["declined": true], "question": "addressForm"]
+
+    flow.answer(skipAddress, for: .addressForm, steps: steps, waits: false)
+    flow.answer(skipAddress, for: .addressForm, steps: steps, waits: false)
+
+    XCTAssertEqual(flow.answers.current, .work)
+    XCTAssertEqual(flow.answers.queue.answers.map(\.step), [.addressForm])
+  }
+
+  func testOnlyATouchRightAfterATouchMovedTheScreenOnIsIgnored() {
+    let server = HeldAnswers()
+    let steps: [Step] = [.level, .studies, .watch]
+    let flow = flow(steps, server: server)
+    let touched = ContinuousClock.now
+
+    flow.touched(at: touched)
+    flow.answer(
+      level, for: flow.answers.current, steps: steps, waits: false, at: touched + .milliseconds(80))
+    let shown = flow.shownByTouchAt
+
+    XCTAssertEqual(shown, touched + .milliseconds(80))
+    XCTAssertTrue(
+      SecondTap.ignores(byTouch: true, shownByTouchAt: shown, at: touched + .milliseconds(300)))
+    XCTAssertFalse(
+      SecondTap.ignores(byTouch: true, shownByTouchAt: shown, at: touched + .milliseconds(600)))
+    XCTAssertFalse(
+      SecondTap.ignores(byTouch: false, shownByTouchAt: shown, at: touched + .milliseconds(300)),
+      "A keyboard or VoiceOver press always counts")
+    XCTAssertTrue(flow.ignoresBarPress(at: touched + .milliseconds(300)))
+
+    flow.answer(
+      skip, for: flow.answers.current, steps: steps, waits: false, at: touched + .seconds(5))
+
+    XCTAssertNil(flow.shownByTouchAt, "A screen left by the keyboard guards nothing")
+  }
+}
+
+@MainActor
+private final class HeldAnswers {
+  private(set) var sentQuestions: [String] = []
+  private var held: [TestContinuation<SetupReply>] = []
+
+  var isHolding: Bool { !held.isEmpty }
+
+  func send(_ answer: OnboardingAnswer, goalID: String) async throws -> SetupReply {
+    let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(answer))
+    sentQuestions.append((json as? [String: Any])?["question"] as? String ?? "")
+    return try await withTestContinuation { held.append($0) }
+  }
+
+  func reply(_ steps: [Components.Schemas.OnboardingStep], goalID: String = "goal") {
+    held.removeFirst().resume(returning: SetupReply(goalID: goalID, steps: steps))
+  }
+
+  func fail(_ error: Error) {
+    held.removeFirst().resume(throwing: error)
+  }
+}

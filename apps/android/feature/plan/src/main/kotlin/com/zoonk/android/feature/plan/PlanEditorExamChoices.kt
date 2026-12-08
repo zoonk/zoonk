@@ -50,7 +50,7 @@ import com.zoonk.api.models.GoalAudience
  */
 @Composable
 internal fun PlanExamChoices(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     modifier: Modifier = Modifier,
 ) {

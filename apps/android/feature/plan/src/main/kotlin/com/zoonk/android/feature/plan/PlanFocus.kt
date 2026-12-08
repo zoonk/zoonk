@@ -68,7 +68,7 @@ fun canChooseFocus(plan: Plan): Boolean = planCoverage(plan) != null && focusCho
 /** Main's `ChooseFocusHost` sheet: an exam's Focus test first, or the subjects picked by hand; none picked removes the focus. */
 @Composable
 internal fun ChooseFocusSheet(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     onFocusTest: () -> Unit,
     onDismiss: () -> Unit,
@@ -78,7 +78,7 @@ internal fun ChooseFocusSheet(
 
 @Composable
 internal fun ColumnScope.ChooseFocusBody(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     onFocusTest: () -> Unit,
     onDone: () -> Unit,

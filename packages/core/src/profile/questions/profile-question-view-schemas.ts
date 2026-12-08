@@ -1,9 +1,9 @@
+import { z } from "zod";
 import {
   type ProfileQuestionView,
   type ProfileQuestionsView,
   profileQuestionSchema,
-} from "@zoonk/core/profile/questions/profile-question-contract";
-import { z } from "zod";
+} from "./profile-question-contract";
 
 const profileQuestionViewSchema = z
   .object({

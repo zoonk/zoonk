@@ -36,6 +36,7 @@ import com.zoonk.android.feature.onboarding.setup.PlanBuilding
 import com.zoonk.android.feature.onboarding.setup.PlanNext
 import com.zoonk.android.feature.onboarding.setup.PlanRevealStep
 import com.zoonk.android.feature.onboarding.setup.PlanSoFar
+import com.zoonk.android.feature.onboarding.setup.RevealDoors
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.setup.SetupWaitContext
 import com.zoonk.android.feature.plan.FakePlanApi
@@ -146,6 +147,7 @@ class WarmUpScreenshots {
         val plans = PlanStore(planApi, cache)
         val readingPlanApi = FakePlanApi().apply { shownPlan = planOf(notice = "reading") }
         val readingPlans = PlanStore(readingPlanApi, cache)
+        val store = OnboardingStore(FakeOnboardingApi(), cache, session) { SignInResult.SignedIn }
         var scene by mutableIntStateOf(0)
         var scheduleReady by mutableStateOf(false)
         var noticeRead by mutableStateOf(false)
@@ -169,7 +171,9 @@ class WarmUpScreenshots {
                                             run = MAPPING,
                                             onRetryRun = {},
                                             plans = plans,
+                                            store = store,
                                             navigator = rememberAppNavigator(),
+                                            doors = RevealDoors(),
                                         )
                                     }
 
@@ -186,7 +190,9 @@ class WarmUpScreenshots {
                                                 run = MAPPING,
                                                 onRetryRun = {},
                                                 plans = readingPlans,
+                                                store = store,
                                                 navigator = rememberAppNavigator(),
+                                                doors = RevealDoors(),
                                             )
                                         }
                                     }
