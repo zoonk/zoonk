@@ -38,7 +38,7 @@ function useRebuildState(asked: boolean): RebuildState | null {
   return saved;
 }
 
-function RetryButton({ onRetried }: { onRetried: () => void }) {
+function RetryButton() {
   const { actions } = useTodayScreen();
   const [retrying, startRetry] = useTransition();
   const saveFailed = useChangeSaveFailed();
@@ -49,7 +49,6 @@ function RetryButton({ onRetried }: { onRetried: () => void }) {
 
       startRetry(() => {
         if (started) {
-          onRetried();
           actions.reread();
         } else {
           saveFailed();
@@ -67,15 +66,7 @@ function RetryButton({ onRetried }: { onRetried: () => void }) {
  */
 export function TodayRebuild({ asked = false }: { asked?: boolean }) {
   const words = useRebuildWords();
-  const [retried, setRetried] = useState(false);
-  const state = useRebuildState(asked);
-
-  // A retry shows as preparing at once, until a read says how it's going.
-  if (retried && state !== "failed") {
-    setRetried(false);
-  }
-
-  const shown = retried ? "preparing" : state;
+  const shown = useRebuildState(asked);
 
   if (shown === null) {
     return null;
@@ -102,7 +93,7 @@ export function TodayRebuild({ asked = false }: { asked?: boolean }) {
         {/* Under the words, as Plan's notice has it, so a narrow column never squeezes them. */}
         {shown === "failed" && (
           <span className="mt-2 flex">
-            <RetryButton onRetried={() => setRetried(true)} />
+            <RetryButton />
           </span>
         )}
       </ListRowContent>

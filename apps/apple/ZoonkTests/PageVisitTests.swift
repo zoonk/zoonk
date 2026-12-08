@@ -18,9 +18,10 @@ struct PageVisit {
   /// fails at once.
   init<Page: View>(
     in test: XCTestCase, goal kind: LearnerGoal.Kind, holding: String? = nil,
+    accepting: String? = nil,
     @ViewBuilder page: @escaping () -> Page
   ) async throws {
-    let server = PageServer(holding: holding)
+    let server = PageServer(holding: holding, accepting: accepting)
     let tabs = VisitTabs()
     let clients = APIClientFactory(
       baseURL: URL(string: "https://api.zoonk.test")!, transport: server)
@@ -103,10 +104,12 @@ actor PageServer: ClientTransport {
   private(set) var writes: [String] = []
   private var completedWrites = 0
   private var holding: String?
+  private let accepting: String?
   private var held: TestContinuation<Void>?
 
-  init(holding: String?) {
+  init(holding: String?, accepting: String? = nil) {
     self.holding = holding
+    self.accepting = accepting
   }
 
   func send(
@@ -126,6 +129,14 @@ actor PageServer: ClientTransport {
       await withTestVoidContinuation { continuation in
         held = continuation
       }
+    }
+    if operationID == accepting {
+      return (
+        HTTPResponse(
+          status: .accepted,
+          headerFields: [.contentType: "application/json", .location: "/v1/generations/retry"]),
+        HTTPBody(#"{"generationId":"retry","goalId":"\#(Self.goalID)","kind":"curriculum"}"#)
+      )
     }
     throw APIError.network
   }

@@ -41,8 +41,8 @@ internal fun TodayRebuildRow(
     val saved = state.read.today.rebuild
     val retry = viewModel.rebuildRetry(state.read)
     val pending = retry == RebuildRetryPhase.Pending
-    LaunchedEffect(state.read.noticeVisit(), saved, retry, asked) { viewModel.rebuildRead(state.read) }
-    val failed = saved == Today.Rebuild.FAILED && retry != RebuildRetryPhase.Started
+    LaunchedEffect(state.read.noticeVisit(), saved, asked) { viewModel.rebuildRead(state.read) }
+    val failed = saved == Today.Rebuild.FAILED
     val preparing = !failed && (saved != null || (asked && !viewModel.hasSeenRebuild(state.read)))
 
     if (!failed && !preparing) return

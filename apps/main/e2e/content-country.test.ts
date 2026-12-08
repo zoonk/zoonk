@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
@@ -155,6 +157,68 @@ test.describe("Content country", () => {
 
       await expect(page.getByText("Your new plan is ready.")).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText("Getting your new plan ready")).toBeHidden();
+    });
+  });
+
+  test("Today can retry again when a rebuild fails before its first refresh", async ({
+    browser,
+  }) => {
+    await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
+      const rebuild = await prisma.followUp.create({
+        data: {
+          failedAt: new Date(),
+          input: { goalId: user.goalId },
+          key: user.goalId,
+          kind: "rebuildGoalCurriculum",
+          userId: user.id,
+        },
+      });
+
+      await usageRecordsFixture({
+        costMicros: getDailySpendBudgetMicros("free"),
+        count: 1,
+        kind: "upload",
+        userId: user.id,
+      });
+
+      // Deliver the retry's response after admission has failed, so Today cannot see preparing.
+      let revision = rebuild.revision;
+
+      await page.route(/\/today(?:\?|$)/u, async (route) => {
+        if (route.request().method() !== "POST") {
+          await route.continue();
+          return;
+        }
+
+        const response = await route.fetch();
+        revision += 1;
+
+        await expect
+          .poll(() => prisma.followUp.findUnique({ where: { id: rebuild.id } }))
+          .toMatchObject({ failedAt: expect.any(Date), revision });
+
+        await route.fulfill({ response });
+      });
+
+      await page.goto("/today");
+      const retry = page.getByRole("button", { name: "Try again" });
+
+      const retryAndWait = async (expectedRevision: number) => {
+        const finished = page.waitForResponse(
+          (response) =>
+            response.request().method() === "POST" &&
+            new URL(response.url()).pathname.endsWith("/today"),
+        );
+
+        await retry.click();
+        await finished;
+
+        expect(revision).toBe(expectedRevision);
+        await expect(retry).toBeEnabled();
+      };
+
+      await retryAndWait(rebuild.revision + 1);
+      await retryAndWait(rebuild.revision + 2);
     });
   });
 });

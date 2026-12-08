@@ -295,13 +295,9 @@ class TodayViewModel(
 
     internal fun hasSeenRebuild(read: TodayRead.Day): Boolean = rebuildSeen.value == read.noticeVisit()
 
-    /** A read that doesn't say the rebuild stopped has seen the new run, so the next stop offers Try again. */
     fun rebuildRead(read: TodayRead.Day) {
         if (read.today.rebuild != null) {
             rebuildSeen.send(visit, read.noticeVisit())
-        }
-        if (read.today.rebuild != Today.Rebuild.FAILED && rebuildRetry(read) == RebuildRetryPhase.Started) {
-            rebuildRetry.clear()
         }
     }
 
@@ -314,7 +310,11 @@ class TodayViewModel(
 
         viewModelScope.launch {
             when (plans.retryCountryRebuild(pending.on.goalId)) {
-                is MutationResult.Done -> rebuildRetry.send(started, pending.copy(phase = RebuildRetryPhase.Started))
+                is MutationResult.Done -> {
+                    store.today.refresh()
+                    rebuildRetry.acted(pending)
+                }
+
                 is MutationResult.Failed -> rebuildRetry.send(started, pending.copy(phase = RebuildRetryPhase.Failed))
                 MutationResult.Obsolete -> rebuildRetry.acted(pending)
             }
@@ -584,7 +584,7 @@ data class NoticeVisit(
 
 fun TodayRead.Day.noticeVisit(): NoticeVisit = NoticeVisit(today.goal.id, day.localDate)
 
-internal enum class RebuildRetryPhase { Pending, Started, Failed }
+internal enum class RebuildRetryPhase { Pending, Failed }
 
 private data class RebuildRetry(
     val on: NoticeVisit,

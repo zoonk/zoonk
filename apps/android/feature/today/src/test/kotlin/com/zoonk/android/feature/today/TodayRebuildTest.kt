@@ -36,7 +36,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
 
-/** The new lessons' row follows Today's reads: a retry shows as preparing only until a read sees the new run. */
 @RunWith(AndroidJUnit4::class)
 class TodayRebuildTest {
     @get:Rule
@@ -67,16 +66,30 @@ class TodayRebuildTest {
         today { today }
 
         rule.onNodeWithText(appString(R.string.plan_try_again)).performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.country_rebuild_title)).assertExists()
 
         today = today.copy(rebuild = Today.Rebuild.PREPARING)
         rule.waitForIdle()
+        rule.onNodeWithText(appString(R.string.country_rebuild_title)).assertExists()
+
         today = today.copy(rebuild = Today.Rebuild.FAILED)
         rule.waitForIdle()
 
         rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertExists()
         rule.onNodeWithText(appString(R.string.plan_try_again)).assertExists()
+    }
+
+    @Test
+    fun aRebuildThatStopsBeforeTodaySeesItPreparingCanBeRetriedAgain() {
+        val response = CompletableDeferred<String>()
+        val failed = failedRebuild()
+        today(response) { failed }
+
+        val retry = rule.onNodeWithText(appString(R.string.plan_try_again))
+        retry.performClick()
+        rule.runOnIdle { response.complete("run") }
+
+        rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertExists()
+        retry.assertIsEnabled()
     }
 
     @Test
@@ -136,7 +149,7 @@ class TodayRebuildTest {
             }
         return TodayViewModel(
             StudyOpener(study, study::writeLesson, cache, timeZone = { "UTC" }),
-            TodayStore(FakeTodayApi(emptyList()), cache, scope, timeZone = { "UTC" }),
+            TodayStore(FakeTodayApi(listOf(failedRebuild())), cache, scope, timeZone = { "UTC" }),
             PlanStore(planApi, cache),
             unusedFocusTests(cache),
         )

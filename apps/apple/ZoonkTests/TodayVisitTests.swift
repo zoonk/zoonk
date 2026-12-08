@@ -51,6 +51,34 @@ final class TodayVisitTests: XCTestCase {
     }
   }
 
+  func testARebuildThatStopsBeforeTodaySeesItPreparingCanBeRetriedAgain() async throws {
+    let operation = "createGoalGeneration"
+    var failed = try todayDay(kind: .learn, title: "Biology", status: "onTrack", notice: .rebuild)
+    failed.rebuild = .failed
+    let api = StudyAPIStub(today: .day(failed))
+    let store = TodayStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
+    await store.today.load()
+
+    let visit = try await PageVisit(
+      in: self, goal: .learn, holding: operation, accepting: operation
+    ) {
+      if let day = store.day {
+        TodayDayView(view: day)
+          .environment(store)
+      }
+    }
+    let retry = String(localized: "Try again", table: "Plan")
+    try await visit.activate(retry)
+    try await visit.server.waitForHeldRequest()
+    try await visit.server.release()
+    await store.today.refresh()
+
+    try await visit.activate(retry)
+    try await waitForTestCondition("Today never sent the second retry") {
+      await visit.server.writes.filter { $0 == operation }.count == 2
+    }
+  }
+
   func testReturningWhileKeepStudyingSavesDoesNotSendAnotherChange() async throws {
     let day = try todayDay(kind: .exam, title: "ENEM", status: "pastDate")
     let visit = try await todayVisit(day, goal: .exam, holding: "createPlanChange")

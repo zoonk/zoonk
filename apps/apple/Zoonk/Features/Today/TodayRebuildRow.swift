@@ -4,12 +4,13 @@ import SwiftUI
 /// they're in: being written, or stopped with Try again. Plan says the same in the same words.
 struct TodayRebuildRow: View {
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(TodayStore.self) private var today
 
   let goalID: String
   let rebuild: ContentCountry.Rebuild
   let retry: VisitRequest<Bool>
 
-  private var failed: Bool { rebuild == .failed && retry.outcome != true }
+  private var failed: Bool { rebuild == .failed }
 
   private var retryFailed: Binding<Bool> {
     Binding(
@@ -81,6 +82,10 @@ struct TodayRebuildRow: View {
   }
 
   private func startAgain() {
-    retry.run { await learner.retryRebuild(goalID: goalID) }
+    retry.run {
+      guard await learner.retryRebuild(goalID: goalID) else { return false }
+      await today.today.refresh()
+      return nil
+    }
   }
 }
