@@ -1,9 +1,11 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isWithinSitting } from "../exams/_utils/exam-sittings";
 import { loadGoalDateKind } from "../exams/_utils/goal-date-estimate";
 import { loadNoticeDay } from "../exams/_utils/notice-day";
+import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { prepareNoticeGraphRepair } from "../library/curriculum/exam-graph-repair";
 import { loadLearnerExamCaptionReader } from "../library/exams/words/learner-exam";
@@ -18,7 +20,7 @@ import { NOTICE_SOURCE } from "./plan-change-contract";
 import { withPlanRetry } from "./plan-conflict";
 import { type NoticeDay } from "./plan-view-contract";
 import { toIsoDate } from "./planner/plan-calendar";
-import { planGraphSchema } from "./planner/plan-state";
+import { parsePlanSettings, planGraphSchema } from "./planner/plan-state";
 
 const NOTICE_GOALS_PAGE = 50;
 
@@ -206,6 +208,50 @@ export async function proposeNoticeChange(
   return withPlanRetry(() => proposeForGoal(request));
 }
 
+/**
+ * Whether the notice owes the plan a day it never asked about, read without loading the plan, so a
+ * daily repair with nothing to ask stays cheap.
+ */
+async function isNoticeDayOwed(goalId: string): Promise<boolean> {
+  const [goal, waiting] = await Promise.all([
+    prisma.goal.findUnique({
+      select: {
+        details: true,
+        examBlueprintId: true,
+        id: true,
+        kind: true,
+        plan: { select: { settings: true } },
+        targetDate: true,
+        timezone: true,
+      },
+      where: { id: goalId },
+    }),
+    prisma.planChange.findFirst({
+      select: { id: true },
+      where: {
+        payload: { equals: NOTICE_SOURCE, path: ["source"] },
+        plan: { goalId },
+        status: "proposed",
+      },
+    }),
+  ]);
+
+  if (!goal?.plan || waiting) {
+    return false;
+  }
+
+  const today = getDateInTimeZone({ date: new Date(), timeZone: getAnswerTimeZone({ goal }) });
+
+  const day = await loadNoticeDay({
+    goal,
+    goalDate: goal.targetDate ? toIsoDate(goal.targetDate) : null,
+    noticeDate: parsePlanSettings(goal.plan.settings).noticeDate,
+    today: toIsoDate(today),
+  });
+
+  return day !== null;
+}
+
 export async function repairNoticePlan({
   blueprintId,
   droppedSkillIds,
@@ -244,7 +290,9 @@ export async function repairNoticePlan({
     notice,
   });
 
-  if (movesExamDays || waiting) {
+  // A day a failed run never asked about reaches the plan on the next repair, not only when the
+  // days move again.
+  if (movesExamDays || waiting || (await isNoticeDayOwed(goalId))) {
     await proposeForGoal({ goalId, noticeId });
   }
 }

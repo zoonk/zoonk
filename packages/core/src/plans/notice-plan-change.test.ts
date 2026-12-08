@@ -883,6 +883,44 @@ describe(proposeNoticeChange, () => {
     expect(after.extraSkills?.map((skill) => skill.skillId)).toStrictEqual([strategy.id]);
   });
 
+  it("asks once on a later repair when the notice's day never reached a plan, and not again after Keep mine", async () => {
+    const { blueprint, goal } = await plannedExam({
+      days: ["2020-11-08"],
+      targetDate: "2020-12-20",
+      year: 2020,
+    });
+
+    await prisma.examBlueprint.update({
+      data: {
+        structure: {
+          formats: [],
+          mock: null,
+          rules: [],
+          subjects: [{ citation, name: "Finance", questions: 1, topics: ["Taxes"], weight: 1 }],
+        },
+      },
+      where: { id: blueprint.id },
+    });
+
+    const repair = () =>
+      repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
+
+    await repair();
+    await repair();
+
+    const proposals = await findProposals(goal.id);
+
+    expect(proposals.map((proposal) => proposal.payload)).toMatchObject([
+      { operations: [{ kind: "setNoticeDate", targetDate: "2020-11-08" }], source: "notice" },
+    ]);
+
+    await decide({ changeId: proposals[0]?.id ?? "", goalId: goal.id, status: "declined" });
+    await repair();
+
+    await expect(findProposals(goal.id)).resolves.toStrictEqual([]);
+    await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-20");
+  });
+
   it("lands a waiting legacy graph before replacing it with the exam-day question", async () => {
     const library = await planLibraryFixture({
       skills: [
