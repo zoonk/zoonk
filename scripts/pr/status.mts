@@ -112,7 +112,9 @@ export function prProgress(facts: PrFacts): PrProgress {
     ...(title === null ? [] : [title.replace(/^The /u, "the ").replace(/\.$/u, "")]),
     ...(facts.isDraft ? ["it is still a draft"] : []),
     ...(facts.conflicts
-      ? ["it conflicts with its base branch, so GitHub runs no CI on it: merge the base branch in"]
+      ? [
+          "it conflicts with its base branch. Merge the base in, run focused checks for the conflicting files, and push for CI",
+        ]
       : []),
     ...(facts.closesIssues && !opensWithOutcome(facts.body)
       ? [

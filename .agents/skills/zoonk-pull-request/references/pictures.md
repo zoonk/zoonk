@@ -14,6 +14,4 @@ A harness tool that opens or edits a PR without taking files can't upload pictur
 
 ## After a push
 
-Take the final pictures last: after every code change, the merge of `main` and the AI reviewers' pass on the last push, since any later commit to the app or `packages/` stales them.
-
-A push that changes what draws a picture makes it stale, and `pnpm pr:media check` names the file and commit that did: capture it again, read the changed ones, and pass `pnpm pr:media check` before the body is edited.
+`pnpm pr:media check` names the file and commit when a change by the PR makes a picture stale. Capture it again, read the changed pictures, and pass the check before editing the body.

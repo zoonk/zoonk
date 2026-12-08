@@ -1,4 +1,5 @@
 import { type CaptureItem, buildOf } from "./media.mts";
+import { type PictureChange } from "./picture-diff.mts";
 import { commitIncludes, sha256Text } from "./provenance.mts";
 
 /** Whether `now` draws a screen from the same code as `earlier`, whatever its pixels show. */
@@ -7,13 +8,13 @@ export type SameCode = (earlier: CaptureItem, now: CaptureItem) => Promise<boole
 /**
  * Two builds of one app draw the same code when they're one commit with the same uncommitted changes, or when
  * `now` is a committed descendant of a committed `earlier` that no later change to what draws it
- * outdates (`outdatedBy`, the check's own staleness rule, measured to the checkout's head).
+ * outdates (`outdatedBy`, measured against the checkout's head).
  */
 export function sameCodeSince({
   outdatedBy,
   repository,
 }: {
-  outdatedBy: (item: CaptureItem) => Promise<string | undefined>;
+  outdatedBy: (item: CaptureItem) => Promise<PictureChange | undefined>;
   repository: string;
 }): SameCode {
   return async (earlier, now) => {
