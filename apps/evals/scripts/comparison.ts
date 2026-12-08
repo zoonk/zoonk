@@ -28,6 +28,9 @@ import { comparisonTitle, outcomeText } from "@/lib/comparisons/titles";
 import { parsePastedResult, toOwnerResponse } from "@/lib/read-page/owner-result";
 import { buildReadPages } from "@/lib/read-page/page";
 import z from "zod";
+import { sourcesStamp } from "../../../scripts/pr/provenance.mts";
+
+const REPOSITORY = path.resolve(import.meta.dirname, "../../..");
 
 const usage = `Usage: pnpm --filter evals eval:comparison <command> --task <task> [--id <comparison>] [options]
 
@@ -123,6 +126,7 @@ function unreadPackets(comparison: Comparison): SealedPacket[] {
 }
 
 async function writePages(taskId: string, id: string) {
+  const build = await sourcesStamp({ app: "evals", repository: REPOSITORY });
   const comparison = await loadComparison(taskId, id);
   const packets = unreadPackets(comparison);
 
@@ -132,7 +136,7 @@ async function writePages(taskId: string, id: string) {
   }
 
   const images = await pictures(directory(taskId, id), packets);
-  const pages = buildReadPages({ images, packets, taskId });
+  const pages = buildReadPages({ build, images, packets, taskId });
 
   const out = path.resolve(
     options.out ?? path.join(os.tmpdir(), `blind-read-${randomBytes(4).toString("hex")}`),

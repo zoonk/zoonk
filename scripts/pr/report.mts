@@ -40,7 +40,8 @@ const KINDS = [
   { kind: "pending", label: "Pending: no native capture record yet", summary: "pending" },
   {
     kind: "unknown-build",
-    label: "After picture from an unknown build: serve this checkout with pnpm start and retake",
+    label:
+      "After picture from an unknown build: serve this checkout with pnpm start, or write the page again with its command, and retake",
     summary: "from an unknown build",
   },
   {

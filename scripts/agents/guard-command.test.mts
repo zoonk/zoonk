@@ -1,5 +1,9 @@
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
 import { expect, test } from "vitest";
 import { blockedReason } from "./guard-command.mts";
+
+const GUARD = join(import.meta.dirname, "guard-command.mts");
 
 test.each([
   "git add -A",
@@ -45,4 +49,27 @@ test.each([
   "pgrep -f playground",
 ])("allows %s", (command) => {
   expect(blockedReason(command)).toBeNull();
+});
+
+// The payload Codex's PreToolUse hook sends (`.codex/hooks.json`); Claude Code's carries the same field.
+test.each([
+  ["git -C /tmp push --force", 2],
+  ['git commit -m "msg" --amend', 2],
+  ["git status", 0],
+])("answers a Codex hook call for %s with exit %i", (command, status) => {
+  const payload = {
+    cwd: "/tmp",
+    hook_event_name: "PreToolUse",
+    session_id: "session",
+    tool_input: { command },
+    tool_name: "Bash",
+  };
+
+  const result = spawnSync(process.execPath, [GUARD], {
+    encoding: "utf8",
+    input: JSON.stringify(payload),
+  });
+
+  expect(result.status).toBe(status);
+  expect(result.stderr.startsWith("Blocked")).toBe(status === 2);
 });

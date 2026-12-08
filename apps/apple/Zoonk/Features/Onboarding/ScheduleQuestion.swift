@@ -386,6 +386,7 @@ struct ScheduleQuestion: View {
     }
     .typeStyle(.body)
     .buttonStyle(.borderless)
+    .layoutCellControl("link")
   }
 
   private func dateLinkLabel(dated: Bool) -> Text {
@@ -413,23 +414,22 @@ struct ScheduleQuestion: View {
       }
 
       if studiesOnWeekends {
-        Toggle(
+        SettingToggle(
           isOn: Binding(
             get: { weekendOn },
             set: { on in
               weekendOn = on
               weekendPicked = nil
-            })
-        ) {
-          Text(
+            }),
+          title: Text(
             "Different time on weekends", tableName: "Onboarding",
-            comment: "Switch giving Saturday and Sunday their own study time")
-        }
+            comment: "Switch giving Saturday and Sunday their own study time"))
       }
 
       if studiesOnWeekends, weekendOn {
         let current = weekendPicked ?? shown.minutes
 
+        // A row title, as the switch's above it.
         Picker(selection: Binding(get: { current }, set: { weekendPicked = $0 })) {
           ForEach(ScheduleTime.dailyTimes(timeChoices.map(\.minutes), with: current), id: \.self) {
             time in
@@ -438,8 +438,10 @@ struct ScheduleQuestion: View {
           }
         } label: {
           Text("Weekend time", tableName: "Onboarding")
+            .typeStyle(.rowTitle)
         }
         .pickerStyle(.menu)
+        .layoutCellControl("picker")
       }
     } header: {
       SectionTitle(

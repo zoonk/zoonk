@@ -1,5 +1,9 @@
 {
-  "compilerOptions": { "paths": { "@/*": ["./src/*"] }, "jsx": "react-jsx" },
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "paths": { "@/*": ["./src/*"] },
+    "jsx": "react-jsx"
+  },
   "exclude": ["node_modules"],
   "extends": "@zoonk/tsconfig/base.json",
   "include": ["**/*.ts", "**/*.mts"]

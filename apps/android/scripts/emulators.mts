@@ -39,6 +39,11 @@ export function getAndroidSdkDirectory(): string {
     : path.join(homedir(), "Android", "Sdk");
 }
 
+/** The SDK's own adb, which a default macOS shell doesn't have on `PATH`. */
+export function getAdbPath(sdk = getAndroidSdkDirectory()): string {
+  return path.join(sdk, "platform-tools", platform() === "win32" ? "adb.exe" : "adb");
+}
+
 export function parseConnectedEmulator(line: string): { serial: string }[] {
   const [serial] = line.trim().split(/\s+/u);
   return serial?.startsWith("emulator-") ? [{ serial }] : [];
@@ -142,11 +147,7 @@ export function shutDownIdleEmulators({
   dryRun: boolean;
   report: (line: string) => void;
 }): void {
-  const adb = path.join(
-    getAndroidSdkDirectory(),
-    "platform-tools",
-    platform() === "win32" ? "adb.exe" : "adb",
-  );
+  const adb = getAdbPath();
 
   if (!existsSync(adb)) {
     return;

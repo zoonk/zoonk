@@ -129,13 +129,16 @@ async function runQueue(): Promise<void> {
 
   if (command) {
     const pnpm = getPnpmCommand(process.env);
+    // These say how this queue was launched, so a queued step inside the job (a Makefile's) can't
+    // mistake them for its own launch and run from this one's folder.
+    const { INIT_CWD: _initCwd, npm_lifecycle_event: _event, ...environment } = process.env;
 
     applyCommandExit(
       await runForegroundCommand({
         args: [...pnpm.args, "exec", command, ...args],
         command: pnpm.command,
         currentDirectory: getQueuedCommandDirectory(process.env, process.cwd()),
-        environment: { ...process.env, ...turn?.environment },
+        environment: { ...environment, ...turn?.environment },
       }),
     );
   }

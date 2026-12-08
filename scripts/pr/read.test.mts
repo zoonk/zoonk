@@ -14,6 +14,7 @@ import {
   registerItems,
 } from "./media.mts";
 import { parseFindings, recordReads } from "./read.mts";
+import { readFolder } from "./retake-answers.mts";
 
 /** The reader's sort, made after its blind pass. */
 const SORTED = { before: false, misleads: false, rule: "E9" };
@@ -247,6 +248,13 @@ describe("recording a read", () => {
       recordReads({ answers, by: "another reader", entries: [], root }),
       /already had their fix, so no change fixed these findings: hidden-1@after\/first\.png/u,
     );
+  });
+
+  it("names the working form when several ids follow one --gone or --still", () => {
+    const folder = mkdtempSync(join(tmpdir(), "pr-media-folder-"));
+    assert.equal(readFolder([folder]), folder);
+    assert.throws(() => readFolder(["7d6f2248", folder]), /--gone <id> --gone <id>/u);
+    assert.throws(() => readFolder(["7d6f2248"]), /not 7d6f2248\. Give each id its own flag/u);
   });
 
   it("keeps a picture's read and findings when it is registered again", async () => {
