@@ -2,7 +2,7 @@
   "modelId": "google/gemini-3.8-flash",
   "results": [
     {
-      "outputHash": "e18ff8d8f1b6838efb2125b750aeb2ad4d9e37cd6fb069917d3cbf11636cc119",
+      "outputHash": "3aefa8072d06808848023dd7b050631c775dbaffc1144e685deaaa0f292e7070",
       "steps": [
         {
           "conclusion": "source https://base.garant.ru/57070031/",
@@ -50,7 +50,7 @@
       }
     },
     {
-      "outputHash": "0fc31cecbde1d82a4587a86c9653ce7c3d2461041fa7a54574e0a25330284d16",
+      "outputHash": "33047b6cb62dd6cc8c187939172960dd3d5f3880dc00ae1654eba47d50e4a559",
       "steps": [
         {
           "conclusion": "source https://base.garant.ru/57070031/",
@@ -98,7 +98,7 @@
       }
     },
     {
-      "outputHash": "3f2aac4cf2fddb5ec1e336e4964dfc467440d8aaa0a914ee42b38c700ec77f3f",
+      "outputHash": "76319e19a65cb2276a07d40f9f7ac62a29fb8c2ff92aa00a2daf476b5148122c",
       "steps": [
         {
           "conclusion": "None",
@@ -137,7 +137,7 @@
       }
     },
     {
-      "outputHash": "d4f5736d95fd1e339dcdd060ff050cfed253c6ea2a4ced999ee1f84cd7de0ca9",
+      "outputHash": "a73e69d17dffe1405586dccacf768181f794b08f1cd54bd541e2427abe67792f",
       "steps": [
         {
           "conclusion": "None",
@@ -176,7 +176,7 @@
       }
     },
     {
-      "outputHash": "635aa3c6df09bdb8bb09757dfee11baf64ac83157ded62e84dcdf0683d95e199",
+      "outputHash": "a52a6478369f99412bcfa74739380ff0118f170743de62d4b52e2f2abc80407e",
       "steps": [
         {
           "conclusion": "None",
@@ -219,22 +219,22 @@
       }
     },
     {
-      "outputHash": "b8ee7f6d886cb6116d4d00ecbf3c1ca671a7dac3e29c8c600e1e914ddd3ab5fe",
+      "outputHash": "0ec4d74771299800e0a35fb55e865454b2ae2b697a2ef815231db980c90f8000",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "The app's own download of https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/orientacoes/cronograma doesn't state the days as quoted",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "None",
+          "conclusion": "The app's own download of https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/orientacoes/cronograma doesn't state the days as quoted",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "None",
+          "conclusion": "The app's own download of https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/orientacoes/cronograma doesn't state the days as quoted",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {
@@ -262,7 +262,7 @@
       }
     },
     {
-      "outputHash": "5888ed603c84d1bbcdf8bc03fa7da42d77c03a1abb0bb7d07b2d00700e255ec2",
+      "outputHash": "0d6043b2e7c1ac6a3cd404c938cb568ea00d8846bcc42b860cba994c9ec11e92",
       "steps": [
         {
           "conclusion": "None",
@@ -302,7 +302,7 @@
       }
     },
     {
-      "outputHash": "2e3fe39e18976a3fb73b8d9f69d3f83b4938fbd4332535d2149005eed0d923a4",
+      "outputHash": "8cd987292acad7780e317c03e75f9af5f349e984cba95e654fbb22043dfe67fb",
       "steps": [
         {
           "conclusion": "None",
@@ -342,22 +342,22 @@
       }
     },
     {
-      "outputHash": "d9a3353f7e2b3bdd7a923aedaa750f7c4254f20fcd353eb87804f7d34b47a1c2",
+      "outputHash": "9e7d1d6233b02ec7372fa4050e9e47fc193be6e4933393b8f4dc88bbbd6e1508",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "The app's own download of https://satsuite.collegeboard.org/sat/dates-deadlines doesn't state the days as quoted",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "None",
+          "conclusion": "The app's own download of https://satsuite.collegeboard.org/sat/dates-deadlines doesn't state the days as quoted",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "None",
+          "conclusion": "The app's own download of https://satsuite.collegeboard.org/sat/dates-deadlines doesn't state the days as quoted",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {
@@ -381,22 +381,22 @@
       }
     },
     {
-      "outputHash": "ba4ba55637acbf054f182f43dd42aad84ca202af52a85368c3da0ff2a5342c7b",
+      "outputHash": "88eb936f80bdbc8842a2b10d3f995ec6d0e781a041e431726aed940c3b7fde3a",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "The app's own download of https://satsuite.collegeboard.org/sat/dates-deadlines doesn't state the days as quoted",
           "kind": "majorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "None",
+          "conclusion": "The app's own download of https://satsuite.collegeboard.org/sat/dates-deadlines doesn't state the days as quoted",
           "kind": "minorErrors",
-          "score": 10
+          "score": 6
         },
         {
-          "conclusion": "None",
+          "conclusion": "The app's own download of https://satsuite.collegeboard.org/sat/dates-deadlines doesn't state the days as quoted",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 6
         }
       ],
       "testCase": {

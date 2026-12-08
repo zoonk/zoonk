@@ -6,8 +6,13 @@ import {
   type FindExamDaysParams,
   findExamDays,
 } from "@zoonk/ai/tasks/research/find-exam-days";
-import { quotesExamDay } from "@zoonk/core/library/exams/exam-days-check";
+import { quotesExamDay, toStatedExamDays } from "@zoonk/core/library/exams/exam-days-check";
+import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
+import { parseDocument } from "@zoonk/core/library/sources/parse-document";
+import { readPage } from "@zoonk/core/library/sources/read-page";
 import { TEST_CASES } from "./test-cases";
+
+export type FindExamDaysInput = Omit<FindExamDaysParams, "readPage">;
 
 export type FindExamDaysExpected = {
   /** The months (YYYY-MM) the first day may fall in, when the case knows them. */
@@ -27,6 +32,57 @@ function parseOutput(output: string): ExamDaysFinding | null {
 function isOnDomain({ domains, url }: { domains: string[]; url: string }): boolean {
   const hostname = URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : "";
   return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+}
+
+/**
+ * The document's text as the app stores it, which is what it checks each day's quote against, or
+ * null when it couldn't be downloaded. A document with no text reads as empty.
+ */
+async function readSource(url: string): Promise<string | null> {
+  try {
+    const fetched = await fetchDocument(url);
+
+    const parsed = await parseDocument({
+      bytes: fetched.bytes,
+      charset: fetched.charset,
+      contentType: fetched.contentType,
+      topic: "exam",
+    });
+
+    return parsed.text ?? "";
+  } catch {
+    return null;
+  }
+}
+
+/** Null when this machine can't download the document, which some governments' sites refuse abroad. */
+async function isStoredAsFound({
+  found,
+  language,
+  today,
+  year,
+}: {
+  found: Exclude<ExamDaysFinding, { status: "unknown" }>;
+  language: string;
+  today: string;
+  year: number | null;
+}): Promise<boolean | null> {
+  const text = await readSource(found.source.url);
+
+  if (text === null) {
+    return null;
+  }
+
+  const stated = toStatedExamDays({
+    edition: { year },
+    finding: found,
+    language,
+    now: new Date(`${today}T12:00:00.000Z`),
+    sourceId: "eval",
+    text,
+  });
+
+  return stated !== null;
 }
 
 function findProblems({
@@ -61,7 +117,7 @@ function findProblems({
   ].filter((problem) => typeof problem === "string");
 }
 
-const scoreExamDays: TaskScorer<FindExamDaysExpected> = ({ output, testCase }) => {
+const scoreExamDays: TaskScorer<FindExamDaysExpected> = async ({ output, testCase }) => {
   const found = parseOutput(output);
   const { expected, userInput } = testCase;
   const language = typeof userInput.language === "string" ? userInput.language : "en";
@@ -85,15 +141,30 @@ const scoreExamDays: TaskScorer<FindExamDaysExpected> = ({ output, testCase }) =
 
   const problems = findProblems({ expected, found, language, today, year });
 
-  return problems.length === 0
-    ? createFixedScore({ conclusion: "None", score: 10 })
-    : createFixedScore({ conclusion: problems.join("; "), score: 6 });
+  if (problems.length > 0) {
+    return createFixedScore({ conclusion: problems.join("; "), score: 6 });
+  }
+
+  const stored = await isStoredAsFound({ found, language, today, year });
+
+  if (stored === false) {
+    return createFixedScore({
+      conclusion: `The app's own download of ${found.source.url} doesn't state the days as quoted`,
+      score: 6,
+    });
+  }
+
+  return createFixedScore({
+    conclusion:
+      stored === null ? `None, but ${found.source.url} couldn't be downloaded here` : "None",
+    score: 10,
+  });
 };
 
-export const findExamDaysTask: Task<FindExamDaysParams, ExamDaysFinding, FindExamDaysExpected> = {
+export const findExamDaysTask: Task<FindExamDaysInput, ExamDaysFinding, FindExamDaysExpected> = {
   description:
     "Find the exam days an official document states for a shared exam: the edition's own, a draft of them, or the last sitting's to estimate from",
-  generate: findExamDays,
+  generate: (input) => findExamDays({ ...input, readPage }),
   id: "find-exam-days",
   latencyBudget: { p50: 30, p95: 60 },
   name: "Find exam days",
