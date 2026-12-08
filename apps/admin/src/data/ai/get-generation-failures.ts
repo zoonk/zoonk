@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { ABANDONED_ANSWER_MS } from "@zoonk/core/lesson-questions/answer-status";
 import { prisma, sql } from "@zoonk/db";
 
 export const STUCK_RUNNING_MINUTES = 60;
@@ -28,6 +29,12 @@ export type GenerationFailure = {
 const stuckBeforeSql = sql`(NOW() AT TIME ZONE 'UTC') - make_interval(mins => ${STUCK_RUNNING_MINUTES}::int)`;
 const failedLessonContentSql = sql`content_status = 'failed' AND set_aside_at IS NULL`;
 
+/**
+ * A buddy answer has no stuck state: one still running past its deadline was cut off with its
+ * function, and learners already see it as failed.
+ */
+const failedLessonQuestionSql = sql`(status = 'failed' OR (status = 'running' AND updated_at < (NOW() AT TIME ZONE 'UTC') - make_interval(secs => ${ABANDONED_ANSWER_MS / 1000}::double precision)))`;
+
 function countFailures() {
   return prisma.$queryRaw<WorkflowCountRow[]>`
     SELECT 1 AS position, 'lessonContent' AS workflow,
@@ -47,8 +54,8 @@ function countFailures() {
       COUNT(*) FILTER (WHERE outline_status = 'running' AND updated_at < ${stuckBeforeSql})
     FROM courses
     UNION ALL SELECT 5, 'lessonQuestion',
-      COUNT(*) FILTER (WHERE status = 'failed'),
-      COUNT(*) FILTER (WHERE status = 'running' AND updated_at < ${stuckBeforeSql})
+      COUNT(*) FILTER (WHERE ${failedLessonQuestionSql}),
+      0
     FROM lesson_questions
     ORDER BY position
   `;
@@ -75,9 +82,9 @@ function listLatestFailures() {
     FROM courses
     WHERE outline_status = 'failed' OR (outline_status = 'running' AND updated_at < ${stuckBeforeSql})
     ORDER BY updated_at DESC LIMIT ${limit})
-    UNION ALL (SELECT 'lessonQuestion', id, question, NULL::uuid, status::text, updated_at
+    UNION ALL (SELECT 'lessonQuestion', id, question, NULL::uuid, 'failed', updated_at
     FROM lesson_questions
-    WHERE status = 'failed' OR (status = 'running' AND updated_at < ${stuckBeforeSql})
+    WHERE ${failedLessonQuestionSql}
     ORDER BY updated_at DESC LIMIT ${limit})
   `;
 }

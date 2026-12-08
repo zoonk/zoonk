@@ -4,26 +4,35 @@ import { AdminUserCell } from "@/components/admin-user-cell";
 import { StateMark } from "@/components/state-mark";
 import { type ListedLessonQuestion } from "@/data/questions/list-lesson-questions";
 import { formatDate } from "@/lib/format";
-import { getAdminQuestionLessonContext } from "@/lib/lesson-question";
+import { getAdminQuestionContextLabel, getAdminQuestionPlace } from "@/lib/lesson-question";
 import { TableCell } from "@zoonk/ui/components/table";
 import { markdownToPlainText } from "@zoonk/utils/markdown-text";
 
-/** The course over the lesson the question was asked in. */
-function QuestionLessonCell({ question }: { question: ListedLessonQuestion }) {
-  const context = getAdminQuestionLessonContext(question.thread);
+/** The course over the lesson, or the goal or chapter, the question was asked in. */
+function QuestionPlaceCell({ question }: { question: ListedLessonQuestion }) {
+  const place = getAdminQuestionPlace(question);
 
-  if (!context) {
-    return <span className="text-faint">Lesson removed</span>;
+  if (!place.title) {
+    return <span className="text-faint">{place.label} removed</span>;
+  }
+
+  if (place.label === "Lesson") {
+    return (
+      <>
+        <span className="text-foreground block truncate">{place.course?.title ?? place.title}</span>
+        {place.course ? <span className="block truncate text-xs">{place.title}</span> : null}
+      </>
+    );
   }
 
   return (
     <>
       <span className="text-foreground block truncate">
-        {context.course?.title ?? context.lessonLabel}
+        {place.label === "Practice question" ? place.label : place.title}
       </span>
-      {context.course ? (
-        <span className="block truncate text-xs">{context.lessonLabel}</span>
-      ) : null}
+      <span className="block truncate text-xs">
+        {getAdminQuestionContextLabel({ contextKind: question.contextKind, stepNumber: null })}
+      </span>
     </>
   );
 }
@@ -52,7 +61,7 @@ export function QuestionRow({ question }: { question: ListedLessonQuestion }) {
       />
       <AdminUserCell opensRow={false} user={user} userId={user.id} />
       <TableCell>
-        <QuestionLessonCell question={question} />
+        <QuestionPlaceCell question={question} />
       </TableCell>
       <TableCell>
         <QuestionAskedCell question={question} />

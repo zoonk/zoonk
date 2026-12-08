@@ -290,6 +290,7 @@
     "./lesson-player/start-library-lesson": "./src/lesson-player/start-library-lesson.ts",
     "./lesson-player/update-lesson-clock": "./src/lesson-player/update-lesson-clock.ts",
     "./lesson-questions/answer-lifecycle": "./src/lesson-questions/answer-lifecycle.ts",
+    "./lesson-questions/answer-status": "./src/lesson-questions/answer-status.ts",
     "./lesson-questions/contract": "./src/lesson-questions/contract.ts",
     "./lesson-questions/create-lesson-question": "./src/lesson-questions/create-lesson-question.ts",
     "./lesson-questions/get-buddy-conversation-goal": "./src/lesson-questions/get-buddy-conversation-goal.ts",
