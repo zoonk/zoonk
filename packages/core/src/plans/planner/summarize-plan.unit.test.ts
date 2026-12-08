@@ -60,4 +60,35 @@ describe(summarizePlan, () => {
       { endDate: "2026-11-20", name: "Job search", startDate: "2026-11-01" },
     ]);
   });
+
+  it("never dates a phase, the plan's end or a phase's time by lessons it set aside", () => {
+    const graph = parsePlanGraph({
+      phases: [
+        { milestone: null, name: "A1" },
+        { milestone: null, name: "A2" },
+        { milestone: null, name: "B1" },
+      ],
+    });
+
+    const { estimate, phases } = summarizePlan({
+      graph,
+      items: [
+        lesson({ day: "2026-12-07", phase: 0 }),
+        lesson({ day: "2026-12-20", phase: 0 }),
+        lesson({ day: "2026-12-05", phase: 2, status: "skipped" }),
+        lesson({ day: "2026-12-28", phase: 2, status: "skipped" }),
+      ],
+      scheduleStart: fromIsoDate("2026-12-07"),
+      windows: [],
+    });
+
+    expect(phases.map(({ endDate, startDate }) => ({ endDate, startDate }))).toStrictEqual([
+      { endDate: "2026-12-20", startDate: "2026-12-07" },
+      { endDate: null, startDate: null },
+      { endDate: null, startDate: null },
+    ]);
+
+    expect(estimate.endDate).toStrictEqual(fromIsoDate("2026-12-20"));
+    expect(phases.map(({ minutes }) => minutes)).toStrictEqual([20, 0, 0]);
+  });
 });
