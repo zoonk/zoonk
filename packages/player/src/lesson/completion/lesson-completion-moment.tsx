@@ -39,33 +39,37 @@ function useNextLabel(): string {
   return useNextLessonHref() ? t("Next lesson") : t("Continue");
 }
 
-/** The way out of a lesson's end: back to where it was opened from, and on to the next lesson. */
-function CompletionLinks() {
+function ChapterLink() {
   const t = useExtracted();
   const { linkComponent: LinkComponent, routes } = useLessonPlayerConfig();
+  const nextLessonHref = useNextLessonHref();
+
+  return (
+    nextLessonHref && (
+      <LinkComponent
+        className={cn(
+          buttonVariants({ size: "xl", variant: "outline" }),
+          TASK_WRAPPING_ACTION_CLASS,
+        )}
+        href={routes.exit}
+      >
+        <TaskActionLabel>
+          {routes.exitTo === "unit" ? t("Back to unit") : t("Back to chapter")}
+        </TaskActionLabel>
+      </LinkComponent>
+    )
+  );
+}
+
+function NextLessonLink() {
+  const { linkComponent, routes } = useLessonPlayerConfig();
   const nextLessonHref = useNextLessonHref();
   const next = useNextLabel();
 
   return (
-    <>
-      {nextLessonHref && (
-        <LinkComponent
-          className={cn(
-            buttonVariants({ size: "xl", variant: "outline" }),
-            TASK_WRAPPING_ACTION_CLASS,
-          )}
-          href={routes.exit}
-        >
-          <TaskActionLabel>
-            {routes.exitTo === "unit" ? t("Back to unit") : t("Back to chapter")}
-          </TaskActionLabel>
-        </LinkComponent>
-      )}
-
-      <EnterLink href={nextLessonHref ?? routes.exit} link={LinkComponent}>
-        <TaskActionLabel>{next}</TaskActionLabel>
-      </EnterLink>
-    </>
+    <EnterLink href={nextLessonHref ?? routes.exit} link={linkComponent}>
+      <TaskActionLabel>{next}</TaskActionLabel>
+    </EnterLink>
   );
 }
 
@@ -90,9 +94,11 @@ function EndBar({
 
   return (
     <TaskActionBar>
-      <QuestionActions>
-        <QuestionBack disabled={!back} onClick={back ?? undefined} />
-        <CompletionLinks />
+      <QuestionActions
+        back={<QuestionBack disabled={!back} onClick={back ?? undefined} />}
+        secondary={<ChapterLink />}
+      >
+        <NextLessonLink />
       </QuestionActions>
     </TaskActionBar>
   );
@@ -203,7 +209,8 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
       }}
       headerEnd={props.menu}
       hosted
-      lastActions={<CompletionLinks />}
+      lastActions={<NextLessonLink />}
+      lastSecondAction={<ChapterLink />}
       link={LinkComponent}
       live
       openingSound={false}

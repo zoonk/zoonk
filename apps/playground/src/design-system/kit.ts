@@ -165,7 +165,7 @@ export const KIT_PIECES = [
       { id: "long", label: "Long words" },
     ],
     summary:
-      "A step's quiet second choice: an outline button in the bar before the main action, never a text link under the bar.",
+      "A quiet choice gets its own line above the main action on a phone when the bar also has an icon control. Two labeled actions can share a row.",
     title: "The bar's second choice",
   },
   {

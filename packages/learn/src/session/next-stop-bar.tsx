@@ -151,7 +151,7 @@ function MainPlace({
   limit,
   start,
   state,
-  waitsForLesson,
+  quiz,
 }: {
   actions: NextStopActions;
   alternative: DayStep | null;
@@ -160,10 +160,8 @@ function MainPlace({
   limit: LessonLimit | null;
   start: ReturnType<typeof useStartState>;
   state: "failed" | "ready" | "waiting";
-  waitsForLesson: boolean;
+  quiz: React.ReactNode;
 }) {
-  const { slotShown } = useWaitScreen();
-
   if (limit) {
     return <LimitMainLink limit={limit} />;
   }
@@ -181,12 +179,7 @@ function MainPlace({
     );
   }
 
-  return (
-    <>
-      {waitsForLesson && slotShown && <WaitSlot enterKey={!alternative} />}
-      {alternative && <AlternativeButton actions={actions} alternative={alternative} />}
-    </>
-  );
+  return alternative ? <AlternativeButton actions={actions} alternative={alternative} /> : quiz;
 }
 
 /**
@@ -224,6 +217,12 @@ export function NextStopActionBar({
     tap,
   });
 
+  const { slotShown } = useWaitScreen();
+
+  const quiz = state === "waiting" && !limit && !notWritten && slotShown && (
+    <WaitSlot enterKey={!alternative} />
+  );
+
   const hasNote = start.failed || stopDay.failed || start.wait !== "none";
 
   return (
@@ -234,9 +233,11 @@ export function NextStopActionBar({
         )
       }
     >
-      <QuestionActions>
-        {story?.back && <QuestionBack onClick={story.back} />}
-
+      <QuestionActions
+        back={story?.back && <QuestionBack onClick={story.back} />}
+        secondary={alternative && quiz}
+        stackSecondary
+      >
         <MainPlace
           actions={actions}
           alternative={alternative}
@@ -245,7 +246,7 @@ export function NextStopActionBar({
           limit={limit}
           start={start}
           state={state}
-          waitsForLesson={!notWritten}
+          quiz={quiz}
         />
       </QuestionActions>
     </TaskActionBar>

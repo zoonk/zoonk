@@ -19,7 +19,6 @@ import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
 import { TaskMainButton } from "../shell/task-frame";
 import { type MockPlanOfferOutcome, useMockScreen } from "./mock-context";
-import { BAR_SECOND_ACTION_CLASS } from "./mock-result-actions";
 import { PreparationMeter, PreparationReadout } from "./mock-result-preparation";
 
 type Answer = { outcome: MockPlanOfferOutcome } | { declined: true } | { failed: true };
@@ -197,7 +196,6 @@ export function MockPlanDecline({ change }: { change: OpenPlanChange }) {
 
   return (
     <Button
-      className={BAR_SECOND_ACTION_CLASS}
       disabled={change.isPending}
       focusableWhenDisabled
       onClick={change.decline}

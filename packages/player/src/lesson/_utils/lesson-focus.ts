@@ -8,7 +8,7 @@ export const LESSON_CONTENT_ID = "lesson-content";
 
 export const LESSON_PRIMARY_ID = "lesson-primary-action";
 
-export const LESSON_BACK_ID = "lesson-back-action";
+const LESSON_BACK = "[data-lesson-back]";
 
 /** The main action again, as the foot of Explain's sheet draws it over the bar's. */
 export const LESSON_EXPLAIN_PRIMARY_ID = "lesson-explain-primary-action";
@@ -83,14 +83,14 @@ export function updateKeepingFocus(
 }
 
 /** Each screen has its own action bar, so a turn takes away the control that had focus. */
-function getFocusAfterTurn(controlId: string): HTMLElement | null {
+function getFocusAfterTurn(fromBack: boolean): HTMLElement | null {
   const focused = document.activeElement;
 
   if (focused && focused !== document.body && isRendered(focused)) {
     return null;
   }
 
-  const back = controlId === LESSON_BACK_ID ? getShown(LESSON_BACK_ID) : null;
+  const back = fromBack ? queryShown(LESSON_BACK) : null;
   const primary = getShown(LESSON_PRIMARY_ID);
   const focusable = primary && !primary.matches(":disabled") ? primary : null;
 
@@ -102,15 +102,16 @@ function getFocusAfterTurn(controlId: string): HTMLElement | null {
 }
 
 export function pressKeepingFocus(event: Press, press: () => void): void {
-  const { id } = event.currentTarget;
-  updateKeepingFocus(event, press, () => getFocusAfterTurn(id));
+  const fromBack = event.currentTarget.matches(LESSON_BACK);
+  updateKeepingFocus(event, press, () => getFocusAfterTurn(fromBack));
 }
 
 export function turnKeepingFocus(turn: () => void): void {
-  const id = document.activeElement?.id ?? "";
+  const active = document.activeElement;
+  const fromBack = active?.matches(LESSON_BACK) ?? false;
 
-  if (id === LESSON_BACK_ID || id === LESSON_PRIMARY_ID) {
-    updateThenFocus(turn, () => getFocusAfterTurn(id));
+  if (fromBack || active?.id === LESSON_PRIMARY_ID) {
+    updateThenFocus(turn, () => getFocusAfterTurn(fromBack));
     return;
   }
 

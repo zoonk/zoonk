@@ -2,7 +2,6 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { type MicrophoneProblem } from "@zoonk/ui/hooks/use-voice-recorder";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type CallLimit, useLiveLimit } from "../../_components/help-limit-notice";
 import { TaskActions } from "../../_components/task-layout";
@@ -111,20 +110,22 @@ function DroppedCallActions({
     takeover: { label: copy.takeover, onClick: onTakeover },
   }[retry];
 
-  const crowded = retry !== "callAgain";
-
   return (
-    <TaskActions className={cn(crowded && "max-lg:flex-col max-lg:items-stretch")}>
-      <Button className="shrink-0" onClick={onEnd} size="lg" variant="outline">
-        {t("End call")}
-      </Button>
-
-      {retry === "microphone" && (
-        <Button className="shrink-0" onClick={() => onStart(null)} size="lg" variant="outline">
-          {t("Try again")}
-        </Button>
-      )}
-
+    <TaskActions
+      secondary={
+        <>
+          <Button className="shrink-0" onClick={onEnd} size="lg" variant="outline">
+            {t("End call")}
+          </Button>
+          {retry === "microphone" && (
+            <Button className="shrink-0" onClick={() => onStart(null)} size="lg" variant="outline">
+              {t("Try again")}
+            </Button>
+          )}
+        </>
+      }
+      stackSecondary
+    >
       <TaskMainButton onClick={main.onClick}>{main.label}</TaskMainButton>
     </TaskActions>
   );

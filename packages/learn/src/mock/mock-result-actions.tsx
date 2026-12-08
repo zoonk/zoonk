@@ -1,15 +1,11 @@
 "use client";
 
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { LearnLink } from "../learn-link";
 import { TaskMainLink } from "../shell/task-frame";
 import { useMockScreen } from "./mock-context";
 import { getPracticedMock } from "./practiced-mock";
-
-/** On a phone the bar's second action takes the line above the main one and the way back. */
-export const BAR_SECOND_ACTION_CLASS = "shrink-0 max-lg:basis-full";
 
 function usePracticedMock(): string | null {
   return getPracticedMock(useMockScreen().runner.view);
@@ -49,10 +45,7 @@ export function MockResultContinue() {
   }
 
   return (
-    <LearnLink
-      className={cn(buttonVariants({ size: "xl", variant: "outline" }), BAR_SECOND_ACTION_CLASS)}
-      href={hrefs.continue}
-    >
+    <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={hrefs.continue}>
       {t("Continue")}
     </LearnLink>
   );

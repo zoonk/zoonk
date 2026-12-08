@@ -85,6 +85,7 @@ export function BeatBar({
   failed,
   lastActions,
   lastNote,
+  lastSecondAction,
   link: Link = LearnLink,
   onBack,
   onChoose,
@@ -98,6 +99,7 @@ export function BeatBar({
   failed: boolean;
   lastActions: React.ReactNode;
   lastNote: React.ReactNode;
+  lastSecondAction: React.ReactNode;
   link?: StoryLink;
   onBack: () => void;
   /** A glasses screen's choice: worn, or left for now. */
@@ -117,29 +119,37 @@ export function BeatBar({
 
   return (
     <TaskActionBar note={barNote({ failed, glassesFailed: glasses?.failed, lastNote })}>
-      <QuestionActions>
-        <QuestionBack disabled={!canGoBack || glasses?.isPending} onClick={onBack} />
+      <QuestionActions
+        back={<QuestionBack disabled={!canGoBack || glasses?.isPending} onClick={onBack} />}
+        secondary={
+          <>
+            {glasses && (
+              <QuestionSecondAction
+                disabled={glasses.isPending}
+                onClick={() => {
+                  onChoose?.(false);
+                  leave();
+                }}
+              >
+                {t("Not now")}
+              </QuestionSecondAction>
+            )}
 
-        {glasses && (
-          <QuestionSecondAction
-            disabled={glasses.isPending}
-            onClick={() => {
-              onChoose?.(false);
-              leave();
-            }}
-          >
-            {t("Not now")}
-          </QuestionSecondAction>
-        )}
+            {secondAction}
 
-        {secondAction}
+            {beat.kind === "certificate" && host && (
+              <Link className={SECOND_LINK_CLASS} href={host.certificatePath(beat.code)}>
+                {t({
+                  description: "Opens the certificate the learner just earned.",
+                  message: "View",
+                })}
+              </Link>
+            )}
 
-        {beat.kind === "certificate" && host && (
-          <Link className={SECOND_LINK_CLASS} href={host.certificatePath(beat.code)}>
-            {t({ description: "Opens the certificate the learner just earned.", message: "View" })}
-          </Link>
-        )}
-
+            {!glasses && lastSecondAction}
+          </>
+        }
+      >
         {lastActions && !glasses ? (
           lastActions
         ) : (

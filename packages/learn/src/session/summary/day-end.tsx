@@ -157,11 +157,10 @@ function DayEndBar({
 
   return (
     <TaskActionBar note={savePlan && <SavePlanNote signUpHref={savePlan} />}>
-      <QuestionActions>
-        <QuestionBack disabled={index === 0} onClick={() => onGo(index - 1)} />
-
-        {mistakes !== null && <SeeMistakesLink href={mistakes} />}
-
+      <QuestionActions
+        back={<QuestionBack disabled={index === 0} onClick={() => onGo(index - 1)} />}
+        secondary={mistakes !== null && <SeeMistakesLink href={mistakes} />}
+      >
         {last ? (
           <FinishLink href={exitHref} />
         ) : (

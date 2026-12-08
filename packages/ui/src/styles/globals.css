@@ -891,6 +891,27 @@
         flex-grow: 99999;
       }
     }
+
+    &:has(
+      > [data-slot="bottom-bar-back"],
+      > [data-slot="bottom-bar-ask"] > *,
+      > [data-size^="icon"],
+      > .contents > [data-size^="icon"]
+    ),
+    &[data-stack-secondary] {
+      & > [data-slot="bottom-bar-secondary"]:not(:empty) {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        gap: --spacing(2);
+      }
+
+      & > [data-enter],
+      & > .contents:not([data-slot="bottom-bar-secondary"]) > [data-enter] {
+        min-width: 0;
+        flex-basis: 0;
+      }
+    }
   }
 }
 
