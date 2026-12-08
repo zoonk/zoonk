@@ -9,6 +9,7 @@ import { type QueueTurn, waitForTurn } from "../../../scripts/dev/queue.mts";
 import { DEVICE_CLAIM_HELP, deviceClaims } from "./device-claims.mts";
 import { joinWaitLine } from "./simulator-wait-line.mts";
 import { type Simulator, TEMPORARY_TEST_SIMULATOR_NAME, listSimulators } from "./simulators.mts";
+import { isSlimmingEnabled, restoreSimulator, slimSimulator } from "./slim-simulator.mts";
 
 const BUSY_MAX_BOOTED_SIMULATORS = 3;
 const QUIET_MAX_BOOTED_SIMULATORS = 6;
@@ -74,12 +75,18 @@ function markLease({ descriptor, kind }: { descriptor: number; kind: LeaseKind |
   );
 }
 
-function isAbandonedTest(udid: string) {
+export function isAbandonedTest(udid: string) {
   const mark = readFileSync(leaseFile(udid), "utf8");
   return mark.startsWith("test /") || /^\d+$/u.test(mark);
 }
 
 function boot(device: Simulator) {
+  if (isSlimmingEnabled()) {
+    slimSimulator({ udid: device.udid });
+  } else {
+    restoreSimulator({ udid: device.udid });
+  }
+
   const result = spawnSync("xcrun", ["simctl", "boot", device.udid], { encoding: "utf8" });
 
   if (result.status !== 0) {
@@ -89,7 +96,7 @@ function boot(device: Simulator) {
   }
 }
 
-function underChoosingLock<T>(action: () => T): T {
+export function underChoosingLock<T>(action: () => T): T {
   const descriptor = openExclusiveLock({ lockPath: path.join(leaseDirectory, "choosing") });
 
   try {

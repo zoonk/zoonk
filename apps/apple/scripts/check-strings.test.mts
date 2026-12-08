@@ -12,12 +12,14 @@ const ORIGINAL = "let count = 2\n";
 function checkCatalogs({
   hasExtraction = true,
   builtSource = ORIGINAL,
+  extractionSource,
   finishBuild = true,
   hasOtherArchitecture = false,
   objectTime = PREVIOUS_BUILD,
   source = builtSource,
 }: {
   builtSource?: string;
+  extractionSource?: string;
   finishBuild?: boolean;
   hasExtraction?: boolean;
   hasOtherArchitecture?: boolean;
@@ -70,7 +72,11 @@ function checkCatalogs({
     utimesSync(object, objectTime, objectTime);
 
     if (hasExtraction) {
-      writeFileSync(file, JSON.stringify({ source: sourceFile, tables: {}, version: 1 }));
+      writeFileSync(
+        file,
+        JSON.stringify({ source: extractionSource ?? sourceFile, tables: {}, version: 1 }),
+      );
+
       utimesSync(file, PREVIOUS_BUILD, PREVIOUS_BUILD);
     }
 
@@ -131,5 +137,32 @@ describe("compiled String Catalog freshness", () => {
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("Missing current string extraction for 1 Swift files");
+  });
+
+  it("normalizes prefix-mapped and cross-worktree CAS extraction paths back to this checkout", () => {
+    const mapped = checkCatalogs({ extractionSource: "/^src/Zoonk/Note.swift" });
+
+    expect(mapped.stderr).toBe("");
+    expect(mapped.status).toBe(0);
+
+    const appleMapped = checkCatalogs({ extractionSource: "/^apple/Zoonk/Note.swift" });
+
+    expect(appleMapped.stderr).toBe("");
+    expect(appleMapped.status).toBe(0);
+
+    const otherWorktree = checkCatalogs({
+      extractionSource: "/other/worktree/apps/apple/Zoonk/Note.swift",
+    });
+
+    expect(otherWorktree.stderr).toBe("");
+    expect(otherWorktree.status).toBe(0);
+
+    const staleMapped = checkCatalogs({
+      extractionSource: "/^src/Zoonk/Note.swift",
+      source: "let count = 3\n",
+    });
+
+    expect(staleMapped.status).toBe(1);
+    expect(staleMapped.stderr).toContain("Missing current string extraction for 1 Swift files");
   });
 });

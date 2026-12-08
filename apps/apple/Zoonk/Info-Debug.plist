@@ -83,5 +83,7 @@
 	</array>
 	<key>ZoonkAPIBaseURL</key>
 	<string>$(ZOONK_API_BASE_URL)</string>
+	<key>ZoonkAppleDirectory</key>
+	<string>$(PROJECT_DIR)</string>
 </dict>
 </plist>

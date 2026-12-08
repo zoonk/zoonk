@@ -95,7 +95,7 @@ struct CodeHighlightTests {
     lines[0].filter { $0.kind != .plain }.map { "\($0.kind) \($0.text)" }
   }
 
-  private static let corpusURL = URL(fileURLWithPath: #filePath)
+  private static let corpusURL = testSourceURL()
     .deletingLastPathComponent()
     .appending(path: "../../../packages/learn/src/code/fixtures/syntax-golden.json")
 }

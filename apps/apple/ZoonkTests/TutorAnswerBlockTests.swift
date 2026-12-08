@@ -71,7 +71,7 @@ final class TutorAnswerBlockTests: XCTestCase {
   }
 
   func testFindsTheFormulasTheWebTypesets() throws {
-    let file = URL(fileURLWithPath: #filePath)
+    let file = testSourceURL()
       .deletingLastPathComponent()
       .appending(path: "../../../packages/player/src/questions/tutor-math-native-fixtures.json")
     let cases = try JSONDecoder().decode(Fixtures.self, from: Data(contentsOf: file)).cases

@@ -19,7 +19,7 @@ final class LessonMathSegmentTests: XCTestCase {
   }
 
   func testSplitsEachLineWhereMainFindsMath() throws {
-    let file = URL(fileURLWithPath: #filePath)
+    let file = testSourceURL()
       .deletingLastPathComponent()
       .appending(path: "../../../packages/utils/src/math-spans-native-fixtures.json")
     let cases = try JSONDecoder().decode(Fixtures.self, from: Data(contentsOf: file)).cases

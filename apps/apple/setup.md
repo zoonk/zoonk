@@ -36,7 +36,7 @@ From the repository root, add `-C apps/apple`, for example `make -C apps/apple c
 
 To check a Release build, run `make build CONFIGURATION=Release`.
 
-`make test` and `make ui-test` take a simulator lease. To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
+`make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize), disable CLI index-store writes, and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable 164 non-essential background daemons while keeping StoreKit, Sign in with Apple, push notifications, Universal Links, accessibility, Photos, and Keychain intact (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
 
 ```sh
 make test TEST_DESTINATION='platform=iOS Simulator,id=<udid>'
