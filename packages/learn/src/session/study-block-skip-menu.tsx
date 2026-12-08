@@ -184,29 +184,37 @@ export function TaskStudyBlockSkipMenu({
   );
 }
 
+/** A step's own menu: its skip, and on Up next the day's stop once the day has begun. */
 export function NamedStudyBlockSkipMenu({
   block,
   onSelect,
+  onStop,
   row = false,
 }: {
   block: DayStep;
   onSelect: ((block: DayStep) => Promise<void>) | undefined;
+  onStop?: () => void;
   row?: boolean;
 }) {
   const t = useExtracted();
   const title = useBlockTitle();
+  const skips = Boolean(block.skip && onSelect);
 
-  if (!block.skip || !onSelect) {
+  if (!skips && !onStop) {
     return null;
   }
 
   return (
     <TaskHeaderMenu label={t("More options for {title}", { title: title(block) })} row={row}>
-      <StudyBlockSkipItem
-        noun={getSkipNoun(block)}
-        onSelect={() => onSelect(block)}
-        putBack={block.skip === "putBack"}
-      />
+      {skips && onSelect && (
+        <StudyBlockSkipItem
+          noun={getSkipNoun(block)}
+          onSelect={() => onSelect(block)}
+          putBack={block.skip === "putBack"}
+        />
+      )}
+
+      {onStop && <StopForTodayItem onSelect={async () => onStop()} />}
     </TaskHeaderMenu>
   );
 }

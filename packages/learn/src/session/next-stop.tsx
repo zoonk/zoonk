@@ -21,6 +21,7 @@ import { StoryFrame } from "./story/story-frame";
 import { NamedStudyBlockSkipMenu } from "./study-block-skip-menu";
 import { useBlockDetail } from "./use-block-copy";
 import { useNextStop } from "./use-next-stop";
+import { useSessionAction } from "./use-session-action";
 
 /** `notStarted`: the learner asked for the lesson and the run they started hasn't taken it yet. */
 export type NextStopLesson = "failed" | "notStarted" | "ready" | "writing";
@@ -81,7 +82,7 @@ function DayLine({
 
 /**
  * Up next: the day as a line of stops with the next one large, its kind and minutes, its title and
- * one sentence, and one Start beside "Stop for today". It's the last screen of the story after a
+ * one sentence, and one Start; "Stop for today" is in the header's menu. It's the last screen of the story after a
  * task (`story`), and the session's screen on its own. The wait for a lesson being written, a
  * write that failed and a cap that holds the next lesson are the same screen, shown before any tap.
  */
@@ -147,6 +148,7 @@ export function NextStop({
   const rows = getSessionQueue({ blocks, nextPosition: block.position });
   const aside = useSessionQueueAside({ left: minutesLeft, rows });
   const arrives = Boolean(story?.arrives);
+  const stopDay = useSessionAction({ action: actions.stop });
 
   const start = (step: DayStep) => {
     noteReviewStart({ block: step, goalId });
@@ -158,10 +160,10 @@ export function NextStop({
       actions={{ ...actions, start }}
       alternative={alternative}
       block={block}
-      canStop={sessionBar.completed > 0}
       limit={limit}
       notWritten={refused}
       state={getBarState({ failed, isReady })}
+      stopDay={stopDay}
       story={story}
       tap={tap}
       written={stop.written}
@@ -172,6 +174,7 @@ export function NextStop({
     <NamedStudyBlockSkipMenu
       block={block}
       onSelect={tap?.state === "opening" ? undefined : actions.skip}
+      onStop={sessionBar.completed > 0 && tap?.state !== "opening" ? stopDay.run : undefined}
     />
   );
 
