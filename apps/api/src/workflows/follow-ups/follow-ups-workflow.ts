@@ -194,7 +194,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<void> {
     case "checkFactSensitivity":
     case "classifyMistakeCause":
     case "endWebPlusBesideStore":
-    case "rememberSession":
     case "settleSessionDay":
     case "voiceContentFix":
     case "voiceWord":

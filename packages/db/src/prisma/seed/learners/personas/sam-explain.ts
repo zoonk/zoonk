@@ -48,7 +48,6 @@ export const samExplain: SeedLearner = {
   memory: [
     {
       category: "context",
-      origin: "said",
       statement: t(
         "Just started investing through an index fund",
         "Começou a investir num fundo de índice faz pouco tempo",

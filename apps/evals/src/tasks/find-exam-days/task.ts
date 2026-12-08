@@ -6,8 +6,14 @@ import {
   type FindExamDaysParams,
   findExamDays,
 } from "@zoonk/ai/tasks/research/find-exam-days";
-import { quotesExamDay } from "@zoonk/core/library/exams/exam-days-check";
+import { quotesExamDay, toStatedExamDays } from "@zoonk/core/library/exams/exam-days-check";
+import { PermanentDocumentError, fetchDocument } from "@zoonk/core/library/sources/fetch-document";
+import { parseDocument } from "@zoonk/core/library/sources/parse-document";
+import { readExamDocument } from "@zoonk/core/library/sources/read-page";
+import { safeAsync } from "@zoonk/utils/error";
 import { TEST_CASES } from "./test-cases";
+
+export type FindExamDaysInput = Omit<FindExamDaysParams, "readPage">;
 
 export type FindExamDaysExpected = {
   /** The months (YYYY-MM) the first day may fall in, when the case knows them. */
@@ -27,6 +33,92 @@ function parseOutput(output: string): ExamDaysFinding | null {
 function isOnDomain({ domains, url }: { domains: string[]; url: string }): boolean {
   const hostname = URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : "";
   return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+}
+
+type SourceReading =
+  | { kind: "read"; text: string; url: string }
+  | { kind: "missing" }
+  | { kind: "unreadable" }
+  | { kind: "unreachable" };
+
+/**
+ * The document as the app stores it: its text (empty when it has none, such as a scan) and the
+ * address the download ended at. A page the site refuses for good is missing, and one the app
+ * can't parse is unreadable, as production finds them; one this machine can't reach (some
+ * governments' sites refuse foreign addresses) is unreachable, so unverified.
+ */
+async function readSource(url: string): Promise<SourceReading> {
+  const { data: fetched, error } = await safeAsync(() => fetchDocument(url));
+
+  if (error) {
+    return error instanceof PermanentDocumentError ? { kind: "missing" } : { kind: "unreachable" };
+  }
+
+  const { data: parsed } = await safeAsync(() =>
+    parseDocument({
+      bytes: fetched.bytes,
+      charset: fetched.charset,
+      contentType: fetched.contentType,
+      topic: "exam",
+    }),
+  );
+
+  return parsed
+    ? { kind: "read", text: parsed.text ?? "", url: fetched.url }
+    : { kind: "unreadable" };
+}
+
+/** Stands for a document this machine can't download, whose quotes go unchecked here. */
+const UNVERIFIED = "unverified";
+
+/** Why the recorder would refuse the finding, `UNVERIFIED`, or null when it stores the days. */
+async function findStoredProblem({
+  expected,
+  found,
+  language,
+  today,
+  year,
+}: {
+  expected: FindExamDaysExpected;
+  found: Exclude<ExamDaysFinding, { status: "unknown" }>;
+  language: string;
+  today: string;
+  year: number | null;
+}): Promise<string | null> {
+  const source = await readSource(found.source.url);
+
+  if (source.kind === "unreachable") {
+    return UNVERIFIED;
+  }
+
+  if (source.kind === "missing") {
+    return `${found.source.url} can't be downloaded`;
+  }
+
+  if (source.kind === "unreadable") {
+    return `The app can't read ${found.source.url}`;
+  }
+
+  if (!isOnDomain({ domains: expected.officialDomains, url: source.url })) {
+    return `${found.source.url} leads to ${source.url}`;
+  }
+
+  const stated = toStatedExamDays({
+    edition: { year },
+    finding: found,
+    language,
+    now: new Date(`${today}T12:00:00.000Z`),
+    sourceId: "eval",
+    text: source.text,
+  });
+
+  if (!stated) {
+    return `The app's own download of ${found.source.url} doesn't state the days as quoted`;
+  }
+
+  return expected.statuses.includes(stated.status)
+    ? null
+    : `The app stores it as ${stated.status} instead of ${expected.statuses.join(" or ")}`;
 }
 
 function findProblems({
@@ -61,7 +153,7 @@ function findProblems({
   ].filter((problem) => typeof problem === "string");
 }
 
-const scoreExamDays: TaskScorer<FindExamDaysExpected> = ({ output, testCase }) => {
+const scoreExamDays: TaskScorer<FindExamDaysExpected> = async ({ output, testCase }) => {
   const found = parseOutput(output);
   const { expected, userInput } = testCase;
   const language = typeof userInput.language === "string" ? userInput.language : "en";
@@ -85,15 +177,28 @@ const scoreExamDays: TaskScorer<FindExamDaysExpected> = ({ output, testCase }) =
 
   const problems = findProblems({ expected, found, language, today, year });
 
-  return problems.length === 0
-    ? createFixedScore({ conclusion: "None", score: 10 })
-    : createFixedScore({ conclusion: problems.join("; "), score: 6 });
+  if (problems.length > 0) {
+    return createFixedScore({ conclusion: problems.join("; "), score: 6 });
+  }
+
+  const storedProblem = await findStoredProblem({ expected, found, language, today, year });
+
+  if (storedProblem === UNVERIFIED) {
+    return createFixedScore({
+      conclusion: `None, but ${found.source.url} couldn't be downloaded here`,
+      score: 10,
+    });
+  }
+
+  return storedProblem
+    ? createFixedScore({ conclusion: storedProblem, score: 6 })
+    : createFixedScore({ conclusion: "None", score: 10 });
 };
 
-export const findExamDaysTask: Task<FindExamDaysParams, ExamDaysFinding, FindExamDaysExpected> = {
+export const findExamDaysTask: Task<FindExamDaysInput, ExamDaysFinding, FindExamDaysExpected> = {
   description:
     "Find the exam days an official document states for a shared exam: the edition's own, a draft of them, or the last sitting's to estimate from",
-  generate: findExamDays,
+  generate: (input) => findExamDays({ ...input, readPage: readExamDocument }),
   id: "find-exam-days",
   latencyBudget: { p50: 30, p95: 60 },
   name: "Find exam days",

@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { readAnswerStatus } from "@zoonk/core/lesson-questions/answer-status";
 import { prisma } from "@zoonk/db";
 import { lessonQuestionReviewInclude } from "./_utils/lesson-question-review-include";
 
@@ -25,7 +26,15 @@ const cachedListLessonQuestions = cacheAdminData(
       prisma.lessonQuestion.count({ where }),
     ]);
 
-    return { questions, total };
+    const now = new Date();
+
+    return {
+      questions: questions.map((question) => ({
+        ...question,
+        status: readAnswerStatus({ now, question }),
+      })),
+      total,
+    };
   },
 );
 
@@ -58,6 +67,8 @@ function getLessonQuestionSearchWhere({ search }: { search?: string }) {
       { thread: { user: { email: containsSearch } } },
       { thread: { user: { username: containsSearch } } },
       { thread: { libraryLesson: { normalizedTitle: containsSearch } } },
+      { thread: { chapter: { normalizedTitle: containsSearch } } },
+      { goal: { title: containsSearch } },
       { thread: { libraryLesson: { homeChapter: { normalizedTitle: containsSearch } } } },
       {
         thread: {

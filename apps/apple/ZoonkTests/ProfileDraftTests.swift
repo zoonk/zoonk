@@ -14,7 +14,7 @@ final class ProfileDraftTests: XCTestCase {
   }
 
   private static let fixtures: [Fixtures.Fixture] = {
-    let file = URL(fileURLWithPath: #filePath)
+    let file = testSourceURL()
       .deletingLastPathComponent()
       .appending(path: "../../../packages/core/src/profile/questions/profile-native-fixtures.json")
 

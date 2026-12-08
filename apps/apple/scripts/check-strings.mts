@@ -64,11 +64,49 @@ function catalogFiles(): Map<string, string> {
   );
 }
 
+const MAPPED_APPLE_PREFIXES = ["/^src/", "/^apple/"];
+
+/**
+ * Compilation caching with prefix mapping (or a cross-worktree cache hit) can record a canonical
+ * prefix or another worktree's path in `.stringsdata`. Map it back into this checkout so string
+ * freshness checks work identically with shared CAS hits.
+ */
+function normalizeStringsSource(source: string): string {
+  const appleRoot = realpathSync(appleDirectory);
+
+  for (const prefix of MAPPED_APPLE_PREFIXES) {
+    if (source.startsWith(prefix)) {
+      const candidate = path.join(appleRoot, source.slice(prefix.length));
+      return existsSync(candidate) ? realpathSync(candidate) : candidate;
+    }
+  }
+
+  if (existsSync(source)) {
+    const resolved = realpathSync(source);
+
+    if (resolved.startsWith(`${appleRoot}${path.sep}`)) {
+      return resolved;
+    }
+  }
+
+  const marker = `${path.sep}apps${path.sep}apple${path.sep}Zoonk${path.sep}`;
+  const markerIndex = source.lastIndexOf(marker);
+
+  if (markerIndex !== -1) {
+    const candidate = path.join(appleRoot, "Zoonk", source.slice(markerIndex + marker.length));
+
+    if (existsSync(candidate)) {
+      return realpathSync(candidate);
+    }
+  }
+
+  return existsSync(source) ? realpathSync(source) : source;
+}
+
 function readStringsData(file: string): StringsData {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The Swift compiler writes this file.
   const data = JSON.parse(readFileSync(file, "utf8")) as Omit<StringsData, "file">;
-  const source = existsSync(data.source) ? realpathSync(data.source) : data.source;
-  return { ...data, file, source };
+  return { ...data, file, source: normalizeStringsSource(data.source) };
 }
 
 /** Each app source file's newest build, with the strings the app looks up exactly. */

@@ -1,7 +1,7 @@
 import "server-only";
 import { type LessonQuestion, type TransactionClient, type TutorSharedAnswer } from "@zoonk/db";
 import { refundUsageInTransaction } from "../../entitlements/_utils/refund-usage-in-transaction";
-import { abandonedAnswerWhere, isAnswerAbandoned } from "./abandoned-answer";
+import { abandonedAnswerWhere, isAnswerAbandoned } from "../answer-status";
 import { getPriorTurns, hasBlockingQuestion } from "./answer-turns";
 import { parseLessonQuestionContextSnapshot } from "./context-snapshot-schema";
 import { lessonQuestionResourceOmit, lessonQuestionResourceQuery } from "./question-resource";

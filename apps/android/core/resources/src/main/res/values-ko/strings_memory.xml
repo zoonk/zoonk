@@ -20,7 +20,6 @@
   "memory_source_call": "678f758613da5ad649ad5f9ef9d0e9205ccac53f8ebc97a964aa8955013d7eba",
   "memory_source_chat": "107ca14e4138514c63245f0b65d48d2434ed9d5d1877f2dce40fc579ca795b60",
   "memory_source_noticed": "c8a86056ee6a939f2947b26ab9855a9cf37a53a13998b4fd17ce87708b89f487",
-  "memory_source_session": "3fc8ee1d2cbc7736fb1acca0b7aa56994848700928e4e1be0782439ddbaf0b0b",
   "memory_source_you": "627c4fbced9a6885774e81861a7b86c0549a36bff1d10ea056f0d837b10459f9",
   "memory_undo": "23bdc4e211dca854d156029f929e9e8a04f2a255217a461a8892710cc571b65a",
   "memory_undo_failed": "bc03323a8b3b496e40a8ab1a52c872d005fb60e154e65b71fd0091c3fb1a1db1",
@@ -41,7 +40,7 @@
     <string name="memory_category_routine">일상</string>
     <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">선호 사항</string>
-    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing. -->
     <string name="memory_category_learning">학습</string>
     <string name="memory_category_context">상황</string>
     <string name="memory_source_noticed">활동을 보고 알게 됐어요</string>
@@ -49,7 +48,6 @@
     <!-- Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor. -->
     <string name="memory_source_call">대화에서</string>
     <string name="memory_source_chat">채팅에서 알려 주셨어요</string>
-    <string name="memory_source_session">레슨에서</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
     <string name="memory_fact_options">“%1$s” 옵션</string>

@@ -20,7 +20,7 @@ Turbo shares task results through Vercel Remote Cache, so typecheck, lint and te
 
 Every worktree fills the disk with its own builds and database copies; its dependencies cost little, since pnpm clones them from its store.
 
-- Each `pnpm worktree:setup` starts a sweep in the background (`pnpm worktree:sweep` runs one now, `--dry-run` lists what it would delete, `~/.cache/zoonk/sweep.log` records each run). It deletes build output nothing touched for 12 hours in other worktrees, `/tmp` and `~/zoonk-review` (where a lead keeps notes, reports and evidence outside the lanes' worktrees), and shuts down Android emulators nobody used for two hours. Notes, reports, screenshots and source files stay.
+- Each `pnpm worktree:setup` starts a sweep in the background (`pnpm worktree:sweep` runs one now, `--dry-run` lists what it would delete, `~/.cache/zoonk/sweep.log` records each run). It deletes build output nothing touched for 12 hours in other worktrees, `/tmp` and `~/zoonk-review` (where a lead keeps notes, reports and evidence outside the lanes' worktrees), prunes unused Swift package caches and Xcode compilation caches, reclaims orphaned `Zoonk Lease Test` simulators, pre-slims shut-down iOS simulators, and shuts down Android emulators nobody used for two hours. Notes, reports, screenshots and source files stay.
 - `/tmp` and the harness's scratchpad are emptied on reboot: keep briefs, reports and evidence a run depends on in `~/zoonk-review` or another folder outside the repository.
 
 - Make a second checkout with `git worktree add` and `pnpm worktree:setup`, never by copying a folder: a copy's `node_modules` links into the checkout it came from, so installing there rewrites that checkout's dependencies.

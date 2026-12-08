@@ -34337,7 +34337,7 @@
         "properties": {
           "id": {
             "nullable": true,
-            "description": "The goal, tutor question, study session, call or profile question id",
+            "description": "The goal, tutor question, call or profile question id",
             "type": "string"
           },
           "kind": {
@@ -34345,7 +34345,6 @@
             "enum": [
               "onboarding",
               "chat",
-              "session",
               "call",
               "profile",
               "__unknown_api_value__"

@@ -375,7 +375,7 @@ extension MistakePracticeStateTests {
 }
 
 private func mistakeReplayFixture() throws -> MistakeLessonReplay {
-  let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+  let url = testSourceURL().deletingLastPathComponent()
     .appendingPathComponent(
       "../../android/core/data/src/testFixtures/resources/fixtures/mistake-practice-lesson-entry.json"
     )

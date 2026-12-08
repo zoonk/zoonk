@@ -20,7 +20,14 @@ import { homedir, userInfo } from "node:os";
 import path from "node:path";
 import { shutDownIdleEmulators } from "../../apps/android/scripts/emulators.mts";
 import { READY_FILE, swiftPackagesDirectory } from "../../apps/apple/scripts/swift-packages.mts";
-import { trimSimulators } from "../../apps/apple/scripts/trim-simulators.mts";
+import {
+  reclaimOrphanedTestSimulators,
+  trimSimulators,
+} from "../../apps/apple/scripts/trim-simulators.mts";
+import {
+  CAS_LAST_USED_FILE,
+  xcodeCasDirectory,
+} from "../../apps/apple/scripts/xcodebuild-args.mts";
 import { MS_PER_HOUR, MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { tryExclusiveLock } from "../dev/exclusive-lock.mts";
 import { isInside, listProcessDirectories } from "./cleanup.mts";
@@ -262,6 +269,37 @@ function removeUnusedSwiftPackages({
   }
 }
 
+function removeUnusedXcodeCas({
+  now,
+  remove,
+}: {
+  now: number;
+  remove: (target: string) => void;
+}): void {
+  const isUnused = (directory: string) =>
+    now - lastChange(path.join(directory, CAS_LAST_USED_FILE), 0) >= UNUSED_SWIFT_PACKAGES_MS;
+
+  const unused = readEntries(xcodeCasDirectory)
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => path.join(xcodeCasDirectory, name))
+    .filter((directory) => isUnused(directory));
+
+  for (const directory of unused) {
+    // A build holds the lock while preparing or refreshing `.last-used`.
+    const lock = tryExclusiveLock(`${directory}.lock`);
+
+    if (lock !== undefined) {
+      try {
+        if (isUnused(directory)) {
+          remove(directory);
+        }
+      } finally {
+        closeSync(lock);
+      }
+    }
+  }
+}
+
 /**
  * Deletes build output that tasks left behind and every build remakes: in worktrees nobody worked in
  * for `IDLE_MS`, in scratch and review folders, Swift packages no build used for a week, and
@@ -312,9 +350,11 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
   }
 
   removeUnusedSwiftPackages({ now, remove });
+  removeUnusedXcodeCas({ now, remove });
 
   if (process.platform === "darwin") {
-    trimSimulators(remove);
+    reclaimOrphanedTestSimulators({ dryRun, report });
+    trimSimulators(remove, { dryRun });
   }
 
   shutDownIdleEmulators({ dryRun, report });

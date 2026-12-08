@@ -5,13 +5,13 @@ import {
   prisma,
 } from "@zoonk/db";
 import { changeGoalSelect, toPlanChangeView } from "../../plans/_utils/plan-change-view";
+import { readAnswerStatus } from "../answer-status";
 import {
   type LessonQuestionContextSummary,
   type LessonQuestionResource,
   type LessonQuestionThreadResource,
 } from "../contract";
 import { type TutorToolOffer, tutorToolOfferSchema } from "../tutor-tool-offer-contract";
-import { isAnswerAbandoned } from "./abandoned-answer";
 import { findAboutCheckedAnswer } from "./about-checked-answer";
 
 export const lessonQuestionResourceOmit = { contextSnapshot: true } as const;
@@ -97,7 +97,7 @@ export async function toLessonQuestionResource(
         })
       : null,
     question: question.question,
-    status: isAnswerAbandoned({ now: new Date(), question }) ? "failed" : question.status,
+    status: readAnswerStatus({ now: new Date(), question }),
     toolOffer: readToolOffer(question.toolOffer),
     updatedAt: question.updatedAt.toISOString(),
   };

@@ -185,7 +185,7 @@ function rewindLanguageHistory(
 
 /**
  * Built `days` days later than the day it's written on, so its weekdays and exam dates stay real,
- * then cut at the new today. Memory the app noticed in activity goes: the seed doesn't date it.
+ * then cut at the new today.
  */
 function rewindPersona(learner: SeedLearner, days: number): SeedLearner {
   const { goal, history } = learner;
@@ -242,7 +242,6 @@ function rewindPersona(learner: SeedLearner, days: number): SeedLearner {
     languageHistory:
       learner.languageHistory &&
       rewindLanguageHistory(rewind, { history: learner.languageHistory, ratio }),
-    memory: learner.memory.filter((fact) => fact.origin !== "noticed"),
     milestones,
     session: null,
     skills: rewindSkills(learner, { attempts, items }),

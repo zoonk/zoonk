@@ -4,7 +4,6 @@ import {
 } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { findSessionPatterns } from "@zoonk/ai/tasks/memory/memory-session-patterns";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -266,45 +265,6 @@ describe(updateMemoryFromActivity, () => {
     ).resolves.toStrictEqual([]);
 
     expect(extractMemoryFacts).not.toHaveBeenCalled();
-  });
-
-  it("keeps a session's patterns as learning facts it noticed, from their own task", async () => {
-    const user = await userFixture();
-
-    vi.mocked(findSessionPatterns).mockResolvedValue({
-      data: {
-        patterns: [{ evidence: "9 of 18 right on Percentages", statement: "Mixes up fractions" }],
-      },
-      provenance: PROVENANCE,
-    } as Awaited<ReturnType<typeof findSessionPatterns>>);
-
-    await updateMemoryFromActivity({
-      source: {
-        activity: "Answers in the last 7 days: 40",
-        id: "session-1",
-        kind: "session",
-        language: "en",
-      },
-      userId: user.id,
-    });
-
-    expect(extractMemoryFacts).not.toHaveBeenCalled();
-
-    expect(findSessionPatterns).toHaveBeenCalledWith(
-      expect.objectContaining({ activity: "Answers in the last 7 days: 40", language: "en" }),
-    );
-
-    await expect(prisma.memoryFact.findMany({ where: { userId: user.id } })).resolves.toMatchObject(
-      [
-        {
-          category: "learning",
-          confidence: 0.6,
-          origin: "noticed",
-          sourceRef: { id: "session-1", kind: "session" },
-          statement: "Mixes up fractions",
-        },
-      ],
-    );
   });
 
   it("changes nothing when another update replaced the fact first", async () => {

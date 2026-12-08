@@ -732,7 +732,7 @@ describe(setStudyBlockSkipped, () => {
       loadStudyWeek({ goal, localDate: SESSION_TODAY }),
     ]);
 
-    expect(followUps.map(({ kind }) => kind)).not.toContain("rememberSession");
+    expect(followUps.map(({ kind }) => kind)).not.toContain("checkDailyInsight");
 
     expect(week.days.find(({ isToday }) => isToday)).toMatchObject({
       hitGoal: false,

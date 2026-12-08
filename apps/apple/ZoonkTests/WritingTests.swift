@@ -18,7 +18,7 @@ final class WritingLinesTests: XCTestCase {
   }
 
   func testMatchesCoresSharedCases() throws {
-    let file = URL(fileURLWithPath: #filePath)
+    let file = testSourceURL()
       .deletingLastPathComponent()
       .appending(path: "../../../packages/core/src/exams/essays/_test-utils/writing-lines.json")
     let cases = try JSONDecoder().decode([SharedCase].self, from: Data(contentsOf: file))

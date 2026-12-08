@@ -27,7 +27,10 @@ const QUESTION_TABS = [
   { label: "Written by", value: "written" },
 ] as const;
 
-/** An answered question needs no state; one that failed or isn't written yet says so. */
+/**
+ * An answered question needs no state; one that failed or isn't written yet says so. A failed one
+ * has no answer section, since its header already says it.
+ */
 const UNANSWERED_LABELS = {
   failed: "The answer failed",
   pending: "Waiting for its answer",
@@ -96,15 +99,17 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
         {tab === "answer" ? (
           <AdminDetailColumns aside={<QuestionAskedIn question={question} />}>
             <QuestionText question={question.question} />
-            <AdminSection title="The buddy answered">
-              {question.answer ? (
-                <div className={cn(READING_CLASS, "flex flex-col gap-3")}>
-                  <AdminAnswerMarkdown answer={question.answer} />
-                </div>
-              ) : (
-                <AdminSectionEmpty>No answer yet.</AdminSectionEmpty>
-              )}
-            </AdminSection>
+            {question.answer || question.status !== "failed" ? (
+              <AdminSection title="The buddy answered">
+                {question.answer ? (
+                  <div className={cn(READING_CLASS, "flex flex-col gap-3")}>
+                    <AdminAnswerMarkdown answer={question.answer} />
+                  </div>
+                ) : (
+                  <AdminSectionEmpty>No answer yet.</AdminSectionEmpty>
+                )}
+              </AdminSection>
+            ) : null}
           </AdminDetailColumns>
         ) : null}
 

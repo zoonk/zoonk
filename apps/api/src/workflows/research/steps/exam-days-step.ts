@@ -7,6 +7,7 @@ import {
   recordExamDays,
 } from "@zoonk/core/library/exams/record-exam-days";
 import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
+import { readExamDocument } from "@zoonk/core/library/sources/read-page";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { safeAsync } from "@zoonk/utils/error";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
@@ -33,6 +34,7 @@ export async function findExamDaysStep({
   const { data } = await findExamDays({
     ...lookup,
     analytics,
+    readPage: readExamDocument,
     serviceTier: chooseServiceTier({ wait: weekly ? "later" : "soon" }),
     today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
   });

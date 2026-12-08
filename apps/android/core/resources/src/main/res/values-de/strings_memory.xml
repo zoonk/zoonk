@@ -20,7 +20,6 @@
   "memory_source_call": "731e8589154f55386e4683e52035d5056dab28aa4d78e245d4ef464dfdbc52e3",
   "memory_source_chat": "a4c1243ce5d684c0b55a0f042058aff8bf0fcd973800e0f2b532c681a3934a63",
   "memory_source_noticed": "ab3d7c714ffbb27966a8ae88be8e37651f850ef5f8cd7a35e118c1d757b77ac4",
-  "memory_source_session": "0d80a057bb85fb65704c67fc443e0f9d620b89f510431be9a8f065561da72248",
   "memory_source_you": "803ddbb090651199d1109da5339aaeee67176b78012a38364980abc1336ece72",
   "memory_undo": "b592cff653daf11ea9610f59989aae6c2f581150897d839bd36201dbef2da839",
   "memory_undo_failed": "ac922ed930e8a08154d95dc0f9d3e544ecb0e8b68476a0b658cc6c4d7019a8fa",
@@ -41,7 +40,7 @@
     <string name="memory_category_routine">Routine</string>
     <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">Vorlieben</string>
-    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing. -->
     <string name="memory_category_learning">Lernen</string>
     <string name="memory_category_context">Kontext</string>
     <string name="memory_source_noticed">Aus deiner Aktivität erkannt</string>
@@ -49,7 +48,6 @@
     <!-- Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor. -->
     <string name="memory_source_call">Aus einem Gespräch</string>
     <string name="memory_source_chat">Aus einem Chat</string>
-    <string name="memory_source_session">Aus deinen Lektionen</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
     <string name="memory_fact_options">Optionen für „%1$s“</string>

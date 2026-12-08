@@ -65,8 +65,6 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.mistakeId;
     case "findMistakePattern":
       return followUp.input.language;
-    case "rememberSession":
-      return followUp.input.sessionId;
     case "checkDailyInsight":
       return followUp.input.date;
     case "checkFactSensitivity": {

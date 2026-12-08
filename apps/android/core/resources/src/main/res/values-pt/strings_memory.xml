@@ -20,7 +20,6 @@
   "memory_source_call": "14c3ec4ee9aefd5ebe06a7cd70066bc72cfa95ed9f2bdc676213c4d99a5b20a0",
   "memory_source_chat": "7b586a4292b3760e79edf6c0f7f0c6e11eca318eb1cda4349037dbd0e20ddea1",
   "memory_source_noticed": "0897c75c424322f998f47b90eb58c332ea966306bb977d2b6a0b2b6d9ea7265d",
-  "memory_source_session": "23d198342b8497eaec19d09cd073880badf264a055ffe3e124d9c7be48529d3a",
   "memory_source_you": "1e03ebe2320e4119389358657cb559d7e504b18ca368353ada880681699a7fcb",
   "memory_undo": "974e13c3fd62cc2a0111f005731fc8f166d33af65a00907b7387c7b1cec12807",
   "memory_undo_failed": "597a1efdcb7e2fdb0612a5ca5bc08d1085083a10c65a1d0a7549b99a1366cfee",
@@ -41,7 +40,7 @@
     <string name="memory_category_routine">Rotina</string>
     <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">Preferências</string>
-    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing. -->
     <string name="memory_category_learning">Aprendizado</string>
     <string name="memory_category_context">Contexto</string>
     <string name="memory_source_noticed">Percebido pela sua atividade</string>
@@ -49,7 +48,6 @@
     <!-- Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor. -->
     <string name="memory_source_call">De uma conversa por voz</string>
     <string name="memory_source_chat">De um chat</string>
-    <string name="memory_source_session">Das suas aulas</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
     <string name="memory_fact_options">Opções para “%1$s”</string>

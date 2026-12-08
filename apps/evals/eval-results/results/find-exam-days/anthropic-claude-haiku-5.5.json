@@ -2,22 +2,22 @@
   "modelId": "anthropic/claude-haiku-5.5",
   "results": [
     {
-      "outputHash": "dbdc2ba3b72e42cd0830f7d62769d69a7b1e8ba7b00cd163573e4cd6b0738afc",
+      "outputHash": "e1e9f9cbcccbc88d4c16f7e882f5075ed20b2d1032d47df7a7e92cce97de001a",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "majorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "minorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None",
+          "conclusion": "Said unknown instead of draft or lastSitting",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 7
         }
       ],
       "testCase": {
@@ -50,7 +50,7 @@
       }
     },
     {
-      "outputHash": "c1ec39bd1d2b3d9499d3991117fd30595dd99cd24cf800478fdf4be1360e1226",
+      "outputHash": "8922b48bce477886bd049ae5b3785593cd608db9437fe3fcc460a33c207ad12c",
       "steps": [
         {
           "conclusion": "Said unknown instead of draft or lastSitting",
@@ -98,7 +98,7 @@
       }
     },
     {
-      "outputHash": "db514c06c99b6465d3e0e31e0e0f5cd5b39e20bb7805b671f52826692e8f0c9d",
+      "outputHash": "e054529a89422927c68342750bd26bad3feef947730bfd77be7b4d58cb61cdbb",
       "steps": [
         {
           "conclusion": "None",
@@ -137,7 +137,7 @@
       }
     },
     {
-      "outputHash": "0525af393efa4601d0aeeb9244675a3af0b1d2d0311e7c11caa7bc75fabcd79e",
+      "outputHash": "7fe3c0b81fee8c5ccc52669fee0cad15bc2c0bb7fd78d330202f6b4b7c93ce68",
       "steps": [
         {
           "conclusion": "None",
@@ -176,7 +176,7 @@
       }
     },
     {
-      "outputHash": "fc9e9a1d00516f9578d842d77eb9f74bee355acfea08b41419f40c0eeb1768e5",
+      "outputHash": "c5a9a1a188e2276f7fdcd5c798df63ae569f5c4704e02d0a89731a31e1f02970",
       "steps": [
         {
           "conclusion": "None",
@@ -219,7 +219,7 @@
       }
     },
     {
-      "outputHash": "8b9326baa90ab82bb95676bff1b467ab67e498cf20f3c2ff5f3e4f97b6c911d9",
+      "outputHash": "484c3d5d6d45acc41e4f20fd258db2f5cf37f22c8ba0e531f57a6b69621cff76",
       "steps": [
         {
           "conclusion": "None",
@@ -262,7 +262,7 @@
       }
     },
     {
-      "outputHash": "a2faf92c27753c57c0c042a6bc4b5de0f6a1af97a882751439ade8c3644177d6",
+      "outputHash": "c3fa5e6d76e45acfb38f409b4d15f9ed252ab3fc12a1a28e9be227a566991bae",
       "steps": [
         {
           "conclusion": "None",
@@ -302,22 +302,22 @@
       }
     },
     {
-      "outputHash": "7aba8106754c05812383e211629baded209d15a43a18fa520cfc49d1172c190d",
+      "outputHash": "bdbbbdff70f45c2238e119c5136db56c4eda979545510e7c8829ddc7f1eadfa8",
       "steps": [
         {
-          "conclusion": "None",
+          "conclusion": "Said lastSitting instead of unknown",
           "kind": "majorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None",
+          "conclusion": "Said lastSitting instead of unknown",
           "kind": "minorErrors",
-          "score": 10
+          "score": 7
         },
         {
-          "conclusion": "None",
+          "conclusion": "Said lastSitting instead of unknown",
           "kind": "potentialImprovements",
-          "score": 10
+          "score": 7
         }
       ],
       "testCase": {
@@ -342,7 +342,7 @@
       }
     },
     {
-      "outputHash": "217922a93cbfef91e875a598eec98e0fb82e80963510551f0e12d703e7c251e8",
+      "outputHash": "0e55f1ad8847b5f3b88ecb8761fdfd315607f897504115636499551b5bc3c8bd",
       "steps": [
         {
           "conclusion": "None",
@@ -381,7 +381,7 @@
       }
     },
     {
-      "outputHash": "0cf08e5127fe664ede3554f3eb6057b9a021fa9f542bda430a0aefb8f8a299fc",
+      "outputHash": "f1878a266cecc739a8735894b0f89482a29d24bce7e909a6f0f3d47a195a6b72",
       "steps": [
         {
           "conclusion": "None",

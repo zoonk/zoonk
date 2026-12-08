@@ -6,22 +6,22 @@ import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { toExamDaysFinding } from "./exam-days-finding";
 import systemPrompt from "./find-exam-days.prompt.md";
+import { type ReadPage, createReadPageTool } from "./read-page-tool";
 import { type ResearchSearchTool } from "./research-search-tools";
 import { runSearchTask } from "./run-search-task";
 
 export type { ExamDaysFinding, ExamDaysStatus } from "./exam-days-finding";
 
 /**
- * At low reasoning on 5 cases run twice with this prompt (7 Dec 2026), Haiku 5.5 and Luna each
- * scored 9.70 (one ЕГЭ run said unknown) at $12.57/1k and $8.29/1k, $12.77/1k and $14.44/1k in the
- * round before; Flash scored 9.20 at $20.05/1k, taking ЕГЭ's days from a legal database's copy.
+ * At low reasoning on 5 cases run twice with `read_page` (8 Dec 2026), scored as the recorder
+ * checks each answer against the app's own download: Luna 9.40 at $13.20/1k, Haiku 5.5 9.10 at
+ * $17.06/1k, Flash 7.60 at $86.98/1k. Where Russian government sites resolve, ЕГЭ found its 2027
+ * draft day in 2 of 3 Luna runs and 1 of 3 Haiku runs, each from a host the recorder refuses.
  */
-const defaultModel = "anthropic/claude-haiku-5.5";
-const fallbackModels = ["openai/gpt-6-luna"] as const;
+const defaultModel = "openai/gpt-6-luna";
+const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";
-
-const MAX_STEPS = 6;
 
 const schema = z.object({
   dates: z.array(z.object({ date: z.string(), label: z.string(), passage: z.string() })),
@@ -43,6 +43,8 @@ type FindExamDaysInput = {
 export type FindExamDaysParams = FindExamDaysInput & {
   analytics?: AiGenerationContext;
   model?: string;
+  /** Our own download of a page, which is what core checks each day's quote against. */
+  readPage: ReadPage;
   reasoning?: Reasoning;
   searchTool?: ResearchSearchTool;
   serviceTier?: ServiceTier;
@@ -66,6 +68,7 @@ ${formatUntrustedInput({
 export async function findExamDays({
   analytics,
   model = defaultModel,
+  readPage,
   reasoning = defaultReasoning,
   searchTool = defaultSearchTool,
   serviceTier,
@@ -78,7 +81,6 @@ export async function findExamDays({
     analytics,
     fallbackModels,
     libraryInput: true,
-    maxSteps: MAX_STEPS,
     model,
     reasoning,
     schema,
@@ -86,6 +88,7 @@ export async function findExamDays({
     serviceTier,
     systemPrompt,
     task: "find-exam-days",
+    tools: { read_page: createReadPageTool(readPage) },
     useFallback,
     userPrompt,
   });

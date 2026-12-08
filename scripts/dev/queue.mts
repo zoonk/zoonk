@@ -14,7 +14,7 @@ const GIGABYTES_PER_JOB = 20;
 
 const directory = process.env.ZOONK_QUEUE_DIR ?? join(homedir(), ".cache", "zoonk", "queue");
 
-const slots =
+export const queueSlots =
   Number(process.env.ZOONK_QUEUE_SLOTS) ||
   Math.max(1, Math.floor(totalmem() / GIGABYTE / GIGABYTES_PER_JOB));
 
@@ -97,11 +97,11 @@ export async function waitForTurn(): Promise<QueueTurn | undefined> {
   const started = performance.now();
   let ahead = getPosition({ path, ticket });
 
-  if (ahead >= slots) {
-    process.stderr.write(`Waiting for a turn: ${ahead} jobs ahead, ${slots} run at once.\n`);
+  if (ahead >= queueSlots) {
+    process.stderr.write(`Waiting for a turn: ${ahead} jobs ahead, ${queueSlots} run at once.\n`);
   }
 
-  while (ahead < 0 || ahead >= slots) {
+  while (ahead < 0 || ahead >= queueSlots) {
     // oxlint-disable-next-line no-await-in-loop -- polls until a slot frees up
     await sleep(HEARTBEAT_MS);
     ahead = getPosition({ path, ticket });

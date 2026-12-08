@@ -174,7 +174,6 @@
     "./tasks/memory/memory-insight-rules": "./src/tasks/memory/memory-insight-rules.ts",
     "./tasks/memory/memory-reconcile": "./src/tasks/memory/memory-reconcile.ts",
     "./tasks/memory/memory-relevance": "./src/tasks/memory/memory-relevance.ts",
-    "./tasks/memory/memory-session-patterns": "./src/tasks/memory/memory-session-patterns.ts",
     "./tasks/mind-maps/mind-map-check": "./src/tasks/mind-maps/mind-map-check.ts",
     "./tasks/mind-maps/mind-map-image": "./src/tasks/mind-maps/mind-map-image.ts",
     "./tasks/mind-maps/mind-map-schema": "./src/tasks/mind-maps/mind-map-schema.ts",

@@ -6,7 +6,7 @@ import XCTest
 
 final class StudyAPITests: XCTestCase {
   func testCompletionStoriesDecodeFromSharedFixtures() throws {
-    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    let url = testSourceURL().deletingLastPathComponent()
       .appendingPathComponent("../../../packages/core/fixtures/completion-stories.json")
     let objects = try XCTUnwrap(
       JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
@@ -274,7 +274,7 @@ final class StudyAPITests: XCTestCase {
   private func practiceEntry(
     _ mistakeId: String, kind: String? = nil, content: [String: Any]? = nil
   ) throws -> [String: Any] {
-    let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    let url = testSourceURL().deletingLastPathComponent()
       .appendingPathComponent(
         "../../android/core/data/src/testFixtures/resources/fixtures/mistake-practice-lesson-entry.json"
       )

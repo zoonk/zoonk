@@ -165,15 +165,6 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     input: z.object({
-      endedAt: z.iso.datetime(),
-      goalId: uuidSchema(),
-      sessionId: uuidSchema(),
-      timeZone: z.string(),
-    }),
-    kind: z.literal("rememberSession"),
-  }),
-  z.object({
-    input: z.object({
       date: z.iso.date(),
       endedAt: z.iso.datetime(),
       goalId: uuidSchema(),

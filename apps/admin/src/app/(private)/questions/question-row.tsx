@@ -1,31 +1,59 @@
 import { AdminNameCell } from "@/components/admin-name-cell";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminUserCell } from "@/components/admin-user-cell";
+import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { StateMark } from "@/components/state-mark";
 import { type ListedLessonQuestion } from "@/data/questions/list-lesson-questions";
 import { formatDate } from "@/lib/format";
-import { getAdminQuestionLessonContext } from "@/lib/lesson-question";
+import { getAdminQuestionPlace } from "@/lib/lesson-question";
 import { TableCell } from "@zoonk/ui/components/table";
 import { markdownToPlainText } from "@zoonk/utils/markdown-text";
 
-/** The course over the lesson the question was asked in. */
-function QuestionLessonCell({ question }: { question: ListedLessonQuestion }) {
-  const context = getAdminQuestionLessonContext(question.thread);
-
-  if (!context) {
-    return <span className="text-faint">Lesson removed</span>;
-  }
-
+function PlaceLines({ detail, title }: { detail: React.ReactNode; title: React.ReactNode }) {
   return (
     <>
-      <span className="text-foreground block truncate">
-        {context.course?.title ?? context.lessonLabel}
-      </span>
-      {context.course ? (
-        <span className="block truncate text-xs">{context.lessonLabel}</span>
-      ) : null}
+      <span className="text-foreground block truncate">{title}</span>
+      {detail ? <span className="block truncate text-xs">{detail}</span> : null}
     </>
   );
+}
+
+const GOAL_PLACE_LABELS: Partial<Record<ListedLessonQuestion["thread"]["kind"], string>> = {
+  mock: "Mock exam",
+  plan: "Plan",
+  subject: "Subject",
+};
+
+function QuestionPlaceCell({ question }: { question: ListedLessonQuestion }) {
+  const place = getAdminQuestionPlace(question);
+
+  if (!place.title) {
+    return <span className="text-faint">{place.label} removed</span>;
+  }
+
+  if (place.goalKind) {
+    return (
+      <PlaceLines
+        detail={GOAL_PLACE_LABELS[question.thread.kind] ?? place.label}
+        title={
+          <>
+            <GoalKindIcon className="me-1.5 inline-block align-[-0.15em]" kind={place.goalKind} />
+            {place.title}
+          </>
+        }
+      />
+    );
+  }
+
+  if (place.course) {
+    return <PlaceLines detail={`${place.label} · ${place.title}`} title={place.course.title} />;
+  }
+
+  if (place.label === "Practice question") {
+    return <PlaceLines detail={null} title={place.label} />;
+  }
+
+  return <PlaceLines detail={place.label} title={place.title} />;
 }
 
 /** An answered question shows only its date; one that failed or is still being written says so. */
@@ -40,6 +68,14 @@ function QuestionAskedCell({ question }: { question: ListedLessonQuestion }) {
   );
 }
 
+function getAnswerNote(question: ListedLessonQuestion) {
+  if (question.answer) {
+    return markdownToPlainText(question.answer);
+  }
+
+  return question.status === "failed" ? null : "No answer yet";
+}
+
 export function QuestionRow({ question }: { question: ListedLessonQuestion }) {
   const { user } = question.thread;
 
@@ -47,12 +83,12 @@ export function QuestionRow({ question }: { question: ListedLessonQuestion }) {
     <AdminTableRow>
       <AdminNameCell
         href={`/questions/${question.id}`}
-        note={question.answer ? markdownToPlainText(question.answer) : "No answer yet"}
+        note={getAnswerNote(question)}
         title={question.question}
       />
       <AdminUserCell opensRow={false} user={user} userId={user.id} />
       <TableCell>
-        <QuestionLessonCell question={question} />
+        <QuestionPlaceCell question={question} />
       </TableCell>
       <TableCell>
         <QuestionAskedCell question={question} />

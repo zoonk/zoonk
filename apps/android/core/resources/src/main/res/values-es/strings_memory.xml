@@ -20,7 +20,6 @@
   "memory_source_call": "f5dc6f5cc0d2ce8b69c1e252962e0672fe4fabfff0bd80a73422f62048c298c9",
   "memory_source_chat": "ed6415b7192e9c1a025f46e0cb1d1daf98279fa42c6c5fa888acaf9d94a6a818",
   "memory_source_noticed": "cc13c67f6685d46ed32bcd5fd42933c5d464c9577bac8b5f3fe4b996badc607a",
-  "memory_source_session": "374808b272dcbc2ab91536ebcb17a57108b007a11882330977d127741473214a",
   "memory_source_you": "524090f7d573d37ee80f0fb53b6f10ef2e5adbc891e24f0d0ef15f2c229d28df",
   "memory_undo": "f6fed7b03ff129d6aa30bb0969d2597790c4ea0b3b9fe83b75f7a1c0d7c56c35",
   "memory_undo_failed": "4220849a5b03d6ab4330b949796f8e74f5d5254196479c6963af1b432ad608bf",
@@ -41,7 +40,7 @@
     <string name="memory_category_routine">Rutina</string>
     <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">Preferencias</string>
-    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing. -->
     <string name="memory_category_learning">Aprendizaje</string>
     <string name="memory_category_context">Contexto</string>
     <string name="memory_source_noticed">Lo notamos por tu actividad</string>
@@ -49,7 +48,6 @@
     <!-- Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor. -->
     <string name="memory_source_call">De una llamada</string>
     <string name="memory_source_chat">De un chat</string>
-    <string name="memory_source_session">De tus lecciones</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
     <string name="memory_fact_options">Opciones para “%1$s”</string>

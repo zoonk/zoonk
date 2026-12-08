@@ -228,7 +228,7 @@ export function getTestSimulators() {
         udid,
       };
     },
-    devices: [...temporary, ...devices.toReversed()],
+    devices: temporary,
   };
 }
 

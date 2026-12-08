@@ -88,7 +88,6 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "memory-insight": "Turns a week of study into one tip",
   "memory-reconcile": "Decides whether a new fact replaces an old one",
   "memory-relevance": "Decides whether a task should read a remembered fact",
-  "memory-session-patterns": "Notices patterns in how a learner studies",
   "mind-map-check": "Checks a chapter's mind map",
   "mind-map-image": "Draws a chapter's mind map",
   "mind-map-structure": "Plans a chapter's mind map",

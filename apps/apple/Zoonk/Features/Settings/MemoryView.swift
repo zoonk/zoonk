@@ -365,7 +365,10 @@ extension MemoryFact.Category {
         comment: "[memory-category] Memory category: the learner's likes and preferences.")
     case .learning:
       Text(
-        "Learning", tableName: "Settings", comment: "[memory-category] Memory category: learning")
+        "Learning", tableName: "Settings",
+        comment:
+          "[memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing."
+      )
     case .context: Text("Context", tableName: "Settings", comment: "Memory category: context")
     }
   }
@@ -388,12 +391,6 @@ extension MemoryFact.Source {
       )
     case .chat:
       Text("From a chat", tableName: "Settings")
-    case .onboarding:
-      Text("From onboarding", tableName: "Settings", comment: "Source of a fact from onboarding")
-    case .session:
-      Text(
-        "From a study session", tableName: "Settings",
-        comment: "Source of a fact from a study session")
     }
   }
 }

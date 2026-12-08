@@ -35,11 +35,7 @@ export const ninaSerbian: SeedLearner = {
   key: "nina",
   language: "en",
   memory: [
-    {
-      category: "goals",
-      origin: "said",
-      statement: en("Wants to talk with their partner's family in Belgrade"),
-    },
+    { category: "goals", statement: en("Wants to talk with their partner's family in Belgrade") },
   ],
   milestones: [],
   name: "Nina Walsh",

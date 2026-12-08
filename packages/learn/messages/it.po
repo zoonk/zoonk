@@ -7370,7 +7370,7 @@ msgctxt "memoryCategories.PCSt5T"
 msgid "Preferences"
 msgstr "Preferenze"
 
-#. [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.
+#. [memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing.
 #: src/memory/memory-labels.tsx
 msgctxt "memoryCategories.BkpBqH"
 msgid "Learning"
@@ -7395,11 +7395,6 @@ msgstr "Ce l’hai detto tu"
 msgctxt "KX7Rbl"
 msgid "From a chat"
 msgstr "Da una chat"
-
-#: src/memory/memory-labels.tsx
-msgctxt "5yxABH"
-msgid "From your lessons"
-msgstr "Dalle tue lezioni"
 
 #. Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor.
 #: src/memory/memory-labels.tsx

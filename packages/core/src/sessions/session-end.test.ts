@@ -377,7 +377,6 @@ describe("ending a session", () => {
 
     expect(owed.map((row) => [row.kind, row.key])).toStrictEqual([
       ["prepareSession", today.session.id],
-      ["rememberSession", today.session.id],
       ["checkDailyInsight", "2026-09-30"],
       ["settleSessionDay", first?.id],
       ["refreshStudyDay", today.session.id],
@@ -508,7 +507,6 @@ describe("ending a session", () => {
 
     expect(owed.map(({ input, key, kind }) => ({ input, key, kind }))).toStrictEqual([
       { input: { sessionId: session.id }, key: session.id, kind: "prepareSession" },
-      { input: { ...end, sessionId: session.id }, key: session.id, kind: "rememberSession" },
       { input: { ...end, date: "2026-09-30" }, key: "2026-09-30", kind: "checkDailyInsight" },
       {
         input: { goalId: goal.id, sessionId: session.id, timeZone: "UTC" },
