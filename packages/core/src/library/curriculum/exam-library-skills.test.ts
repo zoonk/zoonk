@@ -55,7 +55,13 @@ async function examGraphFixture({
   graph: PlanGraph;
 }) {
   await prisma.examSkillGraph.create({
-    data: { ...provenance, examBlueprintId: blueprint.id, graph, runId: randomUUID() },
+    data: {
+      ...provenance,
+      examBlueprintId: blueprint.id,
+      graph,
+      language: blueprint.language,
+      runId: randomUUID(),
+    },
   });
 }
 

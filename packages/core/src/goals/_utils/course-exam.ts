@@ -5,11 +5,6 @@ import { parsePlanGraph } from "../../plans/planner/plan-state";
 
 const PUBLIC_EXAM = { ownerId: null, visibility: "public" } as const;
 
-/** A graph row the previous release wrote has no language yet: it is in its notice's. */
-function graphsIn(language: string) {
-  return { OR: [{ language }, { examBlueprint: { language }, language: null }] };
-}
-
 async function toCourseExam({
   blueprint,
   graph,
@@ -30,7 +25,7 @@ async function findQuestionBankExam(course: Pick<Course, "id" | "language">) {
   const chapter = { courses: { some: { courseId: course.id } }, visibility: "public" as const };
 
   const blueprints = await prisma.examBlueprint.findMany({
-    include: { skillGraphs: { where: graphsIn(course.language) } },
+    include: { skillGraphs: { where: { language: course.language } } },
     take: 2,
     where: {
       items: {
@@ -97,9 +92,9 @@ export async function loadCourseExam(courseId: string) {
           include: { examBlueprint: true },
           take: 2,
           where: {
-            AND: [graphsIn(course.language)],
             examBlueprint: PUBLIC_EXAM,
             graph: { array_contains: [{ courseIds: [courseId] }], path: ["skills"] },
+            language: course.language,
           },
         });
 
@@ -110,7 +105,7 @@ export async function loadCourseExam(courseId: string) {
       ? toCourseExam({
           blueprint: stored.examBlueprint,
           graph: stored.graph,
-          language: stored.language ?? stored.examBlueprint.language,
+          language: stored.language,
         })
       : null;
   }

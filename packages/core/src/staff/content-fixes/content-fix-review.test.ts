@@ -140,6 +140,7 @@ describe("content fix regressions", () => {
         examBlueprintId: blueprint.id,
         generatedAt: new Date("2026-01-01"),
         graph,
+        language: blueprint.language,
         model: "test",
         primaryCourseId: course.id,
         promptVersion: "test",

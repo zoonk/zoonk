@@ -1676,6 +1676,7 @@ async function graphRepairCase(): Promise<WriterCase> {
       examBlueprintId: blueprint.id,
       generatedAt: new Date(),
       graph,
+      language: blueprint.language,
       model: "test/fixture",
       promptVersion: "test",
       runId: randomUUID(),
@@ -1731,6 +1732,7 @@ async function graphResetCase(): Promise<WriterCase> {
       examBlueprintId: blueprint.id,
       generatedAt: new Date(),
       graph: { phases: [], skills: [] },
+      language: blueprint.language,
       model: "test/fixture",
       promptVersion: "test",
       runId: randomUUID(),
@@ -2350,7 +2352,12 @@ async function graphFixCase(): Promise<WriterCase> {
   };
 
   const row = await prisma.examSkillGraph.create({
-    data: { ...DATED_PROVENANCE, examBlueprintId: blueprint.id, graph },
+    data: {
+      ...DATED_PROVENANCE,
+      examBlueprintId: blueprint.id,
+      graph,
+      language: blueprint.language,
+    },
   });
 
   const resolved = await prepareProposedChange(prisma, {

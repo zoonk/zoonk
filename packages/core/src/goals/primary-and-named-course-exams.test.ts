@@ -63,6 +63,7 @@ async function primaryAndNamedCourse() {
               weight: 1,
             })),
           },
+          language: blueprint.language,
           model: "fixture",
           primaryCourseId,
           promptVersion: "fixture",

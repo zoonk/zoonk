@@ -137,6 +137,7 @@ async function examCourse(date: string) {
           },
         ],
       },
+      language: blueprint.language,
       model: "fixture",
       primaryCourseId: course.id,
       promptVersion: "fixture",

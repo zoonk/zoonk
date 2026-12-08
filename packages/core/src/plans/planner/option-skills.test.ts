@@ -148,6 +148,7 @@ describe(chooseExamOptionSkills, () => {
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph: full,
+        language: blueprint.language,
         model: "test",
         promptVersion: "test",
         runId: crypto.randomUUID(),
