@@ -49,6 +49,14 @@ function QuestionAskedCell({ question }: { question: ListedLessonQuestion }) {
   );
 }
 
+function getAnswerNote(question: ListedLessonQuestion) {
+  if (question.answer) {
+    return markdownToPlainText(question.answer);
+  }
+
+  return question.status === "failed" ? "No answer" : "No answer yet";
+}
+
 export function QuestionRow({ question }: { question: ListedLessonQuestion }) {
   const { user } = question.thread;
 
@@ -56,7 +64,7 @@ export function QuestionRow({ question }: { question: ListedLessonQuestion }) {
     <AdminTableRow>
       <AdminNameCell
         href={`/questions/${question.id}`}
-        note={question.answer ? markdownToPlainText(question.answer) : "No answer yet"}
+        note={getAnswerNote(question)}
         title={question.question}
       />
       <AdminUserCell opensRow={false} user={user} userId={user.id} />

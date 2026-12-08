@@ -102,7 +102,9 @@ async function QuestionDetailContent({ params, searchParams }: PageProps<"/quest
                   <AdminAnswerMarkdown answer={question.answer} />
                 </div>
               ) : (
-                <AdminSectionEmpty>No answer yet.</AdminSectionEmpty>
+                <AdminSectionEmpty>
+                  {question.status === "failed" ? "No answer." : "No answer yet."}
+                </AdminSectionEmpty>
               )}
             </AdminSection>
           </AdminDetailColumns>
