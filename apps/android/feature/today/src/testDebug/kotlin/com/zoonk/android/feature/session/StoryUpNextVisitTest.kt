@@ -8,8 +8,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -26,6 +28,7 @@ import com.zoonk.android.feature.story.UpNextStory
 import com.zoonk.android.feature.story.queue
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appPlural
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -88,9 +91,14 @@ class StoryUpNextVisitTest {
         val cache = AppCache(session, CoroutineScope(Dispatchers.Main.immediate))
         VisitFixture.opener = StudyOpener(request.api, request.fake::writeLesson, cache) { "UTC" }
         ActivityScenario.launch(UpNextVisitActivity::class.java).use { scenario ->
+            if (move == Move.Stop) {
+                val title = appPlural(R.plurals.session_block_fix_mistakes, 3, 3)
+                compose.onNodeWithContentDescription(appString(R.string.today_step_more_options, title)).performClick()
+            }
             compose.onNodeWithText(move.label).performClick()
             compose.waitUntil { request.calls == 1 }
             compose.waitForIdle()
+            if (move == Move.Stop) compose.onNodeWithText(Move.Start.label).assertIsNotEnabled()
             if (leaves) {
                 VisitFixture.visible = false
                 compose.waitForIdle()
