@@ -373,6 +373,21 @@ const FIXTURES: Fixture[] = [
     lines: [1, 1, 1, 1, 2, 3, 4, 9],
     rule: "shortcut-keys",
   },
+  {
+    bad: [
+      "export const A = <><Question key={item.id} />{graded && <Verdict key={item.id} />}</>;",
+      "export const B = <div>{set && <Stimulus key={id} />}<section key={id} /></div>;",
+      "export const C = <>{open ? <A key='x' /> : null}<B key='x' /></>;",
+    ],
+    good: [
+      "export const A = <><Question key={item.id} />{graded && <Verdict />}</>;",
+      "export const B = <>{open ? <A key={id} /> : <B key={id} />}</>;",
+      "export const C = <><A key={id} /><><B key={id} /></></>;",
+      "export const D = <ul>{items.map((item) => <li key={item.id} />)}<li key={other.id} /></ul>;",
+      "export const E = <><A key={id} /><div><B key={id} /></div></>;",
+    ],
+    rule: "unique-sibling-keys",
+  },
 ];
 
 function lint() {
