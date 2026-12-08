@@ -22,7 +22,6 @@
   "memory_source_call": "b295bd10f23aebca04ee685833fe91dc6eba79d452be7d3adc8e59f12285ffd8",
   "memory_source_chat": "882467a24f3b126331834325074ee828b7cdf73df43a3dd31f679dda68ed5612",
   "memory_source_noticed": "748ef28b1b6873ab6845695a8f92b75967e667bb7bacfd1ea568b2a7bab47e4f",
-  "memory_source_session": "6449478bd3fd32a6d1d71259c243989b64f88d0d8f484f65df457354fb004965",
   "memory_source_you": "afd3d5b2098a3ed96a2dd7badaa1aa9c08efd82e90a4f6b23cb117a6a70f4077",
   "memory_undo": "296658dd689b57fc2f0552560216ccb3931780d5772baf574e9c7ab07dd11f7e",
   "memory_undo_failed": "430fb366b693c9ca39bcef95a74a393d11e2b4a15987a01288b525f6d98e4746",
@@ -44,7 +43,7 @@
     <string name="memory_category_routine">Abitudini</string>
     <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">Preferenze</string>
-    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing. -->
     <string name="memory_category_learning">Apprendimento</string>
     <string name="memory_category_context">Contesto</string>
     <string name="memory_source_noticed">Lo abbiamo notato dalla tua attività</string>
@@ -52,7 +51,6 @@
     <!-- Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor. -->
     <string name="memory_source_call">Da una conversazione</string>
     <string name="memory_source_chat">Da una chat</string>
-    <string name="memory_source_session">Dalle tue lezioni</string>
     <!-- %1$s is where the fact came from ("From a chat") and %2$s the day it was noted. -->
     <string name="memory_fact_source">%1$s · %2$s</string>
     <string name="memory_fact_options">Opzioni per “%1$s”</string>

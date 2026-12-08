@@ -29,7 +29,7 @@ export function MemoryCategoryName({ category }: { category: MemoryCategory }) {
     case "learning":
       return t({
         description:
-          "[memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.",
+          "[memory-category] A category of what Zoonk remembers about the learner: the way they learn best, like understanding better with a drawing.",
         message: "Learning",
       });
     case "context":
@@ -46,15 +46,15 @@ function useFactSourceName(fact: MemoryFactView): string {
     return t("Noticed from your activity");
   }
 
-  switch (fact.source?.kind) {
+  const kind = fact.source?.kind;
+
+  switch (kind) {
     case undefined:
     case "profile":
     case "onboarding":
       return t("You told us");
     case "chat":
       return t("From a chat");
-    case "session":
-      return t("From your lessons");
     case "call":
       return t({
         description:
@@ -62,7 +62,7 @@ function useFactSourceName(fact: MemoryFactView): string {
         message: "From a call",
       });
     default:
-      return t("From your lessons");
+      return kind satisfies never;
   }
 }
 

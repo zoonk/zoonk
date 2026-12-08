@@ -286,26 +286,15 @@ const anaProfile: Omit<SeedLearner, "goal"> = {
   memory: [
     {
       category: "goals",
-      origin: "said",
       statement: t("Wants to study medicine at UFMG", "Quer cursar Medicina na UFMG"),
     },
     {
       category: "routine",
-      origin: "said",
       statement: t("Studies at night after school", "Estuda à noite, depois da escola"),
     },
     {
       category: "routine",
-      origin: "said",
       statement: t("Takes a prep class on Saturday mornings", "Faz cursinho aos sábados de manhã"),
-    },
-    {
-      category: "learning",
-      origin: "noticed",
-      statement: t(
-        "Does better in humanities than in natural sciences",
-        "Vai melhor em Ciências Humanas do que em Ciências da Natureza",
-      ),
     },
   ],
   milestones: [{ day: -3, key: "yellow", kind: "belt", shown: true }],

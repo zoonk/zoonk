@@ -107,8 +107,6 @@ struct MemoryFact: Equatable, Identifiable, Sendable {
     case call
     case chat
     case noticed
-    case onboarding
-    case session
     case told
   }
 
@@ -207,9 +205,7 @@ extension MemoryFact {
       case (.unrecognized, _), (_, .unrecognized): nil
       case (_, .call): .call
       case (_, .chat): .chat
-      case (_, .onboarding): .onboarding
-      case (_, .session): .session
-      case (_, .profile), (_, nil): .told
+      case (_, .onboarding), (_, .profile), (_, nil): .told
       }
 
     self.init(

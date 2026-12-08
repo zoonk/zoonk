@@ -6,19 +6,17 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 
 /**
- * Memory reads a session once, at its first stop or end, as of that moment. A session without a
- * goal is read for the learner's active goal.
+ * The day's insight reads a session once, at its first stop or end, as of that moment. A session
+ * without a goal is read for the learner's active goal.
  */
-export async function getSessionMemoryFollowUps({
+export async function getSessionInsightFollowUps({
   endedAt,
   goalId,
-  sessionId,
   timeZone,
   userId,
 }: {
   endedAt: Date;
   goalId: string | null;
-  sessionId: string;
   timeZone: string;
   userId: string;
 }): Promise<FollowUp[]> {
@@ -29,11 +27,12 @@ export async function getSessionMemoryFollowUps({
   }
 
   const date = getDateInTimeZone({ date: endedAt, timeZone }).toISOString().slice(0, 10);
-  const end = { endedAt: endedAt.toISOString(), goalId: readGoalId, timeZone };
 
   return [
-    { input: { ...end, sessionId }, kind: "rememberSession" },
-    { input: { ...end, date }, kind: "checkDailyInsight" },
+    {
+      input: { date, endedAt: endedAt.toISOString(), goalId: readGoalId, timeZone },
+      kind: "checkDailyInsight",
+    },
   ];
 }
 

@@ -55,10 +55,10 @@ export const TEST_CASES: TestCase<MemoryRelevanceExpected, MemoryRelevanceInput>
   }),
   relevanceCase({
     category: "learning",
-    id: "en-explain-mixes-interest",
+    id: "en-explain-solved-example",
     need: "Explain why the learner's answer on a compound interest question was wrong",
     relevant: true,
-    statement: "Mixes up simple and compound interest",
+    statement: "Needs to see a solved example before trying",
   }),
   relevanceCase({
     category: "goals",
@@ -125,10 +125,10 @@ export const TEST_CASES: TestCase<MemoryRelevanceExpected, MemoryRelevanceInput>
   }),
   relevanceCase({
     category: "learning",
-    id: "pt-explain-proportion",
+    id: "pt-explain-drawing",
     need: "Explicar o erro do aluno em uma questão de regra de três",
     relevant: true,
-    statement: "Confunde grandezas diretas e inversas",
+    statement: "Entende melhor quando vê um desenho",
   }),
   relevanceCase({
     category: "background",

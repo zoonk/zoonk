@@ -6,7 +6,7 @@ import { loadVisiblePhaseBlocks } from "../checkpoints/_utils/phase-challenge-ac
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import {
-  getSessionMemoryFollowUps,
+  getSessionInsightFollowUps,
   oweSessionPlanSettlement,
 } from "./_utils/owe-session-plan-settlement";
 import { refreshPlanAroundSession } from "./_utils/refresh-plan";
@@ -44,10 +44,9 @@ async function settleActiveBlocks({ session, timeZone, userId }: StopContext) {
 async function markSessionStop({ session, timeZone, userId }: StopContext) {
   const stoppedAt = new Date();
 
-  const followUps = await getSessionMemoryFollowUps({
+  const followUps = await getSessionInsightFollowUps({
     endedAt: stoppedAt,
     goalId: session.goalId,
-    sessionId: session.id,
     timeZone,
     userId,
   });

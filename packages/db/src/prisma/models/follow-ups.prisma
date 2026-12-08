@@ -17,6 +17,7 @@ enum FollowUpKind {
   findMistakePattern         @map("find_mistake_pattern")
   suggestProfileTools        @map("suggest_profile_tools")
   rememberOnboarding         @map("remember_onboarding")
+  /// Unused: nothing owes it since session numbers stopped becoming memory. Drop it after a release.
   rememberSession            @map("remember_session")
   checkDailyInsight          @map("check_daily_insight")
   checkFactSensitivity       @map("check_fact_sensitivity")

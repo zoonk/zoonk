@@ -5,7 +5,6 @@ import {
   type MemoryExtractionInput,
   extractMemoryFacts,
 } from "@zoonk/ai/tasks/memory/memory-extraction";
-import { findSessionPatterns } from "@zoonk/ai/tasks/memory/memory-session-patterns";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
@@ -13,11 +12,7 @@ import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { toProvenanceData } from "../library/_utils/library-rows";
 import { isMemoryEnabled } from "./_utils/memory-access";
-import {
-  type MemoryCandidate,
-  toMemoryCandidates,
-  toSessionFacts,
-} from "./_utils/memory-candidates";
+import { type MemoryCandidate, toMemoryCandidates } from "./_utils/memory-candidates";
 import {
   type MemoryChatMessage,
   formatChatInput,
@@ -29,7 +24,6 @@ import { type CandidateContext, rememberCandidate } from "./remember-candidate";
 type MemoryUpdateSource =
   | { kind: "onboarding"; goalId: string }
   | { kind: "chat"; id: string | null; language: string; messages: readonly MemoryChatMessage[] }
-  | { kind: "session"; id: string | null; language: string; activity: string }
   | { kind: "call"; id: string; language: string; call: Omit<MemoryCallInput, "source"> };
 
 export type MemoryUpdateRequest = {
@@ -43,15 +37,13 @@ export type ProposedMemoryUpdate = { candidates: MemoryCandidate[]; context: Can
 
 type ExtractionInput = {
   language: string;
-  read: { source: "session"; activity: string } | MemoryExtractionInput;
+  read: MemoryExtractionInput;
   source: MemorySource;
   timeZone?: string | null;
 };
 
 function hasInput(read: ExtractionInput["read"]): boolean {
   switch (read.source) {
-    case "session":
-      return read.activity.trim() !== "";
     case "call":
       return read.turns.some((turn) => turn.speaker === "learner");
     case "chat":
@@ -72,17 +64,6 @@ async function proposeFacts({
   today: string;
 }) {
   const { language, read } = extraction;
-
-  if (read.source === "session") {
-    const { data, provenance } = await findSessionPatterns({
-      activity: read.activity,
-      analytics,
-      language,
-    });
-
-    return { facts: toSessionFacts(data.patterns), provenance };
-  }
-
   const { data, provenance } = await extractMemoryFacts({ ...read, analytics, language, today });
 
   return { facts: data.facts, provenance };
@@ -113,18 +94,10 @@ async function loadExtractionInput({
     };
   }
 
-  if (source.kind === "call") {
-    return {
-      language: source.language,
-      read: { ...source.call, source: "call" },
-      source: { id: source.id, kind: "call" },
-    };
-  }
-
   return {
     language: source.language,
-    read: { activity: source.activity, source: "session" },
-    source: { id: source.id, kind: "session" },
+    read: { ...source.call, source: "call" },
+    source: { id: source.id, kind: "call" },
   };
 }
 

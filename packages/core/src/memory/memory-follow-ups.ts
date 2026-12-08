@@ -7,44 +7,9 @@ import {
   conversationScenarioSchema,
 } from "../language/conversations/conversation-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
-import { isMemoryEnabled } from "./_utils/memory-access";
-import { hasEnoughActivity, loadGoalActivity } from "./insights/_utils/goal-activity";
 import { type MemoryChange } from "./memory-contract";
 import { saveMemoryCandidate } from "./remember-candidate";
 import { type ProposedMemoryUpdate, proposeMemoryUpdate } from "./update-memory-from-activity";
-
-type SessionEnd = { endedAt: string; goalId: string; sessionId: string; timeZone: string };
-
-/** Internal, for the follow-up a session's end owes. */
-export async function proposeSessionMemory({
-  endedAt,
-  goalId,
-  sessionId,
-  timeZone,
-  userId,
-}: SessionEnd & { userId: string }): Promise<ProposedMemoryUpdate | null> {
-  if (!(await isMemoryEnabled(userId))) {
-    return null;
-  }
-
-  const activity = await loadGoalActivity({ goalId, now: new Date(endedAt), timeZone, userId });
-
-  if (!activity || !hasEnoughActivity(activity.signals)) {
-    return null;
-  }
-
-  return proposeMemoryUpdate({
-    goalId: activity.goal.id,
-    source: {
-      activity: activity.signals.text,
-      id: sessionId,
-      kind: "session",
-      language: activity.goal.language,
-    },
-    timeZone: activity.timeZone,
-    userId,
-  });
-}
 
 /** Internal, for the follow-up the schedule answer owes once onboarding has every answer. */
 export function proposeOnboardingMemory({

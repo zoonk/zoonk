@@ -94,9 +94,9 @@ export const TEST_CASES: ReconcileCase[] = [
   }),
   reconcileCase({
     actions: ["ignore"],
-    existing: [fact("learning", "Struggles with percentages when fractions appear")],
-    id: "en-ignore-same-difficulty",
-    newFact: fact("learning", "Mixes up fractions and percentages"),
+    existing: [fact("learning", "Understands better with diagrams")],
+    id: "en-ignore-same-way-of-learning",
+    newFact: fact("learning", "Learns best when it's drawn out"),
   }),
   reconcileCase({
     actions: ["replace_1"],
