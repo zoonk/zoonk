@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { examDocumentSchema } from "../../exams/exam-document";
 import { goalReferenceSchema } from "../../goals/goal-reference-schema";
+import { examQuestionsSourceSchema } from "../../library/exams/blueprint-past-contract";
 import { passMarksSchema } from "../../library/exams/pass-marks";
 import { sharedExamsSchema } from "../../plans/shared-exams-contract";
 import { writtenPracticeSchema } from "../../plans/written-practice-contract";
@@ -65,14 +66,14 @@ export const syllabusViewSchema = z
       .meta({ description: "The notice the subjects were read from" }),
     passMarks: passMarksSchema
       .nullable()
-      .meta({ description: "What it takes to pass, as the notice says it; null when it doesn't" }),
-    questionsSource: z
-      .object({ edition: z.string().nullable(), title: z.string().nullable(), url: z.string() })
-      .nullable()
       .meta({
         description:
-          "Where the subjects' `questions` come from when the notice gives none: the exam's latest edition, as one source counted it",
+          "What it takes to pass, in the learner's language; null when the notice gives no passing marks",
       }),
+    questionsSource: examQuestionsSourceSchema.meta({
+      description:
+        "Where the subjects' `questions` come from when the notice gives none: the exam's latest edition, as one source counted it",
+    }),
     sharedExams: sharedExamsSchema,
     subjectCount: countSchema
       .optional()

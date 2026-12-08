@@ -130,7 +130,7 @@ describe(chooseExamOptionSkills, () => {
 
     const pick = (graph: PlanGraph, subject: string) =>
       chooseExamOptionSkills({
-        goal: { examBlueprintId: blueprint.id, kind: "exam" },
+        goal: { examBlueprintId: blueprint.id, kind: "exam", language: blueprint.language },
         graph: parsePlanGraph(graph),
         picks: { examChoices: [{ group, subjects: [subject] }], examSubjects: [] },
       });

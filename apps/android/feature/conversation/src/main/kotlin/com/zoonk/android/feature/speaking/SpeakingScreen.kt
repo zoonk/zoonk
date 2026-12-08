@@ -67,6 +67,7 @@ import com.zoonk.android.feature.conversation.OpenStartedCall
 import com.zoonk.android.feature.conversation.criterionGloss
 import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.conversation.spokenList
+import com.zoonk.android.feature.conversation.taskActivity
 import com.zoonk.android.feature.conversation.taskMinutes
 import com.zoonk.android.feature.conversation.taskRoleLabel
 import com.zoonk.android.feature.subscription.SubscribeGate
@@ -436,13 +437,15 @@ private fun TaskRow(
                 else -> stringResource(R.string.speaking_last_below, level)
             }
         }
+    val asks = taskActivity(task.activity, task.name)
     ListRow(
-        headline = { Text(inLanguage(task.name, paper.language)) },
+        headline = { Text(asks) },
         modifier = Modifier.bringIntoViewRequester(requester).bleed(LIST_ITEM_INSET),
         onClick = { open = !open },
         expanded = open,
         lead = { Text(formatNumber(index + 1.0, locale), style = MaterialTheme.zoonkType.data) },
         supporting = {
+            if (open && asks != task.name) Text(inLanguage(task.name, paper.language))
             Text(facts)
             lastTry?.let { Text(it) }
         },

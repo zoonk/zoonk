@@ -16,6 +16,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logError } from "@zoonk/utils/logger";
 import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
+import { ensureGoalExamWordsStep } from "../../research/steps/exam-words-steps";
 
 /** For a session the learner works on, or for a goal's lessons; `platform` only from a client's ask. */
 export type SessionPreparationRequest = { platform?: AnalyticsPlatform | null; userId: string } & (
@@ -101,7 +102,9 @@ export async function requestGuestLessonStep({
     : null;
 }
 
-function readAccess(request: SessionPreparationRequest): Promise<Access> {
+async function readAccessStep(request: SessionPreparationRequest): Promise<Access> {
+  "use step";
+
   return "sessionId" in request
     ? getSessionPreparationAccessFor(request)
     : getGoalPreparationAccessFor(request);
@@ -114,9 +117,7 @@ function readAccess(request: SessionPreparationRequest): Promise<Access> {
 export async function decidePreparationStep(
   request: SessionPreparationRequest,
 ): Promise<PreparationDecision> {
-  "use step";
-
-  const access = await readAccess(request);
+  const access = await readAccessStep(request);
 
   if (access.status === "guest") {
     return { goalId: access.goalId, status: "guest", timeZone: access.timeZone };
@@ -126,7 +127,15 @@ export async function decidePreparationStep(
     return { status: "skipped" };
   }
 
-  const forSession = "sessionId" in request;
+  await ensureGoalExamWordsStep(access.goalId, access.userId);
+  return decideReadyStep(access, "sessionId" in request);
+}
+
+async function decideReadyStep(
+  access: ReadyAccess,
+  forSession: boolean,
+): Promise<PreparationDecision> {
+  "use step";
 
   const [claimQuestions, challengeQuestions, listening] = await Promise.all([
     forSession ? readClaimQuestions(access) : null,

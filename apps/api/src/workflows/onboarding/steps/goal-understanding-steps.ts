@@ -21,6 +21,7 @@ import {
   isUnsafeGoal,
   loadUnderstandingDraft,
   readMatchedExam,
+  readWordedExam,
   recordUnderstandingRun,
   saveGoalReading,
   searchExamDates,
@@ -102,6 +103,15 @@ export async function readMatchedExamStep(input: {
   "use step";
 
   return readMatchedExam(input);
+}
+
+export async function readWordedExamStep(input: {
+  blueprintId: string;
+  lookup: ExamLookup;
+}): Promise<StoredExam | null> {
+  "use step";
+
+  return readWordedExam(input);
 }
 
 export async function searchExamDatesStep(input: {

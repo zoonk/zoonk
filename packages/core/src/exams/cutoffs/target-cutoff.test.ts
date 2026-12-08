@@ -84,7 +84,7 @@ describe("a target's cut-off", () => {
     await recordTargetCutoff({ finding: UNKNOWN, lookup: lookup!, provenance: PROVENANCE });
 
     await expect(
-      loadTargetCutoff({ details: MEDICINA_UFMG, examBlueprintId: blueprint.id }),
+      loadTargetCutoff({ details: MEDICINA_UFMG, examBlueprintId: blueprint.id, language: "en" }),
     ).resolves.toBeNull();
 
     await expect(
@@ -149,15 +149,15 @@ describe("a target's cut-off", () => {
     ]);
 
     await expect(
-      loadTargetCutoff({ details: position, examBlueprintId: unscaled.id }),
+      loadTargetCutoff({ details: position, examBlueprintId: unscaled.id, language: "en" }),
     ).resolves.toBeNull();
 
     await expect(
-      loadTargetCutoff({ details: position, examBlueprintId: scaled.id }),
+      loadTargetCutoff({ details: position, examBlueprintId: scaled.id, language: "en" }),
     ).resolves.toMatchObject({ maxScore: 10, score: 7 });
 
     await expect(
-      loadTargetCutoff({ details: position, examBlueprintId: other.id }),
+      loadTargetCutoff({ details: position, examBlueprintId: other.id, language: "en" }),
     ).resolves.toBeNull();
   });
 

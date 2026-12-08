@@ -1,13 +1,16 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type ExamBlueprint, type Goal } from "@zoonk/db";
+import { type Goal } from "@zoonk/db";
 import { type ExamAreaColor, getExamAreaColor } from "../../../exams/exam-area-colors";
 import { toListeningExam } from "../../../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../../../exams/listening/listening-skills";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { getExamChoiceFormats } from "../../../library/exams/exam-choice-format";
 import { readNoticeFormats } from "../../../library/exams/notice-formats";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+} from "../../../library/exams/words/learner-exam";
 import { type PlanGraph, type PlanSettings } from "../../../plans/planner/plan-state";
 import { type GoalSkillNode } from "../../_utils/goal-skill-graph";
 import { type TestProgress, getAreaOrder, getTestProgress } from "../focus-test-progress";
@@ -18,7 +21,7 @@ import { isOwnMaterialTest } from "../placement-material";
 import { getPlacementQuickFormat } from "../placement-quick-format";
 import { type TestSkillAnswers } from "./placement-evidence";
 
-type TestGoal = Goal & { examBlueprint: ExamBlueprint | null };
+type TestGoal = Goal & { examBlueprint: LearnerExamBlueprint | null };
 
 export type TestSetup = {
   /** Each graph skill's plan area, which a skill with no area of its own takes from its phase. */
@@ -55,7 +58,7 @@ function listGoalSubjects({
  */
 export function summaryInputsKey({ goal, graph, settings }: SummaryInputs): string {
   const blueprint = goal.examBlueprint;
-  const structure = blueprint ? readBlueprintContent(blueprint).structure : null;
+  const structure = blueprint ? readLearnerExamContent(blueprint).structure : null;
 
   const inputs = {
     areas: [...mapSkillAreas(graph)].toSorted(([first], [second]) => first.localeCompare(second)),

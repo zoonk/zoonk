@@ -14,13 +14,33 @@ const cachedGetExam = cacheAdminData(async (examBlueprintId: string) => {
           items: true,
         },
       },
-      skillGraph: { select: { generatedAt: true, graph: true, model: true, promptVersion: true } },
+      skillGraphs: {
+        select: {
+          generatedAt: true,
+          graph: true,
+          language: true,
+          model: true,
+          promptVersion: true,
+        },
+      },
       source: { select: { id: true, title: true, visibility: true } },
     },
     where: { id: examBlueprintId },
   });
 
-  return exam ? { ...exam, source: exam.source ? redactSourceTitle(exam.source) : null } : null;
+  if (!exam) {
+    return null;
+  }
+
+  const { skillGraphs, ...row } = exam;
+
+  // An exam has a graph per language its learners read; staff see the one in the notice's own.
+  const skillGraph =
+    skillGraphs.find((graph) => (graph.language ?? exam.language) === exam.language) ??
+    skillGraphs[0] ??
+    null;
+
+  return { ...row, skillGraph, source: exam.source ? redactSourceTitle(exam.source) : null };
 });
 
 export async function getExam(examBlueprintId: string) {

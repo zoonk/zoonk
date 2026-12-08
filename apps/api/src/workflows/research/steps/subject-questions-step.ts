@@ -3,15 +3,17 @@ import {
   findSubjectQuestionsLookup,
   recordSubjectQuestions,
 } from "@zoonk/core/library/exams/record-subject-questions";
+import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { publishWithExamWords } from "../publish-exam-words";
 
-export async function lookUpSubjectQuestionsStep({
+async function findSubjectQuestionsStep({
   analytics,
   examBlueprintId,
 }: {
   analytics: ResearchAnalytics;
   examBlueprintId: string;
-}): Promise<void> {
+}) {
   "use step";
 
   const lookup = await findSubjectQuestionsLookup({ examBlueprintId });
@@ -26,12 +28,31 @@ export async function lookUpSubjectQuestionsStep({
     today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
   });
 
-  await recordSubjectQuestions({
+  return {
     board: data.board,
     edition: data.edition,
     examBlueprintId,
     questions: data.questions,
     source: data.source,
     subjects: lookup.subjects,
-  });
+  };
+}
+
+async function saveSubjectQuestionsStep(input: Parameters<typeof recordSubjectQuestions>[0]) {
+  "use step";
+  return checkedExamPublication(() => recordSubjectQuestions(input));
+}
+
+export async function lookUpSubjectQuestionsStep(
+  request: Parameters<typeof findSubjectQuestionsStep>[0],
+) {
+  const finding = await findSubjectQuestionsStep(request);
+
+  if (finding) {
+    await publishWithExamWords(
+      (deferred) => saveSubjectQuestionsStep({ ...finding, deferred }),
+      request.analytics,
+      "later",
+    );
+  }
 }

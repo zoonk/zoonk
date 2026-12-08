@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { loadSkillLessons } from "./planner-lessons";
 
-const LEARN_GOAL = { examBlueprintId: null, kind: "learn" } as const;
+const LEARN_GOAL = { examBlueprintId: null, kind: "learn", language: "en" } as const;
 
 function sortIds(ids: readonly string[]): string[] {
   return ids.toSorted((a, b) => a.localeCompare(b));

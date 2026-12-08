@@ -34,15 +34,13 @@ async function examWithUnvoicedSet(content = listeningContent()) {
   const [skill] = listeningSkills;
   assert(first && second && skill);
   const recording = await mediaAssetFixture({ kind: "audio" });
+  const setInput = { examBlueprintId: blueprint.id, language: goal.language };
 
   const [pending, ready] = await Promise.all([
+    listeningSetFixture({ ...setInput, content: { ...content, task: first.task } }),
     listeningSetFixture({
-      content: { ...content, task: first.task },
-      examBlueprintId: blueprint.id,
-    }),
-    listeningSetFixture({
+      ...setInput,
       content: { ...listeningContent(), task: second.task },
-      examBlueprintId: blueprint.id,
       mediaAssetId: recording.id,
     }),
   ]);

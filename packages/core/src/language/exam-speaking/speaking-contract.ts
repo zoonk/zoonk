@@ -14,6 +14,12 @@ const minutesSchema = z.object({ max: z.number(), min: z.number() });
 
 const speakingTaskViewSchema = z
   .object({
+    activity: z
+      .string()
+      .meta({
+        description:
+          "What the task asks the candidate to do, as a key shared across exams, such as `planTogether` (Goethe's \"Gemeinsam etwas planen\") or `monologue` (Cambridge's long turn). New keys can appear",
+      }),
     key: z.string().meta({ description: "The task's key in its paper: `t1`, `p2`" }),
     minutes: minutesSchema.meta({ description: "The task's official speaking time" }),
     mode: z.enum(["monologue", "interaction", "monologueThenInteraction", "rolePlay"]),

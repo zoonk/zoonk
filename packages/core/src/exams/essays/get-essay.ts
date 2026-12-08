@@ -47,7 +47,12 @@ export async function getEssay({
           where: { id: getWritingAttemptId({ admissionId, itemId: item.id }), userId },
         })
       : null,
-    writing && loadWritingTask({ blueprintId: goal?.examBlueprintId, taskKey: writing.taskKey }),
+    writing &&
+      loadWritingTask({
+        blueprintId: goal?.examBlueprintId,
+        language: item.language,
+        taskKey: writing.taskKey,
+      }),
   ]);
 
   return {

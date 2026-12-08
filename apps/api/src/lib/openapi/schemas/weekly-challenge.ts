@@ -56,7 +56,7 @@ const mockConditionsSchema = z
         tools: z
           .string()
           .nullable()
-          .meta({ description: "What may be used or is given in it, in the notice's words" }),
+          .meta({ description: "What may be used or is given in it, in the learner's language" }),
       }),
     ),
     timeLimitMinutes: z.number().int().min(0),

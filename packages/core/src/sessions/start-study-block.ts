@@ -1,5 +1,5 @@
-import "server-only";
 import { type StudySessionBlock, prisma } from "@zoonk/db";
+import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
@@ -7,6 +7,7 @@ import { isPhaseChallengeLocked } from "../checkpoints/_utils/phase-challenge-ac
 import { type UsageDecision } from "../entitlements/contract";
 import { type WritingNeedsChoice } from "../exams/essays/writing-contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { ensureGoalExamWords } from "../library/exams/words/ensure-exam-words";
 import { captureSessionSnapshot } from "./_utils/capture-snapshot";
 import { loadMapReview } from "./_utils/load-map-review";
 import { trackSessionStarted } from "./_utils/session-events";
@@ -70,6 +71,10 @@ export async function startStudyBlock({
     (await isPhaseChallengeLocked({ block, goalKind: session.goal.kind, userId }))
   ) {
     return { status: "plusRequired" };
+  }
+
+  if (session.goal && readBlockPayload(block).checkpoint?.mock) {
+    await ensureGoalExamWords(session.goal);
   }
 
   const snapshotAt = new Date();

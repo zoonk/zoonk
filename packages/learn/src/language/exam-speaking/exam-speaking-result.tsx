@@ -22,7 +22,12 @@ import { EstimateNote, ResultRow, ResultRows } from "../conversation/result-rows
 import { TryCallAgain } from "../conversation/try-call-again";
 import { type CallStartOutcome } from "../conversation/use-call-start";
 import { CriteriaDetails } from "./exam-speaking-criteria";
-import { useCriterionGloss, useEstimateText, useStandingText } from "./exam-speaking-labels";
+import {
+  useCriterionGloss,
+  useEstimateText,
+  useStandingText,
+  useTaskActivity,
+} from "./exam-speaking-labels";
 import { useExamTaskTitle } from "./exam-task-intro";
 
 type Grade = ExamSpeakingFeedbackView["criteria"][number];
@@ -137,6 +142,7 @@ function CriteriaStep({
 }) {
   const t = useExtracted();
   const title = useExamTaskTitle();
+  const activity = useTaskActivity();
   const levelLine = useLevelLine({ examTask });
   const notes = useEvidenceNotes({ feedback });
 
@@ -145,7 +151,7 @@ function CriteriaStep({
       <StepCard>
         <StepHeader>
           <Eyebrow>{title(examTask)}</Eyebrow>
-          <StepTitle lang={conversation.targetLanguage}>{examTask.task.name}</StepTitle>
+          <StepTitle>{activity(examTask.task)}</StepTitle>
           {levelLine && <StepDetail>{levelLine}</StepDetail>}
           {notes.map((note) => (
             <StepDetail key={note}>{note}</StepDetail>

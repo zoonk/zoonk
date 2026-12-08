@@ -52,12 +52,14 @@ export function getExamScale({
   blueprint,
   goal,
 }: {
-  blueprint: { identityKey: string; name: string } | null;
+  blueprint: { identityKey: string; name: string; officialName?: string | null } | null;
   goal: { title: string } | null;
 }): ExamScale | null {
-  const texts = [blueprint?.name, blueprint?.identityKey, goal?.title].filter(
-    (text): text is string => Boolean(text),
-  );
+  const texts = [
+    blueprint?.officialName ?? blueprint?.name,
+    blueprint?.identityKey,
+    goal?.title,
+  ].filter((text): text is string => Boolean(text));
 
   return (
     EXAM_SCALES.find((scale) => texts.some((text) => SCALE_RULES[scale].matches(text))) ?? null
@@ -70,10 +72,10 @@ export function isEnemExam({
   blueprint,
   goal,
 }: {
-  blueprint: { identityKey: string; name: string } | null;
+  blueprint: { identityKey: string; name: string; officialName?: string | null } | null;
   goal: { title: string } | null;
 }): boolean {
-  return [blueprint?.name, blueprint?.identityKey, goal?.title].some(
+  return [blueprint?.officialName ?? blueprint?.name, blueprint?.identityKey, goal?.title].some(
     (text) => text !== undefined && ENEM_PATTERN.test(text),
   );
 }
@@ -117,7 +119,7 @@ export function getScoreScale({
   goal,
   structure,
 }: {
-  blueprint: { identityKey: string; name: string } | null;
+  blueprint: { identityKey: string; name: string; officialName?: string | null } | null;
   goal: { title: string } | null;
   structure: ExamStructure | null;
 }): ScoreScale | null {

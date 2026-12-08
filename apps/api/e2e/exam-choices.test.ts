@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { request } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -18,8 +21,12 @@ async function createChoiceGoal(userId: string) {
   const citation = { passage: "Língua Estrangeira (Inglês ou Espanhol)", sourceId: "notice" };
   const option = { choiceGroup: FOREIGN, citation, questions: 5, topics: [], weight: null };
 
+  const id = randomUUID();
+
   const blueprint = await examBlueprintFixture({
+    id,
     language: "pt",
+    name: `Exam ${id}`,
     structure: {
       formats: [],
       mock: null,
@@ -101,8 +108,14 @@ test.describe("Exam choices API", () => {
 
     expect(picked).toMatchObject({ change: null, status: "applied" });
 
+    const calls = join(tmpdir(), `zoonk-exam-words-${goal.examBlueprintId}`);
+
+    expect(await readFile(calls, "utf8")).toBe("call\n");
+
+    await rm(calls);
+
     await expect(loadPicks(goal.id)).resolves.toStrictEqual([
-      { group: FOREIGN, subjects: [SPANISH] },
+      { group: "Foreign language", subjects: ["Spanish language"] },
     ]);
 
     const after = await readBody({
@@ -110,7 +123,7 @@ test.describe("Exam choices API", () => {
       schema: planResponseSchema,
     });
 
-    expect(after.examChoices[0]?.subjects).toStrictEqual([SPANISH]);
+    expect(after.examChoices[0]?.subjects).toStrictEqual(["Spanish language"]);
 
     await apiContext.dispose();
   });
@@ -140,6 +153,7 @@ test.describe("Exam choices API", () => {
     expect(foreign.status()).toBe(404);
     await expect(loadPicks(goal.id)).resolves.toStrictEqual([]);
 
+    await rm(join(tmpdir(), `zoonk-exam-words-${goal.examBlueprintId}`));
     await Promise.all([apiContext.dispose(), other.apiContext.dispose()]);
   });
 });

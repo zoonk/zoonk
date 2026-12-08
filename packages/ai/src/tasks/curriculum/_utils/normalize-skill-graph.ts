@@ -55,9 +55,9 @@ type SkillGraphSkill = {
   name: string;
   description: string;
   course: string;
-  /** An exam's subject as its notice names it, a learn goal's module, or a language's course. */
+  /** The exam subject, learning module, or language course in the learner's language. */
   area: string;
-  /** In the notice's words. */
+  /** Notice topics in the learner's language. */
   topics: string[];
   level: CourseLevel;
   /** Starts at 1. */

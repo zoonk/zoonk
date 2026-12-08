@@ -1,0 +1,290 @@
+import "server-only";
+import { type ServiceTier } from "@zoonk/ai/provider-options";
+import {
+  type TranslateExamWordsParams,
+  translateExamWords,
+} from "@zoonk/ai/tasks/research/translate-exam-words";
+import { isUnusableOutput } from "@zoonk/ai/unusable-output";
+import { prisma } from "@zoonk/db";
+import { SUPPORTED_LOCALES, getContentLocale } from "@zoonk/utils/locale";
+import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
+import {
+  getExamBlueprintCacheTag,
+  getGoalsCacheTag,
+  getLearnerModelCacheTag,
+} from "../../../cache/tags";
+import { formatExamName } from "../../../exams/exam-name";
+import { writePlanInputs } from "../../_utils/plan-input-write";
+import { readTestedLanguage } from "../blueprint-language";
+import { type ExamWordKind } from "./exam-text";
+import { finishFailedExamWording, withExamWordingClaim } from "./exam-wording-claim";
+import {
+  type ExamLanguage,
+  FAILURE_WINDOW_MS,
+  type WordingState,
+  loadMissing,
+  recentlyFailed,
+  wordingInput,
+} from "./exam-wording-input";
+import { saveExamWords } from "./exam-words-store";
+
+/** Names other texts are built from, so they're worded first and the rest agree with them. */
+const NAME_KINDS: ReadonlySet<ExamWordKind> = new Set([
+  "examName",
+  "role",
+  "subject",
+  "shortName",
+  "group",
+  "choiceGroup",
+  "section",
+  "session",
+  "part",
+  "scale",
+]);
+
+/** The languages the exam already has words in, which a new reading of it must keep whole. */
+export async function listExamWordLanguages(examBlueprintId: string): Promise<string[]> {
+  const rows = await prisma.examBlueprintWords.findMany({
+    select: { language: true },
+    where: { examBlueprintId, registered: true, wordingDue: false },
+  });
+
+  return rows.map((row) => row.language);
+}
+
+type WordingRequest = ExamLanguage & {
+  analytics?: TranslateExamWordsParams["analytics"];
+  serviceTier?: ServiceTier;
+};
+
+function isReady(state: WordingState) {
+  return state.registered && !state.wordingDue && state.missing.length === 0;
+}
+
+function checkRecentFailure(state: WordingState) {
+  if (recentlyFailed(state)) {
+    throw new Error("Exam wording is waiting for changed inputs or its next attempt.");
+  }
+}
+
+async function wordClaimedExam(request: WordingRequest, latest: WordingState, owner: string) {
+  const { examBlueprintId, language, analytics, serviceTier } = request;
+  const { blueprint, exam, list, missing, words } = latest;
+
+  const known = list.flatMap(({ kind, text }) => {
+    const translation = words[text];
+    return NAME_KINDS.has(kind) && translation ? [{ text, translation }] : [];
+  });
+
+  if (missing.length > 0) {
+    await prisma.examBlueprintWords.update({
+      data: { wordingFailedAt: null, wordingInput: wordingInput(latest) },
+      where: { blueprintLanguage: { examBlueprintId, language }, wordingOwner: owner },
+    });
+  }
+
+  const generated =
+    missing.length > 0
+      ? await translateExamWords({
+          analytics: blueprint.ownerId ? { ...analytics, contentScope: "personal" } : analytics,
+          exam: formatExamName(blueprint),
+          known,
+          language,
+          lines: missing,
+          serviceTier,
+          testedLanguage: readTestedLanguage(exam.structure),
+        })
+      : null;
+
+  await writePlanInputs(async (tx) => {
+    await saveExamWords(tx, {
+      exam,
+      examBlueprintId,
+      language,
+      words: generated?.data.words ?? {},
+    });
+
+    const current = await loadMissing({ examBlueprintId, language }, tx);
+
+    const saved = await tx.examBlueprintWords.updateMany({
+      data: {
+        wordedAt: new Date(),
+        wordingDue: Boolean(current?.missing.length),
+        wordingFailedAt: null,
+        wordingInput: null,
+        wordingOwner: null,
+      },
+      where: { examBlueprintId, language, wordingOwner: owner },
+    });
+
+    if (!saved.count) {
+      throw new Error("The exam wording claim changed before its words were saved.");
+    }
+  });
+}
+
+/** A POST and a workflow step take the same database claim before either calls the model. */
+async function wordExam(
+  { analytics, serviceTier, ...request }: WordingRequest,
+  owner: string,
+): Promise<boolean> {
+  const language = getContentLocale(request.language);
+
+  if (!language) {
+    throw new Error("Unsupported exam wording language");
+  }
+
+  const key = { ...request, language };
+  const { examBlueprintId } = key;
+  const initial = await loadMissing(key, prisma);
+
+  if (!initial) {
+    return false;
+  }
+
+  if (initial.owner !== owner && isReady(initial)) {
+    return false;
+  }
+
+  checkRecentFailure(initial);
+
+  if (!initial.registered) {
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM exam_blueprints WHERE id=${examBlueprintId}::uuid FOR SHARE`;
+
+      await tx.examBlueprintWords.upsert({
+        create: { examBlueprintId, language },
+        update: { registered: true },
+        where: { blueprintLanguage: { examBlueprintId, language } },
+      });
+    });
+  }
+
+  const wrote = await withExamWordingClaim({ examBlueprintId, language }, owner, async () => {
+    const latest = await loadMissing(key, prisma);
+
+    if (!latest || isReady(latest)) {
+      return false;
+    }
+
+    checkRecentFailure(latest);
+    await wordClaimedExam({ ...key, analytics, serviceTier }, latest, owner);
+    return true;
+  });
+
+  if (!wrote) {
+    return false;
+  }
+
+  const goals = await prisma.goal.findMany({
+    select: { language: true, userId: true },
+    where: { examBlueprintId },
+  });
+
+  revalidateCacheTags([
+    getExamBlueprintCacheTag(examBlueprintId),
+    ...goals
+      .filter((goal) => getContentLocale(goal.language) === language)
+      .flatMap(({ userId }) => [getGoalsCacheTag(userId), getLearnerModelCacheTag(userId)]),
+  ]);
+
+  return true;
+}
+
+export async function attemptExamWording(
+  request: WordingRequest | { goalId: string; userId?: string },
+  owner: string,
+) {
+  if ("goalId" in request) {
+    const goal = await prisma.goal.findFirst({
+      select: { examBlueprintId: true, language: true },
+      where: { id: request.goalId, userId: request.userId },
+    });
+
+    return goal?.examBlueprintId
+      ? wordExam({ examBlueprintId: goal.examBlueprintId, language: goal.language }, owner)
+      : false;
+  }
+
+  return wordExam(request, owner);
+}
+
+/** Interactive submissions have no workflow retry boundary. */
+export async function ensureGoalExamWords(goal: {
+  examBlueprintId: string | null;
+  language: string;
+}) {
+  if (!goal.examBlueprintId) {
+    return false;
+  }
+
+  const owner = crypto.randomUUID();
+
+  try {
+    return await wordExam(
+      { examBlueprintId: goal.examBlueprintId, language: goal.language },
+      owner,
+    );
+  } catch (error) {
+    await finishFailedExamWording(owner, isUnusableOutput(error));
+    throw error;
+  }
+}
+
+/** Includes goals linked by a previous release after the migration registered existing goals. */
+async function listOwedPage(after: string | null) {
+  return prisma.$queryRaw<{ examBlueprintId: string; language: string; recentFailure: boolean }[]>`
+    WITH pending AS (
+      SELECT DISTINCT b.id, lower(split_part(replace(g.language,'_','-'),'-',1)) AS language,
+        coalesce(w.wording_failed_at > ${new Date(Date.now() - FAILURE_WINDOW_MS)},false) AS "recentFailure"
+      FROM goals g JOIN exam_blueprints b ON b.id=g.exam_blueprint_id
+      LEFT JOIN exam_blueprint_words w ON w.exam_blueprint_id=b.id AND w.language=lower(split_part(replace(g.language,'_','-'),'-',1))
+      WHERE (w.worded_at IS NULL OR w.wording_due OR NOT w.registered
+        OR EXISTS (SELECT 1 FROM source_change_notices n WHERE n.exam_blueprint_id=b.id AND n.message<>'' AND NOT (w.words ? n.message))
+        OR EXISTS (SELECT 1 FROM target_cutoffs c WHERE c.exam_blueprint_id=b.id AND c.status='found'
+          AND EXISTS (SELECT 1 FROM unnest(ARRAY[c.edition,c.quota,c.source_title]) caption WHERE caption<>'' AND NOT (w.words ? caption)))
+        OR EXISTS (SELECT 1 FROM exam_course_weights c WHERE c.exam_blueprint_id=b.id AND c.status='found'
+          AND EXISTS (SELECT 1 FROM unnest(ARRAY[c.edition,c.source_title]) caption WHERE caption<>'' AND NOT (w.words ? caption)))
+        OR EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(b.edition->'dates')='array' THEN b.edition->'dates' ELSE '[]' END) d
+          JOIN sources s ON s.id::text=d #>> '{citation,sourceId}' WHERE s.visibility='public' AND s.title<>'' AND NOT (w.words ? s.title))
+      ) AND lower(split_part(replace(g.language,'_','-'),'-',1)) <> lower(split_part(replace(b.language,'_','-'),'-',1))
+        AND lower(split_part(replace(g.language,'_','-'),'-',1)) = ANY(${[...SUPPORTED_LOCALES]}::text[])
+        AND (${after}::uuid IS NULL OR b.id > ${after}::uuid)
+    )
+    SELECT id AS "examBlueprintId", language, "recentFailure" FROM pending
+    WHERE id IN (SELECT DISTINCT id FROM pending ORDER BY id LIMIT 50)
+    ORDER BY id, language
+  `;
+}
+
+export async function listOwedExamWords(
+  after: string | null,
+): Promise<{ examBlueprintId: string; language: string }[]> {
+  let cursor = after;
+
+  do {
+    // oxlint-disable-next-line no-await-in-loop -- A full page of suppressed pairs must not hide later exams.
+    const page = await listOwedPage(cursor);
+    // oxlint-disable-next-line no-await-in-loop -- Only recent failures need their current inputs compared.
+    const candidates = await Promise.all(
+      page.map(async ({ recentFailure, ...pair }) => {
+        if (!recentFailure) {
+          return pair;
+        }
+
+        const state = await loadMissing(pair, prisma);
+        return state && !recentlyFailed(state) ? pair : null;
+      }),
+    );
+
+    const owed = candidates.filter((pair) => pair !== null);
+
+    if (owed.length > 0) {
+      return owed;
+    }
+
+    cursor = page.at(-1)?.examBlueprintId ?? null;
+  } while (cursor);
+
+  return [];
+}

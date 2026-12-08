@@ -2,7 +2,7 @@ import { type StudySessionBlock } from "@zoonk/db";
 import "server-only";
 import { getExamName } from "../exams/exam-name";
 import { getWrongPenalty } from "../exams/scoring/mock-scoring";
-import { readBlueprintContent } from "../library/exams/save-exam-blueprint";
+import { readLearnerExamContent } from "../library/exams/words/learner-exam";
 import { loadMilestoneCounts } from "../milestones/award-milestones";
 import { getWeeklyActivity } from "../plans/_utils/selected-item-contract";
 import { toIsoDate } from "../plans/planner/plan-calendar";
@@ -269,7 +269,7 @@ export async function getChallenge({
       written: size.written,
       wrongPenalty: isMock
         ? getWrongPenalty(
-            goal.examBlueprint ? readBlueprintContent(goal.examBlueprint).structure : null,
+            goal.examBlueprint ? readLearnerExamContent(goal.examBlueprint).structure : null,
           )
         : 0,
     },

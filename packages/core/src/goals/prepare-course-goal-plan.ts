@@ -3,7 +3,9 @@ import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { toExamOutline } from "../library/curriculum/exam-curriculum-outline";
+import { findExamSkillGraph } from "../library/curriculum/exam-skill-graph";
 import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
+import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { createGoalPlan } from "../plans/create-goal-plan";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 import { loadCourseOutline, plansFromCourseOutline } from "./_utils/course-outline";
@@ -35,14 +37,12 @@ export async function prepareCourseGoalPlan({
     return;
   }
 
+  const { examBlueprintId, language } = goal;
+
   const [outline, exam, blueprint] = await Promise.all([
     loadCourseOutline({ courseId: course.id, userId: goal.userId }),
-    goal.examBlueprintId
-      ? prisma.examSkillGraph.findUnique({ where: { examBlueprintId: goal.examBlueprintId } })
-      : null,
-    goal.examBlueprintId
-      ? prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
-      : null,
+    examBlueprintId ? findExamSkillGraph({ examBlueprintId, language }) : null,
+    examBlueprintId ? loadLearnerBlueprint({ examBlueprintId, language }) : null,
   ]);
 
   const examGraph = exam ? parsePlanGraph(exam.graph) : null;

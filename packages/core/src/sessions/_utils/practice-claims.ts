@@ -76,7 +76,7 @@ export async function loadPracticeClaims({
   today,
   userId,
 }: {
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind">;
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">;
   graph: PlanGraph;
   now: Date;
   readClaims?: (skillIds: readonly string[]) => Promise<ClaimEvent[]>;

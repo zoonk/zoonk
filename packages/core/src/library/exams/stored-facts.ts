@@ -2,7 +2,7 @@ import { type BlueprintContent, type Citation } from "./blueprint-contract";
 
 type KindedItem = { citation: Citation; kind?: string };
 
-const NON_FACT_KEYS = new Set(["citation", "citations", "key", "translations"]);
+const NON_FACT_KEYS = new Set(["citation", "citations", "key"]);
 
 function countFacts(value: unknown): number {
   if (Array.isArray(value)) {

@@ -29,6 +29,7 @@ export {
   searchExamDates,
   searchStoredExam,
 } from "./_utils/exam-facts";
+export { readWordedExam } from "./_utils/worded-exam";
 
 /** System-workflow input only, after prepareGoalUnderstandingRun authorized the learner; does not read a session. */
 export type UnderstandingRunDraft = {

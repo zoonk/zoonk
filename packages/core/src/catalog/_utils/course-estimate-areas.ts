@@ -1,6 +1,6 @@
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type CourseOutlineChapter } from "../../goals/_utils/course-plan-graph";
-import { examStructureSchema } from "../../library/exams/blueprint-contract";
+import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type PlanGraph } from "../../plans/planner/plan-state";
 
 export function getCourseEstimateAreas({
@@ -10,7 +10,7 @@ export function getCourseEstimateAreas({
 }: {
   chapters: readonly CourseOutlineChapter[];
   graph: PlanGraph;
-  structure: unknown;
+  structure: ExamStructure | null;
 }): Map<string, string> {
   const areas = [
     ...new Set([
@@ -19,7 +19,7 @@ export function getCourseEstimateAreas({
     ]),
   ];
 
-  const subjects = examStructureSchema.safeParse(structure).data?.subjects ?? [];
+  const subjects = structure?.subjects ?? [];
   const matches = matchAreasToSubjects({ areas, subjects });
 
   return new Map(

@@ -233,7 +233,7 @@ export const mockViewResponseSchema = z
       .nullable()
       .meta({
         description:
-          "What it takes to pass, in the notice's own words, in their language (`language`), for a mock of the whole exam; null otherwise",
+          "What it takes to pass, in the learner's language, for a mock of the whole exam; null otherwise",
       }),
     planItemId: uuidSchema()
       .nullable()

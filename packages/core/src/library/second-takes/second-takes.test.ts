@@ -492,7 +492,10 @@ describe(ensureSecondTake, () => {
     const context = { skillIds: [skill.id], userId: user.id };
 
     await expect(
-      loadSkillLessons({ ...context, goal: { examBlueprintId: null, kind: "learn" } }),
+      loadSkillLessons({
+        ...context,
+        goal: { examBlueprintId: null, kind: "learn", language: "en" },
+      }),
     ).resolves.toMatchObject([{ lessonId: source.id }]);
 
     await expect(loadLessonsForSkills({ limit: 2, skillIds: [skill.id] })).resolves.toMatchObject([

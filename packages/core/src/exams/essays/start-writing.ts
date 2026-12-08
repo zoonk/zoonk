@@ -1,11 +1,5 @@
 import "server-only";
-import {
-  type ExamBlueprint,
-  type Goal,
-  type StudySessionBlock,
-  type TransactionClient,
-  prisma,
-} from "@zoonk/db";
+import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -14,7 +8,11 @@ import { getLearnerModelCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+  toLearnerExamGoal,
+} from "../../library/exams/words/learner-exam";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
 import { getStoredBlockWait } from "../../sessions/block-wait";
 import { startStudyBlock } from "../../sessions/start-study-block";
@@ -33,7 +31,7 @@ function findCurrentTask({
   taskKey,
   userId,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   taskKey: string;
   userId: string;
 }) {
@@ -43,7 +41,7 @@ function findCurrentTask({
 
   const tasks = listPracticeWritingTasks({
     classTest: Boolean(blueprint.ownerId),
-    structure: readBlueprintContent(blueprint).structure,
+    structure: readLearnerExamContent(blueprint).structure,
   });
 
   const task = tasks.find(({ key }) => key === taskKey);
@@ -88,7 +86,7 @@ async function findFirstWriting({
   writing,
 }: {
   block: StudySessionBlock;
-  goal: Goal & { examBlueprint: ExamBlueprint | null };
+  goal: Goal & { examBlueprint: LearnerExamBlueprint | null };
   localDate: Date;
   payload: BlockPayload;
   tx: TransactionClient;
@@ -194,10 +192,12 @@ export async function startWriting({
         };
       }
 
-      const goal = await tx.goal.findUniqueOrThrow({
+      const storedGoal = await tx.goal.findUniqueOrThrow({
         include: { examBlueprint: true },
         where: { id: block.session.goalId },
       });
+
+      const goal = await toLearnerExamGoal(storedGoal, tx);
 
       const task = previousAttemptId
         ? undefined

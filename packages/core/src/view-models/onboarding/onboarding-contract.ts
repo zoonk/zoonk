@@ -18,6 +18,7 @@ import { type PlanReadiness } from "../../plans/time-advice-contract";
 import { learningProfileUpdateSchema } from "../../profile/learning-profile-contract";
 import { profileOnboardingAnswerSchemas } from "../../profile/questions/profile-onboarding-contract";
 import { type ProfileQuestionsView } from "../../profile/questions/profile-question-contract";
+import { learnerLanguageSchema } from "./learner-language-schema";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 import { type OnboardingPlacement } from "./onboarding-placement-contract";
 import { scheduleAnswerSchema, timeZoneSchema } from "./schedule-answer-schema";
@@ -33,8 +34,6 @@ export type {
 
 const MAX_KNOWN_SUBJECTS = 40;
 const MAX_EXAM_CHOICES = 5;
-const MIN_LANGUAGE_LENGTH = 2;
-const MAX_LANGUAGE_LENGTH = 10;
 
 export const MATERIAL_INTENTS = ["exam", "understand"] as const;
 
@@ -48,11 +47,9 @@ export const goalUnderstandingInputSchema = z
       .min(1)
       .max(MAX_GOAL_PROMPT_LENGTH)
       .meta({ description: "What the learner wants to achieve, in their own words" }),
-    language: z
-      .string()
-      .min(MIN_LANGUAGE_LENGTH)
-      .max(MAX_LANGUAGE_LENGTH)
-      .meta({ description: "The learner's language, for titles and notes" }),
+    language: learnerLanguageSchema.meta({
+      description: "The learner's language, for titles and notes",
+    }),
     materialIntent: z
       .enum(MATERIAL_INTENTS)
       .optional()

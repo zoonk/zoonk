@@ -3,6 +3,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getWorkflowMetadata } from "workflow";
 import { startOnce, waitForRunToken } from "../_shared/run-token";
 import { endFollowUpStep } from "../follow-ups/steps/follow-up-steps";
+import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { writeMockWritingPrompts } from "../sessions/writing-prompt-workflow";
 import { openMockPaperProgress } from "./mock-paper-progress";
 import { prepareMockRecordings, writeMockQuestions } from "./mock-question-writes";
@@ -293,6 +294,7 @@ async function prepareGoalSupply({
   workflowRunId: string;
 }) {
   try {
+    await ensureGoalExamWordsStep(goalId);
     await preparePapers({ input: { goalId, priority: paper }, workflowRunId });
   } finally {
     await checkMockSupplyStep(goalId, { priority: paper });

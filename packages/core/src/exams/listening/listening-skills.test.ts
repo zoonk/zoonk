@@ -9,7 +9,11 @@ describe(loadListeningSkillIds, () => {
 
     const [skillIds, written] = await Promise.all([
       loadListeningSkillIds(goal.id),
-      loadListeningSkills({ examBlueprintId: blueprint.id, sectionName: "Listening" }),
+      loadListeningSkills({
+        examBlueprintId: blueprint.id,
+        language: blueprint.language,
+        sectionName: "Listening",
+      }),
     ]);
 
     expect(skillIds).toStrictEqual(new Set(listeningSkills.map((skill) => skill.id)));
