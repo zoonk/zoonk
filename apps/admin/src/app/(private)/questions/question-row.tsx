@@ -1,6 +1,7 @@
 import { AdminNameCell } from "@/components/admin-name-cell";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { AdminUserCell } from "@/components/admin-user-cell";
+import { GoalKindIcon } from "@/components/goal-kind-icon";
 import { StateMark } from "@/components/state-mark";
 import { type ListedLessonQuestion } from "@/data/questions/list-lesson-questions";
 import { formatDate } from "@/lib/format";
@@ -8,7 +9,16 @@ import { getAdminQuestionContextLabel, getAdminQuestionPlace } from "@/lib/lesso
 import { TableCell } from "@zoonk/ui/components/table";
 import { markdownToPlainText } from "@zoonk/utils/markdown-text";
 
-/** The course over the lesson, or the goal or chapter, the question was asked in. */
+function PlaceLines({ detail, title }: { detail: React.ReactNode; title: React.ReactNode }) {
+  return (
+    <>
+      <span className="text-foreground block truncate">{title}</span>
+      {detail ? <span className="block truncate text-xs">{detail}</span> : null}
+    </>
+  );
+}
+
+/** What holds the place on top (a course or a goal), the place itself under it. */
 function QuestionPlaceCell({ question }: { question: ListedLessonQuestion }) {
   const place = getAdminQuestionPlace(question);
 
@@ -16,25 +26,36 @@ function QuestionPlaceCell({ question }: { question: ListedLessonQuestion }) {
     return <span className="text-faint">{place.label} removed</span>;
   }
 
-  if (place.label === "Lesson") {
+  if (place.goalKind) {
     return (
-      <>
-        <span className="text-foreground block truncate">{place.course?.title ?? place.title}</span>
-        {place.course ? <span className="block truncate text-xs">{place.title}</span> : null}
-      </>
+      <PlaceLines
+        detail={getAdminQuestionContextLabel({
+          contextKind: question.contextKind,
+          stepNumber: null,
+        })}
+        title={
+          <>
+            <GoalKindIcon className="me-1.5 inline-block align-[-0.15em]" kind={place.goalKind} />
+            {place.title}
+          </>
+        }
+      />
     );
   }
 
-  return (
-    <>
-      <span className="text-foreground block truncate">
-        {place.label === "Practice question" ? place.label : place.title}
-      </span>
-      <span className="block truncate text-xs">
-        {getAdminQuestionContextLabel({ contextKind: question.contextKind, stepNumber: null })}
-      </span>
-    </>
-  );
+  if (place.label === "Lesson" || place.label === "Chapter") {
+    return place.course ? (
+      <PlaceLines detail={place.title} title={place.course.title} />
+    ) : (
+      <PlaceLines detail={place.label} title={place.title} />
+    );
+  }
+
+  if (place.label === "Call") {
+    return <PlaceLines detail={place.label} title={place.title} />;
+  }
+
+  return <PlaceLines detail={null} title={place.label} />;
 }
 
 /** An answered question shows only its date; one that failed or is still being written says so. */
@@ -54,7 +75,7 @@ function getAnswerNote(question: ListedLessonQuestion) {
     return markdownToPlainText(question.answer);
   }
 
-  return question.status === "failed" ? "No answer" : "No answer yet";
+  return question.status === "failed" ? null : "No answer yet";
 }
 
 export function QuestionRow({ question }: { question: ListedLessonQuestion }) {
