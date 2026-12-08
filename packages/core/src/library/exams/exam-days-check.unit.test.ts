@@ -265,26 +265,33 @@ describe("what a looked-up day must prove", () => {
     ).toBeNull();
   });
 
-  it("keeps a line that names its year when the heading quoted before it isn't the document's", () => {
-    const line = "3 июня 2027 года (четверг) – физика, литература";
+  it("never makes a date from two cells, even when the quote drops the cell marks", () => {
+    const table = "Physics 2027\n| 6 March | 19 February |";
 
-    const titled = found("official", {
-      date: "2027-06-03",
-      passage: `Расписание ЕГЭ | ФИПИ … ${line}`,
+    const madeUp = found("official", {
+      date: "2027-03-19",
+      passage: "Physics 2027 … 6 March 19 February",
     });
 
-    expect(stated(titled, ORDER_2027)).toMatchObject({
-      days: [{ citation: { passage: line }, date: "2027-06-03" }],
+    expect(stated(madeUp, table, "en")).toBeNull();
+
+    const real = found("official", {
+      date: "2027-03-06",
+      passage: "Physics 2027 … 6 March 19 February",
     });
 
-    const yearless = "Основной период\n3 июня (четверг) – физика, литература";
+    expect(stated(real, table, "en")).toMatchObject({ days: [{ date: "2027-03-06" }] });
+  });
 
-    const borrowed = found("draft", {
-      date: "2027-06-03",
-      passage: "ЕГЭ 2027 … 3 июня (четверг) – физика, литература",
+  it("refuses a heading the document doesn't hold, which could hide a draft", () => {
+    const text = "Draft timetable for physics\nExam date: June 10, 2027";
+
+    const renamed = found("official", {
+      date: "2027-06-10",
+      passage: "Final timetable for physics … Exam date: June 10, 2027",
     });
 
-    expect(stated(borrowed, yearless)).toBeNull();
+    expect(stated(renamed, text, "en")).toBeNull();
   });
 
   it("never borrows a heading's year for a date that writes its own", () => {
