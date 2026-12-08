@@ -158,7 +158,10 @@ struct LineCrossingCanvas: View {
             shifted.flatMap { field -> LineCrossingLabels.Item? in
               guard showsAnswer else { return nil }
               return .init(
-                id: "answer", text: Text("What happened", tableName: "ActivitiesCharts"),
+                id: "answer",
+                text: Text(
+                  "What happened", tableName: "ActivitiesCharts",
+                  comment: "[chart-label] Labels the dashed line showing the actual movement."),
                 segment: segment(line(field, [field.id: realOffset])), color: .successText,
                 isUpper: false)
             }.map { [$0] } ?? []

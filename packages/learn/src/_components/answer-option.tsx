@@ -116,12 +116,13 @@ function useAnswerTag({
 
   if (result === "guess" || (result && picked && guessed)) {
     return (
-      <AnswerTag className={ANSWER_TAG_TONE[result]}>
+      <span className={cn(ANSWER_TAG_CLASS, ANSWER_TAG_TONE[result])} data-slot="answer-option-tag">
         {t({
-          description: "Tags the learner's pick when it counts as neither right nor wrong.",
+          description:
+            "[option-tag] Tags the learner's pick when it counts as neither right nor wrong.",
           message: "Your guess",
         })}
-      </AnswerTag>
+      </span>
     );
   }
 
@@ -142,13 +143,8 @@ export function SpokenRightAnswer({
     return null;
   }
 
-  return <span className="sr-only">{t("Correct")}</span>;
-}
-
-function AnswerTag({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span className={cn(ANSWER_TAG_CLASS, className)} data-slot="answer-option-tag" {...props} />
-  );
+  const label = t({ description: "[option-tag] Names the correct option.", message: "Correct" });
+  return <span className="sr-only">{label}</span>;
 }
 
 /**

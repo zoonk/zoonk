@@ -337,11 +337,13 @@ struct VerdictBarSave: View {
     save == .fixed
       ? Text(
         "Fixed", tableName: "DesignSystem",
-        comment: "One word at a verdict's end: this mistake is fixed and leaves the notebook.")
+        comment:
+          "[mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook."
+      )
       : Text(
         "Saved", tableName: "DesignSystem",
         comment:
-          "One word at a verdict's end: this miss was saved to the Mistakes notebook.\nAn answer the learner saved, without showing it."
+          "[item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.\n[item-status] An answer the learner saved, without showing it."
       )
   }
 

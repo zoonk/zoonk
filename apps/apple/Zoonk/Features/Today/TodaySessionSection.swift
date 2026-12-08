@@ -501,7 +501,7 @@ struct TodayMainAction: View {
     case .seePlan:
       Text("See plan", tableName: "Today", comment: "Opens the Plan")
     case .startSession:
-      Text("Start", tableName: "Today", comment: "Starts today's session")
+      Text("Start", tableName: "Today", comment: "[start-button] Starts today's session")
     case .summary:
       Text("See summary", tableName: "Today", comment: "Opens today's summary")
     }
@@ -612,7 +612,8 @@ struct BlockRow: View {
     .accessibilityHint(block.remedialLine.map { Text($0) } ?? Text(verbatim: ""))
     .accessibilityValue(
       isNext
-        ? Text("Next", tableName: "Today", comment: "The day's next block") : Text(verbatim: ""))
+        ? Text("Next", tableName: "Today", comment: "[schedule-label] The day's next block")
+        : Text(verbatim: ""))
   }
 
   private var titleMarks: [String] {
@@ -1002,7 +1003,9 @@ extension StudyDay {
     let count = hidden.count + (lessonsAhead ? 1 : 0)
 
     return !lessonsAhead && hidden.allSatisfy({ $0.kind == .learn })
-      ? String(localized: "\(count) more lessons", table: "Today", locale: .appLanguage)
+      ? String(
+        localized: "\(count) more lessons", table: "Today", locale: .appLanguage,
+        comment: "[fold-row] Counts the additional lessons in today's collapsed list.")
       : String(localized: "\(count) more", table: "Plan", locale: .appLanguage)
   }
 }
@@ -1066,7 +1069,8 @@ struct DayFoldRow: View {
 
   private var foldTitle: Text? {
     if isDone {
-      return Text("\(count) done", tableName: "Today", comment: "Folded done blocks")
+      return Text(
+        "\(count) done", tableName: "Today", comment: "[session-step-count] Folded done blocks")
     }
 
     if isOpen {
@@ -1087,7 +1091,7 @@ struct DayFoldRow: View {
     return [
       String(
         localized: "\(count - skipped) done", table: "Today", locale: .appLanguage,
-        comment: "Folded done blocks"),
+        comment: "[session-step-count] Folded done blocks"),
       skippedFact,
     ]
   }

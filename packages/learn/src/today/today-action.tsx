@@ -119,7 +119,12 @@ function useContinueLabel(): string {
     return unitCallName(call).title;
   }
 
-  return started ? t("Continue") : t("Start");
+  return started
+    ? t("Continue")
+    : t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      });
 }
 
 function ContinueLink({ href }: { href: string }) {

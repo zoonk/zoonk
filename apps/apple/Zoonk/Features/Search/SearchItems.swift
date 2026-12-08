@@ -307,7 +307,9 @@ private func settingsGroup(isGuest: Bool) -> SearchGroup {
       "gearshape"),
     setting(
       "preferences",
-      String(localized: "Preferences", table: "Search", comment: "Search row for Preferences"),
+      String(
+        localized: "Preferences", table: "Search",
+        comment: "[app-settings] Search row for Preferences"),
       "slider.horizontal.3", page: .preferences),
     setting(
       "reminders",
@@ -343,7 +345,7 @@ private func settingsGroup(isGuest: Bool) -> SearchGroup {
 
 private let helpGroup = SearchGroup(
   id: "help",
-  title: String(localized: "Help", table: "Search", comment: "Search group of help"),
+  title: String(localized: "Help", table: "Search", comment: "[support] Search group of help"),
   items: [
     SearchItem(
       id: "feedback",

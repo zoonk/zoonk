@@ -291,7 +291,7 @@ private struct CallControls: View {
     HStack(spacing: 8) {
       Button(action: onHelp) {
         Label {
-          Text("Help", tableName: "Voice")
+          Text("Help", tableName: "Voice", comment: "[call-hints] Shows phrases to use in the call")
         } icon: {
           Image(systemName: "lifepreserver")
         }
@@ -355,7 +355,7 @@ private struct CallHeader: View {
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
-        Text("Call time", tableName: "Voice")
+        Text("Call time", tableName: "Voice", comment: "[call-timer] VoiceOver: the call's clock")
       )
       .accessibilityValue(time)
     }
@@ -528,7 +528,11 @@ private struct CallGoals: View {
             .foregroundStyle(isMet ? AnyShapeStyle(.success) : AnyShapeStyle(.faint))
         }
         .accessibilityValue(
-          isMet ? Text("Done", tableName: "Voice", comment: "VoiceOver: a goal is met") : Text(""))
+          isMet
+            ? Text(
+              LocalizedStringResource(
+                "conversationGoalMet", defaultValue: "Done", table: "Voice",
+                comment: "[goal-status] VoiceOver: a goal is met")) : Text(""))
       }
     }
   }

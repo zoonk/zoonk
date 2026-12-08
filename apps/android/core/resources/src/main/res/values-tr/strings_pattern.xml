@@ -2,37 +2,40 @@
 <!-- eloqnt-fingerprints-v1
 {
   "pattern_correct_version": "d652af13e82af7ee347c4ef3486c1ad9af99f480cb7a85417a6ae5f8006e0043",
-  "pattern_done": "e458ceb34e61d2e7ff7828af99a7c20c9740c3454309ccd0c7afee7a46c8dec7",
-  "pattern_got_it": "28918db36d36fb91e70a7bc86028ab58ba0870a6261546bcee58786627dc096e",
+  "pattern_done": "0f9d91042586e00da1f2cc928ca944c4ce18a3583409ecf5df555810fa966666",
+  "pattern_got_it": "c23ee02b8a316ce908bd50882998f042446279b16def92454aba73c1fda563d4",
   "pattern_just_typos": "fa30cd3de497833bff80496f5cdbe0815d119691277593ab5b2a86587e9a794c",
-  "pattern_practice": "f2a25bcdbeab12fb3dbdbf2d7e97fcc6de87e9cf4c6904ce7f7ef73fbba6adfd",
+  "pattern_practice": "085e0f8c8839e5ee03b48772a7e83a87018f6b0aa7798ec5d1e2fccb9c5fc8f6",
   "pattern_rule": "2ab8168385de4c08403cf2d8de803402f5bbd203a9a5463aff206710723347b3",
   "pattern_see_how_it_went": "7cb6ed329cc73a836f2e369fc9c16baccb5f7de638f3e13f728c0e37a5589cda",
   "pattern_see_rule": "98bd228f5d3043ac4d709d693a8e0c265cf96ef8f3983765be75ba5257c1bbe1",
-  "pattern_seen_times": "c5b2c81c6ef2e953c1211714ef01c7b6a6e0a040f59482b355f56966d6b5c737",
+  "pattern_seen_times": "492a2637e5dc356f900555f12385c6799c748646afdcf1ba231ae0e3ffcad13d",
   "pattern_times": "c761086c618e866cc1939139bd69771bd06c9e11df9dea5b62344758bbff7989",
   "pattern_title": "406b4d66677f34ad43c943e204c028a3fc2cca91bb0fca46f1e6923ea74fb1ab",
   "pattern_typos_detail": "cc7425fc94e8b87649fe7608f1de0ce58d6ea653c00e651d3c47284ba5083adc",
-  "pattern_you_said": "87717f41684d1a2d3f6b473cd184b94e848f8f7daf09d317eb3dcaca9621d2e8"
+  "pattern_you_said": "7657e844203434bc15e4662fb17401029eba9016f2baa2b350d9e4b359b569e1"
 }
 -->
 <resources>
     <string name="pattern_title">Tekrarlayan hata</string>
     <!-- %d is how many times the mistake came up. Every form shows the number as %d; English says “once” only because it reads better. -->
     <plurals name="pattern_seen_times">
-        <item quantity="one">Son yanıtlarında %d kez görüldü.</item>
-        <item quantity="other">Son yanıtlarında %d kez görüldü.</item>
+        <item quantity="one">Son cevaplarında bu tekrarlayan hatayla bir kez karşılaştın.</item>
+        <item quantity="other">Son cevaplarında bu tekrarlayan hatayla %d kez karşılaştın.</item>
     </plurals>
     <!-- A small badge beside a mistake pattern's title: how many times it came up, such as “2×”. %1$s is the number. -->
     <string name="pattern_times">%1$s×</string>
-    <string name="pattern_practice">Alıştırma</string>
+    <!-- [action] Button or mission prompting the learner to practice. -->
+    <string name="pattern_practice">Pratik yap</string>
     <string name="pattern_rule">Kural</string>
-    <string name="pattern_you_said">Söylediğin</string>
+    <!-- [spoken-lead-in] Read aloud before the learner's own wrong sentence. -->
+    <string name="pattern_you_said">Şöyle dedin</string>
     <string name="pattern_correct_version">Doğru hâli</string>
     <string name="pattern_see_rule">Kuralı gör</string>
     <string name="pattern_see_how_it_went">Sonucu gör</string>
-    <string name="pattern_got_it">Bu kuralı öğrendin.</string>
-    <string name="pattern_done">Tamamlandı</string>
+    <string name="pattern_got_it">Bu kuralı kavradın.</string>
+    <!-- [button] The button that closes the practice result or the typos note and leaves the screen. -->
+    <string name="pattern_done">Tamam</string>
     <string name="pattern_just_typos">Sadece yazım hataları</string>
     <string name="pattern_typos_detail">Son yaptığın hatalar bilmediğin bir kuraldan değil, yazım yanlışlarından kaynaklanıyordu. Alıştırma yapmana gerek yok.</string>
 </resources>

@@ -27,6 +27,7 @@
     <string name="audio_microphone_blocked">Allow the microphone in Settings, then tap Record.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">We can\'t use your microphone. Check it, then tap Record.</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">Open Settings</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">I said it right</string>

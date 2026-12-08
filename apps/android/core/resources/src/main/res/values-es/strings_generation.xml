@@ -2,13 +2,13 @@
 <!-- eloqnt-fingerprints-v1
 {
   "generation_connection_lost": "9d5775a80cede49ae9584242e8b396ec46b1d474a61999eca063c11a1eeff87f",
-  "generation_connection_lost_description": "938d39dc5324959e54fa145118bb7ba0303ad7e13cdef43e153eda3572034a6a",
-  "generation_curriculum": "85757c25c0346a1d925110507a39812127b30d9f088884fb8a24264e89a3512c",
-  "generation_curriculum_plan": "ee5495e593ebe58948a6787a259b21c600611ae7b668f2026979827d75d036a7",
+  "generation_connection_lost_description": "77c3d149e9a93a41d55233829198b4f772b4597ff11989914b7851e1da4fa986",
+  "generation_curriculum": "d3fa01bf0fefa37fd69decb900e81dd13b15ed2d5eeee9890b6785404c6a555f",
+  "generation_curriculum_plan": "cc8cad6786c11f033989529b0283cedeb364503ea7895d1d7a65eba5ef8b13ab",
   "generation_curriculum_plan_line_1": "ac0802fae90f9ce7e353a48448324db0a61247a2139ef83ccd025d5d5ff88dbc",
   "generation_curriculum_plan_line_2": "bb04aee62776571579b2e118045d52a0ab7b4d9887ef1f1ebcf1e7c67a5c5ab5",
   "generation_curriculum_plan_line_3": "2948a8e70e30804818557b16ac2c3e5a4d0edb4935f5e114addfda4f6e70c296",
-  "generation_failed_description": "0f8539aff560ee4804682468b76aec10fe4e9391676b733b04c54fc8e602bf7c",
+  "generation_failed_description": "86f35b9344958da19edfb945ad15c8efc948cc946d7f8c74592017d957bd109e",
   "generation_failed_ours": "66f4eeaff3163accad5b6c3e12e0b10314ed7e28516e720e87dbd5d76faed4e8",
   "generation_first_lesson": "c934c60b0fb399ecb69328a121bbc3c314ac8301328939bd9ddf135a97f24b43",
   "generation_first_lesson_day": "66e2b323f83b759677bdc421a490ba683b7ea5d6996236400ba67a79d3bb6000",
@@ -40,7 +40,7 @@
   "generation_skills_line_1": "619f93e3b58cb95d9fdf31a9934ce41d5b6898bedf3475ad433601b5f769fcab",
   "generation_skills_line_2": "ed708f734d3a5dcfd3e66c0f60280c1bd76c464bef36e1afbb8bec4865556ae7",
   "generation_skills_line_3": "f31dc9c62ec533af17baab086b190e95d6d2a579c7cb34c927a0571e67e80b8e",
-  "generation_try_again": "783fd4fb85380efb92d6a14914bf378b163e628578fc2840a4ecfdaa8c7bdcaf",
+  "generation_try_again": "5e9904f6daaf9c2e03b75b048dc915d5179d3c218224bc7827deb08e50de779c",
   "generation_understanding": "39e7b14a4f0686b49444a80b273a9f8587bd1bc6ae64dce920dab9aeeb2619ea",
   "generation_understanding_dates": "6f3133e112fd565002ee6c9e98f49a80b5c786cd16a4aee6255505a039b1400f",
   "generation_understanding_dates_line_1": "c201f641787142fdc41d44ad5b1768dff2680d2aff2075f28c7b49ded52c8c92",
@@ -54,14 +54,14 @@
 -->
 <resources>
     <string name="generation_connection_lost">Se perdió la conexión</string>
-    <string name="generation_connection_lost_description">Dejamos de recibir actualizaciones. Puede que aún se esté preparando el contenido.</string>
+    <string name="generation_connection_lost_description">Dejamos de recibir actualizaciones. Puede que el proceso aún esté en marcha.</string>
     <string name="generation_reconnect">Volver a conectar</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Tuvimos un problema</string>
     <!-- A stopped lesson's line in a list. -->
-    <string name="generation_failed_description">Algo salió mal de nuestro lado.</string>
+    <string name="generation_failed_description">Tuvimos un problema.</string>
     <!-- Starts something that failed or never started again. -->
-    <string name="generation_try_again">Volver a intentar</string>
+    <string name="generation_try_again">Reintentar</string>
     <string name="generation_phase_pending">aún no empezó</string>
     <string name="generation_phase_active">en curso</string>
     <string name="generation_phase_completed">completado</string>
@@ -87,8 +87,8 @@
     <string name="generation_understanding_dates">Revisando las fechas del examen</string>
     <string name="generation_understanding_dates_line_1">Consultando el calendario del examen…</string>
     <string name="generation_understanding_dates_line_2">Buscando las fechas para el año de tu examen…</string>
-    <string name="generation_curriculum">Preparando tu plan</string>
-    <string name="generation_curriculum_plan">Ajustando el plan a tus días de estudio</string>
+    <string name="generation_curriculum">Creando tu plan</string>
+    <string name="generation_curriculum_plan">Adaptando el plan a tu rutina</string>
     <string name="generation_curriculum_plan_line_1">Buscando lecciones para tu objetivo…</string>
     <string name="generation_curriculum_plan_line_2">Distribuyendo las habilidades por día…</string>
     <string name="generation_curriculum_plan_line_3">Guardando tu plan…</string>

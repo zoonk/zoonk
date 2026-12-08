@@ -274,7 +274,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ durowy"
+            "value" : "%@-dur"
           }
         },
         "pt" : {
@@ -296,7 +296,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@-Dur-Septakkord"
+            "value" : "%@-Dur mit großer Septime"
           }
         },
         "es" : {
@@ -338,7 +338,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ maior com sétima maior"
+            "value" : "%@ com sétima maior"
           }
         },
         "tr" : {
@@ -412,7 +412,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@-Moll-Septakkord"
+            "value" : "%@-Moll mit kleiner Septime"
           }
         },
         "es" : {
@@ -470,7 +470,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ erhöht"
+            "value" : "%@is"
           }
         },
         "es" : {
@@ -558,7 +558,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@현"
+            "value" : "%@줄"
           }
         },
         "pl" : {
@@ -707,12 +707,6 @@
                   "value" : "%lld takty"
                 }
               },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld taktów"
-                }
-              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -722,7 +716,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld taktu"
+                  "value" : "%lld taktów"
                 }
               }
             }
@@ -873,7 +867,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld BPM"
+            "value" : "Dakikada %lld vuruş"
           }
         }
       }
@@ -923,13 +917,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld toque adicional."
+                  "value" : "%lld toque extra."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld toques adicionales."
+                  "value" : "%lld toques extra."
                 }
               }
             }
@@ -941,13 +935,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld appui en trop."
+                  "value" : "%lld frappe en trop."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld appuis en trop."
+                  "value" : "%lld frappes en trop."
                 }
               }
             }
@@ -1004,12 +998,6 @@
                   "value" : "%lld dodatkowe uderzenia."
                 }
               },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld dodatkowych uderzeń."
-                }
-              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1019,7 +1007,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dodatkowego uderzenia."
+                  "value" : "%lld dodatkowych uderzeń."
                 }
               }
             }
@@ -1046,10 +1034,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Fazladan %lld vuruş."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld fazladan vuruş."
+                  "value" : "Fazladan %lld vuruş."
                 }
               }
             }
@@ -1066,13 +1060,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Note"
+                  "value" : "%lld Ton"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Noten"
+                  "value" : "%lld Töne"
                 }
               }
             }
@@ -1168,7 +1162,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "음 %lld개"
+                  "value" : "%lld개의 음"
                 }
               }
             }
@@ -1242,61 +1236,263 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld von %2$lld Mal im Takt getippt."
+            "value" : "%1$lld von %2$#@count@ im Takt."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Schlag"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Schlägen"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld of %2$lld taps on time."
+            "value" : "%1$lld of %2$#@count@ on time."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg tap"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg taps"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld toques a tiempo."
+            "value" : "%1$lld de %2$#@count@ a tiempo."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg toque"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg toques"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld frappes sur %2$lld dans le rythme."
+            "value" : "%1$lld sur %2$#@count@ au bon moment."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg frappe"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg frappes"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld su %2$lld colpi a tempo."
+            "value" : "%1$lld su %2$#@count@ a tempo."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg colpo"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg colpi"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld回のタップが拍に合いました（全%2$lld回）。"
+            "value" : "タイミングが合ったタップは%1$lld回でした（%2$#@count@）。"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "全%arg回中"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "박자에 맞춰 %1$lld번 눌렀어요(전체 %2$lld번)."
+            "value" : "박자에 맞게 %1$lld번 눌렀어요(%2$#@count@ 중)."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "총 %arg번"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld uderzeń w rytmie."
+            "value" : "%1$lld z %2$#@count@ w rytmie."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg uderzenia"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg uderzeń"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld toques no tempo."
+            "value" : "%1$lld de %2$#@count@ no tempo certo."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg toque"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg toques"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld vuruş zamanında."
+            "value" : "%1$lld / %2$#@count@ zamanında."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg vuruş"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1922,7 +2118,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ölçü %1$lld: %2$@."
+            "value" : "%1$lld. ölçü: %2$@."
           }
         }
       }
@@ -2054,7 +2250,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con adelanto o retraso"
+            "value" : "Adelantado o atrasado"
           }
         },
         "fr" : {
@@ -2078,7 +2274,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "박자보다 빠르거나 늦음"
+            "value" : "빠르거나 늦음"
           }
         },
         "pl" : {
@@ -2090,7 +2286,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antes ou depois"
+            "value" : "Adiantado ou atrasado"
           }
         },
         "tr" : {
@@ -2240,7 +2436,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A prepararse…"
+            "value" : "Prepárate…"
           }
         },
         "fr" : {
@@ -2556,19 +2752,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "높은 E현"
+            "value" : "높은 E줄"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Struna wiolinowa E"
+            "value" : "Cienka struna E"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corda Mi aguda"
+            "value" : "Corda mi aguda"
           }
         },
         "tr" : {
@@ -2590,7 +2786,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver trastes más altos"
+            "value" : "Trastes más altos"
           }
         },
         "fr" : {
@@ -2602,7 +2798,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra i tasti successivi"
+            "value" : "Tasti più alti"
           }
         },
         "ja" : {
@@ -2614,7 +2810,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "높은 프렛으로 이동"
+            "value" : "높은 프렛"
           }
         },
         "pl" : {
@@ -2626,13 +2822,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Próximas casas"
+            "value" : "Casas mais altas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daha yüksek numaralı perdelere geç"
+            "value" : "Daha yüksek numaralı perdeler"
           }
         }
       }
@@ -2660,7 +2856,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prima ascolta"
+            "value" : "Ascolta prima"
           }
         },
         "ja" : {
@@ -2788,19 +2984,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "낮은 E현"
+            "value" : "낮은 E줄"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Struna basowa E"
+            "value" : "Gruba struna E"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corda Mi grave"
+            "value" : "Corda mi grave"
           }
         },
         "tr" : {
@@ -2822,7 +3018,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver trastes más bajos"
+            "value" : "Trastes más bajos"
           }
         },
         "fr" : {
@@ -2834,7 +3030,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra i tasti precedenti"
+            "value" : "Tasti più bassi"
           }
         },
         "ja" : {
@@ -2846,7 +3042,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "낮은 프렛으로 이동"
+            "value" : "낮은 프렛"
           }
         },
         "pl" : {
@@ -2858,13 +3054,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Casas anteriores"
+            "value" : "Casas mais baixas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daha düşük numaralı perdelere geç"
+            "value" : "Daha düşük numaralı perdeler"
           }
         }
       }
@@ -2944,7 +3140,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune note pour le moment"
+            "value" : "Pas encore de notes"
           }
         },
         "it" : {
@@ -2962,7 +3158,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 고른 음이 없어요"
+            "value" : "아직 누른 음이 없어요"
           }
         },
         "pl" : {
@@ -3190,7 +3386,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "鍵盤の音：%@"
+            "value" : "鍵盤で鳴る音：%@"
           }
         },
         "ko" : {
@@ -3248,7 +3444,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タイミングどおり"
+            "value" : "タイミングが合った"
           }
         },
         "ko" : {
@@ -3266,7 +3462,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No tempo certo"
+            "value" : "No tempo"
           }
         },
         "tr" : {
@@ -3288,7 +3484,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una forma de tocar la respuesta"
+            "value" : "Una forma de tocar las notas correctas"
           }
         },
         "fr" : {
@@ -3300,13 +3496,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un modo per suonare la risposta"
+            "value" : "Un modo per suonare le note giuste"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正解の弾き方の一例"
+            "value" : "正解の音を弾く方法の一例"
           }
         },
         "ko" : {
@@ -3318,7 +3514,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tak możesz zagrać odpowiedź"
+            "value" : "Tak można zagrać poprawne dźwięki"
           }
         },
         "pt" : {
@@ -3376,7 +3572,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pusta struna, %@"
+            "value" : "Pusta, %@"
           }
         },
         "pt" : {
@@ -3398,13 +3594,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "oder Leertaste drücken"
+            "value" : "oder drück die Leertaste"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "o presionar la barra espaciadora"
+            "value" : "o presiona la barra espaciadora"
           }
         },
         "fr" : {
@@ -3416,7 +3612,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "o premi Spazio"
+            "value" : "o premi la barra spaziatrice"
           }
         },
         "ja" : {
@@ -3428,7 +3624,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "또는 스페이스바 누르기"
+            "value" : "또는 스페이스바를 누르세요"
           }
         },
         "pl" : {
@@ -3468,7 +3664,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touches de piano"
+            "value" : "Touches du piano"
           }
         },
         "it" : {
@@ -3492,7 +3688,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klawisze fortepianu"
+            "value" : "Klawisze pianina"
           }
         },
         "pt" : {
@@ -3526,7 +3722,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écouter la mélodie"
+            "value" : "Jouer la mélodie"
           }
         },
         "it" : {
@@ -3584,7 +3780,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écouter le son"
+            "value" : "Jouer le son"
           }
         },
         "it" : {
@@ -3724,7 +3920,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uderzenia rytmu"
+            "value" : "Uderzenia do wystukania"
           }
         },
         "pt" : {
@@ -3817,7 +4013,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mismo acorde en guitarra"
+            "value" : "El mismo acorde en la guitarra"
           }
         },
         "fr" : {
@@ -3829,7 +4025,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo stesso accordo sulla chitarra"
+            "value" : "Stesso accordo sulla chitarra"
           }
         },
         "ja" : {
@@ -3841,7 +4037,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "같은 코드를 기타로 연주하기"
+            "value" : "같은 코드 (기타)"
           }
         },
         "pl" : {
@@ -3875,7 +4071,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mismas notas en guitarra"
+            "value" : "Las mismas notas en la guitarra"
           }
         },
         "fr" : {
@@ -3887,7 +4083,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le stesse note sulla chitarra"
+            "value" : "Stesse note sulla chitarra"
           }
         },
         "ja" : {
@@ -3899,7 +4095,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "같은 음을 기타로 연주하기"
+            "value" : "같은 음 (기타)"
           }
         },
         "pl" : {
@@ -3939,7 +4135,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Régler le son"
+            "value" : "Configure ton son"
           }
         },
         "it" : {
@@ -3951,7 +4147,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音の調整"
+            "value" : "音のタイミングを調整"
           }
         },
         "ko" : {
@@ -3969,7 +4165,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajuste seu som"
+            "value" : "Ajuste o som"
           }
         },
         "tr" : {
@@ -4003,7 +4199,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visualizza la musica come"
+            "value" : "Come visualizzare la musica"
           }
         },
         "ja" : {
@@ -4021,7 +4217,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposób wyświetlania muzyki"
+            "value" : "Forma zapisu muzycznego"
           }
         },
         "pt" : {
@@ -4033,7 +4229,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Müziğin gösterim biçimi"
+            "value" : "Nota gösterimi"
           }
         }
       }
@@ -4155,7 +4351,7 @@
       }
     },
     "Start" : {
-      "comment" : "Starts the clicks to tap along with",
+      "comment" : "[start-button] Starts the clicks to tap along with",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4166,7 +4362,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar"
+            "value" : "Empezar"
           }
         },
         "fr" : {
@@ -4190,7 +4386,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시작하기"
+            "value" : "시작"
           }
         },
         "pl" : {
@@ -4208,7 +4404,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başlat"
+            "value" : "Başla"
           }
         }
       }
@@ -4230,13 +4426,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer à taper"
+            "value" : "Commencer à appuyer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia a battere il ritmo"
+            "value" : "Inizia a toccare a tempo"
           }
         },
         "ja" : {
@@ -4248,7 +4444,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "두드리기 시작"
+            "value" : "탭 시작하기"
           }
         },
         "pl" : {
@@ -4294,7 +4490,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interrompi"
+            "value" : "Ferma"
           }
         },
         "ja" : {
@@ -4306,7 +4502,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "중지"
+            "value" : "정지"
           }
         },
         "pl" : {
@@ -4365,7 +4561,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld拍目のタップは%2$lldミリ秒早かったです。"
+            "value" : "%1$lld回目のタップは%2$lldミリ秒早かったです。"
           }
         },
         "ko" : {
@@ -4430,7 +4626,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld拍目のタップは%2$lldミリ秒遅かったです。"
+            "value" : "%1$lld回目のタップは%2$lldミリ秒遅れました。"
           }
         },
         "ko" : {
@@ -4483,7 +4679,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manca il colpo %lld."
+            "value" : "È mancato il colpo %lld."
           }
         },
         "ja" : {
@@ -4513,7 +4709,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld. vuruş kaçtı."
+            "value" : "%lld. vuruş kaçırıldı."
           }
         }
       }
@@ -4581,7 +4777,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe bei jedem Klick · %1$lld von %2$lld"
+            "value" : "Tippe bei jedem Klick · %1$lld von %2$lld"
           }
         },
         "en" : {
@@ -4593,49 +4789,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca con cada clic · %1$lld de %2$lld"
+            "value" : "Toca con cada clic · %1$lld de %2$lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appuie à chaque clic · %1$lld sur %2$lld"
+            "value" : "Appuie à chaque clic · %1$lld sur %2$lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca a ogni clic · %1$lld di %2$lld"
+            "value" : "Tocca a ogni clic · %1$lld di %2$lld"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クリック音に合わせてタップしてください · %1$lld/%2$lld"
+            "value" : "クリック音に合わせてタップ・%1$lld/%2$lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소리가 날 때마다 누르세요 · %1$lld/%2$lld"
+            "value" : "클릭 소리마다 탭하세요 · %1$lld/%2$lld회"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij przy każdym kliknięciu · %1$lld z %2$lld"
+            "value" : "Stuknij przy każdym kliknięciu · %1$lld z %2$lld"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque a cada clique · %1$lld de %2$lld"
+            "value" : "Toque a cada clique · %1$lld de %2$lld"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her tık sesinde dokun · %1$lld / %2$lld"
+            "value" : "Her tıkta dokun · %1$lld / %2$lld"
           }
         }
       }
@@ -4675,7 +4871,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "템포"
+            "value" : "빠르기"
           }
         },
         "pl" : {
@@ -4761,19 +4957,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Ton spielt: %@"
+            "value" : "Die Tonfolge lautet: %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se escuchan estas notas: %@"
+            "value" : "Suenan estas notas: %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le son joue : %@"
+            "value" : "Notes jouées : %@"
           }
         },
         "it" : {
@@ -4803,13 +4999,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O som toca: %@"
+            "value" : "O som tem estas notas: %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çalan notalar: %@"
+            "value" : "Çalınan notalar: %@"
           }
         }
       }
@@ -4819,7 +5015,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Töne lassen sich auf der Gitarre nicht mit einem Griff spielen."
+            "value" : "Diese Töne lassen sich auf der Gitarre nicht mit einem einzigen Griff spielen."
           }
         },
         "es" : {
@@ -4837,7 +5033,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queste note non si possono suonare con un’unica posizione della mano sulla chitarra."
+            "value" : "Queste note non si possono suonare sulla chitarra con un’unica posizione della mano."
           }
         },
         "ja" : {
@@ -4861,7 +5057,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essas notas não podem ser tocadas juntas em uma só posição da mão no violão."
+            "value" : "Não dá para tocar essas notas juntas em uma só posição da mão no violão."
           }
         },
         "tr" : {
@@ -4942,7 +5138,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volver a intentar"
+            "value" : "Reintentar"
           }
         },
         "fr" : {
@@ -4994,19 +5190,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir konnten nicht genug deiner Tippbewegungen den Klicks zuordnen. Versuch es noch einmal und tipp bei jedem Klick."
+            "value" : "Wir konnten den Klicks nicht genug Schläge zuordnen. Versuch es noch einmal und tippe bei jedem Klick mit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos hacer coincidir suficientes toques con los clics. Inténtalo de nuevo, tocando con cada clic."
+            "value" : "No detectamos suficientes toques que coincidieran con los clics. Inténtalo de nuevo y toca con cada clic."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous n’avons pas pu faire correspondre assez de frappes aux clics. Réessaie en tapant à chaque clic."
+            "value" : "On n’a pas pu associer assez d’appuis aux clics. Réessaie en appuyant à chaque clic."
           }
         },
         "it" : {
@@ -5018,7 +5214,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クリック音とタップのタイミングを十分に確認できませんでした。もう一度、音が鳴るたびにタップしてみてください。"
+            "value" : "クリック音に合うタップを十分に確認できませんでした。もう一度、音が鳴るたびにタップしてください。"
           }
         },
         "ko" : {

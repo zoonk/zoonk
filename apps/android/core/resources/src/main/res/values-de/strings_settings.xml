@@ -21,8 +21,8 @@
   "settings_download_data": "de4ed0ee85a18ab8cc639dd403477c017c2f295f1e7ca71640e92789ccbeff68",
   "settings_download_failed": "8049bd1335a05adec0586bf4131e032a39701f1cc970dd642829dbdb2b4bff59",
   "settings_download_your_data": "7980b4990ab948aafbfc605c66c8f2de61b5b1b2983464015a19d3db7c3381ea",
-  "settings_home_country": "7f1f82b7a9cf377297ee91af9957971817aec676a4a1a8793e9922a4f40d7fa1",
-  "settings_home_country_none": "4a5e88f756fda9031d81a1561d744e828be47f254fdcb99cc893edd26f08550e",
+  "settings_home_country": "d90137e6f137725f0ee937fdd125f16d4fc2b0934177541d13c58e694b56879d",
+  "settings_home_country_none": "e4ea66d5ab54a62011513c2f5c52a5906badb0f52f8a4d61fad78cc5ab411f74",
   "settings_licenses": "88faf8ac61a4bca320672d1aa30b601cd42f6d7997b1c16860f8bc5d71e9e192",
   "settings_licenses_read": "05b805a7c999c8caa32345d0b590b2d7d06f9e8d8fd1c8f780a36893218105a8",
   "settings_licenses_website": "c52688637b890e701c6d750072b8f001b40e8d0ad84535bb5a235b973b5f82c5",
@@ -33,9 +33,9 @@
   "settings_preferences_buddy": "6161967ae92b7b514b9d469fdfd40a4b37852c64eaca6f43c0e932da0fd3ce57",
   "settings_preferences_change": "43bcbc53a761ef69add36d11196e002787ef7c2d7909be82befda3e6838f1cb4",
   "settings_preferences_choose_buddy": "1c21734b789d5f4b816ad4efcdabd2a254653c0341626de473eef9cad15cd8fd",
-  "settings_preferences_save_failed": "aa787d4049acddb890477ed7ac84fddf791e873ceff393380ad372974c606297",
+  "settings_preferences_save_failed": "be0a1b44320572fadb2374af4f015b0bb3c4c7f6f067306a60cc5ee6c2e2f90e",
   "settings_preferences_share_usage_data": "863ac101a8ae02df0c4b362ef078a459a439e5beb22f11ccbc248a0007ae77e2",
-  "settings_preferences_share_usage_data_description": "2241730dff33b50aa7849f1b65222f78a4c96910e8699b918e9ed089a4c581da",
+  "settings_preferences_share_usage_data_description": "8dbc0233ebfd40ea449c104db0795970baf976ecb5adc42c30b1b95c85356972",
   "settings_preferences_sounds": "835e4109f126ee0f7bb938ceb6abd3ebf10aa00c74d05b8980e0ae1e093db439",
   "settings_privacy": "34849530784465f06cb485597c011388b3c907d322738236c73418000ab81ad4",
   "settings_profile": "e7793decc781e7a27ec6d05153361a758408e396d546b05d66b399a635b5e747",
@@ -49,10 +49,10 @@
 }
 -->
 <resources>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Personalisierung</string>
     <string name="settings_memory">Gedächtnis</string>
-    <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
+    <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Datenschutz</string>
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Aus</string>
@@ -83,25 +83,26 @@
     <string name="settings_account_deleted_title">Konto gelöscht</string>
     <string name="settings_apple_not_revoked">Deine Zoonk-Daten wurden gelöscht, aber Apple konnte nicht bestätigen, dass Zoonk von deiner Apple-ID entfernt wurde. Entferne Zoonk unter „Mit Apple anmelden“, um den Vorgang abzuschließen.</string>
     <string name="settings_manage_apple">„Mit Apple anmelden“ verwalten</string>
+    <!-- [button] Closes the confirmation after the learner has deleted their account. -->
     <string name="settings_done">Fertig</string>
     <string name="settings_preferences_buddy">Dein Buddy</string>
     <string name="settings_preferences_change">Ändern</string>
     <string name="settings_preferences_choose_buddy">Wähle deinen Buddy</string>
     <string name="settings_preferences_sounds">Töne</string>
     <string name="settings_preferences_app_language">App-Sprache</string>
-    <string name="settings_preferences_save_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="settings_preferences_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="settings_licenses">Open-Source-Lizenzen</string>
     <string name="settings_licenses_website">Website</string>
     <string name="settings_licenses_read">Lizenz lesen</string>
     <!-- A switch that lets Zoonk record how the learner uses the app, for analytics. -->
     <string name="settings_preferences_share_usage_data">Nutzungsdaten teilen</string>
-    <string name="settings_preferences_share_usage_data_description">Zeigt uns, wie du Zoonk nutzt, damit wir die App verbessern können</string>
+    <string name="settings_preferences_share_usage_data_description">Zeigt uns, wie du Zoonk nutzt, damit wir es verbessern können</string>
     <!-- A setting in Preferences: the country the learner lives in. -->
-    <string name="settings_home_country">Wo du lebst</string>
+    <string name="settings_home_country">Wo du wohnst</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->
     <string name="country_home_tag">Du wohnst hier</string>
     <!-- That setting's value when nobody knows where the learner lives. -->
-    <string name="settings_home_country_none">Nicht festgelegt</string>
+    <string name="settings_home_country_none">Nicht angegeben</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s von %2$s</string>
 </resources>

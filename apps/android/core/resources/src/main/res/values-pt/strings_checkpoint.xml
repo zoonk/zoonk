@@ -4,7 +4,7 @@
   "checkpoint_after_lessons": "81e5c61564b9d3f88d1013815adfe0b01a0e4b8dbacfce8d70a2c34823e3dec7",
   "checkpoint_answers": "0188b51f6121cf698d4306248c50527bf89d796761edaa70f440c3cb69db9fac",
   "checkpoint_answers_button": "cdfa973929cb6ac7927ea5514fac3ae8a4019c6ceeb972d5714179cbb19245ea",
-  "checkpoint_badge": "2e0b2bde172cc525f8e757af1c2c607ced320145ae4e28812dc7229f9f1379c9",
+  "checkpoint_badge": "e4680b5d946626575af9137d2ffc90209920ab3d32f7c981203d6b52b1da3257",
   "checkpoint_beat": "68a2c4e4e1f9dc787550af57c9b550e70fa0a37a33e677480344243725f13384",
   "checkpoint_blocked": "7c69139b5e208beb7d6c80970e330ea0070e18fbdb0b27d9e0f677fc4c431681",
   "checkpoint_every_answered": "d446083b0c131a48e3b38ba2feda24a45d735489c0bc999dfd85a3f1a44bc7ad",
@@ -17,8 +17,8 @@
   "checkpoint_lost_right": "fd1c704d909baa061986b223380266465fd37cc988e2bed93fe8aa15e5ee493e",
   "checkpoint_misses": "1f380796421fce3ce216bee7c177abea1c1c9113b0286fd9f9762144b1e1f700",
   "checkpoint_misses_value": "9383e8e478196c311a96af60e6c9a0e64238fadd765c225d7330585fc2112150",
-  "checkpoint_more_and_he_wins": "e23ed73f6580ca850d0507784b734cdc1e8e06df21687c5f3f9131ce315a4c2d",
-  "checkpoint_more_to_win": "c8c0fff6fcf9e55ad78df267df007120c3476bc00535a30efd736a703e1a6657",
+  "checkpoint_more_and_he_wins": "02ee433c798f2e29344f72133596d95fb71e9a86088fc32a9bd2316915144a29",
+  "checkpoint_more_to_win": "55bf71523531255e353e13ccb355de0ed9b3aacd2c1e23b3092642095bc28b42",
   "checkpoint_new_try_next": "25842898b475edffddb70c5f565adb2bec5baadd219713d2e816a8a74031e54e",
   "checkpoint_new_try_tomorrow": "ef9efe2e25c660af0d4c3cc50b7e4cb09a613d43dae2c72824ff980276ef722f",
   "checkpoint_next_phase": "2417d1414ad8177de406443edf63f88658238949895f25d5299981b88037fbe3",
@@ -43,7 +43,7 @@
   "checkpoint_rematch_week": "772aa6666e185e337a79581ed20b31a9f52708dfa364f118b206434e117edce7",
   "checkpoint_rematch_week_after": "cd741761376e3dc4033223cd374fddf400ae6f9f8a3e51271a90bf476e5cc3fa",
   "checkpoint_rematch_won": "cb479cee23363eb3908761fa4f943a2a0d3242a2131f599b35a3fc8e6414733b",
-  "checkpoint_removed_detail": "6abf303d99863a3f9b8ff8eb9272f26ba0ed426169d9b557c43a0a839c5cdc64",
+  "checkpoint_removed_detail": "ee0fcc35cf157ad6e50115ac91b96171cfc5e79aedc10825f66598efc9904577",
   "checkpoint_removed_title": "d75b825848fd9876c82a5bb03ee5de076f0b4c7b19f26141295d05b2e0982e23",
   "checkpoint_retry_after_lessons": "bf36e435b09462f4a726d6ab90c6ffad80ec977ab22e3e147e708f6226ec2980",
   "checkpoint_retry_tomorrow": "edf6d5b61f9d64795a57f04f7fccbdc47151b39bc22f5462284d1d4b28b76f26",
@@ -102,7 +102,7 @@
     <!-- %1$s is the Brain Power; %2$s is the phase's number. -->
     <string name="checkpoint_prize_phase">+%1$s · fase %2$s concluída</string>
     <string name="checkpoint_removed_title">As perguntas foram removidas</string>
-    <string name="checkpoint_removed_detail">Você ainda não tinha respondido nenhuma pergunta, então este desafio não recebeu uma pontuação. Nada foi perdido.</string>
+    <string name="checkpoint_removed_detail">Você ainda não tinha respondido a nenhuma pergunta, então este desafio não recebe pontuação. Você não perdeu nada.</string>
     <string name="checkpoint_weekly_done">Desafio concluído</string>
     <string name="checkpoint_beat">Você venceu o Pegadinha!</string>
     <string name="checkpoint_not_this_time">Não foi dessa vez</string>
@@ -110,7 +110,7 @@
     <!-- %1$s is the phase's number. -->
     <string name="checkpoint_phase_complete">Fase %1$s concluída</string>
     <string name="checkpoint_phase_complete_plain">Fase concluída</string>
-    <string name="checkpoint_badge">Insígnia de caçador de pegadinhas</string>
+    <string name="checkpoint_badge">Insígnia de caça a pegadinhas</string>
     <string name="checkpoint_next_phase">Próxima fase</string>
     <!-- A phase without a name, by its number. -->
     <string name="checkpoint_phase_name">Fase %1$d</string>
@@ -136,15 +136,15 @@
     <string name="checkpoint_blocked">Bloqueado</string>
     <!-- Right answers the learner still needs to beat the Trickster. -->
     <plurals name="checkpoint_more_to_win">
-        <item quantity="one">%d a mais para vencer</item>
-        <item quantity="many">%d a mais para vencer</item>
-        <item quantity="other">%d a mais para vencer</item>
+        <item quantity="one">Falta %d acerto para vencer</item>
+        <item quantity="many">Faltam %d acertos para vencer</item>
+        <item quantity="other">Faltam %d acertos para vencer</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: how many more wrong answers from the learner make the Trickster win. Use the name the rest of the app gives the Trickster. The number is drawn large wherever your language puts it. -->
     <plurals name="checkpoint_more_and_he_wins">
-        <item quantity="one">%d a mais e o Pegadinha vence</item>
-        <item quantity="many">%d a mais e o Pegadinha vence</item>
-        <item quantity="other">%d a mais e o Pegadinha vence</item>
+        <item quantity="one">Mais %d erro e o Pegadinha vence</item>
+        <item quantity="many">Mais %d erros e o Pegadinha vence</item>
+        <item quantity="other">Mais %d erros e o Pegadinha vence</item>
     </plurals>
     <!-- In a quiz duel against a character called the Trickster: the learner's last right answer just broke the Trickster's shield, so the learner won. -->
     <string name="checkpoint_shield_broken">Escudo quebrado</string>

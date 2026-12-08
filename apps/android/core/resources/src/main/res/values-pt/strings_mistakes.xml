@@ -3,7 +3,7 @@
 {
   "mistakes_cause_gap": "9b4dd1cd4330d7a058f1942ca3ab4497a1685a911d49943fe28ca7ea1ee039e0",
   "mistakes_cause_guess": "ad1c2df09dad527b008e1bf3424bf9bfaf50be6e6e429f8a31b2f6f263b22249",
-  "mistakes_cause_misread": "938910ed350c9a8b32ecc827be2941c44571c4cca5e0218a1ee6f2764e2e93c3",
+  "mistakes_cause_misread": "fa39d73a393eaf8d523b18c8cfcda38716308f36a74102cacc1273a461a83ded",
   "mistakes_cause_time": "f616b7b23958493643edf1419b0391a9d4c48817842df004fe5494b72ee1569f",
   "mistakes_cause_trap": "52191aa3ba475b4b4af2b6889e0ca009f04dd9d55bb31a90f4648ace3b4aefdd",
   "mistakes_empty_fixed": "38578a488737a186b9ec6559b014cd1b7d6e07b8da45604cb337de49c44f5f63",
@@ -18,7 +18,7 @@
   "mistakes_practice_again": "f5fef8ea6fa30830184e46a47777814112b53e614e1928e334312cfecc8e55b1",
   "mistakes_practice_already_fixed": "b33f8e73a5454ff4e0612725464c340ca03eff3c4d47ee0fc0a731dadfbc1813",
   "mistakes_practice_count": "b37bc4d040f39720127e6eb4c22546ada2f08609d7e421e4829fe1b5036996fd",
-  "mistakes_practice_done": "e4e19dbcd17924e41f4b3a56bbc4a208d30c76bc1d877f713eca2a71405f73b3",
+  "mistakes_practice_done": "28341feee49e17ad702032059dc9e46f3f51f592d3850f7d521260041f948c2e",
   "mistakes_practice_end": "bf3473cbd4235a4bdf241a9e9f169d88414d1398d95bd654746a910d4a889b56",
   "mistakes_practice_later_day": "61b71ce219f328ece6dc59e38e8eaecf831b2fceaf580b841ea9ce9250e8e67e",
   "mistakes_practice_not_marked": "e5b5864a810e2c213b9a8cb92b4b576a8ed55999bdfb5ca82bd09608cd563c87",
@@ -52,7 +52,7 @@
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">%1$s corrigidos</string>
     <string name="mistakes_tab_open">Para corrigir</string>
-    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Corrigidos</string>
     <string name="mistakes_other_questions">Outras perguntas</string>
     <string name="mistakes_empty_open">Nada para corrigir agora. Os erros das suas aulas e revisões aparecem aqui.</string>
@@ -63,7 +63,7 @@
     <!-- Why the learner got a question wrong: they didn't know the content yet. Not missing course content. -->
     <string name="mistakes_cause_gap">Ainda não sabia</string>
     <!-- Why the learner got a question wrong: they misread the question. -->
-    <string name="mistakes_cause_misread">Li errado</string>
+    <string name="mistakes_cause_misread">Leu a pergunta errado</string>
     <!-- Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question. -->
     <string name="mistakes_cause_trap">Caiu em uma pegadinha</string>
     <!-- Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time. -->
@@ -75,7 +75,8 @@
     <string name="mistakes_practice_later_day">Essa pergunta vai voltar outro dia para garantir que você aprendeu.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Praticar de novo</string>
-    <string name="mistakes_practice_done">Concluído</string>
+    <!-- [button] The button that leaves a finished practice of mistakes. -->
+    <string name="mistakes_practice_done">Concluir</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">Este erro precisa da versão mais recente do Zoonk</string>
     <!-- Under "This mistake needs the latest Zoonk", above Update and Done. -->

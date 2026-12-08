@@ -52,7 +52,7 @@ export async function TodayGoalPaused({ banner }: { banner: React.ReactNode }) {
       <TodayPageHeader
         art={<TitleBuddy buddy={buddy} sleeping />}
         title={t({
-          description: "Today's title while the learner's goal is paused.",
+          description: "[status] Today's title while the learner's goal is paused.",
           message: "Paused",
         })}
       />

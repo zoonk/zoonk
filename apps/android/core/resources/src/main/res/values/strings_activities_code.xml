@@ -49,8 +49,9 @@
     <string name="activities_code_snippet_any">Any character</string>
     <string name="activities_code_snippet_one_of">One of these characters</string>
     <string name="activities_code_snippet_repeat">Repeat a number of times</string>
-    <!-- A noun on a palette of pattern parts: a group of characters. -->
+    <!-- [noun] A noun on a palette of pattern parts: a group of characters. -->
     <string name="activities_code_snippet_group">Group</string>
+    <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">Optional</string>
     <string name="activities_code_snippet_one_or_more">One or more</string>
     <string name="activities_code_snippet_zero_or_more">Zero or more</string>

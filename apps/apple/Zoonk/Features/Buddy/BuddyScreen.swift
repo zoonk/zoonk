@@ -491,7 +491,10 @@ private struct BuddyContent: View {
     .accessibilityValue(
       status.energy.current.map {
         Text(($0 / 100).formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage)))
-      } ?? Text("Not yet", tableName: "Progress", comment: "A stat without a value yet")
+      }
+        ?? Text(
+          "Not yet", tableName: "Progress", comment: "[stat-placeholder] A stat without a value yet"
+        )
     )
     .accessibilityAddTraits(.isLink)
   }

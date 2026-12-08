@@ -6,7 +6,7 @@
   "player_language_blank_checked": "7cf041c4a0931b43578d47da93be580d04e05da6c45035dc08f287d3364db5a6",
   "player_language_blank_filled": "dcecced7617cd4596ea1497c279fcf7c09851325b402b115317c3ca9e4a90e62",
   "player_language_checked_word": "77b17748770707745d092013cdbd6ec0a25d01141682ba441e58f2f50de8773a",
-  "player_language_correct": "142132e21d8e5c2eb0b65d45fffb7f0824940f4659148f8ed1783b5409deea3c",
+  "player_language_correct": "3b55cf98428eb2276bc171b833050c769937a5ae6223a2450e2796b3825f4db2",
   "player_language_incorrect": "9a4db2084abeec35b4423f700a286e1ad5aae197aef856b1c547a04d138835a0",
   "player_language_match_the_pairs": "702db3d055ea0515952d98d0e36dce8ee03d048b77a1f3aa888d21d8caa18105",
   "player_language_move_earlier": "2ed35e4e64e19ce5c7d7cc2e90712e4a2591fd08ba8fc9f2b48b1e26b23a84d4",
@@ -16,7 +16,7 @@
   "player_language_play_pronunciation": "eba3f83b4097837079be37dac39ca89e79581a87d7f4d09e039e3577ae7dc1ae",
   "player_language_play_slowly": "b6e36ac7200865e0c5e84ff01d35e17e61b31c05e6d08c156e2c1fe7206414a7",
   "player_language_position": "aabe8c14447a6f8992c2c2c744dca733c99d584389a256b1191667550d04ed6b",
-  "player_language_pronunciation_tip": "4d6e2af59d4372232bce85520387745f1e0b887094fbd226d048bea18603bdde",
+  "player_language_pronunciation_tip": "4580e077ee459ba62d355f696c87d2c38b8d13bcd776b8d9cab9b396b31aecbf",
   "player_language_remove": "14ff913326249a3c362be8bb0d8e33406004a23f670d76887dad57722f3941e3",
   "player_language_show_translation": "1a33eb95999a1850171271e0314404fa18a987d82973929f9fb50aaf041c307f",
   "player_language_translate": "fe842c72b11015a10d6bdbc069a5e65ad14bb6ee198bf33c657bfc2f1ea15b72",
@@ -40,7 +40,7 @@
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->
     <string name="player_language_alphabet">Alfabet: %1$s</string>
     <string name="player_language_usage">Użycie:</string>
-    <string name="player_language_pronunciation_tip">Jak to wymówić:</string>
+    <string name="player_language_pronunciation_tip">Wskazówka dotycząca wymowy:</string>
     <string name="player_language_word_bank">Słowa do wyboru</string>
     <string name="player_language_your_answer">Twoja odpowiedź</string>
     <string name="player_language_pick_words">Wybierz słowa, aby ułożyć odpowiedź</string>
@@ -48,7 +48,8 @@
     <string name="player_language_position">Pozycja %1$d: %2$s</string>
     <!-- Screen reader name of a checked word; %1$s is the word, %2$s says whether it's correct. -->
     <string name="player_language_checked_word">%1$s. %2$s.</string>
-    <string name="player_language_correct">Poprawna odpowiedź</string>
+    <!-- [word-status] Indicates that a word was entered or placed correctly. -->
+    <string name="player_language_correct">Poprawnie</string>
     <string name="player_language_incorrect">Niepoprawnie</string>
     <!-- Screen reader action that moves a placed word one place earlier in the answer. -->
     <string name="player_language_move_earlier">Przesuń na wcześniejsze miejsce</string>
@@ -59,7 +60,7 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. -->
     <string name="player_language_blank">Luka %1$d</string>
     <string name="player_language_blank_filled">Luka %1$d: %2$s</string>
-    <!-- Screen reader action that takes a placed word back to the word bank. -->
+    <!-- [activity-remove] Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">Usuń</string>
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Luka %1$d: %2$s. %3$s.</string>

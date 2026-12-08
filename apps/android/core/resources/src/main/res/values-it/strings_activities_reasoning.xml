@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "49d6b244dd8846a762a2cf6e1342b673b191430a4169e41cede65c2d85dfb1c0",
+  "activities_reasoning_argument_ready": "749dbbf6c743a7f7a57196008c530b64b050d7200f1e25a1beec0e177d7ef753",
   "activities_reasoning_badge_build_argument": "f3ee4fa7fa0c7665b3c62d5e30393bd069ecd167786f481e2d869805ba74da4b",
   "activities_reasoning_badge_compare_sources": "5a618fa07adb22932424272537e5a9f89ea672178e2ab4ce67658e3fce1f9c01",
   "activities_reasoning_badge_explore_map": "34bb3f43833584bb20da6166bee83cfc8a5a18a97f6938fa632476efbe24e497",
@@ -13,12 +13,12 @@
   "activities_reasoning_grid_all_filled": "bd7a2febe4ce7ff6cb89a396f8d56fc368090f6cdf4dfb7cbb63389197660ddc",
   "activities_reasoning_grid_counted": "bddf361984e5711e3df9a9d0c06788aac197c49a3cc0dce8a47414e5df3959d5",
   "activities_reasoning_grid_filled": "cf2a0b2cd5d23ac729308548460675f864bf5f5ee1aa5e66121c4eb612a35290",
-  "activities_reasoning_grid_products": "28e814aea93d90c4ac35b9551d947f7c9ecdf2ba647090e62342d60b0a83233e",
-  "activities_reasoning_grid_punnett": "85c9e79baf385b546d446d3f8c131d32d858e24e1bea4abd825fa8a44cd3e644",
+  "activities_reasoning_grid_products": "bbfe03f684098c069c239a1d8b06a46e658b61d61f6b7124a7d66425b18ada03",
+  "activities_reasoning_grid_punnett": "93c0785a8badbfff24df7f97216676f40aace97e9c75f2222682dca49bbdc799",
   "activities_reasoning_grid_right": "d1d51f54fb62abc91d022fa3ed5e313e6c3b9de48760f07703c7eac33477da7a",
   "activities_reasoning_grid_square": "21ba986cf79e266c3a7a80ce39c06035c0c16fd04ae99e1afc859c2b25488904",
   "activities_reasoning_grid_square_empty": "d86ec0261b40d244b084daa5f243158ed6b4c9e6a6804aa4612bd9b27ccada78",
-  "activities_reasoning_grid_sums": "2b5a8ab119b6259a61ad7226e431ed78727053a4aa83386e405c9119ac1bc682",
+  "activities_reasoning_grid_sums": "79c9178dac0579e00e002d14eeab2388a688e3bec1f77d14aba6231df5ec41e0",
   "activities_reasoning_grid_traits": "3172d41180ca52135a0c250977d19757e2e71e04c716831b1fcf23c433061a1a",
   "activities_reasoning_grid_value_trait": "02b803daccf2d2f265eff93f894bd682e0206ce23c3e893503fc1b8e964825c9",
   "activities_reasoning_grid_what_goes": "51a7478905b80947d50295f5606b5515b7cc2b64ec128ba81eb21d38925560ea",
@@ -68,15 +68,15 @@
   "activities_reasoning_reasoning_hint": "1399fb05bc4ed81509a014e210954dd19c89608254f3666f992126c00e873c62",
   "activities_reasoning_reasoning_next": "3324cbd081b20e53efb563158353d2d1fefa5bf3602028e6b45ef6829c7b592d",
   "activities_reasoning_source_mark": "065a283c3476f4d4fbb4dae72ca5731a80a457b924e2f2882df13c2a19c5feb1",
-  "activities_reasoning_source_missed": "c42a8b0cf4371d04b5dc0fb3eadb0f2c361eaded823e7325eef647a42bf20e1b",
+  "activities_reasoning_source_missed": "1956681971404c11f85a4ea078235f84ee5d35b8cd05d9dc1287337d65b11f15",
   "activities_reasoning_source_missed_passages": "824283094d2ad616d6d5da79b821f81c8ddde09102d07ad14f96ffda00da1565",
-  "activities_reasoning_source_nothing_marked": "d3292acedcf519a4d9f25154954e9b682e6394aa53b3753486f4bfe19548f8e6",
+  "activities_reasoning_source_nothing_marked": "4513efae0aadb2fa3304aa575e4ce5c9f30113adaf233d2a0f1b0e27d20d65ad",
   "activities_reasoning_source_to_mark": "f7fad0b1e16c1814c0e968a833ecdd1e6ad936b7e34bee64e86f9ef3abb8b017",
   "activities_reasoning_source_unmark": "414bf183c223aa59b78d16e4f638e0586c66457feb632aa85206118d7def04af",
-  "activities_reasoning_source_what_to_mark": "841be3d5437758780c04687adc0d060d238e226a621e9298b3ef8f7b528dcf69",
-  "activities_reasoning_source_wrong_mark": "0e04e63a60d9e4cfffe784adcea2c30e740637b0f42b796903bb143a50463daf",
+  "activities_reasoning_source_what_to_mark": "673c551fc7e428f449d0cdd4816926dba6757da532399ff491a29f1ad311fb64",
+  "activities_reasoning_source_wrong_mark": "78799db2499de1c2ee9fcf67e01ba605ce4cb54c1e7d998c970346555820ee6b",
   "activities_reasoning_source_wrong_passages": "e55e177e174e269f070bd7b4c6326285f8f86dcf85c42cc44c6c43877748cf1e",
-  "activities_reasoning_source_you_marked": "c1f96020e4c292eb6a0af37c3687c16fa00222398512374883747778d7163e57",
+  "activities_reasoning_source_you_marked": "25d58a7d0cd1616e1b17f57b31aa76e26cdac7a1dbb2c0108df46d10cdf507cb",
   "activities_reasoning_strong": "2ad1669e65f49050434ad170feeca5e1ae15e7bf16f8c1e4107bdb863d4d767d",
   "activities_reasoning_stronger_evidence": "c586de65e1327774a8b9864679b712f52ecfe078227cc14dd4fd9fdf81c916da",
   "activities_reasoning_stronger_reasoning": "7b3ecc98c6ea6fb1115d0d1003d9150296510642f02fe9a6fc24fcf222728b39",
@@ -90,9 +90,9 @@
 <resources>
     <!-- A grid like a Punnett square, where the learner fills each square. -->
     <string name="activities_reasoning_badge_fill_square">Completa il quadrato</string>
-    <string name="activities_reasoning_grid_punnett">Un quadrato di Punnett per %1$s: %2$s (%3$s) a sinistra, %4$s (%5$s) in alto.</string>
-    <string name="activities_reasoning_grid_sums">%1$s: %2$s (%3$s) a sinistra, %4$s (%5$s) in alto; ogni casella contiene la loro somma.</string>
-    <string name="activities_reasoning_grid_products">%1$s: %2$s (%3$s) a sinistra, %4$s (%5$s) in alto; ogni casella contiene il loro prodotto.</string>
+    <string name="activities_reasoning_grid_punnett">Un quadrato di Punnett per %1$s: %2$s (%3$s) a lato, %4$s (%5$s) in alto.</string>
+    <string name="activities_reasoning_grid_sums">%1$s: %2$s (%3$s) a lato, %4$s (%5$s) in alto; ogni casella contiene la loro somma.</string>
+    <string name="activities_reasoning_grid_products">%1$s: %2$s (%3$s) a lato, %4$s (%5$s) in alto; ogni casella contiene il loro prodotto.</string>
     <string name="activities_reasoning_grid_square_empty">Casella %1$d, %2$s e %3$s: vuota</string>
     <!-- A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple". -->
     <string name="activities_reasoning_grid_square">Casella %1$d, %2$s e %3$s: %4$s</string>
@@ -125,17 +125,18 @@
     <string name="activities_reasoning_source_mark">Evidenzia: %1$s</string>
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
     <string name="activities_reasoning_source_unmark">Rimuovi l’evidenziazione: %1$s</string>
-    <string name="activities_reasoning_source_you_marked">Hai segnato: %1$s.</string>
-    <string name="activities_reasoning_source_nothing_marked">Non hai ancora segnato nulla.</string>
+    <string name="activities_reasoning_source_you_marked">Hai evidenziato: %1$s.</string>
+    <string name="activities_reasoning_source_nothing_marked">Ancora nessun brano evidenziato.</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner should have marked, separated by semicolons. -->
     <string name="activities_reasoning_source_missed_passages">Non hai evidenziato: %1$s.</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons. -->
     <string name="activities_reasoning_source_wrong_passages">Evidenziati per errore: %1$s.</string>
     <string name="activities_reasoning_source_to_mark">Cosa evidenziare: %1$s.</string>
-    <string name="activities_reasoning_source_what_to_mark">Cosa segnare</string>
-    <string name="activities_reasoning_source_missed">Non segnato</string>
+    <string name="activities_reasoning_source_what_to_mark">Cosa evidenziare</string>
+    <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
+    <string name="activities_reasoning_source_missed">Non evidenziato</string>
     <!-- Legend entry: a passage the learner marked by mistake. -->
-    <string name="activities_reasoning_source_wrong_mark">Segnato per errore</string>
+    <string name="activities_reasoning_source_wrong_mark">Evidenziazione errata</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">Esplora la mappa</string>
     <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
@@ -145,7 +146,7 @@
         <item quantity="other">%1$d su %2$d esplorati</item>
     </plurals>
     <string name="activities_reasoning_map_hint">Tocca un punto numerato per scoprire cosa c’è.</string>
-    <!-- A numbered place on the map, like "1. Broad Street pump". -->
+    <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->
     <plurals name="activities_reasoning_map_description">
@@ -227,7 +228,7 @@
     <string name="activities_reasoning_use_as_evidence">usare come prova</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">usare come ragionamento</string>
-    <string name="activities_reasoning_argument_ready">La tua argomentazione è pronta. Controllala o rimuovi una parte per modificarla.</string>
+    <string name="activities_reasoning_argument_ready">La tua argomentazione è pronta. Controllala o togli una parte per modificarla.</string>
     <string name="activities_reasoning_strong">Convincente</string>
     <string name="activities_reasoning_weak">Debole</string>
     <string name="activities_reasoning_stronger_evidence">Prova più convincente</string>

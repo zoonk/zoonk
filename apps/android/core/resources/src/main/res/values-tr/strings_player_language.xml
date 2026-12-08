@@ -20,7 +20,7 @@
   "player_language_remove": "563d07f384f7196e2a52ddb65c27a4d45f8b494faf40113697dcb2eeb398e869",
   "player_language_show_translation": "126f7a65b85296605989b561cbfc5df35683286e9f09ad0ebe7b1bdf45396ef1",
   "player_language_translate": "d59947f470ae772914d5a47fbba1d80aa8a91ab02c701f1fe043cb2712d4d592",
-  "player_language_usage": "74092fd611abd6e68ac932ffd9b0862b96d83ea10cc77ef6c3c0db38805f4ce4",
+  "player_language_usage": "840cb72a7d812ab89566a03dff81121838700fecd17cc91af5030df6605d3e81",
   "player_language_vocabulary": "1bdf6c805c9e33f40ca5e270f55aa39f3812db724cee095c4a062d96c7b1f637",
   "player_language_what_do_you_hear": "4c3fe31b64cc34604748f2b4e900dd0634c2f290d6f8ef9d5fedfbb01ae9acb2",
   "player_language_which_means_this": "f9e701bbb4c74d4d88f3bf48cbcd46614743b60c722f630ebe607a18490bb93a",
@@ -39,7 +39,7 @@
     <string name="player_language_vocabulary">Kelime: %1$s</string>
     <!-- Screen reader name of an alphabet screen; %1$s is the letter. -->
     <string name="player_language_alphabet">Alfabe: %1$s</string>
-    <string name="player_language_usage">Kullanım:</string>
+    <string name="player_language_usage">Kullanımı:</string>
     <string name="player_language_pronunciation_tip">Telaffuz ipucu:</string>
     <string name="player_language_word_bank">Kelime havuzu</string>
     <string name="player_language_your_answer">Cevabın</string>
@@ -48,6 +48,7 @@
     <string name="player_language_position">%1$d. sıra: %2$s</string>
     <!-- Screen reader name of a checked word; %1$s is the word, %2$s says whether it's correct. -->
     <string name="player_language_checked_word">%1$s. %2$s.</string>
+    <!-- [word-status] Indicates that a word was entered or placed correctly. -->
     <string name="player_language_correct">Doğru</string>
     <string name="player_language_incorrect">Yanlış</string>
     <!-- Screen reader action that moves a placed word one place earlier in the answer. -->
@@ -59,7 +60,7 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. -->
     <string name="player_language_blank">%1$d. boşluk</string>
     <string name="player_language_blank_filled">%1$d. boşluk: %2$s</string>
-    <!-- Screen reader action that takes a placed word back to the word bank. -->
+    <!-- [activity-remove] Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">Kaldır</string>
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">%1$d. boşluk: %2$s. %3$s.</string>

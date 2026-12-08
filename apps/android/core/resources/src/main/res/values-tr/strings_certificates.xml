@@ -7,7 +7,7 @@
   "certificates_alt_dated": "45a1a67431c6c990db389d5671df223e82881bbfce4ded2bb5eb1525e6b90f10",
   "certificates_alt_level": "1fe9c40ffa8bd75f792e43141f26d9c41c6bb2da93be62f89557abf1dd09a249",
   "certificates_can_do": "e134b252b5f3cce5d7fe78b2dc9c758095bb5c195f683bc3fea9f99883d5315d",
-  "certificates_cancel": "729e5128ae5f2b540e00636a546c2d3094eca538018dabfab65d7a1917f82829",
+  "certificates_cancel": "8428296295bab2b72ef6b73296ac3b88cb5114d58a514ff9a66f3c111964e11f",
   "certificates_caption_course": "d88931ee18447f33063dcfdd69e79387635dac1463715fd6fd41974e571fd070",
   "certificates_caption_course_hours": "377fe7933c3298f587ee450c6f135458ec2015a27b05e86b30bdcafb3864e578",
   "certificates_caption_course_minutes": "33eeb371e075f3ca24a5e56c0e45b2b0880f39e19231e4260b7947a09c355eab",
@@ -24,7 +24,7 @@
   "certificates_course_level": "c47f3c2e94cf30d6f5779e2915e78e9bfc53d3735d1ef0cbaf6af7faf563c900",
   "certificates_course_on_zoonk": "74723160bf3abc3036cc464843af246b0218ebbcd94a5bd40a65e57ff7eac59f",
   "certificates_detail_completed": "1baab4aa1179f8c8d6c4d04b89b36040e67013f6f8cf6f1e99057e255f63b23f",
-  "certificates_detail_id": "b0a2f5f7e625353957a112a8cde5c346f801878802ad8d718bd2306d2facf66b",
+  "certificates_detail_id": "4a37eac40110c476726be92ae3412b51aef1ebeb119743ba7732e2c1e89bae85",
   "certificates_detail_lessons_studied": "0362ab07defdeb80c7f06cdf78c14033c53d4c8c52bc9b6b26fbdba89b49c832",
   "certificates_detail_level": "cc3d3ca33ca892a76be987cc6fefbd3e201c9dae21dc2272e1dc60a3cbd9b4b5",
   "certificates_detail_link": "18a69399011f4fbdb93d994642c75125607eeb695d06b749f385a83a518324c6",
@@ -83,7 +83,7 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">Sertifikalar</string>
-    <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
+    <!-- [joined-parts] A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
     <string name="certificates_course_level">%1$s · %2$s</string>
@@ -113,7 +113,7 @@
     <string name="certificates_name_hint_new">Sertifikalarında bu ad görünür. Ders arkadaşın da sana bu adla seslenir. İstediğin zaman değiştirebilirsin.</string>
     <string name="certificates_name_hint">Sertifikalarında bu ad görünür. Ders arkadaşın da sana bu adla seslenir.</string>
     <string name="certificates_save">Kaydet</string>
-    <string name="certificates_cancel">Vazgeç</string>
+    <string name="certificates_cancel">İptal et</string>
     <string name="certificates_name_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <string name="certificates_share">Paylaş</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
@@ -145,7 +145,7 @@
     <string name="certificates_issued_on">Bitirme sertifikası, %1$s tarihinde verildi.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Ayrıntılar</string>
-    <!-- Labels the learner's full name, as their certificates print it. -->
+    <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->
     <string name="certificates_recipient_name">Ad soyad</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">Seviye</string>
@@ -154,8 +154,9 @@
     <string name="certificates_detail_lessons_studied">Çalışılan dersler</string>
     <!-- Labels how many of a certificate's lessons the learner skipped by passing their test. -->
     <string name="certificates_detail_passed_by_test">Testle geçilen dersler</string>
+    <!-- [certificate-workload] The estimated time required for the lessons covered by the certificate. -->
     <string name="certificates_detail_study_time">Çalışma süresi</string>
-    <string name="certificates_detail_id">Sertifika kimliği</string>
+    <string name="certificates_detail_id">Sertifika kodu</string>
     <!-- Labels the address of a certificate's public page. -->
     <string name="certificates_detail_link">Bağlantı</string>
     <!-- An approximate study time. %1$s is a duration, such as "41 hr". -->
@@ -196,7 +197,7 @@
     <string name="certificates_caption_level">Zoonk’ta %1$s seviyesini %2$s dilinde az önce tamamladım.</string>
     <string name="certificates_linkedin_title">LinkedIn profiline ekle</string>
     <string name="certificates_linkedin_description">LinkedIn, lisans veya sertifika ekleme formunu açar. Her alandaki bilgiyi forma kopyala.</string>
-    <!-- The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
+    <!-- [item-name] The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
     <string name="certificates_linkedin_name">Ad</string>
     <string name="certificates_linkedin_organization">Veren kuruluş</string>
     <string name="certificates_linkedin_issue_date">Veriliş tarihi</string>

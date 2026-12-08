@@ -37,7 +37,7 @@
   "activities_sorting_not_a_link": "2e66888400e233c8b24ffb7bca4cfcefc667231b6aaa5448737170cfc55dd4c8",
   "activities_sorting_not_quite": "953e315d487ca83c1500f0314ad9f6ed5f891b60c639d60f31bd157d07283c4c",
   "activities_sorting_not_straight": "8bc983640a71bdce92f26a09dcc868e5a0cd184c1cd5e235a31c1323a4cea648",
-  "activities_sorting_now_pick": "5477d5fa2eb5461c722a234d0a52091dfd1ce6fcbdf056ccaa5534c63c90522e",
+  "activities_sorting_now_pick": "921f4936da1afc3e30ede561894072a11b76d917821ad3b54e080aea7edd47c4",
   "activities_sorting_pick_a_name": "acbe14d5e62769fe2f62aa4ebb95c843062bc03e01cefef92fc26f006b10466f",
   "activities_sorting_pick_cause": "02449ab9f652bdbb2d4477b99097eabaa877f106d6cf05b323a840c2c9c73b14",
   "activities_sorting_place_on_timeline": "d43be5776c376e195ef1cf663d3e6aa0cb1cedd31ddce09d110e05059da2b23f",
@@ -46,8 +46,8 @@
   "activities_sorting_removed": "263c25e7bb895d4706bccb9f2cde33a0339831fb25b7702db677e00781cb68e1",
   "activities_sorting_right_count": "252fcff6536b5871db02582ecf9038ad2b82da6c87607e08fa2bf21a2ca06e02",
   "activities_sorting_right_group": "8a2454710303882e925d254c389aac5c9db3cba75081a4075db265437ff23566",
-  "activities_sorting_right_order": "e2bb05122c8eb90ad6cd50edd82db3531845b5deb7112fda6eb69c231f1e4d21",
-  "activities_sorting_show_real_dates": "98e71885853284faf6f52615f4357a2f568aa90f7958d09aff5a42cc6c0fea10",
+  "activities_sorting_right_order": "523d0882550609bf5c2247e1bf548574108ecfa9bf28e13fe9f111db39488a94",
+  "activities_sorting_show_real_dates": "350766ae0bd6167dd210671dd6237482e476eed59e2b121703cbf24a99cd78b9",
   "activities_sorting_sorted_count": "130a041cfa2e7f685296a43cc33ad54424b4f5c7a07e792ea8ab61a54f0b0b89",
   "activities_sorting_spot_empty": "0e7562c98754dd362f36cc0f72aec5c975e1bcf9d6169211f4c1653eb4dafccf",
   "activities_sorting_spot_named": "2757f095b267f3157a645c69cf23d97f0476d6afd087e25c89e2166d1fb2fa7a",
@@ -56,7 +56,7 @@
   "activities_sorting_step_you_had_it_at": "4c13954150a23b157bc61033398690558e13d95515b8021632e5d0eb267346c2",
   "activities_sorting_steps_in_your_order": "d20ec1d5f363f9dc827280692d9806f6989e6684672ab7b9cb84b746d8d81f92",
   "activities_sorting_tap_a_name": "71ce382e3e66696d85af6fb48f4c960600b562e6cfcf55c374876d6346edcdae",
-  "activities_sorting_time_between": "5e9e1570c8490cd5e0ea647e014bdfb6323834c3a5d97346c62466b16634169d",
+  "activities_sorting_time_between": "387852c754bbe9e2a96f155965096392f7aa7b339b20e604f07e66ee0f8b73f5",
   "activities_sorting_timeline_from": "cfcbea564900f7ca34e84975d99f64647b495e2d777b08ef04d48ad17f9da0fb",
   "activities_sorting_took_back": "ac2b2b2b6c6cb369512185c6662133d3f3b015b674fabc4402541eb44ba10ee0",
   "activities_sorting_undo": "fd187c0ed03a69b04fee88cefa0a867828237fc15ebfe114542bee74c7dd1670",
@@ -64,8 +64,8 @@
   "activities_sorting_which_group": "49c0898701f0afbdc8d5b0cebb409bc398a72d2dced299e293cd6562d327843e",
   "activities_sorting_wrong_group": "f2b9fdaa1f17e2a17177dc01727aeba82d048d6a1f970980cd6688b077c3d072",
   "activities_sorting_year_and_guess": "3997c471b00ad8c6dd8c07e7878b2d02b01ecfa885b83247a3bcf8a4f32231b6",
-  "activities_sorting_year_bce": "52686e10bdad4f2da1898b75ab52eebec5adf963c43121dc6d09878e9a49756d",
-  "activities_sorting_year_ce": "b82cd12d97a13462b701a616b69c198c0040767b84cc92de548707fe1356907d",
+  "activities_sorting_year_bce": "c33ad761d93911f946ac722dd03bf04de1b338b947d88aa9c7e77ff1047a7587",
+  "activities_sorting_year_ce": "1d7ba732011673a5232ea56a74f0a020b406cff8a5bc3585b8a08ee6a7418d18",
   "activities_sorting_years": "d1c0a27b6d06cc24d51009e1518e571e6274f02f8dbb3adb9d07cb977648fe8d",
   "activities_sorting_you_had_it_at": "c45dacbe0e835c720d4b4a3fad79748a4236b387acd6266374d5a0479e8920aa",
   "activities_sorting_your_guess": "e10615282fca7361ac3deaf5f7212ac591018b245557d6d3603cfed132222881",
@@ -109,7 +109,7 @@
     <string name="activities_sorting_badge_put_in_order">順番に並べる</string>
     <string name="activities_sorting_steps_in_your_order">手順（並べた順）</string>
     <string name="activities_sorting_drag_steps">手順を長押しし、ドラッグして順番に並べてください。</string>
-    <string name="activities_sorting_right_order">正しい順序</string>
+    <string name="activities_sorting_right_order">正しい順番</string>
     <string name="activities_sorting_you_had_it_at">回答では%1$d番目</string>
     <string name="activities_sorting_step_where_you_had_it">ステップ%1$d、あなたが並べた位置：</string>
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
@@ -120,7 +120,7 @@
     <string name="activities_sorting_badge_link_causes">原因を結びつける</string>
     <string name="activities_sorting_pick_cause">原因を選び、次にその結果を選んでください。</string>
     <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
-    <string name="activities_sorting_now_pick">次に、%1$sが何につながったか選んでください。</string>
+    <string name="activities_sorting_now_pick">次に、%1$sの結果として起きたことを選んでください。</string>
     <!-- Links made so far out of all, like "1 of 2 links". -->
     <plurals name="activities_sorting_links_count">
         <item quantity="other">つながりを%1$d個作りました（全%2$d個）</item>
@@ -141,9 +141,9 @@
     <string name="activities_sorting_remove_link">%1$sから%2$sへのつながりを削除する</string>
     <string name="activities_sorting_badge_place_in_time">時間軸に置く</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_bce">紀元前 %1$s年</string>
+    <string name="activities_sorting_year_bce">紀元前%1$s年</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
-    <string name="activities_sorting_year_ce">西暦 %1$s年</string>
+    <string name="activities_sorting_year_ce">西暦%1$s年</string>
     <string name="activities_sorting_year_and_guess">%1$s。予想：%2$s</string>
     <string name="activities_sorting_your_guess">予想：%1$s</string>
     <!-- How many of a timeline's events the learner placed, of all of them, like "2 of 5 events placed". -->
@@ -152,8 +152,8 @@
     </plurals>
     <string name="activities_sorting_place_on_timeline">%1$sを年表に配置する</string>
     <string name="activities_sorting_drag_onto_timeline">タップするか、長押ししてドラッグし、年表に置いてください。</string>
-    <string name="activities_sorting_show_real_dates">実際の年代を表示する</string>
-    <string name="activities_sorting_time_between">日付の間隔</string>
+    <string name="activities_sorting_show_real_dates">実際の年を表示する</string>
+    <string name="activities_sorting_time_between">出来事の間の年数</string>
     <!-- An exact gap in years, like "66 years". -->
     <plurals name="activities_sorting_years">
         <item quantity="other">%1$s年</item>

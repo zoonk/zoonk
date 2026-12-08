@@ -45,7 +45,11 @@ function useScore({ counts, result }: { counts: Counts; result: MockResult }): {
   }
 
   return {
-    caption: t("Right answers"),
+    caption: t({
+      description: "[raw-count] The number of correct answers out of the total on a mock exam.",
+      id: "mockRightAnswerCount",
+      message: "Right answers",
+    }),
     value: t("{correct} of {total}", {
       correct: number(result.correct),
       total: number(result.total),

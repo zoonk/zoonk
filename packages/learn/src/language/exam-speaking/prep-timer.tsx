@@ -66,7 +66,13 @@ export function PrepTimer({
     return (
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-sm leading-5 font-medium">{t("Preparation")}</p>
+          <p className="text-sm leading-5 font-medium">
+            {t({
+              description: "[prep-timer] Labels the time allotted to prepare for a speaking task.",
+              id: "speakingPreparationTimer",
+              message: "Preparation",
+            })}
+          </p>
           <p className="text-muted-foreground text-compact leading-snug">
             {t("{time}, as in the exam", { time: formatDuration(task.prepMinutes) })}
           </p>
@@ -86,7 +92,13 @@ export function PrepTimer({
         role="timer"
         tabIndex={-1}
       >
-        <p className="text-sm leading-5 font-medium">{t("Preparation")}</p>
+        <p className="text-sm leading-5 font-medium">
+          {t({
+            description: "[prep-timer] Labels the time allotted to prepare for a speaking task.",
+            id: "speakingPreparationTimer",
+            message: "Preparation",
+          })}
+        </p>
         {/* A new clock for every start, so it begins from the full time. */}
         <PrepTimeLeft deadline={startedAt + task.prepMinutes * MS_PER_MINUTE} key={startedAt} />
       </div>

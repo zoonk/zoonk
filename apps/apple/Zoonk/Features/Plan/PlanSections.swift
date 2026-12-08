@@ -17,7 +17,8 @@ extension PlanPhase {
         comment: "Name of an exam plan's phase that fills gaps")
     case .practice:
       return String(
-        localized: "Practice", table: "Plan", comment: "Name of an exam plan's practice phase")
+        localized: "Practice", table: "Plan",
+        comment: "[noun] Name of an exam plan's practice phase")
     case .finalStretch:
       return String(
         localized: "Final stretch", table: "Plan",
@@ -121,21 +122,21 @@ struct PhaseEnd: Equatable {
       line = String(
         localized: "Ends \(date)", table: "Plan",
         comment:
-          "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a day like 'Dec 12'"
+          "[end-day] When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a day like 'Dec 12'"
       )
     case .month:
       line = String(
         localized: LocalizedStringResource(
           "endsMonth", defaultValue: "Ends \(date)", table: "Plan",
           comment:
-            "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a month and year like 'Jan 2028'"
+            "[end-month] When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a month and year like 'Jan 2028'"
         ))
     case .year:
       line = String(
         localized: LocalizedStringResource(
           "endsYear", defaultValue: "Ends \(date)", table: "Plan",
           comment:
-            "When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a year like '2030'"
+            "[end-year] When a phase of the plan ends, under the plan's phase bar and read aloud; the argument is a year like '2030'"
         ))
     }
 
@@ -149,20 +150,22 @@ struct PhaseEnd: Equatable {
       spoken = String(
         localized: "Ends around \(date)", table: "Plan",
         comment:
-          "When a phase of the plan ends, about, read aloud; the argument is a day like 'Dec 12'")
+          "[estimated-end-day] When a phase of the plan ends, about, read aloud; the argument is a day like 'Dec 12'"
+      )
     case .month:
       spoken = String(
         localized: LocalizedStringResource(
           "endsAboutMonth", defaultValue: "Ends around \(date)", table: "Plan",
           comment:
-            "When a phase of the plan ends, about, read aloud; the argument is a month and year like 'Jan 2028'"
+            "[estimated-end-month] When a phase of the plan ends, about, read aloud; the argument is a month and year like 'Jan 2028'"
         ))
     case .year:
       spoken = String(
         localized: LocalizedStringResource(
           "endsAboutYear", defaultValue: "Ends around \(date)", table: "Plan",
           comment:
-            "When a phase of the plan ends, about, read aloud; the argument is a year like '2030'"))
+            "[estimated-end-year] When a phase of the plan ends, about, read aloud; the argument is a year like '2030'"
+        ))
     }
   }
 
@@ -287,7 +290,8 @@ func planIsResting(_ status: GoalPlan.Status, isPaused: Bool) -> Bool {
 /// The plan's state, one wording everywhere it shows.
 func planStatusText(_ status: GoalPlan.Status, isPaused: Bool) -> String {
   if planIsResting(status, isPaused: isPaused) {
-    return String(localized: "Paused", table: "Plan", comment: "State of a paused goal's plan")
+    return String(
+      localized: "Paused", table: "Plan", comment: "[status] State of a paused goal's plan")
   }
 
   switch status.kind {
@@ -384,7 +388,9 @@ struct PlanMoreSection: View {
         }
       } header: {
         SectionTitle(
-          Text("More", tableName: "Plan", comment: "Section of other places the Plan leads to"))
+          Text(
+            "More", tableName: "Plan",
+            comment: "[other-options] Section of other places the Plan leads to"))
       }
     }
   }

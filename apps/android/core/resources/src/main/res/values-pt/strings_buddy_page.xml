@@ -17,7 +17,7 @@
   "buddy_page_past_conversations": "ffdc9b7459264553af6de11280827c9c3162e1b87275380d6cc80af6aed263b0",
   "buddy_page_placeholder": "2b158a3f408b5c8487d15394532aa431b5a41cc1787256f65df6a0047554ccdc",
   "buddy_page_remembers": "5e5a03e48f08fbc1e02b493ef767f0fe14e9a40c7b32b61a199124c4bf3d6473",
-  "buddy_page_save_failed": "ced8dbc8f1ac04c4a481974b61a33e1e34e0bdde63c250bf300f9657f84f0c0d",
+  "buddy_page_save_failed": "543948ce4ed6498022b933e5c493b9db6d498aa6b548ce2a284cf825a72fbe5a",
   "buddy_page_show_more": "8126b917afbb6ffb7f37db8039c65b8152bc1953d473585ab8ad6de8a5491d52",
   "buddy_page_suggest_focus": "1c4fa2c152d9c11393ee6e25d5666c8ef7a40b3fba0da9320a0f69073ae27fbc",
   "buddy_page_suggest_lighter": "f8c3a59da001e32069e72cacc8b4b2c2e69eb1ada39694be526599df3c970666",
@@ -34,7 +34,7 @@
     <string name="buddy_page_glasses_named">Óculos de %1$s</string>
     <string name="buddy_page_past_conversations">Chats anteriores</string>
     <string name="buddy_page_count">%1$s de %2$s</string>
-    <string name="buddy_page_save_failed">Não foi possível salvar. Tente de novo.</string>
+    <string name="buddy_page_save_failed">Não deu para salvar. Tente de novo.</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Oi! Sou %1$s, seu colega de estudos com IA. Pergunte o que quiser ou me conte o que mudar no seu plano.</string>
     <string name="buddy_page_goal_placeholder">O que você quer aprender</string>

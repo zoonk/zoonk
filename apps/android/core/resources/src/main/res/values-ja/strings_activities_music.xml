@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_music_answer_on_guitar": "39405619ede614a7275965b95d9b65c320cb732138f8b9c95b6721643d02c9ae",
-  "activities_music_badge_ear_training": "3e856f85be257456b92e969e427d0c018392c056ff5c33889a80e4fb609903f9",
+  "activities_music_answer_on_guitar": "3d61d1b860c63f0d8941120a1c30848c1f75c55b984513a3d302ef2048860a1b",
+  "activities_music_badge_ear_training": "11633233fe881035b907dae8bb29bb7ba67a51cdd6b8019a511c6fd2e67b7002",
   "activities_music_badge_play_it": "740c39473cf5361827c4860f4ff9ad5775922c44ce354e8a815caafd09ee2c78",
   "activities_music_badge_read_listen": "c787d32e87375147154c5c887ada920a2a7cc2be2fba662401bfa7d2f4c4278a",
   "activities_music_badge_tap_along": "34a0fcc683f16eea84fc4f8c16c5e8bed8db84e5f9704eb57d763758617ecd63",
   "activities_music_bar_notes": "484998e6f0fe5688723d32bc8365f4f08ce3872069fecafdf0d5e4a5150f887a",
   "activities_music_bar_of": "9ca926cea57d5270bdcc31a74e6a770f64131b5be7400db8b9ddc5626a857516",
   "activities_music_bars": "39c607a2f4cef679af560971f05fd6b8538f9e9b8b31ad6d161a1fc9b6f893f1",
-  "activities_music_bpm": "197f3cab04a04d115498b0e497e49cafe21a93976ec2817c6694ba51bee71cde",
+  "activities_music_bpm": "245287341df1690a7ac4eb02703ad5b190af168ec4077c83590e49cb80a568db",
   "activities_music_can_listen_now": "124af844932a4eba412a5d827c1814894f0f90f5707aa519de233092a6b3ad85",
   "activities_music_cant_listen_now": "5b727fc1b579f49b290cb5946b10c1aa5c5552e4c9f99275bc70b73348384cb5",
   "activities_music_check_sound_again": "369377405e68fd62f7fe6a77efbb3342ecf4db3210856274c3877b3f1fa1e5c9",
@@ -40,8 +40,8 @@
   "activities_music_note_count": "a4caaba4c1d0f0967701ef4351a1b67063f0ca91c8292cb1ca48824328493ac0",
   "activities_music_note_flat": "a2a6eeeb8baa4c811d2582e541a1ea63e6e3b346ce3f760774608feaf38e8835",
   "activities_music_note_sharp": "1a76a34341bb3c226d30f6cf2a8763257de9d687f7872a49e9a80f6373707d20",
-  "activities_music_on_the_keys": "6ad791c34f6ff0d9b8a6827b2dddae3cbc75cccb52286057eb8b936db87a09f0",
-  "activities_music_on_time": "604c7b5a8248ea98199c01abfdccf53d1baa1780ac5963c18603950618b84e2d",
+  "activities_music_on_the_keys": "261a97e6f965718d7d14648e622c1ab8f009c28593362049440f34d02df75769",
+  "activities_music_on_time": "0b61ba5cc8e7630a923a5aa8820f5cf412dae56e587d13aae83b6d391ab39a5d",
   "activities_music_open_string": "d974826ef36f201cb6404d92680e4687e1b6a960bf97fffb682b72ce4c3d02eb",
   "activities_music_or_space": "99f2f4eca592df8b899bc48908ed360819eead30ac15f2a8c0a6db739d957721",
   "activities_music_piano_keys": "23b280515a199c705ef331f478c13ad49cf9f1af04ef3dcaedd9b66eef06d6dc",
@@ -59,12 +59,12 @@
   "activities_music_show_as": "a0c193d6ec6f45b91b81819660f38863bcd531647226f2f35e0f29f989c8fb69",
   "activities_music_skip_for_now": "424c433e9f9c8f701442efd9a0b8c112821af3cbb0e2e6c1d088e5d900031b62",
   "activities_music_sound_check_done": "2e456077239fbd65836c474b6ecef963775962cb00d5e6a8c5ca42933a59573a",
-  "activities_music_sound_check_failed": "01e2cb0af93b803a01fed314e4af05cbd2d7627df9cf0054eaf7b7803d16b3f1",
+  "activities_music_sound_check_failed": "1b1d66b8577cdfe5290d23769101c63938e56d8660173d48563143ad011771a8",
   "activities_music_sound_check_intro": "546fd64e43e08d7b94f160655e404f653a232a727878198f50399fbfe4ac8541",
   "activities_music_sound_check_listen": "6ae4f40cb5e68850b2219b09e99e8d9602bef79d979b55a1f0d5cfdf25baa9a0",
   "activities_music_sound_check_start": "aa3375e8774890661d898e79ba5d89bca4b1fdd9870b0e85f46a254681aa034c",
-  "activities_music_sound_check_tap": "d284af3a303c63a55f4b11ee60938eabf7410c15af388ae025bbbfb4e711d219",
-  "activities_music_sound_check_title": "d64efbe49f89f2f2425fb3f8fae0f8bb707976cca42cbb0ad3e8c6a28fb57793",
+  "activities_music_sound_check_tap": "67c0d64a4b5fb08eeaba5a18a594ee26e36bffa395df4fea7265baa05e984f5f",
+  "activities_music_sound_check_title": "e99b2cf62b922f114e9ec860366090065053460ae98b1b5880bc1c3f548ede7e",
   "activities_music_sound_notes": "36a60bc59323f7850be661db497a7383a3c2938118408df8933e40d78fe99622",
   "activities_music_sound_unavailable": "7ab7fadcddf24c6364373ae921b563d6eb620febdd260575cc476c97bc20859b",
   "activities_music_staff": "c0603835c72edfd8430d9ce6220934f748df639d9acfbb2fa658dc5232a52374",
@@ -75,9 +75,9 @@
   "activities_music_string_low_e": "c2012da7ff2b2f7c818a9b81d69559df577d6edb9ec009bd6f17de570c55673e",
   "activities_music_string_position": "b42c57bcd3b31775e8d04ffb884ffc85e5488cc3e6b617886098858a922367a3",
   "activities_music_tab": "e875fa6acbba2f4ecae96a00754e9766bb34ada584a4b75d6053e4ad2823fb76",
-  "activities_music_tap_early": "c0a35a31a80418034b8f737e7e45d02370692570e95cc45726fa7ca1118edd5c",
+  "activities_music_tap_early": "73642830cecf689ad526341a201b5bf60dfc53a24a2cfd09e4811a4d7f20a97a",
   "activities_music_tap_here": "93e39dd4e5624521313900f36dcc8f2b02661835afe3ae1030e02c68faee3a14",
-  "activities_music_tap_late": "70abb79207d70de87930ead96aa18bbb19da446a6c5ccb7e463e45ecb7a8177a",
+  "activities_music_tap_late": "4339a1860fd9a8b1503a7b43f7a7117f7ef96a3d87da90fd4bdcf139be2d9208",
   "activities_music_tap_missed": "a9499728d086bb2fad40b74355f54a3b95cbc00fa91b1079430e14ab8837b1c8",
   "activities_music_taps_on_time": "4284d9db6e23145b177ccbbd8b83e89944dcb8ec4f348e79adbfcdf26afcdcf0",
   "activities_music_tempo": "c4e2d22cb1c08a92cf6349c9debacbaf0d116cba07890393c23b09fd9d7d3b31",
@@ -87,7 +87,7 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_music_badge_play_it">演奏する</string>
-    <string name="activities_music_badge_ear_training">耳を鍛える</string>
+    <string name="activities_music_badge_ear_training">耳のトレーニング</string>
     <!-- Reading music while it plays. -->
     <string name="activities_music_badge_read_listen">楽譜を見ながら聴く</string>
     <string name="activities_music_badge_tap_along">リズムに合わせてタップする</string>
@@ -106,7 +106,7 @@
         <item quantity="other">%d音</item>
     </plurals>
     <string name="activities_music_no_notes">まだ音を選んでいません</string>
-    <string name="activities_music_on_the_keys">鍵盤の音：%1$s</string>
+    <string name="activities_music_on_the_keys">鍵盤で鳴る音：%1$s</string>
     <string name="activities_music_play_sound">音を再生する</string>
     <string name="activities_music_play_then_pick">音を再生してから選んでください。</string>
     <string name="activities_music_legend_open">フレットを押さえずに弾く</string>
@@ -124,7 +124,7 @@
     <string name="activities_music_guitar_strings">ギターの弦</string>
     <string name="activities_music_same_chord_guitar">同じコードをギターで</string>
     <string name="activities_music_same_notes_guitar">同じ音をギターで</string>
-    <string name="activities_music_answer_on_guitar">正解の弾き方の一例</string>
+    <string name="activities_music_answer_on_guitar">正解の音を弾く方法の一例</string>
     <string name="activities_music_no_hand_shape">これらの音は、ギターでは1つの押さえ方で弾けません。</string>
     <string name="activities_music_lower_frets">番号の小さいフレットへ</string>
     <string name="activities_music_higher_frets">番号の大きいフレットへ</string>
@@ -153,7 +153,7 @@
     <!-- For TalkBack: the tempo menu with its choice, like "Tempo: 80 bpm". -->
     <string name="activities_music_tempo">テンポ：%1$s</string>
     <!-- Beats per minute, like "80 bpm". -->
-    <string name="activities_music_bpm">%1$d bpm</string>
+    <string name="activities_music_bpm">%1$d拍/分</string>
     <string name="activities_music_bar_notes">%1$d小節目：%2$s。</string>
     <string name="activities_music_rhythm_round" tools:ignore="PluralsCandidate">毎分%1$d拍・%2$dラウンド目（全%3$dラウンド）</string>
     <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->
@@ -165,7 +165,7 @@
         <item quantity="other">%1$dステップのリズムで、%2$dステップごとに拍があります。拍ごとのクリック音を聞きながら、ステップ%3$sでタップしてください。</item>
     </plurals>
     <string name="activities_music_rhythm_hits">タップする位置</string>
-    <string name="activities_music_on_time">タイミングどおり</string>
+    <string name="activities_music_on_time">タイミングが合った</string>
     <string name="activities_music_early_or_late">早い・遅い</string>
     <string name="activities_music_get_ready">用意…</string>
     <string name="activities_music_tap_here">ここをタップする</string>
@@ -179,23 +179,24 @@
         <item quantity="other">タイミングが合ったタップは%1$d回でした（全%2$d回）。</item>
     </plurals>
     <!-- A tap is one beat the learner taps in a rhythm activity. -->
-    <string name="activities_music_tap_early">%1$s拍目のタップは%2$dミリ秒早かったです。</string>
+    <string name="activities_music_tap_early">%1$s回目のタップは%2$dミリ秒早かったです。</string>
     <!-- A tap is one beat the learner taps in a rhythm activity. -->
-    <string name="activities_music_tap_late">%1$s拍目のタップは%2$dミリ秒遅かったです。</string>
+    <string name="activities_music_tap_late">%1$s回目のタップは%2$dミリ秒遅れました。</string>
     <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_missed">%1$s回目のタップがありませんでした。</string>
     <!-- Taps that matched none of the rhythm's steps. -->
     <plurals name="activities_music_extra_taps">
         <item quantity="other">余分なタップが%d回ありました。</item>
     </plurals>
-    <string name="activities_music_sound_check_title">音の調整</string>
+    <string name="activities_music_sound_check_title">音のタイミングを調整</string>
     <plurals name="activities_music_sound_check_intro">
         <item quantity="other">スピーカーやヘッドホンでは、音が少し遅れることがあります。%1$d回のクリック音に合わせてタップして、タイミングを調整してください。</item>
     </plurals>
     <string name="activities_music_sound_check_listen">クリック音を聞いてください…</string>
-    <string name="activities_music_sound_check_tap">クリック音に合わせてタップしてください · %1$d/%2$d</string>
-    <string name="activities_music_sound_check_failed">クリック音とタップのタイミングを十分に確認できませんでした。もう一度、音が鳴るたびにタップしてみてください。</string>
+    <string name="activities_music_sound_check_tap">クリック音に合わせてタップ・%1$d/%2$d</string>
+    <string name="activities_music_sound_check_failed">クリック音に合うタップを十分に確認できませんでした。もう一度、音が鳴るたびにタップしてください。</string>
     <string name="activities_music_sound_check_done">準備ができました。</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="activities_music_sound_check_start">始める</string>
     <string name="activities_music_skip_for_now">今はスキップする</string>
     <string name="activities_music_continue">続ける</string>

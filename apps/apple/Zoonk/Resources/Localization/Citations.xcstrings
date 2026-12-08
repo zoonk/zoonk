@@ -7,7 +7,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Geprüft am %2$@"
+            "value" : "%1$@ · Geprüft am %2$@"
           }
         },
         "en" : {
@@ -19,49 +19,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Verificada el %2$@"
+            "value" : "%1$@ · Verificada el %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Vérification : %2$@"
+            "value" : "%1$@ · Vérifiée le %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Verificata il %2$@"
+            "value" : "%1$@ · Verificata il %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@確認済み"
+            "value" : "%1$@・確認日：%2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@ 확인"
+            "value" : "%1$@ · %2$@ 확인"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Sprawdzono: %2$@"
+            "value" : "%1$@ · Sprawdzono: %2$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Verificado em %2$@"
+            "value" : "%1$@ · Verificada em %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@ tarihinde kontrol edildi"
+            "value" : "%1$@ · %2$@ tarihinde kontrol edildi"
           }
         }
       }
@@ -125,7 +125,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, sayfa %2$@"
+            "value" : "%1$@, %2$@. sayfa"
           }
         }
       }
@@ -212,7 +212,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vérification : %@"
+            "value" : "Vérifiée le %@"
           }
         },
         "it" : {
@@ -224,7 +224,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@確認済み"
+            "value" : "最終確認：%@"
           }
         },
         "ko" : {
@@ -317,55 +317,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quellen · Geprüft im %@"
+            "value" : "Quellen · Geprüft im %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fuentes · Verificadas en %@"
+            "value" : "Fuentes · Verificadas en %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sources · Vérification : %@"
+            "value" : "Sources · Vérifiées en %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonti · Verificate a %@"
+            "value" : "Fonti · Verificate a %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "出典 · %@確認済み"
+            "value" : "出典・確認日：%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "출처 · %@ 확인"
+            "value" : "출처 · %@ 확인"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Źródła · Sprawdzono: %@"
+            "value" : "Źródła · Sprawdzono: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fontes · Verificadas em %@"
+            "value" : "Fontes · Verificadas em %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaynaklar · %@ tarihinde kontrol edildi"
+            "value" : "Kaynaklar · Son kontrol: %@"
           }
         }
       }

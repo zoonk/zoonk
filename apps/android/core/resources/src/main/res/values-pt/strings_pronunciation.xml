@@ -3,9 +3,9 @@
 {
   "pronunciation_continue": "437d63fa59b4ddecbdac606d02dd349ee94c080191ebfcad99f5ed699ce72461",
   "pronunciation_continue_studying": "d059fc33f6adb9350d7ba812cdefeff314687d5a866b76fd1b06a7f0e7365c47",
-  "pronunciation_done": "64d3a09fbe9a62fd707b3342cd7c23545698be1d360aa6e260d0c4014a891cb9",
+  "pronunciation_done": "f3fffc144d94d4c16c07a202902a88c22130ed89eeda7e5835bace48b51e9c21",
   "pronunciation_hear_again": "f1b515a38d7b41104266d401c4d689947bf7043546a003ff7161377a772e0473",
-  "pronunciation_heard": "dc9f23ba9ed730db88dab584aaadd17d89cc8b1ba04c6bd52fc2cfddf83c7acb",
+  "pronunciation_heard": "db5bc845c7a78a21fc2719b70c1760b1879f96c718702dfe551f28acd7dd9908",
   "pronunciation_listen": "ef9d3a929ed579fd17e91b15fbbbb81f003758fd7852eb6d71d294117875f829",
   "pronunciation_microphone_off": "365c8133bec346a8080c194a78999f730f9b464a7b2229359e4dca9ed07c6796",
   "pronunciation_microphone_unavailable": "e134cdc32dd83db988ebcd444393105e72c421cee052e6126de8d6208b12a70d",
@@ -37,7 +37,7 @@
     <string name="pronunciation_microphone_unavailable">Não conseguimos usar seu microfone, então pule esta frase.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Fale a frase depois de “Fale agora”</string>
-    <string name="pronunciation_heard">A gente ouviu “%1$s”</string>
+    <string name="pronunciation_heard">O que ouvimos: “%1$s”</string>
     <string name="pronunciation_no_speech">Não conseguimos ouvir a frase toda. Tente de novo.</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">Tentar de novo</string>
@@ -57,5 +57,6 @@
     <string name="pronunciation_nothing_today">Nada para repetir hoje.</string>
     <string name="pronunciation_continue_studying">Continue estudando</string>
     <string name="pronunciation_practice_done">Prática concluída</string>
-    <string name="pronunciation_done">Concluído</string>
+    <!-- [button] Closes the finished round. -->
+    <string name="pronunciation_done">Concluir</string>
 </resources>

@@ -321,7 +321,7 @@ private struct ExamHero: View {
                 "Use \(PlanDate.format(closest, .sentence, today: PlanDate.today()))",
                 tableName: "Exam",
                 comment:
-                  "Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'"
+                  "[date-button] Moves the plan to one of the closest sittings; the argument is its date, like 'May 5, 2027'"
               )
             }
             .disabled(change.isRunning)
@@ -609,9 +609,11 @@ private struct ExamResultSection: View {
       }
 
       Picker(selection: $form.passed) {
-        Text("Yes", tableName: "Exam", comment: "Passed").tag(ExamResultForm.Passed.yes)
-        Text("No", tableName: "Exam", comment: "Didn't pass").tag(ExamResultForm.Passed.no)
-        Text("Not yet", tableName: "Exam", comment: "Doesn't know yet")
+        Text("Yes", tableName: "Exam", comment: "[pass-option] Passed").tag(
+          ExamResultForm.Passed.yes)
+        Text("No", tableName: "Exam", comment: "[pass-option] Didn't pass").tag(
+          ExamResultForm.Passed.no)
+        Text("Not yet", tableName: "Exam", comment: "[pass-status] Doesn't know yet")
           .tag(ExamResultForm.Passed.unknown)
       } label: {
         Text("Did you pass?", tableName: "Exam", comment: "Asks whether the learner passed")
@@ -713,7 +715,9 @@ private struct ExamMocksSection: View {
             if exam.scoring.method == .net {
               Text("Score", tableName: "Exam", comment: "What a mock's column measures")
             } else {
-              Text("Right answers", tableName: "Exam", comment: "What a mock's column measures")
+              Text(
+                "Right answers", tableName: "Exam",
+                comment: "[accuracy-rate] What a mock's column measures")
             }
           }
         }
@@ -764,7 +768,7 @@ private struct ExamMocksRow: View {
         ? nil
         : Text(
           "\(exam.mocks.count) taken", tableName: "Exam",
-          comment: "How many mock exams the learner took, after “Mock exams”"),
+          comment: "[mock-exam-count] How many mock exams the learner took, after “Mock exams”"),
       isOpen: $isOpen,
       onDismiss: openPending
     ) {
@@ -816,7 +820,7 @@ private struct ExamFormatRow: View {
       trailing: questions > 0
         ? Text(
           "\(questions) questions", tableName: "Exam",
-          comment: "The number of questions in an exam or a mock exam.")
+          comment: "[assessment-count] The number of questions in an exam or a mock exam.")
         : nil,
       isOpen: $isOpen
     ) {
@@ -869,7 +873,7 @@ private struct ExamFormatSection: View {
 
     let count = Text(
       "\(questions) questions", tableName: "Exam",
-      comment: "The number of questions in an exam or a mock exam.")
+      comment: "[assessment-count] The number of questions in an exam or a mock exam.")
     return Text(
       "\(names)\u{00A0}· \(count)", tableName: "Exam",
       comment: "An exam day's parts, then how many questions they have")
@@ -902,7 +906,7 @@ private struct ExamMapSection: View {
             } else if let questions = subject.questions {
               Text(
                 "\(questions) questions", tableName: "Exam",
-                comment: "The number of questions in an exam or a mock exam.")
+                comment: "[assessment-count] The number of questions in an exam or a mock exam.")
             }
           } label: {
             Text(subject.name)
@@ -1038,7 +1042,7 @@ extension ExamView.SpeakingMock {
 
 /// The section above names the mock, so its start is the verb alone, in the bar or under it.
 private var startSpeakingMock: Text {
-  Text("Start", tableName: "Exam", comment: "Starts the speaking mock exam")
+  Text("Start", tableName: "Exam", comment: "[start-button] Starts the speaking mock exam")
 }
 
 private struct ExamSpeakingMockAction: View {

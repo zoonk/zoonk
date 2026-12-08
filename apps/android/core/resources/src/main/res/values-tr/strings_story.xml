@@ -10,7 +10,7 @@
   "story_kind_mistakes": "6c600b65aa5ad60045b715021bc749636a8161a011857385157bb0fa89555833",
   "story_kind_mock": "ae8df6ce0f370f66caaa81d937581a01c6df929c03ba0affe3f885dbec2f881c",
   "story_kind_practice": "5758aaf962849c9de079c1b9671c2df370d595315c58d3ea4c28b81e27793e64",
-  "story_kind_review": "34e65496c542ee1955f393b688000e47040adb6e5c894243e252a4bef2d44009",
+  "story_kind_review": "b02eff51395bf347bd6dc8f65551472f2a6207d1a80e652c2be7f952954f65d7",
   "story_kind_writing": "aa76c8e60669534c4f4f8a4f051a4ed2fb06f0578217b0b17120ca2fb591b54c",
   "story_level_brain_power": "9d784329be56c846e47dc1126a2b75d52243cdb2c25fb2a477317648d18f9527",
   "story_mission_done": "4081759079d380e2310ec55426da7b70c897be911df7765e4af219b51fcc7628",
@@ -59,7 +59,9 @@
     <string name="story_certificate_kind">Tamamlama sertifikası</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Ders</string>
-    <string name="story_kind_review">Tekrar yap</string>
+    <!-- [noun] Title or type label for a review activity. -->
+    <string name="story_kind_review">Tekrar</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="story_kind_practice">Alıştırma</string>
     <string name="story_kind_mistakes">Yanlışlar</string>
     <string name="story_kind_mock">Deneme sınavı</string>

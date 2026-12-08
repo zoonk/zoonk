@@ -112,7 +112,7 @@ struct PlanDateSection: View {
       : Text(
         "Finish", tableName: "Plan",
         comment:
-          "A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”)."
+          "[end-date-label] A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”)."
       )
   }
 

@@ -11,12 +11,14 @@ msgctxt "akd-cv"
 msgid "Answer options"
 msgstr "Cevap seçenekleri"
 
-#. Tags the learner's pick when it counts as neither right nor wrong.
+#. [option-tag] Tags the learner's pick when it counts as neither right nor wrong.
 #: src/_components/answer-option.tsx
 msgctxt "ihtBFm"
 msgid "Your guess"
 msgstr "Tahminin"
 
+#. [option-tag] Names the correct option.
+#. [option-tag] Screen reader label for a correct answer.
 #: src/_components/answer-option.tsx
 #: src/checkpoints/checkpoint-review.tsx
 msgctxt "6NoIUl"
@@ -66,33 +68,25 @@ msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
 msgstr "{total, plural, other {{done, number} ders tamamlandı (toplam # ders)}}"
 
+#. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
-#: src/syllabus/subject-aside.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Atlandı"
 
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#. [completion-status] Finished lessons.
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/_components/lessons-meter.tsx
-#: src/explain/explain-ending.tsx
-#: src/focus-test/focus-test-result.tsx
 #: src/generation/generation-step-label.ts
 #: src/generation/generation-wait.tsx
 #: src/journey/journey-path.tsx
 #: src/journey/phase-details.tsx
-#: src/language/level-test/level-test-results.tsx
-#: src/language/pattern/language-pattern-screen.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
-#: src/placement-test/placement-test-flow.tsx
-#: src/placement-test/placement-test-screens.tsx
-#: src/plan/plan-change-applied.tsx
 #: src/today/today-segment-popover.tsx
 #: src/wait/first-lesson-row.tsx
-msgctxt "JXdbo8"
+msgctxt "studyItemDone"
 msgid "Done"
 msgstr "Tamamlandı"
 
@@ -127,7 +121,7 @@ msgstr "Hakların bugün ilerleyen saatlerde yenilenecek. Devam etmek için abon
 #: src/_components/comes-back-words.ts
 msgctxt "limits.wwdPGH"
 msgid "More tomorrow, or subscribe to keep going."
-msgstr "Hakların yarın yenilenecek. Devam etmek için abone olabilirsin."
+msgstr "Hakkın yarın yenilenecek. Devam etmek için abone ol."
 
 #. The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: the day more comes back. {date} is a day and its month, such as "November 22" in English.
 #: src/_components/comes-back-words.ts
@@ -145,7 +139,7 @@ msgstr "Hakların bugün ilerleyen saatlerde yenilenecek."
 #: src/_components/comes-back-words.ts
 msgctxt "limits.i1JCVp"
 msgid "More tomorrow."
-msgstr "Hakların yarın yenilenecek."
+msgstr "Hakkın yarın yenilenecek."
 
 #. The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back.
 #: src/_components/comes-back-words.ts
@@ -153,7 +147,7 @@ msgctxt "limits.d8xWY_"
 msgid "You can try again now."
 msgstr "Şimdi tekrar deneyebilirsin."
 
-#. A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."
+#. [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."
 #: src/_components/comes-back-words.ts
 msgctxt "limits.mEm9UA"
 msgid "{title}. {line}"
@@ -163,7 +157,7 @@ msgstr "{title}. {line}"
 #: src/_components/comes-back-words.ts
 msgctxt "cfIXX0"
 msgid "This chapter has more lessons than you get for free."
-msgstr "Bu ünitede, ücretsiz erişebileceğin derslerden daha fazlası var."
+msgstr "Bu ünitede ücretsiz kullanabildiğinden daha fazla ders var."
 
 #: src/_components/comes-back-words.ts
 msgctxt "PzQ0ot"
@@ -209,8 +203,8 @@ msgctxt "bW7B87"
 msgid "New"
 msgstr "Yeni"
 
+#. [coverage-label] Label for material covered by studying.
 #: src/_components/coverage-bar.tsx
-#: src/plan/plan-bases-choices.tsx
 msgctxt "cMaydB"
 msgid "Studied"
 msgstr "Çalışıldı"
@@ -325,11 +319,11 @@ msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Devam et"
 
+#. [start-button] Button that starts a learning activity.
 #: src/_components/detail-page.tsx
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
-#: src/explain/explain-waiting.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/conversation/checkpoint-call-preparing.tsx
 #: src/language/exam-speaking/speaking-task-row.tsx
@@ -374,7 +368,7 @@ msgstr "İndir"
 #: src/plan/study-everything.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
-msgstr "Vazgeç"
+msgstr "İptal et"
 
 #: src/_components/edit-text-dialog.tsx
 #: src/appearance/buddy-settings.tsx
@@ -397,7 +391,7 @@ msgstr "Kaydet"
 #: src/_components/finish-readout.tsx
 msgctxt "XvWNP2"
 msgid "by {month}"
-msgstr "{month} tarihine kadar"
+msgstr "en geç {month}"
 
 #. Under '10+ years': how long finishing the plan takes at the time picked.
 #: src/_components/finish-readout.tsx
@@ -432,13 +426,11 @@ msgctxt "6_LCjp"
 msgid "You finish around {date}."
 msgstr "Planın yaklaşık {date} civarında tamamlanıyor."
 
+#. [action] Starts practice after a completed learning item.
 #: src/_components/finished-bar.tsx
-#: src/chapter/chapter-screen.tsx
-#: src/language/unit/language-unit-screen.tsx
-#: src/plan/use-short-plan.ts
-msgctxt "KV-O0y"
+msgctxt "practiceButton"
 msgid "Practice"
-msgstr "Alıştırma"
+msgstr "Pratik yap"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -450,12 +442,12 @@ msgstr "Bunun için ücretsiz bir hesap gerekiyor"
 #: src/_components/help-limit-notice.tsx
 msgctxt "TSBvtn"
 msgid "That's all you can try without an account"
-msgstr "Hesap olmadan deneyebileceklerin bu kadar"
+msgstr "Hesap açmadan deneyebileceklerin bu kadar"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "x0gg1d"
 msgid "No more messages today"
-msgstr "Bugün mesaj hakkın kalmadı"
+msgstr "Bugünkü mesaj hakkın bitti"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "BRz34t"
@@ -465,7 +457,7 @@ msgstr "Mesaj hakkın bitti"
 #: src/_components/help-limit-notice.tsx
 msgctxt "cPoE5U"
 msgid "No more explanations today"
-msgstr "Bugün açıklama hakkın kalmadı"
+msgstr "Bugünkü açıklama hakkın bitti"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "uycXLZ"
@@ -515,17 +507,17 @@ msgstr "Kullanım sınırına ulaştın"
 #: src/_components/help-limit-notice.tsx
 msgctxt "j9Za23"
 msgid "No more new lessons today"
-msgstr "Bugün yeni ders hakkın kalmadı"
+msgstr "Bugünkü yeni ders hakkın bitti"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "2LDIQ9"
 msgid "No more lessons without an account"
-msgstr "Daha fazla ders için bir hesap gerekiyor"
+msgstr "Daha fazla ders için hesap gerekiyor"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "y0Yu1A"
 msgid "You've used your free lessons"
-msgstr "Ücretsiz derslerini kullandın"
+msgstr "Ücretsiz ders hakkın bitti"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "5SLMld"
@@ -535,12 +527,12 @@ msgstr "Sıradaki ücretsiz dersin hazır"
 #: src/_components/help-limit-notice.tsx
 msgctxt "jaoJk9"
 msgid "No more new mind maps today"
-msgstr "Bugün yeni zihin haritası hakkın kalmadı"
+msgstr "Bugünkü yeni zihin haritası hakkın bitti"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "NphhW6"
 msgid "No more mind maps without an account"
-msgstr "Daha fazla zihin haritası için bir hesap gerekiyor"
+msgstr "Daha fazla zihin haritası için hesap gerekiyor"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "OztxNT"
@@ -588,7 +580,7 @@ msgstr "<strong>{left}</strong> / {total} kaldı"
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
-msgstr "Daha sonra"
+msgstr "Sırada"
 
 #. On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it
 #: src/_components/lesson-list.tsx
@@ -692,7 +684,7 @@ msgctxt "limits.Cr7jPy"
 msgid "Back on {date}"
 msgstr "{date} tarihinde yenileniyor"
 
-#. On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
+#. [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.6klpOH"
 msgid "Call time"
@@ -726,7 +718,7 @@ msgstr "Limit doldu"
 #: src/_components/limit-row-words.ts
 msgctxt "limits.Dd0lx1"
 msgid "New maps"
-msgstr "Yeni zihin haritaları"
+msgstr "Yeni haritalar"
 
 #. On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
@@ -740,7 +732,7 @@ msgctxt "limits.a7xAS4"
 msgid "New lessons"
 msgstr "Yeni dersler"
 
-#. On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
+#. [question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.KV_9Hv"
 msgid "Questions"
@@ -824,7 +816,7 @@ msgstr "Sağa kaydır"
 #: src/_components/practice-outcome-message.tsx
 msgctxt "kaDIbJ"
 msgid "That didn't work. Try again in a moment."
-msgstr "Bir sorun oluştu. Birazdan tekrar dene."
+msgstr "Olmadı. Birazdan tekrar dene."
 
 #: src/_components/question-actions.tsx
 msgctxt "RDZVQL"
@@ -836,6 +828,7 @@ msgctxt "N2IrpM"
 msgid "Confirm"
 msgstr "Onayla"
 
+#. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/_components/question-actions.tsx
 #: src/session/question-block/block-finish-ready.tsx
 #: src/session/summary/day-end.tsx
@@ -844,10 +837,11 @@ msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "Bitir"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/_components/question-actions.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr "Devam et"
+msgstr "Sonraki"
 
 #: src/_components/question-actions.tsx
 #: src/writing/writing-next-step.tsx
@@ -969,13 +963,13 @@ msgstr "Bir öğeyi taşımak için Boşluk veya Enter tuşuna bas, ok tuşları
 #: src/_components/sources-chip.tsx
 msgctxt "x8PRvI"
 msgid "Sources · Checked {date}"
-msgstr "Kaynaklar · {date} tarihinde kontrol edildi"
+msgstr "Kaynaklar · Son kontrol: {date}"
 
 #. {date} is a full date, like "May 5, 2026".
 #: src/_components/sources-chip.tsx
 msgctxt "vQuiMG"
 msgid "{publisher} · Checked {date}"
-msgstr "{publisher} · {date} tarihinde kontrol edildi"
+msgstr "{publisher} · {date} tarihinde kontrol edildi"
 
 #. {date} is a full date, like "May 5, 2026".
 #: src/_components/sources-chip.tsx
@@ -1002,7 +996,7 @@ msgstr "Beyin Gücü"
 #: src/_components/standing-row.tsx
 msgctxt "MX1GTL"
 msgid "{count, plural, one {# day studied this week} other {# days studied this week}}"
-msgstr "{count, plural, one {Bu hafta # gün ders çalışıldı} other {Bu hafta # gün ders çalışıldı}}"
+msgstr "{count, plural, one {Bu hafta # gün çalışıldı} other {Bu hafta # gün çalışıldı}}"
 
 #: src/_components/step-dots.tsx
 msgctxt "KPL2U8"
@@ -1146,12 +1140,12 @@ msgstr "En az bir çalışma günü seç."
 #: src/plan/plan-schedule.tsx
 msgctxt "53o9vK"
 msgid "Working out the time your goal needs…"
-msgstr "Hedefin için gereken süreyi hesaplıyoruz…"
+msgstr "Hedefin için gereken günlük çalışma süresini hesaplıyoruz…"
 
 #: src/_components/time-answer-lines.tsx
 msgctxt "fiywvR"
 msgid "We couldn't work out the time your goal needs."
-msgstr "Hedefin için gereken süreyi hesaplayamadık."
+msgstr "Hedefin için gereken günlük çalışma süresini hesaplayamadık."
 
 #: src/_components/time-answer-lines.tsx
 msgctxt "OGpEA-"
@@ -1207,7 +1201,7 @@ msgctxt "L1otxC"
 msgid "This goal gets {main} a day and your other goals {other} together."
 msgstr "Bu hedefe günde {main}, diğer hedeflerine toplam {other} ayrılır."
 
-#. A button that sets the daily study time to the one we suggest. {time} is like "2 h".
+#. [duration-button] A button that sets the daily study time to the one we suggest. {time} is like "2 h".
 #: src/_components/time-answer.tsx
 msgctxt "T3LP-r"
 msgid "Use {time}"
@@ -1233,9 +1227,9 @@ msgctxt "BwID7H"
 msgid "{entry}, matched with {other}"
 msgstr "{entry}, {other} ile eşleştirildi"
 
-#. Verdict on an answer that is almost right.
+#. [answer-verdict] Verdict on an answer that is almost right.
 #: src/_components/verdict-bar.tsx
-msgctxt "Bk6B6r"
+msgctxt "answerAlmostThere"
 msgid "Almost there"
 msgstr "Neredeyse doğru"
 
@@ -1257,7 +1251,7 @@ msgstr "İşte cevap"
 #: src/_components/verdict-bar.tsx
 msgctxt "WbwDD5"
 msgid "Good guess!"
-msgstr "Güzel tahmin!"
+msgstr "Doğru tahmin!"
 
 #. Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 #. Marks the learner's answer as wrong.
@@ -1265,7 +1259,7 @@ msgstr "Güzel tahmin!"
 #: src/checkpoints/checkpoint-review.tsx
 msgctxt "--l7ni"
 msgid "Not quite"
-msgstr "Tam olmadı"
+msgstr "Doğru değil"
 
 #. Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score.
 #: src/_components/verdict-bar.tsx
@@ -1281,7 +1275,7 @@ msgstr "İşte iyi bir cevap"
 #: src/_components/verdict-bar.tsx
 msgctxt "9DZ20y"
 msgid "Right, watch the spelling"
-msgstr "Doğru, yazımına dikkat et"
+msgstr "Doğru, küçük bir yazım hatası var"
 
 #. Verdict when the learner's answer wasn't checked this time.
 #: src/_components/verdict-bar.tsx
@@ -1299,12 +1293,11 @@ msgctxt "szaiZD"
 msgid "Mistake fixed. It leaves your notebook."
 msgstr "Yanlış düzeltildi. Yanlış defterinden çıkarıldı."
 
-#. One word at a verdict's end: this mistake is fixed and leaves the notebook.
+#. [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook.
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/mistakes-notebook.tsx
 msgctxt "jzcSPW"
 msgid "Fixed"
-msgstr "Düzeltilenler"
+msgstr "Düzeltildi"
 
 #. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
 #: src/_components/verdict-bar.tsx
@@ -1312,8 +1305,8 @@ msgctxt "GHR6FB"
 msgid "Saved to your mistakes"
 msgstr "Yanlış defterine kaydedildi"
 
-#. One word at a verdict's end: this miss was saved to the Mistakes notebook.
-#. An answer the learner saved, without showing it.
+#. [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.
+#. [item-status] An answer the learner saved, without showing it.
 #: src/_components/verdict-bar.tsx
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "fsB_4p"
@@ -1344,10 +1337,9 @@ msgctxt "B7ijKz"
 msgid "done"
 msgstr "tamamlandı"
 
-#. Under a duration such as "14 min": how long the learner studied today.
+#. [day-status] Screen reader status for a calendar day on which the learner studied.
 #: src/_components/week-row.tsx
-#: src/session/summary/day-screens.tsx
-msgctxt "F8phHs"
+msgctxt "weekDayStudied"
 msgid "studied"
 msgstr "çalışıldı"
 
@@ -1364,7 +1356,7 @@ msgstr "bitiş tarihi"
 #: src/_components/week-row.tsx
 msgctxt "KQR6jo"
 msgid "before your plan"
-msgstr "planının başlangıcından önce"
+msgstr "planından önce"
 
 #: src/_components/week-row.tsx
 msgctxt "1RBuve"
@@ -1521,7 +1513,7 @@ msgstr "{title}, slayt {page}"
 #: src/_utils/use-citation-label.ts
 msgctxt "hAInJW"
 msgid "{title}, page {page}"
-msgstr "{title}, sayfa {page}"
+msgstr "{title}, {page}. sayfa"
 
 #: src/_utils/use-format-number.ts
 msgctxt "SryZKb"
@@ -1543,6 +1535,7 @@ msgctxt "FxEDDu"
 msgid "Band {score}"
 msgstr "{score} puan"
 
+#. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
 msgctxt "BkpBqH"
 msgid "Learning"
@@ -1671,7 +1664,7 @@ msgstr "Örnekler"
 #: src/buddies/buddy-goal-start.tsx
 msgctxt "Py3YsI"
 msgid "Hi! I'm {name}, your AI study buddy. Tell me what you want to learn, and I'll build your plan."
-msgstr "Merhaba! Ben {name}, yapay zekâ destekli ders arkadaşın. Ne öğrenmek istediğini söyle, planını hazırlayayım."
+msgstr "Merhaba! Ben {name}, yapay zekâ ders arkadaşın. Ne öğrenmek istediğini söyle, planını hazırlayayım."
 
 #: src/buddies/buddy-goal-start.tsx
 #: src/conversation/tutor-feature-offers.tsx
@@ -1801,6 +1794,7 @@ msgctxt "1L2nnA"
 msgid "Buddy"
 msgstr "Arkadaş"
 
+#. [profile-or-buddy-name] Label for the field where the learner names their buddy.
 #: src/buddies/buddy-picker.tsx
 msgctxt "HAlOn1"
 msgid "Name"
@@ -1849,7 +1843,7 @@ msgstr "Pilot gözlüğü!"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "C-l1GK"
 msgid "For finishing every mission on 7 different days."
-msgstr "7 farklı günde tüm görevlerini tamamladığın için."
+msgstr "7 farklı günde tüm görevleri tamamladığın için."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "pji4rl"
@@ -1874,7 +1868,7 @@ msgstr "Planındaki son meydan okumayı kazandığın için."
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "9I_V3n"
 msgid "A monocle!"
-msgstr "Tek gözlük!"
+msgstr "Monokl!"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "vwv1rM"
@@ -1927,7 +1921,7 @@ msgstr "{buddy} büyüdü!"
 #: src/session/story/story-bar.tsx
 msgctxt "d5UGw8"
 msgid "Wear them"
-msgstr "Arkadaşına tak"
+msgstr "Tak"
 
 #: src/certificates/certificate-copy-button.tsx
 msgctxt "p556q3"
@@ -1966,6 +1960,7 @@ msgctxt "dx3nJs"
 msgid "Passed by test"
 msgstr "Testle geçilen dersler"
 
+#. [certificate-workload] Estimated study time for the lessons covered by the certificate.
 #: src/certificates/certificate-details.tsx
 msgctxt "KHL8ap"
 msgid "Study time"
@@ -1974,9 +1969,9 @@ msgstr "Çalışma süresi"
 #: src/certificates/certificate-details.tsx
 msgctxt "LbAVCO"
 msgid "Certificate ID"
-msgstr "Sertifika kimliği"
+msgstr "Sertifika kodu"
 
-#. Labels the learner's full name, as their certificates print it
+#. [recipient-full-name] Labels the learner's full name, as their certificates print it
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateRecipientName"
 msgid "Name"
@@ -2012,7 +2007,7 @@ msgctxt "LD0O-X"
 msgid "{course} · {level}"
 msgstr "{course} · {level}"
 
-#. A language and a CEFR level, such as "Spanish B1": a certificate's name.
+#. [joined-parts] A language and a CEFR level, such as "Spanish B1": a certificate's name.
 #: src/certificates/certificate-labels.ts
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
@@ -2053,7 +2048,7 @@ msgctxt "Gsc9HO"
 msgid "Copy the name"
 msgstr "Adı kopyala"
 
-#. LinkedIn's field for the certificate's name, labeled as in LinkedIn's "Add license or certification" form
+#. [item-name] LinkedIn's field for the certificate's name, labeled as in LinkedIn's "Add license or certification" form
 #: src/certificates/certificate-linkedin.tsx
 msgctxt "linkedInCertificationName"
 msgid "Name"
@@ -2200,7 +2195,7 @@ msgstr "{page} sayfasına dön"
 #: src/certificates/certificate-page.tsx
 msgctxt "sSIPzb"
 msgid "Certificates need a subscription"
-msgstr "Sertifikalar için abonelik gerekir"
+msgstr "Sertifikalar için abonelik gerekiyor"
 
 #: src/certificates/certificate-page.tsx
 msgctxt "QXN1kN"
@@ -2241,12 +2236,12 @@ msgstr "Zoonk’ta {course} kursunu az önce bitirdim: {lessons, plural, =0 {# d
 #: src/certificates/certificate-share.tsx
 msgctxt "_w9o_B"
 msgid "I just finished {course} on Zoonk: {lessons, plural, =0 {# lessons} one {# lesson} other {# lessons}} and about {minutes, plural, one {# minute} other {# minutes}} of study."
-msgstr "Zoonk’ta {course} kursunu az önce bitirdim: {lessons, plural, =0 {# ders} other {# ders}} ve yaklaşık {minutes, plural, other {# dakikalık}} çalışma."
+msgstr "Zoonk’ta {course} kursunu az önce bitirdim: {lessons, plural, =0 {# ders} other {# ders}} ve yaklaşık {minutes, plural, =0 {# dakikalık} other {# dakikalık}} çalışma."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "WJJ7jr"
 msgid "I just finished {course} on Zoonk: {lessons, plural, =0 {# lessons} one {# lesson} other {# lessons}} and about {hours, plural, one {# hour} other {# hours}} of study."
-msgstr "Zoonk’ta {course} kursunu az önce bitirdim: {lessons, plural, =0 {# ders} other {# ders}} ve yaklaşık {hours, plural, other {# saatlik}} çalışma."
+msgstr "Zoonk’ta {course} kursunu az önce bitirdim: {lessons, plural, =0 {# ders} other {# ders}} ve yaklaşık {hours, plural, =0 {# saatlik} other {# saatlik}} çalışma."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "DquYTO"
@@ -2349,7 +2344,7 @@ msgstr "Ünite sohbeti"
 #: src/language/conversation/conversation-intro.tsx
 msgctxt "YAmuVo"
 msgid "{time} · Level {level}"
-msgstr "{time} · Seviye {level}"
+msgstr "{time} · Seviye {level}"
 
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "xSBYc8"
@@ -2366,7 +2361,7 @@ msgstr "Kazanmak için {count}"
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "odjFY1"
 msgid "Challenge passed"
-msgstr "Meydan okumada başarılı oldun"
+msgstr "Meydan okuma başarıyla tamamlandı"
 
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "V2Yax2"
@@ -2430,6 +2425,7 @@ msgctxt "k2oGSw"
 msgid "Getting your mock exam ready"
 msgstr "Deneme sınavın hazırlanıyor"
 
+#. [assessment-count] Number of questions in an assessment or practice activity, including questions answered.
 #: src/challenge/challenge-intro-parts.tsx
 #: src/mock/mock-option-labels.ts
 #: src/session/use-block-copy.ts
@@ -2450,7 +2446,7 @@ msgstr "Rövanş"
 #: src/challenge/challenge-intro.tsx
 msgctxt "jQav7N"
 msgid "Questions on what you studied this week."
-msgstr "Bu hafta çalıştığın konularla ilgili sorular."
+msgstr "Bu hafta çalıştıklarınla ilgili sorular."
 
 #: src/challenge/challenge-move-failed.tsx
 msgctxt "UHilfo"
@@ -2466,12 +2462,12 @@ msgstr "O gün zaten Hilebaz, bir sohbet ya da deneme sınavı var; bu yüzden b
 #: src/challenge/challenge-move-failed.tsx
 msgctxt "sAYOjY"
 msgid "Your plan can't make room for this challenge on Monday. It stays where it is."
-msgstr "Planında bu meydan okuma için pazartesi günü yer açılamıyor. Günü değişmiyor."
+msgstr "Planında pazartesi günü bu meydan okumaya yer yok. Günü değişmiyor."
 
 #: src/challenge/challenge-move-failed.tsx
 msgctxt "Qyqwxr"
 msgid "Your plan can't make room for this {duration} mock exam on {date}. It stays where it is."
-msgstr "Planında {duration} süren bu deneme sınavı için {date} tarihinde yer açılamıyor. Günü değişmiyor."
+msgstr "Planında {duration} süren bu deneme sınavı için {date} tarihinde yer yok. Tarihi değişmiyor."
 
 #: src/challenge/challenge-moved-screen.tsx
 #: src/conversation/tutor-plan-change.tsx
@@ -2520,7 +2516,7 @@ msgstr "{date} tarihine alındı"
 #: src/challenge/challenge-moved-screen.tsx
 msgctxt "NaKnZr"
 msgid "Your plan moved later lessons to make room for it."
-msgstr "Meydan okumaya yer açmak için planındaki sonraki dersler kaydırıldı."
+msgstr "Buna yer açmak için planındaki sonraki dersler kaydırıldı."
 
 #: src/challenge/challenge-screen.tsx
 #: src/wait/lesson-wait-status.tsx
@@ -2641,13 +2637,13 @@ msgstr "Ünite seçenekleri"
 #: src/chapter/chapter-mistakes.tsx
 msgctxt "EwFu5D"
 msgid "Practice this chapter"
-msgstr "Bu ünitede alıştırma yap"
+msgstr "Bu ünitede pratik yap"
 
 #: src/chapter/chapter-screen.tsx
 #: src/language/unit/language-unit-screen.tsx
 msgctxt "qM5T8q"
 msgid "For reference"
-msgstr "Yardımcı bilgiler"
+msgstr "Dönüp bakmak için"
 
 #: src/chapter/chapter-screen.tsx
 msgctxt "cZn6U5"
@@ -2658,6 +2654,14 @@ msgstr "Ünite özeti"
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "Konular"
+
+#. [noun] Name of a practice section, phase, block, or study step.
+#: src/chapter/chapter-screen.tsx
+#: src/language/unit/language-unit-screen.tsx
+#: src/plan/use-short-plan.ts
+msgctxt "KV-O0y"
+msgid "Practice"
+msgstr "Alıştırma"
 
 #: src/chapter/chapter-screen.tsx
 msgctxt "xY7fiy"
@@ -2686,7 +2690,7 @@ msgstr "Sorular kaldırıldı"
 #: src/checkpoints/checkpoint-empty.tsx
 msgctxt "CFBdFp"
 msgid "You hadn't answered any yet, so this challenge isn't scored. Nothing is lost."
-msgstr "Henüz hiçbir soruyu cevaplamadığın için bu meydan okuma puanlanmadı. Hiçbir şey kaybetmedin."
+msgstr "Henüz hiçbir soruyu cevaplamadığın için bu meydan okuma puanlanmıyor. Hiçbir şey kaybetmedin."
 
 #: src/checkpoints/checkpoint-labels.tsx
 #: src/journey/journey-phase-events.tsx
@@ -2736,13 +2740,13 @@ msgstr "Cevapları gör"
 #: src/checkpoints/duel-aside.tsx
 msgctxt "b4H0QH"
 msgid "Winning"
-msgstr "Kazanma"
+msgstr "Kazanınca"
 
 #. Heading of a reward row: the Brain Power that finishing this challenge earns. Not something still to finish.
 #: src/checkpoints/duel-aside.tsx
 msgctxt "fX7dJB"
 msgid "Finishing"
-msgstr "Tamamlama"
+msgstr "Tamamlayınca"
 
 #: src/checkpoints/duel-aside.tsx
 msgctxt "ooL306"
@@ -2777,7 +2781,7 @@ msgstr "{count, plural, =0 {Soru kalmadı} other {# soru kaldı}}"
 #: src/checkpoints/duel-aside.tsx
 msgctxt "qqqXC2"
 msgid "{count, plural, one {# right to win} other {# right to win}}"
-msgstr "{count, plural, other {Kazanmak için # doğru cevap}}"
+msgstr "{count, plural, one {# doğru cevapla kazanırsın} other {# doğru cevapla kazanırsın}}"
 
 #. In a quiz duel against a character called the Trickster: the learner's last right answer just broke its shield, so the learner won.
 #: src/checkpoints/duel-band.tsx
@@ -2795,7 +2799,7 @@ msgstr "Hilebaz’ın kalkanı dayandı"
 #: src/checkpoints/duel-band.tsx
 msgctxt "0AJeBG"
 msgid "{count, plural, one {# more and the Trickster wins} other {# more and the Trickster wins}}"
-msgstr "{count, plural, other {Hilebaz’ın kazanmasına # yanlış cevap kaldı}}"
+msgstr "{count, plural, one {# yanlış cevap daha verirsen Hilebaz kazanır} other {# yanlış cevap daha verirsen Hilebaz kazanır}}"
 
 #. In a quiz duel against a character called the Trickster: the learner's right answer hit its shield. One short word, as in a game.
 #: src/checkpoints/duel-band.tsx
@@ -2897,7 +2901,7 @@ msgstr "Satır {number}, {indent} girintili: {code}"
 #: src/code/spoken-code.ts
 msgctxt "B_BMju"
 msgid "Line {number}: {code}"
-msgstr "Satır {number}: {code}"
+msgstr "{number}. satır: {code}"
 
 #. Read by screen readers for a one-line program that is indented: how far (such as “4 spaces”), then its code as written.
 #: src/code/spoken-code.ts
@@ -2934,7 +2938,7 @@ msgctxt "P7djTu"
 msgid "Phases"
 msgstr "Aşamalar"
 
-#. The first choice of the filter on Completed lessons, before the subjects: every lesson.
+#. [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson.
 #: src/completed-lessons/completed-lessons-screen.tsx
 msgctxt "completedLessonsAll"
 msgid "All"
@@ -2943,7 +2947,7 @@ msgstr "Tümü"
 #: src/completed-lessons/completed-lessons-screen.tsx
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
-msgstr "Tamamladığın dersler burada görünür, böylece istediğin zaman tekrar edebilirsin."
+msgstr "Tamamladığın dersler burada görünür, böylece istediğin zaman tekrar yapabilirsin."
 
 #: src/conversation/tutor-composer.tsx
 #: src/conversation/tutor-conversation-content.tsx
@@ -2981,7 +2985,7 @@ msgstr "Bu hafta daha az çalışmak istiyorum"
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "IihZBt"
 msgid "Hi! I'm {name}, your AI study buddy. Ask me anything, or tell me what to change in your plan."
-msgstr "Merhaba! Ben {name}, yapay zekâ destekli ders arkadaşın. Bana istediğini sor ya da planında neyi değiştirmemi istediğini söyle."
+msgstr "Merhaba! Ben {name}, yapay zekâ ders arkadaşın. Bana istediğini sor ya da planında neyi değiştirmemi istediğini söyle."
 
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "Dij_iT"
@@ -3002,7 +3006,7 @@ msgstr "Bu ülkeye göre yeni bir plan hazırlayacağız. Bitirdiğin dersleri t
 #: src/conversation/tutor-country-offer.tsx
 msgctxt "BcB9ZH"
 msgid "Saved. Your new plan is getting ready, and you can keep studying."
-msgstr "Kaydedildi. Yeni planını hazırlıyoruz, çalışmaya devam edebilirsin."
+msgstr "Kaydedildi. Yeni planını hazırlıyoruz, bu sırada çalışmaya devam edebilirsin."
 
 #. {country} is a country's name. It always follows the colon, so it never needs an article or a case.
 #: src/conversation/tutor-country-offer.tsx
@@ -3013,7 +3017,7 @@ msgstr "Ülke: {country}"
 #: src/conversation/tutor-country-offer.tsx
 msgctxt "i8Cibb"
 msgid "For new goals and your examples. It doesn't change the plans you already have."
-msgstr "Yeni hedeflerinde ve sana verilen örneklerde kullanılır. Mevcut planlarını değiştirmez."
+msgstr "Yeni hedefler ve örneklerin için kullanılır. Mevcut planlarını değiştirmez."
 
 #: src/conversation/tutor-country-offer.tsx
 msgctxt "EWygiy"
@@ -3045,7 +3049,7 @@ msgstr "Tekrar yap"
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "RO3SOh"
 msgid "{count, plural, one {# new lesson} other {# new lessons}}"
-msgstr "{count, plural, one {# yeni ders} other {# tane yeni ders}}"
+msgstr "{count, plural, one {# yeni ders} other {# yeni ders}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tVZstv"
@@ -3065,7 +3069,7 @@ msgstr "Dersler kaldırıldı"
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "JrQaEw"
 msgid "{lessons, plural, one {# lesson from {area}} other {# lessons from {area}}}"
-msgstr "{lessons, plural, one {# ders {area} konusundan} other {{area} konusundan # tane ders}}"
+msgstr "{lessons, plural, one {{area} alanından # ders} other {{area} alanından # ders}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "MIwM57"
@@ -3154,7 +3158,7 @@ msgstr "{count, plural, other {# kelimeyi tekrar söyle}}"
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "Kadbny"
 msgid "What you did this week next to the last, and what comes next."
-msgstr "Bu hafta ve geçen hafta yaptıklarının karşılaştırması ve sırada yapacakların."
+msgstr "Bu hafta ve geçen hafta yaptıklarının karşılaştırması ve sırada neler olduğu."
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_qTRbZ"
@@ -3174,7 +3178,7 @@ msgstr "Bellek"
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "p1281P"
 msgid "Energy, belt, right answers and when you study best."
-msgstr "Enerjin, kuşağın, doğru cevapların ve en iyi çalıştığın zamanlar."
+msgstr "Enerji, kuşak, doğru cevaplar ve en verimli çalıştığın saatler."
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "H3eDAS"
@@ -3184,12 +3188,12 @@ msgstr "İstatistikler"
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "cLaQUf"
 msgid "Your plan and its billing."
-msgstr "Paketin ve ödeme bilgilerin."
+msgstr "Paketin ve faturalandırma bilgileri."
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_xThLm"
 msgid "What it includes and its price."
-msgstr "İçeriği ve fiyatı."
+msgstr "Neler sunduğu ve fiyatı."
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "R_6nsx"
@@ -3201,10 +3205,11 @@ msgctxt "0Azlrb"
 msgid "Manage"
 msgstr "Yönet"
 
+#. [action] Button to begin a practice activity the buddy offers.
 #: src/conversation/tutor-offer-card.tsx
 msgctxt "offers.KV-O0y"
 msgid "Practice"
-msgstr "Alıştırma yap"
+msgstr "Pratik yap"
 
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
@@ -3266,7 +3271,7 @@ msgstr "Resmî tarihi koru"
 #: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
-msgstr "Sonraya bırak"
+msgstr "Şimdi değil"
 
 #: src/conversation/tutor-tool-offer.tsx
 msgctxt "mytixa"
@@ -3418,7 +3423,7 @@ msgstr "İşlem tamamlanamadı. Metnin hâlâ burada. Birazdan tekrar dene."
 #: src/mock/mock-result-essays.tsx
 msgctxt "mrTM3l"
 msgid "Still grading. This is taking longer than usual."
-msgstr "Değerlendirmeye devam ediyoruz. Normalden uzun sürüyor."
+msgstr "Hâlâ notlandırıyoruz. Bu işlem normalden uzun sürüyor."
 
 #: src/essay/essay-status-line.tsx
 msgctxt "fzh_pw"
@@ -3486,7 +3491,7 @@ msgstr "Gün henüz belli değil"
 #: src/exam/exam-hero.tsx
 msgctxt "pV2uIU"
 msgid "We'll tell you the day once it's set."
-msgstr "Gün belli olduğunda sana haber vereceğiz."
+msgstr "Gün belli olunca sana haber vereceğiz."
 
 #: src/exam/exam-hero.tsx
 msgctxt "sUmQE0"
@@ -3509,7 +3514,7 @@ msgstr "Yarın"
 #: src/exam/exam-labels.tsx
 msgctxt "_Dh3uU"
 msgid "Photo ID and your registration card"
-msgstr "Fotoğraflı kimliğin ve sınav giriş belgen"
+msgstr "Fotoğraflı kimliğin ve sınava giriş belgen"
 
 #: src/exam/exam-labels.tsx
 msgctxt "Y0ozHS"
@@ -3539,7 +3544,7 @@ msgstr "Öğretmeninin getirmene izin verdiği kalem veya hesap makinesi gibi ma
 #: src/exam/exam-labels.tsx
 msgctxt "SI6y4w"
 msgid "{date} · {time}"
-msgstr "{date} · {time}"
+msgstr "{date} · {time}"
 
 #: src/exam/exam-map-section.tsx
 msgctxt "lIEwYT"
@@ -3566,7 +3571,7 @@ msgstr "Sınavda neler var"
 #: src/exam/exam-moment-card.tsx
 msgctxt "5LQ3R0"
 msgid "{days, plural, =0 {# days} one {# day} other {# days}} of study and {mocks, plural, one {# mock exam} other {# mock exams}} done."
-msgstr "{days, plural, =0 {# gün} other {# gün}} çalıştın ve {mocks, plural, other {# deneme sınavı}} tamamladın."
+msgstr "{days, plural, =0 {# gün} other {# gün}} çalıştın ve {mocks, plural, =0 {# deneme sınavı} other {# deneme sınavı}} tamamladın."
 
 #: src/exam/exam-moment-card.tsx
 msgctxt "czfb7X"
@@ -3591,7 +3596,7 @@ msgstr "{exam} yarın"
 #: src/exam/exam-moment-card.tsx
 msgctxt "S-SzlM"
 msgid "You've prepared for this."
-msgstr "Bunun için hazırlandın."
+msgstr "Buna hazırlandın."
 
 #: src/exam/exam-moment-card.tsx
 msgctxt "7OX7b1"
@@ -3601,7 +3606,7 @@ msgstr "{exam} bugün"
 #: src/exam/exam-moment-card.tsx
 msgctxt "26WdKI"
 msgid "Add your official result when it comes out."
-msgstr "Açıklandığında resmî sonucunu ekle."
+msgstr "Resmî sonucun açıklanınca ekle."
 
 #: src/exam/exam-moment-card.tsx
 #: src/exam/exam-result-section.tsx
@@ -3657,22 +3662,25 @@ msgstr "Tam puan"
 #: src/exam/exam-result-section.tsx
 msgctxt "78W_fr"
 msgid "Did you pass?"
-msgstr "Sınavı geçtin mi?"
+msgstr "Geçtin mi?"
 
+#. [pass-option] Affirmative answer to whether the learner passed the exam.
 #: src/exam/exam-result-section.tsx
 msgctxt "a5msuh"
 msgid "Yes"
 msgstr "Evet"
 
+#. [pass-option] Negative answer to whether the learner passed the exam.
 #: src/exam/exam-result-section.tsx
 msgctxt "oUWADl"
 msgid "No"
 msgstr "Hayır"
 
+#. [pass-status] Option for a learner who does not know yet if they passed.
 #: src/exam/exam-result-section.tsx
 msgctxt "lO7wKc"
 msgid "Not yet"
-msgstr "Henüz değil"
+msgstr "Henüz bilmiyorum"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "2yY10O"
@@ -3698,7 +3706,7 @@ msgstr "Emin olmasan da cevapla: bu cevaplar puan kazandırıyor."
 #: src/exam/exam-scoring-section.tsx
 msgctxt "zQR3dq"
 msgid "Answer only when you're more than {share} sure."
-msgstr "Yalnızca doğru cevap verme ihtimalin {share} oranından yüksekse cevapla."
+msgstr "Yalnızca cevabına güvenin {share} üzerindeyse cevapla."
 
 #: src/exam/exam-scoring-section.tsx
 msgctxt "CtVWjT"
@@ -3714,7 +3722,7 @@ msgstr "Bir yanlış cevap, bir doğru cevabın puanını {share} oranında azal
 #: src/exam/exam-scoring-section.tsx
 msgctxt "5WNCuK"
 msgid "Missing an easy question costs more than missing a hard one, so solve the easy ones first."
-msgstr "Kolay bir soruyu kaçırmak, zor bir soruyu kaçırmaktan daha çok puan kaybettirir, bu yüzden önce kolay soruları çöz."
+msgstr "Kolay bir soruyu yanlış yapmak, zor bir soruyu yanlış yapmaktan daha çok puan kaybettirir. Bu yüzden önce kolay soruları çöz."
 
 #: src/exam/exam-scoring-section.tsx
 msgctxt "RrMj75"
@@ -3740,12 +3748,12 @@ msgstr "Geçmek için"
 #: src/exam/exam-scoring-section.tsx
 msgctxt "p4LsAu"
 msgid "Scored on the {name} scale"
-msgstr "{name} ölçeğiyle puanlanır"
+msgstr "{name} ölçeğine göre puanlanır"
 
 #: src/exam/exam-scoring-section.tsx
 msgctxt "IeeTZJ"
 msgid "Scored on its own scale"
-msgstr "Kendi ölçeğiyle puanlanır"
+msgstr "Kendi ölçeğine göre puanlanır"
 
 #: src/exam/exam-scoring-section.tsx
 msgctxt "417Fuv"
@@ -3756,7 +3764,7 @@ msgstr "{min} ile {max} arasında."
 #: src/mock/mock-notes.tsx
 msgctxt "jTfOXz"
 msgid "To pass: {score} or more."
-msgstr "Geçmek için: {score} veya üzeri."
+msgstr "Geçmek için en az {score} gerekiyor."
 
 #: src/exam/exam-scoring-section.tsx
 msgctxt "XffT_n"
@@ -3777,7 +3785,7 @@ msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "Deneme sınavları"
 
-#. How many mock exams the learner has taken, beside the Mock exams row.
+#. [mock-exam-count] How many mock exams the learner has taken, beside the Mock exams row.
 #: src/exam/exam-screen.tsx
 msgctxt "9_WhRd"
 msgid "{count, plural, one {# taken} other {# taken}}"
@@ -3800,7 +3808,7 @@ msgstr "Sınav hakkında"
 #: src/mock/mock-result-breakdown.tsx
 msgctxt "VhvAlj"
 msgid "By subject"
-msgstr "Branşlara göre"
+msgstr "Branşa göre"
 
 #: src/exam/mock-columns.tsx
 #: src/mock/mock-intro.tsx
@@ -3828,16 +3836,16 @@ msgstr "Sıradaki deneme sınavı: {count, plural, other {# soru}}"
 #: src/exam/mock-columns.tsx
 msgctxt "xh4xZ2"
 msgid "{count, plural, one {# more mock exam planned before the exam} other {# more mock exams planned before the exam}}"
-msgstr "{count, plural, other {Sınavdan önce # deneme sınavı daha planlandı}}"
+msgstr "{count, plural, one {Sınavdan önce planlanan # deneme sınavı daha var} other {Sınavdan önce planlanan # deneme sınavı daha var}}"
 
 #: src/exam/mock-columns.tsx
 msgctxt "oLkLww"
 msgid "Score"
 msgstr "Puan"
 
+#. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
 #: src/journey/preparation/use-preparation-parts.ts
-#: src/mock/mock-result-score.tsx
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr "Doğru cevaplar"
@@ -3856,7 +3864,7 @@ msgstr "{detail} (<link>{site}</link> sitesine göre)"
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "gPsxAN"
 msgid "Last cut-off"
-msgstr "Son taban puanı"
+msgstr "Son açıklanan taban puan"
 
 #: src/exam/target-cutoff.tsx
 msgctxt "rQxfPX"
@@ -3868,17 +3876,33 @@ msgctxt "gemtGt"
 msgid "Your goal: {target}"
 msgstr "Hedefin: {target}"
 
-#. The number of questions in an exam or a mock exam.
+#. [assessment-count] The number of questions in an exam or a mock exam.
 #: src/exam/use-exam-question-count.ts
 msgctxt "examQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {# soru}}"
 
-#. Labels the number of questions in an exam or a mock exam.
+#. [count-label] Labels the number of questions in an exam or a mock exam.
 #: src/exam/use-exam-question-count.ts
 msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "Soru sayısı"
+
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
+#. [button] Closes the practice result.
+#: src/explain/explain-ending.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/language/level-test/level-test-results.tsx
+#: src/language/pattern/language-pattern-screen.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
+#: src/mistakes/practice-done.tsx
+#: src/placement-test/placement-test-flow.tsx
+#: src/placement-test/placement-test-screens.tsx
+#: src/plan/plan-change-applied.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "Tamam"
 
 #: src/explain/explain-ending.tsx
 msgctxt "D1mqTL"
@@ -3908,7 +3932,7 @@ msgstr "En sonda 1 kısa soru"
 #: src/explain/explain-waiting.tsx
 msgctxt "zfh8W-"
 msgid "Learn more about this"
-msgstr "Bu konuda daha fazla bilgi edin"
+msgstr "Bu konuda daha fazlasını öğren"
 
 #: src/explain/explain-waiting.tsx
 msgctxt "EQ-8cJ"
@@ -3921,10 +3945,16 @@ msgctxt "fL_sD1"
 msgid "This is taking longer than usual."
 msgstr "Normalden uzun sürüyor."
 
+#. [playback-button] Opens the player for a prepared quick explanation.
+#: src/explain/explain-waiting.tsx
+msgctxt "startQuickExplanation"
+msgid "Start"
+msgstr "Başla"
+
 #: src/explain/quick-explanation-label.ts
 msgctxt "fjrJL6"
 msgid "Quick explanation · {time}"
-msgstr "Hızlı açıklama · {time}"
+msgstr "Kısa açıklama · {time}"
 
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.IVDs_9"
@@ -3999,13 +4029,13 @@ msgctxt "feedback.Wszvu5"
 msgid "Idea"
 msgstr "Öneri"
 
-#. A kind of message on the Help page: something in Zoonk that went wrong.
+#. [feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong.
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.nFXP1b"
 msgid "Problem"
 msgstr "Sorun"
 
-#. A kind of message on the Help page: a question about Zoonk.
+#. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.kgOBET"
 msgid "Question"
@@ -4171,7 +4201,7 @@ msgstr "Test, zaten bildiklerini gösterir; böylece zamanının çoğu en çok 
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "lcq8ee"
 msgid "This test shows what you already know, so your plan can skip it."
-msgstr "Bu test zaten bildiklerini gösterir, böylece planın bunları atlayabilir."
+msgstr "Bu test zaten bildiklerini gösterir. Böylece planın bunları atlayabilir."
 
 #. {time} is a duration with its unit, such as “15 min”.
 #: src/focus-test/use-focus-test-texts.ts
@@ -4194,7 +4224,7 @@ msgstr "Sonucunu gör"
 #: src/generation/indeterminate-wait.tsx
 msgctxt "q1WWIr"
 msgid "In progress"
-msgstr "Devam ediliyor"
+msgstr "Devam ediyor"
 
 #: src/focus-test/use-result-line.ts
 msgctxt "2jwvQI"
@@ -4345,7 +4375,7 @@ msgstr "Her kartın yönergelerini hazırlıyoruz…"
 #: src/generation/generation-wait.tsx
 msgctxt "Yc1thK"
 msgid "Something went wrong on our side"
-msgstr "Bizim tarafta bir sorun oluştu"
+msgstr "Bizden kaynaklanan bir sorun oluştu"
 
 #: src/generation/generation-failure-notice.tsx
 msgctxt "Eg11ZY"
@@ -4479,7 +4509,7 @@ msgstr "Tutarsız kısımları yeniden hazırlıyoruz…"
 #: src/generation/lesson-generation-copy.ts
 msgctxt "IxN_H4"
 msgid "Checking every path…"
-msgstr "Her yolu kontrol ediyoruz…"
+msgstr "Tüm olasılıkları kontrol ediyoruz…"
 
 #: src/generation/lesson-generation-copy.ts
 msgctxt "mpnHDw"
@@ -4489,7 +4519,7 @@ msgstr "Meydan okumayı planlama"
 #: src/generation/lesson-generation-copy.ts
 msgctxt "OvsNse"
 msgid "Picking the situation…"
-msgstr "Durumu seçiyoruz…"
+msgstr "Senaryoyu seçiyoruz…"
 
 #: src/generation/lesson-generation-copy.ts
 msgctxt "VNxpbu"
@@ -4504,7 +4534,7 @@ msgstr "Meydan okumayı hazırlama"
 #: src/generation/lesson-generation-copy.ts
 msgctxt "ZM7ACn"
 msgid "Writing what each choice leads to…"
-msgstr "Her seçimin sonuçlarını hazırlıyoruz…"
+msgstr "Her seçeneğin sonucunu hazırlıyoruz…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "K-ogAc"
@@ -4574,7 +4604,7 @@ msgstr "Sınav takvimine bakıyoruz…"
 #: src/generation/use-generation-copy.ts
 msgctxt "CM2hwx"
 msgid "Finding the dates for your year…"
-msgstr "Sınava gireceğin yılın tarihlerini buluyoruz…"
+msgstr "Sınava gireceğin yılın sınav takvimini buluyoruz…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "PbFfVi"
@@ -4601,7 +4631,7 @@ msgstr "Planını hazırlıyoruz"
 #: src/generation/use-generation-copy.ts
 msgctxt "BGUM6i"
 msgid "Fitting the plan into your days"
-msgstr "Planını çalışma günlerine göre düzenliyoruz"
+msgstr "Planını günlük düzenine uyarlıyoruz"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "YSOHV2"
@@ -4977,7 +5007,7 @@ msgstr "Daha sonra"
 #: src/onboarding/steps/reveal-structure.tsx
 msgctxt "4WP0V_"
 msgid "Your path"
-msgstr "Yolun"
+msgstr "Yol haritan"
 
 #: src/journey/journey-path.tsx
 #: src/journey/journey-phase-events.tsx
@@ -4994,7 +5024,7 @@ msgstr "Tekrar edilecek dersler"
 #: src/journey/journey-phase-events.tsx
 msgctxt "J15Qzq"
 msgid "Won"
-msgstr "Kazandın"
+msgstr "Kazanıldı"
 
 #: src/journey/journey-phase-events.tsx
 msgctxt "gfKKsY"
@@ -5042,7 +5072,7 @@ msgstr "Bu hedef duraklatıldı"
 #: src/journey/journey-planless.tsx
 msgctxt "NIpBgv"
 msgid "Your plan comes after a few questions"
-msgstr "Planından önce birkaç soru"
+msgstr "Önce birkaç soru, sonra planın"
 
 #: src/journey/journey-planless.tsx
 #: src/journey/schedule-details.tsx
@@ -5074,12 +5104,12 @@ msgstr "{count, plural, other {Çalışılmamış # ders}}"
 #: src/journey/path-phase-row.tsx
 msgctxt "sk-jVa"
 msgid "The call isn't in your plan"
-msgstr "Sohbet planında yer almıyor"
+msgstr "Sohbet planında yok"
 
 #: src/journey/path-phase-row.tsx
 msgctxt "xl2sjx"
 msgid "The Trickster isn't in your plan"
-msgstr "Hilebaz planında yer almıyor"
+msgstr "Hilebaz planında yok"
 
 #: src/journey/path-phase-row.tsx
 msgctxt "q1Nj4k"
@@ -5128,7 +5158,7 @@ msgctxt "NkyTeK"
 msgid "{dateKind, select, month {Ends around {date}} year {Ends around {date}} other {Ends around {date}}}"
 msgstr "{dateKind, select, month {{date} civarında bitiyor} year {{date} civarında bitiyor} other {{date} civarında bitiyor}}"
 
-#. A menu or section of other options and links, like an app's “More” menu.
+#. [other-options] A menu or section of other options and links, like an app's “More” menu.
 #: src/journey/plan-sections.tsx
 #: src/onboarding/start-over-menu.tsx
 msgctxt "I5NMJ8"
@@ -5171,8 +5201,8 @@ msgctxt "yaK5-i"
 msgid "Not tested yet"
 msgstr "Henüz test edilmedi"
 
-#. The plan's schedule while the learner has paused the goal.
-#. On a row whose calls can't start right now because calls are paused
+#. [status] The plan's schedule while the learner has paused the goal.
+#. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
 #: src/journey/schedule-details.tsx
 #: src/language/unit/practice-conversation.tsx
@@ -5238,14 +5268,14 @@ msgstr "Her branş, sınavda taşıdığı ağırlık kadar hesaba katılır. O 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "xxx7_8"
 msgid "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam."
-msgstr "Her branş, sınavda taşıdığı ağırlık kadar hesaba katılır. O branşta çalıştıkça ve daha çok doğru cevap verdikçe oranı artar; deneme sınavına girene kadar %75’in altında kalır."
+msgstr "Her branş, sınavdaki ağırlığı oranında hesaba katılır. O branşta daha çok çalışıp soruları daha iyi cevapladıkça hazırlık puanın yükselir. Deneme sınavına girene kadar %75’in altında kalır."
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "z76dXn"
 msgid "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "Planındaki derslerin çalıştığın ya da zaten bildiğin kısmı. Doğru cevapların, hatırladıkların ve Hilebaz’a karşı mücadelelerin bunları ne kadar iyi bildiğini gösterir."
 
-#. A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
+#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "preparationNextSteps"
 msgid "Next"
@@ -5286,7 +5316,7 @@ msgctxt "cCkuyl"
 msgid "Trickster fights"
 msgstr "Hilebaz mücadeleleri"
 
-#. How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.
+#. [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "z8bUxd"
 msgid "{reviews, plural, one {# done} other {# done}}"
@@ -5394,7 +5424,7 @@ msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "Objektif test"
 
-#. A learning goal's name, not a person's name
+#. [item-name] A learning goal's name, not a person's name
 #: src/journey/rename-goal-dialog.tsx
 msgctxt "goalDisplayName"
 msgid "Name"
@@ -5403,12 +5433,12 @@ msgstr "Ad"
 #: src/journey/resume-effect.tsx
 msgctxt "ViPPTn"
 msgid "Your plan picks up from today, starting with the lessons planned for the days you paused."
-msgstr "Planın bugünden itibaren devam eder; önce ara verdiğin günler için planlanan dersler gelir."
+msgstr "Planın, ara verdiğin günler için planlanan derslerden başlayarak bugünden itibaren devam eder."
 
 #: src/journey/resume-goal-bar.tsx
 msgctxt "DuuVCx"
 msgid "That's as many goals as you can study at once. Pause another goal to resume this one."
-msgstr "Aynı anda çalışabileceğin hedef sayısına ulaştın. Bu hedefe devam etmek için başka bir hedefi duraklat."
+msgstr "Aynı anda çalışabileceğin hedef sınırına ulaştın. Bu hedefe devam etmek için başka bir hedefi duraklat."
 
 #: src/journey/schedule-details.tsx
 msgctxt "v4LcAP"
@@ -5450,7 +5480,7 @@ msgstr "İlerlemen"
 #: src/journey/study-next.tsx
 msgctxt "rw5sWV"
 msgid "Continue at {level}"
-msgstr "Devam et: {level}"
+msgstr "{level} ile devam et"
 
 #: src/journey/study-next.tsx
 msgctxt "XiEsMO"
@@ -5544,7 +5574,7 @@ msgstr "10+ yıl içinde"
 #: src/language-aim/use-aim-words.ts
 msgctxt "PqEMe4"
 msgid "Around {year}"
-msgstr "Yaklaşık {year}"
+msgstr "{year} civarı"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "7ncC9e"
@@ -5619,9 +5649,9 @@ msgstr "Tercihim yok"
 #: src/language-variety/country-field.tsx
 msgctxt "Sp07LQ"
 msgid "Your practice calls and our answers to your questions match the country you choose. Lessons and their audio use {taughtVariety}."
-msgstr "Konuşma pratiklerin ve sorularına verdiğimiz cevaplar seçtiğin ülkeye uygun olur. Dersler ve sesleri {taughtVariety} kullanır."
+msgstr "Pratik yaptığın sohbetlerde ve sorularına verdiğimiz cevaplarda seçtiğin ülkede konuşulan dili kullanıyoruz. Derslerde ve ses kayıtlarında {taughtVariety} kullanılıyor."
 
-#. Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin
+#. [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin
 #: src/language-variety/script-choices.tsx
 #: src/onboarding/understood/use-script-row.ts
 #: src/plan/plan-reading-script.tsx
@@ -5702,7 +5732,7 @@ msgstr "Yeniden bağlanıyoruz…"
 #: src/language/conversation/call-control.tsx
 msgctxt "TFeaSI"
 msgid "{name} answers first."
-msgstr "İlk sözü {name} alır."
+msgstr "{name} önce cevap verir."
 
 #: src/language/conversation/call-control.tsx
 msgctxt "qAF84R"
@@ -5727,12 +5757,12 @@ msgstr "{name} konuşuyor"
 #: src/language/conversation/call-control.tsx
 msgctxt "IDdLoL"
 msgid "Unmute to answer out loud, or type your reply."
-msgstr "Sesli cevap vermek için mikrofonunu aç ya da cevabını yaz."
+msgstr "Sesli cevap vermek için mikrofonu aç ya da cevabını yaz."
 
 #: src/language/conversation/call-control.tsx
 msgctxt "HOzFdo"
 msgid "Muted"
-msgstr "Sessizde"
+msgstr "Mikrofon kapalı"
 
 #: src/language/conversation/call-control.tsx
 msgctxt "t7GzWJ"
@@ -5756,8 +5786,9 @@ msgctxt "eisS9Z"
 msgid "Call ended"
 msgstr "Sohbet bitti"
 
+#. [call-hints] The control that reveals suggested phrases during a practice call.
 #: src/language/conversation/call-control.tsx
-msgctxt "SENRqu"
+msgctxt "callHintsHelp"
 msgid "Help"
 msgstr "Yardım"
 
@@ -5825,7 +5856,7 @@ msgstr "Sohbeti başlat"
 #: src/language/conversation/call-limit-message.tsx
 msgctxt "ZJuJDK"
 msgid "No more calls today"
-msgstr "Bugünkü sohbet hakkın doldu"
+msgstr "Bugünkü sohbet süren doldu"
 
 #: src/language/conversation/call-limit-message.tsx
 msgctxt "fA3IHK"
@@ -5858,7 +5889,7 @@ msgstr "{count, plural, one {Kullanabileceğin bir ifade} other {Kullanabileceğ
 #: src/language/conversation/call-problem.tsx
 msgctxt "ll0AMp"
 msgid "It ended when you started another call."
-msgstr "Başka bir sohbet başlatınca sona erdi."
+msgstr "Başka bir sohbet başlattığında sona erdi."
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
@@ -5878,7 +5909,7 @@ msgstr "Konuşmanı hâlâ değerlendiriyoruz. Normalden uzun sürüyor."
 #: src/language/conversation/call-problem.tsx
 msgctxt "foEK61"
 msgid "Rating your speaking on the exam's criteria. It usually takes about half a minute."
-msgstr "Konuşmanı sınavın ölçütlerine göre değerlendiriyoruz. Genelde yaklaşık yarım dakika sürer."
+msgstr "Konuşmanı sınavın ölçütlerine göre değerlendiriyoruz. Genellikle yarım dakika kadar sürer."
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "pUiJI5"
@@ -5893,7 +5924,7 @@ msgstr "Geri bildirimini hazırlıyoruz…"
 #: src/language/conversation/call-problem.tsx
 msgctxt "uywYO7"
 msgid "The call is still closing. Try again in a moment."
-msgstr "Sohbeti kapatmaya devam ediyoruz. Birazdan tekrar dene."
+msgstr "Sohbeti hâlâ kapatıyoruz. Birazdan tekrar dene."
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "HBlKaW"
@@ -5917,7 +5948,7 @@ msgstr "Başka bir sohbettesin"
 #: src/language/unit/practice-conversation.tsx
 msgctxt "bpY1F_"
 msgid "It's the same for everyone right now. Try again later."
-msgstr "Şu an herkes aynı durumda. Daha sonra tekrar dene."
+msgstr "Şu anda herkes için durum aynı. Daha sonra tekrar dene."
 
 #: src/language/conversation/call-refusal-copy.ts
 #: src/language/exam-speaking/speaking-paper-section.tsx
@@ -5964,10 +5995,11 @@ msgstr "Yardım almadan"
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "T1FmHH"
 msgid "{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}"
-msgstr "{stars, plural, =0 {3 yıldızdan # tanesi} other {3 üzerinden # yıldız}}"
+msgstr "{stars, plural, =0 {# / 3 yıldız} one {# / 3 yıldız} other {# / 3 yıldız}}"
 
+#. [star-status] Indicates that the learner has earned the conversation star.
 #: src/language/conversation/call-stars-step.tsx
-msgctxt "Ysr8td"
+msgctxt "conversationStarEarned"
 msgid "Earned"
 msgstr "Kazanıldı"
 
@@ -5979,7 +6011,7 @@ msgstr "Kazanılmadı"
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "3ekog5"
 msgid "Rematch next time you study"
-msgstr "Rövanş bir sonraki çalışmanda"
+msgstr "Bir sonraki çalışmanda rövanş"
 
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "QJJTto"
@@ -5994,7 +6026,7 @@ msgstr "Sohbetini hazırlıyoruz"
 #: src/language/conversation/checkpoint-call-preparing.tsx
 msgctxt "tXuVy9"
 msgid "This takes about half a minute."
-msgstr "Bu yaklaşık yarım dakika sürer."
+msgstr "Yaklaşık yarım dakika sürer."
 
 #: src/language/conversation/checkpoint-call-preparing.tsx
 msgctxt "Qm5B78"
@@ -6005,7 +6037,7 @@ msgstr "Bu ünite hakkında bir yapay zekâ karakteriyle kısa bir sesli sohbet.
 #: src/language/conversation/conversation-live.tsx
 msgctxt "yw3d7J"
 msgid "{role} · {place}"
-msgstr "{role} · {place}"
+msgstr "{role} · {place}"
 
 #: src/language/conversation/conversation-labels.ts
 msgctxt "naDR8I"
@@ -6027,7 +6059,7 @@ msgstr "Ünite meydan okuması"
 #: src/language/conversation/use-unit-call-name.ts
 msgctxt "waQKY7"
 msgid "Practice call"
-msgstr "Sohbet alıştırması"
+msgstr "Sohbet pratiği"
 
 #: src/language/conversation/conversation-labels.ts
 msgctxt "_MO9Vy"
@@ -6037,7 +6069,7 @@ msgstr "Konuşma hızı ve telaffuz"
 #: src/language/conversation/conversation-labels.ts
 msgctxt "SdXGsJ"
 msgid "Clear, developed answers"
-msgstr "Açık, ayrıntılı cevaplar"
+msgstr "Açık ve ayrıntılı cevaplar"
 
 #: src/language/conversation/conversation-labels.ts
 msgctxt "2VFwTb"
@@ -6065,7 +6097,7 @@ msgstr "Telaffuz"
 #: src/language/conversation/conversation-labels.ts
 msgctxt "y0KuAN"
 msgid "Repeating sentences"
-msgstr "Cümleleri tekrarlama"
+msgstr "Cümle tekrarı"
 
 #: src/language/conversation/conversation-live.tsx
 msgctxt "hYkLAU"
@@ -6075,12 +6107,12 @@ msgstr "Sen:"
 #: src/language/conversation/conversation-live.tsx
 msgctxt "pEugDB"
 msgid "Type your reply"
-msgstr "Yanıtını yaz"
+msgstr "Cevabını yaz"
 
 #: src/language/conversation/conversation-live.tsx
 msgctxt "Gh0GOH"
 msgid "Or type your reply"
-msgstr "Ya da yanıtını yaz"
+msgstr "Ya da cevabını yaz"
 
 #: src/language/conversation/conversation-live.tsx
 msgctxt "9WRlF4"
@@ -6090,8 +6122,9 @@ msgstr "Gönder"
 #: src/language/conversation/conversation-live.tsx
 msgctxt "E6r0bc"
 msgid "Scroll to latest"
-msgstr "Son mesaja git"
+msgstr "En sona kaydır"
 
+#. [call-timer] Labels the timer or time progress for the current voice call.
 #: src/language/conversation/conversation-live.tsx
 msgctxt "6klpOH"
 msgid "Call time"
@@ -6122,8 +6155,8 @@ msgctxt "Q7grVq"
 msgid "Better"
 msgstr "Daha iyisi"
 
+#. [correction-label] On-screen label for the learner’s original wording in a correction.
 #: src/language/conversation/conversation-result.tsx
-#: src/language/pattern/pattern-intro.tsx
 msgctxt "XcNq4y"
 msgid "You said"
 msgstr "Söylediğin"
@@ -6182,7 +6215,7 @@ msgstr "Tahmini puan, 1 ile 6 arası"
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "GQZyOJ"
 msgid "An estimate from one short mock, not an official score."
-msgstr "Kısa bir deneme sınavına dayanan bir tahmin, resmî bir puan değil."
+msgstr "Tek bir kısa deneme sınavına dayanan bir tahmin, resmî bir puan değil."
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
@@ -6194,13 +6227,13 @@ msgstr "Ölçütlere göre"
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "F4DXOt"
 msgid "You typed your replies, so this estimate leaves out how you sound."
-msgstr "Yanıtlarını yazdığın için bu tahminde nasıl konuştuğun değerlendirilmedi."
+msgstr "Cevaplarını yazarak verdiğin için bu tahminde nasıl konuştuğun değerlendirilmedi."
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "hsJlm7"
 msgid "Focus"
-msgstr "Odak"
+msgstr "Öncelik"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
@@ -6244,7 +6277,7 @@ msgstr "Başka bir deneme sınavına gir"
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
 msgid "{criterion} · {estimate} · {standing}"
-msgstr "{criterion} · {estimate} · {standing}"
+msgstr "{criterion} · {estimate} · {standing}"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "uCsywK"
@@ -6286,11 +6319,11 @@ msgctxt "Ic9iSK"
 msgid "The examiner's overall rating"
 msgstr "Değerlendiricinin genel değerlendirmesi"
 
+#. [speaking-criterion] A criterion for the learner’s use of language in a speaking assessment.
 #: src/language/exam-speaking/exam-speaking-labels.ts
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "y1Z3or"
+msgctxt "speakingCriterionLanguage"
 msgid "Language"
-msgstr "Dil"
+msgstr "Dil kullanımı"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "Wq6wrK"
@@ -6310,7 +6343,7 @@ msgstr "İfade zenginliği"
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "0z-9Cc"
 msgid "Doing the task"
-msgstr "Bölümü tamamlama"
+msgstr "Bölümde istenenleri yapma"
 
 #. What a speaking exam task asks
 #: src/language/exam-speaking/exam-speaking-labels.ts
@@ -6541,12 +6574,12 @@ msgstr "{level} seviyesine yakın"
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "EwC5nZ"
 msgid "On these scales, {band} is the {level} level."
-msgstr "Bu ölçeklerde {band}, {level} düzeyine karşılık gelir."
+msgstr "Bu ölçeklerde {band} puan, {level} düzeyine karşılık gelir."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "Y8Cr96"
 msgid "You didn't say much, so this estimate is rough."
-msgstr "Pek konuşmadığın için bu tahmin çok kesin değil."
+msgstr "Cevabın kısa olduğu için bu tahmin pek kesin değil."
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "p7Ub7O"
@@ -6556,7 +6589,7 @@ msgstr "Bu bir tahmin, resmî puan değil."
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "1E_0vf"
 msgid "This task has no estimate"
-msgstr "Bu bölüm için tahmin yok"
+msgstr "Bu bölüm için puan tahmini yok"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "gc2Yof"
@@ -6572,7 +6605,7 @@ msgstr "Kart hazır olur olmaz bölümün açılır."
 #: src/language/exam-speaking/exam-task-intro.tsx
 msgctxt "X_5MNN"
 msgid "{exam} · Task {number} of {count}"
-msgstr "{exam} · Bölüm {number} / {count}"
+msgstr "{exam} · Bölüm {number} / {count}"
 
 #: src/language/exam-speaking/exam-task-intro.tsx
 #: src/language/exam-speaking/speaking-card.tsx
@@ -6583,18 +6616,18 @@ msgstr "Kartın"
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "XHHPD9"
 msgid "Preparation time is over."
-msgstr "Hazırlık süresi bitti."
+msgstr "Hazırlık süresi doldu."
 
+#. [prep-timer] Labels the time allotted to prepare for a speaking task.
 #: src/language/exam-speaking/prep-timer.tsx
-#: src/session/summary/day-screens.tsx
-msgctxt "Kus9gk"
+msgctxt "speakingPreparationTimer"
 msgid "Preparation"
 msgstr "Hazırlık"
 
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "q-Y54s"
 msgid "{time}, as in the exam"
-msgstr "Sınavdaki gibi {time}"
+msgstr "{time}, sınavdaki gibi"
 
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "rDyxKu"
@@ -6629,7 +6662,7 @@ msgstr "Konuşma pratiği"
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "xeIdwV"
 msgid "{count, plural, one {# task} other {# tasks}} · {minutes} in the exam"
-msgstr "{count, plural, other {# bölüm}} · sınavda {minutes}"
+msgstr "{count, plural, one {# bölüm · sınavda {minutes}} other {# bölüm · sınavda {minutes}}}"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/mock/mock-result-speaking.tsx
@@ -6687,7 +6720,7 @@ msgstr "Konuşma pratiği için abonelik gerekiyor"
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "h0uuWx"
 msgid "Last result"
-msgstr "Son sonucu gör"
+msgstr "Son sonuç"
 
 #: src/language/level-test/level-test-offer.tsx
 #: src/onboarding/plan-receipt.tsx
@@ -6818,13 +6851,19 @@ msgstr "Cevap geri bildirimi"
 #: src/language/pattern/pattern-drill.tsx
 msgctxt "27c7dl"
 msgid "You've got this rule."
-msgstr "Bu kuralı öğrendin."
+msgstr "Bu kuralı kavradın."
 
 #: src/language/pattern/pattern-drill.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
 msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "Alıştırma tamamlandı"
+
+#. [spoken-lead-in] A screen reader introduction to the learner’s original sentence.
+#: src/language/pattern/pattern-intro.tsx
+msgctxt "patternYouSaid"
+msgid "You said"
+msgstr "Şöyle dedin"
 
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "3kIIo-"
@@ -6845,7 +6884,7 @@ msgstr "{count, number}×"
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "SSEH4H"
 msgid "{count, plural, one {It came up once in your recent answers.} other {It came up # times in your recent answers.}}"
-msgstr "{count, plural, one {Son cevaplarında bir kez karşına çıktı.} other {Son cevaplarında # kez karşına çıktı.}}"
+msgstr "{count, plural, one {Son cevaplarında bu tekrarlayan hatayla bir kez karşılaştın.} other {Son cevaplarında bu tekrarlayan hatayla # kez karşılaştın.}}"
 
 #: src/language/pattern/pattern-intro.tsx
 #: src/language/today/language-today-section.tsx
@@ -6862,7 +6901,7 @@ msgstr "Son yaptığın hatalar bilmediğin bir kuraldan değil, yazım yanlış
 #: src/language/unit/unit-sections.tsx
 msgctxt "ckVYxx"
 msgid "I can already…"
-msgstr "Artık yapabiliyorum…"
+msgstr "Artık şunları yapabiliyorum…"
 
 #: src/language/progress/level-value.tsx
 msgctxt "slNkkm"
@@ -7012,7 +7051,7 @@ msgstr "Çalışmaya devam et"
 #: src/language/pronunciation/pronunciation-verdict.tsx
 msgctxt "kA_8QW"
 msgid "We heard “{heard}”"
-msgstr "“{heard}” diye duyduk"
+msgstr "“{heard}” duyduk"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -7097,7 +7136,7 @@ msgstr "Konuşma pratiği yap"
 #: src/language/unit/practice-conversation.tsx
 msgctxt "3EjiAk"
 msgid "with {name} · {role}"
-msgstr "{name} ile · {role}"
+msgstr "{name} ile · {role}"
 
 #: src/language/unit/unit-header.tsx
 msgctxt "Dgjajt"
@@ -7117,7 +7156,7 @@ msgstr "Bu ünitede henüz çalışılacak bir şey yok."
 #: src/language/unit/unit-header.tsx
 msgctxt "uSqF4G"
 msgid "Unit options"
-msgstr "Ünite seçeneklerini aç"
+msgstr "Ünite seçenekleri"
 
 #: src/language/unit/unit-mistakes.tsx
 msgctxt "a014eD"
@@ -7137,7 +7176,7 @@ msgstr "Bu ünitenin sonunda"
 #: src/language/unit/unit-sections.tsx
 msgctxt "LCL__I"
 msgid "and {count, number} more"
-msgstr "ve {count, number} kelime daha"
+msgstr "ve {count, number} tane daha"
 
 #: src/language/units/alphabet-row.tsx
 msgctxt "1Y0zuD"
@@ -7147,7 +7186,7 @@ msgstr "İlk dersin · {time}"
 #: src/language/units/alphabet-row.tsx
 msgctxt "p3fcZv"
 msgid "Practice anytime · {time}"
-msgstr "İstediğin zaman çalış · {time}"
+msgstr "İstediğin zaman pratik yap · {time}"
 
 #: src/language/units/alphabet-row.tsx
 msgctxt "PvuXWm"
@@ -7157,7 +7196,7 @@ msgstr "Zaten okuyabiliyorum"
 #: src/listening/listening-player.tsx
 msgctxt "jKT4no"
 msgid "Listen again as often as you like."
-msgstr "İstediğin kadar tekrar dinle."
+msgstr "İstediğin kadar tekrar dinleyebilirsin."
 
 #: src/listening/listening-player.tsx
 msgctxt "R9wLlc"
@@ -7177,7 +7216,7 @@ msgstr "Bir kez daha dinleyebilirsin."
 #: src/listening/listening-player.tsx
 msgctxt "GPsm_J"
 msgid "You hear it once, like in the exam. Read the questions first."
-msgstr "Sınavdaki gibi bir kez dinleyebilirsin. Önce soruları oku."
+msgstr "Sınavdaki gibi yalnızca bir kez dinleyebilirsin. Önce soruları oku."
 
 #: src/listening/listening-player.tsx
 msgctxt "ORdNHa"
@@ -7219,7 +7258,7 @@ msgstr "{elapsed} / {total}"
 #: src/listening/listening-player.tsx
 msgctxt "IHoAY4"
 msgid "The recording didn't load. Check your connection and try again."
-msgstr "Kayıt yüklenemedi. Bağlantını kontrol edip tekrar dene."
+msgstr "Ses kaydı yüklenemedi. Bağlantını kontrol edip tekrar dene."
 
 #: src/listening/listening-player.tsx
 msgctxt "-ElgNo"
@@ -7234,7 +7273,7 @@ msgstr "Kayıt metni"
 #: src/listening/listening-stimulus.tsx
 msgctxt "IKiWjm"
 msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
-msgstr "{count, plural, =0 {Bu kayıttaki sorular (#)} other {Bu kayıttaki # soru}}"
+msgstr "{count, plural, =0 {Bu kayıtla ilgili sorular (#)} one {Bu kayıtla ilgili sorular (#)} other {Bu kayıtla ilgili sorular (#)}}"
 
 #: src/memory/memory-fact-row.tsx
 msgctxt "2ho8uo"
@@ -7284,12 +7323,13 @@ msgctxt "memoryCategories.lEdpUM"
 msgid "Routine"
 msgstr "Günlük düzen"
 
+#. [memory-category] The category for remembered learner likes and preferences.
 #: src/memory/memory-labels.tsx
 msgctxt "memoryCategories.PCSt5T"
 msgid "Preferences"
 msgstr "Tercihler"
 
-#. A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.
+#. [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.
 #: src/memory/memory-labels.tsx
 msgctxt "memoryCategories.BkpBqH"
 msgid "Learning"
@@ -7469,7 +7509,7 @@ msgstr "Bu kez oluşturulamadı."
 #: src/mind-maps/mind-map-description.tsx
 msgctxt "v3MXM4"
 msgid "Mind map of {chapter}"
-msgstr "Zihin haritası: {chapter}"
+msgstr "{chapter} için zihin haritası"
 
 #: src/mind-maps/mind-map-description.tsx
 msgctxt "iSBZiC"
@@ -7485,7 +7525,7 @@ msgstr "Zihin haritası: {title}. {idea}"
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "1Ed5Dt"
 msgid "As text"
-msgstr "Metin olarak gör"
+msgstr "Metin olarak"
 
 #: src/mind-maps/mind-map-index-rows.tsx
 msgctxt "dTo20G"
@@ -7510,6 +7550,7 @@ msgctxt "-S6z5P"
 msgid "Remove {title} from saved maps"
 msgstr "{title} haritasını kaydedilenlerden kaldır"
 
+#. [unsave] Remove a mind map or lesson from the learner’s saved items.
 #: src/mind-maps/mind-map-index-rows.tsx
 #: src/saved-lessons/saved-lessons-screen.tsx
 msgctxt "G_yZLu"
@@ -7526,7 +7567,7 @@ msgctxt "DTMTVD"
 msgid "In short:"
 msgstr "Kısaca:"
 
-#. A mind map the learner saved: the Save button's state, and a mark on its row.
+#. [map-status] A mind map the learner saved: the Save button's state, and a mark on its row.
 #: src/mind-maps/mind-map-save-button.tsx
 msgctxt "mindMapSaved"
 msgid "Saved"
@@ -7538,7 +7579,7 @@ msgctxt "eIjk1v"
 msgid "Save {title}"
 msgstr "Kaydet: {title}"
 
-#. Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.
+#. [map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.
 #: src/mind-maps/mind-map-save-button.tsx
 msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
@@ -7598,7 +7639,7 @@ msgctxt "vV6CgL"
 msgid "Lesson maps"
 msgstr "Ders haritaları"
 
-#. A tab's name: the list of mind maps the learner saved.
+#. [saved-tab] A tab's name: the list of mind maps the learner saved.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "mindMapsSavedTab"
 msgid "Saved"
@@ -7658,23 +7699,26 @@ msgstr "Üniteyi bitir"
 #: src/missions/mission-copy.tsx
 msgctxt "missions.XyU_yC"
 msgid "Rematch the Trickster"
-msgstr "Hilebaz ile rövanş yap"
+msgstr "Hilebaz’la rövanşa çık"
 
 #: src/missions/mission-copy.tsx
 msgctxt "missions._N9GlC"
 msgid "Beat the Trickster"
 msgstr "Hilebaz’ı yen"
 
+#. [mission] A mission to practice the named skill area.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.u5JP1z"
 msgid "Practice {area}"
 msgstr "{area} konusunda alıştırma yap"
 
+#. [action] A mission asking the learner to practice.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.KV-O0y"
 msgid "Practice"
-msgstr "Alıştırma yap"
+msgstr "Pratik yap"
 
+#. [mission] Instruction to review previously studied material.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.R-J5ox"
 msgid "Review"
@@ -7715,7 +7759,7 @@ msgstr "Sohbet et"
 #: src/missions/mission-copy.tsx
 msgctxt "missions.3x5cH9"
 msgid "Ask {buddy} something"
-msgstr "{buddy} ile konuş"
+msgstr "{buddy} ile konuşup bir şey sor"
 
 #: src/missions/mission-copy.tsx
 msgctxt "GQWmIw"
@@ -7893,12 +7937,18 @@ msgstr "Bu soru için yardım"
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "iM0Anq"
 msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
-msgstr "{count, plural, one {# yanlışına çalış} other {# yanlışına çalış}}"
+msgstr "{count, plural, one {# yanlış üzerinde çalış} other {# yanlış üzerinde çalış}}"
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "GvnPe5"
 msgid "To fix"
 msgstr "Düzeltilecekler"
+
+#. [notebook-tab] The tab listing mistakes the learner has fixed.
+#: src/mistakes/mistakes-notebook.tsx
+msgctxt "fixedMistakesTab"
+msgid "Fixed"
+msgstr "Düzeltilenler"
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "8anod9"
@@ -7933,7 +7983,7 @@ msgstr "Yanlış yaptıkların"
 #: src/mistakes/mistakes-row.tsx
 msgctxt "DWCSOn"
 msgid "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
-msgstr "{count, plural, =0 {Alıştırmaya hazır # yanlış} other {# yanlış alıştırmaya hazır}}"
+msgstr "{count, plural, =0 {Alıştırmaya hazır # yanlış} one {Alıştırmaya hazır # yanlış} other {Alıştırmaya hazır # yanlış}}"
 
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 #: src/mistakes/mistakes-tally.tsx
@@ -7980,31 +8030,31 @@ msgstr "Emin olmak için bu soru başka bir gün tekrar karşına çıkacak."
 #: src/mistakes/use-cause-label.ts
 msgctxt "zQSk8k"
 msgid "Didn't know it"
-msgstr "Bilmiyordum"
+msgstr "Bilgi eksikliği"
 
 #. Why the learner got a question wrong: they misread the question.
 #: src/mistakes/use-cause-label.ts
 msgctxt "RyFXHc"
 msgid "Misread"
-msgstr "Soruyu yanlış okudun"
+msgstr "Yanlış okuma"
 
 #. Why the learner got a question wrong, as a short tag on a mistake card: they fell for a trap in the question.
 #: src/mistakes/use-cause-label.ts
 msgctxt "g0vfFx"
 msgid "Fell for a trap"
-msgstr "Tuzağa düştün"
+msgstr "Tuzağa düşme"
 
 #. Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time.
 #: src/mistakes/use-cause-label.ts
 msgctxt "OVroZO"
 msgid "Ran out of time"
-msgstr "Süren yetmedi"
+msgstr "Süre yetmedi"
 
 #. Why the learner got a question wrong, as a short tag on a mistake card: they guessed.
 #: src/mistakes/use-cause-label.ts
 msgctxt "Wgnnu5"
 msgid "Guessed"
-msgstr "Tahmin ettin"
+msgstr "Tahmin"
 
 #: src/mistakes/use-cause-label.ts
 msgctxt "v5Hndp"
@@ -8022,6 +8072,7 @@ msgctxt "q_puC8"
 msgid "{unsure, plural, one {# not sure} other {# not sure}}"
 msgstr "{unsure, plural, other {Emin olmadığın # cevap}}"
 
+#. [question-label] Label for the questions in a section or answer sheet.
 #: src/mock/mock-answer-sheet.tsx
 #: src/mock/mock-intro.tsx
 msgctxt "KV_9Hv"
@@ -8081,7 +8132,7 @@ msgstr "Kalan mola süresi"
 #: src/mock/mock-break.tsx
 msgctxt "nyrCLe"
 msgid "The next section starts on its own when the break ends."
-msgstr "Mola bittiğinde sonraki oturum kendiliğinden başlar."
+msgstr "Mola bitince sonraki oturum kendiliğinden başlar."
 
 #: src/mock/mock-chooser-last-mock.tsx
 #: src/mock/mock-chooser-page.tsx
@@ -8166,7 +8217,7 @@ msgstr "Ek bir deneme sınavına gir"
 #: src/mock/mock-expired.tsx
 msgctxt "lCUjGY"
 msgid "Take another"
-msgstr "Başka bir deneme sınavına gir"
+msgstr "Yenisine başla"
 
 #: src/mock/mock-expired.tsx
 msgctxt "GGML-d"
@@ -8176,7 +8227,7 @@ msgstr "Sen yokken süre doldu"
 #: src/mock/mock-expired.tsx
 msgctxt "DyP46n"
 msgid "This one doesn't count."
-msgstr "Bu sınav sayılmaz."
+msgstr "Bu deneme sınavı sayılmıyor."
 
 #: src/mock/mock-frame.tsx
 msgctxt "9UlLLH"
@@ -8191,7 +8242,7 @@ msgstr "Devam etmeden önce tekrar dene"
 #: src/mock/mock-frame.tsx
 msgctxt "hM4teD"
 msgid "That didn't go through. Your answers are saved. Try again in a moment."
-msgstr "İşlem tamamlanamadı. Cevapların kayıtlı. Birazdan tekrar dene."
+msgstr "İşlem tamamlanamadı. Cevapların kaydedildi. Biraz sonra tekrar dene."
 
 #. During a mock exam: one of the learner's answers couldn't be saved.
 #: src/mock/mock-frame.tsx
@@ -8249,7 +8300,7 @@ msgstr "Cevaplamaya devam et"
 #: src/mock/mock-intro.tsx
 msgctxt "lOV4AS"
 msgid "{count, plural, one {# question} other {# questions}} · {time}"
-msgstr "{count, plural, other {# soru}} · {time}"
+msgstr "{count, plural, other {# soru}} · {time}"
 
 #: src/mock/mock-intro.tsx
 msgctxt "onvyDn"
@@ -8285,12 +8336,12 @@ msgstr "Bir yanlış cevap bir doğru cevabı götürür, bu yüzden emin değil
 #: src/mock/mock-intro.tsx
 msgctxt "mUS0LF"
 msgid "A wrong answer costs {share} of a right one, so leave a question blank when you're less than {breakEven} sure."
-msgstr "Bir yanlış cevap, bir doğru cevabın puanını {share} oranında azaltır. Cevabına güvenin {breakEven} altındaysa soruyu boş bırak."
+msgstr "Yanlış bir cevap, doğru bir cevabın puanından {share} götürür; bu yüzden en az {breakEven} emin değilsen soruyu boş bırak."
 
 #: src/mock/mock-intro.tsx
 msgctxt "JbcAGc"
 msgid "You see your result at the end."
-msgstr "Sonucunu en sonda göreceksin."
+msgstr "Sonucunu en sonda görürsün."
 
 #. A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed.
 #: src/mock/mock-labels.tsx
@@ -8301,12 +8352,12 @@ msgstr "Emin değilim"
 #: src/mock/mock-labels.tsx
 msgctxt "4osCkq"
 msgid "Section {number, number}"
-msgstr "Oturum {number, number}"
+msgstr "{number, number}. oturum"
 
 #: src/mock/mock-labels.tsx
 msgctxt "cPym2K"
 msgid "Question {number} of {total} · {area}"
-msgstr "Soru {number} / {total} · {area}"
+msgstr "Soru {number} / {total} · {area}"
 
 #: src/mock/mock-labels.tsx
 msgctxt "IbIchk"
@@ -8326,17 +8377,17 @@ msgstr "{count, plural, =0 {Gözden geçirme: artık cevaplarını değiştireme
 #: src/mock/mock-moves.tsx
 msgctxt "oBsWkG"
 msgid "Answer each question to move on. You can't go back to it."
-msgstr "İlerlemek için her soruyu cevapla. Cevapladığın soruya geri dönemezsin."
+msgstr "Devam etmek için her soruyu cevapla. Cevapladığın soruya geri dönemezsin."
 
 #: src/mock/mock-moves.tsx
 msgctxt "yPJ89Y"
 msgid "You can't go back to a question once you move on."
-msgstr "Bir soruyu geçtikten sonra ona geri dönemezsin."
+msgstr "Sonraki soruya geçtikten sonra geri dönemezsin."
 
 #: src/mock/mock-moves.tsx
 msgctxt "W06ZJ0"
 msgid "Answer each question to move on."
-msgstr "İlerlemek için her soruyu cevapla."
+msgstr "Devam etmek için her soruyu cevapla."
 
 #: src/mock/mock-moves.tsx
 msgctxt "b7H9qh"
@@ -8413,7 +8464,7 @@ msgstr "Bu deneme sınavı, gerçek sınav bunları dönüştürmeden önceki ha
 #: src/mock/mock-notes.tsx
 msgctxt "ICvZGI"
 msgid "This mock exam shows how many you got right."
-msgstr "Bu deneme sınavı kaç soruyu doğru cevapladığını gösterir."
+msgstr "Bu deneme sınavı kaç doğru yaptığını gösterir."
 
 #: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
@@ -8519,7 +8570,7 @@ msgstr "Yaklaşık {time} kaldı"
 #: src/mock/mock-question.tsx
 msgctxt "VqcJmC"
 msgid "Written part · {area}"
-msgstr "Yazılı bölüm · {area}"
+msgstr "Yazılı bölüm · {area}"
 
 #: src/mock/mock-question.tsx
 #: src/mock/mock-runner-view.tsx
@@ -8595,7 +8646,7 @@ msgstr "Bu deneme sınavı hakkında"
 #: src/mock/mock-result-essays.tsx
 msgctxt "hpzsHc"
 msgid "Grading it with the exam's rubric. It can take up to 30 seconds."
-msgstr "Sınavın değerlendirme ölçütlerine göre not veriyoruz. 30 saniyeye kadar sürebilir."
+msgstr "Sınavın puanlama ölçütlerine göre değerlendiriyoruz. Bu işlem 30 saniyeye kadar sürebilir."
 
 #: src/mock/mock-result-essays.tsx
 msgctxt "S2mivZ"
@@ -8605,7 +8656,7 @@ msgstr "Henüz not verilmedi."
 #: src/mock/mock-result-essays.tsx
 msgctxt "BtvKCA"
 msgid "Grade it"
-msgstr "Not ver"
+msgstr "Değerlendir"
 
 #: src/mock/mock-result-essays.tsx
 msgctxt "f31iBH"
@@ -8615,7 +8666,7 @@ msgstr "Boş bıraktın."
 #: src/mock/mock-result-essays.tsx
 msgctxt "Ba_giP"
 msgid "Written part · {number} of {total}"
-msgstr "Yazılı bölüm · {number} / {total}"
+msgstr "Yazılı bölüm · {number} / {total}"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
@@ -8626,13 +8677,13 @@ msgstr "Süre kullanımı"
 #: src/mock/mock-result-insights.tsx
 msgctxt "jSIlJG"
 msgid "{seconds, plural, =0 {# seconds} one {# second} other {# seconds}} per {area} question. Aim for {target} or less."
-msgstr "{seconds, plural, =0 {Her {area} sorusu için # saniye harcadın.} other {{area} sorusu başına # saniye harcadın.}} Hedefin en fazla {target} olsun."
+msgstr "{seconds, plural, =0 {Ortalama # saniyede bir {area} sorusu cevapladın. {target} veya daha kısa sürede cevaplamayı hedefle.} one {Ortalama # saniyede bir {area} sorusu cevapladın. {target} veya daha kısa sürede cevaplamayı hedefle.} other {Ortalama # saniyede bir {area} sorusu cevapladın. {target} veya daha kısa sürede cevaplamayı hedefle.}}"
 
 #. A mock exam's result: its questions left unanswered when time ran out.
 #: src/mock/mock-result-insights.tsx
 msgctxt "bll9Ms"
 msgid "{count, plural, one {# question was} other {# questions were}} left when time ran out."
-msgstr "Süre dolduğunda {count, plural, other {# soru}} yanıtsız kalmıştı."
+msgstr "{count, plural, other {Süre dolduğunda # soru kalmıştı.}}"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "kMilyR"
@@ -8642,7 +8693,7 @@ msgstr "Kolay sorular"
 #: src/mock/mock-result-insights.tsx
 msgctxt "O8lrLi"
 msgid "You missed {count, plural, one {# easy question} other {# easy questions}}. Review those first."
-msgstr "{count, plural, other {# kolay soruyu}} yanlış cevapladın. Önce bu soruları gözden geçir."
+msgstr "{count, plural, one {# kolay soruyu kaçırdın. Önce bunları gözden geçir.} other {# kolay soruyu kaçırdın. Önce bunları gözden geçir.}}"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "v-WZ1x"
@@ -8657,7 +8708,7 @@ msgstr "Emin oldukların: {sureRight, plural, =0 {# / {sureAnswered} doğru} oth
 #: src/mock/mock-result-insights.tsx
 msgctxt "BxnoFo"
 msgid "Leaving the ones you weren't sure of blank would have added {points, plural, one {# point} other {# points}}."
-msgstr "Emin olmadığın cevapları boş bıraksaydın {points, plural, one {# puan} other {# puan}} daha kazanırdın."
+msgstr "“Emin değilim” diye işaretlediğin soruları boş bıraksaydın {points, plural, one {# puan} other {# puan}} daha alırdın."
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "riHnND"
@@ -8730,7 +8781,7 @@ msgstr "Yaklaşık {correct} / {total}"
 #: src/mock/mock-result-points.tsx
 msgctxt "8Qf9bm"
 msgid "Doesn't count toward the total"
-msgstr "Toplam puana dahil değil"
+msgstr "Toplam puana eklenmez"
 
 #: src/mock/mock-result-points.tsx
 msgctxt "GcvagU"
@@ -8745,12 +8796,12 @@ msgstr "{unit, select, percent {Puanın {score}. En düşük puan {minimum}.} ot
 #: src/mock/mock-result-points.tsx
 msgctxt "aYENhx"
 msgid "Below the minimum for the exam"
-msgstr "Sınavın baraj puanının altında"
+msgstr "Sınav için gereken puanın altında"
 
 #: src/mock/mock-result-points.tsx
 msgctxt "M2wfvY"
 msgid "Below the minimum in {name}"
-msgstr "{name} için baraj puanının altında"
+msgstr "{name} için gereken puanın altında"
 
 #: src/mock/mock-result-points.tsx
 msgctxt "mvd45i"
@@ -8809,15 +8860,21 @@ msgctxt "bYZf2G"
 msgid "Score out of {max}"
 msgstr "{max} üzerinden puan"
 
+#. [raw-count] The number of correct answers out of the total on a mock exam.
+#: src/mock/mock-result-score.tsx
+msgctxt "mockRightAnswerCount"
+msgid "Right answers"
+msgstr "Doğru cevaplar"
+
 #: src/mock/mock-result-score.tsx
 msgctxt "uLf3MG"
 msgid "+{change} since the last one"
-msgstr "Son deneme sınavına göre +{change}"
+msgstr "Önceki deneme sınavına göre +{change}"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "J4q6jK"
 msgid "{change} since the last one"
-msgstr "Son deneme sınavına göre {change}"
+msgstr "Önceki deneme sınavına göre {change}"
 
 #. A mock exam's estimated score range, like "450–570 estimated": the range large, the word small after it.
 #: src/mock/mock-result-score.tsx
@@ -8848,12 +8905,12 @@ msgstr "Tüm bölümler tamamlanmadığı için bu oturumun puan tahmini yok."
 #: src/mock/mock-result-speaking.tsx
 msgctxt "O_pcml"
 msgid "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one."
-msgstr "En az bir bölümde yazarak yanıt verdin. Yazılı yanıtlar nasıl konuştuğunu göstermediği için konuşma kısmının puan tahmini yok. Bir dahaki sefere tahmin almak için her bölümde sesli yanıt ver."
+msgstr "En az bir bölümde yazarak cevap verdin. Yazılı cevaplar nasıl konuştuğunu göstermediği için konuşma oturumunun puan tahmini yok. Puan tahmini almak için bir dahaki sefere her bölümü sesli cevapla."
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"
 msgid "A task couldn't be graded, so the speaking part has no estimate."
-msgstr "Bir bölüm değerlendirilemediği için konuşma kısmının puan tahmini yok."
+msgstr "Bir bölüm değerlendirilemediği için konuşma oturumunun puanı tahmin edilemiyor."
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "nKGYED"
@@ -8878,7 +8935,7 @@ msgstr "Tahmini puan, <mono>0</mono> ile <mono>{max}</mono> arasında"
 #: src/mock/mock-result-speaking.tsx
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
-msgstr "En az bir bölümde yanıtını yazdığın için o bölümdeki konuşma becerin puan tahminine dahil edilmedi."
+msgstr "En az bir bölümde yazarak cevap verdin, bu yüzden puan tahmini o bölümde nasıl konuştuğunu hesaba katmıyor."
 
 #: src/mock/mock-result-view.tsx
 msgctxt "2mUitd"
@@ -8902,13 +8959,13 @@ msgctxt "mockReviewPartlyRight"
 msgid "Partly right"
 msgstr "Kısmen doğru"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review.tsx
 msgctxt "mockReviewRight"
 msgid "Right"
 msgstr "Doğru"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review.tsx
 msgctxt "mockReviewWrong"
 msgid "Wrong"
@@ -8973,7 +9030,7 @@ msgstr "Deneme sınavının tarihini değiştir"
 #: src/mock/mock-schedule.tsx
 msgctxt "iFsDVR"
 msgid "Loading"
-msgstr "Yükleniyor"
+msgstr "Yüklüyoruz"
 
 #: src/mock/mock-schedule.tsx
 msgctxt "TaWtjb"
@@ -9006,7 +9063,7 @@ msgstr "Teslim edildi"
 #: src/mock/mock-speaking.tsx
 msgctxt "YaAVNM"
 msgid "Task {number, number} · {time}"
-msgstr "Bölüm {number, number} · {time}"
+msgstr "{number, number}. bölüm · {time}"
 
 #: src/mock/mock-speaking.tsx
 msgctxt "xdlBRi"
@@ -9026,7 +9083,7 @@ msgstr "{count, plural, other {# bölüm tamamlanmadığı için}} bu oturumun t
 #: src/mock/mock-speaking.tsx
 msgctxt "nkxAft"
 msgid "Every task is done. After this, you can't do them again in this mock exam."
-msgstr "Tüm bölümler tamamlandı. Bundan sonra bu deneme sınavında bu bölümleri tekrar yapamazsın."
+msgstr "Tüm bölümler tamamlandı. Teslim ettikten sonra bu deneme sınavındaki bölümleri tekrar yapamazsın."
 
 #: src/mock/mock-speaking.tsx
 msgctxt "JiaScE"
@@ -9036,7 +9093,7 @@ msgstr "Devam et"
 #: src/mock/mock-speaking.tsx
 msgctxt "i9hrw7"
 msgid "Your speaking paper opens as soon as it's ready."
-msgstr "Konuşma sınavı kâğıdın hazır olur olmaz açılır."
+msgstr "Konuşma oturumun hazır olur olmaz açılır."
 
 #: src/mock/mock-speaking.tsx
 msgctxt "VBXPHn"
@@ -9046,7 +9103,7 @@ msgstr "Her bölümde, sınavdaki gibi bir değerlendiriciyle canlı sohbet eder
 #: src/mock/mock-summary-row.tsx
 msgctxt "TyZybQ"
 msgid "Net {score} of {total}"
-msgstr "{score} / {total} net"
+msgstr "Net {score} / {total}"
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"
@@ -9095,7 +9152,7 @@ msgstr "Kısa sürede çok materyal ekledin. Birkaç dakika sonra tekrar dene."
 #: src/onboarding/entry/attach-panel.tsx
 msgctxt "DQywGf"
 msgid "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text."
-msgstr "Bu dosyayı okuyamıyoruz. PDF, fotoğraf, Word, PowerPoint veya metin eklemeyi dene."
+msgstr "Bu dosyayı okuyamıyoruz. PDF, fotoğraf, Word, PowerPoint veya metin dosyası dene."
 
 #: src/onboarding/entry/attach-panel.tsx
 msgctxt "zJMQ2A"
@@ -9166,7 +9223,7 @@ msgstr "Materyalini ekliyoruz…"
 #: src/onboarding/entry/attach-panel.tsx
 msgctxt "4vgz15"
 msgid "Your plan and lessons will use it."
-msgstr "Planında ve derslerinde bu materyali kullanacağız."
+msgstr "Bu materyali planında ve derslerinde kullanacağız."
 
 #. Read by screen readers after the name of an attached file that's gone, so it must be added again.
 #: src/onboarding/entry/attached-chips.tsx
@@ -9273,17 +9330,17 @@ msgstr "Planın, birinin seninle paylaştığı plandan başlıyor."
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "MhhJ4B"
 msgid "Speak {language} for a job interview"
-msgstr "Bir iş görüşmesinde {language} konuş"
+msgstr "İş görüşmesinde {language} konuşmak"
 
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "Zqp_hg"
 msgid "Understand quantum physics"
-msgstr "Kuantum fiziğini anla"
+msgstr "Kuantum fiziğini anlamak"
 
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "PSyWa0"
 msgid "Learn music from scratch"
-msgstr "Sıfırdan müzik öğren"
+msgstr "Sıfırdan müzik öğrenmek"
 
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "_g7xra"
@@ -9321,7 +9378,7 @@ msgstr "Yaklaşık 5 dakikada okuyabileceğin kısa bir açıklama hazırlayaca�
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "dXKhtW"
 msgid "We can't help with this goal"
-msgstr "Bu hedef için yardımcı olamıyoruz"
+msgstr "Bu hedef konusunda yardımcı olamıyoruz"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "Q354iN"
@@ -9346,12 +9403,12 @@ msgstr "Ne öğrenmek istediğini anlayamadık."
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
 msgid "You're on the list. We'll let you know when lessons for playing are ready."
-msgstr "Listedesin. Çalmayı öğrenebileceğin dersler hazır olduğunda sana haber vereceğiz."
+msgstr "Listeye eklendin. Enstrüman çalma dersleri hazır olduğunda sana haber vereceğiz."
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "nOrf4S"
 msgid "Create an account so we can let you know."
-msgstr "Sana haber verebilmemiz için bir hesap oluştur."
+msgstr "Sana haber verebilmemiz için hesap oluştur."
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "iZKwrf"
@@ -9389,7 +9446,7 @@ msgstr "notlarım"
 #: src/onboarding/entry/material-goal.ts
 msgctxt "eblSlT"
 msgid "Prepare for an exam on my material: {titles}"
-msgstr "Materyalimle sınava hazırlanmak: {titles}"
+msgstr "Materyalimle ilgili bir sınava hazırlanmak: {titles}"
 
 #: src/onboarding/entry/material-goal.ts
 msgctxt "s35-fq"
@@ -9399,13 +9456,13 @@ msgstr "Materyalimi anlamak: {titles}"
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "2CSyac"
 msgid "Give a date and we'll plan up to it"
-msgstr "Bir tarih seç, o güne kadarki çalışmanı planlayalım"
+msgstr "Bir tarih belirt, o güne kadarki çalışmanı planlayalım"
 
 #. The learner preparing themselves for an exam.
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "QWGFJl"
 msgid "Prepare for an exam"
-msgstr "Sınava hazırlan"
+msgstr "Sınava hazırlanmak"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "yoct6M"
@@ -9415,7 +9472,7 @@ msgstr "Doğru sırayla kısa dersler"
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "mLa9AZ"
 msgid "Understand this material"
-msgstr "Bu materyali anla"
+msgstr "Bu materyali anlamak"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "wiVam4"
@@ -9445,7 +9502,7 @@ msgstr "Bu soruyu cevaplayamadık. Birazdan tekrar dene."
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "UHHrrX"
 msgid "Create an account to ask about your material."
-msgstr "Materyalin hakkında soru sormak için hesap oluştur."
+msgstr "Materyalinle ilgili soru sormak için hesap oluştur."
 
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "9lyG_H"
@@ -9476,7 +9533,7 @@ msgstr "Materyalini okuyoruz…"
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "LIVM_k"
 msgid "Your question"
-msgstr "Sorun"
+msgstr "Sormak istediğin soru"
 
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "uLIbj1"
@@ -9532,12 +9589,12 @@ msgstr "Yeni hedef başlatma hakkın bitti"
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.1oUkSm"
 msgid "Pause one in your Plan, or subscribe to study more at once."
-msgstr "Planında bir hedefi duraklat ya da aynı anda daha fazla hedef için abone ol."
+msgstr "Plan bölümünde bir hedefi duraklat veya aynı anda daha fazla hedef üzerinde çalışmak için abone ol."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.EreSqP"
 msgid "That's all the goals you can study at once"
-msgstr "Aynı anda bu kadar hedef üzerinde çalışabilirsin"
+msgstr "Aynı anda çalışabileceğin hedef sınırına ulaştın"
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors._8pCzX"
@@ -9557,17 +9614,17 @@ msgstr "Hızlı açıklama hakkın bitti"
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.MKCnRs"
 msgid "This needs a free account."
-msgstr "Bunun için ücretsiz hesap gerekiyor."
+msgstr "Bunun için ücretsiz bir hesap gerekiyor."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.8iLlgO"
 msgid "You're starting goals quickly. Try again in a few minutes."
-msgstr "Peş peşe hedefler başlatıyorsun. Birkaç dakika sonra tekrar dene."
+msgstr "Kısa sürede çok hedefe başladın. Birkaç dakika sonra tekrar dene."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.ib5oUK"
 msgid "No more new goals today without an account."
-msgstr "Hesap açmadan bugün başka bir hedefe başlayamazsın."
+msgstr "Bugün başka bir hedefe başlamak için hesap gerekiyor."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.YYmbyX"
@@ -9582,7 +9639,7 @@ msgstr "Hedefini okuyamadık. Biraz sonra tekrar dene."
 #: src/onboarding/guest-lesson-ending.tsx
 msgctxt "_SKZXL"
 msgid "This is part of"
-msgstr "Bu dersin yer aldığı içerikler"
+msgstr "Bu dersin yer aldığı kurs"
 
 #: src/onboarding/guest-lesson-ending.tsx
 msgctxt "W5Ff78"
@@ -9612,7 +9669,7 @@ msgstr "Tarihleri belli bir plan ve ilk dersini al"
 #: src/onboarding/how-it-works.tsx
 msgctxt "HK3ph8"
 msgid "How it works"
-msgstr "Nasıl işler"
+msgstr "Nasıl işliyor"
 
 #: src/onboarding/library-course-offer.tsx
 msgctxt "UdYIBZ"
@@ -9694,7 +9751,7 @@ msgstr "Planını kaydet, bir dahaki gelişinde de burada olsun."
 #: src/onboarding/start-over-menu.tsx
 msgctxt "kbmC81"
 msgid "Your answers are kept"
-msgstr "Cevapların korunur"
+msgstr "Cevapların saklanır"
 
 #. Skips every remaining question about the learner in this setup.
 #: src/onboarding/start-over-menu.tsx
@@ -9740,7 +9797,7 @@ msgstr "Bu hedef için verdiğin cevaplar silinir ve yeniden bir hedef yazarsın
 #: src/onboarding/steps-flow.tsx
 msgctxt "9RSqMB"
 msgid "{count, plural, one {Choose at least {time} a day for your # goal.} other {Choose at least {time} a day for your # goals.}}"
-msgstr "{count, plural, other {Günde en az {time} seç ki # hedefin için zamanın olsun.}}"
+msgstr "{count, plural, one {# hedefin için günlük çalışma süreni en az {time} olarak seç.} other {# hedefin için günlük çalışma süreni en az {time} olarak seç.}}"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"
@@ -9785,7 +9842,7 @@ msgstr "Bu tarih, ilanla kesinleşene kadar tahminidir."
 #: src/onboarding/steps/date-step.tsx
 msgctxt "V5oclX"
 msgid "Another date"
-msgstr "Başka bir tarih seç"
+msgstr "Başka bir tarih"
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "39WY1F"
@@ -9846,7 +9903,7 @@ msgstr "İyi biliyorum"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "wouTdw"
 msgid "The basics"
-msgstr "Temelleri biliyorum"
+msgstr "Temel bilgiler"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "koLFLL"
@@ -9878,6 +9935,7 @@ msgctxt "47D0tB"
 msgid "Only what's new or hard"
 msgstr "Sadece yeni ya da zor konular"
 
+#. [duration] An approximate amount of time an activity takes, such as about two minutes.
 #: src/onboarding/steps/level-choices.tsx
 #: src/placement-test/use-test-facts.ts
 #: src/writing/writing-start.tsx
@@ -9941,7 +9999,7 @@ msgstr "Planın hazır"
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "O9QcuL"
 msgid "Your plan, from what you told us"
-msgstr "Bize anlattıklarına göre hazırlanan planın"
+msgstr "Anlattıklarına göre hazırladığımız planın"
 
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "hToC0O"
@@ -9951,12 +10009,12 @@ msgstr "Resmî belgeleri okuyoruz"
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "vFV7b5"
 msgid "This plan follows the exam's usual structure while we finish reading its official documents. If they change your plan, you'll decide on Today."
-msgstr "Resmî belgeleri okumayı bitirene kadar bu plan sınavın her zamanki yapısını temel alır. Belgeler planında değişiklik gerektirirse kararı Bugün sayfasında sen verirsin."
+msgstr "Resmî belgeleri okumayı bitirene kadar bu plan sınavın her zamanki yapısını temel alır. Belgeler planında değişiklik gerektirirse Bugün ekranında kararı sen verirsin."
 
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "rxz4rg"
 msgid "We'll see what you know in your first few days"
-msgstr "İlk birkaç gününde neler bildiğini göreceğiz"
+msgstr "İlk birkaç gün içinde neler bildiğini göreceğiz"
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "MwxYjr"
@@ -9976,7 +10034,7 @@ msgstr "Testi daha sonra planından çözebilirsin."
 #: src/onboarding/steps/plan-building.tsx
 msgctxt "JoLgk1"
 msgid "See it whenever you're ready."
-msgstr "Hazır olduğunda planına göz atabilirsin."
+msgstr "Hazır olduğunda planına bakabilirsin."
 
 #: src/onboarding/steps/plan-building.tsx
 msgctxt "WHGo-r"
@@ -9991,7 +10049,7 @@ msgstr "Son bir soru"
 #: src/onboarding/steps/plan-building.tsx
 msgctxt "zCKNAZ"
 msgid "We're choosing what to learn first and fitting it into your days. A new subject can take a minute or two."
-msgstr "Önce neler öğreneceğini seçip gün gün planlıyoruz. Yeni bir konu için bu işlem bir iki dakika sürebilir."
+msgstr "İlk öğreneceklerini seçip çalışma günlerine dağıtıyoruz. Yeni bir konu için bu işlem bir iki dakika sürebilir."
 
 #: src/onboarding/steps/plan-building.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
@@ -10068,7 +10126,7 @@ msgstr "Eski seviyeme dönmek istiyorum"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "Aicr0G"
 msgid "Refresh what I studied"
-msgstr "Öğrendiklerimi tazelemek"
+msgstr "Çalıştığım konuları tekrar etmek"
 
 #. Asks what the learner hopes to get out of learning this subject.
 #: src/onboarding/steps/question-steps.tsx
@@ -10085,7 +10143,7 @@ msgstr "Bunu öğrenmekten beklentin"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
-msgstr "Bu konuda ne kadar bilgin var?"
+msgstr "Şu an ne kadar bilgin var?"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "m-5-7M"
@@ -10095,12 +10153,12 @@ msgstr "Hedefin"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
 msgid "E.g., medicine, 750 points"
-msgstr "Örn. tıp, 500 puan"
+msgstr "Örn. tıp, 750 puan"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "lGos3p"
 msgid "Which course and score are you aiming for?"
-msgstr "Hangi bölümü ve puanı hedefliyorsun?"
+msgstr "Hangi bölümü hedefliyorsun ve kaç puan almak istiyorsun?"
 
 #: src/onboarding/steps/question-steps.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10122,12 +10180,12 @@ msgstr "Örn. 7 puan, 100 puan"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "Y7fjZb"
 msgid "What score do you need?"
-msgstr "Kaç puana ihtiyacın var?"
+msgstr "Kaç puan alman gerekiyor?"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "E10uH8"
 msgid "Tell us a bit more"
-msgstr "Biraz daha anlat"
+msgstr "Bize biraz daha anlat"
 
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "22M_i9"
@@ -10137,7 +10195,7 @@ msgstr "Hangi sınav?"
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "j4_o5O"
 msgid "Why are you learning it?"
-msgstr "Bunu neden öğreniyorsun?"
+msgstr "Bu dili neden öğreniyorsun?"
 
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "GJAhWB"
@@ -10184,7 +10242,7 @@ msgstr "Ne iş yapmak istiyorsun?"
 #: src/onboarding/steps/role-step.tsx
 msgctxt "mHYLmy"
 msgid "What do you do at work?"
-msgstr "Ne iş yapıyorsun?"
+msgstr "İşinde neler yapıyorsun?"
 
 #: src/onboarding/steps/role-step.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10202,7 +10260,7 @@ msgstr "Örn. veri analisti, hemşire"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "bFPvIH"
 msgid "What you do now"
-msgstr "Şu an yaptığın iş"
+msgstr "Şu anki uğraşın"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "sGZqa-"
@@ -10213,7 +10271,7 @@ msgstr "Örn. öğretmen, öğrenci"
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "8UHLr_"
 msgid "Your role"
-msgstr "Mesleğin"
+msgstr "İşteki görevin"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "8wmIea"
@@ -10223,7 +10281,7 @@ msgstr "Örn. hemşire, öğretmen"
 #: src/onboarding/steps/role-step.tsx
 msgctxt "XOYwLV"
 msgid "What you'll use it for"
-msgstr "Kullanım amacın"
+msgstr "Ne için kullanacağın"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "LHVFe7"
@@ -10248,7 +10306,7 @@ msgstr "Bitiş tarihini belirle"
 #: src/onboarding/steps/schedule-step.tsx
 msgctxt "h2ifto"
 msgid "How much time can you study each day?"
-msgstr "Her gün ne kadar süre ders çalışabilirsin?"
+msgstr "Her gün çalışmaya ne kadar zaman ayırabilirsin?"
 
 #. Headline when a screen failed to load. Next to it is a “Try again” button.
 #: src/onboarding/steps/step-parts.tsx
@@ -10260,7 +10318,7 @@ msgstr "Ekran açılamadı"
 #: src/wait/first-lesson-row.tsx
 msgctxt "YXnM-X"
 msgid "Something went wrong on our side."
-msgstr "Bizim tarafımızda bir sorun oluştu."
+msgstr "Bizden kaynaklanan bir sorun oluştu."
 
 #. Small label over the seven weekday marks on Reminders: the days the learner's plan has them study.
 #: src/onboarding/steps/study-week.tsx
@@ -10268,7 +10326,7 @@ msgstr "Bizim tarafımızda bir sorun oluştu."
 #: src/reminders/reminder-schedule.tsx
 msgctxt "RlSFBL"
 msgid "Study days"
-msgstr "Çalıştığın günler"
+msgstr "Çalışma günleri"
 
 #: src/onboarding/steps/subjects-level-step.tsx
 msgctxt "5Imb5S"
@@ -10278,18 +10336,20 @@ msgstr "Planın seçtiğin branşların temel konularını atlar."
 #: src/onboarding/steps/subjects-level-step.tsx
 msgctxt "OpYINI"
 msgid "Which subjects do you already know well?"
-msgstr "Hangi branşları iyi biliyorsun?"
+msgstr "Hangi branşları zaten iyi biliyorsun?"
 
 #: src/onboarding/steps/subjects-level-step.tsx
 msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "İyi bildiğin branşlar"
 
+#. [bare-year-row] An unconfirmed exam date with a bare year number.
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
 msgid "{year}, to be confirmed"
 msgstr "{year}, henüz kesinleşmedi"
 
+#. [formatted-date-row] An unconfirmed exam date with a formatted month and year.
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "B7kOWZ"
 msgid "{date}, to be confirmed"
@@ -10298,7 +10358,7 @@ msgstr "{date}, henüz kesinleşmedi"
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "pXXfy-"
 msgid "This exam is held several times a year. Until you pick one, your plan uses the first."
-msgstr "Bu sınav yılda birkaç kez yapılıyor. Bir tarih seçene kadar planın ilk sınav tarihini esas alır."
+msgstr "Bu sınav yılda birkaç kez yapılır. Birini seçene kadar planın ilk sınav tarihini temel alır."
 
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "I5Nteo"
@@ -10364,7 +10424,7 @@ msgstr "Planın ve derslerin yalnızca bu materyali temel alacak. Kalan dosyalar
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "6hngG4"
 msgid "More goals at once need a subscription"
-msgstr "Aynı anda daha fazla hedef üzerinde çalışmak için abonelik gerekiyor"
+msgstr "Aynı anda daha fazla hedef için abonelik gerekiyor"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "0f32R8"
@@ -10430,12 +10490,18 @@ msgstr "Sınav ülkesi"
 #: src/onboarding/understood/use-schedule-row.ts
 msgctxt "0l2vvH"
 msgid "When you study"
-msgstr "Çalışma zamanın"
+msgstr "Çalışma saatin"
+
+#. [language-label] Label for the language the learner wants to study.
+#: src/onboarding/understood/use-understood-rows.ts
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "Dil"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "A3FR2N"
 msgid "You speak"
-msgstr "Konuştuğun diller"
+msgstr "Konuştuğun dil"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "GQ5B1n"
@@ -10445,7 +10511,7 @@ msgstr "Hedef puan"
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "onDfe_"
 msgid "Course"
-msgstr "Bölüm"
+msgstr "Kurs"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "I1G7Ma"
@@ -10455,7 +10521,7 @@ msgstr "Nerede: {institution}"
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "ujaB7H"
 msgid "Where"
-msgstr "Nerede"
+msgstr "Okul"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "AkCxS_"
@@ -10546,32 +10612,32 @@ msgstr "Tüm değişiklikleri gör"
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "oGZanC"
 msgid "{count, plural, one {You'll study # fewer lesson before your exam.} other {You'll study # fewer lessons before your exam.}}"
-msgstr "{count, plural, other {Sınavından önce # ders daha az çalışacaksın.}}"
+msgstr "{count, plural, one {Sınavından önce çalışacağın ders sayısı # azalıyor.} other {Sınavından önce çalışacağın ders sayısı # azalıyor.}}"
 
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "hWUm8T"
 msgid "{count, plural, one {You'll study # fewer lesson before your end date.} other {You'll study # fewer lessons before your end date.}}"
-msgstr "{count, plural, other {Bitiş tarihinden önce # ders daha az çalışacaksın.}}"
+msgstr "{count, plural, one {Bitiş tarihinden önce çalışacağın ders sayısı # azalıyor.} other {Bitiş tarihinden önce çalışacağın ders sayısı # azalıyor.}}"
 
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "owOJN0"
 msgid "{count, plural, one {You'll study # fewer lesson.} other {You'll study # fewer lessons.}}"
-msgstr "{count, plural, other {# ders daha az çalışacaksın.}}"
+msgstr "{count, plural, one {Çalışacağın ders sayısı # azalıyor.} other {Çalışacağın ders sayısı # azalıyor.}}"
 
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "jLX-HE"
 msgid "{count, plural, one {You'll study # more lesson before your exam.} other {You'll study # more lessons before your exam.}}"
-msgstr "{count, plural, other {Sınavından önce # ders daha fazla çalışacaksın.}}"
+msgstr "{count, plural, one {Sınavından önce çalışacağın ders sayısı # artıyor.} other {Sınavından önce çalışacağın ders sayısı # artıyor.}}"
 
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "cHhwpw"
 msgid "{count, plural, one {You'll study # more lesson before your end date.} other {You'll study # more lessons before your end date.}}"
-msgstr "{count, plural, other {Bitiş tarihinden önce # ders daha fazla çalışacaksın.}}"
+msgstr "{count, plural, one {Bitiş tarihinden önce çalışacağın ders sayısı # artıyor.} other {Bitiş tarihinden önce çalışacağın ders sayısı # artıyor.}}"
 
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "V266cw"
 msgid "{count, plural, one {You'll study # more lesson.} other {You'll study # more lessons.}}"
-msgstr "{count, plural, other {# ders daha fazla çalışacaksın.}}"
+msgstr "{count, plural, one {# ders daha çalışıyorsun.} other {# ders daha çalışıyorsun.}}"
 
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "9VnIZh"
@@ -10587,7 +10653,7 @@ msgstr "{count, plural, other {{topics} planına eklenecek.}}"
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "fW_YDZ"
 msgid "Your plan will end on {after} instead of {before}."
-msgstr "Planın {after} tarihinde bitecek, {before} tarihinde değil."
+msgstr "Planının bitiş tarihi {after} olarak değişiyor (önceki tarih: {before})."
 
 #. {after} and {before} are a month and year, like "May 2027", or a year, like "2031".
 #: src/plan-diff/use-change-consequence.ts
@@ -10599,19 +10665,19 @@ msgstr "Planın {before} yerine {after} civarında sona erecek."
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "AVlXD0"
 msgid "{phase} will end on {after} instead of {before}."
-msgstr "{phase} aşaması {after} tarihinde bitecek, {before} tarihinde değil."
+msgstr "{phase} aşaması {before} yerine {after} tarihinde bitiyor."
 
 #. {date} is a weekday and day, like "Monday, May 5".
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "k2rsUl"
 msgid "Your next mock exam will be on {date}."
-msgstr "Bir sonraki deneme sınavın {date} tarihinde olacak."
+msgstr "Bir sonraki deneme sınavın {date} tarihine alınıyor."
 
 #. {day} is a weekday, like "Monday".
 #: src/plan-diff/use-change-consequence.ts
 msgctxt "doCZva"
 msgid "Your mock exams will be on {day}."
-msgstr "Deneme sınavların {day} günleri olacak."
+msgstr "Deneme sınavların {day} günleri yapılıyor."
 
 #. {day} is a weekday, like "Monday".
 #: src/plan-diff/use-change-consequence.ts
@@ -10637,7 +10703,7 @@ msgstr "{count, plural, other {# daha az}}"
 #: src/today/today-fold-row.tsx
 msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {# daha fazla}}"
+msgstr "{count, plural, one {# daha} other {# daha}}"
 
 #: src/plan-diff/use-change-rows.ts
 msgctxt "2gZdB5"
@@ -10657,17 +10723,17 @@ msgstr "Bitiş tarihi {date} olduğunda sığar"
 #: src/plan-diff/use-change-rows.ts
 msgctxt "Yv-EZa"
 msgid "Plan ends"
-msgstr "Planın bitişi"
+msgstr "Planın bitiş tarihi"
 
 #: src/plan-diff/use-change-rows.ts
 msgctxt "awd0Xk"
 msgid "{name} ends"
-msgstr "{name} bitişi"
+msgstr "{name} bitiş tarihi"
 
 #: src/plan-diff/use-change-rows.ts
 msgctxt "-pTI25"
 msgid "{name} starts"
-msgstr "{name} başlangıcı"
+msgstr "{name} başlangıç tarihi"
 
 #: src/plan-diff/use-change-rows.ts
 msgctxt "2A9FaL"
@@ -10692,7 +10758,7 @@ msgstr "{date} tarihinde tekrar"
 #: src/plan-diff/use-change-rows.ts
 msgctxt "LcFFqV"
 msgid "New lessons start"
-msgstr "Yeni derslerin başlangıcı"
+msgstr "Yeni derslerin başlangıç tarihi"
 
 #: src/plan/daily-time-value.tsx
 msgctxt "xqyYxG"
@@ -10712,7 +10778,7 @@ msgstr "{group}: Hangilerini seçeceksin?"
 #: src/plan/exam-choice-question.tsx
 msgctxt "gDpw0U"
 msgid "{group}: which one will you take?"
-msgstr "{group}: hangisine gireceksin?"
+msgstr "{group}: Hangisini seçeceksin?"
 
 #: src/plan/notice-day.tsx
 msgctxt "tI8qvu"
@@ -10727,8 +10793,9 @@ msgstr "Resmî sınav tarihi {date}. Bu tarihi kullanalım mı?"
 #: src/plan/notice-day.tsx
 msgctxt "78R32n"
 msgid "No exam date in {month}"
-msgstr "{month} ayında sınav tarihi yok"
+msgstr "{month} için sınav tarihi yok"
 
+#. [date-button] Button that chooses the suggested exam date.
 #: src/plan/notice-day.tsx
 msgctxt "wMxWx9"
 msgid "Use {date}"
@@ -10742,7 +10809,7 @@ msgstr "Yeni kelimeler"
 #: src/plan/plan-activities.tsx
 msgctxt "p2OROv"
 msgid "What you practice"
-msgstr "Neler çalışacaksın"
+msgstr "Yapacağın alıştırmalar"
 
 #. Choice to study a prerequisite with all its lessons.
 #: src/plan/plan-bases-choices.tsx
@@ -10776,6 +10843,12 @@ msgstr "Tüm ön bilgiler"
 msgctxt "vtSOPA"
 msgid "{name} (studied)"
 msgstr "{name} (çalışıldı)"
+
+#. [prerequisite-status] A prerequisite the learner has already studied.
+#: src/plan/plan-bases-choices.tsx
+msgctxt "studiedPrerequisite"
+msgid "Studied"
+msgstr "Çalışıldı"
 
 #: src/plan/plan-bases-choices.tsx
 msgctxt "fQZLRH"
@@ -10861,7 +10934,7 @@ msgctxt "3VeTk-"
 msgid "{month} for now. Pick the day when you know it."
 msgstr "Şimdilik {month}. Gün belli olunca seç."
 
-#. A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”).
+#. [end-date-label] A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”).
 #: src/plan/plan-date.tsx
 msgctxt "planFinishRow"
 msgid "Finish"
@@ -10887,7 +10960,7 @@ msgstr "Plana ekle"
 #: src/plan/plan-fit-suggestion.tsx
 msgctxt "ylM0GM"
 msgid "{count, plural, one {You have time for # more lesson} other {You have time for # more lessons}}"
-msgstr "{count, plural, other {# ders daha için zamanın var}}"
+msgstr "{count, plural, one {# ders daha çalışacak zamanın var} other {# ders daha çalışacak zamanın var}}"
 
 #: src/plan/plan-fit-suggestion.tsx
 #: src/plan/use-operation-question.ts
@@ -10948,7 +11021,7 @@ msgstr "Yalnızca {part}"
 #: src/plan/plan-focus.tsx
 msgctxt "chooseFocusSubjectsManually"
 msgid "Or choose them yourself"
-msgstr "Ya da branşları kendin seç"
+msgstr "Ya da kendin seç"
 
 #: src/plan/plan-focus.tsx
 msgctxt "JLgN5q"
@@ -10963,7 +11036,7 @@ msgstr "Odağı kaldır"
 #: src/plan/plan-focus.tsx
 msgctxt "vCf1zw"
 msgid "Where to focus"
-msgstr "Odaklanılacak konular"
+msgstr "Odaklanacağın alanlar"
 
 #: src/plan/plan-focus.tsx
 msgctxt "gUh9a6"
@@ -11018,7 +11091,7 @@ msgstr "Bitiş tarihini kaldır"
 #: src/plan/plan-past-date-suggestion.tsx
 msgctxt "hZ68v2"
 msgid "Keep studying, or archive this goal?"
-msgstr "Çalışmaya devam etmek mi, yoksa bu hedefi arşivlemek mi istersin?"
+msgstr "Çalışmaya devam etmek mi istersin, yoksa bu hedefi arşivlemek mi?"
 
 #: src/plan/plan-past-date-suggestion.tsx
 msgctxt "PpW8Dz"
@@ -11109,22 +11182,22 @@ msgstr "{count, plural, other {# dersin kaldı. Çalışmaya devam etmek mi iste
 #: src/plan/plan-status-label.tsx
 msgctxt "kWj6AT"
 msgid "{count, plural, one {Your exam date has passed with # lesson left.} other {Your exam date has passed with # lessons left.}}"
-msgstr "{count, plural, other {Sınav tarihin geçti ve # dersin kaldı.}}"
+msgstr "{count, plural, one {Sınav tarihin geçti, geriye # ders kaldı.} other {Sınav tarihin geçti, geriye # ders kaldı.}}"
 
 #: src/plan/plan-status-label.tsx
 msgctxt "tMCWfy"
 msgid "Your exam date has passed"
-msgstr "Sınav tarihin geçti"
+msgstr "Hedef tarih geçti"
 
 #: src/plan/plan-status-label.tsx
 msgctxt "EedEYt"
 msgid "{count, plural, one {Your end date has passed with # lesson left.} other {Your end date has passed with # lessons left.}}"
-msgstr "{count, plural, other {Bitiş tarihin geçti ve # dersin kaldı.}}"
+msgstr "{count, plural, one {Bitiş tarihin geçti, geriye # ders kaldı.} other {Bitiş tarihin geçti, geriye # ders kaldı.}}"
 
 #: src/plan/plan-status-label.tsx
 msgctxt "pOhULo"
 msgid "Your end date has passed"
-msgstr "Bitiş tarihin geçti"
+msgstr "Hedef tarih geçti"
 
 #: src/plan/plan-suggestion-context.tsx
 #: src/plan/plan-suggestion.tsx
@@ -11198,7 +11271,7 @@ msgstr "Cihazın"
 #: src/plan/plan-tool-sheet.tsx
 msgctxt "FwBrsg"
 msgid "Your plan updates as soon as it's ready."
-msgstr "Planın hazır olur olmaz güncellenir."
+msgstr "Ders hazır olur olmaz planın güncellenir."
 
 #: src/plan/plan-tool-sheet.tsx
 msgctxt "g1qapO"
@@ -11223,13 +11296,14 @@ msgstr "Önce kurulum dersi"
 #: src/plan/plan-tools.tsx
 msgctxt "cja58y"
 msgid "Examples only"
-msgstr "Yalnızca örnekler"
+msgstr "Yalnızca örneklerle"
 
 #: src/plan/plan-tools.tsx
 msgctxt "1F736y"
 msgid "Needed to practice"
 msgstr "Pratik yapmak için gerekli"
 
+#. [plan-label] Marks a tool or study material as optional in the learning plan.
 #: src/plan/plan-tools.tsx
 #: src/syllabus/use-extra-label.ts
 msgctxt "InWqys"
@@ -11265,7 +11339,7 @@ msgstr "{count, plural, other {İleride # araç daha: {tools}}}"
 #: src/plan/plan-tools.tsx
 msgctxt "z1Z_Hg"
 msgid "You'll use"
-msgstr "Kullanacağın araçlar"
+msgstr "Kullanacakların"
 
 #: src/plan/study-everything.tsx
 msgctxt "WCKfwD"
@@ -11285,7 +11359,7 @@ msgstr "Bitiş tarihi olmadan planındaki her şeyi çalış."
 #: src/plan/study-everything.tsx
 msgctxt "x7ZSzV"
 msgid "Every part of your goal, with no end date."
-msgstr "Bitiş tarihi olmadan hedefindeki tüm konulara çalışırsın."
+msgstr "Planın, bitiş tarihi olmadan hedefinin tamamını kapsar."
 
 #: src/plan/use-bases-texts.ts
 msgctxt "c28kAC"
@@ -11331,7 +11405,7 @@ msgstr "Tamam. Bugünkü derslerin de değişti."
 #: src/plan/use-change-sentence.ts
 msgctxt "jcVQPK"
 msgid "Done. The change starts on your next study day."
-msgstr "Tamamlandı. Değişiklik bir sonraki çalışma gününde başlayacak."
+msgstr "Tamamlandı. Değişiklik bir sonraki çalışma gününde başlar."
 
 #: src/plan/use-change-sentence.ts
 msgctxt "r84WhO"
@@ -11394,7 +11468,7 @@ msgstr "Planından {subjects} çıkarılsın mı?"
 #: src/plan/use-operation-question.ts
 msgctxt "pFDR2w"
 msgid "Add {subjects} back to your plan?"
-msgstr "Planına {subjects} yeniden eklensin mi?"
+msgstr "{subjects} planına yeniden eklensin mi?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "pATZcK"
@@ -11455,22 +11529,22 @@ msgstr "Planını sınav tarihinde bitirelim mi?"
 #: src/plan/use-operation-question.ts
 msgctxt "9Lad6A"
 msgid "More practice?"
-msgstr "Daha fazla alıştırma mı?"
+msgstr "Daha fazla pratik ister misin?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "bq8SzH"
 msgid "More explanation?"
-msgstr "Daha fazla açıklama mı?"
+msgstr "Daha fazla açıklama ister misin?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "1O6Vbq"
 msgid "Harder lessons?"
-msgstr "Daha zor dersler mi?"
+msgstr "Dersler daha zor olsun mu?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "74YmjL"
 msgid "Easier lessons?"
-msgstr "Daha kolay dersler mi?"
+msgstr "Dersler daha kolay olsun mu?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "gsoC3D"
@@ -11480,12 +11554,12 @@ msgstr "Her zamanki zorluk düzeyine dönelim mi?"
 #: src/plan/use-operation-question.ts
 msgctxt "QuhpKB"
 msgid "Take {activities} out of your lessons?"
-msgstr "Derslerinden {activities} çıkarılsın mı?"
+msgstr "{activities} etkinlikleri derslerinden çıkarılsın mı?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "hXKB4p"
 msgid "Bring {activities} back to your lessons?"
-msgstr "Derslerine {activities} yeniden eklensin mi?"
+msgstr "{activities} derslerine yeniden eklensin mi?"
 
 #: src/plan/use-operation-question.ts
 msgctxt "JcSj1Q"
@@ -11522,17 +11596,17 @@ msgstr "Süreye uyan dersleri ekleyelim mi?"
 #: src/plan/use-operation-statement.ts
 msgctxt "lhP9Vj"
 msgid "Harder lessons from now on."
-msgstr "Bundan sonra daha zor dersler."
+msgstr "Bundan sonra dersler daha zor."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "HiqeC5"
 msgid "Easier lessons from now on."
-msgstr "Bundan sonra daha kolay dersler."
+msgstr "Bundan sonra dersler daha kolay."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "z8OoV5"
 msgid "Lessons at the usual difficulty from now on."
-msgstr "Bundan sonra dersler her zamanki zorlukta olur."
+msgstr "Dersler artık normal zorlukta."
 
 #. In the "notice" form the document is the exam's public notice (Brazil's "edital"); otherwise it is an official guide.
 #: src/plan/use-operation-statement.ts
@@ -11553,7 +11627,7 @@ msgstr "Odağın: {subjects}."
 #: src/plan/use-operation-statement.ts
 msgctxt "eEjhoj"
 msgid "Your plan has no focus."
-msgstr "Planında odak alanı yok."
+msgstr "Planın hiçbir branşa öncelik vermiyor."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "izZeA3"
@@ -11625,7 +11699,7 @@ msgstr "{days}: günde {time}"
 #: src/plan/use-operation-statement.ts
 msgctxt "nybPwt"
 msgid "A lighter week from {date}, at half the time."
-msgstr "{date} tarihinden itibaren bir hafta boyunca çalışma süren yarıya iniyor."
+msgstr "{date} tarihinden itibaren bir haftalığına çalışma süren yarıya iner."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "acLp-D"
@@ -11695,7 +11769,7 @@ msgstr "Planına dersler eklendi."
 #: src/plan/use-operation-statement.ts
 msgctxt "zC0937"
 msgid "Your phase dates moved."
-msgstr "Planındaki aşamaların tarihleri değişti."
+msgstr "Aşamalarının bitiş tarihleri değişti."
 
 #: src/plan/use-operation-statement.ts
 msgctxt "ydxIUz"
@@ -11715,7 +11789,7 @@ msgstr "{group}: {subject}."
 #: src/plan/use-phase-dates-sentence.ts
 msgctxt "5B12nE"
 msgid "Move your phase dates later?"
-msgstr "Aşama tarihlerini ileri alalım mı?"
+msgstr "Aşamaların bitiş tarihleri ertelensin mi?"
 
 #: src/plan/use-phase-dates-sentence.ts
 msgctxt "hMsz2_"
@@ -11735,7 +11809,7 @@ msgstr "Böylece o aşamadaki dersleri bitirecek zamanın olur."
 #: src/plan/use-phase-dates-sentence.ts
 msgctxt "ZVhIKc"
 msgid "Move your phase dates off rest days?"
-msgstr "Aşama tarihlerini dinlenme günleri dışına alalım mı?"
+msgstr "Aşamalar dinlenme günleri dışında bitsin mi?"
 
 #: src/plan/use-phase-dates-sentence.ts
 msgctxt "aaz24-"
@@ -11750,12 +11824,12 @@ msgstr "{day} günü çalışmıyorsun."
 #: src/plan/use-phase-dates-sentence.ts
 msgctxt "DdoYN0"
 msgid "Move your phase dates?"
-msgstr "Aşama tarihlerini değiştirelim mi?"
+msgstr "Aşamaların bitiş tarihleri değişsin mi?"
 
 #: src/plan/use-phase-name.ts
 msgctxt "planPhases.0LvMLZ"
 msgid "Phase {number, number}"
-msgstr "Aşama {number, number}"
+msgstr "{number, number}. aşama"
 
 #: src/plan/use-phase-name.ts
 msgctxt "planPhases.6RRX7X"
@@ -11767,10 +11841,11 @@ msgctxt "planPhases.PFt14a"
 msgid "Fill the gaps"
 msgstr "Eksikleri tamamlama"
 
+#. [noun] Names the practice phase of the plan.
 #: src/plan/use-phase-name.ts
 msgctxt "planPhases.KV-O0y"
 msgid "Practice"
-msgstr "Pratik"
+msgstr "Alıştırma"
 
 #: src/plan/use-phase-name.ts
 msgctxt "planPhases.QyaAtA"
@@ -11805,7 +11880,7 @@ msgstr "Bağlantı kopyalandı"
 #: src/plan/use-short-list.ts
 msgctxt "WeWUAR"
 msgid "{names} and {count, number} more"
-msgstr "{names} ve {count, number} ders daha"
+msgstr "{names} ve {count, number} tane daha"
 
 #: src/plan/use-short-plan.ts
 msgctxt "s9_mXG"
@@ -11840,12 +11915,12 @@ msgstr "Hafif tekrar"
 #: src/plan/use-short-plan.ts
 msgctxt "OjUkiP"
 msgid "Day {day, number} of {days, number}"
-msgstr "{day, number}. gün (toplam {days, number} gün)"
+msgstr "{day, number}. gün / {days, number}"
 
 #: src/plan/use-short-plan.ts
 msgctxt "oqn6dA"
 msgid "Days {first, number} to {last, number} of {days, number}"
-msgstr "{first, number}–{last, number}. günler (toplam {days, number} gün)"
+msgstr "{first, number}–{last, number}. günler / {days, number}"
 
 #: src/plan/use-skipped-lessons-sentences.ts
 msgctxt "KUuKmG"
@@ -11887,9 +11962,9 @@ msgstr "Kaçırdığın günleri telafi etmek için planın değiştirildi."
 #: src/plan/use-system-change-sentence.ts
 msgctxt "gU3R5_"
 msgid "Your plan changed to match the time your lessons take."
-msgstr "Planın derslerinin süresine göre değiştirildi."
+msgstr "Planın derslerinin ne kadar sürdüğüne göre ayarlandı."
 
-#. One day's plan change: {skipped} says the lessons it skipped, {back} the topics that came back.
+#. [joined-parts] One day's plan change: {skipped} says the lessons it skipped, {back} the topics that came back.
 #: src/plan/use-system-change-sentence.ts
 msgctxt "uMtUNQ"
 msgid "{skipped} {back}"
@@ -11898,7 +11973,7 @@ msgstr "{skipped} {back}"
 #: src/plan/use-system-change-sentence.ts
 msgctxt "KjtC18"
 msgid "Your test answers changed your plan."
-msgstr "Testte verdiğin cevaplar planını değiştirdi."
+msgstr "Testteki cevapların planını değiştirdi."
 
 #: src/plan/use-system-name.ts
 msgctxt "JcZHkZ"
@@ -11950,7 +12025,7 @@ msgstr "Nelerin değişeceğini gör"
 #: src/plan/use-tool-sentence.ts
 msgctxt "MYXHu2"
 msgid "A lesson to set up {tools} on {device} comes before you need it."
-msgstr "{tools} kullanmaya başlamadan önce {device} üzerinde kurulum yapmayı bir derste öğrenirsin."
+msgstr "İhtiyaç duymadan önce {tools} için {device} üzerinde kurulum yapmayı anlatan bir ders alırsın."
 
 #: src/plan/use-tool-sentence.ts
 msgctxt "mO_dm5"
@@ -11980,17 +12055,17 @@ msgstr "Her hafta"
 #: src/plan/written-cadence.tsx
 msgctxt "XN8aC-"
 msgid "Writing practice every other week from now on."
-msgstr "Yazma pratiği artık iki haftada bir."
+msgstr "Yazma alıştırmaları artık iki haftada bir."
 
 #: src/plan/written-cadence.tsx
 msgctxt "NCZM_0"
 msgid "Writing practice only in the final weeks from now on."
-msgstr "Yazma pratiği artık yalnızca son haftalarda."
+msgstr "Yazma alıştırmaları artık yalnızca son haftalarda."
 
 #: src/plan/written-cadence.tsx
 msgctxt "nik_-i"
 msgid "Writing practice every week from now on."
-msgstr "Yazma pratiği artık her hafta."
+msgstr "Yazma alıştırmaları artık her hafta."
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -12015,7 +12090,7 @@ msgstr "Kullanım verilerini paylaş"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "BV0cQk"
 msgid "Your day"
-msgstr "Günün"
+msgstr "Günlük hayatın"
 
 #. A group of questions about the learner's hobbies and interests.
 #: src/profile-questions/about-you-names.tsx
@@ -12036,7 +12111,7 @@ msgstr "Uygulamalar ve araçlar"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "OjkF5k"
 msgid "What you've studied"
-msgstr "Eğitim geçmişin"
+msgstr "Eğitim aldığın alanlar"
 
 #. What the learner likes to watch.
 #: src/profile-questions/about-you-names.tsx
@@ -12169,7 +12244,7 @@ msgstr "Örn. Dune, The Economist"
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "C-CYSP"
 msgid "Anything else you're into? (optional)"
-msgstr "Başka nelere ilgi duyuyorsun? (isteğe bağlı)"
+msgstr "İlgini çeken başka neler var? (isteğe bağlı)"
 
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "DXGCS2"
@@ -12221,7 +12296,7 @@ msgstr "{tool} öğesini kaldır"
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "XnRQI7"
 msgid "What do you do now?"
-msgstr "Şu anda ne iş yapıyorsun?"
+msgstr "Şu sıralar ne yapıyorsun?"
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "lxu-IX"
@@ -12283,7 +12358,7 @@ msgstr "Sana nasıl hitap edelim?"
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "_gt9hJ"
 msgid "We use this to pick examples you'll care about."
-msgstr "Bu bilgiyle ilgini çekecek örnekler seçiyoruz."
+msgstr "Buna göre ilgini çekecek örnekler seçiyoruz."
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "bofvjf"
@@ -12304,17 +12379,17 @@ msgstr "İsteğe bağlı. İçeriği ihtiyaçlarına göre uyarlamak için seçt
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "FfWAhT"
 msgid "Pick anything that helps."
-msgstr "Sana yardımcı olan her şeyi seç."
+msgstr "Sana yardımcı olanları seç."
 
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "_UlXsX"
 msgid "What should we know?"
-msgstr "Neleri bilmemizi istersin?"
+msgstr "Bilmemiz gereken neler var?"
 
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "9q8VFC"
 msgid "Something else that helps"
-msgstr "İşine yarayan başka bir şey ekle"
+msgstr "Yardımcı olan başka bir şey"
 
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "tYICNi"
@@ -12349,12 +12424,12 @@ msgstr "{current, number} / {total, number}"
 #: src/questions/item-set-stimulus.tsx
 msgctxt "_pDdit"
 msgid "Question {position, number} of {count, number} on this recording"
-msgstr "Bu ses kaydıyla ilgili {position, number}. soru, toplam {count, number} soru"
+msgstr "Bu kayıtla ilgili soru {position, number} / {count, number}"
 
 #: src/questions/item-set-stimulus.tsx
 msgctxt "jfgUl2"
 msgid "Question {position, number} of {count, number} on this case"
-msgstr "Bu vakayla ilgili {position, number}. soru, toplam {count, number} soru"
+msgstr "Bu vakayla ilgili soru {position, number} / {count, number}"
 
 #: src/questions/item-set-stimulus.tsx
 msgctxt "R6ohrT"
@@ -12364,12 +12439,12 @@ msgstr "Bu haritadaki soru: {position, number} / {count, number}"
 #: src/questions/item-set-stimulus.tsx
 msgctxt "GN0N5F"
 msgid "Question {position, number} of {count, number} on this chart"
-msgstr "Bu grafikle ilgili {position, number}. soru, toplam {count, number} soru"
+msgstr "Bu grafikle ilgili soru {position, number} / {count, number}"
 
 #: src/questions/item-set-stimulus.tsx
 msgctxt "Lx7Oq0"
 msgid "Question {position, number} of {count, number} on this text"
-msgstr "Bu metinle ilgili {position, number}. soru, toplam {count, number} soru"
+msgstr "Bu metinle ilgili soru {position, number} / {count, number}"
 
 #: src/questions/item-set-stimulus.tsx
 msgctxt "737oWL"
@@ -12449,13 +12524,13 @@ msgstr "Testi geçince atlanacaklar"
 #: src/questions/test-out-preparing.tsx
 msgctxt "2L2enW"
 msgid "A few questions on this chapter. Do well, and your plan skips what you already know."
-msgstr "Bu üniteyle ilgili birkaç soru. Soruları iyi yanıtlarsan planın zaten bildiğin konuları planından çıkarır."
+msgstr "Bu üniteden birkaç soru. İyi yaparsan planın zaten bildiğin konuları atlar."
 
 #: src/questions/test-out-preparing.tsx
 #: src/today/today-focus-test.tsx
 msgctxt "SKxNcp"
 msgid "Start the test"
-msgstr "Testi başlat"
+msgstr "Teste başla"
 
 #: src/questions/test-out-preparing.tsx
 msgctxt "gb32bG"
@@ -12465,7 +12540,7 @@ msgstr "Bu üniteyle ilgili birkaç soru hazırlıyoruz. Sorular hazır olduğun
 #: src/questions/test-out-run.tsx
 msgctxt "1ovpGI"
 msgid "The chapter stays in your plan, and your answers help it start at the right level."
-msgstr "Ünite planında kalıyor ve cevapların doğru seviyeden başlamasına yardımcı oluyor."
+msgstr "Ünite planında kalıyor ve cevapların sana uygun seviyeden başlamasına yardımcı oluyor."
 
 #. The learner passed this chapter's test. "It" is the chapter.
 #: src/questions/test-out-run.tsx
@@ -12481,7 +12556,7 @@ msgstr "Testi geçtin"
 #: src/questions/test-out-run.tsx
 msgctxt "ABnCBH"
 msgid "Not yet, and that's fine"
-msgstr "Henüz değil, sorun yok"
+msgstr "Henüz olmadı, sorun değil"
 
 #: src/questions/use-true-false-labels.ts
 msgctxt "L-_WP4"
@@ -12575,7 +12650,7 @@ msgstr "Belge yükle"
 #: src/research/upload-request-card.tsx
 msgctxt "nkJxS3"
 msgid "Upload the official text or guide you study from so your lessons follow it."
-msgstr "Derslerini çalıştığın kaynağa göre hazırlayabilmemiz için resmî metni veya kılavuzu yükle."
+msgstr "Derslerini ona göre hazırlamamız için çalıştığın resmî metni veya kılavuzu yükle."
 
 #: src/research/upload-request-card.tsx
 msgctxt "0u6qIA"
@@ -12610,7 +12685,7 @@ msgstr "{document, select, notice {Resmî ilanı bulamadık} other {Resmî kıla
 #: src/research/upload-request-card.tsx
 msgctxt "osDDWB"
 msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
-msgstr "Teşekkürler. Şimdi belgeyi okuyoruz, planın birkaç dakika içinde güncellenecek."
+msgstr "Teşekkürler. Belgeyi şimdi okuyoruz, planın birkaç dakika içinde güncellenecek."
 
 #: src/research/upload-request-card.tsx
 msgctxt "n1aLEA"
@@ -12700,13 +12775,13 @@ msgctxt "WIPDp7"
 msgid "vector {base}"
 msgstr "{base} vektörü"
 
-#. Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.
+#. [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "lessonSavedTitle"
 msgid "Saved {title}"
 msgstr "{title} kaydedildi"
 
-#. Says the lesson is saved to do again later: the bookmark's state.
+#. [item-status] Says the lesson is saved to do again later: the bookmark's state.
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "lessonSaved"
 msgid "Saved"
@@ -12801,7 +12876,7 @@ msgctxt "4Wktrz"
 msgid "Your lesson is ready"
 msgstr "Dersin hazır"
 
-#. {title} is the name of one of the day's challenges, such as "The Trickster", never a course.
+#. [challenge-button] {title} is the name of one of the day's challenges, such as "The Trickster", never a course.
 #: src/session/next-stop-wait.tsx
 msgctxt "RBw4AC"
 msgid "Start {title}"
@@ -12843,11 +12918,13 @@ msgctxt "nFVuBO"
 msgid "Chart"
 msgstr "Grafik"
 
+#. [question-material] Label for the map that accompanies a question.
 #: src/session/question-block/block-aside.tsx
 msgctxt "zuqMfZ"
 msgid "Map"
 msgstr "Harita"
 
+#. [reading-passage] Label for the passage that accompanies a question.
 #: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
 msgid "Text"
@@ -12886,7 +12963,7 @@ msgstr "Zaten bildiklerini kontrol ediyoruz"
 #: src/session/question-block/placement-note.tsx
 msgctxt "0z8Wa1"
 msgid "Not today"
-msgstr "Bugün atla"
+msgstr "Bugünlük atla"
 
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"
@@ -12901,7 +12978,7 @@ msgstr "Bu soruyu daha önce cevapladın."
 #: src/session/question-block/question-feedback.tsx
 msgctxt "ZnZgUJ"
 msgid "How to solve it"
-msgstr "Çözüm yolu"
+msgstr "Çözüm adımları"
 
 #: src/session/question-block/question-feedback.tsx
 msgctxt "KlS5Yh"
@@ -12911,7 +12988,7 @@ msgstr "Senin çözüm adımın"
 #: src/session/question-block/quoted-source.tsx
 msgctxt "cLxgIi"
 msgid "Past exam question · {source}"
-msgstr "Çıkmış soru · {source}"
+msgstr "Çıkmış sınav sorusu · {source}"
 
 #: src/session/question-block/swipe-score.tsx
 msgctxt "jgqLSK"
@@ -12926,12 +13003,12 @@ msgstr "{count, plural, =0 {# yanlış} other {# yanlış}}"
 #: src/session/question-block/swipe-score.tsx
 msgctxt "HLAWU9"
 msgid "net {net}"
-msgstr "net {net}"
+msgstr "{net} net"
 
 #: src/session/question-block/swipe-score.tsx
 msgctxt "ICrWm9"
 msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "Bir yanlış cevap bir doğru cevabı götürür. Emin değil misin? Boş bırak."
+msgstr "Bir yanlış bir doğruyu götürür. Emin değil misin? Boş bırak."
 
 #: src/session/review-intro.tsx
 msgctxt "6UUFQv"
@@ -12941,7 +13018,7 @@ msgstr "Planın bildiğin konuları atlasın diye kısa bir test."
 #: src/session/review-intro.tsx
 msgctxt "iAdLZt"
 msgid "Questions on what you studied before, so it stays with you."
-msgstr "Daha önce çalıştığın konuları unutmaman için sorular."
+msgstr "Öğrendiklerini unutmaman için daha önce çalıştığın konulardan sorular."
 
 #: src/session/review-intro.tsx
 msgctxt "ZbeKq5"
@@ -12993,6 +13070,7 @@ msgctxt "_Jliky"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}} · more as you go"
 msgstr "{completed, plural, =0 {# / {total} tamamlandı} other {# / {total} tamamlandı}} · ilerledikçe yenileri eklenir"
 
+#. [session-progress] Number of completed steps out of the total for today’s study session.
 #: src/session/session-header.tsx
 msgctxt "Qv3p-N"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}}"
@@ -13142,12 +13220,24 @@ msgstr "Bu yazma çalışmasını bugünlük atla"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
-msgstr "Bugün için plana geri ekle"
+msgstr "Bugün için geri ekle"
+
+#. [readiness-summary] The learner’s readiness for the exam in the session summary.
+#: src/session/summary/day-screens.tsx
+msgctxt "Kus9gk"
+msgid "Preparation"
+msgstr "Hazırlık"
 
 #: src/session/summary/day-screens.tsx
 msgctxt "sIMS7i"
 msgid "Progress"
 msgstr "İlerleme"
+
+#. [duration-caption] Under a duration such as "14 min": how long the learner studied today.
+#: src/session/summary/day-screens.tsx
+msgctxt "F8phHs"
+msgid "studied"
+msgstr "çalışıldı"
 
 #: src/session/summary/day-screens.tsx
 #: src/today/today-heading.tsx
@@ -13155,7 +13245,7 @@ msgctxt "zVkOWC"
 msgid "Done for today"
 msgstr "Bugünlük tamamlandı"
 
-#. After an up arrow, under the goal's progress: how many percentage points today added.
+#. [progress-gain] After an up arrow, under the goal's progress: how many percentage points today added.
 #: src/session/summary/day-screens.tsx
 msgctxt "blgaPT"
 msgid "{points} today"
@@ -13169,7 +13259,7 @@ msgstr "Şimdilik bu kadar"
 #: src/session/summary/summary-actions.tsx
 msgctxt "0gmQJH"
 msgid "See mistakes"
-msgstr "Yanlışlarını gör"
+msgstr "Yanlışları gör"
 
 #: src/session/summary/summary-steps.tsx
 msgctxt "Hlc1zt"
@@ -13249,13 +13339,13 @@ msgctxt "kjsfD5"
 msgid "Practice: {subject}"
 msgstr "Alıştırma: {subject}"
 
-#. One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2".
+#. [block-label] One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2".
 #: src/session/use-block-copy.ts
 msgctxt "5-NTPa"
 msgid "Practice {number, number}"
 msgstr "Alıştırma {number, number}"
 
-#. A block of the day's practice questions, when it's the day's only one
+#. [noun] A block of the day's practice questions, when it's the day's only one
 #: src/session/use-block-copy.ts
 msgctxt "practiceBlock.KV-O0y"
 msgid "Practice"
@@ -13269,28 +13359,30 @@ msgstr "{count, plural, other {En çok zorlandığın konulardan # soru}}"
 #: src/session/use-block-copy.ts
 msgctxt "JIVhM1"
 msgid "{count, plural, one {# question} other {# questions}} · {titles}"
-msgstr "{count, plural, other {# soru}} · {titles}"
+msgstr "{count, plural, other {# soru}} · {titles}"
 
 #: src/session/use-block-copy.ts
 msgctxt "BeE-47"
 msgid "Short lesson before the rematch"
-msgstr "Tekrar denemeden önce kısa bir ders"
+msgstr "Rövanştan önce kısa bir ders"
 
 #: src/session/use-block-copy.ts
 msgctxt "RosIKi"
 msgid "{count, plural, one {# question on every topic} other {# questions on every topic}}"
-msgstr "{count, plural, other {Tüm konulardan # soru}}"
+msgstr "{count, plural, one {Tüm konuları kapsayan # soru} other {Tüm konuları kapsayan # soru}}"
 
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.PJivSX"
 msgid "Lesson"
 msgstr "Ders"
 
+#. [noun] Title or type label for a review activity.
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.R-J5ox"
 msgid "Review"
 msgstr "Tekrar"
 
+#. [noun] Names the practice kind of study step.
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.KV-O0y"
 msgid "Practice"
@@ -13326,11 +13418,12 @@ msgctxt "stepKinds.Z9Sg5E"
 msgid "Mind maps"
 msgstr "Zihin haritaları"
 
+#. [noun] Names a review activity.
 #: src/session/use-review-title.ts
 #: src/today/today-weekly.tsx
 msgctxt "R-J5ox"
 msgid "Review"
-msgstr "Tekrar yap"
+msgstr "Tekrar"
 
 #. Read by screen readers right after a goal's name. {variety} is the language and country the learner chose, such as “Spanish (Argentina)”.
 #: src/shell/goal-mark.tsx
@@ -13341,7 +13434,7 @@ msgstr ", {variety}"
 #: src/shell/goal-menu-row.tsx
 msgctxt "goalSwitcher.J0jAqm"
 msgid "Pause a goal to start it"
-msgstr "Başlamak için başka bir hedefi duraklat"
+msgstr "Bu hedefe başlamak için başka bir hedefi duraklat"
 
 #. A short status, not a button, under a goal a guest typed and can't start yet. Creating a free account lets them start it; tapping the row opens sign-up.
 #: src/shell/goal-menu-row.tsx
@@ -13364,6 +13457,7 @@ msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
 msgstr "Tamamlandı"
 
+#. [goal-tag] Status beside a paused goal in the goal picker.
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.C2iTEH"
 msgid "Paused"
@@ -13441,7 +13535,7 @@ msgstr "{goal} için yer aç"
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.4nd7tj"
 msgid "That's as many goals as you can study at once. Pause one to start this one."
-msgstr "Aynı anda çalışabileceğin hedef sayısına ulaştın. Bu hedefe başlamak için birini duraklat."
+msgstr "Aynı anda en fazla bu kadar hedef üzerinde çalışabilirsin. Bu hedefe başlamak için birini duraklat."
 
 #. Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.
 #: src/shell/make-room-sheet.tsx
@@ -13618,7 +13712,13 @@ msgstr "Sorular · {exam}"
 #: src/syllabus/subject-aside.tsx
 msgctxt "_7RyZo"
 msgid "Next date"
-msgstr "Sonraki tarih"
+msgstr "Sonraki çalışma günü"
+
+#. [lesson-count-label] Labels how many lessons the learner skipped by testing out.
+#: src/syllabus/subject-aside.tsx
+msgctxt "skippedLessonsLabel"
+msgid "Skipped"
+msgstr "Atlandı"
 
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
@@ -13667,7 +13767,7 @@ msgstr "Sorularda istenenler"
 #: src/syllabus/subject-matrix.tsx
 msgctxt "p-qIho"
 msgid "See all {count, number}"
-msgstr "{count, number} başlığın tümünü gör"
+msgstr "Tümünü gör ({count, number})"
 
 #: src/syllabus/subject-more.tsx
 msgctxt "GnLmWB"
@@ -13711,7 +13811,7 @@ msgstr "Bu modül planında yok. Önce diğer modüllere yer veriliyor."
 #: src/syllabus/subject-not-planned.tsx
 msgctxt "ydjRGM"
 msgid "This subject isn't in your plan. Other subjects come first."
-msgstr "Bu konu planında yok. Önce diğer konulara yer veriliyor."
+msgstr "Bu branş planında yok. Önce diğer branşlara yer veriliyor."
 
 #. On a module's page, on a plan that isn't for an exam: no lesson of the plan teaches this module yet.
 #: src/syllabus/subject-not-planned.tsx
@@ -13783,9 +13883,9 @@ msgstr ", çalışılacak"
 #: src/syllabus/subject-topics.tsx
 msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
-msgstr "{total, plural, other {{done, number} / # konu çalışıldı}}"
+msgstr "{total, plural, one {# konudan {done, number} tanesi çalışıldı} other {# konudan {done, number} tanesi çalışıldı}}"
 
-#. The number of questions in an exam's written test.
+#. [assessment-count] The number of questions in an exam's written test.
 #: src/syllabus/subject-write-bar.tsx
 msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
@@ -13819,18 +13919,18 @@ msgstr "Dil hataları"
 #: src/writing/writing-text.tsx
 msgctxt "VXgrSB"
 msgid "{count, plural, one {# error} other {# errors}}"
-msgstr "{count, plural, one {# hata} other {# tane hata}}"
+msgstr "{count, plural, one {# hata} other {# hata}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "AFTxeG"
 msgid "{count, plural, one {# line} other {# lines}}"
-msgstr "{count, plural, one {# satır} other {# tane satır}}"
+msgstr "{count, plural, one {# satır} other {# satır}}"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
 msgctxt "gPyDLV"
 msgid "{count, plural, one {about # line} other {about # lines}}"
-msgstr "{count, plural, one {yaklaşık # satır} other {yaklaşık # tane satır}}"
+msgstr "{count, plural, one {yaklaşık # satır} other {yaklaşık # satır}}"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-editor.tsx
@@ -13848,7 +13948,7 @@ msgstr "{complete} / {total} ölçüt tamamlandı"
 #: src/syllabus/subject-written-score.tsx
 msgctxt "a0Vmlb"
 msgid "{count, plural, one {# version} other {# versions}}"
-msgstr "{count, plural, one {# sürüm} other {# tane sürüm}}"
+msgstr "{count, plural, one {# sürüm} other {# sürüm}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "5m07cc"
@@ -13906,7 +14006,7 @@ msgstr "Planında yok · bu modülü sen çıkardın"
 #: src/syllabus/topic-note.tsx
 msgctxt "kIKTnm"
 msgid "Not in your plan · you took this subject out"
-msgstr "Planında yok · bu branşı plandan çıkardın"
+msgstr "Planında yok · bu branşı plandan çıkardın"
 
 #: src/syllabus/topic-note.tsx
 msgctxt "VPnXIm"
@@ -13921,15 +14021,15 @@ msgstr "Atlandı · temel bilgileri zaten biliyorsun"
 #: src/syllabus/topic-note.tsx
 msgctxt "QGcMHn"
 msgid "Skipped · your choice"
-msgstr "Atlandı · senin tercihin"
+msgstr "Atlandı · senin seçimin"
 
 #. Why a topic, subject or step on the path isn't in the learner's plan: their study time goes to other topics first. Starts with the same words as "Not in your plan · you took this subject out".
 #: src/syllabus/topic-note.tsx
 msgctxt "drQU7C"
 msgid "Not in your plan · other topics come first"
-msgstr "Planında yok · önce diğer konular geliyor"
+msgstr "Planında yok · önce diğer konular geliyor"
 
-#. On a topic's row in the plan: its lessons aren't ready yet.
+#. [topic-status] On a topic's row in the plan: its lessons aren't ready yet.
 #: src/syllabus/topic-note.tsx
 msgctxt "topicNotReady"
 msgid "Not ready yet"
@@ -13999,6 +14099,7 @@ msgctxt "FAEHQ7"
 msgid "Your next lessons"
 msgstr "Sıradaki derslerin"
 
+#. [upcoming-lessons] Status while upcoming lessons are still being prepared.
 #: src/today/today-coming-lessons.tsx
 #: src/today/today-segment-popover.tsx
 #: src/topic-outline/use-far-topic-line.ts
@@ -14006,6 +14107,7 @@ msgctxt "5CkyMG"
 msgid "Not ready yet"
 msgstr "Henüz hazır değil"
 
+#. [session-progress] Number of completed steps out of the total for today’s study session.
 #: src/today/today-day-progress.tsx
 msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
@@ -14020,7 +14122,7 @@ msgstr "{time} çalıştın"
 #: src/today/today-day-progress.tsx
 msgctxt "OFFVnK"
 msgid "A shorter day"
-msgstr "Daha kısa bir çalışma günü"
+msgstr "Daha kısa bir gün"
 
 #: src/today/today-day-progress.tsx
 msgctxt "73UHV8"
@@ -14045,7 +14147,7 @@ msgstr "Planını tamamladın."
 #: src/today/today-day-status.tsx
 msgctxt "brhjJ2"
 msgid "You're all caught up."
-msgstr "Planın yolunda."
+msgstr "Şimdilik her şey tamam."
 
 #: src/today/today-earlier-lessons.tsx
 msgctxt "JMtLiG"
@@ -14115,6 +14217,7 @@ msgctxt "44Z30Y"
 msgid "Noted. You can take the test from your plan."
 msgstr "Tamam. Testi planından çözebilirsin."
 
+#. [fold-row] Counts additional lessons already in today's list that are hidden until the row is expanded.
 #: src/today/today-fold-row.tsx
 msgctxt "AHBKOX"
 msgid "{count, plural, one {# more lesson} other {# more lessons}}"
@@ -14206,7 +14309,7 @@ msgstr "Planından çıkarılanlar: {names}"
 #: src/today/today-plan-change.tsx
 msgctxt "Rvj-oy"
 msgid "Next suggestion"
-msgstr "Sonraki öneriye geç"
+msgstr "Sonraki öneri"
 
 #. Says the plan already changed by itself. In the "notice" form the document is the exam's public notice (Brazil's "edital"); otherwise it is an official guide.
 #: src/today/today-notice-followed.tsx
@@ -14232,7 +14335,7 @@ msgstr "{goal} planını hazırlıyoruz"
 #: src/today/today-preparing.tsx
 msgctxt "Xu-pMI"
 msgid "It takes a minute or two. Your first day opens here as soon as it's ready."
-msgstr "Bir iki dakika sürer. İlk günün hazır olur olmaz burada açılacak."
+msgstr "Bir iki dakika sürer. İlk çalışma günün hazır olur olmaz burada açılır."
 
 #: src/today/today-screen.tsx
 #: src/today/today-shell.tsx
@@ -14278,13 +14381,14 @@ msgstr "Çalıştığın konuları unutmadan önce hatırlatır."
 #: src/today/today-segment-popover.tsx
 msgctxt "G-gCWb"
 msgid "{answered, number} of {count, plural, one {# question} other {# questions}}"
-msgstr "{answered, number} / {count, plural, other {#}}"
+msgstr "{count, plural, one {{answered, number} / # soru} other {{answered, number} / # soru}}"
 
 #: src/today/today-segment-popover.tsx
 msgctxt "ZR3dAX"
 msgid "Locked until more free lessons come back"
 msgstr "Daha fazla ücretsiz ders yeniden açılana kadar kilitli"
 
+#. [session-step-count] Number of steps the learner has completed in today’s session.
 #: src/today/today-session-card.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
@@ -14329,7 +14433,7 @@ msgstr "Cevapla"
 #: src/today/today-suggested-goal.tsx
 msgctxt "Ie2Ije"
 msgid "Build a plan in 1 minute."
-msgstr "1 dakikada planını oluştur."
+msgstr "1 dakikada bir plan oluştur."
 
 #. Read after a writing block's title on Today when the learner has a draft saved, as in “Write the 30-line question, draft saved”.
 #: src/today/today-title-marks.tsx
@@ -14382,7 +14486,7 @@ msgstr "Çalışılmadı"
 #: src/today/today-weekly.tsx
 msgctxt "bJtf06"
 msgid "review"
-msgstr "tekrar"
+msgstr "genel tekrar"
 
 #: src/today/today-weekly.tsx
 msgctxt "VNs9hR"
@@ -14523,7 +14627,7 @@ msgstr "Şimdilik bu kadar."
 #: src/wait/wait-screen.tsx
 msgctxt "e4FgxF"
 msgid "Next guess"
-msgstr "Sıradakini tahmin et"
+msgstr "Sıradaki tahmin"
 
 #: src/wait/wait-status.tsx
 msgctxt "YgBrpA"
@@ -14538,7 +14642,7 @@ msgstr "İlk dersini hazırlıyoruz: <lesson>{title}</lesson>"
 #: src/week/logbook-sections.tsx
 msgctxt "H2q9r9"
 msgid "{count, plural, =0 {# days studied} one {# day studied} other {# days studied}}"
-msgstr "{count, plural, =0 {# gün çalıştın} other {# gün çalıştın}}"
+msgstr "{count, plural, =0 {# gün çalışıldı} other {# gün çalışıldı}}"
 
 #: src/week/logbook-sections.tsx
 msgctxt "E0UW5r"
@@ -14563,25 +14667,25 @@ msgstr "İlk haftalık özetin bu pazar gelecek"
 #: src/week/logbook-sections.tsx
 msgctxt "hmIcw1"
 msgid "You finished {name}"
-msgstr "{name} tamamlandı."
+msgstr "Tamamladın: {name}"
 
 #: src/week/logbook-sections.tsx
 msgctxt "uJ3xDF"
 msgid "You finished {name}."
-msgstr "{name} tamamlandı."
+msgstr "{name} aşamasını bitirdin."
 
 #: src/week/logbook-sections.tsx
 msgctxt "Cm3HO1"
 msgid "Every week starts fresh."
 msgstr "Her hafta yeni bir başlangıç."
 
-#. Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
+#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
 #: src/week/logbook-sections.tsx
 msgctxt "oXgNDY"
 msgid "{time} more"
 msgstr "{time} daha"
 
-#. Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
+#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
 #: src/week/logbook-sections.tsx
 msgctxt "_DUZki"
 msgid "{count, number} more"
@@ -14823,7 +14927,7 @@ msgstr "{date} tarihinde tekrar deneyebilirsin: bugün başka puanlama yapılmay
 #: src/writing/writing-next-step.tsx
 msgctxt "BQrBD9"
 msgid "Nothing left to work on"
-msgstr "Üzerinde çalışılacak bir şey kalmadı"
+msgstr "Geliştirilecek bir şey kalmadı"
 
 #: src/writing/writing-next-step.tsx
 msgctxt "xpK1rU"
@@ -14853,7 +14957,7 @@ msgstr "Yazılı sınavı geçmek için gereken en düşük puan oranı: {share}
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
 msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, one {En çok # satır} other {En fazla # satır}}"
+msgstr "{lines, plural, one {En fazla # satır} other {En fazla # satır}}"
 
 #: src/writing/writing-question.tsx
 msgctxt "wHT3hs"
@@ -15057,6 +15161,7 @@ msgctxt "9GNJHe"
 msgid "You wrote “{quote}” ({kind})"
 msgstr "“{quote}” yazdın ({kind})"
 
+#. [writing-prompt] The essay prompt.
 #: src/writing/writing-write-screen.tsx
 msgctxt "kgOBET"
 msgid "Question"

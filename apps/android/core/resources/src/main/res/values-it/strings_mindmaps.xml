@@ -4,7 +4,7 @@
   "mindmaps_alt": "084e40e16ec2d1ecb04751769b8acddcb09b9992c4892fb89c9aedbfea61a26a",
   "mindmaps_alt_chapter": "d70d70c51a75bb3032a8cd1f0dd951a731addba878f4fa9e43d514e485088441",
   "mindmaps_alt_sentence": "fbeed92c8a0cc83e3184cf9e7be23c1d26383698d01121512449bcd22eb586d8",
-  "mindmaps_as_text": "a2bc4e1f330557ff9a641f98bf32fcf983e2b315c5f543c4f47444c5785bc5bf",
+  "mindmaps_as_text": "2489ca2e6710497acbfb80d9e358d5856ba0190d25ce45ff2ed41cde4a9d27a6",
   "mindmaps_as_text_note": "9608cdb9faa6bb5a166a483548fd262cc99104cfb0c8214307de776582de90b7",
   "mindmaps_being_made": "d856b461d54da7036f395958aee0683f87f702c9e709287aa3e0c9960510b916",
   "mindmaps_chapter_count": "03a0e78adcd0c0b03312cf5bb80f11a86f0c74cec18ca2c18ffb42c6d55c5195",
@@ -16,7 +16,7 @@
   "mindmaps_create": "02356afb9241419c59c24ccde5a83aeaa74555a1888d0ab5dca1fb6dc9d844fb",
   "mindmaps_create_all": "104c7184662a4af3057cb8a384c605818115f059fb64444f9765b61d062a9aef",
   "mindmaps_create_spoken": "a688858d13b80dfd5374873132dbf190563e831a1f634cbaa543e3c5d07c61b4",
-  "mindmaps_done": "f1ddf0b750362eec51c0d1123cc4a970073fed29ced5bfb397e780abc9940cdf",
+  "mindmaps_done": "91acda49b6f9f0284c0bcc21c94d97870c0d39c74fc69d07e39e591c0176f775",
   "mindmaps_download": "44effd12bf91c1e81c935513a42ccb5a8a891f5d183d2ceb403c6963cc9b33f4",
   "mindmaps_drawing": "b9f985aa5ccf9adfd345d3bc74f59a91a694ed428fb003f0ffe153b26d5f5e9c",
   "mindmaps_drawing_wait": "7785b3b72de423c434dd3f532a6a4649ddfa83f3386eb536b410dc034786e6ba",
@@ -29,21 +29,21 @@
   "mindmaps_left_today": "0fc49e972d88623985ffd4a26a6bba47ec3176c137e71a34fae12928c609fc9d",
   "mindmaps_lesson_map": "88620630a4d8ceba570e2730b580733a9297afbaffd32069de2ac2255b45e635",
   "mindmaps_lesson_maps": "0710dd9208960ee90f74d8125ad64ffdfa6a86f993d7e01fde6a1c6455c2a621",
-  "mindmaps_lessons_count_free": "9c07c22a07f5435b87080ec5197c2638779132200220e996f54a75131e51bc80",
+  "mindmaps_lessons_count_free": "a3481468ba405b0f2747cb3c88a601f42e10a2fc842bdb9c33ab804bbe9e7a2e",
   "mindmaps_lessons_empty": "a775c073ea2b57a8597681e1f5d34180b7a58e9c37040b719cb80c15693cd6ae",
   "mindmaps_lessons_first_free": "f196f32ebbee946c325f983260604a724ef66c7dbfe7e03bd3b642c3fd419af1",
   "mindmaps_lessons_first_plus": "d658881b46e8b1fc4348f99b880d438137ea9bf17d3fe17047e3da3063b3271e",
   "mindmaps_lessons_to_write": "23c4a3ae2e9cd78d502425ad65fe01b7649db927a7da51a0c9034303835d7e3d",
   "mindmaps_map_gone": "2186eb2a8754fe7ac3c3bb18a4e6add9a1eb48a89ad2cfa23e3dd3ce87745199",
   "mindmaps_next": "e55ed37e8d5df70359e6dfebdfac50ceb41cb1b3b04b178b990f6c54ec326818",
-  "mindmaps_no_longer_available": "184bd1839584148077ded5a4de0f4a92c1911428ca48ef946ba4ea267574429a",
+  "mindmaps_no_longer_available": "79074a572ce823d4c9cdb8fc4ef5e5011d0b5ba7b3ba01dfa6ec3b557907a515",
   "mindmaps_open": "ee01b9ee97095621ec9bcfde5b38788023eed481c2f7670dcb7579c0aaa0a313",
   "mindmaps_open_chapter": "e4b221c0e036ef0d51d7d8d8a3889b36e45f2e3ae5de9c994542cc12d2d58649",
   "mindmaps_open_lesson": "719c1abd7a8262e0400093a292678c155d5a230cccad0923fc4880f6878dfa10",
   "mindmaps_open_spoken": "db714919066545a026aed731aafa99a7b4ad439c4a8f15cc0ea6a0c0c0082db2",
   "mindmaps_options": "3260260805fc749532959947b57ad1338a6f4caadc9afc0d89996d9acd3012a3",
   "mindmaps_other_chapters": "40d272548d481be53c245a1bb068eb6ad13f229f464731808d814e1916d655ef",
-  "mindmaps_previous": "d88bf22a87c9b4f564128850e071d3716c50dbef77df1fae68819d2a316476ec",
+  "mindmaps_previous": "27123de9afd189ff418ca64e7536938ccdc6f6e2340fc3fccb59e4fa985c9f69",
   "mindmaps_ready": "c1468b226423ee4a633779b0a25650600b6fb66e01012eeeadad86bb720fdb3e",
   "mindmaps_remove": "436ff8dbd38dde5b204ad490c226f783a5eb483486e422edcf62f305ea3b31fb",
   "mindmaps_remove_map_failed": "98b69e03e47ee1aea67cf62fdfdadec78e8b71410893b16377b9230a760f01ba",
@@ -51,7 +51,7 @@
   "mindmaps_review_empty": "4db9ccc0b99f3b7773f65552b79247daeb31d2319c90eb10a466b4beb4c43e66",
   "mindmaps_review_offer": "bae9499c885aa075645ecdb2c9cf0114b98c27b0721c570ab8118e37a2042e93",
   "mindmaps_review_progress": "794a7b0778f0177c7d3e872d811392fdc4c00c258d5099af2d6d2ccf32940ea9",
-  "mindmaps_row_description_finish": "50be52bf7dfb5f490b2d4cc40e0c99e4fa0e5302b040daf662e56dc6d2d01406",
+  "mindmaps_row_description_finish": "2f521f73af943fe3ac9c379b4ba87bc4576090e672d1fadbf77d1225f6aac770",
   "mindmaps_row_title": "16a68241507345d1bb983cb4d5495d1e5fa59d5cc4a1be7e67bf679d77a056a6",
   "mindmaps_save": "a8bb93ddd45668ef393c8e1291a365b42f6fc1c12c22da3e62cf5434719ca49e",
   "mindmaps_save_failed": "300c61c42fec2140d272edae34adf5e35862073a51148963f5a1c45b1cb5e55c",
@@ -63,7 +63,7 @@
   "mindmaps_saved_state": "a5f8de03642847e5f2344dacd5278dcca9bac6c51e55bde3b4405a800d6a72e3",
   "mindmaps_show_all": "341619c9803ccbacc80c96de1e37b9065eed08fc48355c75347cb5d80068cd09",
   "mindmaps_shown_as": "8e27ad76f92c74f09e4f4e929be9de2a3a84c15d3e5765f3054124d1c1deb2cb",
-  "mindmaps_shown_as_text": "ba143b0eb3b1e38678d89d7e10296e9352e7b8a0c34d340d19c31572c32447f2",
+  "mindmaps_shown_as_text": "2adcd11bdf82c83d1e20c4da3666df1cc3c253179f2cb9067b02daec9c5e4fee",
   "mindmaps_shown_map": "f2f87aa1a4b7fce33582c63b2943393ce893d03535a0af2f8d7d025b4aeff5f5",
   "mindmaps_shown_text": "91e53cd46dce0a71377aaf58ccb9ff1d65585e1463e5ad2564e9df64ff017408",
   "mindmaps_start_from_first": "40d635d9f39c202bbf6679bce58fed7ec8850cefcd1b4ed4b7634565fbedc2bf",
@@ -75,7 +75,7 @@
   "mindmaps_try_again": "e63d74359e3e366524e831f35b404fecc1b896cfa6c0c653a6aebeb0cbc239f7",
   "mindmaps_try_again_spoken": "9df32b5d819518435c6e76ff1ab3b6f5bb9926d3742effa28e76aade6c9f00db",
   "mindmaps_unreachable": "7c50f2d8da0b7d7b231cc36795722d72e917a131bf2bda09faabb2f5f380bdaf",
-  "mindmaps_unsave": "e4966dc61520e5db7b199d7adde044413cf8070f34fd4ce8c8dce2d0bf14101b",
+  "mindmaps_unsave": "d5ef3fe78eca39c759bb6d36ff2e41e533239682215c3d6d9c3ee8b0fecc3f85",
   "mindmaps_viewer_hint": "aa5155ace7fee3b73978213408bece61f5149b9ef0cba4078debeca087c6c8e3",
   "mindmaps_writing_lessons": "8700fe5941296b026a713c2a0835eba34dcd1989a4bdb11aec7c72dbedd0d3d2",
   "mindmaps_writing_lessons_wait": "651a7f7964f09dbf5e33d420ba60447cd8bc2f7f96d6383bed849f962f40e7b5",
@@ -111,11 +111,11 @@
     <string name="mindmaps_alt_chapter">Mappa mentale: %1$s</string>
     <string name="mindmaps_alt">Mappa mentale: %1$s. %2$s</string>
     <string name="mindmaps_alt_sentence">Mappa mentale: %1$s %2$s</string>
-    <string name="mindmaps_as_text">Leggi il testo</string>
+    <string name="mindmaps_as_text">In formato testo</string>
     <string name="mindmaps_row_title">Mappa mentale</string>
     <!-- Under a finished chapter's name at a lesson's end. -->
-    <string name="mindmaps_row_description_finish">Una mappa mentale dei concetti principali</string>
-    <string name="mindmaps_shown_as_text">In formato testuale</string>
+    <string name="mindmaps_row_description_finish">Una mappa mentale delle idee principali</string>
+    <string name="mindmaps_shown_as_text">In formato testo</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
         <item quantity="one">Prima prepariamo %1$s lezione e la conteggiamo tra le tue lezioni gratuite.</item>
@@ -134,7 +134,7 @@
         <item quantity="many">%1$s lezioni da preparare</item>
         <item quantity="other">%1$s lezioni da preparare</item>
     </plurals>
-    <string name="mindmaps_lessons_count_free">Creare mappe conta tra le tue lezioni gratuite.</string>
+    <string name="mindmaps_lessons_count_free">Creare mappe rientra nel limite delle lezioni gratuite.</string>
     <string name="mindmaps_writing_lessons">Stiamo preparando le lezioni, poi la mappa mentale…</string>
     <string name="mindmaps_writing_lessons_wait">Ci vuole qualche minuto. Puoi uscire: la ritroverai qui.</string>
     <string name="mindmaps_drawing">Stiamo disegnando la mappa mentale…</string>
@@ -171,7 +171,7 @@
     <string name="mindmaps_tab_chapters">Mappe dei capitoli</string>
     <!-- A tab's name: the small mind maps of single lessons, grouped by chapter. -->
     <string name="mindmaps_tab_lessons">Mappe delle lezioni</string>
-    <!-- A tab's name: the list of mind maps the learner saved. -->
+    <!-- [saved-tab] A tab's name: the list of mind maps the learner saved. -->
     <string name="mindmaps_tab_saved">Salvate</string>
     <!-- What screen readers say for a tab: its name and how many maps it holds. -->
     <plurals name="mindmaps_tab_spoken">
@@ -193,7 +193,8 @@
     <string name="mindmaps_show_all">Mostra tutte e %1$s</string>
     <string name="mindmaps_lessons_empty">Non ci sono ancora mappe delle lezioni. Ne trovi una alla fine di ogni lezione.</string>
     <string name="mindmaps_saved_empty">Non hai ancora salvato nulla. Tocca il segnalibro su una mappa per conservarla qui.</string>
-    <string name="mindmaps_no_longer_available">Non più disponibile</string>
+    <string name="mindmaps_no_longer_available">Non più disponibili</string>
+    <!-- [unsave] Removes a saved map that can't open anymore. -->
     <string name="mindmaps_remove">Rimuovi</string>
     <!-- What screen readers say for Remove, naming the map. -->
     <string name="mindmaps_remove_spoken">Rimuovi %1$s dalle mappe salvate</string>
@@ -216,20 +217,22 @@
         <item quantity="other">%1$d capitoli senza mappa</item>
     </plurals>
     <string name="mindmaps_save">Salva</string>
-    <!-- A mind map the learner saved: the Save button's state, and a mark on its row. -->
+    <!-- [map-status] A mind map the learner saved: the Save button's state, and a mark on its row. -->
     <string name="mindmaps_saved_state">Salvata</string>
     <string name="mindmaps_save_named">Salva %1$s</string>
-    <!-- Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
+    <!-- [map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved. -->
     <string name="mindmaps_saved_named">Salvata %1$s</string>
     <!-- Removes a map from the saved ones, from a row's menu. -->
-    <string name="mindmaps_unsave">Rimuovi dalle mappe salvate</string>
+    <string name="mindmaps_unsave">Rimuovi dai salvati</string>
     <string name="mindmaps_save_map_failed">Non abbiamo potuto salvare questa mappa. Riprova.</string>
     <string name="mindmaps_remove_map_failed">Non siamo riusciti a rimuovere questa mappa. Riprova.</string>
     <!-- The study screen's menu of other ways to go. -->
     <string name="mindmaps_options">Altre opzioni</string>
-    <string name="mindmaps_previous">Torna indietro</string>
+    <string name="mindmaps_previous">Indietro</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="mindmaps_next">Avanti</string>
-    <string name="mindmaps_done">Fatto</string>
+    <!-- [button] Closes the maps being studied after the last one. -->
+    <string name="mindmaps_done">Fine</string>
     <string name="mindmaps_start_from_first">Riparti dalla prima mappa</string>
     <string name="mindmaps_open_chapter">Apri il capitolo</string>
     <string name="mindmaps_open_lesson">Apri la lezione</string>
@@ -237,7 +240,9 @@
     <string name="mindmaps_zoom">Ingrandisci</string>
     <string name="mindmaps_map_gone">Questa mappa non è più disponibile.</string>
     <string name="mindmaps_shown_as">Mostra la mappa come</string>
+    <!-- [display-mode] The study screen's switch: shows a map as a diagram. -->
     <string name="mindmaps_shown_map">Mappa</string>
+    <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Testo</string>
     <string name="mindmaps_zoom_hint">Tocca la mappa per ingrandirla</string>
 </resources>

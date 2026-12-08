@@ -19,7 +19,7 @@ msgstr "Trascina un vertice"
 #: src/activities/_components/activity-badge.tsx
 msgctxt "EXpTKi"
 msgid "Ear training"
-msgstr "Allena l’orecchio"
+msgstr "Allenamento dell’orecchio"
 
 #. A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count.
 #: src/activities/_components/activity-badge.tsx
@@ -65,7 +65,7 @@ msgstr "La tua stima è vicina al valore reale."
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "PHGIKA"
 msgid "Your guess is off by {difference}."
-msgstr "La tua stima si discosta dal valore reale di {difference}."
+msgstr "La tua stima si discosta di {difference} dal valore reale."
 
 #: src/activities/_components/activity-guess-comparison.tsx
 msgctxt "8W-avc"
@@ -103,8 +103,9 @@ msgctxt "09XKt8"
 msgid "Your guess: {value}"
 msgstr "La tua stima: {value}"
 
+#. [slider-label] Names the control the learner uses to enter a numerical estimate.
 #: src/activities/_components/activity-guess-scale.tsx
-msgctxt "ihtBFm"
+msgctxt "numericalGuessLabel"
 msgid "Your guess"
 msgstr "La tua stima"
 
@@ -317,12 +318,12 @@ msgstr "Insieme fanno {total}."
 #: src/activities/area-model/area-model-grid.tsx
 msgctxt "TU390E"
 msgid "Split across the width"
-msgstr "Dividi lungo la larghezza"
+msgstr "Divisione della larghezza"
 
 #: src/activities/area-model/area-model-grid.tsx
 msgctxt "SsDv5j"
 msgid "Split across the height"
-msgstr "Dividi lungo l’altezza"
+msgstr "Divisione dell’altezza"
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "6Sj2lN"
@@ -368,7 +369,7 @@ msgstr "Ragionamento"
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "T_sgLI"
 msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "La tua argomentazione è pronta. Controllala o rimuovi una parte per modificarla."
+msgstr "La tua argomentazione è pronta. Controllala o togli una parte per modificarla."
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "Ezea5B"
@@ -428,22 +429,22 @@ msgstr "I piatti sono in equilibrio."
 #: src/activities/balance/balance-activity.tsx
 msgctxt "rThoLk"
 msgid "The right pan is heavier."
-msgstr "Il piatto destro è più pesante."
+msgstr "Il piatto destro pesa di più."
 
 #: src/activities/balance/balance-activity.tsx
 msgctxt "W-KN6c"
 msgid "The left pan is heavier."
-msgstr "Il piatto sinistro è più pesante."
+msgstr "Il piatto sinistro pesa di più."
 
 #: src/activities/balance/balance-controls.tsx
 msgctxt "pRG68u"
 msgid "Take off the left side: {object}"
-msgstr "Togli dal lato sinistro: {object}"
+msgstr "Togli dal piatto sinistro: {object}"
 
 #: src/activities/balance/balance-controls.tsx
 msgctxt "25Rxqx"
 msgid "Take off the right side: {object}"
-msgstr "Togli dal lato destro: {object}"
+msgstr "Togli dal piatto destro: {object}"
 
 #: src/activities/balance/balance-controls.tsx
 msgctxt "USdP8A"
@@ -480,7 +481,7 @@ msgstr "Fatto:"
 #: src/activities/balance/balance-steps.tsx
 msgctxt "SDH7T9"
 msgid "Next:"
-msgstr "Poi:"
+msgstr "Prossimo:"
 
 #: src/activities/balance/balance-steps.tsx
 msgctxt "kmBasd"
@@ -495,7 +496,7 @@ msgstr "Scegli la prossima mossa"
 #: src/activities/before-after/before-after-activity.tsx
 msgctxt "yZD_N2"
 msgid "Show after: {label}"
-msgstr "Mostra com’è dopo: {label}"
+msgstr "Mostra il dopo: {label}"
 
 #: src/activities/before-after/before-after-activity.tsx
 msgctxt "psZS5m"
@@ -605,17 +606,17 @@ msgstr "Causa"
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "_tv81B"
 msgid "{cause} didn't lead straight to {effect} here. Try another link."
-msgstr "In questo caso, {cause} non ha portato direttamente a {effect}. Prova un altro nesso."
+msgstr "In questa storia non c’è un nesso diretto da {cause} a {effect}. Prova un altro nesso."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "1rwRJa"
 msgid "Removed: {cause} led to {effect}."
-msgstr "Nesso rimosso: {cause} ha portato a {effect}."
+msgstr "Nesso rimosso: da {cause} a {effect}."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "jFy9ot"
 msgid "Linked: {cause} led to {effect}."
-msgstr "Nesso creato: {cause} ha portato a {effect}."
+msgstr "Nesso creato: da {cause} a {effect}."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "xCm5pu"
@@ -625,7 +626,7 @@ msgstr "Hai scelto {cause}. Ora scegli il suo effetto."
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "M2FAHj"
 msgid "Pick a cause, then pick what it led to."
-msgstr "Scegli una causa, poi il suo effetto."
+msgstr "Scegli una causa, poi scegli il suo effetto."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "m4T6j3"
@@ -646,7 +647,7 @@ msgstr "Cause ed effetti in ordine cronologico: {nodes}."
 #: src/activities/cause-effect-chain/cause-effect-link-list.tsx
 msgctxt "ytruWX"
 msgid "led to"
-msgstr "ha portato a"
+msgstr "all’origine di"
 
 #. Marks a cause-and-effect link the learner made that isn't part of the story.
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
@@ -736,7 +737,7 @@ msgstr "Codice"
 #: src/activities/code-runner/code-runner-editor.tsx
 msgctxt "X268UI"
 msgid "Line {number}, yours to edit"
-msgstr "Riga {number}, puoi modificarla"
+msgstr "Riga {number}, modificabile"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
@@ -771,7 +772,7 @@ msgstr "Esegui il codice per vedere il risultato"
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "5ZJLyt"
 msgid "Nothing printed"
-msgstr "Nessun testo stampato"
+msgstr "Non è stato stampato nulla"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "KN7zKn"
@@ -786,7 +787,7 @@ msgstr "Risultato"
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "6srLb2"
 msgid "Expected"
-msgstr "Risultato atteso"
+msgstr "Atteso"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "d8Wy56"
@@ -796,17 +797,17 @@ msgstr "Hai modificato il codice. Eseguilo di nuovo per vedere il nuovo risultat
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "3yH3qo"
 msgid "We'll stop for you to predict a value."
-msgstr "Ci fermeremo per chiederti di prevedere un valore."
+msgstr "Ci fermeremo per permetterti di prevedere un valore."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "6uNMzr"
 msgid "That's the whole run."
-msgstr "L’esecuzione è terminata."
+msgstr "L’esecuzione finisce qui."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "PZfuUl"
 msgid "That's the whole run. Check your predictions when you're ready."
-msgstr "L’esecuzione è terminata. Controlla le tue previsioni quando vuoi."
+msgstr "L’esecuzione finisce qui. Controlla le tue previsioni quando vuoi."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "vRrYUS"
@@ -816,7 +817,7 @@ msgstr "Prima della prima riga"
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "E_7YOR"
 msgid "Step {current} of {total}"
-msgstr "Passo {current} di {total}"
+msgstr "Passaggio {current} di {total}"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "yNCbcT"
@@ -881,17 +882,17 @@ msgstr "Hai previsto {guess}; il valore era {traced}."
 #: src/activities/combination-grid/combination-grid-activity.tsx
 msgctxt "j4PT7S"
 msgid "A Punnett square for {trait}: {rowParent} ({rowAlleles}) down the side, {columnParent} ({columnAlleles}) across the top."
-msgstr "Un quadrato di Punnett per {trait}: {rowParent} ({rowAlleles}) a sinistra, {columnParent} ({columnAlleles}) in alto."
+msgstr "Un quadrato di Punnett per {trait}: {rowParent} ({rowAlleles}) a lato, {columnParent} ({columnAlleles}) in alto."
 
 #: src/activities/combination-grid/combination-grid-activity.tsx
 msgctxt "BcBYIY"
 msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their sum."
-msgstr "{title}: {rowLabel} ({rowValues}) a sinistra, {columnLabel} ({columnValues}) in alto; ogni casella contiene la loro somma."
+msgstr "{title}: {rowLabel} ({rowValues}) a lato, {columnLabel} ({columnValues}) in alto; ogni casella contiene la loro somma."
 
 #: src/activities/combination-grid/combination-grid-activity.tsx
 msgctxt "7MYSHq"
 msgid "{title}: {rowLabel} ({rowValues}) down the side, {columnLabel} ({columnValues}) across the top, each square their product."
-msgstr "{title}: {rowLabel} ({rowValues}) a sinistra, {columnLabel} ({columnValues}) in alto; ogni casella contiene il loro prodotto."
+msgstr "{title}: {rowLabel} ({rowValues}) a lato, {columnLabel} ({columnValues}) in alto; ogni casella contiene il loro prodotto."
 
 #: src/activities/combination-grid/grid-board.tsx
 #: src/activities/dialogue-simulator/dialogue-simulator-explain.tsx
@@ -930,7 +931,7 @@ msgstr "Hai compilato {count} su {total, plural, =0 {# caselle} one {# casella} 
 #: src/activities/combination-grid/grid-caption.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
-msgstr "{dominant}: {dominantCount} su {total} · {recessive}: {recessiveCount} su {total}"
+msgstr "{dominant}: {dominantCount} su {total} · {recessive}: {recessiveCount} su {total}"
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "fewxxc"
@@ -945,7 +946,7 @@ msgstr "Cosa va nella casella evidenziata?"
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "9-BMAt"
 msgid "They say:"
-msgstr "Dice:"
+msgstr "L’altra persona dice:"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "1F_ulL"
@@ -955,7 +956,7 @@ msgstr "Hai detto:"
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "ZWpFH7"
 msgid "Hear this line"
-msgstr "Ascolta questa frase"
+msgstr "Ascolta questa battuta"
 
 #: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
 msgctxt "TSUuRN"
@@ -1000,17 +1001,17 @@ msgstr "Da {from} a {to}: {share}"
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "qN0b5S"
 msgid "Lower handle"
-msgstr "Cursore inferiore"
+msgstr "Cursore del limite inferiore"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "pxrrIb"
 msgid "Upper handle"
-msgstr "Cursore superiore"
+msgstr "Cursore del limite superiore"
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "9q43yq"
 msgid "A bell curve of {label}, with an average of {mean} and a standard deviation of {sd}."
-msgstr "Una curva a campana per {label}, con media {mean} e deviazione standard {sd}."
+msgstr "Una curva a campana per {label}, con una media di {mean} e una deviazione standard di {sd}."
 
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "S22MUG"
@@ -1020,7 +1021,7 @@ msgstr "Una distribuzione uniforme per {label}, da {min} a {max}."
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "ev_E2X"
 msgid "{between} of values fall between {from} and {to}, {below} below and {above} above."
-msgstr "Valori: {between} tra {from} e {to}, {below} al di sotto e {above} al di sopra."
+msgstr "{between} dei valori tra {from} e {to}, {below} al di sotto e {above} al di sopra."
 
 #. A worked answer's wrong step, read with its correction once checked.
 #: src/activities/find-error/find-error-activity.tsx
@@ -1038,6 +1039,7 @@ msgctxt "WTHyLQ"
 msgid "Someone asked an AI assistant"
 msgstr "Qualcuno ha fatto una domanda a un assistente IA"
 
+#. [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors.
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "nFXP1b"
 msgid "Problem"
@@ -1056,7 +1058,7 @@ msgstr "La risposta dell’assistente IA"
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "_U3GmD"
 msgid "Worked answer"
-msgstr "Soluzione passo per passo"
+msgstr "Soluzione passo passo"
 
 #: src/activities/find-error/find-error-activity.tsx
 msgctxt "QiUVvv"
@@ -1106,7 +1108,7 @@ msgstr "Per confronto, a {input} il valore è {value}."
 #: src/activities/formula-model/formula-model-events.tsx
 msgctxt "b42_4_"
 msgid "What-if events"
-msgstr "Scenari ipotetici"
+msgstr "Eventi ipotetici"
 
 #: src/activities/formula-model/formula-model-events.tsx
 msgctxt "tgvES0"
@@ -1178,7 +1180,7 @@ msgstr "Trascinalo o usa i tasti freccia per spostarlo di una casella sulla grig
 #: src/activities/geometry-board/geometry-board-activity.tsx
 msgctxt "OyUBP2"
 msgid "Back to the start"
-msgstr "Torna alla posizione iniziale"
+msgstr "Torna all’inizio"
 
 #: src/activities/geometry-board/geometry-board-activity.tsx
 msgctxt "dur2gx"
@@ -1213,7 +1215,7 @@ msgstr "Area: {total}."
 #: src/activities/geometry-board/use-describe-board.ts
 msgctxt "_BW9WR"
 msgid "Squares on the two shorter sides: {parts}."
-msgstr "Quadrati sui due lati più corti: {parts}."
+msgstr "Aree dei quadrati sui due lati più corti: {parts}."
 
 #: src/activities/geometry-board/use-describe-board.ts
 msgctxt "R7SakI"
@@ -1223,17 +1225,17 @@ msgstr "Quadrati sui due lati più corti: {parts}. Quadrato sul lato più lungo:
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
 msgid "Same chord on guitar"
-msgstr "Lo stesso accordo sulla chitarra"
+msgstr "Stesso accordo sulla chitarra"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "KxlDsw"
 msgid "Same notes on guitar"
-msgstr "Le stesse note sulla chitarra"
+msgstr "Stesse note sulla chitarra"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "H31CQX"
 msgid "These notes don't fit in one hand shape on the guitar."
-msgstr "Queste note non si possono suonare con un’unica posizione della mano sulla chitarra."
+msgstr "Queste note non si possono suonare sulla chitarra con un’unica posizione della mano."
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "9Xfbsm"
@@ -1243,7 +1245,7 @@ msgstr "Corde della chitarra"
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "P2wJFR"
 msgid "Lower frets"
-msgstr "Mostra i tasti precedenti"
+msgstr "Tasti più bassi"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "DdpcHN"
@@ -1253,7 +1255,7 @@ msgstr "Tasti da {from} a {to}"
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "F5X1JC"
 msgid "Higher frets"
-msgstr "Mostra i tasti successivi"
+msgstr "Tasti più alti"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "eESVxj"
@@ -1279,7 +1281,7 @@ msgstr "Una tastiera di pianoforte da do a si. Note selezionate: {notes}."
 #: src/activities/keyboard-fretboard/keyboard-fretboard-explain.tsx
 msgctxt "Mvul-E"
 msgid "One way to play the answer"
-msgstr "Un modo per suonare la risposta"
+msgstr "Un modo per suonare le note giuste"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "0kfXGd"
@@ -1403,6 +1405,7 @@ msgctxt "vhw8-j"
 msgid "Names"
 msgstr "Nomi"
 
+#. [chart-label] Actual path.
 #: src/activities/line-crossing/line-crossing-chart.tsx
 msgctxt "Xup5P8"
 msgid "What happened"
@@ -1433,27 +1436,27 @@ msgstr "Sposta la linea {line}"
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "vomz5L"
 msgid "{line} hasn't moved."
-msgstr "{line} non si è spostata."
+msgstr "La linea {line} non si è spostata."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "uEOFW8"
 msgid "{line} moved right."
-msgstr "{line} si è spostata a destra."
+msgstr "La linea {line} si è spostata a destra."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "48N5WA"
 msgid "{line} moved left."
-msgstr "{line} si è spostata a sinistra."
+msgstr "La linea {line} si è spostata a sinistra."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "y7wEbI"
 msgid "{line} moved up."
-msgstr "{line} si è spostata verso l’alto."
+msgstr "La linea {line} si è spostata verso l’alto."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "Vw4Ib6"
 msgid "{line} moved down."
-msgstr "{line} si è spostata verso il basso."
+msgstr "La linea {line} si è spostata verso il basso."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "K-pwvx"
@@ -1786,9 +1789,9 @@ msgctxt "MRYE3Y"
 msgid "Remove {atom}"
 msgstr "Rimuovi {atom}"
 
-#. Button that removes the atom the learner selected from the molecule.
+#. [activity-remove] Button that removes the atom the learner selected from the molecule.
 #: src/activities/molecule-builder/molecule-palette.tsx
-msgctxt "G_yZLu"
+msgctxt "removeSelectedAtom"
 msgid "Remove"
 msgstr "Rimuovi"
 
@@ -1810,7 +1813,7 @@ msgstr "{count, plural, one {# atomo ha legami ancora da formare, indicati da pu
 #: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
-msgstr "Ogni atomo ha formato tutti i suoi legami."
+msgstr "Ogni atomo ha tutti i suoi legami."
 
 #: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "esd72m"
@@ -1822,6 +1825,7 @@ msgctxt "TFHgRi"
 msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
 msgstr "Hai selezionato {atom}. Scegli un altro atomo per legarli, oppure un elemento per aggiungerne uno legato a quello selezionato."
 
+#. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts
 msgctxt "8ALT9p"
 msgid "{element} {number}"
@@ -1911,7 +1915,7 @@ msgstr "Tasti della chitarra"
 #: src/activities/notation-player/notation-options.tsx
 msgctxt "yYzCD2"
 msgid "Show the music as"
-msgstr "Visualizza la musica come"
+msgstr "Come visualizzare la musica"
 
 #: src/activities/notation-player/notation-options.tsx
 msgctxt "dkTf-d"
@@ -1936,7 +1940,7 @@ msgstr "Non siamo riusciti a caricare la musica. Controlla la connessione e ripr
 #: src/activities/notation-player/notation-player-activity.tsx
 msgctxt "q_uwLT"
 msgid "Stop"
-msgstr "Interrompi"
+msgstr "Ferma"
 
 #: src/activities/notation-player/notation-player-activity.tsx
 msgctxt "gML7gr"
@@ -2028,7 +2032,7 @@ msgstr "Esempi per la tua formula"
 #: src/activities/pattern-tester/formula-examples.tsx
 msgctxt "BdmAC5"
 msgid "Should give"
-msgstr "Dovrebbe dare"
+msgstr "Risultato atteso"
 
 #: src/activities/pattern-tester/formula-examples.tsx
 #: src/activities/sql-playground/sql-result.tsx
@@ -2107,7 +2111,7 @@ msgstr "Qualsiasi lettera, cifra o trattino basso"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "LqyZzZ"
 msgid "Any space"
-msgstr "Qualsiasi spazio"
+msgstr "Qualsiasi carattere di spaziatura"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "kRpF-1"
@@ -2124,21 +2128,22 @@ msgctxt "8WlDyp"
 msgid "Repeat a number of times"
 msgstr "Ripeti un certo numero di volte"
 
-#. A noun on a palette of pattern parts: a group of characters.
+#. [noun] A noun on a palette of pattern parts: a group of characters.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "HpoDwk"
 msgid "Group"
 msgstr "Gruppo"
 
+#. [regex-quantifier] Labels the regex quantifier ? for a preceding element that can occur zero or one time.
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
-msgctxt "InWqys"
+msgctxt "optionalRegexQuantifier"
 msgid "Optional"
 msgstr "Facoltativo"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "Te1k5s"
 msgid "One or more"
-msgstr "Uno o più"
+msgstr "Una o più volte"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "Uk7mGn"
@@ -2168,7 +2173,7 @@ msgstr "Per"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "dK0zKi"
 msgid "Divided by"
-msgstr "Diviso"
+msgstr "Diviso per"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "6Av1n3"
@@ -2178,7 +2183,7 @@ msgstr "Elevato a"
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "C6CTRn"
 msgid "Parentheses"
-msgstr "Parentesi"
+msgstr "Parentesi tonde"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "V1MkI5"
@@ -2193,7 +2198,7 @@ msgstr "Casella di testo per una formula, verificata in tempo reale con esempi."
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "snjrCd"
 msgid "Your pattern"
-msgstr "La tua espressione"
+msgstr "La tua espressione regolare"
 
 #: src/activities/pattern-tester/pattern-tester-activity.tsx
 msgctxt "8H7uNU"
@@ -2238,7 +2243,7 @@ msgstr "nessuna corrispondenza"
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "69rkma"
 msgid "matched"
-msgstr "corrispondenza trovata"
+msgstr "corrisponde"
 
 #: src/activities/pattern-tester/regex-samples.tsx
 msgctxt "ZZjn6Y"
@@ -2283,27 +2288,29 @@ msgstr "{count, plural, one {# passaggio} other {# passaggi}} da mettere in ordi
 #: src/activities/process-order/process-order-explain.tsx
 msgctxt "--Klds"
 msgid "The right order"
-msgstr "L’ordine corretto"
+msgstr "L’ordine giusto"
 
 #: src/activities/process-order/process-order-explain.tsx
 msgctxt "NI6DvQ"
 msgid "You had it at {position}"
-msgstr "Lo avevi messo in posizione {position}"
+msgstr "L’avevi messo in posizione {position}"
 
+#. [chart-label] Chart label for trials in which the event occurred.
 #: src/activities/random-simulation/chance-charts.tsx
-msgctxt "a5msuh"
+msgctxt "simulationYes"
 msgid "Yes"
 msgstr "Sì"
 
+#. [chart-label] Chart label for trials in which the event did not occur.
 #: src/activities/random-simulation/chance-charts.tsx
-msgctxt "oUWADl"
+msgctxt "simulationNo"
 msgid "No"
 msgstr "No"
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "YuYZWw"
 msgid "{runs} runs of {trial}"
-msgstr "{runs} prove di {trial}"
+msgstr "{runs} prove da {trial}"
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "k2RxOi"
@@ -2313,12 +2320,12 @@ msgstr "La probabilità esatta è pari a {exact}."
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "b8C_tk"
 msgid "Pick your guess, then check it to run the simulation."
-msgstr "Scegli la tua stima, poi controllala per avviare la simulazione."
+msgstr "Scegli la tua ipotesi, poi controllala per avviare la simulazione."
 
 #: src/activities/random-simulation/chance-simulation.tsx
 msgctxt "0xVUIe"
 msgid "{runs}: {hit} came up in {share} of them."
-msgstr "{runs}: {hit}, {share} delle prove."
+msgstr "{runs}: {hit} nel {share} dei casi."
 
 #: src/activities/random-simulation/random-simulation-explain.tsx
 msgctxt "FwKyO_"
@@ -2343,12 +2350,12 @@ msgstr "{runs} campioni da {size} estratti da {population}. Il valore reale è {
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "k4Y2Ej"
 msgid "95% of samples land within"
-msgstr "Il 95% dei campioni rientra in"
+msgstr "Il 95% dei campioni rientra entro"
 
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "tXYVJd"
 msgid "{from} to {to}"
-msgstr "Da {from} a {to}"
+msgstr "da {from} a {to}"
 
 #: src/activities/random-simulation/sampling-simulation.tsx
 msgctxt "Dv2Fkx"
@@ -2394,7 +2401,7 @@ msgstr "{tempo} battiti al minuto · {rounds, plural, one {# turno} other {# t
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 msgctxt "vbF2AY"
 msgid "Listen first"
-msgstr "Prima ascolta"
+msgstr "Ascolta prima"
 
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 msgctxt "zuJJlV"
@@ -2409,7 +2416,7 @@ msgstr "Ascolta i clic…"
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "uWojAJ"
 msgid "Tap with each click · {click} of {total}"
-msgstr "Tocca a ogni clic · {click} di {total}"
+msgstr "Tocca a ogni clic · {click} di {total}"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "U3WmLU"
@@ -2463,7 +2470,7 @@ msgstr "Il colpo {tap} è arrivato {ms} ms in ritardo."
 #: src/activities/rhythm-tapper/rhythm-feedback.tsx
 msgctxt "-w7n_f"
 msgid "Tap {tap} was missed."
-msgstr "Manca il colpo {tap}."
+msgstr "È mancato il colpo {tap}."
 
 #. A tap is one beat the learner taps in a rhythm activity.
 #: src/activities/rhythm-tapper/rhythm-feedback.tsx
@@ -2505,12 +2512,12 @@ msgstr "Tocca qui"
 #: src/activities/rhythm-tapper/rhythm-tap-pad.tsx
 msgctxt "uK88Kc"
 msgid "or press Space"
-msgstr "o premi Spazio"
+msgstr "o premi la barra spaziatrice"
 
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "V8V6gJ"
 msgid "Start tapping"
-msgstr "Inizia a battere il ritmo"
+msgstr "Inizia a toccare a tempo"
 
 #: src/activities/rhythm-tapper/rhythm-tapper-activity.tsx
 msgctxt "eP7OeM"
@@ -2525,28 +2532,29 @@ msgstr "Cosa evidenziare: {passages}."
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "C9xd2P"
 msgid "You marked: {passages}."
-msgstr "Hai segnato: {passages}."
+msgstr "Hai evidenziato: {passages}."
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "MqYaoW"
 msgid "Nothing marked yet."
-msgstr "Non hai ancora segnato nulla."
+msgstr "Ancora nessun brano evidenziato."
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "8bxX7Z"
 msgid "What to mark"
-msgstr "Cosa segnare"
+msgstr "Cosa evidenziare"
 
+#. [unmarked-passage] A passage the learner should have marked during source comparison.
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "3-2MvO"
 msgid "Missed"
-msgstr "Non segnato"
+msgstr "Non evidenziato"
 
 #. Legend entry: a passage the learner marked by mistake.
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "zR6-ei"
 msgid "Wrong mark"
-msgstr "Segnato per errore"
+msgstr "Evidenziazione errata"
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "4O8gKs"
@@ -2561,7 +2569,7 @@ msgstr "SQLite non si è caricato. Controlla la connessione e riprova."
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "1YOoLk"
 msgid "The query returned too many rows. Is a join missing its condition?"
-msgstr "La query ha restituito troppe righe. Manca una condizione di join?"
+msgstr "La query ha restituito troppe righe. Manca la condizione di un join?"
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "3f2LxP"
@@ -2621,7 +2629,7 @@ msgstr "non prevista"
 #: src/activities/sql-playground/sql-table.tsx
 msgctxt "eUZq2g"
 msgid "missing from your result"
-msgstr "mancante nel tuo risultato"
+msgstr "manca nel tuo risultato"
 
 #: src/activities/sql-playground/sql-table.tsx
 msgctxt "fad_lV"
@@ -2653,7 +2661,7 @@ msgstr "La tua prima scelta: <choice></choice>"
 #: src/activities/step-solver/step-solver-step.tsx
 msgctxt "5SURVE"
 msgid "Right:"
-msgstr "Risposta corretta:"
+msgstr "Corretto:"
 
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sH-RCa"
@@ -2673,7 +2681,7 @@ msgstr "{label}: {year}."
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "sCg6O3"
 msgid "A timeline from {start} to {end}."
-msgstr "Una linea del tempo da {start} a {end}."
+msgstr "Una linea del tempo dal {start} al {end}."
 
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "h_uYYh"
@@ -2683,7 +2691,7 @@ msgstr "{count} eventi posizionati su {total}"
 #: src/activities/timeline/timeline-activity.tsx
 msgctxt "nq2tGo"
 msgid "Show the real dates"
-msgstr "Mostra le date esatte"
+msgstr "Mostra le date reali"
 
 #: src/activities/timeline/timeline-event-card.tsx
 msgctxt "-k74Lp"
@@ -2708,7 +2716,7 @@ msgstr "{count, plural, one {circa # anno} other {circa # anni}}"
 #: src/activities/timeline/timeline-gaps.tsx
 msgctxt "f8aQyx"
 msgid "Time between the dates"
-msgstr "Tempo tra le date"
+msgstr "Intervallo tra le date"
 
 #: src/activities/timeline/timeline-gaps.tsx
 msgctxt "aDM2Dn"
@@ -2734,18 +2742,19 @@ msgstr "Posiziona {event} sulla linea del tempo"
 #: src/activities/timeline/use-format-year.ts
 msgctxt "QexIf7"
 msgid "{year} BCE"
-msgstr "{year} a.C."
+msgstr "{year} a.C."
 
 #: src/activities/timeline/use-format-year.ts
 msgctxt "1UJq-y"
 msgid "{year} CE"
-msgstr "{year} d.C."
+msgstr "{year} d.C."
 
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "Btkcyy"
 msgid "Point on the circle"
 msgstr "Punto sulla circonferenza"
 
+#. [text-pair] Joins an angle and its trigonometric values for screen readers.
 #: src/activities/unit-circle/unit-circle-activity.tsx
 msgctxt "AviZe3"
 msgid "{angle}. {values}"
@@ -2789,7 +2798,7 @@ msgstr "{value} rad"
 #: src/activities/unit-circle/use-unit-circle-format.ts
 msgctxt "FqMy6J"
 msgid "undefined"
-msgstr "non definito"
+msgstr "non definita"
 
 #: src/components/alphabet-step.tsx
 msgctxt "V08Uj0"
@@ -2806,16 +2815,18 @@ msgctxt "74gN_v"
 msgid "Katakana"
 msgstr "Katakana"
 
+#. [alphabet-step] A lesson step that teaches one letter of an alphabet.
 #: src/components/alphabet-step.tsx
-msgctxt "w0J_gv"
+msgctxt "alphabetStep"
 msgid "Alphabet"
 msgstr "Alfabeto"
 
+#. [word-status] Indicates that a word was entered or placed correctly.
 #: src/components/arrange-words-answer-area.tsx
 #: src/components/fill-blank-step.tsx
-msgctxt "6NoIUl"
+msgctxt "wordPlacementCorrect"
 msgid "Correct"
-msgstr "Corretto"
+msgstr "Corretta"
 
 #: src/components/arrange-words-answer-area.tsx
 #: src/components/fill-blank-step.tsx
@@ -2899,7 +2910,7 @@ msgstr "Spazio {position}: {item}. Tocca per rimuovere."
 #: src/components/fill-blank-step.tsx
 msgctxt "FmmJ_j"
 msgid "Blank {position}"
-msgstr "Spazio {position}"
+msgstr "Spazio vuoto {position}"
 
 #: src/components/listening-step.tsx
 msgctxt "aAmWaS"
@@ -2916,7 +2927,7 @@ msgstr "Traduci"
 #: src/components/match-columns-step.tsx
 msgctxt "fV1MzK"
 msgid "Match the pairs."
-msgstr "Abbina le coppie."
+msgstr "Forma le coppie."
 
 #. Starts the explanation of why the learner's answer is wrong.
 #: src/components/not-quite-lead.tsx
@@ -3023,7 +3034,7 @@ msgstr "Tocca un’idea per scoprire di cosa tratta"
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "q5JxBr"
 msgid "You can still review and practice your mistakes."
-msgstr "Puoi ancora ripassare ed esercitarti sui tuoi errori."
+msgstr "Puoi comunque ripassare ed esercitarti sui tuoi errori."
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -3031,6 +3042,7 @@ msgctxt "practiceMistakesAction"
 msgid "Practice mistakes"
 msgstr "Esercitati sugli errori"
 
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -3046,7 +3058,7 @@ msgstr "Abbonati"
 #: src/questions/tutor-dock.tsx
 msgctxt "cyR7Kh"
 msgid "Back"
-msgstr "Torna indietro"
+msgstr "Indietro"
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/lesson-question-panel.tsx
@@ -3096,7 +3108,7 @@ msgstr "Questa lezione non è disponibile"
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "bBaQAY"
 msgid "You've been logged out"
-msgstr "La tua sessione è terminata"
+msgstr "Disconnessione effettuata"
 
 #: src/lesson/access/lesson-slow-down.tsx
 msgctxt "z7s-vx"
@@ -3136,13 +3148,14 @@ msgstr "Il tuo piano è pronto"
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "PBFmO0"
 msgid "Building your plan"
-msgstr "Stiamo preparando il tuo piano"
+msgstr "Stiamo creando il tuo piano"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Vedi il piano"
 
+#. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
@@ -3191,7 +3204,7 @@ msgstr "Mappa della lezione"
 #: src/lesson/controls/lesson-map-sheet.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
-msgstr "Continua"
+msgstr "Capito"
 
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
@@ -3206,7 +3219,7 @@ msgstr "Spiega la mia risposta"
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "I_NpAB"
 msgid "We couldn't explain it right now. Try again in a moment."
-msgstr "Al momento non riusciamo a spiegarla. Riprova tra poco."
+msgstr "Al momento non riusciamo a darti una spiegazione. Riprova tra poco."
 
 #: src/lesson/feedback/lesson-explain.tsx
 msgctxt "VM0Q1f"
@@ -3258,7 +3271,7 @@ msgstr "Ascolta"
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "BvZ66J"
 msgid "Slowly"
-msgstr "Ascolta lentamente"
+msgstr "Lentamente"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "Jj2ROA"
@@ -3280,7 +3293,7 @@ msgstr "Questa domanda è già stata controllata alcune volte oggi, quindi quest
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
-msgstr "Ritroverai questa domanda alla fine della lezione"
+msgstr "Questa domanda torna alla fine della lezione"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "HvLGEN"
@@ -3333,7 +3346,7 @@ msgstr "Riattiva"
 #: src/lesson/lesson-notice.tsx
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
-msgstr "Verifica rapida · {current} di {total}"
+msgstr "Verifica rapida · {current} di {total}"
 
 #. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
 #: src/lesson/lesson-notice.tsx
@@ -3380,12 +3393,12 @@ msgstr "La tua risposta non è stata controllata, quindi non verrà salvata."
 #: src/lesson/lesson-player-header.tsx
 msgctxt "-D1SOt"
 msgid "Leave for now?"
-msgstr "Vuoi fermarti per ora?"
+msgstr "Vuoi uscire per ora?"
 
 #: src/lesson/lesson-player-header.tsx
 msgctxt "0WZ-rc"
 msgid "Not saved yet"
-msgstr "Non ancora salvate"
+msgstr "Salvataggio in sospeso"
 
 #: src/lesson/lesson-player-header.tsx
 msgctxt "4fcWWV"
@@ -3405,7 +3418,7 @@ msgstr "Contenuto della lezione"
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "_fpJc0"
 msgid "Made with AI. It may contain mistakes."
-msgstr "Creato con l’IA. Può contenere errori."
+msgstr "Creata con l’IA. Può contenere errori."
 
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "DPBZhR"
@@ -3482,7 +3495,7 @@ msgstr "La tua squadra"
 #: src/lesson/steps/challenge/challenge-intro.tsx
 msgctxt "YTtnhN"
 msgid "What if · {setting}"
-msgstr "E se… · {setting}"
+msgstr "E se · {setting}"
 
 #: src/lesson/steps/challenge/challenge-intro.tsx
 msgctxt "KV-6ml"
@@ -3548,7 +3561,7 @@ msgstr "Il tuo esempio"
 #: src/lesson/steps/hook-step.tsx
 msgctxt "AlhfZ4"
 msgid "Just a guess, it doesn't count"
-msgstr "È solo un’ipotesi, non fa punteggio"
+msgstr "È solo un’ipotesi, non conta"
 
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
@@ -3565,7 +3578,7 @@ msgstr "Consenti l’accesso al microfono dalle impostazioni del browser, poi to
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "idhizk"
 msgid "We can't use your microphone. Check it, then tap Record."
-msgstr "Non riusciamo a usare il microfono. Controlla il microfono, poi tocca Registra."
+msgstr "Non possiamo usare il tuo microfono. Controllalo, poi tocca Registra."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "begRkt"
@@ -3649,10 +3662,11 @@ msgctxt "4E3hLR"
 msgid "Open lesson"
 msgstr "Apri la lezione"
 
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "JXdbo8"
 msgid "Done"
-msgstr "Fatto"
+msgstr "Fine"
 
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "Z9Sg5E"
@@ -3669,6 +3683,7 @@ msgctxt "lvN_47"
 msgid "Previous map"
 msgstr "Vai alla mappa precedente"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/mind-maps/mind-map-reader.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -3689,13 +3704,15 @@ msgctxt "J2sgEz"
 msgid "Show the map as"
 msgstr "Mostra la mappa come"
 
+#. [display-mode] Option that displays the mind map as a diagram.
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "zuqMfZ"
+msgctxt "mindMapDiagramMode"
 msgid "Map"
 msgstr "Mappa"
 
+#. [display-mode] Option that displays the mind map as text.
 #: src/mind-maps/mind-map-slides.tsx
-msgctxt "aA8bDw"
+msgctxt "mindMapTextMode"
 msgid "Text"
 msgstr "Testo"
 
@@ -3841,7 +3858,7 @@ msgstr "Sulla tua risposta a “<question></question>”"
 #: src/questions/lesson-question-answer.tsx
 msgctxt "KQvwZ5"
 msgid "We couldn't finish this answer."
-msgstr "Non abbiamo potuto completare questa risposta."
+msgstr "Non siamo riusciti a completare questa risposta."
 
 #. The study buddy is writing its answer; it speaks as "I".
 #: src/questions/lesson-question-answer.tsx
@@ -3852,7 +3869,7 @@ msgstr "Sto pensando…"
 #: src/questions/lesson-question-answer.tsx
 msgctxt "plrEVt"
 msgid "Get answer"
-msgstr "Ottieni la risposta"
+msgstr "Chiedi una risposta"
 
 #: src/questions/lesson-question-answer.tsx
 msgctxt "TtobyB"
@@ -3862,7 +3879,7 @@ msgstr "Questa domanda non ha ricevuto risposta."
 #: src/questions/lesson-question-answer.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
-msgstr "Controlla di nuovo"
+msgstr "Ricontrolla"
 
 #: src/questions/lesson-question-answer.tsx
 msgctxt "C1eFF3"
@@ -3892,7 +3909,7 @@ msgstr "Fai una domanda"
 #: src/questions/lesson-question-errors.tsx
 msgctxt "NYRAZH"
 msgid "You've been logged out."
-msgstr "La tua sessione è terminata."
+msgstr "La sessione è terminata."
 
 #: src/questions/lesson-question-errors.tsx
 msgctxt "JGZkd5"
@@ -3972,7 +3989,7 @@ msgstr "Fai domande a {name} con un account gratuito"
 #: src/questions/lesson-question-thread-viewport.tsx
 msgctxt "E6r0bc"
 msgid "Scroll to latest"
-msgstr "Vai ai messaggi più recenti"
+msgstr "Vai all’ultimo messaggio"
 
 #: src/questions/lesson-question-thread-viewport.tsx
 msgctxt "RIj9BB"
@@ -4037,12 +4054,12 @@ msgstr "Su questo capitolo"
 #: src/questions/lesson-question-turn.tsx
 msgctxt "A6lEGi"
 msgid "About this lesson"
-msgstr "Informazioni sulla lezione"
+msgstr "Su questa lezione"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "zRzcwu"
 msgid "About this mock exam"
-msgstr "Su questa simulazione"
+msgstr "Informazioni sulla simulazione"
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "l3FRj0"
@@ -4072,7 +4089,7 @@ msgstr "Su questa domanda"
 #: src/questions/lesson-question-turn.tsx
 msgctxt "wfxYSP"
 msgid "Couldn't load earlier messages. Try again."
-msgstr "Non abbiamo potuto caricare i messaggi precedenti. Riprova."
+msgstr "Non siamo riusciti a caricare i messaggi precedenti. Riprova."
 
 #: src/questions/lesson-question-turn.tsx
 msgctxt "wMoDaY"
@@ -4123,7 +4140,7 @@ msgstr "Fai una domanda a {name} sulla tua risposta"
 #: src/questions/tutor-dock.tsx
 msgctxt "Fp8B9R"
 msgid "Ask {name} about this question"
-msgstr "Chiedi a {name} aiuto su questa domanda"
+msgstr "Fai una domanda a {name} su questa domanda"
 
 #: src/questions/tutor-dock.tsx
 msgctxt "_Kuebo"
@@ -4145,8 +4162,9 @@ msgctxt "IcW6Yo"
 msgid "{count, plural, one {# question to {name}} other {# questions to {name}}}"
 msgstr "{count, plural, one {# domanda a {name}} other {# domande a {name}}}"
 
+#. [tutor-count] Number of questions the learner has asked the tutor.
 #: src/questions/tutor-dock.tsx
-msgctxt "UIUcbm"
+msgctxt "tutorQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# domanda} other {# domande}}"
 
@@ -4235,7 +4253,7 @@ msgstr "Perché ho sbagliato queste domande?"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "pSjxNB"
 msgid "Why am I studying this today?"
-msgstr "Perché sto studiando questo oggi?"
+msgstr "Perché studio questo oggi?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "jbL50j"
@@ -4250,7 +4268,7 @@ msgstr "Cosa mi resta da studiare qui?"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "RALXsD"
 msgid "Does my plan cover all of it?"
-msgstr "Il mio piano include tutto?"
+msgstr "Il mio piano copre tutto?"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "5OmtVj"
@@ -4260,4 +4278,4 @@ msgstr "Cosa mi chiede questa domanda?"
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "1B46Ux"
 msgid "What idea is this question about?"
-msgstr "Su quale concetto si basa questa domanda?"
+msgstr "A quale concetto si riferisce questa domanda?"

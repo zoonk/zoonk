@@ -61,7 +61,15 @@ function BlankSlot({
                 values: {
                   item: word,
                   position: String(index + 1),
-                  result: resultState === "correct" ? t("Correct") : t("Incorrect"),
+                  result:
+                    resultState === "correct"
+                      ? t({
+                          description:
+                            "[word-status] Indicates that a word was entered or placed correctly.",
+                          id: "wordPlacementCorrect",
+                          message: "Correct",
+                        })
+                      : t("Incorrect"),
                 },
               })
             : t({

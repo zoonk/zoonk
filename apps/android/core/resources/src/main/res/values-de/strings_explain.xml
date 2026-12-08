@@ -3,12 +3,12 @@
 {
   "explain_deeper": "56efc021c01819530d3b5a7f69fbdb6fe44166a7c51aed22cdcce7fda8d143da",
   "explain_deeper_course": "3376b3c3763e3070b2c522f4dadf708ca5b3123997ba0ffcc65f9f4cf64bc21a",
-  "explain_deeper_goal": "8e87dd2288984047859d034afe65827fefa3d6775779a154503d1fd361a60325",
+  "explain_deeper_goal": "11d5c8fe07cf275c80cea61530ab88def7020fa9cc1399e10a6e71f307b469bc",
   "explain_deeper_subject": "a6d2ed2cee3ecfa9b5b30d2d7090727a4216403a8b01c37935cf4b1158e82d61",
   "explain_go_further": "cb417030bda9986ab746c24499f7f8db21c893ae4f61003b1a599f9c788c3e8f",
   "explain_load_failed": "f5bd24ac913c6dde691317d75ca4044d09691fec674f7d50175ef6beacd10bbb",
-  "explain_now_you_know": "9e1d69dfd3b340d4ed1d43eced728c026cbe1e614c9aec67fac0f51c0e88e447",
-  "explain_one_question": "251ab624e5ce0837ff86169dddeea7cb9788d917ffe52102b57adf21e0115f80",
+  "explain_now_you_know": "befa357606730b936d3e22f756293f02ca13c11d40256d8c31fd94724f378056",
+  "explain_one_question": "bdf96fe55e3dfc4ffb4d82a7643ccb1346e34a05fa0e15b5de5b75c1c0caf590",
   "explain_phase_find": "4fa5c3aa6725b8ffcadca0baa9c715130be0b0d31244f96455dda0dd66fdfc24",
   "explain_phase_find_line": "41409d47772c90546e48e4775ae3339bc0430d70c366626bd53690ddab2f0b4e",
   "explain_phase_read": "9fd4b509e1481ef8e4dc7cf6bd8ed91b5c9e47195dae5cfddbbcefdd4b9c376c",
@@ -18,9 +18,9 @@
   "explain_phase_write_review": "b0b9c30ddb3000a15100f5a1020f881fcd1fdb9bbef4d81604d58e67bfa55909",
   "explain_quick": "dd370fa52124b18ee23ad4969b1986bf1853ea717d942f43170ef49e78563da9",
   "explain_recap": "b750361ed8a2fb7721803dc992119444c36e3ffec6076e3bf32400aee83793c0",
-  "explain_see": "cdb0bdcf5e8797c63f0269702c1f210ea7a872ed528a564ef4d3923f8510cf21",
-  "explain_slow": "3fa44892e7f31044fb2651057152d590d2fa4512a60026212e54267361084de6",
-  "explain_still_writing": "f8b99aebe0e39ecd40420ba7d2d2b567008029bed69196043a78458db0c6f55c",
+  "explain_see": "5920dda630fc5f608818d5b4856384a45bbaebd775acf7ff467cb29466c8c7bf",
+  "explain_slow": "0a30a984ddb2a7d1ee6b60e568e564be729dd8387373b691864dba5bedf94662",
+  "explain_still_writing": "7901f5f0cdadea5d1397386f2874a35e3b3f9009e9f5ebbfbefecf76575cfcf7",
   "explain_try_again": "c3581b1b8c413dfca88e590e519b7da427519568a69f3fcd27d02ca888a5b742",
   "explain_writing": "177b4fc070e63e47b63aa83e4586c6dfaca7347a5218cf95488232beb32baf27"
 }
@@ -36,19 +36,20 @@
     <string name="explain_phase_write_review">Wir prüfen die Fakten…</string>
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">Kurze Erklärung · %1$s</string>
-    <string name="explain_one_question">1 kurze Frage am Ende</string>
+    <string name="explain_one_question">1 kurze Frage zum Schluss</string>
     <string name="explain_deeper">Mehr dazu erfahren</string>
     <!-- %1$s is a course's title. -->
     <string name="explain_deeper_course">Einen Plan für %1$s erstellen</string>
     <string name="explain_deeper_subject">Einen Plan für das ganze Fach erstellen</string>
     <!-- A goal typed for the learner from the explanation's topic, which %1$s is, mid-sentence. -->
-    <string name="explain_deeper_goal">Ich möchte %1$s genauer verstehen</string>
-    <string name="explain_slow">Das dauert länger als gewöhnlich.</string>
-    <string name="explain_still_writing">Wir arbeiten noch an deiner Erklärung.</string>
+    <string name="explain_deeper_goal">Ich möchte %1$s gründlich verstehen</string>
+    <string name="explain_slow">Das dauert länger als üblich.</string>
+    <string name="explain_still_writing">Wir bereiten deine Erklärung noch vor.</string>
     <string name="explain_try_again">Noch einmal versuchen</string>
-    <string name="explain_see">Starten</string>
+    <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
+    <string name="explain_see">Abspielen</string>
     <string name="explain_load_failed">Wir konnten diese Erklärung nicht laden</string>
-    <string name="explain_now_you_know">Jetzt weißt du Bescheid</string>
+    <string name="explain_now_you_know">Das weißt du jetzt</string>
     <plurals name="explain_recap">
         <item quantity="one">In %1$s Satz</item>
         <item quantity="other">In %1$s Sätzen</item>

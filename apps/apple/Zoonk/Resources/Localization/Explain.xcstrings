@@ -7,7 +7,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 kurze Frage am Ende"
+            "value" : "1 kurze Frage zum Schluss"
           }
         },
         "es" : {
@@ -25,7 +25,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 breve domanda alla fine"
+            "value" : "1 domanda veloce alla fine"
           }
         },
         "ja" : {
@@ -66,7 +66,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstelle einen Plan für %@"
+            "value" : "Einen Plan für %@ erstellen"
           }
         },
         "es" : {
@@ -78,7 +78,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prépare un plan pour %@"
+            "value" : "Préparer un plan pour %@"
           }
         },
         "it" : {
@@ -96,7 +96,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 학습 계획 만들기"
+            "value" : "%@ 학습 계획 세우기"
           }
         },
         "pl" : {
@@ -108,13 +108,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Monte um plano para %@"
+            "value" : "Criar um plano para %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ için bir plan oluştur"
+            "value" : "%@ için plan oluştur"
           }
         }
       }
@@ -125,7 +125,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstelle einen Plan für das ganze Thema"
+            "value" : "Einen Plan für das ganze Fach erstellen"
           }
         },
         "es" : {
@@ -155,7 +155,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "과목 전체 학습 계획 만들기"
+            "value" : "과목 전체 학습 계획 세우기"
           }
         },
         "pl" : {
@@ -167,7 +167,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Monte um plano para toda a matéria"
+            "value" : "Criar um plano para toda a matéria"
           }
         },
         "tr" : {
@@ -208,7 +208,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@について深く理解したいです"
+            "value" : "%@を深く理解したいです"
           }
         },
         "ko" : {
@@ -220,7 +220,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chcę zgłębić temat: %@"
+            "value" : "Chcę dogłębnie zrozumieć temat: %@"
           }
         },
         "pt" : {
@@ -410,7 +410,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mehr darüber lernen"
+            "value" : "Mehr dazu erfahren"
           }
         },
         "es" : {
@@ -422,7 +422,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En apprendre plus sur ce sujet"
+            "value" : "En savoir plus sur ce sujet"
           }
         },
         "it" : {
@@ -440,7 +440,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 주제 더 배우기"
+            "value" : "이 내용 더 알아보기"
           }
         },
         "pl" : {
@@ -475,13 +475,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahora ya lo sabes"
+            "value" : "Ahora lo sabes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que tu sais maintenant"
+            "value" : "Maintenant, tu sais"
           }
         },
         "it" : {
@@ -511,7 +511,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agora você já sabe"
+            "value" : "Agora você sabe"
           }
         },
         "tr" : {
@@ -540,7 +540,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explicación rápida"
+            "value" : "Explicación breve"
           }
         },
         "fr" : {
@@ -670,13 +670,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’è stato un problema da parte nostra"
+            "value" : "Abbiamo avuto un problema"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "システム側で問題が発生しました"
+            "value" : "サービス側で問題が発生しました"
           }
         },
         "ko" : {
@@ -700,23 +700,24 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bizim tarafta bir sorun oluştu"
+            "value" : "Bizden kaynaklanan bir sorun oluştu"
           }
         }
       }
     },
     "Start" : {
+      "comment" : "[playback-button] Plays a written quick explanation",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starten"
+            "value" : "Abspielen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empezar"
+            "value" : "Iniciar"
           }
         },
         "fr" : {
@@ -728,13 +729,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia"
+            "value" : "Avvia"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "始める"
+            "value" : "再生する"
           }
         },
         "ko" : {
@@ -746,7 +747,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zacznij"
+            "value" : "Odtwórz"
           }
         },
         "pt" : {
@@ -793,7 +794,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "引き続き解説を準備しています。"
+            "value" : "まだ解説を準備しています。"
           }
         },
         "ko" : {
@@ -817,7 +818,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Açıklamanı hazırlamaya devam ediyoruz."
+            "value" : "Açıklamanı hâlâ hazırlıyoruz."
           }
         }
       }
@@ -834,7 +835,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volver a intentar"
+            "value" : "Reintentar"
           }
         },
         "fr" : {
@@ -893,7 +894,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Quieres ir más allá?"
+            "value" : "¿Quieres profundizar?"
           }
         },
         "fr" : {
@@ -917,13 +918,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "더 배워 볼까요?"
+            "value" : "더 알아볼까요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chcesz pójść dalej?"
+            "value" : "Chcesz dowiedzieć się więcej?"
           }
         },
         "pt" : {
@@ -970,7 +971,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解説を読み込めませんでした"
+            "value" : "この解説を読み込めませんでした"
           }
         },
         "ko" : {

@@ -201,7 +201,10 @@ struct DroppedCallView: View {
           openURL(url)
         }
       } label: {
-        Text("Open Settings", tableName: "Voice", comment: "Button that opens the app's settings")
+        Text(
+          "Open Settings", tableName: "Voice",
+          comment:
+            "[system-settings] Opens the app's page in iOS Settings to manage microphone access.")
       }
       .buttonStyle(.outline)
 

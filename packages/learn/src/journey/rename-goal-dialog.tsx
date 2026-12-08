@@ -20,7 +20,7 @@ export function RenameGoalDialog({
   return (
     <EditTextDialog
       label={t({
-        description: "A learning goal's name, not a person's name",
+        description: "[item-name] A learning goal's name, not a person's name",
         id: "goalDisplayName",
         message: "Name",
       })}

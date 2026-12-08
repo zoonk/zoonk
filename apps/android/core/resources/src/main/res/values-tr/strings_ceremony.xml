@@ -7,8 +7,8 @@
   "ceremony_glasses_aviator": "59f36cca3faa3b1026fdd2c22b161c8edf061f3fbde9a8b43842ac455b0369b5",
   "ceremony_glasses_aviator_detail": "0a8e509e948261227f22d989a6d09218885c12758e02bebf95d3e75cbc44e168",
   "ceremony_glasses_cat_eye": "a57462e9756c979f060089ca317e1409bee3706f963cc9396f946b07a821387d",
-  "ceremony_glasses_cat_eye_detail": "6879cc5a607013e15f4f4fe29d49663313c3367ee6ff27ed21e6025b20098423",
-  "ceremony_glasses_monocle": "d0b91285c41a8d91f2a25f3f69880ed61b016e2b33e255bb7790b1af9dceeb5e",
+  "ceremony_glasses_cat_eye_detail": "f5fa42503c37dd03689e4eb4ed5b212e6d684066b33f681609cb9286f58fa152",
+  "ceremony_glasses_monocle": "9884f24c2cdd3243b82648071c29e3de7dd3a308740e5128e4a8eb28d7249d62",
   "ceremony_glasses_monocle_detail": "dd75f961a13f686c6e2c133012a9f35bad5bf166674f1c81bc15c680656ad889",
   "ceremony_glasses_new": "070ce783e35bfb683fe932cfe6ddc6ddb26b8fb29692a048e4e0dbaeb099e1cc",
   "ceremony_glasses_new_detail": "c6b032c0759509244cbd2bf28ce6123eb330d3a563520ca945d92e4bc0a54fc6",
@@ -18,7 +18,7 @@
   "ceremony_glasses_star_detail": "7f5bcc64d9b86c5b4dee2afc68953d8c75080563b82bd7ce414da6d917630e02",
   "ceremony_grew_up": "1ed8dd67d638787dabae4daa6cde20673076b26ee7b27457c3d734dcd238cffe",
   "ceremony_new_belt": "5f2a7894a2546967734101d2f13cc310db811be603d0d9ae32123950ad8c96eb",
-  "ceremony_not_now": "d4c1eb6257b4a0781cc5a4ba84124d36aebb202001e56f74f68c16a6c5c2d3c6",
+  "ceremony_not_now": "c1b675f475dd5d3be1bb20d57bf947064c6906c70e5a24c2d85bc3dcdb005a71",
   "ceremony_stage_adult": "a68029db6ba87a1b07159440b096a6f46815430abb6f3277810572763cfc7dbb",
   "ceremony_stage_young": "2fb54362c53565c081577ef21ed1e914f7787402dd03e21cb8f04342845abe64",
   "ceremony_wear": "b74e80d2fa5c4b4b3963debfad610a59ab9dbb0ae977d260d2a154301b30825e",
@@ -43,16 +43,16 @@
     <string name="ceremony_glasses_aviator">Pilot gözlüğü!</string>
     <string name="ceremony_glasses_aviator_detail">İlk haftalık Hilebaz mücadeleni tamamladığın için.</string>
     <string name="ceremony_glasses_cat_eye">Kedi gözü gözlük!</string>
-    <string name="ceremony_glasses_cat_eye_detail">7 farklı günde tüm görevlerini tamamladığın için.</string>
+    <string name="ceremony_glasses_cat_eye_detail">7 farklı günde tüm görevleri tamamladığın için.</string>
     <string name="ceremony_glasses_retro">Retro gözlük!</string>
     <string name="ceremony_glasses_retro_detail">50 tekrar tamamladığın için.</string>
-    <string name="ceremony_glasses_monocle">Tek gözlük!</string>
+    <string name="ceremony_glasses_monocle">Monokl!</string>
     <string name="ceremony_glasses_monocle_detail">Planındaki son meydan okumayı kazandığın için.</string>
     <string name="ceremony_glasses_new">Yeni gözlük!</string>
     <string name="ceremony_glasses_new_detail">Arkadaşınla birlikte gelir.</string>
     <!-- Button after earning glasses: puts them on the learner's buddy. -->
     <string name="ceremony_wear">Tak</string>
-    <string name="ceremony_not_now">Sonraya bırak</string>
+    <string name="ceremony_not_now">Şimdi değil</string>
     <!-- Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark. -->
     <string name="ceremony_wearing">Takıyor</string>
 </resources>

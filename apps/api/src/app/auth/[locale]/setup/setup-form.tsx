@@ -39,7 +39,13 @@ export function SetupProfileForm({
   return (
     <AuthForm action={formAction}>
       <AuthField>
-        <Label htmlFor="name">{t("Name")}</Label>
+        <Label htmlFor="name">
+          {t({
+            description:
+              "[profile-or-buddy-name] Label for the learner’s name during account setup.",
+            message: "Name",
+          })}
+        </Label>
         <Input
           aria-describedby={statusId}
           aria-invalid={tellsNameTooLong}

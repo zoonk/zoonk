@@ -87,4 +87,95 @@ describe("positioned String Catalog plurals", () => {
       },
     });
   });
+
+  it("round-trips ordinary arguments alongside a plural substitution", () => {
+    const id = "%@ in %lld days";
+    const score = "%lld of %lld goals";
+
+    const catalog = {
+      sourceLanguage: "en",
+      strings: {
+        [id]: {
+          localizations: {
+            en: {
+              stringUnit: { state: "translated", value: "%1$@ in %2$#@days@" },
+              substitutions: { days: plural(2, "day") },
+            },
+          },
+        },
+        [score]: {
+          localizations: {
+            en: {
+              stringUnit: { state: "translated", value: "%1$#@count@" },
+              substitutions: { count: plural(1, "of %2$lld goal") },
+            },
+          },
+        },
+      },
+      version: "1.0",
+    };
+
+    const codec = createXcstringsCodec();
+
+    const decoded = codec.decodeAll(JSON.stringify(catalog));
+
+    expect(decoded.en?.[0]?.message).toBe("{arg1} in {days, plural, one {# day} other {# days}}");
+
+    expect(decoded.en?.[1]?.message).toBe(
+      "{count, plural, one {# of {arg2} goal} other {# of {arg2} goals}}",
+    );
+
+    const written: unknown = JSON.parse(
+      codec.encodeAll(
+        {
+          de: [
+            {
+              description: [],
+              id,
+              message: "In {days, plural, one {# Tag} other {# Tagen}}: {arg1}",
+              references: [],
+            },
+            {
+              description: [],
+              id: score,
+              message: "{count, plural, one {Von {arg2} passt #} other {Von {arg2} passen #}}",
+              references: [],
+            },
+          ],
+        },
+        { sourceLocale: "en" },
+      ),
+    );
+
+    expect(written).toMatchObject({
+      strings: {
+        [id]: {
+          localizations: {
+            de: {
+              stringUnit: { value: "In %2$#@days@: %1$@" },
+              substitutions: { days: { argNum: 2 } },
+            },
+          },
+        },
+        [score]: {
+          localizations: {
+            de: {
+              stringUnit: { value: "%1$#@count@" },
+              substitutions: {
+                count: {
+                  argNum: 1,
+                  variations: {
+                    plural: {
+                      one: { stringUnit: { value: "Von %2$lld passt %arg" } },
+                      other: { stringUnit: { value: "Von %2$lld passen %arg" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+  });
 });

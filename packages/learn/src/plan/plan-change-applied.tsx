@@ -80,7 +80,11 @@ export function PlanChangeApplied({
           </Button>
         )}
         <EnterButton onClick={onDone} size="lg">
-          {t("Done")}
+          {t({
+            description:
+              "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+            message: "Done",
+          })}
         </EnterButton>
       </DrawerFooter>
     </>

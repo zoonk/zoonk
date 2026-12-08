@@ -248,7 +248,8 @@ struct LanguageUnitContent: View {
           if unit.lessons.contains(where: { $0.state == .done }) {
             Text("Continue", tableName: "Plan", comment: "Opens the unit's next lesson")
           } else {
-            Text("Start", tableName: "Plan", comment: "Opens the unit's first lesson")
+            Text(
+              "Start", tableName: "Plan", comment: "[start-button] Opens the unit's first lesson")
           }
         }
         .buttonStyle(.mainAction)
@@ -377,7 +378,7 @@ struct LanguageUnitContent: View {
         patternAndPronunciation
       } header: {
         SectionTitle(
-          Text("Practice", tableName: "Plan", comment: "Section of a chapter's practice"))
+          Text("Practice", tableName: "Plan", comment: "[noun] Section of a chapter's practice"))
       }
     }
 

@@ -72,7 +72,7 @@ struct ActivityCalendar: View {
       legendTitle: Text(
         "Study time", tableName: "Progress",
         comment:
-          "Names the legend of a calendar of study days: a darker square means more minutes studied that day."
+          "[activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day."
       ),
       legendLabel: Text(
         "Activity from less to more", tableName: "Progress",
@@ -85,7 +85,7 @@ struct ActivityCalendar: View {
       high: Text(
         "More", tableName: "Progress",
         comment:
-          "The dark end of a heatmap's legend: more activity."),
+          "[activity-legend] The dark end of a heatmap's legend: more activity."),
       shades: Self.shades,
       days: days.map { $0.calendarDay(maximumSeconds: maximumSeconds, today: today) },
       chartTitle: String(

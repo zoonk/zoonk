@@ -51,7 +51,7 @@ struct CoverageLegend: View {
         Text(
           LocalizedStringResource(
             "coverageStudied", defaultValue: "Studied", table: "Plan",
-            comment: "Legend of a progress bar's part: the lessons studied")),
+            comment: "[coverage-label] Legend of a progress bar's part: the lessons studied")),
         share: shares?.studied
       ) {
         Circle().fill(.success)

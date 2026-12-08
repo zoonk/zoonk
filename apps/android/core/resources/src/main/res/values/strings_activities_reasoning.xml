@@ -45,6 +45,7 @@
     <string name="activities_reasoning_source_wrong_passages">Marked by mistake: %1$s.</string>
     <string name="activities_reasoning_source_to_mark">What to mark: %1$s.</string>
     <string name="activities_reasoning_source_what_to_mark">What to mark</string>
+    <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
     <string name="activities_reasoning_source_missed">Missed</string>
     <!-- Legend entry: a passage the learner marked by mistake. -->
     <string name="activities_reasoning_source_wrong_mark">Wrong mark</string>
@@ -57,7 +58,7 @@
         <item quantity="other">%1$d of %2$d explored</item>
     </plurals>
     <string name="activities_reasoning_map_hint">Tap a numbered place to see what\'s there.</string>
-    <!-- A numbered place on the map, like "1. Broad Street pump". -->
+    <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->
     <plurals name="activities_reasoning_map_description">

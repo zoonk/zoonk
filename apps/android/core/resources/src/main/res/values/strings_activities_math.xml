@@ -85,7 +85,9 @@
     <string name="activities_math_chance_pick_first">Pick your guess, then check it to run the simulation.</string>
     <string name="activities_math_chance_exact">The exact chance is %1$s.</string>
     <string name="activities_math_chance_description">%1$s: %2$s came up in %3$s of them.</string>
+    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event happened. -->
     <string name="activities_math_chance_yes">Yes</string>
+    <!-- [chart-label] Under a chart of runs with two outcomes, the bar for runs where the event didn't happen. -->
     <string name="activities_math_chance_no">No</string>
     <string name="activities_math_run_again">Run again</string>
     <!-- Above the margin of error of many random polls, like "95% of samples land within ±9.8 points"; %1$s is the share, "95%". -->

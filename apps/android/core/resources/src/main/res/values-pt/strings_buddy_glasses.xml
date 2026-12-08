@@ -12,7 +12,7 @@
   "buddy_glasses_earn_star": "d3164ef93e04a62de3127542e4a12facba3b8a8b6143867e06840a38d036d8ce",
   "buddy_glasses_monocle": "7977968ab1c058f51a775d1cde03622beef3a1854aacf9fabe0b2115cae05e67",
   "buddy_glasses_retro": "a3c8ac8f4a089c4b4b01fb86eb4864b41c30c5614f8058081f65cdafab175001",
-  "buddy_glasses_round": "c777a095438b400b9166587936d26847cc36c3cf2dc809f172e61b41c216a075",
+  "buddy_glasses_round": "79a4f93829fed54618bc06cdbdec38bfff5ce76471866058a7159798f29fc9cb",
   "buddy_glasses_star": "34359372c92d5359f6d9e196b6506e1bc13766a04ae02dd61c3510339acc6657",
   "buddy_glasses_worn_aviator": "836b5b188d7c16abc922f009e580a973392e6045b1b8adacef094659dfa9b8d3",
   "buddy_glasses_worn_cat_eye": "ecc6f203fdb7b39e6b058de0f9971c8c698326b986e639e2ab8eaabc9b440a30",
@@ -27,7 +27,7 @@
 -->
 <resources>
     <string name="buddy_glasses">Óculos</string>
-    <string name="buddy_glasses_round">Redondo</string>
+    <string name="buddy_glasses_round">Redondos</string>
     <string name="buddy_glasses_star">Estrela</string>
     <string name="buddy_glasses_aviator">Aviador</string>
     <string name="buddy_glasses_cat_eye">Gatinho</string>

@@ -34,7 +34,7 @@
   "certificates_download": "4a8cb1d0e0febc08787effb793df9e83dbd6d5e86de1736c11e600f88b576f71",
   "certificates_downloaded": "973bba8d52b22bd9abbd44579071eee5d91d0afeba5ceb575a74d9b604965466",
   "certificates_empty_title": "95e2dbbdd4e9eb95dd5d20208d1f3a342f11830c43c597152f9b1c63a32f692d",
-  "certificates_gate_title": "310af9ad813d6d80d99318ceabdd956aba324e5ff4a13057ee66759b7f2e4953",
+  "certificates_gate_title": "42836f29cf130a83a59cb2890bf14b5934186b9ae518797c271527b883807c31",
   "certificates_get": "0c3deb156c492ad36b6fe0a3d82cb8887e4ed16bd89c1de0a9bf0f1ae00dc58e",
   "certificates_issued_on": "661a75c0cb2d99a1bc099cb9561be46bed0ca1eb5e211b95b4b59c6954c9c9fd",
   "certificates_language_level": "9ff7875ed82879df14c030832652480a94dcb12b44804079573510d78c82d374",
@@ -63,7 +63,7 @@
   "certificates_name_label": "fa843270dfea4ae9ef907aec8651beb705a9c614cf3a6bb8a21c5c5a1fd36647",
   "certificates_name_label_new": "1532796e15e20753e768475db9e0d95ca2b4ccecc23a1b34b7f9925881e8ca9d",
   "certificates_name_placeholder": "313293facd288ad069f7e9a147eb971276429b8819ef39f9515dac70a88b847e",
-  "certificates_name_save_failed": "200fdc0e632b4df5a8e2ccf1fe47f640de60e2dc5186d4f4f1e207374445ff2a",
+  "certificates_name_save_failed": "384e935357058923f8833d69b5121f3c91bad37d29589f6dd425f1019a470fd2",
   "certificates_not_found": "9ba4e80f5bed16ac49ee2d42d49b3c8f15c77800534fcf104576affbed4248ba",
   "certificates_of_completion": "b37dbdb7f661ad55a9824c18c0dbfabb4dc6a95c22f395f83a98769513a6a8f9",
   "certificates_picture_failed": "3a739dd63d7cb60f70a04dcecddd09ab5cbae74cf30ff94073250314c17e1dbb",
@@ -83,7 +83,7 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">Certificados</string>
-    <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
+    <!-- [joined-parts] A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
     <string name="certificates_course_level">%1$s · %2$s</string>
@@ -94,7 +94,7 @@
     <string name="certificates_plan_share">%1$s do seu plano</string>
     <!-- The kind of document, above the learner's name on a certificate. -->
     <string name="certificates_of_completion">Certificado de conclusão</string>
-    <string name="certificates_gate_title">Certificados exigem uma assinatura</string>
+    <string name="certificates_gate_title">Para ter certificados, é preciso assinar</string>
     <!-- On a finished plan's card: opens the plan's one certificate. -->
     <string name="certificates_view">Ver certificado</string>
     <string name="certificates_view_several">Ver certificados</string>
@@ -114,7 +114,7 @@
     <string name="certificates_name_hint">Seus certificados e seu colega usam esse nome.</string>
     <string name="certificates_save">Salvar</string>
     <string name="certificates_cancel">Cancelar</string>
-    <string name="certificates_name_save_failed">Não foi possível salvar. Tente de novo.</string>
+    <string name="certificates_name_save_failed">Não deu para salvar. Tente de novo.</string>
     <string name="certificates_share">Compartilhar</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Adicionar ao LinkedIn</string>
@@ -145,7 +145,7 @@
     <string name="certificates_issued_on">Certificado de conclusão, emitido em %1$s.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Detalhes</string>
-    <!-- Labels the learner's full name, as their certificates print it. -->
+    <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->
     <string name="certificates_recipient_name">Nome</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">Nível</string>
@@ -154,6 +154,7 @@
     <string name="certificates_detail_lessons_studied">Aulas estudadas</string>
     <!-- Labels how many of a certificate's lessons the learner skipped by passing their test. -->
     <string name="certificates_detail_passed_by_test">Aulas dispensadas por teste</string>
+    <!-- [certificate-workload] The estimated time required for the lessons covered by the certificate. -->
     <string name="certificates_detail_study_time">Carga horária</string>
     <string name="certificates_detail_id">Código do certificado</string>
     <!-- Labels the address of a certificate's public page. -->
@@ -199,7 +200,7 @@
     <string name="certificates_caption_level">Acabei de concluir o nível %1$s de %2$s no Zoonk.</string>
     <string name="certificates_linkedin_title">Adicionar ao seu perfil LinkedIn</string>
     <string name="certificates_linkedin_description">LinkedIn abre o formulário para adicionar uma licença ou certificação. Copie os dados de cada campo para ele.</string>
-    <!-- The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
+    <!-- [item-name] The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
     <string name="certificates_linkedin_name">Nome</string>
     <string name="certificates_linkedin_organization">Organização emissora</string>
     <string name="certificates_linkedin_issue_date">Data de emissão</string>

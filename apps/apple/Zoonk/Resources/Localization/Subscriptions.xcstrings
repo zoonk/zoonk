@@ -125,7 +125,7 @@
       }
     },
     "%@. %@" : {
-      "comment" : "A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22, or subscribe to keep going.\"",
+      "comment" : "[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as \"You've used your uploads\", and {line} when more comes back, such as \"More on November 22, or subscribe to keep going.\"",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -198,13 +198,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Noch %lld Tag"
+                  "value" : "%lld Tag übrig"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Noch %lld Tage"
+                  "value" : "%lld Tage übrig"
                 }
               }
             }
@@ -252,13 +252,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Encore %lld jour"
+                  "value" : "%lld jour restant"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Encore %lld jours"
+                  "value" : "%lld jours restants"
                 }
               }
             }
@@ -270,13 +270,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Manca %lld giorno"
+                  "value" : "%lld giorno rimanente"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Mancano %lld giorni"
+                  "value" : "%lld giorni rimanenti"
                 }
               }
             }
@@ -288,7 +288,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "あと%lld日"
+                  "value" : "残り%lld日"
                 }
               }
             }
@@ -309,12 +309,6 @@
         "pl" : {
           "variations" : {
             "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Jeszcze %lld dzień"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -327,10 +321,16 @@
                   "value" : "Jeszcze %lld dni"
                 }
               },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld dzień"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Jeszcze %lld dni"
+                  "value" : "Jeszcze %lld dnia"
                 }
               }
             }
@@ -342,13 +342,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Falta %lld dia"
+                  "value" : "%lld dia restante"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Faltam %lld dias"
+                  "value" : "%lld dias restantes"
                 }
               }
             }
@@ -473,7 +473,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "目標%lld件"
+                  "value" : "%lld個の目標"
                 }
               }
             }
@@ -500,6 +500,12 @@
                   "value" : "%lld cele"
                 }
               },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld celów"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -509,7 +515,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld celów"
+                  "value" : "%lld celu"
                 }
               }
             }
@@ -646,7 +652,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "同時に目標%lld件"
+                  "value" : "%lld件の目標に同時に取り組めます"
                 }
               }
             }
@@ -658,7 +664,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "목표 %lld개 동시 진행"
+                  "value" : "%lld개의 목표를 동시에 진행"
                 }
               }
             }
@@ -670,19 +676,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld cele jednocześnie"
+                  "value" : "%lld cele naraz"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld cel jednocześnie"
+                  "value" : "%lld cel naraz"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld celów jednocześnie"
+                  "value" : "%lld celów naraz"
                 }
               }
             }
@@ -709,10 +715,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hedef üzerinde aynı anda çalışabilirsin"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Aynı anda %lld hedef"
+                  "value" : "%lld hedef üzerinde aynı anda çalışabilirsin"
                 }
               }
             }
@@ -882,10 +894,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ayda %lld ders"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ayda %lld ders"
+                  "value" : "ayda %lld ders"
                 }
               }
             }
@@ -938,13 +956,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lección al mes, entre todos tus objetivos, incluidos los exámenes"
+                  "value" : "%lld lección al mes en total para todos tus objetivos, incluidos los exámenes"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lecciones al mes, entre todos tus objetivos, incluidos los exámenes"
+                  "value" : "%lld lecciones al mes en total para todos tus objetivos, incluidos los exámenes"
                 }
               }
             }
@@ -974,13 +992,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lezione al mese in totale, per tutti i tuoi obiettivi, esami inclusi"
+                  "value" : "%lld lezione al mese in totale per tutti i tuoi obiettivi, esami inclusi"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lezioni al mese in totale, per tutti i tuoi obiettivi, esami inclusi"
+                  "value" : "%lld lezioni al mese in totale per tutti i tuoi obiettivi, esami inclusi"
                 }
               }
             }
@@ -1004,7 +1022,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "모든 목표를 합쳐 한 달에 레슨 %lld개, 시험 포함"
+                  "value" : "시험 준비를 포함한 모든 목표를 합쳐 한 달에 레슨 %lld개"
                 }
               }
             }
@@ -1016,19 +1034,19 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lekcje miesięcznie, łącznie na wszystkie twoje cele, w tym egzaminy"
+                  "value" : "%lld lekcje miesięcznie na wszystkie cele łącznie, w tym egzaminy"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lekcja miesięcznie, łącznie na wszystkie twoje cele, w tym egzaminy"
+                  "value" : "%lld lekcja miesięcznie na wszystkie cele łącznie, w tym egzaminy"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld lekcji miesięcznie, łącznie na wszystkie twoje cele, w tym egzaminy"
+                  "value" : "%lld lekcji miesięcznie na wszystkie cele łącznie, w tym egzaminy"
                 }
               }
             }
@@ -1055,10 +1073,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sınavlar dahil tüm hedeflerin için ayda %lld ders"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Sınavlar dahil tüm hedeflerinde ayda toplam %lld ders"
+                  "value" : "Sınavlar dahil tüm hedeflerin için ayda %lld ders"
                 }
               }
             }
@@ -1084,25 +1108,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld disponibles"
+            "value" : "Quedan %1$lld de %2$lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encore %1$lld sur %2$lld"
+            "value" : "Il t’en reste %1$lld sur %2$lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne restano %1$lld su %2$lld"
+            "value" : "Ancora %1$lld su %2$lld a disposizione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残り%1$lld / %2$lld"
+            "value" : "残り%1$lld/%2$lld"
           }
         },
         "ko" : {
@@ -1114,7 +1138,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld pozostało"
+            "value" : "Pozostało %1$lld z %2$lld"
           }
         },
         "pt" : {
@@ -1301,7 +1325,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etkin"
+            "value" : "Aktif"
           }
         }
       }
@@ -1427,162 +1451,262 @@
       "comment" : "Free plan: the study buddy's daily messages",
       "localizations" : {
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ein KI-Lernbuddy: %lld Nachricht pro Tag"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ein KI-Lernbuddy: %lld Nachrichten pro Tag"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein KI-Lernbuddy: %1$#@count@ pro Tag"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Nachricht"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Nachrichten"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An AI study buddy: %lld message a day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "An AI study buddy: %lld messages a day"
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "An AI study buddy: %1$#@count@ a day"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg message"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg messages"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un compa de estudio con IA: %lld mensaje al día"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un compa de estudio con IA: %lld mensajes al día"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un compa de estudio con IA: %1$#@count@ al día"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mensaje"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mensajes"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un binôme d’étude IA : %lld message par jour"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un binôme d’étude IA : %lld messages par jour"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un binôme d’étude IA : %1$#@count@ par jour"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg message"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg messages"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un socio di studio con l’IA: %lld messaggio al giorno"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Un socio di studio con l’IA: %lld messaggi al giorno"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un socio di studio con l’IA: %1$#@count@ al giorno"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg messaggio"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg messaggi"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "学習の相棒（AI）：1日%lldメッセージ"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習の相棒AI：1日%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%argメッセージ"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "AI 공부 짝꿍: 하루 메시지 %lld개"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 공부 짝꿍: 하루 %1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "메시지 %arg개"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Kumpel do nauki z AI: %lld wiadomość dziennie"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Kumpel do nauki z AI: %lld wiadomości dziennie"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumpel do nauki z AI: %1$#@count@ dziennie"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg wiadomość"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg wiadomości"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Um colega de estudos com IA: %lld mensagem por dia"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Um colega de estudos com IA: %lld mensagens por dia"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um colega de estudos com IA: %1$#@count@ por dia"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mensagem"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mensagens"
+                    }
+                  }
                 }
               }
             }
           }
         },
         "tr" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Yapay zekâ ders arkadaşı: günde %lld mesaj"
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapay zekâ destekli bir ders arkadaşı: günde %1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mesaj"
+                    }
+                  }
                 }
               }
             }
@@ -1595,61 +1719,263 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein KI-Lernbuddy: %1$lld Nachrichten am Tag, bis zu %2$lld im Monat"
+            "value" : "Ein KI-Lernbuddy: %1$#@count@ pro Tag, bis zu %2$lld pro Monat"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Nachricht"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Nachrichten"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "An AI study buddy: %1$lld messages a day, up to %2$lld a month"
+            "value" : "An AI study buddy: %1$#@count@ a day, up to %2$lld a month"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg message"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg messages"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un compa de estudio con IA: %1$lld mensajes al día, hasta %2$lld al mes"
+            "value" : "Un compa de estudio con IA: %1$#@count@ al día, hasta %2$lld al mes"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mensaje"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mensajes"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un binôme d’étude IA : %1$lld messages par jour, jusqu’à %2$lld par mois"
+            "value" : "Un binôme d’étude IA : %1$#@count@ par jour, jusqu’à %2$lld par mois"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg message"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg messages"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un socio di studio con l’IA: %1$lld messaggi al giorno, fino a %2$lld al mese"
+            "value" : "Un socio di studio con l’IA: %1$#@count@ al giorno, fino a %2$lld al mese"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg messaggio"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg messaggi"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習の相棒AI：メッセージは1日%1$lld通、月%2$lld通まで"
+            "value" : "学習の相棒AI：1日%1$#@count@、月%2$lld件まで"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg件のメッセージ"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI 공부 짝꿍: 하루 메시지 %1$lld개, 한 달 최대 %2$lld개"
+            "value" : "AI 공부 짝꿍: 하루 %1$#@count@, 한 달 최대 %2$lld개"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "메시지 %arg개"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kumpel do nauki z AI: %1$lld wiadomości dziennie, do %2$lld miesięcznie"
+            "value" : "Kumpel do nauki z AI: %1$#@count@ dziennie, do %2$lld miesięcznie"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg wiadomość"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg wiadomości"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um colega de estudos com IA: %1$lld mensagens por dia, até %2$lld por mês"
+            "value" : "Um colega de estudos com IA: %1$#@count@ por dia, até %2$lld por mês"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mensagem"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mensagens"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapay zekâ ders arkadaşı: günde %1$lld mesaj, ayda en fazla %2$lld mesaj"
+            "value" : "Yapay zekâ ders arkadaşı: günde %1$#@count@, ayda en fazla %2$lld mesaj"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg mesaj"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1891,7 +2217,7 @@
       }
     },
     "Call time" : {
-      "comment" : "On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.",
+      "comment" : "[quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1979,7 +2305,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "会話練習には無料アカウントが必要です"
+            "value" : "会話には無料アカウントが必要です"
           }
         },
         "ko" : {
@@ -2003,7 +2329,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sohbet etmek için ücretsiz bir hesap gerekli"
+            "value" : "Sohbet etmek için ücretsiz bir hesap gerekiyor"
           }
         }
       }
@@ -2232,7 +2558,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dúvidas frequentes"
+            "value" : "Perguntas frequentes"
           }
         },
         "tr" : {
@@ -2403,7 +2729,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utwórz bezpłatne konto"
+            "value" : "Załóż bezpłatne konto"
           }
         },
         "pt" : {
@@ -2521,7 +2847,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kończy się"
+            "value" : "Wygasa"
           }
         },
         "pt" : {
@@ -3098,7 +3424,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログインする"
+            "value" : "ログイン"
           }
         },
         "ko" : {
@@ -3526,7 +3852,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simulados com tempo de prova real"
+            "value" : "Simulados com tempo marcado, como na prova de verdade"
           }
         },
         "tr" : {
@@ -3976,7 +4302,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "会話練習をもっと"
+            "value" : "会話練習の回数が増えます"
           }
         },
         "ko" : {
@@ -3994,7 +4320,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mais conversas de prática"
+            "value" : "Mais conversas para praticar a fala"
           }
         },
         "tr" : {
@@ -4023,7 +4349,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu en auras d’autres demain, ou tu peux t’abonner pour continuer."
+            "value" : "Tu pourras reprendre demain ou continuer en t’abonnant."
           }
         },
         "it" : {
@@ -4041,13 +4367,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내일 다시 이용할 수 있어요. 구독하면 지금 계속 이용할 수 있어요."
+            "value" : "내일 다시 이용할 수 있어요. 구독하면 지금 계속할 수 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Więcej jutro lub już teraz z subskrypcją."
+            "value" : "Możesz kontynuować jutro lub już teraz, jeśli wykupisz subskrypcję."
           }
         },
         "pt" : {
@@ -4076,13 +4402,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tendrás más mañana."
+            "value" : "Mañana habrá más."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu en auras d’autres demain."
+            "value" : "Tu pourras reprendre demain."
           }
         },
         "it" : {
@@ -4218,13 +4544,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 마인드맵"
+            "value" : "새 지도"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowe mapy myśli"
+            "value" : "Nowe mapy"
           }
         },
         "pt" : {
@@ -4236,7 +4562,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni zihin haritaları"
+            "value" : "Yeni haritalar"
           }
         }
       }
@@ -4317,7 +4643,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune carte bancaire requise."
+            "value" : "Pas de carte bancaire nécessaire."
           }
         },
         "it" : {
@@ -4364,7 +4690,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heute sind keine Gespräche mehr möglich"
+            "value" : "Heute keine Gespräche mehr"
           }
         },
         "es" : {
@@ -4388,25 +4714,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の会話時間を使い切りました"
+            "value" : "今日はこれ以上会話できません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오늘 대화 시간을 다 썼어요"
+            "value" : "오늘은 더 이상 대화할 수 없어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzisiejszy limit rozmów wyczerpany"
+            "value" : "Limit rozmów na dziś wyczerpany"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem mais conversas hoje"
+            "value" : "Sem mais conversas por hoje"
           }
         },
         "tr" : {
@@ -4635,13 +4961,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykorzystano limit wyjaśnień na dziś"
+            "value" : "To już wszystkie wyjaśnienia na dziś"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você atingiu o limite de explicações de hoje"
+            "value" : "Sem mais explicações por hoje"
           }
         },
         "tr" : {
@@ -4658,19 +4984,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ohne Konto keine weiteren Lektionen"
+            "value" : "Für weitere Lektionen brauchst du ein Konto"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para empezar más lecciones, necesitas una cuenta"
+            "value" : "No hay más lecciones sin una cuenta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limite de leçons sans compte atteinte"
+            "value" : "Il te faut un compte pour d’autres leçons"
           }
         },
         "it" : {
@@ -4682,7 +5008,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アカウントなしで試せるレッスンはここまでです"
+            "value" : "アカウントなしで受けられるレッスンはここまでです"
           }
         },
         "ko" : {
@@ -4694,13 +5020,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kolejne lekcje wymagają konta"
+            "value" : "Do kolejnych lekcji potrzebujesz konta"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você atingiu o limite de aulas sem uma conta"
+            "value" : "Mais aulas só com uma conta"
           }
         },
         "tr" : {
@@ -4811,13 +5137,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykorzystano limit wiadomości na dziś"
+            "value" : "To już wszystkie wiadomości na dziś"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você atingiu o limite de mensagens de hoje"
+            "value" : "Sem mais mensagens por hoje"
           }
         },
         "tr" : {
@@ -4834,19 +5160,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ohne Konto keine weiteren Mindmaps"
+            "value" : "Für weitere Mindmaps brauchst du ein Konto"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para crear más mapas mentales, necesitas una cuenta"
+            "value" : "No hay más mapas mentales sin una cuenta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limite de cartes mentales sans compte atteinte"
+            "value" : "Il te faut un compte pour d’autres cartes mentales"
           }
         },
         "it" : {
@@ -4870,13 +5196,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kolejne mapy myśli wymagają konta"
+            "value" : "Do kolejnych map myśli potrzebujesz konta"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você atingiu o limite de mapas mentais sem uma conta"
+            "value" : "Mais mapas mentais só com uma conta"
           }
         },
         "tr" : {
@@ -4911,7 +5237,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai raggiunto il limite giornaliero di nuove lezioni"
+            "value" : "Hai raggiunto il limite di nuove lezioni per oggi"
           }
         },
         "ja" : {
@@ -4929,13 +5255,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykorzystano limit nowych lekcji na dziś"
+            "value" : "To już wszystkie nowe lekcje na dziś"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você atingiu o limite de novas aulas de hoje"
+            "value" : "Sem mais novas aulas por hoje"
           }
         },
         "tr" : {
@@ -4970,7 +5296,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai raggiunto il limite giornaliero di nuove mappe mentali"
+            "value" : "Hai raggiunto il limite di nuove mappe mentali per oggi"
           }
         },
         "ja" : {
@@ -4988,13 +5314,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykorzystano limit nowych map myśli na dziś"
+            "value" : "To już wszystkie nowe mapy myśli na dziś"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você atingiu o limite de novos mapas mentais de hoje"
+            "value" : "Sem mais novos mapas mentais por hoje"
           }
         },
         "tr" : {
@@ -5446,7 +5772,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@にPlusが終了します。"
+            "value" : "Plusは%@に終了します。"
           }
         },
         "ko" : {
@@ -5458,7 +5784,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus kończy się %@."
+            "value" : "Plus wygaśnie %@."
           }
         },
         "pt" : {
@@ -5470,7 +5796,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus %@ tarihinde sona eriyor."
+            "value" : "Plus %@ tarihinde sona erer."
           }
         }
       }
@@ -5830,7 +6156,7 @@
       }
     },
     "Questions" : {
-      "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.",
+      "comment" : "[question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5877,7 +6203,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perguntas"
+            "value" : "Questões"
           }
         },
         "tr" : {
@@ -5912,7 +6238,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggi le nostre regole di utilizzo corretto"
+            "value" : "Leggi le nostre regole per un uso corretto"
           }
         },
         "ja" : {
@@ -6036,7 +6362,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に自動更新されます。"
+            "value" : "%@に更新されます。"
           }
         },
         "ko" : {
@@ -6129,7 +6455,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gespräche zum Üben"
+            "value" : "Übungsgespräche"
           }
         },
         "es" : {
@@ -6141,7 +6467,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appels d’entraînement à l’oral"
+            "value" : "Appels pour t’entraîner à l’expression orale"
           }
         },
         "it" : {
@@ -6305,7 +6631,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abo abschließen"
+            "value" : "Abonnieren"
           }
         },
         "es" : {
@@ -6341,7 +6667,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykup subskrypcję"
+            "value" : "Subskrybuj"
           }
         },
         "pt" : {
@@ -6816,7 +7142,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To wszystko, co możesz wypróbować bez konta"
+            "value" : "To już wszystko, co możesz wypróbować bez konta"
           }
         },
         "pt" : {
@@ -6916,25 +7242,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo capitolo ha più lezioni di quante puoi seguire gratis."
+            "value" : "Questo capitolo ha più lezioni di quante ne puoi seguire gratis."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この章には、無料で利用できる数を超えるレッスンがあります"
+            "value" : "このチャプターには、無料で利用できる数を超えるレッスンがあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 챕터에는 무료로 이용할 수 있는 레슨보다 레슨이 더 많아요."
+            "value" : "이 챕터에는 무료로 이용할 수 있는 레슨 수보다 레슨이 더 많아요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ten dział ma więcej lekcji, niż możesz rozpocząć za darmo."
+            "value" : "Ten rozdział ma więcej lekcji, niż możesz rozpocząć bezpłatnie."
           }
         },
         "pt" : {
@@ -6946,7 +7272,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu ünitede, ücretsiz erişebileceğin derslerden daha fazlası var."
+            "value" : "Bu ünitede ücretsiz kullanabildiğinden daha fazla ders var."
           }
         }
       }
@@ -7039,7 +7365,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "利用するには無料アカウントが必要です"
+            "value" : "無料アカウントが必要です"
           }
         },
         "ko" : {
@@ -7275,7 +7601,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intentar de nuevo"
+            "value" : "Reintentar"
           }
         },
         "fr" : {
@@ -7829,13 +8155,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무료로 뭘 할 수 있나요?"
+            "value" : "무엇을 무료로 이용할 수 있나요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co jest za darmo?"
+            "value" : "Z czego mogę korzystać za darmo?"
           }
         },
         "pt" : {
@@ -7945,7 +8271,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus 없이도 이용할 수 있어요:"
+            "value" : "Plus 없이도 다음을 이용할 수 있어요:"
           }
         },
         "pl" : {
@@ -7963,7 +8289,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus olmadan da şunlar var:"
+            "value" : "Plus olmadan şunlardan yararlanabilirsin:"
           }
         }
       }
@@ -8091,7 +8417,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast Plus bereits über Google Play abonniert."
+            "value" : "Du hast bereits Plus über Google Play."
           }
         },
         "es" : {
@@ -8121,7 +8447,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미 Google Play에서 Plus를 구독하고 있어요."
+            "value" : "이미 Google Play에서 Plus를 구독 중이에요."
           }
         },
         "pl" : {
@@ -8149,7 +8475,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast Plus bereits über den App Store abonniert."
+            "value" : "Du hast bereits Plus über den App Store."
           }
         },
         "es" : {
@@ -8179,7 +8505,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미 App Store에서 Plus를 구독하고 있어요."
+            "value" : "이미 App Store에서 Plus를 구독 중이에요."
           }
         },
         "pl" : {
@@ -8207,7 +8533,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast Plus bereits über die Zoonk-Website abonniert."
+            "value" : "Du hast bereits Plus über die Zoonk-Website."
           }
         },
         "es" : {
@@ -8237,7 +8563,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미 Zoonk 웹사이트에서 Plus를 구독하고 있어요."
+            "value" : "이미 Zoonk 웹사이트에서 Plus를 구독 중이에요."
           }
         },
         "pl" : {
@@ -8295,7 +8621,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미 Plus를 구독하고 있어요."
+            "value" : "이미 Plus를 이용 중이에요."
           }
         },
         "pl" : {
@@ -8421,13 +8747,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Puedes probar %lld lección sin cuenta. Con una cuenta gratis, obtienes:"
+                  "value" : "Puedes probar %lld lección sin crear una cuenta. Con una cuenta gratis, tienes:"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Puedes probar %lld lecciones sin cuenta. Con una cuenta gratis, obtienes:"
+                  "value" : "Puedes probar %lld lecciones sin crear una cuenta. Con una cuenta gratis, tienes:"
                 }
               }
             }
@@ -8439,13 +8765,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tu peux essayer %lld leçon sans compte. Avec un compte gratuit, tu as :"
+                  "value" : "Tu peux essayer %lld leçon sans compte. Avec un compte gratuit, tu as droit à :"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tu peux essayer %lld leçons sans compte. Avec un compte gratuit, tu as :"
+                  "value" : "Tu peux essayer %lld leçons sans compte. Avec un compte gratuit, tu as droit à :"
                 }
               }
             }
@@ -8487,7 +8813,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "계정 없이 레슨 %lld개를 해 볼 수 있어요. 무료 계정을 만들면 이런 혜택이 있어요:"
+                  "value" : "계정 없이 레슨 %lld개를 체험할 수 있어요. 무료 계정을 만들면 다음을 이용할 수 있어요:"
                 }
               }
             }
@@ -8523,13 +8849,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Você pode experimentar %lld aula sem criar conta. Com uma conta grátis, você tem:"
+                  "value" : "Você pode experimentar %lld aula sem precisar de conta. Com uma conta grátis, você tem:"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Você pode experimentar %lld aulas sem criar conta. Com uma conta grátis, você tem:"
+                  "value" : "Você pode experimentar %lld aulas sem precisar de conta. Com uma conta grátis, você tem:"
                 }
               }
             }
@@ -8541,7 +8867,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Hesap açmadan %lld ders deneyebilirsin. Ücretsiz hesapta seni şunlar bekliyor:"
+                  "value" : "Hesap açmadan %lld ders deneyebilirsin. Ücretsiz bir hesapla şunlardan yararlanabilirsin:"
                 }
               }
             }
@@ -8638,7 +8964,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@までPlusを利用できます。"
+            "value" : "Plusは%@まで利用できます。"
           }
         },
         "ko" : {
@@ -8662,7 +8988,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tarihine kadar Plus kullanabilirsin."
+            "value" : "Plus paketin %@ tarihine kadar geçerli."
           }
         }
       }
@@ -8909,7 +9235,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast dein Limit für heute erreicht"
+            "value" : "Du hast dein Tageslimit erreicht"
           }
         },
         "es" : {
@@ -8933,7 +9259,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の上限に達しました"
+            "value" : "今日の利用上限に達しました"
           }
         },
         "ko" : {
@@ -9364,7 +9690,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretsiz derslerini kullandın"
+            "value" : "Ücretsiz ders hakkın bitti"
           }
         }
       }
@@ -9843,13 +10169,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Dein eigenes Lernmaterial: %lld Datei pro Tag"
+                  "value" : "Eigenes Lernmaterial: %lld Datei pro Tag"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Dein eigenes Lernmaterial: %lld Dateien pro Tag"
+                  "value" : "Eigenes Lernmaterial: %lld Dateien pro Tag"
                 }
               }
             }
@@ -9927,7 +10253,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "自分の学習資料を追加：1日%lldファイル"
+                  "value" : "自分の資料を追加：1日%lldファイル"
                 }
               }
             }
@@ -9954,6 +10280,12 @@
                   "value" : "Własne materiały do nauki: %lld pliki dziennie"
                 }
               },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Własne materiały do nauki: %lld plików dziennie"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -9963,7 +10295,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Własne materiały do nauki: %lld plików dziennie"
+                  "value" : "Własne materiały do nauki: %lld pliku dziennie"
                 }
               }
             }
@@ -9990,10 +10322,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kendi çalışma materyallerin: günde %lld dosya"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Kendi çalışma materyalin: günde %lld dosya"
+                  "value" : "Kendi çalışma materyallerin: günde %lld dosya"
                 }
               }
             }
@@ -10166,7 +10504,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano completo para a prova, todos os dias até a data"
+            "value" : "Seu plano completo de estudos, para cada dia até a prova"
           }
         },
         "tr" : {

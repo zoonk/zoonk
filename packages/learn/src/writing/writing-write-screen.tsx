@@ -110,9 +110,14 @@ export function WriteScreen({
 
   const question = <WritingQuestionBody question={essay} />;
 
+  const questionLabel = t({
+    description: "[writing-prompt] The essay prompt.",
+    message: "Question",
+  });
+
   return (
     <TaskFrame
-      aside={{ label: t("Question"), title: essay.writing.title }}
+      aside={{ label: questionLabel, title: essay.writing.title }}
       beforeExit={() => draft.flush()}
       confirmExit={
         draft.saveFailed
@@ -144,7 +149,7 @@ export function WriteScreen({
       headerEnd={
         <>
           <span className="flex lg:hidden">
-            <DetailsDrawer label={t("Question")} title={essay.writing.title} trigger="bar">
+            <DetailsDrawer label={questionLabel} title={essay.writing.title} trigger="bar">
               <div className="flex flex-col gap-8">
                 {question}
                 <WritingCriteriaSection writing={essay.writing} />

@@ -54,10 +54,12 @@
     <string name="placementtest_listening_range">Hören %1$s</string>
     <string name="placementtest_start_title">Überspringen, was du schon weißt</string>
     <string name="placementtest_choose_description">Ein Test findet heraus, welche Lektionen du überspringen kannst.</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="placementtest_about">Etwa %1$s</string>
     <!-- A short test of one language level, such as “Test out of B2”. -->
     <string name="placementtest_test_out">Mit Test %1$s überspringen</string>
     <string name="placementtest_test_out_description">%1$s überspringen, wenn du es schon kennst</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Starten</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_one">Du kennst die Lektion schon. Sie bleibt Teil deiner Wiederholungen.</string>
@@ -65,6 +67,7 @@
     <string name="placementtest_known_other">Du kennst die Lektionen schon. Sie bleiben Teil deiner Wiederholungen.</string>
     <string name="placementtest_retake_tomorrow">Du hast diese heute wieder in den Test aufgenommen. Beantworte sie morgen noch einmal, um sie zu überspringen.</string>
     <string name="placementtest_up_next">Als Nächstes</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Fertig</string>
     <string name="placementtest_not_now">Jetzt nicht</string>
     <string name="placementtest_your_level">Dein Level in %1$s</string>

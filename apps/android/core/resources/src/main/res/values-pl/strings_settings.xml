@@ -16,7 +16,7 @@
   "settings_delete_failed": "f2e03e8fdc5577e6ec4b91b93ca88dbd845874e266dfffc53e540c32b6d4b4e2",
   "settings_delete_my_account": "0155b6e2a31dd6ca6edd159f98688d5f2b39dd30e808bfa06ce50f508cf133d7",
   "settings_delete_verify": "20d0bab71357934c27ee3572bc8728f0970af80aee15bae0d6ea7dc39997dfaa",
-  "settings_done": "ff86c7d43f2f830c547d02cce7d78225b6194a59ec3c8eeb46371380690bb7be",
+  "settings_done": "d759e6811599fd6f7d069a6f5b70d5a1141ae1023b7857299d868a975ec29672",
   "settings_download": "55edef2f7e1a929109c5e880324a0ffdd765ca8aa3c30e1dbe5535babf52181e",
   "settings_download_data": "27b0f3b7768f73b40f150685045281b8b3b1e19a6c9b4d075e9e541b13372315",
   "settings_download_failed": "5e8f08e3b629dc1a974de40c05c133868502df5576d5f27b5383465e013fb6b5",
@@ -26,7 +26,7 @@
   "settings_licenses": "26e7d1b874199d72c39e01b1920ca4b8305cb1726f6218ea56b4dcc8af51a2d2",
   "settings_licenses_read": "6852513043299ab1383d110723ad29a3aea239518787ff1ce29410b88438368b",
   "settings_licenses_website": "48d264ccd51cbd63002e0256c424227561c535170fbbda90a7148a07fdf082cf",
-  "settings_manage_apple": "4f322422b2930bb137157fe34fd05e4907cb80f29c6a820f132386d7447af4d6",
+  "settings_manage_apple": "38db54ed887eb110c1d870940063a92c1d83ac209ce837cd8faa00c1d0892a3e",
   "settings_memory": "c581eb8e2e5e0f6f7b82544b9e548ec1e50623e379741ee5e6b32b72ce439d51",
   "settings_preferences": "9fff4c96ea2ce1fa1e80f098d045e239dd36d416803df0a4c92a7163b877d0c0",
   "settings_preferences_app_language": "674e29bc7c4f97e1a086bb3874ccc3dba038a4e14d1e053382999459bd5ac663",
@@ -49,10 +49,10 @@
 }
 -->
 <resources>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Preferencje</string>
     <string name="settings_memory">Pamięć</string>
-    <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
+    <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Prywatność</string>
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Wyłączone</string>
@@ -82,8 +82,9 @@
     <string name="settings_account_deleted">Usunięto twoje konto.</string>
     <string name="settings_account_deleted_title">Konto usunięte</string>
     <string name="settings_apple_not_revoked">Twoje dane w Zoonku zostały usunięte, ale Apple nie mogło potwierdzić usunięcia Zoonka z twojego Apple ID. Aby dokończyć, usuń Zoonka z usługi Sign in with Apple.</string>
-    <string name="settings_manage_apple">Zarządzaj usługą Sign in with Apple</string>
-    <string name="settings_done">Zakończ</string>
+    <string name="settings_manage_apple">Zarządzaj logowaniem przez Apple</string>
+    <!-- [button] Closes the confirmation after the learner has deleted their account. -->
+    <string name="settings_done">Gotowe</string>
     <string name="settings_preferences_buddy">Twój kumpel</string>
     <string name="settings_preferences_change">Zmień</string>
     <string name="settings_preferences_choose_buddy">Wybierz swojego kumpla</string>

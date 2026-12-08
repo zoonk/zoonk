@@ -85,7 +85,15 @@ function FocusTestResult({
   return (
     <TestOutcome
       busy={pressed === "main"}
-      continueLabel={host === "onboarding" ? undefined : t("Done")}
+      continueLabel={
+        host === "onboarding"
+          ? undefined
+          : t({
+              description:
+                "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+              message: "Done",
+            })
+      }
       disabled={pressed === "other"}
       failed={failed}
       lead={answer && <AnswerLead answer={answer} onUndo={onUndo} undoing={undoing} />}

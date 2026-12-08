@@ -30,13 +30,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ / %@"
+            "value" : "%@/%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ / %@"
+            "value" : "%@/%@"
           }
         },
         "pl" : {
@@ -83,37 +83,37 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ bonnes réponses sur %2$lld"
+            "value" : "Bonnes réponses : %1$@ sur %2$lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ risposte corrette su %2$lld"
+            "value" : "%1$@ su %2$lld corrette"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@/%2$lld問正解"
+            "value" : "%1$@問正解（全%2$lld問）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정답 %1$@/%2$lld개"
+            "value" : "정답 %1$@개 / 전체 %2$lld개"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ z %2$lld poprawnych"
+            "value" : "%1$@ z %2$lld poprawnie"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ de %2$lld acertos"
+            "value" : "Acertou %1$@ de %2$lld"
           }
         },
         "tr" : {
@@ -663,7 +663,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld개 목표"
+                  "value" : "목표 %lld개"
                 }
               }
             }
@@ -1111,13 +1111,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Hilebaz’ın kazanmasına %lld yanlış cevap kaldı"
+                  "value" : "%lld yanlış cevap daha verirsen Hilebaz kazanır"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Hilebaz’ın kazanmasına %lld yanlış cevap kaldı"
+                  "value" : "%lld yanlış cevap daha verirsen Hilebaz kazanır"
                 }
               }
             }
@@ -1129,57 +1129,165 @@
       "comment" : "In a quiz duel against the Trickster: right answers still needed to win.",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch %lld bis zum Sieg"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Noch %lld richtige Antwort zum Sieg"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Noch %lld richtige Antworten zum Sieg"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld more to win"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld more to win"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld más para ganar"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld acierto más para ganar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aciertos más para ganar"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encore %lld pour gagner"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bonne réponse de plus pour gagner"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bonnes réponses de plus pour gagner"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ancora %lld per vincere"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ancora %lld risposta giusta per vincere"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ancora %lld risposte giuste per vincere"
+                }
+              }
+            }
           }
         },
         "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あと%lld問正解で勝利"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "あと%lld問正解で勝ち"
+                }
+              }
+            }
           }
         },
         "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개 더 맞히면 승리"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld개 더 맞히면 승리"
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeszcze %lld do wygranej"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeszcze %lld do wygranej"
+                }
+              }
+            }
           }
         },
         "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais %lld para vencer"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Falta %lld acerto para vencer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faltam %lld acertos para vencer"
+                }
+              }
+            }
           }
         },
         "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kazanmak için %lld doğru cevap daha"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kazanmak için %lld doğru cevap daha"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kazanmak için %lld doğru cevap daha"
+                }
+              }
+            }
           }
         }
       }
@@ -1219,13 +1327,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld"
+            "value" : "%1$lld/%2$lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld"
+            "value" : "%1$lld/%2$lld"
           }
         },
         "pl" : {
@@ -1254,61 +1362,269 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld von %2$lld zerbrochen"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg von %2$lld zerbrochen"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld of %2$lld broken"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld broken"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld broken"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld rotos"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld rotos"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld rotos"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld sur %2$lld plaques brisées"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sur %2$lld plaques brisées"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sur %2$lld plaques brisées"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rotti: %1$lld su %2$lld"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg scudo rotto su %2$lld"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg scudi rotti su %2$lld"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lld枚中%1$lld枚が壊れた"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%2$lld枚中%arg枚が壊れた"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld개 깨짐 / 전체 %2$lld개"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg개 깨짐 / 전체 %2$lld개"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozbite: %1$lld z %2$lld"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg z %2$lld rozbite"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg z %2$lld rozbitych"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg z %2$lld rozbita"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg z %2$lld rozbitej"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld quebradas"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld quebradas"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld quebradas"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld kırıldı"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg / %2$lld kırıldı"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1319,61 +1635,239 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld von %2$lld Zielen"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg von %2$lld Zielen"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld of %2$lld goals"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld goals"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld goals"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld objetivos"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld objetivos"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld objectifs sur %2$lld"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg objectif sur %2$lld"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg objectifs sur %2$lld"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld su %2$lld obiettivi"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg obiettivo su %2$lld"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg obiettivi su %2$lld"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目標達成 %1$lld / %2$lld"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "目標を%arg個達成（全%2$lld個）"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "목표 %1$lld / %2$lld개 달성"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "목표 %arg개 달성 (전체 %2$lld개)"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld celów"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg z %2$lld celów"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld objetivos"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld objetivos"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld hedef"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg / %2$lld hedef"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1449,67 +1943,275 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld von %2$lld richtig"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg von %2$lld ist richtig"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg von %2$lld sind richtig"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld of %2$lld right"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld right"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg of %2$lld right"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acertaste %1$lld de %2$lld"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld correcta"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld correctas"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld bonnes réponses sur %2$lld"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sur %2$lld correcte"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sur %2$lld correctes"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld su %2$lld corrette"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg su %2$lld giusta"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg su %2$lld giuste"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正解 %1$lld / %2$lld問"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg問に正解しました（全%2$lld問）"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정답 %1$lld / %2$lld개"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "문제 %arg개를 맞혔어요 (전체 %2$lld개)"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld z %2$lld poprawnie"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg poprawne odpowiedzi z %2$lld"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg poprawnych odpowiedzi z %2$lld"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg poprawna odpowiedź z %2$lld"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg poprawnej odpowiedzi z %2$lld"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld acertos"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg de %2$lld corretas"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld doğru"
+            "value" : "%1$#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg / %2$lld doğru"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
     },
     "%lld questions" : {
-      "comment" : "How many questions a test asks.",
+      "comment" : "[assessment-count] How many questions a test asks.",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1619,7 +2321,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld문제"
+                  "value" : "문제 %lld개"
                 }
               }
             }
@@ -1634,6 +2336,12 @@
                   "value" : "%lld pytania"
                 }
               },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytań"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -1643,7 +2351,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld pytań"
+                  "value" : "%lld pytania"
                 }
               }
             }
@@ -1655,13 +2363,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld pergunta"
+                  "value" : "%lld questão"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld perguntas"
+                  "value" : "%lld questões"
                 }
               }
             }
@@ -1834,13 +2542,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questão · %@"
+                  "value" : "%lld pergunta · %@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld questões · %@"
+                  "value" : "%lld perguntas · %@"
                 }
               }
             }
@@ -2071,13 +2779,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld risposta corretta"
+                  "value" : "%lld risposta giusta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld risposte corrette"
+                  "value" : "%lld risposte giuste"
                 }
               }
             }
@@ -3591,13 +4299,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld noch offen"
+                  "value" : "%lld offen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld noch offen"
+                  "value" : "%lld offen"
                 }
               }
             }
@@ -3753,13 +4461,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld düzeltilecek"
+                  "value" : "Düzeltilecek %lld hata"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld düzeltilecek"
+                  "value" : "Düzeltilecek %lld hata"
                 }
               }
             }
@@ -4079,13 +4787,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld risposta sbagliata"
+                  "value" : "%lld sbagliata"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld risposte sbagliate"
+                  "value" : "%lld sbagliate"
                 }
               }
             }
@@ -4177,19 +4885,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit %lld %% richtigen Antworten überspringst du das Kapitel"
+            "value" : "Ab %lld %% richtigen Antworten wird das Kapitel übersprungen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld%% de aciertos para saltarte el capítulo"
+            "value" : "Con %lld%% de aciertos, tu plan se salta el capítulo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec %lld %% de bonnes réponses, le chapitre est sauté"
+            "value" : "%lld %% de bonnes réponses pour sauter le chapitre"
           }
         },
         "it" : {
@@ -4201,7 +4909,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正答率%lld%%で章をスキップ"
+            "value" : "%lld%%正解でこの章をスキップ"
           }
         },
         "ko" : {
@@ -4213,7 +4921,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przy %lld%% poprawnych odpowiedzi pomijamy rozdział"
+            "value" : "%lld%% poprawnych odpowiedzi wystarczy, by pominąć rozdział"
           }
         },
         "pt" : {
@@ -4225,7 +4933,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld%% doğru cevapla ünite atlanır"
+            "value" : "%%%lld doğru cevapla ünite atlanır"
           }
         }
       }
@@ -4266,7 +4974,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld번"
+            "value" : "%lld회"
           }
         },
         "pl" : {
@@ -4301,7 +5009,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+%lld de Poder Mental"
+            "value" : "+%lld Poder Mental"
           }
         },
         "fr" : {
@@ -4313,19 +5021,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+%lld punti di Potenza Mentale"
+            "value" : "+%lld Potenza Mentale"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "脳力+%lld"
+            "value" : "+%lld 脳力"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "두뇌력 +%lld"
+            "value" : "+%lld 두뇌력"
           }
         },
         "pl" : {
@@ -4471,7 +5179,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein paar Fragen zu diesem Kapitel. Wenn du gut abschneidest, lässt dein Plan aus, was du schon weißt."
+            "value" : "Ein paar Fragen zu diesem Kapitel. Wenn du gut abschneidest, überspringt dein Plan alles, was du schon weißt."
           }
         },
         "es" : {
@@ -4489,7 +5197,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualche domanda su questo capitolo. Se vai bene, il tuo piano salterà ciò che già sai."
+            "value" : "Qualche domanda su questo capitolo. Se vai bene, il tuo piano salterà ciò che sai già."
           }
         },
         "ja" : {
@@ -4501,13 +5209,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 챕터에 관한 문제 몇 개예요. 잘 풀면 이미 아는 내용은 계획에서 건너뛰어요."
+            "value" : "이 챕터에 관한 문제 몇 개를 풀어요. 잘 풀면 이미 아는 내용은 계획에서 건너뛰어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilka pytań z tego rozdziału. Jeśli dobrze ci pójdzie, plan nie uwzględni tego, co już znasz."
+            "value" : "Kilka pytań z tego rozdziału. Jeśli dobrze ci pójdzie, plan pominie to, co już znasz."
           }
         },
         "pt" : {
@@ -4519,7 +5227,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu üniteyle ilgili birkaç soru. Soruları iyi yanıtlarsan planın zaten bildiğin konuları planından çıkarır."
+            "value" : "Bu üniteden birkaç soru. İyi yaparsan planın zaten bildiğin konuları atlar."
           }
         }
       }
@@ -4600,7 +5308,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un appel en direct pour faire passer ton message. Parle ou écris."
+            "value" : "Un appel en direct pour te faire comprendre. Parle ou écris."
           }
         },
         "it" : {
@@ -4612,31 +5320,31 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リアルタイムの会話で、言いたいことを伝えます。声でも文字でも参加できます。"
+            "value" : "言いたいことを伝えるリアルタイムの会話です。音声でも文字でもやり取りできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실시간으로 대화하며 생각을 전해요. 말하거나 글로 입력하세요."
+            "value" : "실시간 대화에서 하고 싶은 말을 전해 보세요. 말하거나 글로 입력하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozmowa na żywo, w której ćwiczysz wyrażanie swoich myśli. Mów lub pisz."
+            "value" : "Rozmowa na żywo, w której jasno przekazujesz swoje myśli. Mów lub pisz."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma conversa ao vivo para você se expressar. Fale ou digite."
+            "value" : "Uma conversa ao vivo para você se fazer entender. Fale ou digite."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kendini anlatacağın canlı bir sohbet. Konuş veya yaz."
+            "value" : "Kendini ifade edeceğin canlı bir sohbet. Konuş ya da yaz."
           }
         }
       }
@@ -4716,7 +5424,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une mauvaise réponse annule une bonne réponse, alors laisse une affirmation sans réponse si tu n’es pas sûr."
+            "value" : "Une mauvaise réponse annule une bonne réponse, alors laisse l’affirmation sans réponse si tu hésites."
           }
         },
         "it" : {
@@ -4746,7 +5454,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma resposta errada anula uma certa, então deixe o item em branco quando não tiver certeza."
+            "value" : "Uma resposta errada anula uma certa. Se não tiver certeza, deixe a afirmação em branco."
           }
         },
         "tr" : {
@@ -4762,7 +5470,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine falsche Antwort hebt eine richtige auf. Nicht sicher? Lass die Antwort frei."
+            "value" : "Eine falsche Antwort hebt eine richtige auf. Nicht sicher? Lass die Frage offen."
           }
         },
         "es" : {
@@ -4780,19 +5488,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una risposta sbagliata ne annulla una giusta. Hai dubbi? Lascia in bianco."
+            "value" : "Una risposta sbagliata ne annulla una corretta. Hai dubbi? Lascia in bianco."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1問間違えると、正解1問分が差し引かれます。自信がないときは、空欄のままにしてください。"
+            "value" : "1問間違えると、正解1問分が差し引かれます。自信がないときは空欄にしておきましょう。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "하나 틀리면 정답 하나가 차감돼요. 확신이 없나요? 답을 비워 두세요."
+            "value" : "오답 하나당 정답 하나의 점수가 깎여요. 확신이 없나요? 빈칸으로 남겨 두세요."
           }
         },
         "pl" : {
@@ -4810,7 +5518,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir yanlış cevap bir doğru cevabı götürür. Emin değil misin? Boş bırak."
+            "value" : "Bir yanlış bir doğruyu götürür. Emin değil misin? Boş bırak."
           }
         }
       }
@@ -4851,7 +5559,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "誤答1問で正解1問分の得点の%1$@が差し引かれるので、正解する自信が%2$@未満の問題は空欄にしてください。"
+            "value" : "間違えると、正解1問分の得点の%1$@が引かれるので、正解する自信が%2$@未満なら空欄にしておきましょう。"
           }
         },
         "ko" : {
@@ -4869,13 +5577,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma resposta errada desconta %1$@ do valor de uma certa, então deixe a pergunta em branco se tiver menos de %2$@ de certeza."
+            "value" : "Uma resposta errada desconta %1$@ do valor de uma certa, então deixe a questão em branco se tiver menos de %2$@ de certeza."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir yanlış cevap, bir doğru cevabın puanını %1$@ oranında azaltır. Cevabına güvenin %2$@ altındaysa soruyu boş bırak."
+            "value" : "Yanlış bir cevap, doğru bir cevabın puanından %1$@ götürür; bu yüzden en az %2$@ emin değilsen soruyu boş bırak."
           }
         }
       }
@@ -4968,7 +5676,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに知っている内容ですか？"
+            "value" : "もう知っていますか？"
           }
         },
         "ko" : {
@@ -5020,7 +5728,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Torna indietro"
+            "value" : "Indietro"
           }
         },
         "ja" : {
@@ -5032,7 +5740,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "뒤로"
+            "value" : "돌아가기"
           }
         },
         "pl" : {
@@ -5078,13 +5786,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sconfiggi il Briccone"
+            "value" : "Batti il Briccone"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "トリックスターを倒す"
+            "value" : "トリックスターに勝つ"
           }
         },
         "ko" : {
@@ -5267,7 +5975,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "チャレンジ達成"
+            "value" : "チャレンジクリア"
           }
         },
         "ko" : {
@@ -5285,13 +5993,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desafio concluído"
+            "value" : "Desafio superado"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meydan okuma geçildi"
+            "value" : "Meydan okuma başarıyla tamamlandı"
           }
         }
       }
@@ -5444,7 +6152,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通信状況を確認して、もう一度お試しください。"
+            "value" : "インターネット接続を確認して、もう一度試してください。"
           }
         },
         "ko" : {
@@ -5456,7 +6164,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprawdź połączenie i spróbuj ponownie."
+            "value" : "Sprawdź połączenie z internetem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -5764,6 +6472,7 @@
       }
     },
     "Correct" : {
+      "comment" : "[option-tag] VoiceOver: the right option the learner missed, once a question is graded.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5780,7 +6489,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correct"
+            "value" : "Bonne réponse"
           }
         },
         "it" : {
@@ -5804,13 +6513,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawna odpowiedź"
+            "value" : "Poprawna"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correto"
+            "value" : "Correta"
           }
         },
         "tr" : {
@@ -5850,13 +6559,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正しい表現"
+            "value" : "正しい文"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "올바른 표현"
+            "value" : "올바른 문장"
           }
         },
         "pl" : {
@@ -5896,7 +6605,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correct !"
+            "value" : "Bonne réponse !"
           }
         },
         "it" : {
@@ -5920,7 +6629,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dobra odpowiedź!"
+            "value" : "Dobrze!"
           }
         },
         "pt" : {
@@ -5943,7 +6652,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wusste ich noch nicht"
+            "value" : "Nicht gewusst"
           }
         },
         "es" : {
@@ -5955,7 +6664,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je ne le savais pas"
+            "value" : "Je ne savais pas"
           }
         },
         "it" : {
@@ -5991,12 +6700,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bilmiyordum"
+            "value" : "Bilgi eksikliği"
           }
         }
       }
     },
     "Done" : {
+      "comment" : "[button] Leaves a finished screen.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6019,7 +6729,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fatto"
+            "value" : "Fine"
           }
         },
         "ja" : {
@@ -6043,13 +6753,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concluído"
+            "value" : "Concluir"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamamlandı"
+            "value" : "Tamam"
           }
         }
       }
@@ -6143,7 +6853,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべての問題に回答しました。"
+            "value" : "すべての問題に答えました。"
           }
         },
         "ko" : {
@@ -6155,7 +6865,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udzielono odpowiedzi na wszystkie pytania."
+            "value" : "Na wszystkie pytania udzielono odpowiedzi."
           }
         },
         "pt" : {
@@ -6201,7 +6911,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "間違っている"
+            "value" : "誤り"
           }
         },
         "ko" : {
@@ -6254,13 +6964,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai abboccato a una trappola"
+            "value" : "Hai scelto una risposta trappola"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ひっかけに引っかかりました"
+            "value" : "ひっかけに惑わされた"
           }
         },
         "ko" : {
@@ -6284,7 +6994,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tuzağa düştün"
+            "value" : "Tuzağa düşme"
           }
         }
       }
@@ -6295,13 +7005,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir stimmen deinen Plan ab. Eine falsche Antwort wird hier nicht als Fehler gespeichert."
+            "value" : "Wir stimmen deinen Plan genauer ab. Eine falsche Antwort wird hier nicht als Fehler gespeichert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estamos ajustando tu plan. Las respuestas incorrectas aquí nunca se guardan como errores."
+            "value" : "Afinando tu plan. Aquí, las respuestas incorrectas nunca se guardan como errores."
           }
         },
         "fr" : {
@@ -6313,7 +7023,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stiamo perfezionando il tuo piano. Qui le risposte sbagliate non vengono mai salvate come errori."
+            "value" : "Stiamo mettendo a punto il tuo piano. Qui le risposte sbagliate non vengono mai salvate come errori."
           }
         },
         "ja" : {
@@ -6325,13 +7035,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계획을 다듬고 있어요. 여기서 틀린 문제는 오답 노트에 저장되지 않아요."
+            "value" : "계획을 다듬고 있어요. 여기서 틀려도 오답 노트에 저장되지 않아요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopracowujemy twój plan. Pomyłki tutaj nigdy nie trafiają do zeszytu błędów."
+            "value" : "Dopracowujemy twój plan. Pomyłki w tym zadaniu nigdy nie trafiają do zeszytu błędów."
           }
         },
         "pt" : {
@@ -6349,6 +7059,7 @@
       }
     },
     "Finish" : {
+      "comment" : "[finish-button] Finishes a block opened with every answer in.\n[finish-button] Sends a test's answers to be graded.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6371,19 +7082,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termina"
+            "value" : "Concludi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "終了する"
+            "value" : "終了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마치기"
+            "value" : "완료"
           }
         },
         "pl" : {
@@ -6423,7 +7134,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termine pour voir comment ça s’est passé."
+            "value" : "Termine pour voir tes résultats."
           }
         },
         "it" : {
@@ -6435,7 +7146,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "終了すると結果を確認できます。"
+            "value" : "終了すると結果が見られます。"
           }
         },
         "ko" : {
@@ -6453,7 +7164,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finalize para ver como foi."
+            "value" : "Conclua para ver como foi."
           }
         },
         "tr" : {
@@ -6571,7 +7282,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finalizar com essas respostas"
+            "value" : "Concluir com essas respostas"
           }
         },
         "tr" : {
@@ -6583,7 +7294,7 @@
       }
     },
     "Fixed" : {
-      "comment" : "One word at a verdict's end: this mistake is fixed and leaves the notebook.",
+      "comment" : "[notebook-tab] Notebook list of fixed mistakes.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6916,7 +7627,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powtórz lekcję"
+            "value" : "Przejrzyj lekcję"
           }
         },
         "pt" : {
@@ -6944,7 +7655,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buena decisión. Es mejor decir que no lo tienes claro que hacer una suposición."
+            "value" : "Buena decisión. Es mejor decir que tienes dudas que hacer una suposición."
           }
         },
         "fr" : {
@@ -6962,7 +7673,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "いい判断です。当てずっぽうで答えるより、自信がないと伝えるほうがいいです。"
+            "value" : "いい判断です。予想で答えるより、自信がないと伝えるほうがいいですね。"
           }
         },
         "ko" : {
@@ -6980,7 +7691,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boa escolha. Dizer que não tem certeza é melhor do que chutar."
+            "value" : "Boa escolha. É melhor dizer que não tem certeza do que chutar."
           }
         },
         "tr" : {
@@ -7003,7 +7714,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiciste una suposición"
+            "value" : "Suposición"
           }
         },
         "fr" : {
@@ -7021,13 +7732,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "予想で答えました"
+            "value" : "予想で答えた"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "찍어서 고름"
+            "value" : "찍음"
           }
         },
         "pl" : {
@@ -7045,7 +7756,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahmin ettin"
+            "value" : "Tahmin"
           }
         }
       }
@@ -7179,7 +7890,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo se resuelve"
+            "value" : "Cómo resolverlo"
           }
         },
         "fr" : {
@@ -7203,7 +7914,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "풀이 방법"
+            "value" : "풀이 과정"
           }
         },
         "pl" : {
@@ -7221,7 +7932,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çözüm yolu"
+            "value" : "Çözüm adımları"
           }
         }
       }
@@ -7231,7 +7942,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das weiß ich noch nicht"
+            "value" : "Ich weiß es noch nicht"
           }
         },
         "es" : {
@@ -7295,7 +8006,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No lo tengo claro"
+            "value" : "Tengo dudas"
           }
         },
         "fr" : {
@@ -7351,13 +8062,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Dieses Muster kam in deinen letzten Antworten einmal vor."
+                  "value" : "Das kam in deinen letzten Antworten einmal vor."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Dieses Muster kam in deinen letzten Antworten %lld-mal vor."
+                  "value" : "Das kam in deinen letzten Antworten %lld-mal vor."
                 }
               }
             }
@@ -7384,10 +8095,16 @@
         "es" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "En tus respuestas recientes apareció %lld veces."
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apareció %lld vez en tus respuestas recientes."
+                  "value" : "Apareció una vez en tus respuestas recientes."
                 }
               },
               "other" : {
@@ -7405,13 +8122,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ce type d’erreur est apparu une fois dans tes réponses récentes."
+                  "value" : "C’est apparu %lld fois dans tes réponses récentes."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ce type d’erreur est apparu %lld fois dans tes réponses récentes."
+                  "value" : "C’est apparu %lld fois dans tes réponses récentes."
                 }
               }
             }
@@ -7441,7 +8158,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "最近の回答で%lld回見られました。"
+                  "value" : "最近の回答に%lld回出てきました。"
                 }
               }
             }
@@ -7453,7 +8170,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "최근 답변에서 %lld번 나타났어요."
+                  "value" : "최근 답변에서 %lld번 나왔어요."
                 }
               }
             }
@@ -7465,13 +8182,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "W ostatnich odpowiedziach ten błąd pojawił się raz."
+                  "value" : "Pojawił się raz w twoich ostatnich odpowiedziach."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "W ostatnich odpowiedziach ten błąd pojawił się %lld razy."
+                  "value" : "Pojawił się %lld razy w twoich ostatnich odpowiedziach."
                 }
               }
             }
@@ -7483,13 +8200,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apareceu %lld vez nas suas respostas recentes."
+                  "value" : "Isso apareceu %lld vez nas suas respostas recentes."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Apareceu %lld vezes nas suas respostas recentes."
+                  "value" : "Isso apareceu %lld vezes nas suas respostas recentes."
                 }
               }
             }
@@ -7501,13 +8218,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Son cevaplarında bir kez görüldü."
+                  "value" : "Son cevaplarında bu tekrarlayan hatayla bir kez karşılaştın."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Son cevaplarında %lld kez görüldü."
+                  "value" : "Son cevaplarında bu tekrarlayan hatayla %lld kez karşılaştın."
                 }
               }
             }
@@ -7533,7 +8250,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il commencera ici dès qu’il sera prêt."
+            "value" : "Le défi commencera ici dès qu’il sera prêt."
           }
         },
         "it" : {
@@ -7545,7 +8262,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "準備ができると、ここで始まります。"
+            "value" : "準備ができたら、ここで始まります。"
           }
         },
         "ko" : {
@@ -7557,7 +8274,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyzwanie zacznie się tutaj, gdy pytania będą gotowe."
+            "value" : "Wyzwanie zacznie się tutaj, gdy będzie gotowe."
           }
         },
         "pt" : {
@@ -7662,19 +8379,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入力ミスだけです"
+            "value" : "入力ミスだけ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "단순한 오타"
+            "value" : "오타만 있었어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To tylko literówki"
+            "value" : "Tylko literówki"
           }
         },
         "pt" : {
@@ -7778,7 +8495,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未回答にする"
+            "value" : "空欄にする"
           }
         },
         "ko" : {
@@ -7812,37 +8529,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verlassen. Deine bisherigen Antworten zählen."
+            "value" : "Beenden. Deine bisherigen Antworten zählen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salir. Lo que ya respondiste cuenta."
+            "value" : "Salir. Lo que respondiste cuenta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitter. Tes réponses sont prises en compte."
+            "value" : "Quitter. Tes réponses comptent."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esci. Le risposte date finora contano."
+            "value" : "Esci. Le risposte date restano valide."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中断する。ここまでの回答は反映されます。"
+            "value" : "練習を終了する。ここまでの解答は結果に反映されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "나가기. 지금까지 푼 문제는 반영돼요."
+            "value" : "나가기. 지금까지 답한 내용은 반영돼요."
           }
         },
         "pl" : {
@@ -7928,7 +8645,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Antwort"
+            "value" : "Unbeantwortet gelassen"
           }
         },
         "es" : {
@@ -7986,7 +8703,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hör es dir so oft an, wie du möchtest."
+            "value" : "Hör dir die Aufnahme so oft noch einmal an, wie du möchtest."
           }
         },
         "es" : {
@@ -7998,7 +8715,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réécoute autant de fois que tu veux."
+            "value" : "Réécoute l’enregistrement autant de fois que tu veux."
           }
         },
         "it" : {
@@ -8022,7 +8739,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Słuchaj tyle razy, ile chcesz."
+            "value" : "Możesz słuchać ponownie tyle razy, ile chcesz."
           }
         },
         "pt" : {
@@ -8034,7 +8751,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İstediğin kadar tekrar dinle."
+            "value" : "İstediğin kadar tekrar dinleyebilirsin."
           }
         }
       }
@@ -8110,7 +8827,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leíste mal la pregunta"
+            "value" : "Error de lectura"
           }
         },
         "fr" : {
@@ -8146,13 +8863,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Li errado"
+            "value" : "Leu a pergunta errado"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soruyu yanlış okudun"
+            "value" : "Yanlış okuma"
           }
         }
       }
@@ -8227,7 +8944,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patrón de errores"
+            "value" : "Error recurrente"
           }
         },
         "fr" : {
@@ -8407,31 +9124,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les erreurs que tu corriges en les révisant apparaissent ici."
+            "value" : "Les erreurs que tu corriges en t’entraînant apparaissent ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gli errori che correggi durante le esercitazioni compaiono qui."
+            "value" : "Qui compaiono gli errori che correggi durante le esercitazioni."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "練習で克服した問題がここに表示されます。"
+            "value" : "練習で克服した間違いがここに表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연습해서 고친 문제는 여기에 표시돼요."
+            "value" : "연습하면서 고친 문제가 여기에 표시돼요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutaj pojawią się błędy poprawione podczas ćwiczeń."
+            "value" : "Tu pojawią się błędy poprawione podczas ćwiczeń."
           }
         },
         "pt" : {
@@ -8531,13 +9248,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simulazione d’esame %lld"
+            "value" : "Simulazione %lld"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "模試 %lld"
+            "value" : "模試%lld"
           }
         },
         "ko" : {
@@ -8577,13 +9294,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los simulacros requieren una suscripción"
+            "value" : "Necesitas una suscripción para hacer simulacros"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il te faut un abonnement pour les examens blancs"
+            "value" : "Il faut un abonnement pour les examens blancs"
           }
         },
         "it" : {
@@ -8595,7 +9312,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "模試にはサブスクリプションへの登録が必要です"
+            "value" : "模試にはサブスクリプションが必要です"
           }
         },
         "ko" : {
@@ -8689,13 +9406,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verschoben auf %@"
+            "value" : "Auf %@ verschoben"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se movió al %@"
+            "value" : "Reprogramado para el %@"
           }
         },
         "fr" : {
@@ -8713,7 +9430,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に移しました"
+            "value" : "%@に移動しました"
           }
         },
         "ko" : {
@@ -8725,24 +9442,25 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeniesiono na %@"
+            "value" : "Nowy termin: %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adiado para %@"
+            "value" : "Movido para %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tarihine taşındı"
+            "value" : "%@ tarihine alındı"
           }
         }
       }
     },
     "Next" : {
+      "comment" : "[navigation-action] Moves to a test's next question.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8783,7 +9501,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przejdź dalej"
+            "value" : "Dalej"
           }
         },
         "pt" : {
@@ -8795,7 +9513,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devam et"
+            "value" : "Sonraki"
           }
         }
       }
@@ -8830,19 +9548,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次の学習で挑戦できます"
+            "value" : "次に学習するとき"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음 학습 때"
+            "value" : "다음에 공부할 때"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podczas następnej nauki"
+            "value" : "Gdy wrócisz do nauki"
           }
         },
         "pt" : {
@@ -8883,7 +9601,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non proprio"
+            "value" : "Non è la risposta giusta"
           }
         },
         "ja" : {
@@ -8895,13 +9613,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정답이 아니에요"
+            "value" : "정답은 아니에요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niezupełnie"
+            "value" : "To nie ta odpowiedź"
           }
         },
         "pt" : {
@@ -8913,7 +9631,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tam olmadı"
+            "value" : "Doğru değil"
           }
         }
       }
@@ -8941,7 +9659,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non questa volta"
+            "value" : "Questa volta no"
           }
         },
         "ja" : {
@@ -9011,7 +9729,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 몰라도 괜찮아요"
+            "value" : "아직은 아니지만 괜찮아요"
           }
         },
         "pl" : {
@@ -9029,7 +9747,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Henüz değil, sorun yok"
+            "value" : "Henüz olmadı, sorun değil"
           }
         }
       }
@@ -9039,25 +9757,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerade gibt es nichts zu korrigieren. Fehler aus deinen Lektionen und Wiederholungen erscheinen hier."
+            "value" : "Gerade gibt es nichts zu korrigieren. Hier erscheinen Fehler aus deinen Lektionen und Wiederholungen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por ahora no hay nada que corregir. Aquí aparecen los errores de tus lecciones y repasos."
+            "value" : "No hay nada que corregir por ahora. Aquí aparecen los errores de tus lecciones y repasos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien à corriger pour le moment. Les erreurs de tes leçons et révisions apparaissent ici."
+            "value" : "Rien à corriger pour le moment. Les erreurs de tes leçons et de tes révisions apparaîtront ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per ora non c’è nulla da correggere. Qui trovi gli errori delle lezioni e dei ripassi."
+            "value" : "Per ora non c’è nulla da correggere. Qui compaiono gli errori delle tue lezioni e dei tuoi ripassi."
           }
         },
         "ja" : {
@@ -9075,7 +9793,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na razie nie ma nic do poprawy. Tutaj pojawią się błędy z twoich lekcji i powtórek."
+            "value" : "Na razie nie ma nic do poprawy. Tu pojawią się błędy z twoich lekcji i powtórek."
           }
         },
         "pt" : {
@@ -9220,31 +9938,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Responde solo cuando no tengas dudas. Está bien decir que no lo tienes claro."
+            "value" : "Responde solo si no tienes dudas. Está bien decir que tienes dudas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réponds seulement si tu es sûr. Tu peux dire que tu n’es pas sûr."
+            "value" : "Réponds seulement si tu n’as pas de doute. Tu peux dire que tu hésites."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rispondi solo se non hai dubbi. Va bene anche dire che ne hai."
+            "value" : "Rispondi solo quando non hai dubbi. Se hai dubbi, va bene dirlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自信があるときだけ答えましょう。自信がないと言っても大丈夫です。"
+            "value" : "自信があるときだけ答えてください。「自信がない」と答えても大丈夫です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "확실할 때만 답하세요. 잘 모르겠다고 해도 괜찮아요."
+            "value" : "확신이 있을 때만 답하세요. 잘 모르겠다고 해도 괜찮아요."
           }
         },
         "pl" : {
@@ -9557,7 +10275,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgen verfügbar"
+            "value" : "Wird morgen freigeschaltet"
           }
         },
         "es" : {
@@ -9575,7 +10293,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si sblocca domani"
+            "value" : "Si apre domani"
           }
         },
         "ja" : {
@@ -9605,7 +10323,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yarın açılır"
+            "value" : "Yarın açılacak"
           }
         }
       }
@@ -9628,7 +10346,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se débloque une fois les leçons précédentes terminées"
+            "value" : "Se débloque quand tu as terminé les leçons précédentes"
           }
         },
         "it" : {
@@ -9658,13 +10376,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre quando você concluir as aulas anteriores"
+            "value" : "Fica disponível quando você concluir as aulas anteriores"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öncesindeki dersleri bitirdiğinde açılır"
+            "value" : "Önceki dersleri bitirince açılır"
           }
         }
       }
@@ -9732,55 +10450,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage aus einer früheren Prüfung · %@"
+            "value" : "Frage aus einer früheren Prüfung · %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pregunta de un examen anterior · %@"
+            "value" : "Pregunta de un examen anterior · %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Question d’un examen passé · %@"
+            "value" : "Question d’un ancien examen · %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domanda di un esame precedente · %@"
+            "value" : "Domanda di un esame precedente · %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "過去問 · %@"
+            "value" : "過去問・%@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기출문제 · %@"
+            "value" : "기출문제 · %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie z wcześniejszego egzaminu · %@"
+            "value" : "Pytanie z wcześniejszego egzaminu · %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questão de prova anterior · %@"
+            "value" : "Questão de prova anterior · %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çıkmış soru · %@"
+            "value" : "Çıkmış sınav sorusu · %@"
           }
         }
       }
@@ -9796,7 +10514,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volver a reproducirla"
+            "value" : "Volver a reproducir"
           }
         },
         "fr" : {
@@ -9832,7 +10550,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvir de novo"
+            "value" : "Reproduzir de novo"
           }
         },
         "tr" : {
@@ -9878,7 +10596,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "음성 재생하기"
+            "value" : "녹음 재생하기"
           }
         },
         "pl" : {
@@ -9924,7 +10642,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riproduzione in corso"
+            "value" : "In riproduzione"
           }
         },
         "ja" : {
@@ -9942,7 +10660,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odtwarzamy"
+            "value" : "Odtwarzanie"
           }
         },
         "pt" : {
@@ -9976,13 +10694,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecture en cours. Elle ne peut pas être mise en pause, comme à l’examen."
+            "value" : "Lecture en cours. L’enregistrement ne peut pas être mis en pause, comme à l’examen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riproduzione in corso. Come all’esame, non puoi mettere in pausa."
+            "value" : "In riproduzione. Non si può mettere in pausa, come all’esame."
           }
         },
         "ja" : {
@@ -10018,6 +10736,7 @@
       }
     },
     "Practice" : {
+      "comment" : "[action] Starts a mistake pattern's drill.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10028,49 +10747,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Práctica"
+            "value" : "Practicar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entraînement"
+            "value" : "S’entraîner"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esercizi"
+            "value" : "Esercitati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "練習"
+            "value" : "練習する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연습"
+            "value" : "연습하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ćwiczenia"
+            "value" : "Poćwicz"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prática"
+            "value" : "Praticar"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alıştırma"
+            "value" : "Pratik yap"
           }
         }
       }
@@ -10174,7 +10893,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld件の間違いを練習する"
+                  "value" : "間違いを%lld件練習する"
                 }
               }
             }
@@ -10589,7 +11308,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domanda %1$lld di %2$lld"
+            "value" : "Domanda %1$lld su %2$lld"
           }
         },
         "ja" : {
@@ -10601,7 +11320,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld번 문제, 총 %2$lld문제"
+            "value" : "%1$lld번 문제 (총 %2$lld문제)"
           }
         },
         "pl" : {
@@ -10613,13 +11332,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pergunta %1$lld de %2$lld"
+            "value" : "Item %1$lld de %2$lld"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld. soru, toplam %2$lld soru"
+            "value" : "Soru %1$lld / %2$lld"
           }
         }
       }
@@ -10666,7 +11385,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 사례에 관한 %1$lld번 문제, 총 %2$lld문제"
+            "value" : "이 사례에 관한 %1$lld번째 문제(총 %2$lld문제)"
           }
         },
         "pl" : {
@@ -10731,13 +11450,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 도표에 관한 %1$lld번 문제, 총 %2$lld문제"
+            "value" : "이 도표에 관한 %1$lld번째 문제(총 %2$lld문제)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld dotyczące tego wykresu"
+            "value" : "Pytanie %1$lld z %2$lld do tego wykresu"
           }
         },
         "pt" : {
@@ -10796,13 +11515,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 녹음에 관한 %1$lld번 문제, 총 %2$lld문제"
+            "value" : "이 녹음에 관한 %1$lld번째 문제(총 %2$lld문제)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld dotyczące tego nagrania"
+            "value" : "Pytanie %1$lld z %2$lld do tego nagrania"
           }
         },
         "pt" : {
@@ -10861,13 +11580,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 지문에 관한 %1$lld번 문제, 총 %2$lld문제"
+            "value" : "이 지문에 관한 %1$lld번째 문제(총 %2$lld문제)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pytanie %1$lld z %2$lld dotyczące tego tekstu"
+            "value" : "Pytanie %1$lld z %2$lld do tego tekstu"
           }
         },
         "pt" : {
@@ -10943,7 +11662,7 @@
       }
     },
     "Questions" : {
-      "comment" : "A mock's unnamed part",
+      "comment" : "[question-label] A mock's unnamed part",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11105,13 +11824,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Pregunta sobre esta grabación (%lld)"
+                  "value" : "%lld pregunta sobre esta grabación"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Preguntas sobre esta grabación (%lld)"
+                  "value" : "%lld preguntas sobre esta grabación"
                 }
               }
             }
@@ -11141,13 +11860,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Domanda su questa registrazione (%lld)"
+                  "value" : "%lld domanda su questa registrazione"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Domande su questa registrazione (%lld)"
+                  "value" : "%lld domande su questa registrazione"
                 }
               }
             }
@@ -11159,7 +11878,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "この音声の問題（%lld）"
+                  "value" : "この音声の問題（%lld問）"
                 }
               }
             }
@@ -11171,7 +11890,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "이 녹음에 관한 문제 (%lld)"
+                  "value" : "이 녹음에 관한 문제 %lld개"
                 }
               }
             }
@@ -11316,13 +12035,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今週学んだ内容から出題します。"
+            "value" : "今週学んだ内容から出題されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이번 주에 공부한 내용으로 문제를 풀어요."
+            "value" : "이번 주에 공부한 내용을 다루는 문제예요."
           }
         },
         "pl" : {
@@ -11357,7 +12076,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se te acabó el tiempo"
+            "value" : "Se acabó el tiempo"
           }
         },
         "fr" : {
@@ -11375,7 +12094,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "時間が足りませんでした"
+            "value" : "時間が足りなかった"
           }
         },
         "ko" : {
@@ -11399,7 +12118,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Süren yetmedi"
+            "value" : "Süre yetmedi"
           }
         }
       }
@@ -11445,7 +12164,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przeczytaj całość ponownie"
+            "value" : "Przeczytaj całość jeszcze raz"
           }
         },
         "pt" : {
@@ -11526,7 +12245,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beim nächsten Lernen noch einmal"
+            "value" : "Bei deiner nächsten Lerneinheit noch einmal"
           }
         },
         "es" : {
@@ -11550,19 +12269,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再戦は次に学習するとき"
+            "value" : "次の学習で再戦"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음에 공부할 때 재대결"
+            "value" : "다음 학습 때 재대결"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rewanż, gdy wrócisz do nauki"
+            "value" : "Rewanż przy następnej nauce"
           }
         },
         "pt" : {
@@ -11574,7 +12293,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rövanş bir sonraki çalışmanda"
+            "value" : "Bir sonraki çalışmanda rövanş"
           }
         }
       }
@@ -11588,13 +12307,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Beim nächsten Lernen noch einmal, nach %lld kurzer Lektion"
+                  "value" : "Beim nächsten Lernen noch einmal antreten, nach %lld kurzer Lektion"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Beim nächsten Lernen noch einmal, nach %lld kurzen Lektionen"
+                  "value" : "Beim nächsten Lernen noch einmal antreten, nach %lld kurzen Lektionen"
                 }
               }
             }
@@ -11621,16 +12340,22 @@
         "es" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Revancha la próxima vez que estudies, después de %lld lecciones cortas"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revancha la próxima vez que estudies, después de %lld mini lección"
+                  "value" : "Revancha la próxima vez que estudies, después de %lld lección corta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revancha la próxima vez que estudies, después de %lld mini lecciones"
+                  "value" : "Revancha la próxima vez que estudies, después de %lld lecciones cortas"
                 }
               }
             }
@@ -11642,13 +12367,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revanche à ta prochaine séance, après %lld petite séance"
+                  "value" : "Revanche à ta prochaine séance, après %lld courte leçon"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revanche à ta prochaine séance, après %lld petites séances"
+                  "value" : "Revanche à ta prochaine séance, après %lld courtes leçons"
                 }
               }
             }
@@ -11678,7 +12403,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "短いレッスンを%lldつ終えたら次の学習時に再戦"
+                  "value" : "次の学習では、短い%lldレッスンを終えると再戦できます"
                 }
               }
             }
@@ -11690,7 +12415,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "짧은 레슨 %lld개를 마친 뒤 다음 학습 때 재대결"
+                  "value" : "다음 학습 때 짧은 레슨 %lld개 후 재대결"
                 }
               }
             }
@@ -11832,13 +12557,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Diese Woche noch einmal, nach %lld kurzer Lektion"
+                  "value" : "Diese Woche noch einmal antreten, nach %lld kurzer Lektion"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Diese Woche noch einmal, nach %lld kurzen Lektionen"
+                  "value" : "Diese Woche noch einmal antreten, nach %lld kurzen Lektionen"
                 }
               }
             }
@@ -11865,16 +12590,22 @@
         "es" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Revancha esta semana, después de %lld lecciones cortas"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revancha esta semana, después de %lld mini lección"
+                  "value" : "Revancha esta semana, después de %lld lección corta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revancha esta semana, después de %lld mini lecciones"
+                  "value" : "Revancha esta semana, después de %lld lecciones cortas"
                 }
               }
             }
@@ -11886,13 +12617,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revanche cette semaine, après %lld petite séance"
+                  "value" : "Revanche cette semaine, après %lld courte leçon"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revanche cette semaine, après %lld petites séances"
+                  "value" : "Revanche cette semaine, après %lld courtes leçons"
                 }
               }
             }
@@ -11922,7 +12653,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "短いレッスンを%lldつ終えたら今週再戦"
+                  "value" : "今週は、短い%lldレッスンを終えると再戦できます"
                 }
               }
             }
@@ -12038,7 +12769,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "明日、再戦"
+            "value" : "明日再戦"
           }
         },
         "ko" : {
@@ -12076,13 +12807,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Morgen noch einmal, nach %lld kurzer Lektion"
+                  "value" : "Morgen noch einmal antreten, nach %lld kurzer Lektion"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Morgen noch einmal, nach %lld kurzen Lektionen"
+                  "value" : "Morgen noch einmal antreten, nach %lld kurzen Lektionen"
                 }
               }
             }
@@ -12109,16 +12840,22 @@
         "es" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Revancha mañana, después de %lld lecciones cortas"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revancha mañana, después de %lld mini lección"
+                  "value" : "Revancha mañana, después de %lld lección corta"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revancha mañana, después de %lld mini lecciones"
+                  "value" : "Revancha mañana, después de %lld lecciones cortas"
                 }
               }
             }
@@ -12130,13 +12867,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revanche demain, après %lld petite séance"
+                  "value" : "Revanche demain, après %lld courte leçon"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Revanche demain, après %lld petites séances"
+                  "value" : "Revanche demain, après %lld courtes leçons"
                 }
               }
             }
@@ -12166,7 +12903,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "短いレッスンを%lldつ終えたら明日再戦"
+                  "value" : "明日は、短い%lldレッスンを終えると再戦できます"
                 }
               }
             }
@@ -12261,13 +12998,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Morgen noch einmal, wenn du %lld kurze Lektion abgeschlossen hast."
+                  "value" : "Morgen noch einmal, nachdem du %lld kurze Lektion abgeschlossen hast."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Morgen noch einmal, wenn du %lld kurze Lektionen abgeschlossen hast."
+                  "value" : "Morgen noch einmal, nachdem du %lld kurze Lektionen abgeschlossen hast."
                 }
               }
             }
@@ -12408,10 +13145,16 @@
         "tr" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Yarın %lld kısa dersten sonra rövanş var."
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Rövanş yarın, %lld kısa dersten sonra."
+                  "value" : "Yarın %lld kısa dersten sonra rövanş var."
                 }
               }
             }
@@ -12455,7 +13198,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "재대결은 내일이에요."
+            "value" : "내일 재대결해요."
           }
         },
         "pl" : {
@@ -12479,7 +13222,7 @@
       }
     },
     "Right" : {
-      "comment" : "Judging an exam statement as right (Cebraspe style).",
+      "comment" : "[statement-option] Judging an exam statement as right (Cebraspe style).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12496,7 +13239,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Correct"
+            "value" : "Vrai"
           }
         },
         "it" : {
@@ -12520,7 +13263,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poprawne"
+            "value" : "Prawda"
           }
         },
         "pt" : {
@@ -12753,7 +13496,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "四捨五入して小数点以下%lld桁で答えてください。"
+                  "value" : "小数点以下%lld桁になるように四捨五入してください。"
                 }
               }
             }
@@ -12765,7 +13508,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "반올림해 소수점 아래 %lld자리까지 쓰세요."
+                  "value" : "소수점 아래 %lld자리까지 반올림하세요."
                 }
               }
             }
@@ -12813,7 +13556,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Virgülden sonra %lld basamak kalacak şekilde yuvarla."
+                  "value" : "Virgülden sonra %lld basamağa yuvarla."
                 }
               }
             }
@@ -13406,6 +14149,7 @@
       }
     },
     "Start" : {
+      "comment" : "[start-button] Starts a challenge.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -13440,7 +14184,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시작하기"
+            "value" : "시작"
           }
         },
         "pl" : {
@@ -13480,13 +14224,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer les questions"
+            "value" : "Passer aux questions"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia a rispondere"
+            "value" : "Passa alle domande"
           }
         },
         "ja" : {
@@ -13532,7 +14276,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comenzar la prueba"
+            "value" : "Iniciar la prueba"
           }
         },
         "fr" : {
@@ -13574,7 +14318,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Testi başlat"
+            "value" : "Teste başla"
           }
         }
       }
@@ -13643,7 +14387,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Start läuft noch. Das dauert länger als üblich."
+            "value" : "Wir starten noch. Das dauert länger als üblich."
           }
         },
         "es" : {
@@ -13655,7 +14399,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le démarrage est en cours. Cela prend plus de temps que d’habitude."
+            "value" : "Le démarrage est toujours en cours. Cela prend plus de temps que d’habitude."
           }
         },
         "it" : {
@@ -13685,7 +14429,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda está iniciando. Está demorando mais que o normal."
+            "value" : "Ainda está começando. Está demorando mais que o normal."
           }
         },
         "tr" : {
@@ -13895,13 +14639,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’operazione non è riuscita. Riprova tra poco."
+            "value" : "Non ha funzionato. Riprova tra poco."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "うまくいきませんでした。少し待ってから、もう一度試してください。"
+            "value" : "うまくいきませんでした。少し待ってからもう一度試してください。"
           }
         },
         "ko" : {
@@ -13919,7 +14663,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não deu certo. Tente de novo em instantes."
+            "value" : "Não deu certo. Tente de novo daqui a pouco."
           }
         },
         "tr" : {
@@ -14052,7 +14796,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Kapitel bleibt in deinem Plan. Deine Antworten helfen dabei, auf dem richtigen Level einzusteigen."
+            "value" : "Das Kapitel bleibt in deinem Plan. Deine Antworten helfen dabei, auf dem passenden Level zu beginnen."
           }
         },
         "es" : {
@@ -14064,7 +14808,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le chapitre reste dans ton plan et tes réponses permettent de commencer au bon niveau."
+            "value" : "Le chapitre reste dans ton plan et tes réponses aident à le commencer au bon niveau."
           }
         },
         "it" : {
@@ -14082,13 +14826,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 챕터는 계획에 그대로 남고, 답변을 바탕으로 알맞은 수준에서 시작해요."
+            "value" : "챕터는 계획에 그대로 남고, 답안을 바탕으로 알맞은 수준에서 시작해요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozdział zostaje w twoim planie, a twoje odpowiedzi pomogą dobrać odpowiedni poziom na początek."
+            "value" : "Rozdział zostaje w twoim planie, a twoje odpowiedzi pomagają dobrać poziom, od którego zaczniesz."
           }
         },
         "pt" : {
@@ -14100,7 +14844,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ünite planında kalıyor ve cevapların doğru seviyeden başlamasına yardımcı oluyor."
+            "value" : "Ünite planında kalıyor ve cevapların sana uygun seviyeden başlamasına yardımcı oluyor."
           }
         }
       }
@@ -14176,7 +14920,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las lecciones vuelven a estar en tu plan."
+            "value" : "Las lecciones volvieron a tu plan."
           }
         },
         "fr" : {
@@ -14188,19 +14932,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le lezioni sono di nuovo nel tuo piano."
+            "value" : "Le lezioni sono tornate nel tuo piano."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レッスンを学習計画に戻しました。"
+            "value" : "レッスンが学習計画に戻ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레슨이 계획에 다시 추가됐어요."
+            "value" : "레슨이 계획에 다시 포함됐어요."
           }
         },
         "pl" : {
@@ -14218,7 +14962,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dersler yeniden planında."
+            "value" : "Dersler planına geri döndü."
           }
         }
       }
@@ -14299,19 +15043,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’enregistrement n’a pas pu être chargé. Vérifie ta connexion et réessaie."
+            "value" : "L’enregistrement ne s’est pas chargé. Vérifie ta connexion et réessaie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non siamo riusciti a caricare la registrazione. Controlla la connessione e riprova."
+            "value" : "La registrazione non si è caricata. Controlla la connessione e riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音声を読み込めませんでした。通信状況を確認して、もう一度試してください。"
+            "value" : "音声を読み込めませんでした。インターネット接続を確認して、もう一度試してください。"
           }
         },
         "ko" : {
@@ -14335,7 +15079,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kayıt yüklenemedi. Bağlantını kontrol edip tekrar dene."
+            "value" : "Ses kaydı yüklenemedi. Bağlantını kontrol edip tekrar dene."
           }
         }
       }
@@ -14581,7 +15325,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gespräch zur Einheit"
+            "value" : "Gespräch dieser Einheit"
           }
         },
         "es" : {
@@ -14623,7 +15367,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A conversa da unidade"
+            "value" : "Conversa da unidade"
           }
         },
         "tr" : {
@@ -14639,7 +15383,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier gibt es eine Falle. Finde sie, bevor du antwortest."
+            "value" : "Hier steckt eine Falle. Finde sie, bevor du antwortest."
           }
         },
         "es" : {
@@ -14669,7 +15413,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "함정이 숨어 있어요. 답하기 전에 찾아보세요."
+            "value" : "여기에 함정이 숨어 있어요. 답하기 전에 찾아보세요."
           }
         },
         "pl" : {
@@ -14762,7 +15506,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta llamada requiere una suscripción"
+            "value" : "Necesitas una suscripción para esta llamada"
           }
         },
         "fr" : {
@@ -14798,7 +15542,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para esta conversa, é preciso assinar"
+            "value" : "Esta conversa exige uma assinatura"
           }
         },
         "tr" : {
@@ -15474,7 +16218,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insignia de cazatrampas"
+            "value" : "Insignia por detectar trampas"
           }
         },
         "fr" : {
@@ -15510,7 +16254,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insígnia de caça-pegadinhas"
+            "value" : "Insígnia de caça a pegadinhas"
           }
         },
         "tr" : {
@@ -16119,7 +16863,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos terminar la sesión. Inténtalo de nuevo."
+            "value" : "No pudimos detener la sesión. Inténtalo de nuevo."
           }
         },
         "fr" : {
@@ -16155,7 +16899,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não conseguimos interromper a sessão. Tente de novo."
+            "value" : "Não conseguimos parar a sessão. Tente de novo."
           }
         },
         "tr" : {
@@ -16300,7 +17044,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous préparons quelques questions sur ce chapitre. Le test s’ouvrira ici dès qu’elles seront prêtes."
+            "value" : "On prépare quelques questions sur ce chapitre. Le test s’ouvrira ici quand elles seront prêtes."
           }
         },
         "it" : {
@@ -16312,19 +17056,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この章の内容から問題をいくつか作成しています。準備ができると、ここにテストが表示されます。"
+            "value" : "この章の問題をいくつか作成しています。準備ができたら、ここでテストを受けられます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 챕터에 관한 문제 몇 개를 만들고 있어요. 준비되면 여기에서 테스트가 열려요."
+            "value" : "이 챕터에 관한 문제를 몇 개 만들고 있어요. 준비되면 여기서 테스트가 열려요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przygotowujemy kilka pytań z tego rozdziału. Gdy będą gotowe, test otworzy się tutaj."
+            "value" : "Przygotowujemy kilka pytań z tego rozdziału. Test otworzy się tutaj, gdy będą gotowe."
           }
         },
         "pt" : {
@@ -16519,7 +17263,7 @@
       }
     },
     "Wrong" : {
-      "comment" : "Judging an exam statement as wrong (Cebraspe style).",
+      "comment" : "[statement-option] Judging an exam statement as wrong (Cebraspe style).",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16560,7 +17304,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Błędne"
+            "value" : "Fałsz"
           }
         },
         "pt" : {
@@ -16612,7 +17356,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미 이 문제에 답했어요."
+            "value" : "이미 답한 문제예요."
           }
         },
         "pl" : {
@@ -16699,7 +17443,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst noch einmal zuhören."
+            "value" : "Du kannst es dir noch einmal anhören."
           }
         },
         "es" : {
@@ -16757,7 +17501,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst weiter wiederholen und an deinen Fehlern arbeiten."
+            "value" : "Du kannst weiterhin Inhalte wiederholen und an deinen Fehlern arbeiten."
           }
         },
         "es" : {
@@ -16769,25 +17513,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peux toujours réviser tes leçons et tes erreurs."
+            "value" : "Tu peux toujours faire des révisions et corriger tes erreurs."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puoi ancora ripassare ed esercitarti sui tuoi errori."
+            "value" : "Puoi comunque ripassare ed esercitarti sui tuoi errori."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "復習や間違えた問題の練習は引き続きできます。"
+            "value" : "引き続き、復習や間違えた問題の練習ができます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "복습과 틀린 문제 연습은 계속할 수 있어요."
+            "value" : "틀린 문제는 계속 복습하고 다시 풀어 볼 수 있어요."
           }
         },
         "pl" : {
@@ -16799,7 +17543,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você ainda pode revisar e praticar o que você errou."
+            "value" : "Ainda dá para revisar e praticar o que você errou."
           }
         },
         "tr" : {
@@ -16816,13 +17560,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hattest noch keine Frage beantwortet, deshalb wird diese Herausforderung nicht bewertet. Du verlierst nichts."
+            "value" : "Du hattest noch keine Frage beantwortet, deshalb wird diese Herausforderung nicht gewertet. Nichts ist verloren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no habías respondido ninguna pregunta, así que este desafío no tiene puntaje. No pierdes nada."
+            "value" : "Aún no habías respondido ninguna, así que este desafío queda sin puntaje. No perdiste nada."
           }
         },
         "fr" : {
@@ -16840,7 +17584,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだどの問題にも答えていなかったため、このチャレンジは採点されません。これまでの学習記録はそのままです。"
+            "value" : "まだどの問題にも答えていなかったため、このチャレンジは採点されません。これまでの成果は失われません。"
           }
         },
         "ko" : {
@@ -16898,7 +17642,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試験と同じく、聞けるのは1回です。先に問題を読んでください。"
+            "value" : "本番と同じく、音声は1回だけ聞けます。先に問題を読んでおいてください。"
           }
         },
         "ko" : {
@@ -16916,13 +17660,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você ouve uma vez, como na prova. Leia as perguntas antes."
+            "value" : "Você ouve uma vez, como na prova. Leia as perguntas primeiro."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sınavdaki gibi bir kez dinleyebilirsin. Önce soruları oku."
+            "value" : "Sınavdaki gibi yalnızca bir kez dinleyebilirsin. Önce soruları oku."
           }
         }
       }
@@ -16956,7 +17700,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試験と同じく、聞けるのは2回です。先に問題を読んでください。"
+            "value" : "本番と同じく、音声は2回聞けます。先に問題を読んでおいてください。"
           }
         },
         "ko" : {
@@ -16974,7 +17718,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você ouve duas vezes, como na prova. Leia as perguntas antes."
+            "value" : "Você ouve duas vezes, como na prova. Leia as perguntas primeiro."
           }
         },
         "tr" : {
@@ -17044,6 +17788,7 @@
       }
     },
     "You said" : {
+      "comment" : "[correction-label] Label of the learner's slip in a pattern.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17154,7 +17899,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonucunu en sonda göreceksin."
+            "value" : "Sonucunu en sonda görürsün."
           }
         }
       }
@@ -17230,7 +17975,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No tienes conexión"
+            "value" : "Sin conexión"
           }
         },
         "fr" : {
@@ -17242,7 +17987,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sei senza connessione"
+            "value" : "Nessuna connessione"
           }
         },
         "ja" : {
@@ -17254,7 +17999,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "오프라인 상태예요"
+            "value" : "인터넷에 연결되어 있지 않아요"
           }
         },
         "pl" : {
@@ -17330,7 +18075,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu kuralı öğrendin."
+            "value" : "Bu kuralı kavradın."
           }
         }
       }
@@ -17352,13 +18097,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu as utilisé toutes tes écoutes. Réponds à partir de ce que tu as entendu."
+            "value" : "Tu as utilisé toutes tes écoutes. Réponds d’après ce que tu as entendu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai esaurito gli ascolti. Rispondi in base a ciò che hai sentito."
+            "value" : "Hai esaurito gli ascolti disponibili. Rispondi in base a ciò che hai sentito."
           }
         },
         "ja" : {
@@ -17370,13 +18115,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "재생 횟수를 모두 사용했어요. 들은 내용을 바탕으로 답해 보세요."
+            "value" : "재생 횟수를 다 썼어요. 들은 내용을 바탕으로 답해 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wykorzystano wszystkie odtworzenia. Odpowiedz na podstawie tego, co pamiętasz z nagrania."
+            "value" : "Nie masz już odtworzeń. Odpowiedz na podstawie tego, co udało ci się usłyszeć."
           }
         },
         "pt" : {
@@ -17446,7 +18191,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretsiz derslerini kullandın"
+            "value" : "Ücretsiz ders hakkın bitti"
           }
         }
       }
@@ -17480,7 +18225,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選んだ答え"
+            "value" : "答え"
           }
         },
         "ko" : {
@@ -17510,7 +18255,7 @@
       }
     },
     "Your guess" : {
-      "comment" : "Tags the learner's pick when it counts as neither right nor wrong.",
+      "comment" : "[option-tag] Tags the learner's pick when it counts as neither right nor wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17633,55 +18378,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Plan überspringt das bereits."
+            "value" : "Dein Plan überspringt dieses Kapitel schon."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu plan ya se lo salta."
+            "value" : "Tu plan ya se salta este capítulo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton plan l’écarte déjà."
+            "value" : "Ton plan saute déjà ce chapitre."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo piano lo salta già."
+            "value" : "Il tuo piano salta già questo capitolo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習計画ではすでにスキップされています。"
+            "value" : "学習計画では、この章をすでにスキップしています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계획에서 이미 건너뛴 내용이에요."
+            "value" : "계획에서 이미 건너뛴 챕터예요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój plan już to pomija."
+            "value" : "Twój plan już pomija ten rozdział."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu plano já pula esse conteúdo."
+            "value" : "Seu plano já pula esse capítulo."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planında zaten atlanıyor."
+            "value" : "Planın bu üniteyi zaten atlıyor."
           }
         }
       }
@@ -17751,7 +18496,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In deinem Plan ist am Montag kein Platz für diese Herausforderung. Sie bleibt an ihrem bisherigen Platz."
+            "value" : "Dein Plan bietet am Montag keinen Platz für diese Herausforderung. Sie bleibt an ihrem bisherigen Termin."
           }
         },
         "es" : {
@@ -17763,7 +18508,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton plan ne peut pas placer ce défi lundi. Il reste à sa date actuelle."
+            "value" : "Ton plan ne peut pas faire de place pour ce défi lundi. Il reste à sa date actuelle."
           }
         },
         "it" : {
@@ -17775,7 +18520,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月曜日の学習計画にこのチャレンジを入れる余裕がありません。予定はそのままです。"
+            "value" : "月曜日の学習計画には、このチャレンジを入れる時間がありません。日程はそのままです。"
           }
         },
         "ko" : {
@@ -17787,7 +18532,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To wyzwanie nie mieści się w twoim planie na poniedziałek. Jego termin się nie zmienia."
+            "value" : "W twoim planie nie ma miejsca na to wyzwanie w poniedziałek. Termin się nie zmienia."
           }
         },
         "pt" : {
@@ -17815,7 +18560,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu plan sigue adelante sin ella."
+            "value" : "Tu plan sigue sin ella."
           }
         },
         "fr" : {
@@ -17868,7 +18613,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spätere Lektionen in deinem Plan wurden verschoben, um Platz dafür zu schaffen."
+            "value" : "Dein Plan hat spätere Lektionen verschoben, um dafür Platz zu machen."
           }
         },
         "es" : {
@@ -17880,19 +18625,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les leçons suivantes ont été décalées dans ton plan pour lui faire une place."
+            "value" : "Ton plan a déplacé les leçons suivantes pour lui faire de la place."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le lezioni successive del tuo piano sono state spostate per farle spazio."
+            "value" : "Il tuo piano ha spostato le lezioni successive per farle spazio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "チャレンジの時間を確保するため、その後のレッスンの予定をずらしました。"
+            "value" : "時間を確保するため、その後のレッスンの日程をずらしました。"
           }
         },
         "ko" : {
@@ -17981,16 +18726,22 @@
         "fr" : {
           "variations" : {
             "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ton plan saute %lld leçons que tu connais déjà."
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ton plan saute %lld leçon que tu maîtrises déjà."
+                  "value" : "Ton plan saute %lld leçon que tu connais déjà."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ton plan saute %lld leçons que tu maîtrises déjà."
+                  "value" : "Ton plan saute %lld leçons que tu connais déjà."
                 }
               }
             }

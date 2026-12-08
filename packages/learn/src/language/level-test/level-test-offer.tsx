@@ -50,7 +50,14 @@ export function LevelTestOfferStep({
         description={texts.lessonsLine}
         failed={failed}
         initial="levelTest"
-        mainLabel={(choice) => (choice === "firstLesson" ? t("Continue") : t("Start"))}
+        mainLabel={(choice) =>
+          choice === "firstLesson"
+            ? t("Continue")
+            : t({
+                description: "[start-button] Button that starts a learning activity.",
+                message: "Start",
+              })
+        }
         onShown={() => shown(["quick", "first_lesson"])}
         onStart={(choice) => (choice === "firstLesson" ? test.onLeave("main") : test.onStart())}
         pressed={pressed}

@@ -8,7 +8,7 @@ import { z } from "zod";
 import createAndroidCodec from "../../../../apps/android/.eloqnt/android-xml.ts";
 import { catalogFile, catalogNames } from "../../../../apps/android/scripts/i18n/catalogs.mts";
 import createXcstringsCodec from "../../../../apps/apple/.eloqnt/xcstrings.ts";
-import { type Catalog, PACKAGES, type PackageName, type Reuse } from "./find-reuses.ts";
+import { type Catalog, PACKAGES, type PackageName } from "./groups.ts";
 
 type Message = {
   id: string;
@@ -26,7 +26,10 @@ type SeparateFileCodec = {
   ) => string;
 };
 
-export type ReadCatalog = Catalog & { write: (reuses: Reuse[]) => Promise<void> };
+/** A translation to write into one catalog. */
+export type CatalogWrite = { id: string; locale: string; translation: string };
+
+export type ReadCatalog = Catalog & { write: (writes: CatalogWrite[]) => Promise<void> };
 
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 
@@ -41,8 +44,7 @@ const PACKAGE_ROOTS: Record<PackageName, string> = {
 
 const TARGET_LOCALES = SUPPORTED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 
-const Localization = z.object({ stringUnit: z.object({ state: z.string() }).optional() });
-const StringEntry = z.object({ localizations: z.record(z.string(), Localization).optional() });
+const StringEntry = z.object({ localizations: z.record(z.string(), z.unknown()).optional() });
 const StringCatalogStates = z.object({ strings: z.record(z.string(), StringEntry) });
 
 const PrintfArguments = z
@@ -115,17 +117,17 @@ function toCatalog({
 }
 
 /** Merges translations the way `eloqnt translate` does, so each codec writes what an Eloqnt run would. */
-function withReuses({
+function withWrites({
   source,
   target,
-  reuses,
+  writes,
 }: {
   source: Message[];
   target: Message[];
-  reuses: Reuse[];
+  writes: CatalogWrite[];
 }): Message[] {
   const existing = new Map(target.map((message) => [message.id, message]));
-  const translations = new Map(reuses.map((reuse) => [reuse.id, reuse.translation]));
+  const translations = new Map(writes.map((entry) => [entry.id, entry.translation]));
   const sourceIds = new Set(source.map((message) => message.id));
 
   const merged = source.flatMap((sourceMessage) => {
@@ -149,8 +151,8 @@ function withReuses({
   return [...merged, ...target.filter((message) => !sourceIds.has(message.id))];
 }
 
-function byLocale(reuses: Reuse[]) {
-  return [...Map.groupBy(reuses, (reuse) => reuse.locale)];
+function byLocale(writes: CatalogWrite[]) {
+  return [...Map.groupBy(writes, (entry) => entry.locale)];
 }
 
 async function readSeparateFileCatalog({
@@ -189,12 +191,12 @@ async function readSeparateFileCatalog({
     ),
   );
 
-  async function write(reuses: Reuse[]) {
+  async function write(writes: CatalogWrite[]) {
     await Promise.all(
-      byLocale(reuses).map(([locale, entries]) =>
+      byLocale(writes).map(([locale, entries]) =>
         writeFile(
           file(locale),
-          codec.encode(withReuses({ reuses: entries, source, target: targets[locale] ?? [] }), {
+          codec.encode(withWrites({ source, target: targets[locale] ?? [], writes: entries }), {
             locale,
             sourceMessagesById,
           }),
@@ -206,14 +208,23 @@ async function readSeparateFileCatalog({
   return { ...toCatalog({ name, packageName, source, targets }), write };
 }
 
+/** A plural's or a device's variation keeps its own `stringUnit`, so a review request can sit at any depth. */
+function needsReview(localization: unknown): boolean {
+  if (!localization || typeof localization !== "object") {
+    return false;
+  }
+
+  return Object.entries(localization).some(([key, value]) =>
+    key === "state" ? value === "needs_review" : needsReview(value),
+  );
+}
+
 /** Marking a string `needs_review` is how Apple asks Eloqnt to translate it again. */
 function retranslateLocales(content: string) {
   const { strings } = StringCatalogStates.parse(JSON.parse(content));
 
   return (id: string) =>
-    TARGET_LOCALES.filter(
-      (locale) => strings[id]?.localizations?.[locale]?.stringUnit?.state === "needs_review",
-    );
+    TARGET_LOCALES.filter((locale) => needsReview(strings[id]?.localizations?.[locale]));
 }
 
 async function readAppleCatalog(file: string): Promise<ReadCatalog> {
@@ -224,11 +235,11 @@ async function readAppleCatalog(file: string): Promise<ReadCatalog> {
   const retranslate = retranslateLocales(content);
   const catalog = toCatalog({ name: basename(file), packageName: "apple", source, targets });
 
-  async function write(reuses: Reuse[]) {
+  async function write(writes: CatalogWrite[]) {
     const messagesByLocale = Object.fromEntries(
-      byLocale(reuses).map(([locale, entries]) => [
+      byLocale(writes).map(([locale, entries]) => [
         locale,
-        withReuses({ reuses: entries, source, target: targets[locale] ?? [] }),
+        withWrites({ source, target: targets[locale] ?? [], writes: entries }),
       ]),
     );
 
@@ -256,9 +267,11 @@ function readPackage(packageName: PackageName): Promise<ReadCatalog>[] {
 
   // Android's own codec reads a stale translation as missing and fingerprints what it writes.
   if (packageName === "android") {
+    const codec = createAndroidCodec();
+
     return catalogNames(root).map((catalog) =>
       readSeparateFileCatalog({
-        codec: createAndroidCodec(),
+        codec,
         file: (locale) => resolve(root, catalogFile({ catalog, locale })),
         name: catalog,
         packageName,
@@ -276,24 +289,7 @@ function readPackage(packageName: PackageName): Promise<ReadCatalog>[] {
   ];
 }
 
-/**
- * Reads every package's catalogs. Another package's catalog that doesn't parse is left out, since a parallel `i18n`
- * run may be writing it; one of `packageName`'s throws.
- */
-export async function readCatalogs(packageName: PackageName) {
-  const reads = PACKAGES.flatMap((name) =>
-    readPackage(name).map((catalog) => ({ catalog, isOwn: name === packageName })),
-  );
-
-  const results = await Promise.allSettled(reads.map((read) => read.catalog));
-
-  const ownFailure = results.find(
-    (result, index) => result.status === "rejected" && reads[index]?.isOwn,
-  );
-
-  if (ownFailure?.status === "rejected") {
-    throw ownFailure.reason;
-  }
-
-  return results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+/** Reads every package's catalogs. One that doesn't parse throws, so a check never passes without it. */
+export async function readCatalogs() {
+  return Promise.all(PACKAGES.flatMap((name) => readPackage(name)));
 }

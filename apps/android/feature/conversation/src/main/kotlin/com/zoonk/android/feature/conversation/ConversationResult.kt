@@ -179,9 +179,10 @@ private fun Stars(
     val earned =
         listOf(
             stringResource(R.string.conversation_star_finished) to (stars > 0),
-            stringResource(
-                R.string.conversation_star_goals,
-                formatNumber(met.toDouble(), locale),
+            pluralStringResource(
+                R.plurals.conversation_star_goals_met,
+                met,
+                met,
                 formatNumber(total.toDouble(), locale),
             ) to
                 allMet,

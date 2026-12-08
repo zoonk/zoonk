@@ -109,7 +109,14 @@ export function usePaletteGroups({
     ? [
         createExternalPaletteItem({ id: "blog", label: t("Blog"), link: BLOG_LINK }),
         sendFeedback,
-        createNavigationPaletteItem({ id: "support", label: t("Help"), menu: getMenu("support") }),
+        createNavigationPaletteItem({
+          id: "support",
+          label: t({
+            description: "[support] The help area for contacting Zoonk.",
+            message: "Help",
+          }),
+          menu: getMenu("support"),
+        }),
         ...shortcuts,
       ]
     : [sendFeedback, ...shortcuts];
@@ -135,7 +142,11 @@ export function usePaletteGroups({
           )
         : [catalogPages]),
       ...(showsAccount ? [{ id: "account", items: accountItems, label: t("My account") }] : []),
-      { id: "help", items: helpItems, label: t("Help") },
+      {
+        id: "help",
+        items: helpItems,
+        label: t({ description: "[support] The help area for contacting Zoonk.", message: "Help" }),
+      },
     ],
     query,
   });

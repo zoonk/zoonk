@@ -46,7 +46,9 @@ export function PronunciationRoundEnd({
 
   const wayOn = (
     <TaskMainLink href={exitHref} toApp>
-      {result ? t("Done") : t("Continue studying")}
+      {result
+        ? t({ description: "[button] Closes the practice result.", message: "Done" })
+        : t("Continue studying")}
     </TaskMainLink>
   );
 

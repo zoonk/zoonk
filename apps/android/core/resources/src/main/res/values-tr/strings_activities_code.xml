@@ -18,15 +18,15 @@
   "activities_code_formula_examples": "2acf1d22e8fd3e095b920a0009ada80f79534f5cfbc59a01da12d1542b758c87",
   "activities_code_formula_open_bracket": "d96914f2b00889241cbff615abb30175529609ca54bb48c4f1799f51b39fc7e4",
   "activities_code_formula_stopped_at": "031f4b5a0468eecbeb9f2fbbddaf5b9371b69d75513474d340ca9f47d2c02407",
-  "activities_code_formula_that_works": "45f52011b578f0ceeb4dde61cc3decabcdda87eb9bc839865a6c66ec53670b40",
+  "activities_code_formula_that_works": "dc73d4ae951c6965373007ff7d991e7ee791eeb8c7bbc22c23583fef6cbed0db",
   "activities_code_formula_unfinished": "2a2ea0cc15992183db1f6a9305f71e8ae3579d878b456378819039e92ba1f354",
   "activities_code_formula_unknown_name": "df4fde57a1319d79ef9bc66e7710122343414cd886d0af0ce4866e3257489362",
   "activities_code_formula_unreadable": "497f32c18f3aefacc877659048a3d09160dd9945b972ac3d8058de012d511d2e",
   "activities_code_hint_mistake": "840ba775cc9a8323c053c54dbb1d2f017e3095cc5a819d1d5453cb78af82715f",
-  "activities_code_line_yours": "595e3807f92fbfd85718de31cce23a6710db1ace9366f6d4b8d5376dd62cc816",
-  "activities_code_no_table": "fb1fdd12c084b407510248cbdb891036210d5e430e5e7c5091eb6c691ffd0cff",
+  "activities_code_line_yours": "72a5b293cb5d493821890c5cb12de204776600afb835c4c3bebb00509eaa73bb",
+  "activities_code_no_table": "6504d360fae31bb35f52b69005eeaa3a79f8b642f61f718d898ddf3a4f881b12",
   "activities_code_not_set": "aae196a2afa0af027d8de86588225ae38ee2bec40046e99a9939cfe6dab12354",
-  "activities_code_nothing_printed": "b7a1abb308250772e0313faeee8441c9ac24370c1413608053f24e542177102e",
+  "activities_code_nothing_printed": "432adc0f0f7f637124cf0985605182ee70f279f3c915e83cfd2b988db9e2c93f",
   "activities_code_output": "522011671f1c95475f0001710f29828b1b7f2a4ab084a87b947713ccc136a5d7",
   "activities_code_pass_count": "0946d253a88862b1217a91816061dd50028c01f55f1d516cf30ca9de985213f5",
   "activities_code_pattern_that_works": "394f1fb7d267ccb65bd69f93281a69a11ccee03c4f313d119565744de07fd318",
@@ -38,10 +38,10 @@
   "activities_code_query": "4615bfb261331a733ecba4dffa01f152f04fc5f3b3b40d638431a728f24ebe7b",
   "activities_code_query_that_works": "c0e98c850be4db6558fe8d44c735c8906a3117de74c0df7a5e9b2a5e77f6326d",
   "activities_code_query_timeout": "b18367aad55ac5d32cfdfd1d1f43566781380144302aa287f077d6ca7ddf2111",
-  "activities_code_query_too_many_rows": "a675be5aff2a14771cfcf3d99e7283cd3c32f553ac2083ba8b4ec40c3c33ce9d",
+  "activities_code_query_too_many_rows": "d07c27ceb4dcc7af21ab4ec16f664d075b8c9580727f5ba915692bd7d2f0858f",
   "activities_code_regex_alternative": "ab56ab949d826587281c671455877208736725a1c7d2bc86a5ae1f1871404ba1",
   "activities_code_repeating_group": "c9b1ab7e3944f5b30df0d6d1355224170636b9de7f41319367e55cd8cb16fe34",
-  "activities_code_result_no_rows": "cea6d741f0bfda037df003a49304626c7e4cdc49389e26c7c8913febd603023c",
+  "activities_code_result_no_rows": "c2e1c255a7f6b0922c451b1f242b371c8583d5f67069e5da848930e3d23d0944",
   "activities_code_results_as_you_type": "f111348c457deac148ba7b36e41fd235bc57cb032d08d2d0244415c310195a97",
   "activities_code_row_extra": "7763be36b42909ff232d5e668c67429882c8dc06e2f2dfa96c3ccb4440f83cc9",
   "activities_code_row_missing": "6c78961188369cb8aacfcb969223098c7aec5729ef90163144fa6ba9cb4cdd58",
@@ -74,11 +74,11 @@
   "activities_code_snippet_one_or_more": "9f84396a0a76b6c84a0c98a017d118e94b1462b49c2428427a242b153dcda228",
   "activities_code_snippet_optional": "5252b91e7ecac116be1bb087bffe4c8a0f648fbff191c5237e7b826dbd466152",
   "activities_code_snippet_or": "8e5be3b512f1344e543ac101d9725be6775c8b3e5755ff2c9e39ffd948de8020",
-  "activities_code_snippet_parentheses": "982236a3756615e2046359c99ee8e29272e1049160b7906712407c7cf10f1339",
+  "activities_code_snippet_parentheses": "59954118cd6af36684339c3630e0c45acd5d918a8c770f034dcbd90055b837d1",
   "activities_code_snippet_plus": "fd88a264d888baeccd0ef0d5f0221042fc9762f23a6ad5407dfbb622cb98938a",
-  "activities_code_snippet_power": "3c1cfc24385c05ac45efee177dc1980d60a4cacf1fc48b81c00e7ef078d92a83",
+  "activities_code_snippet_power": "105e6957a1b0fb3fd4f99f0be2889b70b767ae7cc0ae80476b9f86df47cde5b8",
   "activities_code_snippet_repeat": "1d5a875ec89eac68b30d35ed3fd7179edd583e15ee3ecb726569dd750eed1a6a",
-  "activities_code_snippet_space": "55967dc75536956c17e79b5afd89b631c04f3765c53e407cacb112075d4d04d8",
+  "activities_code_snippet_space": "8d7f5aef7eda1742d8521b215bdd122e3c0c45e3c56f04d4de1e5bda7bfd28aa",
   "activities_code_snippet_start": "2f87fd1c0a6cf7fe9e51d4cecca0e023a993034431eb562f439c0eeec0c69443",
   "activities_code_snippet_times": "70facaf3edccfee1e6e305bc845cc6ec729797ff757eb971458241c067ae4a79",
   "activities_code_snippet_word": "1479804acc69c1df60166556ce26c076317d9b08b8ea1698b10e1482e3a752ff",
@@ -96,14 +96,14 @@
   "activities_code_table_named": "9d1543fc523e0de0d682db661c51c2deb287d7aff84e1ef351bd2709da9f32d9",
   "activities_code_table_rows": "ff39c311a27c3683acf0a326176216842b3f6df2ef78b4b70ffb69e7b5c3e05a",
   "activities_code_too_long": "d398945e0740c5250d37c4b142c26ccecfa018a957a607bfb5e9cfe5001d1d08",
-  "activities_code_too_much_output": "6225648c93f026aea6f7a941cbe24eada54509a138e463e990b8c2c9c3ff1514",
+  "activities_code_too_much_output": "953b4073432ffaf514c95159c70ac6c23c07689c1703be549abd87f5173cb08f",
   "activities_code_took_too_long": "92ffa6927bda98fd492026a9e38a64751b233c9e42ebdda30b888d8451759ecf",
   "activities_code_value_was": "d9768b14a185a3c5988c29ea4cf5a97e72987e0da048d7cfb9b268d81e34b7be",
   "activities_code_variables": "e2e61799f5f694cf3ae725f66668335a0f3e033e9cbeab245f2ee847516ab6c4",
-  "activities_code_whole_run": "66fa97ed5adc687826a8da1d701e2e7d387b80074a28ee116d064bc504899863",
-  "activities_code_whole_run_explored": "15bc7d78dfbc8a261f2f4d895f54489af5e36af39674a4cb3eebb48efcff35fd",
-  "activities_code_you_said_right": "eb02c4e3c435e83597fd2e8b543360f7e12a6c677edd2eb3098b974c38757b68",
-  "activities_code_you_said_wrong": "ade5dd9222b723131f534b6680ee6cc58f18877977493933d39f2c1800293531",
+  "activities_code_whole_run": "7c1de66b111e5078cdbdfc64c87f34eea9e760b34b50bc3a18f901def96f603d",
+  "activities_code_whole_run_explored": "4dcadafb610b43d9b01c4f71f2e78b9c94386f9fb83595e1f474cc8b172761e0",
+  "activities_code_you_said_right": "16bccf5a79e90cdd0cb858949fb2eaa0b91d2822a885205aa2e890efe3f70b30",
+  "activities_code_you_said_wrong": "a7f2527edb22ef346851fae3dd2cf3b3abd31feb45c0520e77d150558dde8177",
   "activities_code_your_formula": "adf08bfa2d955a4db389b6860db6ae607d1e3760a8c01a540677976214e38193",
   "activities_code_your_pattern": "9ac2daef7ddebe12a9aaa2422bd7421b1406d72847fe2278dd0178d60d4ac109",
   "activities_code_your_predictions": "194de333d52208bb9b7adfcb820f05c33785d3b59f54e3feab39db8c355d8556",
@@ -131,11 +131,11 @@
         <item quantity="one">%1$s numaralı satırı düzenle</item>
         <item quantity="other">%1$s numaralı satırları düzenle</item>
     </plurals>
-    <string name="activities_code_line_yours">%1$d numaralı satır, düzenleyebilirsin</string>
+    <string name="activities_code_line_yours">%1$d numaralı satırı düzenleyebilirsin</string>
     <string name="activities_code_output">Çıktı</string>
     <string name="activities_code_expected">Beklenen</string>
     <string name="activities_code_run_to_see">Çıktıyı görmek için kodu çalıştır</string>
-    <string name="activities_code_nothing_printed">Çıktı yok</string>
+    <string name="activities_code_nothing_printed">Hiçbir şey yazdırılmadı</string>
     <string name="activities_code_changed_code">Kodu değiştirdin. Yeni çıktıyı görmek için tekrar çalıştır.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->
     <string name="activities_code_error_line">%1$d. satır: %2$s</string>
@@ -147,7 +147,7 @@
         <item quantity="other">%d saniye sonra durduruldu. Hiç bitmeyen bir döngü mü var?</item>
     </plurals>
     <string name="activities_code_took_too_long">Çok uzun sürdüğü için durduruldu. Hiç bitmeyen bir döngü mü var?</string>
-    <string name="activities_code_too_much_output">Çok fazla çıktı ürettiği için durduruldu. Hiç bitmeyen bir döngü mü var?</string>
+    <string name="activities_code_too_much_output">Çok fazla çıktı ürettiği için durduruldu. Bitmeyen bir döngü mü var?</string>
     <string name="activities_code_your_pattern">Desenin</string>
     <string name="activities_code_your_formula">Formülün</string>
     <string name="activities_code_symbols">Semboller</string>
@@ -155,12 +155,13 @@
     <string name="activities_code_snippet_end">Metnin sonu</string>
     <string name="activities_code_snippet_digit">Herhangi bir rakam</string>
     <string name="activities_code_snippet_word">Herhangi bir harf, rakam veya alt çizgi</string>
-    <string name="activities_code_snippet_space">Herhangi bir boşluk</string>
+    <string name="activities_code_snippet_space">Herhangi bir boşluk karakteri</string>
     <string name="activities_code_snippet_any">Herhangi bir karakter</string>
     <string name="activities_code_snippet_one_of">Bu karakterlerden biri</string>
     <string name="activities_code_snippet_repeat">Belirli sayıda tekrarla</string>
-    <!-- A noun on a palette of pattern parts: a group of characters. -->
+    <!-- [noun] A noun on a palette of pattern parts: a group of characters. -->
     <string name="activities_code_snippet_group">Grup</string>
+    <!-- [regex-quantifier] What the regular expression symbol ? means, for TalkBack. -->
     <string name="activities_code_snippet_optional">İsteğe bağlı</string>
     <string name="activities_code_snippet_one_or_more">Bir veya daha fazla</string>
     <string name="activities_code_snippet_zero_or_more">Sıfır veya daha fazla</string>
@@ -169,8 +170,8 @@
     <string name="activities_code_snippet_minus">Eksi</string>
     <string name="activities_code_snippet_times">Çarpı</string>
     <string name="activities_code_snippet_divided_by">Bölü</string>
-    <string name="activities_code_snippet_power">Üssü</string>
-    <string name="activities_code_snippet_parentheses">Parantezler</string>
+    <string name="activities_code_snippet_power">Üzeri</string>
+    <string name="activities_code_snippet_parentheses">Parantez</string>
     <string name="activities_code_should_match">Eşleşmesi gerekenler</string>
     <string name="activities_code_finish_pattern">Deseni tamamla</string>
     <string name="activities_code_repeating_group">Tekrarlayan bir grubu tekrar etme</string>
@@ -207,14 +208,14 @@
     <!-- A likely mistake, before the hint for it, like "Matches extra digits:". -->
     <string name="activities_code_hint_mistake">%1$s:</string>
     <string name="activities_code_pattern_that_works">Çalışan bir desen</string>
-    <string name="activities_code_formula_that_works">Çalışan bir formül</string>
+    <string name="activities_code_formula_that_works">Doğru sonuç veren bir formül</string>
     <string name="activities_code_query">Sorgu</string>
     <string name="activities_code_sql_words">SQL kelimeleri, tablolar ve sütunlar</string>
     <plurals name="activities_code_query_timeout">
         <item quantity="one">Sorgu %d saniyeden uzun sürdüğü için durduruldu.</item>
         <item quantity="other">Sorgu %d saniyeden uzun sürdüğü için durduruldu.</item>
     </plurals>
-    <string name="activities_code_query_too_many_rows">Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik olabilir mi?</string>
+    <string name="activities_code_query_too_many_rows">Sorgu çok fazla satır döndürdü. Birleştirme koşulu eksik mi?</string>
     <plurals name="activities_code_table_rows">
         <item quantity="one">%d satır</item>
         <item quantity="other">%d satır</item>
@@ -222,8 +223,8 @@
     <string name="activities_code_table_named">%1$s tablosu</string>
     <string name="activities_code_row_extra">beklenen sonuçta yok</string>
     <string name="activities_code_row_missing">sonucunda yok</string>
-    <string name="activities_code_no_table">Sorgu çalıştı ancak tablo döndürmedi. Satır almak için SELECT kullan.</string>
-    <string name="activities_code_result_no_rows">Sonucunda hiç satır yok</string>
+    <string name="activities_code_no_table">Sorgu çalıştı ama tablo döndürmedi. Satırları almak için SELECT kullan.</string>
+    <string name="activities_code_result_no_rows">Sonucunda satır yok</string>
     <plurals name="activities_code_your_result_rows">
         <item quantity="one">Sonucun: %d satır</item>
         <item quantity="other">Sonucun: %d satır</item>
@@ -246,11 +247,11 @@
     <string name="activities_code_predict_first">Önce tahmin et. Sonra ne olduğunu görmek için bir adım ilerle.</string>
     <string name="activities_code_step_to_see">Tahmininin doğru olup olmadığını görmek için bir adım ilerle.</string>
     <string name="activities_code_predict_ahead">Bir değeri tahmin etmen için duraklayacağız.</string>
-    <string name="activities_code_whole_run">Kodun çalışması tamamlandı. Hazır olduğunda tahminlerini kontrol et.</string>
-    <string name="activities_code_whole_run_explored">Kodun çalışması tamamlandı.</string>
+    <string name="activities_code_whole_run">Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et.</string>
+    <string name="activities_code_whole_run_explored">Çalıştırma tamamlandı.</string>
     <string name="activities_code_your_predictions">Tahminlerin</string>
-    <string name="activities_code_you_said_right">%1$s diye tahmin ettin ve doğru çıktı.</string>
-    <string name="activities_code_you_said_wrong">%1$s diye tahmin ettin; sonuç %2$s çıktı.</string>
+    <string name="activities_code_you_said_right">%1$s dedin, doğru çıktı.</string>
+    <string name="activities_code_you_said_wrong">%1$s dedin; doğru değer %2$s.</string>
     <plurals name="activities_code_runner_explore_summary">
         <item quantity="one">%1$s dilinde %2$d satırlık bir program. Ne yazdırdığını görmek için çalıştır.</item>
         <item quantity="other">%1$s dilinde %2$d satırlık bir program. Ne yazdırdığını görmek için çalıştır.</item>

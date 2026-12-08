@@ -8,11 +8,11 @@
   "activities_badge_reply": "56bff0481244c980555d9118ea22a85aaf02a738d164ad384a991f94332ce4cd",
   "activities_badge_spot_pattern": "5f65e4434742838cd79f0426638d873cdb96c2bf4fc81bb68208dc03bdf6ada0",
   "activities_badge_step_by_step": "88b740ca0a5ee5d02e822e0090187b42965458516a76260b1c8cc6cd389765ac",
-  "activities_before_after_less": "47c167f818bb6606b1eab798ec2d98192d4cbffd1335259fafa738a06f188257",
-  "activities_before_after_more": "4f69698e16819a81e5854cd81b07957351751d70c956e25430cc02d17ad71e20",
+  "activities_before_after_less": "af16586c710e441dfe8cc863c33b89ff68c531c933bea00cf9e949dd1f216e0a",
+  "activities_before_after_more": "987e55914de0bf4cea938b5e136e8e1c1567719e6804dc325203bf8d7c69946b",
   "activities_before_after_no_change": "e7fe901889389c7ff47c2881db3c3c34d2ad37b58eeefe99bcb49f403b96521c",
   "activities_before_after_show": "61fd5fd5122984b221ff183a5ec756435b4f0ea0e5d14894ca753012d51b638d",
-  "activities_chart_description": "b31368b37146aac37bbea307e4959ca8b36b3d8119b2b5b83c57a9fcfdbb7f97",
+  "activities_chart_description": "e6625f57b4b30cdc935df269b6199b75aeac8e7515e27010c3462ece4566ac3a",
   "activities_chart_rate": "6ea40bcca75f5ee9a17a3ff1a83d7f59693ab412a8ef00d07cec4e24e132e093",
   "activities_chart_span": "aa95b0e70935e69e896fd06557b7b7647c3a0ccd39264a70e1ed3bc1317222d5",
   "activities_chart_spans": "2d429195fb6118b93334efe0c9653784ba6b49d1edf0c0c5babc71ef2ce33391",
@@ -22,17 +22,17 @@
   "activities_dialogue_conversation": "2e150e32e097ea8cbf361d35deb043a7d3b770b377e87c5afc048f9d95df3465",
   "activities_dialogue_hear_best": "964c054fa3eeaceb686b9c2382e624f6fa274b5f96a6aac5d9f02c96331bf27d",
   "activities_dialogue_hear_line": "0fbf385d9b2c04a923cb8e2595739aa1d5286cad528ab0471fc675c8b3cfa22b",
-  "activities_dialogue_they_say": "3402c9e635b997ab189a55d357d2d19f9730350f0e99d74313e2e4f9613e4d43",
+  "activities_dialogue_they_say": "a62920e792036c6dc65af5b9e657f0a6a12fa95bca7d03f4043bfdcb4f95e1f6",
   "activities_dialogue_you_said": "6a3987cc1253c8b40bcacc70d1c60fd4234ebe7a0455bfcbe37f37111c838256",
   "activities_dialogue_your_reply": "a238bab670460aeb9911ecb34e3457c7e5f3d2f16659b8d708b197170df6f811",
   "activities_find_error_ai_answer": "e2b3b2fb53b7f30b0ff289641e891d503bb3912af41223907754b45b8118d77b",
   "activities_find_error_ai_asked": "491251f69acb4d2eaeae34c35d396e793c0e23bc457d990552f5504492b67279",
-  "activities_find_error_ai_note": "1b52a53082023271eac322d6bbd0a41a3a9aa9df8d6b8a6227ae8d043a2b152c",
+  "activities_find_error_ai_note": "0ed65dea317d5f6d3168322f2e0d34d7f6374754dc0dadda91ca355fcdf1abe9",
   "activities_find_error_problem": "36a27c2a8ceea606da9ee3bf94b4916b3f7dcd468fa83c8d554dd51c7349b533",
   "activities_find_error_step": "07a818c78a91d9e4744db18d85011a82cf8265ee06ad2a9234ffde980703a3ff",
-  "activities_find_error_the_wrong_step": "17a0ec84c28ad05917a26eee8fbd29e5be20be77b3e650c0c4df46af9ca2258a",
-  "activities_find_error_worked": "06429a232ec15727ece567255a2cad3165b3256770c9e4f5418936fbbd91ecab",
-  "activities_find_error_wrong_step": "f871213643e6a5087dedfe6bc1500f7d5344c47a0d00169974500733030ebd19",
+  "activities_find_error_the_wrong_step": "4988ca94ffd3cad905244b4cc3ba5588c2fecaa70798064ba712d6cc2de89814",
+  "activities_find_error_worked": "103439056bed9f142f344dcad237dfd42705c326fd4f42daf7b63495008929b0",
+  "activities_find_error_wrong_step": "c1ba46b5280e5392da35503870a0fedfca21fbda2a49d0d392b4cacb51018bb7",
   "activities_find_error_your_pick": "f97bde8dd29344a6d3eebf9d0f505a6bab25426a3a1131dfec38165360d94b29",
   "activities_guess_close": "1f209879d754f9e2f30510c4a72f5a69c967795870140017708d6d846934aafa",
   "activities_guess_drag": "55f90956aad6aceb248338584f28113d76dcee68760a69706e24255a817d519d",
@@ -45,20 +45,20 @@
   "activities_guess_too_big": "78092e2ac5a5cbaae71a93326ea616475fec4c48ac457ab32132bdb79ef625ce",
   "activities_guess_too_small": "c31520c23f938c706cb84e487de63f240dba76f772612d1b7003187c45b95c8e",
   "activities_guess_yours": "82f52589ab5348a24f87df9ea729bb4e132f825de99c7881994dcfbea074ede0",
-  "activities_pattern_blank": "312db50a13ec7025cb2d5f8c36be301bb4c4afa23146b60c9ec9cd0f19dc485b",
+  "activities_pattern_blank": "8c415a5105a15e9e34537ad328861cb49beb00f2873779d04b0f839e39fcdfdc",
   "activities_pattern_endings": "e884709a8be0b4ad1148634540aaa4022853afe8f08d90a8c8365a81688ff28e",
   "activities_pattern_which_ending": "7e5d95e7587b6dd771956f7fcadaa75685ddab2f20dccacfacde10ded3faa0c5",
-  "activities_solver_first_pick": "56b98eec853292f85560cca8f1789184a02ceebe54521f6691d65a809cca6083",
-  "activities_solver_not_quite": "0f99217e968b6a3cbc36fff18ff1f5fb52f63d68ebf9619b8c87c857872e4880",
+  "activities_solver_first_pick": "91924dae138745d918cf45c819bdf0323ab70debd83b42bfb7ea1f4b8d6df04a",
+  "activities_solver_not_quite": "bad0226ca4653bf0a04f6ac0e18afe8d21580826ff177dcf4439feaab7275740",
   "activities_solver_right": "fecade59cf6539dd8562c710eacad232a5623fe6f753d0e7a4e6b0d4f01d3dde",
   "activities_solver_step_of": "5bd6f188ac76f6166ccbdc6bca23a7ad88a80c1d7a8871f46d9de3a4fb47010a",
   "activities_solver_steps": "9ef4698377d72eb898472fa4d9f3a8922048f2e09dcfae61aefce88336434e49",
-  "activities_sortable_dropped": "5d69d723f97319f25bf4dcabc4b6fdddd1b9d9bf47f330c645b7d42788d1f2d2",
+  "activities_sortable_dropped": "edbfa3e96d303ec580357c92d2b599f44031fc4faece52e021bc4ddb262fbe4d",
   "activities_sortable_move_down": "8e3608e1701fd7f53b89ab15d626f05ca368d59b946a64298f94cd0ac12f61a0",
   "activities_sortable_move_up": "20f5ddead4a5ec3a05f3f338cdde50408985fc464d060d3507eb761e750134de",
-  "activities_sortable_over": "2c074b9a6293b162c490ac9bab121bef0e7d97ce9e5c1f25ac44d3e6e868cd37",
-  "activities_sortable_picked_up": "c354c9f5e357d16ae6b272400488047e860f9bb0510bda5e60295e04ea6fc491",
-  "activities_sortable_stopped": "d2fd91b80bce5730dbe920c1db10387889c33b23114ed44e07f506e4a638df61",
+  "activities_sortable_over": "0b6c993768c955ed389e04c6a688d41fe516dd7c60d82475d33fa70026ffa010",
+  "activities_sortable_picked_up": "fee24134070b8cd8c8bc3725ba7fd569dbf54dd641dd10df70f06e8a53d840b2",
+  "activities_sortable_stopped": "5257ff3dbd35cedddf6ce3087c35821e54b7fd5571f7e961f0565116a1fd2ec3",
   "activities_your_answer": "38efadcbff0f29809ed9d03ea41cf0db4fea8a43cc5c50843a74ee4f31cbef1a"
 }
 -->
@@ -76,6 +76,7 @@
     <string name="activities_guess_real_value">실제 값: %1$s</string>
     <string name="activities_guess_drag">끌어서 예상하기</string>
     <string name="activities_guess_yours">내 예상: %1$s</string>
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">내 예상</string>
     <string name="activities_guess_none">아직 예상하지 않았어요</string>
     <string name="activities_guess_close">예상한 값이 실제 값에 가까워요.</string>
@@ -84,49 +85,50 @@
     <string name="activities_guess_too_small">실제 값이 예상한 값의 약 %1$s배예요.</string>
     <string name="activities_before_after_show">변화 후 보기: %1$s</string>
     <string name="activities_before_after_no_change">변화 없음</string>
-    <string name="activities_before_after_less">%1$s분의 1로 감소</string>
-    <string name="activities_before_after_more">%1$s배로 증가</string>
-    <string name="activities_chart_description">%1$s의 %2$s별 변화를 보여 주는 꺾은선 그래프로, %3$s인 %4$s 지점부터 %5$s인 %6$s 지점까지 이어져요.</string>
+    <string name="activities_before_after_less">%1$s분의 1로 줄어듦</string>
+    <string name="activities_before_after_more">%1$s배로 늘어남</string>
+    <string name="activities_chart_description">%1$s의 %2$s별 변화를 나타내는 꺾은선 그래프로, 값이 %3$s인 시작점은 %4$s에, 값이 %5$s인 끝점은 %6$s에 있어요.</string>
     <!-- A measured span and its change, like "1960 to 1990: +38 ppm." -->
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_tap_span">차트에서 측정할 부분을 고르세요</string>
     <string name="activities_chart_spans">차트에서 측정할 부분</string>
     <string name="activities_chart_rate">%1$s (%2$s당)</string>
     <string name="activities_find_error_ai_asked">누군가 AI 도우미에게 물었어요</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">문제</string>
-    <string name="activities_find_error_ai_note">AI의 답변이에요. 풀이 과정 중 하나가 틀렸어요. AI의 실수를 찾아보세요.</string>
+    <string name="activities_find_error_ai_note">AI의 답변이에요. 풀이 과정 중 한 단계가 틀렸어요. AI의 실수를 찾아보세요.</string>
     <string name="activities_find_error_ai_answer">AI 도우미의 답변</string>
-    <string name="activities_find_error_worked">풀이</string>
+    <string name="activities_find_error_worked">풀이 과정</string>
     <!-- Read before a step of the answer, for TalkBack, like "Step 2". -->
     <string name="activities_find_error_step">풀이 과정 %1$d</string>
     <!-- For TalkBack, on the step that has the error once checked. -->
-    <string name="activities_find_error_the_wrong_step">잘못된 풀이 과정</string>
+    <string name="activities_find_error_the_wrong_step">틀린 단계</string>
     <!-- For TalkBack, on the learner's pick once checked, when it wasn't the wrong step. -->
     <string name="activities_find_error_your_pick">내 선택</string>
-    <string name="activities_find_error_wrong_step">틀린 풀이 과정은 %1$d번째예요.</string>
+    <string name="activities_find_error_wrong_step">풀이 과정의 %1$d단계가 틀렸어요.</string>
     <string name="activities_solver_steps">풀이 과정</string>
     <string name="activities_solver_step_of">현재 %1$d단계예요(전체 %2$d단계).</string>
     <!-- Starts the explanation of why the learner's answer is wrong. -->
-    <string name="activities_solver_not_quite">정답은 아니에요:</string>
+    <string name="activities_solver_not_quite">맞지 않아요:</string>
     <string name="activities_solver_right">정답:</string>
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
-    <string name="activities_solver_first_pick">처음 고른 답: %1$s</string>
+    <string name="activities_solver_first_pick">첫 선택: %1$s</string>
     <string name="activities_pattern_which_ending">%1$s에는 어떤 어미가 맞을까요?</string>
     <string name="activities_pattern_endings">%1$s에 맞는 어미</string>
-    <string name="activities_pattern_blank">%1$s: %2$s, 어미 고르기</string>
+    <string name="activities_pattern_blank">%1$s: %2$s, 어미를 고르세요</string>
     <string name="activities_correct_answer">정답:</string>
     <string name="activities_your_answer">내 답:</string>
     <string name="activities_dialogue_conversation">지금까지의 대화</string>
-    <string name="activities_dialogue_they_say">상대의 말:</string>
+    <string name="activities_dialogue_they_say">상대방의 말:</string>
     <string name="activities_dialogue_you_said">내가 한 말:</string>
     <string name="activities_dialogue_hear_line">이 대사 듣기</string>
     <string name="activities_dialogue_hear_best">가장 알맞은 대답 듣기</string>
     <string name="activities_dialogue_best_reply">가장 적절한 답변:</string>
     <string name="activities_dialogue_your_reply">내 대답</string>
-    <string name="activities_sortable_picked_up">%1$s 항목을 %2$d번 위치에서 집어 들었어요.</string>
-    <string name="activities_sortable_over">%1$s 항목이 %2$d번 위치 위에 있어요.</string>
-    <string name="activities_sortable_dropped">%1$s 항목을 %2$d번 위치에 놓았어요.</string>
-    <string name="activities_sortable_stopped">%1$s 항목 이동을 취소했어요. 원래 위치에 그대로 있어요.</string>
+    <string name="activities_sortable_picked_up">%1$s 항목을 %2$d번째 위치에서 집어 들었어요.</string>
+    <string name="activities_sortable_over">%1$s 항목이 %2$d번째 위치 위에 있어요.</string>
+    <string name="activities_sortable_dropped">%1$s 항목을 %2$d번째 위치에 놓았어요.</string>
+    <string name="activities_sortable_stopped">%1$s 항목의 이동을 취소했어요. 원래 위치에 그대로 있어요.</string>
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">위로 이동</string>
     <string name="activities_sortable_move_down">아래로 이동</string>

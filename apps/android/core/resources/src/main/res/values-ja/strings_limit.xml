@@ -4,7 +4,7 @@
   "limit_call_time_back": "5b9e3fe7d6825f1a3215dd4297ac151c00e6acde031b028d4c4ec7da83a18d94",
   "limit_call_time_used": "666ba9250a79c3ad50764907f3297b83bf4ba1d30b561840715dd09ab1dd43bc",
   "limit_create_account": "1665e96a9f21bccdf2417a64da61dfd3abf6c5345c3c198038196246e7811ba0",
-  "limit_explanations_day": "47ef2cd684e387b2324b8c8c182e191b80d5bd51ea4c1cb3aa83fe8177fdf006",
+  "limit_explanations_day": "dde535678663bbd16b3dbf7bbfef0b335dae347311363bf8af0c8b8b6e360007",
   "limit_explanations_used": "6da31dfa4a3d58236ae00e848726f70f5fde5dbdadd40f9466560fda47c13c0b",
   "limit_free_lessons": "b5c867fb353cd4fa813ed65b2f70d5f488492b8f06f57d52b2a8636fcfff2a52",
   "limit_goals_used": "44a0bb5ead894e77479fb75320980bd0a85e92b57e688b87795b161a187818f2",
@@ -24,19 +24,19 @@
   "limit_left": "ece298ad736b32a44a8fdf5c7ca28f1a75c3451aad5cab95e63ef655ab902729",
   "limit_left_of_total": "4650b373eb302edd81bda9bb6cd5a1c15de33a39038bcb8277f333e7e4b39660",
   "limit_lesson_ready": "3676d0e1924cb2b74e72885b43a671b73c4cb947ecee60fecffa7131aa4e1836",
-  "limit_lessons_day": "8ab172fba4451d7f34fd0a9355e23e0e155bf6fa24cb73331bd84a61bb9c736d",
+  "limit_lessons_day": "92151cbc8beff5d74ad950fcadd1826f0a5d4333c16a14d2e3e3a1f7744d71f6",
   "limit_lessons_free": "6b51bc943f5790aa5c6552ae32933b5f3876704e0cfef3d08fadb0a33c7378dc",
   "limit_lessons_guest": "a9f5d3034c7fb759a77ce27b8436c911f34e0fe86ae84c24ed4fc1880d5fc43b",
   "limit_map_enough_on": "4355d920bbe64659075674766a11bb82a972037d79c3a8e58830e909e5915c22",
   "limit_map_enough_today": "2afdc932668881f216cbe66a157be64e09e1bdcd0d70be64a40d93f5eec4d8af",
   "limit_map_enough_tomorrow": "ac59c5cd57b53ee2c7828e8384c1bd88b63267d61aadc091bc99803987e982a1",
   "limit_map_needs_subscription": "ba42fc32513961cde9521d5c97c89bd218d5c25af0afd81937eed9a74e8f8807",
-  "limit_map_needs_subscription_line": "108d9988da219360f856165767163bd7da59be7dc3465b017fe0a4abfefb0444",
+  "limit_map_needs_subscription_line": "1a79957de73ed4bc5327f3357ee49c35378815e8d259cb0ce0a607a8651c6429",
   "limit_map_not_enough": "9e580be12dbc3bee490a0b74cc6135f6987306ee67e7bb419508674a235e4edd",
   "limit_map_ready": "1809a885108c7b293b01019517281ef2e2d853e076768401518ae53a6a6615b6",
-  "limit_messages_day": "079d624f0b139ff6e51f9faafcf25b12c975cfe2df5ba14f51860b36def16813",
+  "limit_messages_day": "1b3b5b20a6fc73fcdeddbf54ba6aacbb3d3c66528f56a41d53dbc9f512e0bac9",
   "limit_messages_used": "9b11445a1d3610d2b7906a86ac5baaf14b09b1b850b482c6eb4c86796097ab68",
-  "limit_mind_maps_day": "70b8ca537b67c7817cce4a4f69a66d91a88a7912f3c08f79b8759065b175a858",
+  "limit_mind_maps_day": "abd241fdfb795b413aa73210a2e32b94b977d2d03621f824f8e44b083c4cda12",
   "limit_mind_maps_guest": "0d5c6d49b69d39e99fc7bc33e63ee08c64b5d3d604a539e39ff65d7cc6081132",
   "limit_mind_maps_used": "1fa71ec289ffba1fda32a4f430e7a0aa28d1fb6876ede6c3476bc5afe8e3b0bb",
   "limit_more_later_today": "1fb4bea7508fd0f5b2f717fc592525f439a244e1cd8e3e3e5c32afc42cd46f1a",
@@ -44,7 +44,7 @@
   "limit_more_on": "f35441dd4405f069b966750a0706666ad3ce5413f9d66371ba00c532bf93397b",
   "limit_more_on_or_subscribe": "3290919e07e5700d27aacc8dd723c0bacbfd961cfd196e9efc7d6d18ef7ccbdf",
   "limit_more_tomorrow": "e517564e84ef75f7119f08b4f1d9caadfd16f9d17d0058def4fe6ff0c92d8342",
-  "limit_more_tomorrow_or_subscribe": "c6f9688ac0083ae36ccd380f2b8ca4337d337972a690a6ae162075efcf837661",
+  "limit_more_tomorrow_or_subscribe": "a7fab20566aac03a4e4d3a719bc46f958f2329017150b0a7fc4e84d8871736b3",
   "limit_outlines_day": "b6cd9a24a70b6d9694640b511ae32eab1ef9c072c07a51de97bc8c2cea7c977d",
   "limit_outlines_guest": "65fe56d68732f606c6b14ed91d2ad0b58e62377006a728a24019c1c6be30e895",
   "limit_outlines_used": "35a4bd5c0892835fecf94f71202df15109c6eed20f8439108da17c538b9f7250",
@@ -52,7 +52,7 @@
   "limit_questions_used": "2b6b14c001a4beaeb8d93f11b7d21e84f5f93e1047880e0eed7ac76c1bfd9eb6",
   "limit_quick_explanations_used": "d19b9456b360c5d4e85d44786f338aa1880ad5a6d0c776430907b4e567b45e2a",
   "limit_readout_later_today": "00945918fca030abca47844a7e2171164e0522b9a454ebfb722e8454b2cffa45",
-  "limit_readout_on": "d77a9da523ced024498422a782d48286d83d4904fbeae2fdbd6491c532bbc563",
+  "limit_readout_on": "af654ad8a064c466e9cf7defc53d35008f847fffd7dc66acf9b288851973d9cb",
   "limit_readout_tomorrow": "1eb568472d19409e20cee5b3962f4d8bd34b7dbde815e6980b87ecaba6095156",
   "limit_readout_when": "8be21535c0e142a2be2ff952c8c434eccf6cc98d94e0ac41b48187176f37a818",
   "limit_row_back_on": "8b3f2db1f871ac70321782b183eeb3857d9bb48564d1d553c713176c3b619e7d",
@@ -64,7 +64,7 @@
   "limit_sign_up_required": "0305a5bf981d5190b586c115b076db9f7c5f6d10abd3aa54204e93f10de85433",
   "limit_slow_down_minutes": "1e15706d86ce12ade581d548ef17650be9f0144877d0d857687c041db03fcebd",
   "limit_slow_down_seconds": "6d5a5529a4255f5ca0510c9ce32b52cd490021a6efa9a07a91ba0536122998ee",
-  "limit_still_review": "14d1703f06ebe41f6efafd16b438c54f5d6f60f49a7b1cb0524b61ff4e32d95d",
+  "limit_still_review": "f0083833b67b68724154607a6c168c4727f1c3fef435a970654b93bdc5476004",
   "limit_try_again_now": "9538a179fb175d014e88ffcaf1411c0fc36861c1c495507eb9919d33c0970d76",
   "limit_uploads_day": "1ce1222dc728668f069b935bd81b43b6f9dbaf0313a7e0408704434a92d11fae",
   "limit_uploads_used": "fed6e51b152e63cfbc5ce70d2936470028b22177d3aaf7040dd2e8e663a4dee7"
@@ -84,7 +84,7 @@
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_tomorrow">明日また利用できます。</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
-    <string name="limit_more_tomorrow_or_subscribe">明日また利用できます。有料プランに登録すると、今すぐ続けられます。</string>
+    <string name="limit_more_tomorrow_or_subscribe">明日また利用できます。サブスクリプションに登録すると、このまま続けられます。</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_more_later_today">今日このあと、また利用できます。</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
@@ -95,15 +95,15 @@
     <string name="limit_more_on_or_subscribe">%1$sにまた利用できます。有料プランに登録すると、今すぐ続けられます。</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_try_again_now">今すぐもう一度試せます。</string>
-    <!-- A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
+    <!-- [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
     <string name="limit_sentence">%1$s。%2$s</string>
-    <string name="limit_still_review">復習や間違えた問題の練習は引き続きできます。</string>
+    <string name="limit_still_review">引き続き、復習や間違えた問題の練習ができます。</string>
     <string name="limit_help_guest">アカウントなしで試せるのはここまでです</string>
     <string name="limit_help_day">今日の利用上限に達しました</string>
     <string name="limit_help_used">利用上限に達しました</string>
-    <string name="limit_messages_day">今日のメッセージ数が上限に達しました</string>
+    <string name="limit_messages_day">今日送れるメッセージはここまでです</string>
     <string name="limit_messages_used">メッセージの利用上限に達しました</string>
-    <string name="limit_explanations_day">今日の解説の利用回数が上限に達しました</string>
+    <string name="limit_explanations_day">今日利用できる解説はここまでです</string>
     <string name="limit_explanations_used">解説の利用上限に達しました</string>
     <string name="limit_quick_explanations_used">クイック解説の利用上限に達しました</string>
     <string name="limit_goals_used">新しく始められる目標の上限に達しました</string>
@@ -118,7 +118,7 @@
     <string name="limit_call_time_back">また会話練習ができます</string>
     <string name="limit_lessons_guest">アカウントなしで受けられるレッスンはここまでです</string>
     <string name="limit_lessons_free">無料レッスンを使い切りました</string>
-    <string name="limit_lessons_day">今日はこれ以上新しいレッスンを始められません</string>
+    <string name="limit_lessons_day">今日始められる新しいレッスンはここまでです</string>
     <string name="limit_lesson_ready">次の無料レッスンを始められます</string>
     <string name="limit_map_not_enough">このマップの作成には、無料で使えるレッスン数がまだ足りません</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. -->
@@ -130,9 +130,9 @@
     <string name="limit_map_ready">このマップを作成できます</string>
     <string name="limit_map_needs_subscription">このマップの作成にはサブスクリプションが必要です</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map needs every lesson of its chapter, and this chapter has more lessons than a free learner can start. -->
-    <string name="limit_map_needs_subscription_line">この章には、無料で利用できる数を超えるレッスンがあります</string>
+    <string name="limit_map_needs_subscription_line">このチャプターには、無料で利用できる数を超えるレッスンがあります。</string>
     <string name="limit_mind_maps_guest">アカウントなしで作れるマインドマップはここまでです</string>
-    <string name="limit_mind_maps_day">今日はこれ以上新しいマインドマップを作れません</string>
+    <string name="limit_mind_maps_day">今日作れる新しいマインドマップはここまでです</string>
     <string name="limit_mind_maps_used">マインドマップの利用上限に達しました</string>
     <!-- Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons. -->
     <string name="limit_outlines_guest">アカウントなしでは、これ以上先取りレッスンを利用できません</string>
@@ -153,7 +153,7 @@
     <!-- Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day. -->
     <string name="limit_readout_later_today">今日の後半</string>
     <!-- Beside what's left of the learner's free lessons: the day more come back, as in "more on Dec 31". -->
-    <string name="limit_readout_on">%1$sに補充</string>
+    <string name="limit_readout_on">%1$sに追加</string>
     <!-- What's left of the learner's free lessons, as in "2 of 20 left". -->
     <string name="limit_left_of_total">残り%1$s/%2$s</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
@@ -164,7 +164,7 @@
     <string name="limit_label_messages">メッセージ</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_explanations">解説</string>
-    <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_questions">問題</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_runs">コード実行</string>
@@ -172,7 +172,7 @@
     <string name="limit_label_uploads">アップロード</string>
     <!-- On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_maps">新しいマップ</string>
-    <!-- On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
+    <!-- [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back. -->
     <string name="limit_label_call_time">会話時間</string>
     <!-- On a row that shows something the learner uses ran out: early lessons are a topic's lessons got ready before the plan reaches it. Beside the day more comes back. -->
     <string name="limit_label_early_lessons">先行レッスン</string>

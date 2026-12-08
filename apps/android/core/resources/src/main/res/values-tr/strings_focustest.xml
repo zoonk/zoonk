@@ -10,21 +10,21 @@
   "focustest_chip_declined": "23d0f9c11579d57db8dbe309af31c57473a9df82390eab7bd29ee7b7a50626de",
   "focustest_chip_hand_picked": "c1184bef4e6a3465aeab0f04b2f93e8eacdac2cfd9ff75349819dd3ceec09807",
   "focustest_continue": "e72a50678daf56478778207bb7646fee4cfe21e14d868b67f065de5fc6e54ea2",
-  "focustest_done": "e15addfe2cb2e3ced70db8af97ff5d91835db3a4b5cbf9dff12c50a825ea6e22",
+  "focustest_done": "4ebea856c4563cbe2f4515fa5149a90ebc40b2435d273a794e49c60bca473700",
   "focustest_find_focus": "6930e1d30f1c8369c434e3a3f69157700cb5c6d949d929014e092e00f6d754fc",
   "focustest_find_start": "4cc6a7b681fbce894da16553bcd34b61010786744c14c44f7cdde114a6076d4d",
-  "focustest_in_progress": "85387194816fb572883f0a5576339ffb6f01e0c0a8fb048d33e0233e6c8c50e8",
+  "focustest_in_progress": "d877ba7505369722b7ff695da9150101d06ce1769fc760e20ee8171cb5d12a6f",
   "focustest_listening_not_checked": "c0f1d8bd4a7768e86ce7f9d76957a19ecc2e5f402995d178e7ae0f01dcc5fba8",
   "focustest_many_unknown": "77e7ffc43f603a90e7f8e18d631ef7ae0c3aef63513adad8da6f2d5a5c692971",
   "focustest_more_questions": "aa65ed1cd75b0401971ab05b5e46ce19018f3a38bdee0a40270817f8a6970969",
   "focustest_not_in_test": "1f7e1e17bb2ef5bb49ff7656606d4d3ffd6f555e71cd719c28ecf16078d3cacb",
   "focustest_not_known_yet": "004f73400d2279699da23f5e0aef2544712fcb1f9165cb85fee3a2369414ad13",
-  "focustest_not_now": "af4c8034fb27dc411d987bd00473df897b1ae0c336d71ef9328511c3a26f539c",
-  "focustest_not_today": "5179c71f07e9ef9d23c5520ecd040fe6b318db1b1a34a77fd7d9f53aff54c91b",
+  "focustest_not_now": "82a2fd49edcb0cb31625362dda2aa399230f7df9d05d4159e630501b2c4e828f",
+  "focustest_not_today": "3fc78286effb52d39b49ff35083f477ad2b54f20bdac9734b700153640a00a81",
   "focustest_not_today_failed": "d03e1a326741384284a1a18734c75008a596ef7584481fea82663e809bee7a72",
-  "focustest_offer_line": "8282b28293a0ee92eecb3594ec9ebd76e8c876ca919168a92ff8d79c3130cfc7",
+  "focustest_offer_line": "028ea6e484a6eda3e7a8706810fc04f0ecd66552ed4dc2e15987cc274d1c59e3",
   "focustest_offer_sentence": "bd4933f3b17e16c046b5c5d025de92d718b32437e063a246664356478de25a86",
-  "focustest_other_subjects": "5209122f9f8de5d1fe5ee40a8990be541f4abff148f5bb3761598d62a3734fe4",
+  "focustest_other_subjects": "0e784c45894685216d732ff6c952ef210a484e526a8d87969e728e5ecabba2bd",
   "focustest_plan_focus": "414a03340ecbaa9d6f4f1a1db0615ffb9c97156612c7cb1c8e618a5b850413de",
   "focustest_practical_not_checked": "cc4cf6ba3e0a917d27a270aec4a559d23ee3ac14a0579cd1e6902a4aa9d1cb4c",
   "focustest_proposal_applied": "be855d0681da6cec1ffa0a27b040ae2f27a616d47ddddcf2b940684118883bd5",
@@ -42,10 +42,10 @@
   "focustest_session_questions_when": "60c7d40967538293f4962498c7c88eafbfa1e7d50802a4fd826161593cbdb203",
   "focustest_skip_note": "ac83484e4b22c65dc511e2435159c6f213d5c98aea546c86bacbf9b0c15e67b6",
   "focustest_speaking_not_checked": "87676ccbcf6d89c7a3bc7af5b356e5c89d51c2837916529dd6c6890659940101",
-  "focustest_start": "4ab9c05dc69e281186fe3fcafeadde580d66a38c885e89ca09ddafb4795bf7a9",
+  "focustest_start": "d0bf6e205cdb52925956906304ef287ea00c0e4e622d75745845b445e0e9f5c7",
   "focustest_subject_right": "dd9ae875db6708a3719d58b0368431bf861080627403069f98fa61a30787cc8e",
   "focustest_subjects": "c812afb6dfda2e49a1c6b915d0f34894c2f0ef1f5ccd615ba504d15d36c7cc63",
-  "focustest_suggestion_body": "6bde3d8007cff10917b48a35cfe69a53aa030b71670010cba46cec96f49ea8e3",
+  "focustest_suggestion_body": "abfbdfb8a4d360f0cf8a23aa3b1ca88652d5d449872af071b1cb6b2963bb0f2c",
   "focustest_suggestion_dismissed": "271a42b1b05dae6f68bd1ae7bfee102b1bbee6c253631442e7d2a8ebd10614c3",
   "focustest_suggestion_line": "db14df5e7aee36571dffebd8875c4e7c9d436c73cdab888a9c30a5d21153a984",
   "focustest_take_test": "e26753e8c0f1f53fbde6997bd7a9c5b148f0c5d9e002b5ba5c7d73f3665a7776",
@@ -64,10 +64,10 @@
     <string name="focustest_find_focus">En çok çalışman gerekenleri bul</string>
     <string name="focustest_find_start">Bunların bir kısmını zaten biliyor musun?</string>
     <string name="focustest_offer_sentence">Test, zaten bildiklerini gösterir; böylece zamanının çoğu en çok ihtiyaç duyduğun konulara ayrılır.</string>
-    <string name="focustest_offer_line">Bu test zaten bildiklerini gösterir, böylece planın bunları atlayabilir.</string>
-    <string name="focustest_start">Testi başlat</string>
+    <string name="focustest_offer_line">Bu test zaten bildiklerini gösterir. Böylece planın bunları atlayabilir.</string>
+    <string name="focustest_start">Teste başla</string>
     <string name="focustest_skip_note">Testi daha sonra planından çözebilirsin.</string>
-    <string name="focustest_not_now">Sonraya bırak</string>
+    <string name="focustest_not_now">Şimdi değil</string>
     <string name="focustest_continue">Devam et</string>
     <!-- Button that ends the Focus test with the answers given so far and shows its result. -->
     <string name="focustest_see_my_result">Sonucumu gör</string>
@@ -86,7 +86,8 @@
     <!-- Label of an on/off switch on the Focus test's result: the test's questions keep coming, a few at a time, in the learner's lessons. -->
     <string name="focustest_session_questions">Çalışırken bana birkaç soru daha sor</string>
     <string name="focustest_session_questions_when">İlk haftan boyunca</string>
-    <string name="focustest_done">Tamamlandı</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
+    <string name="focustest_done">Tamam</string>
     <!-- Button on the Focus test's result: continues the test with more questions. -->
     <string name="focustest_answer_more">Daha fazla soru cevapla</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
@@ -110,16 +111,16 @@
     <string name="focustest_listening_not_checked">Dinleme: bu testte yok</string>
     <string name="focustest_speaking_not_checked">Konuşma: bu testte yok</string>
     <string name="focustest_practical_not_checked">Uygulamalı bölüm: bu testte yok</string>
-    <string name="focustest_in_progress">Devam ediliyor</string>
+    <string name="focustest_in_progress">Devam ediyor</string>
     <string name="focustest_see_your_result">Sonucunu gör</string>
     <!-- Link that opens the Focus test, for a learner who has not taken it. -->
     <string name="focustest_take_test">Odak testini çöz</string>
     <string name="focustest_suggestion_line">Odak testi en çok neye çalışman gerektiğini gösterir.</string>
     <!-- %1$s is a duration with its unit, such as "15 min". -->
-    <string name="focustest_suggestion_body">%1$s süren bir seviye tespit testi, zaten bildiklerini gösterir; böylece zamanının daha fazlasını en çok ihtiyacın olan konulara ayırırsın. Hiçbir konuyu plandan çıkarmaz.</string>
+    <string name="focustest_suggestion_body">%1$s süren test zaten bildiklerini gösterir, böylece en çok çalışman gereken konulara daha fazla zaman ayırırsın. Hiçbir branşı planından çıkarmaz.</string>
     <!-- After "Not now" on Today's suggestion: it won't be suggested again. -->
     <string name="focustest_suggestion_dismissed">Tamam. Testi planından çözebilirsin.</string>
-    <string name="focustest_not_today">Bugün atla</string>
+    <string name="focustest_not_today">Bugünlük atla</string>
     <string name="focustest_not_today_failed">Kaydedilemedi. Tekrar dene.</string>
     <!-- The Focus test's result headline when the plan gives these subjects more time. -->
     <plurals name="focustest_title_focus" tools:ignore="ImpliedQuantity">
@@ -138,23 +139,23 @@
     </plurals>
     <!-- The Focus test's result headline when it found nothing to focus on or skip. -->
     <string name="focustest_title_basics">Planın temelden başlıyor</string>
+    <!-- Over the subjects outside the focus on the Focus test's result. -->
+    <string name="focustest_other_subjects">Diğer branşlar</string>
     <!-- Beside a subject the Focus test's questions can't ask about, such as the essay. -->
     <string name="focustest_not_in_test">Bu testte yok</string>
     <!-- Beside a subject on the Focus test's result: how many of the questions answered were right, such as "1 of 4". -->
     <string name="focustest_right_of">%1$d / %2$d</string>
     <!-- A row on the Focus test's result that opens what the learner's plan does with the focus. -->
     <string name="focustest_plan_focus">Planının odağı</string>
+    <string name="focustest_chip_current_single">Bu branş</string>
+    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Bu branş</item>
+        <item quantity="other">%d branş</item>
+    </plurals>
     <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
     <string name="focustest_chip_hand_picked">Seçimin</string>
     <!-- Beside "Your plan's focus": the plan gives no subject more time. -->
     <string name="focustest_chip_declined">Yok</string>
     <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
     <string name="focustest_more_questions">Daha fazla soru</string>
-    <string name="focustest_chip_current_single">Bu branş</string>
-    <plurals name="focustest_chip_current" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Bu branş</item>
-        <item quantity="other">%d branş</item>
-    </plurals>
-    <!-- Over the subjects outside the focus on the Focus test's result. -->
-    <string name="focustest_other_subjects">Diğer konular</string>
 </resources>

@@ -203,7 +203,7 @@ function useTabLabels(): Record<MindMapTab, string> {
       message: "Lesson maps",
     }),
     saved: t({
-      description: "A tab's name: the list of mind maps the learner saved.",
+      description: "[saved-tab] A tab's name: the list of mind maps the learner saved.",
       id: "mindMapsSavedTab",
       message: "Saved",
     }),

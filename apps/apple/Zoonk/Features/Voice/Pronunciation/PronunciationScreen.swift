@@ -326,7 +326,7 @@ private struct PronunciationRoundView: View {
           if !round.isLast {
             Text("Continue", tableName: "Voice", comment: "Goes on to the next word")
           } else if round.countsNothing {
-            Text("Done", tableName: "Voice", comment: "Closes the finished round")
+            Text("Done", tableName: "Voice", comment: "[button] Closes the finished round")
           } else {
             Text("See result", tableName: "Voice")
           }
@@ -342,7 +342,7 @@ private struct PronunciationRoundView: View {
             Task { await round.next() }
           } label: {
             if round.isLast && round.countsNothing {
-              Text("Done", tableName: "Voice", comment: "Closes the finished round")
+              Text("Done", tableName: "Voice", comment: "[button] Closes the finished round")
             } else {
               Text("Skip", tableName: "Voice")
             }
@@ -539,7 +539,7 @@ private struct PronunciationResultView: View {
       } wayOn: {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Done", table: "Voice", comment: "Closes the finished round"),
+            "Done", table: "Voice", comment: "[button] Closes the finished round"),
           action: done)
       }
     }
@@ -602,7 +602,7 @@ private struct PronunciationResultView: View {
 
   private var doneButton: some View {
     Button(action: done) {
-      Text("Done", tableName: "Voice", comment: "Closes the finished round")
+      Text("Done", tableName: "Voice", comment: "[button] Closes the finished round")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)

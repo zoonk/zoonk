@@ -267,10 +267,12 @@ enum TrueFalseWords {
     switch (labels, isTrue) {
     case (.rightWrong, true):
       LocalizedStringResource(
-        "Right", table: "Practice", comment: "Judging an exam statement as right (Cebraspe style).")
+        "Right", table: "Practice",
+        comment: "[statement-option] Judging an exam statement as right (Cebraspe style).")
     case (.rightWrong, false):
       LocalizedStringResource(
-        "Wrong", table: "Practice", comment: "Judging an exam statement as wrong (Cebraspe style).")
+        "Wrong", table: "Practice",
+        comment: "[statement-option] Judging an exam statement as wrong (Cebraspe style).")
     case (.trueFalse, true):
       LocalizedStringResource(
         "True", table: "Practice")

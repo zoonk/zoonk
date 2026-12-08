@@ -49,11 +49,19 @@ function DeckDone({ exit, finish }: { exit: string; finish: MapReviewFinish | nu
 
   return finish ? (
     <TaskMainButton busy={finish.busy} onClick={finish.run}>
-      {t("Done")}
+      {t({
+        description:
+          "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+        message: "Done",
+      })}
     </TaskMainButton>
   ) : (
     <TaskMainLink href={exit} toApp>
-      {t("Done")}
+      {t({
+        description:
+          "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+        message: "Done",
+      })}
     </TaskMainLink>
   );
 }
@@ -160,7 +168,13 @@ function Reader({
           {isLast ? (
             <DeckDone exit={hrefs.exit} finish={finish} />
           ) : (
-            <TaskMainButton onClick={next}>{t("Next")}</TaskMainButton>
+            <TaskMainButton onClick={next}>
+              {t({
+                description:
+                  "[navigation-action] Advance to the next question, screen, map, or suggestion.",
+                message: "Next",
+              })}
+            </TaskMainButton>
           )}
         </TaskActions>
       }

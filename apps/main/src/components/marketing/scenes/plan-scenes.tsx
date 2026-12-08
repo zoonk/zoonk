@@ -56,7 +56,13 @@ async function PlanList({
               muted={row.status === "skipped" || row.status === "done"}
               trail={
                 row.status === "skipped" ? (
-                  <Mono>{t("Skipped")}</Mono>
+                  <Mono>
+                    {t({
+                      description:
+                        "[item-status] Status of an individual chapter or study step that was skipped.",
+                      message: "Skipped",
+                    })}
+                  </Mono>
                 ) : (
                   <LessonCount count={row.lessons} />
                 )

@@ -19,7 +19,6 @@ import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { type SuggestedCountry } from "../../country/country-choice";
 import { useCutoffWords } from "../../exam/target-cutoff";
-import { useLanguageFocusWords } from "../../language-aim/language-focus-words";
 import { useAimWords } from "../../language-aim/use-aim-words";
 import { useReasonCopy } from "../../language-aim/use-reason-copy";
 import {
@@ -30,6 +29,7 @@ import {
 import { isSaidInTitle } from "./said-in-title";
 import { useDateRow } from "./understood-date-row";
 import { useContentCountryRow } from "./use-content-country-row";
+import { useFocusRow } from "./use-focus-row";
 import { useScriptRow } from "./use-script-row";
 
 export type EditableField =
@@ -123,7 +123,10 @@ export function useLanguageRows() {
           editable: { key: "targetRegion", kind: "country" },
         }),
         id: "targetLanguage",
-        label: t("Language"),
+        label: t({
+          description: "[language-label] Label for the language the learner wants to study.",
+          message: "Language",
+        }),
         note:
           varietyNote({
             language: targetLanguage,
@@ -191,25 +194,6 @@ function useTargetRow() {
         }
       : null;
   };
-}
-
-function useFocusRow() {
-  const words = useLanguageFocusWords();
-
-  return (
-    focus: { callsRequirePlus: boolean; value: LanguageFocus } | null,
-  ): UnderstoodRow | null =>
-    focus && {
-      editable: { key: "languageFocus", kind: "focus" },
-      focus,
-      id: "languageFocus",
-      label: words.title,
-      note:
-        focus.value === "conversation"
-          ? words.conversationLine({ callsRequirePlus: focus.callsRequirePlus })
-          : undefined,
-      value: words.name(focus.value),
-    };
 }
 
 export function useDetailRows() {

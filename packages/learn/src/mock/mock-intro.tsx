@@ -54,7 +54,14 @@ function MockSections() {
         <ListRow key={section.index}>
           <ListRowBody>
             <ListRowContent>
-              <ListRowTitle>{section.name ?? t("Questions")}</ListRowTitle>
+              <ListRowTitle>
+                {section.name ??
+                  t({
+                    description:
+                      "[question-label] Label for the questions in a section or answer sheet.",
+                    message: "Questions",
+                  })}
+              </ListRowTitle>
               {section.tools && (
                 <span className="text-muted-foreground text-xs">{section.tools}</span>
               )}

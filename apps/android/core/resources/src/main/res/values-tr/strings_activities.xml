@@ -11,7 +11,7 @@
   "activities_before_after_less": "1302aa7c5b9e49522e70f1a3ebfcb9c91be7e3ee3e528d60a65644998d679e6c",
   "activities_before_after_more": "11e791a61595141ad21c5d317ac3ed11e73c8f1ca6923aaeea03a7e1cc28a926",
   "activities_before_after_no_change": "1bd7f90240370bd36dfb38363d900b5274f93ec3dfa4f1e716ed971718253f33",
-  "activities_before_after_show": "15e90d6cea31cfde2c0f8c958d2e9bef74b61ebee2948278f183342fc19fa4e6",
+  "activities_before_after_show": "d70ed2dceaf81d709803d1dcfaa9d389da81fe6dcdb55ad6a255b981d0ca7166",
   "activities_chart_description": "0ad6d2360d047f7ca9a0074e3e3cafbf278805c03d14e07a03582a38dc3f54b7",
   "activities_chart_rate": "7660404cd8dd40ed1508d36c01444285906f4d52ebf5db7a2ffd4cb95cbf42a2",
   "activities_chart_span": "56f2a02e4a2b3a21a8264bc5b4ab673d7b82ebbbe7876e9dcb78c54584622da3",
@@ -20,17 +20,17 @@
   "activities_correct_answer": "e7d6702225d79f942e32cc5d89be31f9d31a3ce9163391780b5394133ae01834",
   "activities_dialogue_best_reply": "89a5d9939dfc5274b4c6d27ac85dc7eba0920bf3636cea82f3d4622223bb97a2",
   "activities_dialogue_conversation": "ce4adb5972e9b332a62ac208d962aaa6c62e6b8d0d3de56694b83321dad67092",
-  "activities_dialogue_hear_best": "7afe1a7b20173021647c62bb65e44775b2f50543224aa0d8188205a8e6c8e932",
+  "activities_dialogue_hear_best": "d5648ce89d6f719ca5127bb9f8f9b0089f26d0c55ddbcd42902b3fff99781b33",
   "activities_dialogue_hear_line": "c36d9f381a81bfb50a065c84c4f8ffc8beb0931cda6de4a4a7080a4c49cc94a6",
   "activities_dialogue_they_say": "0914d241205232e5023a1ee169f01d553ed3732214f5d5982fc9f29da5dfe513",
-  "activities_dialogue_you_said": "8edbd8a32d6c7310f63e02fdb49af7b37d8b39bd444a4d6a15fafa5497020e9a",
+  "activities_dialogue_you_said": "fa4eaced909f8cc48d44d2e70c290fb98bf65cedca5d18c9bcd1458f814bfb34",
   "activities_dialogue_your_reply": "364dab4c5e0378651d6265d37911f20cb6363c3e22a5ad66d914e57b3124ee35",
   "activities_find_error_ai_answer": "c475cf603e33501b38ccea3d9c1481bd8b59f3c443fe333ebe54923bef30135c",
-  "activities_find_error_ai_asked": "d3884fcda3eb6b5305f25f4d4d8f2195686f350b2feecec355efa7b12863d036",
+  "activities_find_error_ai_asked": "4da0961e3fc595f4beaf151a3a427430dba00d8102f5d3980f0903a2105b2eb6",
   "activities_find_error_ai_note": "d4b72f1b72040b1cb2341e32350e8ca9168b91d42d990afda6f8e249280d08f5",
   "activities_find_error_problem": "a8df3f95e126769aaf32360d4818822c105685f2afd072c55793dd3d154b35d7",
   "activities_find_error_step": "f63cba4ace3f3ebca158121f20cafb17bafbb5add1e2642684e3f2a9ade4cdee",
-  "activities_find_error_the_wrong_step": "63837113a8d41296808609f7d969b310f45fade9d86fa3616648784202b5493d",
+  "activities_find_error_the_wrong_step": "8288132e58d1d4864c04cd8130d56ec2ebc41e571a5362937d47d1904b4999fd",
   "activities_find_error_worked": "cfef9ae8d11994f73540ed447eb2aa4e5d0e47fae1d65a101051b0006226b43f",
   "activities_find_error_wrong_step": "49e71a822f5afbccb4a1d821cfb8cafd848a180af35b731de439b569b230832e",
   "activities_find_error_your_pick": "5c45cbcde5898777eee14d4dead2512ba50f5f5399749bcf0f6c6c0c987c7f81",
@@ -76,13 +76,14 @@
     <string name="activities_guess_real_value">Gerçek değer: %1$s</string>
     <string name="activities_guess_drag">Tahmin etmek için sürükle</string>
     <string name="activities_guess_yours">Tahminin: %1$s</string>
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Tahminin</string>
     <string name="activities_guess_none">Henüz tahmin yok</string>
     <string name="activities_guess_close">Tahminin gerçek değere yakın.</string>
     <string name="activities_guess_off_by">Tahmininle gerçek değer arasında %1$s fark var.</string>
     <string name="activities_guess_too_big">Tahminin gerçek değerin yaklaşık %1$s katı.</string>
     <string name="activities_guess_too_small">Gerçek değer tahmininin yaklaşık %1$s katı.</string>
-    <string name="activities_before_after_show">Sonraki durumu göster: %1$s</string>
+    <string name="activities_before_after_show">Sonrasını göster: %1$s</string>
     <string name="activities_before_after_no_change">Değişiklik yok</string>
     <string name="activities_before_after_less">%1$s kat daha az</string>
     <string name="activities_before_after_more">%1$s kat daha fazla</string>
@@ -92,7 +93,8 @@
     <string name="activities_chart_tap_span">Ölçmek için grafiğin bir bölümünü seç</string>
     <string name="activities_chart_spans">Grafiğin ölçülecek bölümleri</string>
     <string name="activities_chart_rate">%1$s (%2$s başına)</string>
-    <string name="activities_find_error_ai_asked">Birisi bir yapay zekâ asistanına sordu</string>
+    <string name="activities_find_error_ai_asked">Biri bir yapay zekâ asistanına sordu</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Soru</string>
     <string name="activities_find_error_ai_note">Yapay zekânın cevabı. Bir adım yanlış: yapay zekânın hatasını bul.</string>
     <string name="activities_find_error_ai_answer">Yapay zekâ asistanının cevabı</string>
@@ -100,7 +102,7 @@
     <!-- Read before a step of the answer, for TalkBack, like "Step 2". -->
     <string name="activities_find_error_step">%1$d. adım</string>
     <!-- For TalkBack, on the step that has the error once checked. -->
-    <string name="activities_find_error_the_wrong_step">Hatalı adım</string>
+    <string name="activities_find_error_the_wrong_step">Yanlış adım</string>
     <!-- For TalkBack, on the learner's pick once checked, when it wasn't the wrong step. -->
     <string name="activities_find_error_your_pick">Seçimin</string>
     <string name="activities_find_error_wrong_step">%1$d. adım yanlış.</string>
@@ -118,9 +120,9 @@
     <string name="activities_your_answer">Cevabın:</string>
     <string name="activities_dialogue_conversation">Şu ana kadarki konuşma</string>
     <string name="activities_dialogue_they_say">Karşındaki şöyle diyor:</string>
-    <string name="activities_dialogue_you_said">Sen şöyle dedin:</string>
+    <string name="activities_dialogue_you_said">Şöyle dedin:</string>
     <string name="activities_dialogue_hear_line">Bu repliği dinle</string>
-    <string name="activities_dialogue_hear_best">En uygun cevabı dinle</string>
+    <string name="activities_dialogue_hear_best">En iyi cevabı dinle</string>
     <string name="activities_dialogue_best_reply">En iyi cevap:</string>
     <string name="activities_dialogue_your_reply">Cevabın</string>
     <string name="activities_sortable_picked_up">%1$s, %2$d. sıradan alındı.</string>

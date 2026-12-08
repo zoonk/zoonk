@@ -72,7 +72,10 @@ function SuggestedGoalCard({
               disabled={isPending}
               variant={mainVariant}
             >
-              {t("Start")}
+              {t({
+                description: "[start-button] Button that starts a learning activity.",
+                message: "Start",
+              })}
             </SuggestionAction>
           }
         >
@@ -124,7 +127,10 @@ export function SuggestedGoalOffer({
             {t("Not now")}
           </Button>
           <EnterButton busy={isPending} onClick={() => answer("accepted")}>
-            {t("Start")}
+            {t({
+              description: "[start-button] Button that starts a learning activity.",
+              message: "Start",
+            })}
           </EnterButton>
         </BottomBarActions>
       </BottomBar>

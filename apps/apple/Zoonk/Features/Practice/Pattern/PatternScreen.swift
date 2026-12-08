@@ -97,7 +97,7 @@ struct PatternScreen: View {
         } actions: {
           PracticeMainButton(
             title: LocalizedStringResource(
-              "Practice", table: "Practice")
+              "Practice", table: "Practice", comment: "[action] Starts a mistake pattern's drill.")
           ) {
             step = .question(0)
           }
@@ -257,8 +257,9 @@ struct PatternScreen: View {
     PracticeMainButton(
       title: inDay
         ? LocalizedStringResource(
-          "Continue", table: "Practice")
-        : LocalizedStringResource("Done", table: "Practice")
+          "Continue", table: "Practice", comment: "Moves on after a grade.")
+        : LocalizedStringResource(
+          "Done", table: "Practice", comment: "[button] Leaves a finished screen.")
     ) {
       dismiss()
     }
@@ -420,7 +421,8 @@ private struct PatternCaseLine: View {
         ? Text(
           "Correct version", tableName: "Practice")
         : Text(
-          "You said", tableName: "Practice")
+          "You said", tableName: "Practice",
+          comment: "[correction-label] Label of the learner's slip in a pattern.")
     )
     .accessibilityValue(Text(parts.before + parts.changed + parts.after))
   }

@@ -61,5 +61,11 @@ export function useWritingLine() {
     far: boolean;
     lessons: number | null;
     nextDate?: string | null;
-  }) => (far ? farLine({ lessons, nextDate }) : t("Not ready yet"));
+  }) =>
+    far
+      ? farLine({ lessons, nextDate })
+      : t({
+          description: "[upcoming-lessons] Status while upcoming lessons are still being prepared.",
+          message: "Not ready yet",
+        });
 }

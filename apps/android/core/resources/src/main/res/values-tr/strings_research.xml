@@ -8,12 +8,12 @@
   "research_guide_action": "ad7facdfcecdc320639e2e4a529133dad03a092043839382374c4e5011c21203",
   "research_guide_body": "e207d0bf479859716d538ea655abcaa6d2ccbc6acfa50b58a811fe5662c2333e",
   "research_guide_title": "8dfd3f9140a461c45661029b6aa556fbf81991744ca8ea3290c61bd07ca8ad9f",
-  "research_not_now": "19bd811781547532e3a3b79187177f0303b4bc0640b173a2348479b26de0d369",
+  "research_not_now": "4070d338afa237de5bea6108abb6a5dfedb20d6bcad389f1e78609d5561d430a",
   "research_notice_action": "b2dab6d044b765b3cf90743492761a4c406d5f54d37b4a2288e73e45c6304d8f",
   "research_notice_body": "254f1faf1f2be48ff196c3fcfe22cf5fa1c0cd33412d21f9400323fc361c8e00",
   "research_notice_title": "7dcb6b862ccd6aa41c84ce5c53955d78757cad827f3e93236bdf91b3767b91af",
   "research_source_action": "faf282a1c5cd7871a26fa66af0192cefb7ff764ee114707e09b17c5fb8066404",
-  "research_source_body": "0ec850d7dd8f744fbc26d15fb9e5639835a0ac66690bc03bca4ee1df9266dc2e",
+  "research_source_body": "6f0cf201d04aacae6338e5e52e6a4050658c3954384fef03b31e9e668144c0d7",
   "research_source_title": "c90c409535638ed555f632b03e912952794e4baf454d4b4bf5bfcb7de494ef9b",
   "research_unverified_guide_body": "7adee235e1d383e2fd7c8b510e1fc6a9a1e9f2bb499b4e2c5fad1f8094010012",
   "research_unverified_notice_body": "c912b34ce1e080d584e3e27e3c873d240a9d5bffd02cbfe5834d532a42913e20",
@@ -21,7 +21,7 @@
   "research_upload_label": "b35df3052490ce78d1ace6f63c8b735afee5a65726e597f8cf27ee74cee6065e",
   "research_upload_open": "a0d785463f8e0ac2ab58ca337e30cfaac11c26f30cec7be2112f8305af2b9527",
   "research_upload_sending": "fea67909b908deae7422e8c12cbed1ad64bf7edf04f54b5e3bf8a5ab9d6d79df",
-  "research_upload_thanks": "db0e8774fc3a06ce48a2590a76635eccf546bdf2d59772a464ebb6b96d6e21cb"
+  "research_upload_thanks": "5bb15a6affdf06580793394ae6c563ed16d805e202bae9507b7372eb1b83aaf7"
 }
 -->
 <resources>
@@ -29,14 +29,14 @@
     <string name="research_upload_label">Planın için bir belge gerekiyor</string>
     <!-- Opens the upload ask from Today's notice line. -->
     <string name="research_upload_open">Yükle</string>
-    <string name="research_upload_thanks">Teşekkürler. Şimdi belgeyi okuyoruz, planın birkaç dakika içinde güncellenecek.</string>
+    <string name="research_upload_thanks">Teşekkürler. Belgeyi şimdi okuyoruz, planın birkaç dakika içinde güncellenecek.</string>
     <string name="research_upload_sending">Okunması için gönderiyoruz…</string>
-    <string name="research_not_now">Sonraya bırak</string>
+    <string name="research_not_now">Şimdi değil</string>
     <string name="research_class_title">Ders materyalini ekle</string>
     <string name="research_class_body">Öğretmeninin sınavı hiçbir yerde yayımlanmamış. Planını derste işlenen konulara göre hazırlayabilmemiz için slaytları, notları veya konu listesini yükle.</string>
     <string name="research_class_action">Materyalini yükle</string>
     <string name="research_source_title">Resmî kaynağı bulamadık</string>
-    <string name="research_source_body">Derslerini çalıştığın kaynağa göre hazırlayabilmemiz için resmî metni veya kılavuzu yükle.</string>
+    <string name="research_source_body">Derslerini ona göre hazırlamamız için çalıştığın resmî metni veya kılavuzu yükle.</string>
     <string name="research_source_action">Belge yükle</string>
     <!-- An exam's notice: the official document that announces it and lists what it covers. -->
     <string name="research_notice_title">Resmî ilanı bulamadık</string>

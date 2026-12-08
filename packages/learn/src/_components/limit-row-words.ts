@@ -60,7 +60,7 @@ export function useLimitLabels() {
   return {
     callTime: t({
       description:
-        "On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.",
+        "[quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.",
       message: "Call time",
     }),
     earlyLessons: t({
@@ -100,7 +100,7 @@ export function useLimitLabels() {
     }),
     questions: t({
       description:
-        "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.",
+        "[question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.",
       message: "Questions",
     }),
     runs: t({

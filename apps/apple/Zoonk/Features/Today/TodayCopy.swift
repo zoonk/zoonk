@@ -106,7 +106,7 @@ extension NamedBlock {
         localized: "What you already know", table: "Today",
         comment: "The first week's warm-up block of placement questions")
     case .review:
-      return String(localized: "Review", table: "Today", comment: "A review block")
+      return String(localized: "Review", table: "Today", comment: "[noun] A review block")
     case .learn:
       return title
         ?? String(
@@ -124,7 +124,7 @@ extension NamedBlock {
   /// a day with several numbers them (main's `useBlockTitle`).
   private var practiceTitle: String {
     if fullReview {
-      return String(localized: "Review", table: "Today", comment: "A review block")
+      return String(localized: "Review", table: "Today", comment: "[noun] A review block")
     }
 
     if mistakesOnly {
@@ -144,13 +144,13 @@ extension NamedBlock {
       return String(
         localized: "Practice \(practiceNumber)", table: "Today",
         comment:
-          "One of the day's practice blocks, numbered in the order the day lists them, like \"Practice 2\"."
+          "[block-label] One of the day's practice blocks, numbered in the order the day lists them, like \"Practice 2\"."
       )
     }
 
     return String(
       localized: "practiceBlock", defaultValue: "Practice", table: "Today",
-      comment: "A block of the day's practice questions, when it's the day's only one")
+      comment: "[noun] A block of the day's practice questions, when it's the day's only one")
   }
 }
 
@@ -364,7 +364,7 @@ extension StudyBlock {
 
     return String(
       localized: "\(questions) questions", table: "Today", locale: .appLanguage,
-      comment: "A practice block's questions")
+      comment: "[assessment-count] A practice block's questions")
   }
 
   /// Main's `useBlockSubject`: the subject a block belongs to, or that the exam doesn't test it.

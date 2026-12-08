@@ -30,7 +30,7 @@ export function useSystemChangeSentence() {
         return change.lessonsSkipped > 0
           ? t({
               description:
-                "One day's plan change: {skipped} says the lessons it skipped, {back} the topics that came back.",
+                "[joined-parts] One day's plan change: {skipped} says the lessons it skipped, {back} the topics that came back.",
               message: "{skipped} {back}",
               values: {
                 back: relearnSentence(change),

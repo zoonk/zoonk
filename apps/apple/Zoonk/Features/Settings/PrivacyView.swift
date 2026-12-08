@@ -15,7 +15,7 @@ struct PrivacyView: View {
       Section {
         PageHeader(
           LocalizedStringResource(
-            "Privacy", table: "Settings", comment: "Title of the Privacy page"))
+            "Privacy", table: "Settings", comment: "[privacy-settings] Title of the Privacy page"))
       }
 
       Section {
@@ -55,7 +55,9 @@ struct PrivacyView: View {
       }
     }
     .barTitleAfterHero(
-      String(localized: "Privacy", table: "Settings", comment: "Title of the Privacy page")
+      String(
+        localized: "Privacy", table: "Settings",
+        comment: "[privacy-settings] Title of the Privacy page")
     )
     // The switch saves through the preferences it belongs to.
     .loads(settings.preferences)

@@ -4,22 +4,22 @@
   "mock_chooser_all_tests": "b27a9145f8317da70d8410e84361ac49258bc51b8cd374ddb9e3b58546be91b1",
   "mock_chooser_an_essay": "6ca49ad32a2ecc3621b733643883aa9737ed7eb84eba4883cbf5058f46a39125",
   "mock_chooser_bar_title": "8cee604c76adefb4850b6dc1f7113fdeb54d6312861d7461dcffb70df16c40a2",
-  "mock_chooser_both_tests": "9155f86449c7636a366fc686b67f1155db915d73b459dac2d5b2ffab810a2de0",
+  "mock_chooser_both_tests": "09b4476d38688dd5c483ac510d8e87983d5bb45e8f1326a691a4ecd23321d7f2",
   "mock_chooser_day": "18a3c177f626fae2d3b5eb111edfce00d08e8b79ab6279b9dfb459dbabb5c05b",
   "mock_chooser_day_without": "869e50c36e08ebc89f4841dc57cdcf933b907ebfe291d2c9dffa849c140a7b4f",
   "mock_chooser_essay": "78288cf707eb1dd56006cb81e8fb6662a335245eb9cc9f9629bae961ddaf9281",
-  "mock_chooser_essays": "e426b3c315112abe3b6ca4d7f5ab8fd5564901ef454693b9dfb9a5a43df23c97",
+  "mock_chooser_essays": "c0614f0de631bd9f492d54b1b9d265a98769ba6c5ac413e6a1075c36d131b055",
   "mock_chooser_exam_tests": "ebfacc7dfc01c7febdc8aac39ee96f36b8a06cd8139a726b1919b0caeb86dcec",
   "mock_chooser_failed": "6af053baea0bb024cd0723150c42782f282d654b8a6d0f836c06387cda4c05d6",
-  "mock_chooser_full_exam": "ec96209182f70bbcc7c5cf2a52fd95dc8b180ed146f2d94b7e2ce4e2e7f71053",
-  "mock_chooser_full_exam_without": "f97a7ee29a17a9a5c6550c903dfc51f4684d86c45d18be8269b4aaaaa545917f",
-  "mock_chooser_half_day": "ef950e742c5e17de6d4314a81e1b689778b0c9c9c4f19d6c4d3136268be494dc",
-  "mock_chooser_half_exam": "1bfe44dc66bedb8519e0473b4ac84dc645877af6ec3f700f651de065b501a96b",
-  "mock_chooser_last_mock": "3995d50ff26ddbc4242ac008a2d2a27f2a32a759140ec590fe0a38790217bac7",
+  "mock_chooser_full_exam": "adb662d5fde83bf957cdad327434ff89ca16f5b14082c16dbcd2fa649c322c5a",
+  "mock_chooser_full_exam_without": "0567cf1132f48a4ae584e370026c8d97d957fcd55e32d4791007041c1d85b9d3",
+  "mock_chooser_half_day": "c69136b335ce1b137f229496d36f928c813e1d2e253057daad6005cb042d1720",
+  "mock_chooser_half_exam": "46235bd641db485b5b1eb5cac5710f899bc54b53f581a8a2dfcbb93f6e26e35c",
+  "mock_chooser_last_mock": "74f27e532d53e74b5b9f72338c7a90c7fbe70c2051ec230352dc3e8a6b7353b0",
   "mock_chooser_line": "266dedaa78f0e90bf83611c1f09015e49f8ab3d1822f063b868a98091063263a",
   "mock_chooser_objective_only": "627730f424150294395ac328cbe658d83a23f2f3f29c8aadb58e42398199919b",
   "mock_chooser_one_subject": "ecf1a837b56fa65fa1d930cd28ffe2b8d6f20e48c6171086022feb6dbf105782",
-  "mock_chooser_start": "d9503f3c347b873925fbe36a228211f591701404193c3ae726479d1064616aa7",
+  "mock_chooser_start": "d1d8ea587da4e1c228a588190a7f538302b3621fc2194384daec81eef8c7be29",
   "mock_chooser_the_exam": "131cc03d39e89aa83d86d24b8c0837482a9fb08ba850d1cd8e12ddb0bdc04340",
   "mock_chooser_title": "374b1e8a7cdbc974af1754f911897365247525d8808a4cb7602876ca86e1cb75"
 }
@@ -28,7 +28,8 @@
     <string name="mock_chooser_bar_title">추가 모의고사</string>
     <string name="mock_chooser_title">모의고사 보기</string>
     <string name="mock_chooser_line">실제 시험처럼 제한 시간이 있어요. 결과는 마지막에 확인할 수 있어요.</string>
-    <string name="mock_chooser_start">시작하기</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
+    <string name="mock_chooser_start">시작</string>
     <string name="mock_chooser_one_subject">한 과목</string>
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->
     <string name="mock_chooser_the_exam">시험</string>
@@ -38,7 +39,7 @@
     </plurals>
     <string name="mock_chooser_objective_only">더 짧고 객관식 문제만 있는 시험</string>
     <!-- The option that takes both tests of an exam of two tests. -->
-    <string name="mock_chooser_both_tests">두 시험 모두</string>
+    <string name="mock_chooser_both_tests">두 테스트 모두</string>
     <!-- The option that takes every test of an exam of several tests. %1$d is how many. -->
     <plurals name="mock_chooser_all_tests">
         <item quantity="other">전체 %1$d개 시험</item>
@@ -46,20 +47,20 @@
     <!-- An option for one exam day, on an exam held over several days. -->
     <string name="mock_chooser_day">%1$d일 차</string>
     <!-- An option for half of one exam day, on an exam held over several days. -->
-    <string name="mock_chooser_half_day">%1$d일 차의 절반</string>
-    <string name="mock_chooser_full_exam">전체 시험</string>
-    <string name="mock_chooser_half_exam">시험의 절반</string>
+    <string name="mock_chooser_half_day">%1$d일 차 절반</string>
+    <string name="mock_chooser_full_exam">시험 전체</string>
+    <string name="mock_chooser_half_exam">시험 절반</string>
     <!-- An exam day's option that leaves out tests the learner hasn't picked an option for yet. %1$d is the day's number; %2$s lists the tests, such as "Foreign language". -->
     <string name="mock_chooser_day_without">%1$d일 차, %2$s 제외</string>
     <!-- The whole exam's option that leaves out tests the learner hasn't picked an option for yet. %1$s lists them, such as "Specialty knowledge (P3)". -->
-    <string name="mock_chooser_full_exam_without">전체 시험, %1$s 제외</string>
+    <string name="mock_chooser_full_exam_without">시험 전체(%1$s 제외)</string>
     <string name="mock_chooser_failed">모의고사를 시작하지 못했어요. 다시 시도해 보세요.</string>
-    <string name="mock_chooser_last_mock">최근 모의고사</string>
+    <string name="mock_chooser_last_mock">최근에 본 모의고사</string>
     <!-- A mock exam option that is only the exam's written part, an essay. -->
     <string name="mock_chooser_essay">에세이</string>
     <!-- A mock exam option's size when it is only the exam's written part, such as "1 essay". -->
     <plurals name="mock_chooser_essays">
-        <item quantity="other">%1$d개 서술형</item>
+        <item quantity="other">서술형 %1$d개</item>
     </plurals>
     <!-- After the subjects a mock exam option asks, in the line under it, for the pen mark that shows it includes the written part, such as "Languages, Humanities and an essay". -->
     <string name="mock_chooser_an_essay">서술형</string>

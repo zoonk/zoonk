@@ -39,7 +39,10 @@ function useCategoryLinks({ categories, openCategory, total }: CategoryNavProps)
       current: openCategory === null,
       href: "/courses" as const,
       key: "all",
-      label: t("All"),
+      label: t({
+        description: "[catalog-filter] Shows courses from every catalog category.",
+        message: "All",
+      }),
       subject: null,
     },
     ...categories

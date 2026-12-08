@@ -3,8 +3,10 @@
     <string name="practice_progress">Question %1$d of %2$d</string>
     <string name="practice_check">Check</string>
     <string name="practice_continue">Continue</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Finish</string>
     <string name="practice_leave_saved">Leave. Your answers are saved.</string>
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Next</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Finish with these answers</string>

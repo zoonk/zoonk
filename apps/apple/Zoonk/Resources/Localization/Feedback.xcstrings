@@ -357,7 +357,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vazgeç"
+            "value" : "İptal et"
           }
         }
       }
@@ -422,7 +422,7 @@
       }
     },
     "Done" : {
-      "comment" : "Dismisses the feedback success confirmation.",
+      "comment" : "[button] Dismisses the feedback success confirmation.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -433,7 +433,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerrar"
+            "value" : "Listo"
           }
         },
         "fr" : {
@@ -463,13 +463,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zamknij"
+            "value" : "Gotowe"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concluído"
+            "value" : "Concluir"
           }
         },
         "tr" : {
@@ -599,7 +599,7 @@
       }
     },
     "Help" : {
-      "comment" : "Title of the Help form in Settings",
+      "comment" : "[support] Title of the Help form in Settings",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -634,7 +634,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "도움말"
+            "value" : "도움 요청"
           }
         },
         "pl" : {
@@ -674,7 +674,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment pouvons-nous t’aider ?"
+            "value" : "Comment peut-on t’aider ?"
           }
         },
         "it" : {
@@ -686,7 +686,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "どのようなことでお困りですか？"
+            "value" : "何かお手伝いできることはありますか？"
           }
         },
         "ko" : {
@@ -891,7 +891,7 @@
       }
     },
     "Problem" : {
-      "comment" : "A kind of message on the Help page: something in Zoonk that went wrong.",
+      "comment" : "[feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -920,7 +920,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "問題の報告"
+            "value" : "問題"
           }
         },
         "ko" : {
@@ -950,7 +950,7 @@
       }
     },
     "Question" : {
-      "comment" : "A kind of message on the Help page: a question about Zoonk.",
+      "comment" : "[feedback-topic] A kind of message on the Help page: a question about Zoonk.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1049,7 +1049,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "문제 신고하기"
+            "value" : "문제 신고"
           }
         },
         "pl" : {
@@ -1223,7 +1223,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "고마워요! 메시지를 받았어요."
+            "value" : "고마워요! 메시지를 잘 받았어요."
           }
         },
         "pl" : {
@@ -1235,7 +1235,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obrigado! Recebemos sua mensagem."
+            "value" : "Valeu! Recebemos sua mensagem."
           }
         },
         "tr" : {
@@ -1251,7 +1251,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Seite ist angehängt"
+            "value" : "Diese Seite wird mitgesendet"
           }
         },
         "es" : {
@@ -1281,7 +1281,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 화면이 첨부되어 있어요"
+            "value" : "이 화면이 함께 첨부돼요"
           }
         },
         "pl" : {
@@ -1367,7 +1367,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Nachricht konnte nicht gesendet werden. Versuch es noch einmal oder schreib uns an hello@zoonk.com."
+            "value" : "Wir konnten deine Nachricht nicht senden. Versuch es noch einmal oder schreib uns an hello@zoonk.com."
           }
         },
         "es" : {
@@ -1409,7 +1409,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível enviar sua mensagem. Tente de novo ou escreva para contato@zoonk.com."
+            "value" : "Não conseguimos enviar sua mensagem. Tente de novo ou mande um e-mail para contato@zoonk.com."
           }
         },
         "tr" : {

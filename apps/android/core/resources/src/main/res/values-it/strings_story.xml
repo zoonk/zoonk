@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "story_answers_right": "a874c6185939ae578fecb693bf4d44ffb28ad7d43b2b5952e56fcd7d9d1b1051",
+  "story_answers_right": "6032140db3383b92001a64ebdc451ffc0727801591c2b650cd132394ffffbed6",
   "story_certificate_kind": "7e0eafddce9b6168ea4094b9ed5d1fcca84080ac962c4eac1cd7e873032f11c1",
   "story_kind_call": "1d5599fd42642ca586f5d0836326d8d9d973b2828c6814530579b86f8322457c",
   "story_kind_challenge": "99c34fadd6005d32766f3ca356da26959e83bc38be7107120741b06b5f318996",
@@ -31,9 +31,9 @@
     <string name="story_writing_complete">Scrittura completata</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->
     <plurals name="story_answers_right">
-        <item quantity="one">%1$s su %2$s corrette</item>
-        <item quantity="many">%1$s su %2$s corrette</item>
-        <item quantity="other">%1$s su %2$s corrette</item>
+        <item quantity="one">%1$s risposta corretta su %2$s</item>
+        <item quantity="many">%1$s risposte corrette su %2$s</item>
+        <item quantity="other">%1$s risposte corrette su %2$s</item>
     </plurals>
     <!-- Under a number: a swipe round's score, its right answers minus its wrong. -->
     <string name="story_score">Punteggio</string>
@@ -62,7 +62,9 @@
     <string name="story_certificate_kind">Certificato di completamento</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Lezione</string>
+    <!-- [noun] Title or type label for a review activity. -->
     <string name="story_kind_review">Ripassa</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="story_kind_practice">Esercizi</string>
     <string name="story_kind_mistakes">Errori</string>
     <string name="story_kind_mock">Simulazione d’esame</string>

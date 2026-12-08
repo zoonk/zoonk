@@ -128,7 +128,9 @@ export function MoleculeTools({
           variant="outline"
         >
           {t({
-            description: "Button that removes the atom the learner selected from the molecule.",
+            description:
+              "[activity-remove] Button that removes the atom the learner selected from the molecule.",
+            id: "removeSelectedAtom",
             message: "Remove",
           })}
         </Button>

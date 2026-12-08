@@ -580,7 +580,7 @@ fun GenerationKind.progress(run: GenerationRun): RunProgress {
 @StringRes
 fun GenerationKind.stepLabel(run: GenerationRun): Int? {
     val progress = progress(run)
-    if (progress.share == 1f) return R.string.player_done
+    if (progress.share == 1f) return R.string.player_generation_done
     val following = run.status == GenerationRun.Status.Waiting || run.status == GenerationRun.Status.Following
     return progress.phases
         .firstOrNull { it.status == PhaseStatus.Active }

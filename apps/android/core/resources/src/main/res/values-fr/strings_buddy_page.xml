@@ -15,36 +15,36 @@
   "buddy_page_greeting": "aabfd89b0310db27aab614c6f1cb712d897d616c15aeca981cc17701d5658bac",
   "buddy_page_new_conversation": "c6e04d772a49a8613b6e1f1ebfe202e4bb62a23e389bb36250b904ccde625f14",
   "buddy_page_past_conversations": "13c7faf427cd19b1469f9ea5422c13a6d27d42fedcd0996de2eb5b314f890f04",
-  "buddy_page_placeholder": "29ac2f7fa059256a1540af53f90099b32d9cb7bbc521cece44f3b71663a308cc",
+  "buddy_page_placeholder": "763fe1420291202cbd93a04479006a70d41d6542bb12efbdb0f422ee32bcff07",
   "buddy_page_remembers": "3fc6846f4881fe8378a083c5abf4150553735442b81c3649d94e51c7b621b8c3",
-  "buddy_page_save_failed": "0ad54fbc0b82bd698b3439de229e5ae88c9e2307d00a4eb2c99a73e086de2d70",
+  "buddy_page_save_failed": "44241a091e3cf574a95979fd586ebfaf1f57479d06c9cddb7656944515026b13",
   "buddy_page_show_more": "0ee90a15558124bb917c88af351e13e49512c7bc98e26a554950c55213023068",
-  "buddy_page_suggest_focus": "b1ca95904c808a42f79388f61bf30450d40e0c63f7c025aedfbed5708caeafdd",
+  "buddy_page_suggest_focus": "a1ba23907dfe5d05ade7ffea4d7f0e16e713447c1e0036a5f154582cecd8acb2",
   "buddy_page_suggest_lighter": "917ed30caaf4c5324955725858e64fa3c464402ed9c545edadb496f710a7a12a",
   "buddy_page_suggest_mistake": "79f43d3493cd44e29974463b3701f376ccfd132f6defc444ea42736a28d4a878",
   "buddy_page_suggest_plan_today": "e1207d416d498af8e5f33c7cdfc20fc055ceadd5ece9742b70cd507127eb8269",
-  "buddy_page_weekly_summary": "9353995df843caa739f1c7021671532978b8e7d4b4cad64ba11d9adfaa570030"
+  "buddy_page_weekly_summary": "d2a31ace4f247079c07357813aee69ed272c13c72f5be3f04158a931d73f6f32"
 }
 -->
 <resources>
     <string name="buddy_page_change">Remplacer %1$s</string>
     <string name="buddy_page_choose">Choisis ton binôme</string>
-    <string name="buddy_page_weekly_summary">Résumé de la semaine</string>
+    <string name="buddy_page_weekly_summary">Bilan de la semaine</string>
     <!-- Names the glasses the learner has collected for their study buddy, as a menu item that opens them; %1$s is the buddy's name. A name, not an action. -->
     <string name="buddy_page_glasses_named">Lunettes de %1$s</string>
     <string name="buddy_page_past_conversations">Anciennes discussions</string>
     <string name="buddy_page_count">%1$s sur %2$s</string>
-    <string name="buddy_page_save_failed">L’enregistrement a échoué. Réessaie.</string>
+    <string name="buddy_page_save_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
     <string name="buddy_page_greeting">Salut ! Moi, c’est %1$s, ton binôme d’étude IA. Pose-moi toutes tes questions ou dis-moi ce que tu veux changer dans ton plan.</string>
     <string name="buddy_page_goal_placeholder">Ce que tu veux apprendre</string>
     <string name="buddy_page_goal_label">Ton objectif</string>
     <string name="buddy_page_goal_greeting">Salut ! Moi, c’est %1$s, ton binôme d’étude IA. Dis-moi ce que tu veux apprendre et je préparerai ton plan.</string>
-    <string name="buddy_page_placeholder">Pose toutes tes questions</string>
+    <string name="buddy_page_placeholder">Demande-moi ce que tu veux</string>
     <string name="buddy_page_suggest_plan_today">Que prévoit mon plan aujourd’hui ?</string>
     <string name="buddy_page_suggest_lighter">Je veux étudier moins cette semaine</string>
     <string name="buddy_page_suggest_mistake">Explique-moi ma dernière erreur</string>
-    <string name="buddy_page_suggest_focus">Sur quoi devrais-je me concentrer en premier ?</string>
+    <string name="buddy_page_suggest_focus">Sur quoi me concentrer en premier ?</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->
     <string name="buddy_page_conversations">Discussions</string>
     <!-- The first row of the conversations list: starts a conversation with no questions yet. -->

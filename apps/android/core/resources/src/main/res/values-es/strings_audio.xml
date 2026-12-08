@@ -27,7 +27,7 @@
   "audio_send_recording_again": "7a8340b76307f11c7688fde6cc4de4e5ab2fd0b555d28639d75f3b9404f70965",
   "audio_speak_now": "75e8265c9b390b0f71e38ec73aeaa8f5e04b9a195bb9b9d553781312aa70fc27",
   "audio_stop": "bceea9e530fdf7f6ae94a9ac90034a377163dd86c476288d585211b030d8cc84",
-  "audio_try_again": "6017a323fc9fdec0c90f4cda5460d8d7dd6a2364b2ab34212d1ae9b527fde17b",
+  "audio_try_again": "4b3b11e2775a23c50d50528933c4ee3756fb72b34762a23179fa615a91712e16",
   "audio_try_again_label": "f05bce3f66fc31ef58b94f0a176a4d20c1ab2aed504139f20dbc3700e6f77311"
 }
 -->
@@ -38,7 +38,7 @@
     <string name="audio_did_not_play">El audio no se reprodujo.</string>
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Esto es lo que dice:</string>
-    <string name="audio_try_again">Intentar de nuevo</string>
+    <string name="audio_try_again">Reintentar</string>
     <!-- Starts a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record">Grabar</string>
     <!-- Stops a recording. Hints tell the learner to press it by this name. -->
@@ -59,6 +59,7 @@
     <string name="audio_microphone_blocked">Permite el acceso al micrófono en Configuración y luego toca Grabar.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">No podemos usar tu micrófono. Revísalo y luego toca Grabar.</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">Abrir Configuración</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">Lo dije bien</string>

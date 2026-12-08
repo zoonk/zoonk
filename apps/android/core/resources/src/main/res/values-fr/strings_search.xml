@@ -10,7 +10,7 @@
   "search_clear": "08e1fcb916691b7d137f667dd01812435958b24b52cef33ee1717ba80e467483",
   "search_close": "30d9358ea2c4882483a500442eb76d1e7f0b1561d9aba6e72dbf199dea085f29",
   "search_continue": "faf270633ec865a23e7d0b6f018cea22d01e714fdf300822614c7132a79b50fa",
-  "search_continue_failed": "9a9d1d7cd30e4165afad558266abe44d0412da8db1a00395eb444880ec75a226",
+  "search_continue_failed": "db0767ef4fbd80881471723d6779c30fe49af91c92c2ea1ccc5e9255efa6216e",
   "search_group_account": "5ecba928a0a656d6c7d0b5efa3f205a5056c54590704382de82be663d6df6732",
   "search_group_actions": "f2d3098e490e17a6484ccf2435df397b047fb729bb0724d41ec66b42a68b6fcf",
   "search_group_ask": "bf02e04b9ea1b73c57cd8b3b0780550471938b77cd5786add8776c8bb58d09cd",
@@ -31,12 +31,12 @@
   "search_mistakes_notebook": "1a9eeba4deacf64bb8a6a8f62d3db530c492bfa298a147c3438e58e5a189269b",
   "search_mock_exam": "3a81d6e2d577c67afa543d33c0edf211cd8e2c08f89bf93a63a7ac32101b1b42",
   "search_open": "89e3cf9d420317b7fcfa0d683d88f2bb2c1cdf2d536bb2c033f696555d98ef65",
-  "search_placeholder": "fdc4082c96e04d6da2e5234afb5ab0d12706ee3dbe3354498a3bab4cdf34a44a",
+  "search_placeholder": "b0150136281ba8355551eff6c6ca01fc4dd7566fcea89b80d72dec7eea2fc3d2",
   "search_practice_mistakes": "170b7dd83e866c4eb8bb7f0f4e6c11cbe0a9f7c5d70cd8a039fd26d8b681c7dc",
   "search_preferences": "26fd9309528aa3920cc821f635033aef2e1235536064112f98daa949e150465a",
   "search_pricing": "555357d2ce7abe9bdcc8e452aa105f7f07bc1c72f231912b8c25787fc8cee1b2",
   "search_profile": "06347ec5f37a123eba79cafd943c62be8296027b0b555935f203d263ba6726e2",
-  "search_send_feedback_keywords": "9f21ab717d6977dc86d211eb55b0296a120c5b95ade3f2834a69d23ff043d616",
+  "search_send_feedback_keywords": "b9e61bd1ad96dbe1c77fa6bcf1b9d7b87def47c60ec389e9e6219b119a5a8304",
   "search_settings": "5b2c439a94560c1babd96cd3c22cc3f4744492b8488e6d51d742968bc70defa8",
   "search_start_goal": "2d4c1540df97e40421566e7ba7db26303bcf47e656ef7948ff9a54f064d357c6",
   "search_start_goal_named": "90ff020d5828bdb54653698768c755cd088a9b80b33a7fc797ce9aace4917aa9",
@@ -49,11 +49,11 @@
 }
 -->
 <resources>
-    <string name="search_placeholder">Recherche ou pose une question…</string>
+    <string name="search_placeholder">Rechercher ou poser une question…</string>
     <string name="search_open">Rechercher ou poser une question</string>
     <string name="search_close">Fermer la recherche</string>
     <string name="search_clear">Effacer la recherche</string>
-    <string name="search_continue_failed">Impossible d’ouvrir la prochaine étape. Réessaie.</string>
+    <string name="search_continue_failed">Impossible d’ouvrir ta prochaine étape. Réessaie.</string>
     <string name="search_group_actions">Actions</string>
     <string name="search_group_go_to">Aller à</string>
     <string name="search_group_goals">Tes objectifs</string>
@@ -62,6 +62,7 @@
     <string name="search_group_mocks">Examens blancs</string>
     <string name="search_group_catalog">Dans le catalogue</string>
     <string name="search_group_account">Mon compte</string>
+    <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Aide</string>
     <string name="search_group_ask">Poser une question</string>
     <string name="search_continue">Continuer la séance du jour</string>
@@ -83,15 +84,17 @@
     <string name="search_log_out">Se déconnecter</string>
     <string name="search_blog">Blog</string>
     <!-- Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language. -->
-    <string name="search_send_feedback_keywords">bug, problème, signalement, idée, suggestion, demande de fonctionnalité, contact</string>
+    <string name="search_send_feedback_keywords">bug, problème, signalement, signaler, idée, suggestion, demande de fonctionnalité, contact</string>
+    <!-- [support] Opens Zoonk's Help page from search. -->
     <string name="search_help">Aide</string>
     <string name="search_settings">Paramètres</string>
     <string name="search_profile">Profil</string>
     <string name="search_memory">Mémoire</string>
     <string name="search_subscription">Abonnement</string>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">Préférences</string>
     <string name="search_appearance">Apparence</string>
+    <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">Langue</string>
     <string name="search_ask_question">Demander à %1$s : « %2$s »</string>
     <string name="search_ask_detail">Ouvre la discussion</string>

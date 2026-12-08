@@ -82,7 +82,7 @@ enum MockLabels {
     guard option.kind == .written else {
       return String(
         localized: "\(questions) questions", table: "Mock",
-        comment: "The number of questions in a mock exam.")
+        comment: "[assessment-count] The number of questions in a mock exam.")
     }
 
     let essays = questions > 0 ? questions : max(1, option.written.count)

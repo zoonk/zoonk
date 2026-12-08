@@ -29,22 +29,22 @@
   "questions_match_unpaired": "6beaa1d36ce9eddfa3feace76439964c130648fe2a7fcca82529ed9370f0903a",
   "questions_matched_with": "8250423926cbc872aeea77e2f38b93c7db59886fe04686360d266ac6622a53de",
   "questions_mistakes_fixed": "a215ad447ac56c5a3b44536b82c747c9c747a58907a14c86057d3776d57fb70f",
-  "questions_not_quite": "8aab8a3d64bdc087cc3d8bfd98a51d9b79ce7a6475ff62ba6c3f09c138ced92c",
+  "questions_not_quite": "73554ed2b99b75ac002c57ec525c0ce71ae0361f3975c0f8126257d46d05a004",
   "questions_pick_all": "b00b8afaacce418cbbe2ccbb3253b9918c984e4471f38b5106327ba082b803a5",
   "questions_pick_count": "19c7e25d95bc10f24bda080bac04176be841890abbbe27f253c72db96f743c88",
   "questions_place_right": "ea40b8c702c32cb2469b90ecd499f9e770a6e98e0c4d488ef830e4499c0c4fdd",
   "questions_place_wrong": "544cc054f4f75010fe608f6c3828ef0343c09aea0ea91f91397b68d037cef6e4",
-  "questions_placement_note": "3d8c5e093d312ff61346a3a53357a63205d52724d171fd603a3feec1f43bfbd1",
-  "questions_quoted_source": "99dec25f18d6e2d1454feaab7267b5470c380019e2ddecb50d0a95554625bde1",
+  "questions_placement_note": "aa43b2f140cc967980f49ec54d754365bd80197329a7fbf8f3d65f07a7353a34",
+  "questions_quoted_source": "7dba51bea84a04c54f92091b762ee6c6a46d510cdb3cd2b3ea5e580409bb776b",
   "questions_read_again": "8a13de5c38a297d1aec818a781d0aaac2d277034f8026c71886de59b6a329c2f",
   "questions_result": "f2a4506856cfcddec6ad7c8b8ebb3e032568f3e5aa73fea9ad659136d443e582",
   "questions_right": "1e3c407b6ace6503bf082bbfb70206b014fb72077ce04d5c9cdc1f02dc1714b0",
   "questions_right_answer": "55435b8a3886ea9caed7c09d88879bda07a6bba22c3a52e7d1b70528b5da08c9",
-  "questions_set_place_audio": "3bf9c5ff0b9a5533309cb5f5828d130df3b260163174e102ee6133b0b84ad9ac",
-  "questions_set_place_case": "6a614fb114c019314752e92657b242c8772e01f76421b4f05b78f19d8d68edbe",
-  "questions_set_place_chart": "bb0906ec016e1263890be3cdc9879356a12f2619193f8b9af06c1bf10f9f95b2",
-  "questions_set_place_map": "f03656bc164be6f483b420109311ea8b21db01d2e8aa257a8567aab9364d1834",
-  "questions_set_place_text": "de72b030a8aa1ee016c3da9878124515dafce5b9a5fb5c608cf3f0861769b4f9",
+  "questions_set_place_audio": "7c302f832dd6b6d0389bc98e5fabfea8ab3efae8e838c3e79fc3f49e5fdbc934",
+  "questions_set_place_case": "3d21e91e1a92b5eb39f87782f38f255422a4e79f52394c3290421243ee97f4c4",
+  "questions_set_place_chart": "7275aef1915dd5f5e9b138f0b0312c904afe84369161d4a06fc97ff3a8380b6d",
+  "questions_set_place_map": "36d9611d3db23fb4cbaf6596ee121451b2f2a591a7d2940ae6cbf0bb90014a06",
+  "questions_set_place_text": "7bf2ac7f103668d806d34334f80f6d0f46e82af8a14046f9b1235c8444ccc6de",
   "questions_show_less": "9eb9c828cce4b683b85ef27369121caab6a014fdddca73cbb226a4226d25a1dd",
   "questions_true": "5dc23f411a4689da2c5cf3678a1c56ccc988fbc5831d80a51fc402dbded4b14d",
   "questions_wrong": "5b032c9bc2b6537e8ac54ad45da37c34073f4c6d1440bbcf54481a5c835036db",
@@ -59,9 +59,9 @@
     </plurals>
     <string name="questions_true">Doğru</string>
     <string name="questions_false">Yanlış</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Doğru</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Yanlış</string>
     <string name="questions_leave_blank">Boş bırak</string>
     <!-- The place a step was put in, read aloud. -->
@@ -74,7 +74,9 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">İlk eşleştirdiğin:</string>
     <string name="questions_your_answer">Cevabın</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
     <string name="questions_mark_correct">Doğru</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
     <string name="questions_mark_wrong">Yanlış</string>
     <string name="questions_entry_round_to_whole">En yakın tam sayıya yuvarla.</string>
     <plurals name="questions_entry_decimals">
@@ -89,7 +91,7 @@
     <string name="questions_correct">Doğru!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->
-    <string name="questions_not_quite">Tam olmadı</string>
+    <string name="questions_not_quite">Doğru değil</string>
     <string name="questions_left_blank">Boş bırakıldı</string>
     <string name="questions_dont_know_yet">Henüz bilmiyorum</string>
     <string name="questions_right_answer">Doğru cevap: %1$s</string>
@@ -101,13 +103,13 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="questions_show_less">Daha az göster</string>
     <string name="questions_read_again">Tamamını tekrar oku</string>
-    <string name="questions_set_place_audio">Bu ses kaydıyla ilgili %1$d. soru, toplam %2$d soru</string>
-    <string name="questions_set_place_case">Bu vakayla ilgili %1$d. soru, toplam %2$d soru</string>
-    <string name="questions_set_place_chart">Bu grafikle ilgili %1$d. soru, toplam %2$d soru</string>
-    <string name="questions_set_place_map">Haritadaki soru %1$d / %2$d</string>
-    <string name="questions_set_place_text">Bu metinle ilgili %1$d. soru, toplam %2$d soru</string>
-    <string name="questions_placement_note">Planını sana göre ayarlıyoruz. Buradaki yanlışlar yanlış defterine kaydedilmez.</string>
-    <string name="questions_quoted_source">Çıkmış soru · %1$s</string>
+    <string name="questions_set_place_audio">Bu kayıtla ilgili soru %1$d / %2$d</string>
+    <string name="questions_set_place_case">Bu vakayla ilgili soru %1$d / %2$d</string>
+    <string name="questions_set_place_chart">Bu grafikle ilgili soru %1$d / %2$d</string>
+    <string name="questions_set_place_map">Bu haritadaki soru: %1$d / %2$d</string>
+    <string name="questions_set_place_text">Bu metinle ilgili soru %1$d / %2$d</string>
+    <string name="questions_placement_note">Planını ayarlıyoruz. Buradaki hatalar yanlış defterine kaydedilmez.</string>
+    <string name="questions_quoted_source">Çıkmış sınav sorusu · %1$s</string>
     <string name="questions_drill_spot_the_trap">Burada bir tuzak var. Cevaplamadan önce onu bul.</string>
     <string name="questions_drill_no_guessing">Sadece eminsen cevapla. Emin olmadığını söylemen de sorun değil.</string>
     <string name="questions_drill_start">Sorulara başla</string>
