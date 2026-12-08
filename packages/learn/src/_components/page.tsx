@@ -15,7 +15,8 @@ export const TAB_ROW_GAP_CLASS = "flex min-w-0 flex-col gap-6";
 /**
  * A narrower measure for the page's content on a computer (`--page-measure`): under `lg` the frame's
  * column is already about as narrow. Its bottom bar still spans the page's room, so a page with a
- * main action takes no measure: its rows run to the bar's end.
+ * main action takes no measure: its rows run to the bar's end. A login gate is centered in the bar's
+ * width, so it takes none either.
  */
 const MEASURE_CLASS = {
   /** One column of rows with their controls at the end: each control stays near its label. */
@@ -48,7 +49,7 @@ export function Page({
         "flex flex-col gap-7 has-[>[data-slot=bottom-bar]]:flex-1 *:data-[slot=bottom-bar]:mt-auto",
         measure && [
           pageMeasureClass(measure),
-          "[&>*:not([data-slot=bottom-bar],.contents)]:max-w-(--page-measure)",
+          "[&>*:not([data-slot=bottom-bar],[data-account-ask],.contents)]:max-w-(--page-measure)",
         ],
         className,
       )}
