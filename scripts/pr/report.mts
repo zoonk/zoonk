@@ -72,9 +72,9 @@ const KINDS = [
     summary: "new screens with no sketch",
   },
   {
-    kind: "sketch-not-shown",
-    label: "New screen shown without its sketch: show the sketch in the body beside it",
-    summary: "shown without their sketch",
+    kind: "sketch-in-body",
+    label: "Sketch in the PR body: remove it, the PR shows only the built screens",
+    summary: "sketches in the PR body",
   },
   { kind: "finding", label: "Unresolved finding from the read", summary: "unresolved findings" },
   {

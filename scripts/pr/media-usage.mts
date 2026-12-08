@@ -20,8 +20,8 @@ Checks the pictures a PR body shows and the after captures collected for the PR.
            draws it (a file its web build compiled, an Android render's app and the fixtures its
            build reads, or else its app or packages/); when an after picture has no read or an
            unresolved finding; when a phone picture's read has no scan answer; when a screen
-           the reader found new has no sketch, or the body shows it without one; when an after
-           capture's alignment.json fails a layout
+           the reader found new has no recorded sketch, or when the body includes a sketch;
+           when an after capture's alignment.json fails a layout
            relationship, couldn't measure one, or misses a required scenario; and when a native
            picture is still pending.
            A device picture appears only in the section device-section prints for it, and the
@@ -51,9 +51,9 @@ Checks the pictures a PR body shows and the after captures collected for the PR.
            <id>@<picture> answers for one picture of a finding several share. A finding gone
            from a retake of the same build is refused: nothing fixed it.
   sketch   records the picture pnpm design:sketch drew of a screen before it was built, for the
-           after pictures named: READ.md shows it beside them, media.md under them, and the
-           check fails a screen the reader found new until it has one in the body. --to is
-           tmp/pr-media/sketch by default.
+           after pictures named: READ.md shows it beside them for the read, and the check fails
+           a screen the reader found new until one is recorded, or if the PR body includes a
+           sketch. --to is tmp/pr-media/sketch by default.
   resolve  closes a finding: fixed in a commit; filed in an issue, when the before picture shows
            it too, or no rule names it and it doesn't mislead a learner; not a fault, with the
            rule, choice or capture fault that explains it; or an exception the agent that owns the PR records.
