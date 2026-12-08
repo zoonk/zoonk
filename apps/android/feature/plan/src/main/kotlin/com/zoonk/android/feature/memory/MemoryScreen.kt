@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -16,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
@@ -29,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -53,6 +52,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.PlaceMark
@@ -69,6 +69,7 @@ import com.zoonk.api.models.Memory
 import com.zoonk.api.models.MemoryCategory
 import com.zoonk.api.models.MemoryFact
 import com.zoonk.api.models.MemorySource
+import com.zoonk.api.models.ProfileQuestion
 import kotlinx.coroutines.launch
 
 /** Main's memory page: the switch, and what Zoonk remembers by label. */
@@ -175,11 +176,13 @@ private fun Loaded(
                     if (index > 0) ListDivider()
                     FactRow(
                         fact,
+                        isUsed = memory.enabled,
                         onEdit = { screen.openEdit(fact.id) },
                         onDelete = { screen.deleteFact(fact.id) },
                         onEditProfile =
                             fact.source?.takeIf { it.kind == MemorySource.Kind.PROFILE }?.id?.let { id ->
-                                { navigator.open(if (memory.enabled) AppRoute.ProfileQuestionEdit(id) else AppRoute.AboutYou) }
+                                val opensQuestion = memory.enabled || id == ProfileQuestion.LEARNING_SUPPORT.value
+                                { navigator.open(if (opensQuestion) AppRoute.ProfileQuestionEdit(id) else AppRoute.AboutYou) }
                             },
                     )
                 }
@@ -197,6 +200,8 @@ private fun Loaded(
 @Composable
 private fun FactRow(
     fact: MemoryFact,
+    /** Off, the note stays but goes unused, so it's drawn muted. */
+    isUsed: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onEditProfile: (() -> Unit)? = null,
@@ -208,21 +213,17 @@ private fun FactRow(
 
     // Main's row: a mark for how Zoonk learned it, the note, and its source inside the menu.
     ListRow(
-        headline = { Text(fact.statement) },
+        headline = { Text(fact.statement, color = if (isUsed) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant) },
         leading = {
             PlaceMark(if (fact.origin == MemoryFact.Origin.NOTICED) R.drawable.ic_visibility else R.drawable.ic_chat_bubble)
         },
         trailing = {
             Box {
-                // Main's quiet "⋯" (a ghost icon button), not the outlined one beside a page's title.
-                IconButton(onClick = { isMenuOpen = true }) {
-                    Icon(
-                        painterResource(R.drawable.ic_more_horiz),
-                        contentDescription = stringResource(R.string.memory_fact_options, fact.statement),
-                        modifier = Modifier.size(ICON),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                MoreButton(
+                    onClick = { isMenuOpen = true },
+                    contentDescription = stringResource(R.string.memory_fact_options, fact.statement),
+                    quiet = true,
+                )
                 DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
                     Text(
                         text = if (source == null) day else stringResource(R.string.memory_fact_source, source, day),
@@ -327,8 +328,6 @@ private fun sourceName(fact: MemoryFact): String? {
 
 @Composable
 private fun factDate(fact: MemoryFact): String = formatMomentDay(fact.createdAt, currentLocale())
-
-private val ICON = 16.dp
 
 /** Core's `MAX_MEMORY_STATEMENT_LENGTH`. */
 private const val MAX_STATEMENT_LENGTH = 300

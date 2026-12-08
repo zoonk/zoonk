@@ -1779,65 +1779,6 @@
         }
       }
     },
-    "Fits examples, plans and calls to your life" : {
-      "comment" : "What memory's switch gives the learner while it's on",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passt Beispiele, Pläne und Gespräche an dein Leben an"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adapta ejemplos, planes y llamadas a tu vida"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adapte les exemples, les plans et les échanges à ta vie"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adatta esempi, piani e conversazioni alla tua vita"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例や学習計画、会話練習を生活に合わせて調整します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 생활에 맞춰 예시와 계획, 대화를 조정해요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopasowuje przykłady, plany i rozmowy do twojego życia"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adapta exemplos, planos e conversas à sua vida"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Örnekleri, planları ve sohbetleri hayatına uyarlar"
-          }
-        }
-      }
-    },
     "From a call" : {
       "comment" : "Where a remembered fact came from: a live practice call. Use the word the app uses for these calls, and keep it apart from “From a chat”, a typed chat with the tutor.",
       "localizations" : {
@@ -2187,6 +2128,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öğrenme"
+          }
+        }
+      }
+    },
+    "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused." : {
+      "comment" : "Under memory's switch: what it gives, and what turning it off does to the notes listed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt Lektionen und Pläne an dein Leben an. Wenn du es ausschaltest, bleiben deine Notizen hier und werden nicht verwendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace que las lecciones y los planes se adapten a tu vida. Si la desactivas, tus notas se quedan aquí sin usarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapte les leçons et les plans à ton quotidien. Désactive cette option et tes notes restent ici, sans être utilisées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adatta lezioni e piani alla tua vita. Disattivala e le tue note resteranno qui, inutilizzate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンや学習計画を生活に合わせます。オフにすると、メモはここに残り、使われません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생활에 맞게 레슨과 계획을 조정해요. 끄면 메모는 여기에 남고 사용되지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopasowuje lekcje i plany do twojego życia. Po wyłączeniu notatki zostaną tutaj, ale nie będą używane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faz as aulas e os planos se adaptarem à sua vida. Se você desativar, suas anotações ficam aqui sem uso."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dersleri ve planları hayatına uyarlar. Kapatırsan notların burada kalır ama kullanılmaz."
           }
         }
       }
@@ -2837,61 +2837,61 @@
         }
       }
     },
-    "Remember what you share" : {
+    "Remember things about you" : {
       "comment" : "Switch that turns memory on or off",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merken, was du erzählst"
+            "value" : "Dinge über dich merken"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recordar lo que compartes"
+            "value" : "Recordar cosas sobre ti"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retenir ce que tu dis"
+            "value" : "Retenir des choses sur toi"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricorda quello che racconti"
+            "value" : "Ricorda cose su di te"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "教えたことを覚える"
+            "value" : "自分のことを覚えてもらう"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내가 알려 준 내용 기억하기"
+            "value" : "나에 관한 내용 기억하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapamiętywanie tego, czym się dzielisz"
+            "value" : "Zapamiętuj informacje o tobie"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lembrar o que você conta"
+            "value" : "Lembrar coisas sobre você"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paylaştıklarını hatırla"
+            "value" : "Seninle ilgili şeyleri hatırla"
           }
         }
       }

@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@zoonk/ui/components/dropdown-menu";
+import { cn } from "@zoonk/ui/lib/utils";
 import { EllipsisIcon, EyeIcon, MessageCircleIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -55,8 +56,8 @@ export function MemoryFactRow({
   const aboutYouHref = getAboutYouHref({ fact, memoryEnabled });
 
   return (
-    <li className="flex items-start gap-3 py-2.75" data-slot="memory-fact">
-      <span className="text-muted-foreground text-reading flex h-lh shrink-0 items-center leading-snug [&_svg]:size-4">
+    <li className="flex items-center gap-3 py-2.75" data-slot="memory-fact">
+      <span className="text-muted-foreground flex shrink-0 items-center [&_svg]:size-4">
         {fact.origin === "noticed" ? (
           <EyeIcon aria-hidden="true" />
         ) : (
@@ -64,7 +65,13 @@ export function MemoryFactRow({
         )}
       </span>
 
-      <ListRowTitle className="text-reading min-w-0 flex-1 leading-snug font-normal text-wrap">
+      {/* Off, the notes stay but go unused, so they're drawn muted. */}
+      <ListRowTitle
+        className={cn(
+          "text-reading min-w-0 flex-1 leading-snug font-normal text-wrap",
+          !memoryEnabled && "text-muted-foreground",
+        )}
+      >
         {fact.statement}
       </ListRowTitle>
 

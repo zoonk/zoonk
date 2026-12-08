@@ -27,12 +27,12 @@
   "memory_undo_retry": "c3e020644496152820ddfec1c70f2c16f6e270dcf9b498da4d88833e315155bf",
   "memory_updated": "c10493b342954890cce0fd7eea07b0624614223df9258578fa37d74c4bec3fa8",
   "memory_updated_more": "213a9d2049cafcc0e33f219957b2a9e71a5b6170d76ca1a88ea7fbb9e385279f",
-  "memory_use": "6f1442b2c9924a82459b7fa1fd7f2337e42038a65d88cc1aba3962cf0a2276e3",
-  "memory_use_description": "9f9062391304824952d428d090c91dde254ae4a0d970ae0ef6e93dc2feb2a196"
+  "memory_use": "f36422ad09f31542747b63d94970d4d98b0858d66e7eee7bd10821fba34582b5",
+  "memory_use_description": "3e91568eb39f0e72c6c3b98633300f6e0e1e97342aa55949d9a5e7b5e885137e"
 }
 -->
 <resources>
-    <string name="memory_use">Retenir ce que tu dis</string>
+    <string name="memory_use">Retenir des choses sur toi</string>
     <string name="memory_empty">Rien pour le moment. Ce que tu racontes apparaît ici pendant tes séances et tes conversations.</string>
     <string name="memory_save_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <string name="memory_category_goals">Objectifs</string>
@@ -70,6 +70,6 @@
     <string name="memory_change_undone">Modification annulée</string>
     <string name="memory_undo_failed">Impossible d’annuler. Cette information a changé depuis.</string>
     <string name="memory_undo_retry">Impossible d’annuler. Réessaie.</string>
-    <!-- What memory's switch gives the learner while it's on. -->
-    <string name="memory_use_description">Adapte les exemples, les plans et les échanges à ta vie</string>
+    <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
+    <string name="memory_use_description">Adapte les leçons et les plans à ton quotidien. Désactive cette option et tes notes restent ici, sans être utilisées.</string>
 </resources>

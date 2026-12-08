@@ -7408,14 +7408,14 @@ msgid "From a call"
 msgstr "会話から"
 
 #: src/memory/memory-screen.tsx
-msgctxt "GGRflt"
-msgid "Fits examples, plans and calls to your life"
-msgstr "例や学習計画、会話練習を生活に合わせて調整します"
+msgctxt "aS4Jx2"
+msgid "Remember things about you"
+msgstr "自分のことを覚えてもらう"
 
 #: src/memory/memory-screen.tsx
-msgctxt "VckAUZ"
-msgid "Remember what you share"
-msgstr "教えたことを覚える"
+msgctxt "OtU3vD"
+msgid "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused."
+msgstr "レッスンや学習計画を生活に合わせます。オフにすると、メモはここに残り、使われません。"
 
 #: src/memory/memory-screen.tsx
 msgctxt "QQtAa-"

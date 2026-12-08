@@ -27,12 +27,12 @@
   "memory_undo_retry": "8b7fd1d3f6f010d451e33eaa7dbe545ff970071be1e8e61e23e800f585bef00f",
   "memory_updated": "c3716f340c3a00ef57b7ceb7cd7ee3882ac71bd339e2aa792e07de3678298a3b",
   "memory_updated_more": "4551ee343457ab6c34c7efe9790928f2e62b86d32114ac8cce164bd9c55779a2",
-  "memory_use": "e7a54c2b7c4c3ae62d5a4504044f67364d8e9c91299e50a06ccdf2ee50f531c9",
-  "memory_use_description": "3227b8d690d891b12bf197f532b3edfc34911c43d5c6becea1668c2ec3b9a20f"
+  "memory_use": "971b4b6695b6f883dc1abdd688f895cc98f739b2492153931d790b1450815355",
+  "memory_use_description": "733e8dc50d2705f456c8913352a495abea4e9b9cbc3c7be8a40d4c3a2164084d"
 }
 -->
 <resources>
-    <string name="memory_use">Zapamiętywanie tego, czym się dzielisz</string>
+    <string name="memory_use">Zapamiętuj informacje o tobie</string>
     <string name="memory_empty">Na razie nic. To, czym się dzielisz, pojawia się tutaj, gdy się uczysz i rozmawiasz.</string>
     <string name="memory_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
     <string name="memory_category_goals">Cele</string>
@@ -71,6 +71,6 @@
     <string name="memory_change_undone">Cofnięto zmianę</string>
     <string name="memory_undo_failed">Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły.</string>
     <string name="memory_undo_retry">Nie udało się cofnąć zmiany. Spróbuj ponownie.</string>
-    <!-- What memory's switch gives the learner while it's on. -->
-    <string name="memory_use_description">Dopasowuje przykłady, plany i rozmowy do twojego życia</string>
+    <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
+    <string name="memory_use_description">Dopasowuje lekcje i plany do twojego życia. Po wyłączeniu notatki zostaną tutaj, ale nie będą używane.</string>
 </resources>

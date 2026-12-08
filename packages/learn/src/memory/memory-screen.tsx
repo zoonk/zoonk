@@ -6,15 +6,14 @@ import {
   type MemoryFactView,
   type MemoryView,
 } from "@zoonk/core/memory/memory-contract";
-import { Switch } from "@zoonk/ui/components/switch";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useId, useOptimistic } from "react";
+import { useOptimistic } from "react";
 import { ListGroup } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
-import { SettingRow } from "../_components/setting-rows";
+import { SettingRow, SwitchSettingRow } from "../_components/setting-rows";
 import { findRowMenu, useKeepFocus } from "../_utils/use-keep-focus";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { MemoryFactRow } from "./memory-fact-row";
@@ -71,27 +70,26 @@ export function MemorySwitchRow({
   memory?: { enabled: boolean; setEnabled: (enabled: boolean) => void };
 }) {
   const t = useExtracted();
-  const labelId = useId();
-  const descriptionId = useId();
+  const label = t("Remember things about you");
+
+  const description = t(
+    "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused.",
+  );
 
   return (
     <ListGroup>
-      <SettingRow
-        description={t("Fits examples, plans and calls to your life")}
-        descriptionId={descriptionId}
-        label={<span id={labelId}>{t("Remember what you share")}</span>}
-      >
-        {memory ? (
-          <Switch
-            aria-describedby={descriptionId}
-            aria-labelledby={labelId}
-            checked={memory.enabled}
-            onCheckedChange={memory.setEnabled}
-          />
-        ) : (
+      {memory ? (
+        <SwitchSettingRow
+          checked={memory.enabled}
+          description={description}
+          label={label}
+          onCheckedChange={memory.setEnabled}
+        />
+      ) : (
+        <SettingRow description={description} label={label}>
           <span aria-hidden="true" className="h-[18.4px] w-8 shrink-0" />
-        )}
-      </SettingRow>
+        </SettingRow>
+      )}
     </ListGroup>
   );
 }

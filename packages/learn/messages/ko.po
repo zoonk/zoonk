@@ -7408,14 +7408,14 @@ msgid "From a call"
 msgstr "대화에서"
 
 #: src/memory/memory-screen.tsx
-msgctxt "GGRflt"
-msgid "Fits examples, plans and calls to your life"
-msgstr "내 생활에 맞춰 예시와 계획, 대화를 조정해요"
+msgctxt "aS4Jx2"
+msgid "Remember things about you"
+msgstr "나에 관한 내용 기억하기"
 
 #: src/memory/memory-screen.tsx
-msgctxt "VckAUZ"
-msgid "Remember what you share"
-msgstr "내가 알려 준 내용 기억하기"
+msgctxt "OtU3vD"
+msgid "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused."
+msgstr "생활에 맞게 레슨과 계획을 조정해요. 끄면 메모는 여기에 남고 사용되지 않아요."
 
 #: src/memory/memory-screen.tsx
 msgctxt "QQtAa-"

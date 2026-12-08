@@ -198,6 +198,8 @@ struct AccountSheet: View {
     case .memory:
       MemoryView {
         path.append(.aboutYouQuestion($0))
+      } openAboutYou: {
+        path.append(.aboutYou)
       }
     case .preferences:
       PreferencesView()

@@ -27,12 +27,12 @@
   "memory_undo_retry": "631c6054121112a8e6974bb3a1f45a080bcb50c2dc75fcd21ee7abcf9d608f11",
   "memory_updated": "ea550414d629d90c3b697b65843e481ee10222b85f78ab0c0e8764619ef51065",
   "memory_updated_more": "588aa8759f218ee9df8fc3e06781eb06bfc7e94755aa2b470afab331fe8ddd98",
-  "memory_use": "9d22f2f67c5b411391778ed6eb49e748fea5a556d0d023aaccea9e51964825dc",
-  "memory_use_description": "61e3aba978e8e928f5ce105bea81643d37523f768795d928be0604f98fdbd3a9"
+  "memory_use": "9d6db97bf7273da09f004f4acad130700e7f6d5e05d93986d86d38163c517917",
+  "memory_use_description": "ff8d4a5406b63bba2c6112815f47c4d371c87512f87ffcf7415d2b26a5c36ca8"
 }
 -->
 <resources>
-    <string name="memory_use">Merken, was du erzählst</string>
+    <string name="memory_use">Dinge über dich merken</string>
     <string name="memory_empty">Noch nichts. Was du teilst, erscheint hier, während du lernst und chattest.</string>
     <string name="memory_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="memory_category_goals">Ziele</string>
@@ -69,6 +69,6 @@
     <string name="memory_change_undone">Änderung rückgängig gemacht</string>
     <string name="memory_undo_failed">Das ließ sich nicht rückgängig machen. Der Eintrag wurde inzwischen geändert.</string>
     <string name="memory_undo_retry">Das ließ sich nicht rückgängig machen. Versuch es noch einmal.</string>
-    <!-- What memory's switch gives the learner while it's on. -->
-    <string name="memory_use_description">Passt Beispiele, Pläne und Gespräche an dein Leben an</string>
+    <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
+    <string name="memory_use_description">Passt Lektionen und Pläne an dein Leben an. Wenn du es ausschaltest, bleiben deine Notizen hier und werden nicht verwendet.</string>
 </resources>

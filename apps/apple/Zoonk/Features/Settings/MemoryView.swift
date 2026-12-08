@@ -3,6 +3,7 @@ import SwiftUI
 struct MemoryView: View {
   /// A fact the learner gave in About you is changed there, on its question.
   let editProfile: (ProfileQuestion) -> Void
+  let openAboutYou: () -> Void
 
   @Environment(SettingsStore.self) private var settings
   @State private var editing: MemoryFact?
@@ -21,11 +22,14 @@ struct MemoryView: View {
           SettingToggle(
             isOn: enabledBinding(memory.enabled),
             title: Text(
-              "Remember what you share", tableName: "Settings",
+              "Remember things about you", tableName: "Settings",
               comment: "Switch that turns memory on or off"),
             description: Text(
-              "Fits examples, plans and calls to your life", tableName: "Settings",
-              comment: "What memory's switch gives the learner while it's on"))
+              "Makes lessons and plans fit your life. Turn it off and your notes stay here, unused.",
+              tableName: "Settings",
+              comment:
+                "Under memory's switch: what it gives, and what turning it off does to the notes listed"
+            ))
         } footer: {
           SectionFooter {
             if let deleted = changes.deletedFact {
@@ -59,7 +63,10 @@ struct MemoryView: View {
           if !facts.isEmpty {
             Section {
               ForEach(facts) { fact in
-                MemoryFactRow(fact: fact, edit: { edit(fact) }) {
+                MemoryFactRow(
+                  fact: fact, isUsed: memory.enabled,
+                  edit: { edit(fact, memoryEnabled: memory.enabled) }
+                ) {
                   changes.delete(id: fact.id, settings: settings)
                 }
               }
@@ -129,9 +136,14 @@ struct MemoryView: View {
       })
   }
 
-  private func edit(_ fact: MemoryFact) {
+  private func edit(_ fact: MemoryFact, memoryEnabled: Bool) {
     if let question = fact.profileQuestion {
-      editProfile(question)
+      // Off, a question about the learner's life can't be saved: About you says it needs Memory.
+      if memoryEnabled || !question.isBiography {
+        editProfile(question)
+      } else {
+        openAboutYou()
+      }
     } else {
       statement = fact.statement
       editing = fact
@@ -263,6 +275,8 @@ final class MemoryChanges {
 
 private struct MemoryFactRow: View {
   let fact: MemoryFact
+  /// Off, the note stays but goes unused, so it's drawn muted.
+  let isUsed: Bool
   let edit: () -> Void
   let delete: () -> Void
 
@@ -273,6 +287,7 @@ private struct MemoryFactRow: View {
     } words: {
       Text(fact.statement)
         .typeStyle(.body)
+        .foregroundStyle(isUsed ? Color(.foreground) : Color(.mutedForeground))
         .layoutPart(.label, text: Text(fact.statement))
     } value: {
       Menu {

@@ -27,12 +27,12 @@
   "memory_undo_retry": "7109a9a582ecc8dedb96aad158ae985938fa551348401e697802890565a60ad7",
   "memory_updated": "e43d811b41b1c96275a8b20b96b47580069e0fa10bb49301f152cbb026687053",
   "memory_updated_more": "80d0da63e9f33e9646a7880960600015277717b141669a362fcde9637702687d",
-  "memory_use": "ebfc1631e457ffa46fdfcdbd0b03a30805af32b7cc32efcc61fb387af2dddf0f",
-  "memory_use_description": "7d527e1d8fbc6cc30980db8f22f0e75fbf82179d73b1809322f31f6d10de52f0"
+  "memory_use": "75bce337c4e40cb0d1d4322aa4e70f9a34bcaa44164210cf6f8217de22d96512",
+  "memory_use_description": "e8fc31ad841c5b6b7195dcb27e7f6b6f8e5e9ec6ca94072942ab2ed409680f2b"
 }
 -->
 <resources>
-    <string name="memory_use">내가 알려 준 내용 기억하기</string>
+    <string name="memory_use">나에 관한 내용 기억하기</string>
     <string name="memory_empty">아직 아무것도 없어요. 공부하고 대화하면서 알려 주신 내용이 여기에 표시돼요.</string>
     <string name="memory_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="memory_category_goals">목표</string>
@@ -68,6 +68,6 @@
     <string name="memory_change_undone">변경 사항을 되돌렸어요</string>
     <string name="memory_undo_failed">되돌리지 못했어요. 그사이에 내용이 바뀌었어요.</string>
     <string name="memory_undo_retry">되돌리지 못했어요. 다시 시도해 보세요.</string>
-    <!-- What memory's switch gives the learner while it's on. -->
-    <string name="memory_use_description">내 생활에 맞춰 예시와 계획, 대화를 조정해요</string>
+    <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
+    <string name="memory_use_description">생활에 맞게 레슨과 계획을 조정해요. 끄면 메모는 여기에 남고 사용되지 않아요.</string>
 </resources>

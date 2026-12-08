@@ -27,12 +27,12 @@
   "memory_undo_retry": "808772fd83fa5e72f21a6b56bb32a3c815a8d1f6c79de772be047d6a5ffc6201",
   "memory_updated": "1806c4632943665e0ee90d1352cad6e5f3205e777f7fe65f66a1cf38a1ee850d",
   "memory_updated_more": "f58981d098536c1fc4dbc25c0733f323aac21e6125016a9ee5eb289e6a42efb7",
-  "memory_use": "a7811e92c6a49bd857a4d76d6ef385401cfe43b36f53b39a2694a439101c969c",
-  "memory_use_description": "280477cfaa5094ef1c1bbd00c75dedea7041937526f94bd4d3c19c59a1d57db4"
+  "memory_use": "b9e7ea03d643ae49bd730d391d57d11a1b54dab0ef08e915488fc359342605b4",
+  "memory_use_description": "e93d1efb53c661a068af99ae507b7b11e63d33c3592586387477148fcf586d62"
 }
 -->
 <resources>
-    <string name="memory_use">Lembrar o que você conta</string>
+    <string name="memory_use">Lembrar coisas sobre você</string>
     <string name="memory_empty">Nada por enquanto. O que você conta aparece aqui conforme você estuda e conversa.</string>
     <string name="memory_save_failed">Não deu para salvar. Tente de novo.</string>
     <string name="memory_category_goals">Objetivos</string>
@@ -70,6 +70,6 @@
     <string name="memory_change_undone">Mudança desfeita</string>
     <string name="memory_undo_failed">Não foi possível desfazer. A informação mudou desde então.</string>
     <string name="memory_undo_retry">Não foi possível desfazer. Tente de novo.</string>
-    <!-- What memory's switch gives the learner while it's on. -->
-    <string name="memory_use_description">Adapta exemplos, planos e conversas à sua vida</string>
+    <!-- Under memory's switch: what it gives, and what turning it off does to the notes listed. -->
+    <string name="memory_use_description">Faz as aulas e os planos se adaptarem à sua vida. Se você desativar, suas anotações ficam aqui sem uso.</string>
 </resources>
