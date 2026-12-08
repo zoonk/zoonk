@@ -50,6 +50,12 @@ const KINDS = [
     summary: "built with uncommitted changes",
   },
   {
+    kind: "base-unverified",
+    label:
+      "Picture check cannot identify the incoming branch. If it was main, run git fetch origin main and check again before retaking",
+    summary: "with an unverified merge base",
+  },
+  {
     kind: "stale",
     label: "After picture older than a change to what draws it: rebuild and retake",
     summary: "stale",

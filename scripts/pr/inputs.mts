@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { type CaptureItem, buildOf } from "./media.mts";
-import { type Change, pictureDiff } from "./picture-diff.mts";
+import { type Change, type PictureChange, pictureDiff } from "./picture-diff.mts";
 import { git, screenSources } from "./provenance.mts";
 
 /**
@@ -283,8 +283,8 @@ export async function readInputs(folder: string): Promise<BuildInputs | undefine
 export function outdatedSince(
   repository: string,
   { ignoreMain = false }: { ignoreMain?: boolean } = {},
-): (item: CaptureItem, inputs?: BuildInputs) => Promise<string | undefined> {
-  const known = new Map<string, Promise<string | undefined>>();
+): (item: CaptureItem, inputs?: BuildInputs) => Promise<PictureChange | undefined> {
+  const known = new Map<string, Promise<PictureChange | undefined>>();
   const compare = pictureDiff({ ignoreMain, repository });
   const android = androidRenderSources(repository);
 
@@ -297,14 +297,17 @@ export function outdatedSince(
 
     const check = async () => {
       const paths = render ? await android : screenSources(app);
-      const files = compiled && new Set(compiled.files);
 
       return compare({
         commit,
-        paths: files ? [...paths, "pnpm-lock.yaml"] : paths,
-        shows: files
-          ? async (change, before) =>
-              changeShows({ before, change, inputs: files, locale, repository })
+        paths: compiled ? [...paths, "pnpm-lock.yaml"] : paths,
+        shows: compiled
+          ? (before, renames) => {
+              const files = new Set(compiled.files.map((file) => renames.get(file) ?? file));
+
+              return async (change) =>
+                changeShows({ before, change, inputs: files, locale, repository });
+            }
           : undefined,
       });
     };

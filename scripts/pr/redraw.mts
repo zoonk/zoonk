@@ -1,4 +1,5 @@
 import { type CaptureItem, buildOf } from "./media.mts";
+import { type PictureChange } from "./picture-diff.mts";
 import { commitIncludes, sha256Text } from "./provenance.mts";
 
 /** Whether `now` draws a screen from the same code as `earlier`, whatever its pixels show. */
@@ -13,7 +14,7 @@ export function sameCodeSince({
   outdatedBy,
   repository,
 }: {
-  outdatedBy: (item: CaptureItem) => Promise<string | undefined>;
+  outdatedBy: (item: CaptureItem) => Promise<PictureChange | undefined>;
   repository: string;
 }): SameCode {
   return async (earlier, now) => {

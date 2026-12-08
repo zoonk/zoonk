@@ -21,6 +21,7 @@ import {
   readManifest,
   readOf,
 } from "./media.mts";
+import { type PictureChange } from "./picture-diff.mts";
 import { commitIncludes, latestScreenChange, sha256File } from "./provenance.mts";
 import { type CheckResult, type Problem } from "./report.mts";
 import { scanProblems } from "./scan.mts";
@@ -52,7 +53,7 @@ async function loadManifests(folders: string[]): Promise<Manifest[]> {
 }
 
 type Git = History & {
-  outdatedBy: (item: CaptureItem, inputs?: BuildInputs) => Promise<string | undefined>;
+  outdatedBy: (item: CaptureItem, inputs?: BuildInputs) => Promise<PictureChange | undefined>;
 };
 
 function cachedGit(repository: string): Git {
@@ -99,9 +100,9 @@ async function buildProblems({
     return [{ kind: "uncommitted", picture }];
   }
 
-  const head = await git.outdatedBy(item, inputs);
+  const change = await git.outdatedBy(item, inputs);
 
-  return head === undefined ? [] : [{ detail: head, kind: "stale", picture }];
+  return change === undefined ? [] : [{ ...change, picture }];
 }
 
 async function findingProblems({

@@ -31,7 +31,46 @@ async function changedFiles({
   );
 }
 
-type Shows = (change: Change, before: string) => Promise<boolean>;
+type Shows = (
+  before: string,
+  renames: ReadonlyMap<string, string>,
+) => (change: Change) => Promise<boolean>;
+
+export type PictureChange = { detail: string; kind: "base-unverified" | "stale" };
+
+async function renamedFiles({
+  from,
+  paths,
+  repository,
+  to,
+}: {
+  from: string;
+  paths: string[];
+  repository: string;
+  to: string;
+}): Promise<Map<string, string>> {
+  const names = await git(repository, [
+    "diff",
+    "--name-status",
+    "--find-renames",
+    "--diff-filter=R",
+    "-z",
+    from,
+    to,
+    "--",
+    ...paths,
+  ]);
+
+  const fields = names.split("\0");
+
+  return new Map(
+    fields.flatMap((_field, index) => {
+      const fromPath = fields[index + 1];
+      const toPath = fields[index + 2];
+      return index % 3 === 0 && fromPath && toPath ? [[fromPath, toPath] as const] : [];
+    }),
+  );
+}
 
 async function mergeScreenBase({
   commit,
@@ -94,7 +133,7 @@ async function changedBy({
   file: string;
   main?: string;
   repository: string;
-}): Promise<string | undefined> {
+}): Promise<PictureChange | undefined> {
   const path = `:(literal)${file}`;
 
   const log = await git(repository, [
@@ -108,21 +147,23 @@ async function changedBy({
   ]);
 
   const [parents = "", label] = log.split("\n");
-  const [, incoming, extra] = parents.split(" ");
+  const [previous, incoming, extra] = parents.split(" ");
+  const detail = label ? `${file} (${label})` : file;
 
-  // Taking main's entire file in a merge counts as upstream. A later ordinary commit
-  // with those same bytes still counts as a change by the PR.
-  if (
-    main &&
-    incoming &&
-    !extra &&
-    (await commitIncludes({ ancestor: incoming, commit: main, repository })) &&
-    !(await git(repository, ["diff", "--name-only", incoming, "HEAD", "--", path]))
-  ) {
-    return undefined;
+  if (!main || !previous || !incoming || extra) {
+    return { detail, kind: "stale" };
   }
 
-  return label ? `${file} (${label})` : file;
+  if (!(await commitIncludes({ ancestor: incoming, commit: main, repository }))) {
+    return { detail, kind: "base-unverified" };
+  }
+
+  const [upstreamChange, resolution] = await Promise.all([
+    git(repository, ["diff", "--name-only", `${previous}...${incoming}`, "--", path]),
+    git(repository, ["diff", "--name-only", incoming, "HEAD", "--", path]),
+  ]);
+
+  return upstreamChange && !resolution ? undefined : { detail, kind: "stale" };
 }
 
 async function pictureChange({
@@ -139,7 +180,7 @@ async function pictureChange({
   paths: string[];
   repository: string;
   shows?: Shows;
-}): Promise<string | undefined> {
+}): Promise<PictureChange | undefined> {
   const [changes, sinceCapture] = await Promise.all([
     changedFiles({ commit: before, paths, repository }),
     before === commit ? undefined : changedFiles({ commit, paths, repository }),
@@ -149,9 +190,17 @@ async function pictureChange({
 
   const candidates = changes.filter(({ file }) => !changed || changed.has(file));
 
-  const shown = await Promise.all(
-    candidates.map(async (change) => shows?.(change, before) ?? true),
-  );
+  if (candidates.length === 0) {
+    return undefined;
+  }
+
+  const renames =
+    shows && before !== commit
+      ? await renamedFiles({ from: commit, paths, repository, to: before })
+      : new Map<string, string>();
+
+  const showsChange = shows?.(before, renames);
+  const shown = await Promise.all(candidates.map(async (change) => showsChange?.(change) ?? true));
 
   for (const [index, { file }] of candidates.entries()) {
     if (shown[index]) {
@@ -203,7 +252,7 @@ export function pictureDiff({
     const missing = await notInHistory({ commit, repository });
 
     if (missing) {
-      return missing;
+      return { detail: missing, kind: "stale" } satisfies PictureChange;
     }
 
     const base = await main;
