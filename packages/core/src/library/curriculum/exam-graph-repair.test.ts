@@ -84,6 +84,7 @@ async function writtenGraph(country?: string) {
       examBlueprintId: blueprint.id,
       generatedAt: new Date(),
       graph,
+      language: blueprint.language,
       model: "openai/gpt-6-sol",
       promptVersion: "graph-test",
       runId: "graph-run",

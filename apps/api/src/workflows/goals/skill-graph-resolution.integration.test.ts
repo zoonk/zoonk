@@ -142,6 +142,7 @@ describe("skill graph retries and course resolution", () => {
             },
           ],
         },
+        language: otherBlueprint.language,
         model: "test",
         promptVersion: "test",
         runId: randomUUID(),

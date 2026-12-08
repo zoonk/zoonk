@@ -92,6 +92,7 @@ async function examCourse(
             ],
           }
         : fixture.library.graph,
+      language: blueprint.language,
       model: "test",
       primaryCourseId: fixture.course.id,
       promptVersion: "test",

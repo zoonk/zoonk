@@ -59,6 +59,7 @@ async function brandExamCourse() {
           },
         ],
       },
+      language: blueprint.language,
       model: "fixture",
       primaryCourseId: course.id,
       promptVersion: "fixture",

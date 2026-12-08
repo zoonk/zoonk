@@ -106,6 +106,7 @@ export async function estimateNumbersFixture({
       examBlueprintId: blueprint.id,
       generatedAt: NUMBERS_NOW,
       graph,
+      language: blueprint.language,
       model: "fixture",
       primaryCourseId: course.id,
       promptVersion: "fixture",

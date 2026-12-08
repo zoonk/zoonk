@@ -103,6 +103,7 @@ async function examCourse() {
           weight: 1,
         })),
       },
+      language: blueprint.language,
       model: "fixture",
       primaryCourseId: outlined.course.id,
       promptVersion: "fixture",

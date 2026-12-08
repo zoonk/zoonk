@@ -68,6 +68,7 @@ async function saveExamGraph(placed: readonly { courseId: string; skillId: strin
           weight: 3,
         })),
       },
+      language: blueprint.language,
       runId: randomUUID(),
     },
   });

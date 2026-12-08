@@ -103,6 +103,7 @@ async function partialExamCourse({ lessonsPerArea = 5 }: { lessonsPerArea?: numb
           },
         ],
       },
+      language: blueprint.language,
       model: "fixture",
       primaryCourseId: course.id,
       promptVersion: "fixture",

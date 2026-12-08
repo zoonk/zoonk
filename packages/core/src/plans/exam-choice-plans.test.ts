@@ -59,6 +59,7 @@ async function setup({ options = true }: { options?: boolean } = {}) {
         examBlueprintId: blueprint.id,
         generatedAt: NOW,
         graph: library.graph,
+        language: blueprint.language,
         model: "test",
         promptVersion: "test",
         runId: crypto.randomUUID(),

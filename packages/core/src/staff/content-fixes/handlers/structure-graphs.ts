@@ -206,7 +206,7 @@ export const examGraph = collectionHandler({
     const primaryCourseId =
       next.primaryCourseId === undefined ? row.primaryCourseId : next.primaryCourseId;
 
-    const language = row.language ?? row.examBlueprint.language;
+    const { language } = row;
     const blueprint = await toLearnerBlueprint({ blueprint: row.examBlueprint, language }, db);
     const isShared = blueprint.ownerId === null && blueprint.visibility === "public";
 

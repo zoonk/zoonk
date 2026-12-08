@@ -36,7 +36,7 @@ export async function resolveNewGoalReading({
   }
 
   if (keptReading) {
-    return { ...keptReading, subjectIsDiscipline: keptReading.subjectIsDiscipline === true };
+    return keptReading;
   }
 
   const understood = await readStoredUnderstanding({ draft, tx, userId });

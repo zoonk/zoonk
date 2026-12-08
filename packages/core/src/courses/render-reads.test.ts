@@ -89,6 +89,7 @@ describe("public catalog render reads", () => {
           examBlueprintId: blueprint.id,
           generatedAt: new Date(),
           graph: { phases: [], skills: [] },
+          language: blueprint.language,
           model: "fixture",
           primaryCourseId: course.id,
           promptVersion: "fixture",
