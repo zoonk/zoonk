@@ -57,6 +57,7 @@ export function Story({
   lastActions,
   lastDetail,
   lastNote,
+  lastSecondAction,
   link,
   live,
   onDone,
@@ -80,6 +81,7 @@ export function Story({
   lastDetail?: React.ReactNode;
   /** A note over `lastActions`, such as one of them failing. */
   lastNote?: React.ReactNode;
+  lastSecondAction?: React.ReactNode;
   /** The host's own link where the story runs outside the app's frame (a lesson). */
   link?: StoryLink;
   live: boolean;
@@ -118,7 +120,7 @@ export function Story({
 
   const ending =
     index === last && !renderEnd
-      ? { actions: lastActions, detail: lastDetail, note: lastNote }
+      ? { actions: lastActions, detail: lastDetail, note: lastNote, secondAction: lastSecondAction }
       : {};
 
   const dots = total > 1 ? <StepDots current={lead + index} total={total} /> : null;
@@ -156,6 +158,7 @@ export function Story({
           key={beat.id}
           lastActions={ending.actions}
           lastNote={ending.note}
+          lastSecondAction={ending.secondAction}
           link={link}
           onBack={() => go(index - 1)}
           onChoose={(choice) => setWorn((chosen) => ({ ...chosen, [beat.id]: choice }))}

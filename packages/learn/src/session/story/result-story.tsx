@@ -73,6 +73,7 @@ export function ResultStory({
   moment,
   openingSound = true,
   wayOn,
+  wayOnSecondary,
 }: {
   buddy: LearnBuddy | null | undefined;
   children: (page: ResultPage) => ReactNode;
@@ -85,6 +86,7 @@ export function ResultStory({
   /** False where the task already played Done's sound as it finished. */
   openingSound?: boolean;
   wayOn: ReactNode;
+  wayOnSecondary?: ReactNode;
 }) {
   const { track } = useLearnAnalytics();
 
@@ -106,6 +108,7 @@ export function ResultStory({
         buddy={buddy ?? null}
         exitHref={exitHref}
         lastActions={wayOn}
+        lastSecondAction={wayOnSecondary}
         moment={moment}
         renderOpening={renderOpening}
       />
@@ -119,6 +122,7 @@ export function ResultStory({
       facts={{ buddy: buddy ?? null, goalId, testedOut: false }}
       headless={headless}
       lastActions={wayOn}
+      lastSecondAction={wayOnSecondary}
       live
       renderOpening={renderOpening}
       track={track}

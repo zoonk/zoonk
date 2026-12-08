@@ -23,8 +23,9 @@ function createGuestEnding({
     : null;
 
   return {
-    completionActions: () => (
+    completionActions: ({ back }) => (
       <GuestPlanStart
+        back={back}
         goal={goal}
         other={<GuestSignUpLink signUpHref={signUpHref} />}
         start={start}

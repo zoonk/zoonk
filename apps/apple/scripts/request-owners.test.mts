@@ -69,7 +69,7 @@ const OWNERS: Record<string, string> = {
   "Features/Plan/PlanScreen.swift: alphabetSkip, rebuildRetry, slotAnswer?.editor, slotChecks, testedOutUndo":
     "The Plan, which holds its PaneSplit.",
   "Features/PlanLink/PlanLinkScreen.swift: startTask": "A shared plan's page has no split.",
-  "Features/Player/Views/LessonEndViews.swift: offerDismissal, stopping":
+  "Features/Player/Views/LessonEndViews.swift: offerDismissal":
     "The lesson's end, which holds its PaneSplit.",
   "Features/Player/Views/LessonEndViews.swift: starting":
     "The guest gate, shown in the lesson's place, not in a split.",
@@ -96,11 +96,11 @@ const OWNERS: Record<string, string> = {
   "Features/Saving/SaveControls.swift: visit":
     "A screen's save visit (lessonSaveVisit, mindMapSaveVisit), attached where each screen holds its split or has none; the write itself goes on in Saves.",
   "Features/Search/SearchScreen.swift: goalSwitch": "Search, which holds its PaneSplit.",
-  "Features/Session/SessionScreen.swift: action":
-    "The next stop, above the split NextStopWait draws.",
   "Features/Session/SessionScreen.swift: opening":
     "The story after a block, which has no split: it leaves as the story closes.",
   "Features/Session/SessionScreen.swift: playback": "The session's screen, which has no split.",
+  "Features/Session/SessionScreen.swift: starting, stopping":
+    "The next stop, above the split NextStopWait draws.",
   "Features/Session/SessionSummaryView.swift: action, visit":
     "The session's summary owns the visit and its study actions, above its PaneSplit.",
   "Features/Session/Story/Story.swift: wearing":

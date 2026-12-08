@@ -78,7 +78,7 @@ export type LessonPlayerSlots = {
    */
   completionTitled?: boolean;
   /** The lesson end's bar, in place of its links to the next lesson. */
-  completionActions?: (props: LessonCompletionSlotProps) => ReactNode;
+  completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;

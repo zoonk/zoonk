@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,7 +52,6 @@ import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
-import com.zoonk.android.ui.components.isWideLayout
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.pageFold
@@ -237,8 +235,6 @@ internal fun MockResult(
                 // Where the step reached is beside, the step before it shows with the aside.
                 val current = shown.lastOrNull { steps.indexOf(it) <= reached } ?: shown.firstOrNull()
                 val position = shown.indexOf(current).coerceAtLeast(0)
-                // Beside the main action on a wide layout and above it on a phone or a book's page, as main's `MockResultSkip`.
-                val secondaryBeside = isWideLayout()
                 val asking =
                     view.adapt
                         ?.let { adapt -> offers.open(adapt)?.let { offerCopy(it, adapt) to it } }
@@ -256,18 +252,6 @@ internal fun MockResult(
 
                 val actions: @Composable () -> Unit = {
                     TaskActionBar {
-                        // On a phone the second action takes the line above the main one and the way back.
-                        if (position == shown.lastIndex && !secondaryBeside) {
-                            if (asking != null) {
-                                OutlinedButton(
-                                    onClick = { offersViewModel.decline(asking.second) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    enabled = !offers.applying,
-                                ) { Text(asking.first.decline) }
-                            } else if (secondary != null && page.next == null) {
-                                OutlinedButton(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text(secondary) }
-                            }
-                        }
                         StepPagerActions(
                             count = shown.size,
                             index = position,
@@ -279,12 +263,10 @@ internal fun MockResult(
                         ) { main ->
                             if (asking != null) {
                                 val (copy, offer) = asking
-                                if (secondaryBeside) {
-                                    OutlinedButton(
-                                        onClick = { offersViewModel.decline(offer) },
-                                        enabled = !offers.applying,
-                                    ) { Text(copy.decline) }
-                                }
+                                OutlinedButton(
+                                    onClick = { offersViewModel.decline(offer) },
+                                    enabled = !offers.applying,
+                                ) { Text(copy.decline) }
                                 Button(
                                     busy = offers.applying,
                                     onClick = { offersViewModel.accept(offer) },
@@ -295,7 +277,7 @@ internal fun MockResult(
                                     Text(stringResource(R.string.steps_continue))
                                 }
                             } else {
-                                if (secondaryBeside && secondary != null) OutlinedButton(onClick = onContinue) { Text(secondary) }
+                                if (secondary != null) OutlinedButton(onClick = onContinue) { Text(secondary) }
                                 MainAction(practice, navigator, onContinue, main)
                             }
                         }

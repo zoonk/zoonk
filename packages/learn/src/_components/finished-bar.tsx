@@ -35,9 +35,10 @@ export function FinishedBar({
         )
       }
     >
-      <BottomBarActions ask={ask}>
-        {next ? (
-          <>
+      <BottomBarActions
+        ask={ask}
+        secondary={
+          next && (
             <Button
               busy={isPending}
               className="min-w-0 flex-none px-5"
@@ -51,10 +52,13 @@ export function FinishedBar({
                 message: "Practice",
               })}
             </Button>
-            <EnterLink className={DETAIL_PRIMARY_CLASS} href={next.href} size="lg">
-              {next.label}
-            </EnterLink>
-          </>
+          )
+        }
+      >
+        {next ? (
+          <EnterLink className={DETAIL_PRIMARY_CLASS} href={next.href} size="lg">
+            {next.label}
+          </EnterLink>
         ) : (
           <EnterButton
             busy={isPending}

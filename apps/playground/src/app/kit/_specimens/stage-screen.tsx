@@ -48,9 +48,10 @@ export function StageScreen({
       <TaskFrame
         bar={
           <TaskActionBar>
-            <QuestionActions>
-              <QuestionBack disabled={current === 0} onClick={onBack} />
-              {shot.second && <QuestionSecondAction>{shot.second}</QuestionSecondAction>}
+            <QuestionActions
+              back={<QuestionBack disabled={current === 0} onClick={onBack} />}
+              secondary={shot.second && <QuestionSecondAction>{shot.second}</QuestionSecondAction>}
+            >
               <QuestionMainAction action={shot.finish ? "finish" : "continue"} onPress={onContinue}>
                 {shot.action}
               </QuestionMainAction>

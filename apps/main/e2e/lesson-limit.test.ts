@@ -21,7 +21,6 @@ async function expectUsedUp(page: Page) {
   ).toBeVisible();
 
   await expect(page.getByRole("link", { name: /^Subscribe/u })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Stop for today" })).toBeVisible();
 }
 
 test.describe("A free learner out of lessons", () => {
@@ -59,12 +58,13 @@ test.describe("A free learner out of lessons", () => {
     await pressThrough(
       page,
       () => page.getByRole("button", { name: /^Continue/u }).click({ timeout: 1000 }),
-      page.getByRole("button", { name: "Stop for today" }),
+      page.getByRole("button", { name: /^More options for/u }),
     );
 
     await expectUsedUp(page);
 
-    await page.getByRole("button", { name: "Stop for today" }).click();
+    await page.getByRole("button", { name: /^More options for/u }).click();
+    await page.getByRole("menuitem", { name: "Stop for today" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: "Done for now" })).toBeVisible();
 

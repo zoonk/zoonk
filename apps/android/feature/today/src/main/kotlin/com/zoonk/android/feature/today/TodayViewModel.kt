@@ -315,8 +315,13 @@ class TodayViewModel(
                     rebuildRetry.acted(pending)
                 }
 
-                is MutationResult.Failed -> rebuildRetry.send(started, pending.copy(phase = RebuildRetryPhase.Failed))
-                MutationResult.Obsolete -> rebuildRetry.acted(pending)
+                is MutationResult.Failed -> {
+                    rebuildRetry.send(started, pending.copy(phase = RebuildRetryPhase.Failed))
+                }
+
+                MutationResult.Obsolete -> {
+                    rebuildRetry.acted(pending)
+                }
             }
         }
     }

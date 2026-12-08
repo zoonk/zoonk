@@ -115,13 +115,19 @@ export function StudyBlockSkipItem({
 }
 
 /** The day's other way out of a task: the day ends here, and what's left waits on Today. */
-export function StopForTodayItem({ onSelect }: { onSelect: () => Promise<void> }) {
+export function StopForTodayItem({
+  disabled = false,
+  onSelect,
+}: {
+  disabled?: boolean;
+  onSelect: () => Promise<void>;
+}) {
   const t = useExtracted();
   const [pending, startTransition] = useTransition();
 
   return (
     <DropdownMenuItem
-      disabled={pending}
+      disabled={disabled || pending}
       onClick={() =>
         startTransition(async () => {
           await safeAsync(onSelect);
@@ -184,29 +190,39 @@ export function TaskStudyBlockSkipMenu({
   );
 }
 
+/** A step's own menu: its skip, and on Up next the day's stop once the day has begun. */
 export function NamedStudyBlockSkipMenu({
   block,
   onSelect,
+  onStop,
   row = false,
+  stopDisabled = false,
 }: {
   block: DayStep;
   onSelect: ((block: DayStep) => Promise<void>) | undefined;
+  onStop?: () => void;
   row?: boolean;
+  stopDisabled?: boolean;
 }) {
   const t = useExtracted();
   const title = useBlockTitle();
+  const skips = Boolean(block.skip && onSelect);
 
-  if (!block.skip || !onSelect) {
+  if (!skips && !onStop) {
     return null;
   }
 
   return (
     <TaskHeaderMenu label={t("More options for {title}", { title: title(block) })} row={row}>
-      <StudyBlockSkipItem
-        noun={getSkipNoun(block)}
-        onSelect={() => onSelect(block)}
-        putBack={block.skip === "putBack"}
-      />
+      {skips && onSelect && (
+        <StudyBlockSkipItem
+          noun={getSkipNoun(block)}
+          onSelect={() => onSelect(block)}
+          putBack={block.skip === "putBack"}
+        />
+      )}
+
+      {onStop && <StopForTodayItem disabled={stopDisabled} onSelect={async () => onStop()} />}
     </TaskHeaderMenu>
   );
 }

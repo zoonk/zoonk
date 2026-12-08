@@ -160,6 +160,7 @@ struct SentenceReplayButton: View {
     }
     .buttonStyle(.outline.icon)
     .controlSize(.large)
+    .containerValue(\.isBarReplay, true)
   }
 }
 

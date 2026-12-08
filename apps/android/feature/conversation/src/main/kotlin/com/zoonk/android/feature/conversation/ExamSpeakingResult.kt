@@ -20,23 +20,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.story.StoryOpening
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.WritingWait
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.api.models.ExamSpeakingFeedback
@@ -63,30 +57,6 @@ internal class TryAgain(
     val failed: Boolean,
     val writing: ContentWritingWait?,
 )
-
-/** Main's `TryCallAgain`: the next try is written when a call ends, so it usually opens at once. */
-@Composable
-private fun TryCallAgain(
-    again: TryAgain,
-    label: String,
-    hint: String,
-) {
-    val writing = again.writing
-    val running = writing?.generationId?.collectAsStateWithLifecycle()?.value
-    if (writing != null && running != null) {
-        WritingWait(writing, hint)
-        return
-    }
-    TextButton(busy = again.starting, onClick = again.onStart, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }) { Text(label) }
-    if (again.failed) {
-        Text(
-            stringResource(R.string.conversation_start_failed),
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
 
 /** Main's `ExamSpeakingResult`: the estimate per official criterion, then what to work on first. */
 @Composable
@@ -134,10 +104,8 @@ internal fun ExamSpeakingResult(
         wayOn = stringResource(if (nextTask != null) R.string.conversation_next_task else R.string.steps_continue),
         onWayOn = nextTask ?: actions.onContinue,
         ask = ask,
+        retry = actions.tryAgain,
     ) {
-        actions.tryAgain?.let {
-            TryCallAgain(it, stringResource(R.string.conversation_try_again), stringResource(R.string.speaking_opens_when_ready))
-        }
         if (graded.isNotEmpty()) {
             EveryCriterion(
                 graded.map { (criterion, grade) ->
@@ -431,10 +399,10 @@ internal fun SpeakingMockResult(
         wayOn = stringResource(R.string.steps_continue),
         onWayOn = actions.onContinue,
         ask = ask,
+        retry = actions.tryAgain,
+        retryLabel = R.string.conversation_try_another_mock,
+        retryHint = R.string.speaking_mock_opens,
     ) {
-        actions.tryAgain?.let {
-            TryCallAgain(it, stringResource(R.string.conversation_try_another_mock), stringResource(R.string.speaking_mock_opens))
-        }
         if (feedback != null && feedback.criteria.isNotEmpty()) {
             EveryCriterion(
                 feedback.criteria.map { CriterionDetail(mockCriterionName(it.criterion), null, it.evidence, it.tip) },

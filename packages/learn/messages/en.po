@@ -12967,12 +12967,6 @@ msgctxt "uPG65F"
 msgid "Saving your progress…"
 msgstr "Saving your progress…"
 
-#: src/session/next-stop-bar.tsx
-#: src/session/study-block-skip-menu.tsx
-msgctxt "E5P6Z8"
-msgid "Stop for today"
-msgstr "Stop for today"
-
 #: src/session/next-stop-steps.tsx
 #: src/wait/lesson-wait-status.tsx
 msgctxt "KPgx8T"
@@ -13330,6 +13324,11 @@ msgstr "Skip this writing for today"
 msgctxt "yqUuSv"
 msgid "Put back today"
 msgstr "Put back today"
+
+#: src/session/study-block-skip-menu.tsx
+msgctxt "E5P6Z8"
+msgid "Stop for today"
+msgstr "Stop for today"
 
 #. [readiness-summary] The learner’s readiness for the exam in the session summary.
 #: src/session/summary/day-screens.tsx

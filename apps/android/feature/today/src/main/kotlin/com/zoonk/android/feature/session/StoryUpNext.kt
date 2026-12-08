@@ -27,7 +27,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.NextStopState
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Stage
 import com.zoonk.android.ui.components.StageAlign
 import com.zoonk.android.ui.components.StageText
@@ -36,7 +35,6 @@ import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.reached
-import com.zoonk.android.ui.components.wrappingTaskAction
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.StudyBlock
 import kotlinx.datetime.LocalDate
@@ -70,7 +68,7 @@ internal fun StoryUpNext(
     val testChapter = queue.testOutChapterId ?: next.block.takeIf { it.canTestOut && it.chapterId != queue.finishedChapterId }?.chapterId
     val reviewStarts = rememberReviewStarts()
     val earlyReview = reviewStarts.isEarly(queue.goalId)
-    val canStop = steps.any { it.status == StudyBlock.Status.COMPLETED }
+    val stop = if (queue.completedBlocks > 0) ({ model.stop() }) else null
     val skip =
         studyBlockSkip(
             app,
@@ -82,25 +80,18 @@ internal fun StoryUpNext(
             stops = false,
             surface = BlockSkipSurface.NextStop,
         )
+    val busy = move.busy || skip.busy
 
     SessionMoveEffects(model.mover, onLeave)
 
     TaskScaffold(
         onClose = end.onClose,
         title = { StoryDots(end) },
-        actions = { TaskBlockMenu(skip, step = step) },
+        actions = { TaskBlockMenu(skip.copy(busy = busy, stop = stop), step = step) },
         note = move.failed?.let { failed -> { SessionMoveFailure(failed) } },
         bottomBar = {
             TaskActionBar {
                 TaskActions(back = end.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
-                    if (canStop) {
-                        StopForTodayButton(
-                            busy = move.pending == SessionStep.Stop,
-                            onClick = model::stop,
-                            enabled = !move.busy,
-                            hasBack = end.back != null,
-                        )
-                    }
                     if (limit != null) {
                         HeldSubscribe(navigator, main)
                     } else {
@@ -111,7 +102,7 @@ internal fun StoryUpNext(
                                 model.start(queue.localDate, next.block)
                             },
                             modifier = main,
-                            enabled = !move.busy,
+                            enabled = !busy,
                         ) {
                             Text(
                                 stringResource(
@@ -167,19 +158,4 @@ private class StoryUpNextViewModel(
     ) = mover.continueWith { opener.startShownBlock(sessionId, shownDate, block) }
 
     fun stop() = mover.stop(sessionId)
-}
-
-@Composable
-internal fun StopForTodayButton(
-    onClick: () -> Unit,
-    busy: Boolean,
-    enabled: Boolean,
-    hasBack: Boolean,
-) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = if (hasBack) Modifier.wrappingTaskAction() else Modifier,
-        busy = busy,
-        enabled = enabled,
-    ) { Text(stringResource(R.string.session_next_stop)) }
 }

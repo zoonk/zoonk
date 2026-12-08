@@ -132,6 +132,7 @@ import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -771,7 +772,7 @@ private fun PlainResultPage(
                 note = page.doneNote,
                 bottomBar = {
                     TaskActionBar {
-                        TaskActions { width ->
+                        TaskActions(back = { StepBackButton(onClick = {}, enabled = false) }) { width ->
                             if (answers.isNotEmpty() && !taskAsideBeside()) {
                                 OutlinedButton(onClick = { reviewing = true }) { Text(stringResource(R.string.checkpoint_answers_button)) }
                             }

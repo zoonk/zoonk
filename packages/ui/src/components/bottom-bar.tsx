@@ -113,19 +113,27 @@ function BottomBar({
 }
 
 /**
- * A row of the bar's buttons, 8px apart, the main action last: on a phone each fills the line it has
- * alone and the main action (the one Enter presses) takes what a line it shares has left
- * (`bar-actions`); on a computer they keep their own width at the row's end.
+ * On phones with an icon control, `secondary` actions take full-width lines above the main row.
+ * Back is rendered in each position so the visible controls follow the same order in the DOM.
  *
  * `ask` is the buddy's button, which every bar seats after the main action, at the row's end, even
  * when it's the only thing in the bar.
  */
 function BottomBarActions({
   ask,
+  back,
   children,
   className,
+  secondary,
+  stackSecondary,
   ...props
-}: React.ComponentProps<"div"> & { ask?: React.ReactNode }) {
+}: React.ComponentProps<"div"> & {
+  ask?: React.ReactNode;
+  back?: React.ReactNode;
+  secondary?: React.ReactNode;
+  /** Stack the secondary actions on a phone even when the main row has no icon. */
+  stackSecondary?: boolean;
+}) {
   return (
     <div
       className={cn(
@@ -134,8 +142,24 @@ function BottomBarActions({
         className,
       )}
       data-slot="bottom-bar-actions"
+      data-stack-secondary={stackSecondary || undefined}
       {...props}
     >
+      {back && (
+        <div className="contents max-lg:hidden" data-slot="bottom-bar-back">
+          {back}
+        </div>
+      )}
+      {secondary && (
+        <div className="contents" data-slot="bottom-bar-secondary">
+          {secondary}
+        </div>
+      )}
+      {back && (
+        <div className="contents lg:hidden" data-slot="bottom-bar-back">
+          {back}
+        </div>
+      )}
       {children}
       {ask && (
         <div className="contents" data-slot="bottom-bar-ask">

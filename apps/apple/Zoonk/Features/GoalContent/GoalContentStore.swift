@@ -79,6 +79,14 @@ struct GoalChapter: Decodable, Equatable, Sendable {
   let skills: [Skill]
   let summaries: [Summary]
   let testOut: TestOut
+
+  func nextPlannedLesson(after lessonID: String) -> Lesson? {
+    guard let index = lessons.firstIndex(where: { $0.lessonId == lessonID }),
+      lessons[index].plan != .notPlanned
+    else { return nil }
+
+    return lessons.dropFirst(index + 1).first { $0.plan == .planned && $0.state != .done }
+  }
 }
 
 enum AreaPracticeOutcome: Equatable, Sendable {

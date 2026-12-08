@@ -3,8 +3,6 @@ package com.zoonk.android.feature.conversation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -186,28 +184,18 @@ private fun DroppedActions(
         }
 
         DroppedRetry.Takeover -> {
-            CrowdedActions { fill ->
-                OutlinedButton(onClick = actions.onEnd, modifier = fill) { Text(end) }
-                Button(onClick = actions.onTakeover, modifier = fill) { Text(stringResource(R.string.conversation_take_over)) }
+            TaskActions { main ->
+                OutlinedButton(onClick = actions.onEnd) { Text(end) }
+                Button(onClick = actions.onTakeover, modifier = main) { Text(stringResource(R.string.conversation_take_over)) }
             }
         }
 
         DroppedRetry.Microphone -> {
-            CrowdedActions { fill ->
-                OutlinedButton(onClick = actions.onEnd, modifier = fill) { Text(end) }
-                OutlinedButton(onClick = actions.onRetry, modifier = fill) { Text(stringResource(R.string.conversation_try_again)) }
-                Button(onClick = actions.onTypeInstead, modifier = fill) { Text(stringResource(R.string.conversation_type_instead)) }
+            TaskActions { main ->
+                OutlinedButton(onClick = actions.onEnd) { Text(end) }
+                OutlinedButton(onClick = actions.onRetry) { Text(stringResource(R.string.conversation_try_again)) }
+                Button(onClick = actions.onTypeInstead, modifier = main) { Text(stringResource(R.string.conversation_type_instead)) }
             }
         }
-    }
-}
-
-/** Three actions, or a long label, don't fit a phone's row: they stack. */
-@Composable
-private fun CrowdedActions(content: @Composable (Modifier) -> Unit) {
-    if (LocalWideBar.current) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content(Modifier) }
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { content(Modifier.fillMaxWidth()) }
     }
 }

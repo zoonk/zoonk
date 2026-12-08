@@ -131,6 +131,15 @@ class LessonEndScreenshots {
     fun phoneGuest() = capture("lessonend-guest-phone", SIGNED_IN, LessonEnding(guest = true, fit = FIT))
 
     @Test
+    @Config(qualifiers = PHONE)
+    fun phoneSignedInActions() =
+        capture("lessonend-signed-in-actions-phone", SIGNED_IN, LessonEnding(nextLessonId = NEXT_LESSON), showActions = true)
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun phoneGuestActions() = capture("lessonend-guest-actions-phone", SIGNED_IN, LessonEnding(guest = true, fit = FIT), showActions = true)
+
+    @Test
     @Config(qualifiers = TABLET)
     fun tabletSignedIn() = capture("lessonend-signed-in-tablet", SIGNED_IN, LessonEnding(nextLessonId = NEXT_LESSON))
 
@@ -397,6 +406,7 @@ class LessonEndScreenshots {
         moreContrast: Boolean = false,
         checkTestOut: Boolean = false,
         following: List<String> = emptyList(),
+        showActions: Boolean = false,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -445,9 +455,9 @@ class LessonEndScreenshots {
         if (fold) compose.unfoldBook(folds) else compose.waitForIdle()
         compose.mainClock.advanceTimeBy(10_000)
         compose.waitForIdle()
-        if (checkTestOut || json == LEVEL_CHECK || json == PLAN_REVEAL) {
+        if (checkTestOut || showActions || json == LEVEL_CHECK || json == PLAN_REVEAL) {
             val beats = ApiJson.decodeFromString(LibraryLessonCompletion.serializer(), json).storyBeats(LESSON_ID, 2, 3)
-            repeat(if (checkTestOut) beats.lastIndex else beats.size) {
+            repeat(if (checkTestOut || (showActions && !ending.guest)) beats.lastIndex else beats.size) {
                 compose.onNodeWithText(appString(R.string.player_action_continue)).tapForRender()
             }
         }

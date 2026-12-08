@@ -2,7 +2,11 @@
 
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { QuestionDontKnow, QuestionMainAction } from "../../_components/question-actions";
+import {
+  QuestionActions,
+  QuestionDontKnow,
+  QuestionMainAction,
+} from "../../_components/question-actions";
 import { QuestionTitle } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { type ListeningQuestions } from "../../listening/listening-stimulus";
@@ -279,15 +283,20 @@ function getMainAction({
   };
 }
 
-export function BlockQuestionActions(props: BlockActionsProps) {
+export function BlockQuestionActions({
+  ask,
+  ...props
+}: BlockActionsProps & { ask?: React.ReactNode }) {
   const t = useExtracted();
 
   if (props.blockDrill.stage === "idea") {
     return (
-      <>
-        <DrillLessonLink drill={props.blockDrill.drill} lessonHref={props.lessonHref} />
+      <QuestionActions
+        ask={ask}
+        secondary={<DrillLessonLink drill={props.blockDrill.drill} lessonHref={props.lessonHref} />}
+      >
         <DrillStartButton onStart={props.blockDrill.start} />
-      </>
+      </QuestionActions>
     );
   }
 
@@ -304,18 +313,22 @@ export function BlockQuestionActions(props: BlockActionsProps) {
     Boolean(props.question.key);
 
   return (
-    <>
-      {asking && notSureFits && (
-        <QuestionDontKnow
-          busy={checking && phase.sender === "notSure"}
-          disabled={checking}
-          onPress={() => void props.run.submit(NOT_SURE, { sender: "notSure" })}
-        >
-          {noGuessing && t("I'm not sure")}
-        </QuestionDontKnow>
-      )}
-
+    <QuestionActions
+      ask={ask}
+      secondary={
+        asking &&
+        notSureFits && (
+          <QuestionDontKnow
+            busy={checking && phase.sender === "notSure"}
+            disabled={checking}
+            onPress={() => void props.run.submit(NOT_SURE, { sender: "notSure" })}
+          >
+            {noGuessing && t("I'm not sure")}
+          </QuestionDontKnow>
+        )
+      }
+    >
       <QuestionMainAction {...getMainAction(props)} />
-    </>
+    </QuestionActions>
   );
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { atViewport } from "../_test-utils/browser-viewport";
 import { buildAdapters, renderLessonPlayer, startedRun } from "../_test-utils/render-lesson-player";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
@@ -23,22 +24,37 @@ async function finishLesson() {
 }
 
 describe("a lesson's end", () => {
-  it("offers the chapter's next lesson after a first completion", async () => {
-    const lesson = buildLesson([teachingStep("check")]);
+  it("gives the next lesson the main row on a phone after a first completion", async () => {
+    await atViewport({ height: 844, width: 390 }, async () => {
+      const lesson = buildLesson([teachingStep("check")]);
 
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, { startLesson: async () => startedRun({ replay: false }) }),
-      lesson,
-      routes: ROUTES,
+      renderLessonPlayer({
+        adapters: buildAdapters(lesson, { startLesson: async () => startedRun({ replay: false }) }),
+        lesson,
+        routes: ROUTES,
+      });
+
+      await finishLesson();
+
+      const next = page.getByRole("link", { name: /^Next lesson/u });
+      const chapter = page.getByRole("link", { name: "Back to chapter" });
+      const back = page.getByRole("button", { name: "Previous screen" });
+
+      await expect.element(next).toHaveAttribute("href", "/learn/next");
+      await expect.element(chapter).toBeVisible();
+
+      const chapterBox = chapter.element().getBoundingClientRect();
+      const backBox = back.element().getBoundingClientRect();
+      const nextBox = next.element().getBoundingClientRect();
+
+      expect(chapterBox.bottom).toBeLessThan(backBox.top);
+      expect(backBox.top).toBe(nextBox.top);
+      expect(chapterBox.right).toBeCloseTo(nextBox.right);
+
+      expect(chapter.element().compareDocumentPosition(back.element())).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
     });
-
-    await finishLesson();
-
-    await expect
-      .element(page.getByRole("link", { name: /^Next lesson/u }))
-      .toHaveAttribute("href", "/learn/next");
-
-    await expect.element(page.getByRole("link", { name: "Back to chapter" })).toBeVisible();
   });
 
   it("ends a replay with one Continue back where it was opened", async () => {

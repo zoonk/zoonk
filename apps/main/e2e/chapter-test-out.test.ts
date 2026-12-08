@@ -219,6 +219,7 @@ test.describe("A chapter's test", () => {
 
     await expect(page.getByText("Your plan skips 1 lesson you already know.")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeVisible();
+    await expect(page.getByRole("button", { exact: true, name: "Back" })).toHaveCount(0);
 
     // Sending the answers reads the page again, and the result still tells what the test earned.
     const wayOn = page.getByRole("link", { name: /^Continue/u });

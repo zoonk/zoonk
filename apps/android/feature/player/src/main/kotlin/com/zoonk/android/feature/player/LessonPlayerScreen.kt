@@ -175,12 +175,10 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.VerdictExplainSheet
-import com.zoonk.android.ui.components.isRoomyBar
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.components.revealPage
 import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.scaffold.BAR_GAP
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.SpreadScreen
@@ -1050,35 +1048,24 @@ private fun ActionBar(
     val step = screen.step
     val records = primary.label == PrimaryLabel.Check && !primary.busy && recordsInBar(step, state, actions)
 
-    // Main's `BackWithSecondAction`: "I don't know yet", or Update on a screen the app can't show, beside the way back where
-    // the bar has room, and otherwise on the line above at the bar's full width.
-    val second: (@Composable (Modifier) -> Unit)? =
-        when {
-            dontKnow -> { modifier -> NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, modifier, dontKnowYet = true) }
-            step?.isUnsupported == true -> { modifier -> UpdateAppButton(modifier) }
-            else -> null
-        }
-
-    BoxWithConstraints {
-        val beside = isRoomyBar(maxWidth)
-        Column(verticalArrangement = Arrangement.spacedBy(BAR_GAP)) {
-            if (second != null && !beside) second(Modifier.fillMaxWidth())
-            // The bar's sound and Record take P and Enter from the frame while they show.
-            CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
-                TaskActions(back, ask = ask) { width ->
-                    if (second != null && beside) second(Modifier)
-                    if (step != null && prompt != null) PromptAudioBarButton(step, state, actions, prompt)
-                    if (records && step != null) {
-                        SpokenRecordAction(step, actions, width.focusRequester(primaryFocus))
-                    } else {
-                        Button(
-                            busy = primary.busy,
-                            onClick = onPrimary,
-                            modifier = width.focusRequester(primaryFocus),
-                            enabled = primary.enabled,
-                        ) { Text(stringResource(primary.label.text())) }
-                    }
-                }
+    // The bar's sound and Record take P and Enter from the frame while they show.
+    CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
+        TaskActions(back, ask = ask) { width ->
+            if (dontKnow) {
+                NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)
+            } else if (step?.isUnsupported == true) {
+                UpdateAppButton(Modifier)
+            }
+            if (step != null && prompt != null) PromptAudioBarButton(step, state, actions, prompt)
+            if (records && step != null) {
+                SpokenRecordAction(step, actions, width.focusRequester(primaryFocus))
+            } else {
+                Button(
+                    busy = primary.busy,
+                    onClick = onPrimary,
+                    modifier = width.focusRequester(primaryFocus),
+                    enabled = primary.enabled,
+                ) { Text(stringResource(primary.label.text())) }
             }
         }
     }

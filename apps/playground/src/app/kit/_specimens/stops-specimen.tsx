@@ -110,7 +110,6 @@ function Next({
   );
 }
 
-const SECOND = "Stop for today";
 const LESSON_NEXT = 2;
 const REVIEW_NEXT = 3;
 const LAST_NEXT = 4;
@@ -119,14 +118,9 @@ const STUDIED = 4;
 const EARNED = 7;
 
 const SHOTS: Readonly<Record<string, StageShot>> = {
-  failed: {
-    action: "Try again",
-    align: "start",
-    body: <Next next={LESSON_NEXT} state="failed" />,
-    second: SECOND,
-  },
-  first: { action: "Start", align: "start", body: <Next next={0} />, second: SECOND },
-  last: { action: "Start", align: "start", body: <Next next={LAST_NEXT} />, second: SECOND },
+  failed: { action: "Try again", align: "start", body: <Next next={LESSON_NEXT} state="failed" /> },
+  first: { action: "Start", align: "start", body: <Next next={0} /> },
+  last: { action: "Start", align: "start", body: <Next next={LAST_NEXT} /> },
   later: {
     align: "start",
     body: (
@@ -145,20 +139,10 @@ const SHOTS: Readonly<Record<string, StageShot>> = {
     ),
     finish: true,
   },
-  lesson: { action: "Start", align: "start", body: <Next next={LESSON_NEXT} />, second: SECOND },
-  locked: {
-    action: "Subscribe",
-    align: "start",
-    body: <Next next={LESSON_NEXT} state="locked" />,
-    second: SECOND,
-  },
-  many: {
-    action: "Start",
-    align: "start",
-    body: <Next kinds={MANY_KINDS} next={MANY_NEXT} />,
-    second: SECOND,
-  },
-  review: { action: "Start", align: "start", body: <Next next={REVIEW_NEXT} />, second: SECOND },
+  lesson: { action: "Start", align: "start", body: <Next next={LESSON_NEXT} /> },
+  locked: { action: "Subscribe", align: "start", body: <Next next={LESSON_NEXT} state="locked" /> },
+  many: { action: "Start", align: "start", body: <Next kinds={MANY_KINDS} next={MANY_NEXT} /> },
+  review: { action: "Start", align: "start", body: <Next next={REVIEW_NEXT} /> },
   stopped: {
     align: "start",
     body: (
@@ -180,7 +164,6 @@ const SHOTS: Readonly<Record<string, StageShot>> = {
     action: "Review now",
     align: "start",
     body: <Next next={LESSON_NEXT} state="waiting" />,
-    second: SECOND,
   },
 };
 
@@ -193,7 +176,7 @@ function Live() {
       current={1}
       key={next}
       onContinue={() => setNext(next === KINDS.length - 1 ? 1 : next + 1)}
-      shot={{ action: "Start", align: "start", body: <Next arrives next={next} />, second: SECOND }}
+      shot={{ action: "Start", align: "start", body: <Next arrives next={next} /> }}
       total={2}
     />
   );

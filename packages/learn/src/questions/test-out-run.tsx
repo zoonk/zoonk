@@ -147,14 +147,14 @@ function TestOutResult({
         <Steps
           after={page.after}
           exitHref={closeHref}
-          finalAction={
-            <>
-              {changeId && undo !== "done" && (
-                <UndoButton failed={undo === "failed"} onUndo={runUndo} pending={isPending} />
-              )}
-              {page.next ?? wayOn}
-            </>
+          finalAction={page.next ?? wayOn}
+          finalSecondAction={
+            changeId &&
+            undo !== "done" && (
+              <UndoButton failed={undo === "failed"} onUndo={runUndo} pending={isPending} />
+            )
           }
+          hideBack
           items={[
             { content: <ResultStep outcome={outcome} undone={undo === "done"} />, id: "result" },
           ]}
