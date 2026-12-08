@@ -3,8 +3,6 @@ import XCTest
 @testable import Zoonk
 
 final class ScheduleTimeTests: XCTestCase {
-  private typealias Line = ScheduleTime.Line
-
   private func everything(_ minutes: Int) -> TimeToCover.Suggested {
     .init(kind: .everything, minutes: minutes, split: nil)
   }
@@ -26,22 +24,32 @@ final class ScheduleTimeTests: XCTestCase {
 
   private var passed: TimeToCover { found(suggested: nil, pastDate: true) }
 
-  private func line(found: TimeToCover?, minutes: Int? = 35) -> Line {
-    ScheduleTime.line(
-      advice: nil, askFailed: false, dated: true, findFailed: false, found: found, hasDays: true,
-      minutes: minutes)
-  }
-
   private func shown(
     first: TimeToCover?,
     found: TimeToCover?,
     picked: Int? = nil,
-    settled: Bool = false,
     startsOnRecommended: Bool = false
-  ) -> Int? {
+  ) -> Int {
     ScheduleTime.shownMinutes(
       fallback: 60, startsOnRecommended: startsOnRecommended, first: first, found: found,
-      picked: picked, settled: settled)
+      picked: picked)
+  }
+
+  private func waits(
+    first: TimeToCover? = TimeToCover(
+      fittingDate: nil, pastDate: false, readingNotice: false, ready: true,
+      suggested: .init(kind: .everything, minutes: 35, split: nil), targetDate: "2028-10-29",
+      targetDateNamedMonth: false),
+    found: TimeToCover? = nil, picked: Int? = nil, failed: Bool = false, follows: Bool = true,
+    startsOnRecommended: Bool = false
+  ) -> Bool {
+    ScheduleTime.waitsForSuggestion(
+      startsOnRecommended: startsOnRecommended, failed: failed, first: first, follows: follows,
+      found: found, picked: picked)
+  }
+
+  func testShowsTheScreensOwnTimeUntilThePlansFirstAnswerSoTheresAlwaysATimeToSave() {
+    XCTAssertEqual(shown(first: nil, found: nil), 60)
   }
 
   func testAShorterDayOpensOnTheRecommendedTimeUntilTheLearnerPicksOne() {
@@ -52,13 +60,7 @@ final class ScheduleTimeTests: XCTestCase {
     XCTAssertEqual(
       ScheduleTime.pickedMinutes(
         startsOnRecommended: true, first: found(), found: found(), minutes: 35), 35)
-    XCTAssertFalse(
-      ScheduleTime.waitsForSuggestion(
-        startsOnRecommended: true, failed: false, first: found(), found: nil, picked: nil))
-  }
-
-  func testShowsNoTimeWhileTheFirstTimeADatedGoalNeedsIsWorkedOut() {
-    XCTAssertNil(shown(first: nil, found: nil))
+    XCTAssertFalse(waits(startsOnRecommended: true))
   }
 
   func testStartsOnTheSuggestionAndFollowsItAsTheDaysChange() {
@@ -81,7 +83,6 @@ final class ScheduleTimeTests: XCTestCase {
 
   func testFallsBackToTheScreensOwnTimeWhenNoSuggestionComes() {
     XCTAssertEqual(shown(first: passed, found: passed), 60)
-    XCTAssertEqual(shown(first: nil, found: nil, settled: true), 60)
   }
 
   func testPickingTheSuggestionBackFollowsItAgain() {
@@ -99,50 +100,23 @@ final class ScheduleTimeTests: XCTestCase {
         startsOnRecommended: false, first: noSuggestion, found: found(), minutes: 35), 35)
   }
 
-  func testWaitsForTheNewDaysSuggestionUnlessTheLearnerPickedATime() {
-    let first = everythingAt(35)
-
-    XCTAssertTrue(
-      ScheduleTime.waitsForSuggestion(
-        startsOnRecommended: false, failed: false, first: first, found: nil, picked: nil))
-    XCTAssertFalse(
-      ScheduleTime.waitsForSuggestion(
-        startsOnRecommended: false, failed: false, first: first, found: nil, picked: 60))
-    XCTAssertFalse(
-      ScheduleTime.waitsForSuggestion(
-        startsOnRecommended: false, failed: true, first: first, found: nil, picked: nil))
-    XCTAssertFalse(
-      ScheduleTime.waitsForSuggestion(
-        startsOnRecommended: false, failed: false, first: first, found: first, picked: nil))
-    XCTAssertFalse(
-      ScheduleTime.waitsForSuggestion(
-        startsOnRecommended: false, failed: false, first: found(suggested: nil), found: nil,
-        picked: nil))
+  func testMarksTheTimeWhileTheSuggestionShownIsStillTheOneForTheDaysBefore() {
+    XCTAssertTrue(waits())
   }
 
-  func testWaitsToSaveWhileTheScreenWorksOutATimeTheLearnerDidntPick() {
-    XCTAssertTrue(ScheduleTime.waitsToSave(line: .asking, picked: nil))
-    XCTAssertTrue(ScheduleTime.waitsToSave(line: .working, picked: nil))
-    XCTAssertFalse(ScheduleTime.waitsToSave(line: .asking, picked: 830))
-    XCTAssertFalse(ScheduleTime.waitsToSave(line: .suggests(everything(35)), picked: nil))
-    XCTAssertFalse(ScheduleTime.waitsToSave(line: .findFailed, picked: nil))
+  func testMarksTheScreensOwnTimeUntilThePlansFirstAnswerWhereTheSuggestionWillTakeItsPlace() {
+    XCTAssertTrue(waits(first: nil))
+    XCTAssertFalse(waits(first: nil, follows: false))
   }
 
-  func testContinueWaitsWhileNewDaysSuggestionIsWorkedOutUnlessTheLearnerPickedATime() {
-    let first = everythingAt(35)
-    let minutes = shown(first: first, found: first)
-    let pending = line(found: nil, minutes: minutes)
+  func testGoesOnWithThePlansAnswerForTheDaysShownOrTheLearnersOwnTime() {
+    XCTAssertFalse(waits(found: everythingAt(50)))
+    XCTAssertFalse(waits(picked: 35))
+  }
 
-    XCTAssertEqual(minutes, 35, "the old suggestion stays on screen")
-    XCTAssertFalse(
-      ScheduleTime.canContinue(hasDays: true, minutes: minutes, line: pending, picked: nil))
-    XCTAssertTrue(
-      ScheduleTime.canContinue(
-        hasDays: true, minutes: 60, line: line(found: nil, minutes: 60), picked: 60))
-    XCTAssertTrue(
-      ScheduleTime.canContinue(hasDays: true, minutes: 35, line: line(found: first), picked: nil))
-    XCTAssertFalse(
-      ScheduleTime.canContinue(hasDays: false, minutes: 35, line: .noDays, picked: 35))
+  func testNeverWaitsForAnAnswerThatIsntComingOrOnATimeThatDoesntFollowOne() {
+    XCTAssertFalse(waits(failed: true))
+    XCTAssertFalse(waits(first: passed))
   }
 
   func testAsksAboutAWeekendTimeOfItsOwnOnlyWhereItDiffers() {

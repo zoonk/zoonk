@@ -11,7 +11,7 @@ import { Suspense } from "react";
 import { StartClient } from "./start-client";
 import { DRAFT_PARAM, START_AGAIN_PARAM } from "./start-params";
 import { StartSkeleton } from "./start-skeleton";
-import { loadStartView } from "./start-view";
+import { findGoalInSetup, loadStartView } from "./start-view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -37,6 +37,13 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
 
   if (draft?.goalId) {
     redirect({ href: `/start/${draft.goalId}`, locale: language });
+  }
+
+  // A guest can't start another goal, so their goal still being set up is what this page means.
+  const setup = needsAccount ? await findGoalInSetup() : null;
+
+  if (setup) {
+    redirect({ href: `/start/${setup}`, locale: language });
   }
 
   const plan = readParam(query[PLAN_PARAM]);

@@ -3,10 +3,10 @@
 import { useRouter } from "@/i18n/navigation";
 import { toDayBlockRef } from "@zoonk/core/sessions/day-block";
 import {
+  type DayStepOpen,
   type DayStepOpenerProps,
   DayStepOpenerProvider,
 } from "@zoonk/learn/session/day-step-opener";
-import { type DayStep } from "@zoonk/learn/session/session-types";
 import { createContext, use } from "react";
 import { getStudyLessonHref } from "./lesson-opening";
 import { answerHere, openingHere } from "./tap-answer";
@@ -24,26 +24,32 @@ function OpenDayStep({ beforeOpen, children, day, goalId, refresh }: DayStepOpen
     refresh,
   });
 
-  const open = async (step: DayStep): Promise<boolean> => {
+  const open: DayStepOpen = async (step) => {
     const ready = await answerHere(beforeOpen(), openingHere(userId));
 
-    if (typeof ready === "string" || !ready.answer) {
-      return ready === "left";
+    if (ready === "left") {
+      return "left";
+    }
+
+    if (ready === "failed" || !ready.answer) {
+      return "saveFailed";
     }
 
     const href = getStudyLessonHref({ block: step, goalId, session: day });
 
     if (href) {
       router.push(href);
-      return true;
+      return "opened";
     }
 
-    return taps.open({
+    const opened = await taps.open({
       blockId: "id" in step ? step.id : null,
       position: step.position,
       ref: toDayBlockRef(step),
       screen: step.screen,
     });
+
+    return opened ? "opened" : "openFailed";
   };
 
   return children(open);

@@ -76,7 +76,10 @@ export function OnboardingPageBar({
                 bar.onClose?.();
                 return null;
               }}
+              busy={bar.leave?.busy}
+              disabled={bar.leave?.disabled}
               href={backHref}
+              onPress={bar.leave?.onPress}
               toApp
             />
           )}

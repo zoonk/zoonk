@@ -205,7 +205,7 @@ private fun SuggestedTimeCard(
                     }
                     SuggestionMenu { done ->
                         if (!page.isExam && !dateless && !asked) {
-                            SuggestionMenuItem(stringResource(moveDateLabel(page)), done, ::askDate)
+                            SuggestionMenuItem(stringResource(moveDateLabel(page.subjectsTakenOut)), done, ::askDate)
                         }
                         if (canChooseFocus(plan)) {
                             SuggestionMenuItem(stringResource(R.string.plan_choose_focus), done) {

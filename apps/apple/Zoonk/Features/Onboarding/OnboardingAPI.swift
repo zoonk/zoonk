@@ -36,6 +36,9 @@ enum OnboardingError: Error, Equatable, Sendable {
   /// A schedule shorter than the goals typed together need, at least 5 minutes each
   /// (`DAY_TOO_SHORT`): `minutes` is the least the day takes.
   case dayTooShort(minutes: Int, goals: Int)
+  /// The server didn't take a setup answer, such as an About you answer with memory off, so it's
+  /// asked again (`UNPROCESSABLE_ENTITY`, `MEMORY_OFF`, `CONSENT_REQUIRED`).
+  case refused
   /// Research already read this upload for an earlier ask, so it needs a different one
   /// (`UPLOAD_ALREADY_READ`).
   case alreadyRead
@@ -111,13 +114,24 @@ struct MaterialInput: Encodable, Sendable {
 }
 
 /// A goal the learner typed but hasn't confirmed, kept to continue after leaving.
-struct OnboardingResume: Equatable, Sendable {
+struct OnboardingResume: Decodable, Equatable, Sendable {
   struct Draft: Decodable, Equatable, Sendable {
     let draftId: String
     let prompt: String
   }
 
   let draft: Draft?
+  let goalID: String?
+
+  init(from decoder: Decoder) throws {
+    let resume = try ResumeBody(from: decoder).resume
+    if let resume, resume.kind == "draft", let id = resume.draftId, let prompt = resume.prompt {
+      draft = Draft(draftId: id, prompt: prompt)
+    } else {
+      draft = nil
+    }
+    goalID = resume?.kind == "goal" ? resume?.goalId : nil
+  }
 }
 
 private struct DayTooShortBody: Decodable {
@@ -139,6 +153,7 @@ private struct ResumeBody: Decodable {
     let kind: String
     let draftId: String?
     let prompt: String?
+    let goalId: String?
   }
 
   let resume: Resume?
@@ -427,15 +442,7 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      let body: ResumeBody = try PracticeJSON.recode(try response.body.json)
-
-      guard let resume = body.resume, resume.kind == "draft", let draftId = resume.draftId,
-        let prompt = resume.prompt
-      else {
-        return OnboardingResume(draft: nil)
-      }
-
-      return OnboardingResume(draft: .init(draftId: draftId, prompt: prompt))
+      return try PracticeJSON.recode(try response.body.json)
     case .unauthorized:
       throw APIError.unauthorized
     default:
@@ -562,7 +569,7 @@ struct OnboardingAPI: Sendable {
       let refusal: DayTooShortBody = try PracticeJSON.recode(try response.body.json)
 
       guard refusal.error.code == "DAY_TOO_SHORT", let details = refusal.error.details else {
-        throw APIError.unavailable
+        throw OnboardingError.refused
       }
 
       throw OnboardingError.dayTooShort(minutes: details.minutes, goals: details.goals)
@@ -570,6 +577,8 @@ struct OnboardingAPI: Sendable {
       throw APIError.unauthorized
     case .notFound:
       throw APIError.notFound
+    case .undocumented(statusCode: 409, _):
+      throw OnboardingError.refused
     default:
       throw APIError.unavailable
     }

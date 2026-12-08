@@ -16,9 +16,8 @@ import {
   OnboardingScreenProvider,
   useOnboardingHost,
   useOnboardingScreen,
-  useOnboardingSection,
 } from "./onboarding-host";
-import { OnboardingScreenPage, OnboardingSectionFrame } from "./onboarding-page";
+import { OnboardingScreenPage, OnboardingSectionPage } from "./onboarding-page";
 import { useOnboardingRail } from "./onboarding-rail";
 import { OnboardingTaskScreen } from "./onboarding-task";
 import { PlanStartNotice, usePlanStartFailure } from "./steps/plan-start-notice";
@@ -42,21 +41,11 @@ export function OnboardingFrame({
 }) {
   const host = useOnboardingHost();
 
-  if (host?.kind === "page" || host?.kind === "task") {
+  if (host) {
     return (
       <OnboardingScreenProvider value={{ bar, failure, notice }}>
         {children}
       </OnboardingScreenProvider>
-    );
-  }
-
-  if (host?.kind === "section") {
-    return (
-      <OnboardingSectionFrame bar={bar} header={host.header} notice={notice}>
-        <OnboardingScreenProvider value={{ bar, failure, notice: null }}>
-          {children}
-        </OnboardingScreenProvider>
-      </OnboardingSectionFrame>
     );
   }
 
@@ -121,14 +110,20 @@ export function OnboardingColumn({
 
   if (host?.kind === "section") {
     return (
-      <section
-        className={cn("flex w-full flex-col gap-6", className)}
-        data-slot="onboarding-column"
-        {...props}
+      <OnboardingSectionPage
+        bottomBar={host.leads ? bar : undefined}
+        header={host.header}
+        rail={rail === undefined ? flowRail : rail}
       >
-        {children}
-        {bar}
-      </section>
+        <section
+          className={cn("flex w-full flex-col gap-6", className)}
+          data-slot="onboarding-column"
+          {...props}
+        >
+          {children}
+          {!host.leads && bar}
+        </section>
+      </OnboardingSectionPage>
     );
   }
 
@@ -148,9 +143,9 @@ export function OnboardingColumn({
 }
 
 export function OnboardingTitle({ children, className, ...props }: React.ComponentProps<"h1">) {
-  const section = useOnboardingSection();
+  const host = useOnboardingHost();
 
-  if (section) {
+  if (host?.kind === "section" && !host.leads) {
     return (
       <h2
         className={cn("text-xl leading-snug font-semibold outline-none", className)}
@@ -256,6 +251,18 @@ export function OnboardingActions({ children, ...props }: ActionsProps) {
   );
 }
 
+/**
+ * The next screen's actions sit where the last one's were, so a double tap's second tap would press
+ * the next screen's button. Only taps that come as a double tap are dropped: keyboard, assistive and
+ * one-at-a-time presses always count.
+ */
+function ignoreRepeatTap(event: React.MouseEvent) {
+  if (event.detail > 1) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+
 /** `OnboardingActions` around a row of the screen's own, such as a question's. */
 export function OnboardingBottomBar({ children, failed = false, note }: ActionsProps) {
   const { failure } = useOnboardingScreen();
@@ -265,6 +272,7 @@ export function OnboardingBottomBar({ children, failed = false, note }: ActionsP
 
   return (
     <Bar
+      onClickCapture={ignoreRepeatTap}
       note={
         said && (
           <div className="flex flex-col gap-2">

@@ -56,7 +56,7 @@ import java.util.Locale
  */
 @Composable
 internal fun PlanScheduleSection(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     drafts: EditorDrafts,
     modifier: Modifier = Modifier,
@@ -77,14 +77,14 @@ internal fun PlanScheduleSection(
             WeekendMinutes(edits, shape, page.plan.schedule.dailyTimes, weekendOn, onWeekendOn = { drafts.weekendOn = it })
         }
         if (edits.hasFailed(PlanPart.Schedule) || edits.hasFailed(PlanPart.Date)) SaveFailedText()
-        if (fullCourse(page)?.isExam == false) StudyEverythingAction(edits.studyEverything)
+        if (page.fullCourse?.isExam == false) StudyEverythingAction(edits.studyEverything)
         FullCourseSwitch(page, edits, focus.studyEverything)
     }
 }
 
 @Composable
 private fun DailyMinutes(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     shape: PlanWeekShape,
     weekendOn: Boolean,
@@ -128,7 +128,7 @@ private fun DailyMinutes(
 
 @Composable
 private fun StudyDays(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     shape: PlanWeekShape,
     modifier: Modifier,

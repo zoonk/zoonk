@@ -51,9 +51,14 @@ struct OnboardingPaneColumn<Pane: View, Content: View>: View {
   @ViewBuilder let pane: () -> Pane
   @ViewBuilder let content: (_ isBeside: Bool) -> Content
 
+  @Environment(\.windowWidth) private var windowWidth
+
   var body: some View {
-    PaneBeside(isAvailable: isAvailable, paneEdge: .trailing, primaryShare: 0.55, pane: pane) {
-      content($0).readableColumn(640).lonePage()
+    PaneBeside(
+      isAvailable: isAvailable, paneEdge: .trailing, primaryShare: 0.55,
+      pageBreakpointWidth: windowWidth > 0 ? windowWidth : nil, pane: pane
+    ) { isBeside in
+      content(isBeside).readableColumn(640).lonePage()
     }
   }
 }

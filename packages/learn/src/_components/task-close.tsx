@@ -83,6 +83,7 @@ const CLOSE_CLASS = "shrink-0";
 export function TaskClose({
   ask,
   beforeExit,
+  busy,
   className,
   confirm = null,
   confirmationDialog: ConfirmationDialog,
@@ -98,6 +99,7 @@ export function TaskClose({
   ask?: React.ReactNode;
   /** A promise for work still being saved, which leaving waits for; null when nothing is in flight. */
   beforeExit?: () => Promise<unknown> | null;
+  busy?: boolean;
   className?: string;
   /** Asked first, by the ✕ and by Esc, while leaving would lose something. */
   confirm?: TaskExitConfirmation | null;
@@ -213,6 +215,7 @@ export function TaskClose({
         {tooltip(
           <Button
             {...shared}
+            busy={busy}
             className={cn(CLOSE_CLASS, className)}
             disabled={disabled}
             edge="start"

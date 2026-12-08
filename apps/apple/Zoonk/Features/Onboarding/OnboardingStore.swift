@@ -30,7 +30,7 @@ final class OnboardingStore {
     self.session = session
     saves = LearnerSaves(cache: cache)
     resume = cache.resource(
-      audience: .signedIn, domains: [.goals], isEmpty: { $0.draft == nil },
+      audience: .signedIn, domains: [.goals], isEmpty: { $0.draft == nil && $0.goalID == nil },
       fetch: { session in
         guard let session else {
           return nil

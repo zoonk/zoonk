@@ -41,7 +41,7 @@ fun planCoverage(plan: Plan): PlanFeasibility? = plan.feasibility?.takeIf { it.d
 /** The learner's own time covers everything once planned again at it, so no other time is offered. */
 internal fun timeEnough(plan: Plan): Boolean = plan.feasibility?.timeCovers ?: false
 
-internal fun canMoveDate(page: PlanPageState): Boolean = !page.isExam && planCoverage(page.plan) != null && !timeEnough(page.plan)
+internal fun canMoveDate(page: PlanEditorState): Boolean = !page.isExam && planCoverage(page.plan) != null && !timeEnough(page.plan)
 
 /** What the plan does with a time that doesn't cover everything by the date, never a share. */
 @Composable
@@ -63,7 +63,7 @@ internal fun goalDate(
  */
 @Composable
 internal fun DailyCoverage(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     focus: CoverageFocus,
     minutes: Int,
@@ -128,7 +128,7 @@ internal fun DailyCoverage(
 }
 
 /** Main's `PlanFinish`: when a plan without a date finishes, until it's finished or while it's paused. */
-internal fun shownFinish(page: PlanPageState): PlanForecast? {
+internal fun shownFinish(page: PlanEditorState): PlanForecast? {
     if (page.isPaused || page.plan.end != null) return null
     // The end is the saved schedule's last day, laid out again only by a change: once it has
     // passed, it no longer says when the learner finishes.
@@ -157,7 +157,7 @@ private enum class MoveOutcome { Building, Failed, NoDate }
  */
 @Composable
 internal fun MoveDateSwitch(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     focus: CoverageFocus,
 ) {
@@ -204,7 +204,7 @@ internal fun MoveDateSwitch(
         ) {
             Text(
                 date?.let { stringResource(R.string.plan_move_date_to, formatDate(it, currentLocale(), DateStyle.Long, page.today)) }
-                    ?: stringResource(moveDateLabel(page)),
+                    ?: stringResource(moveDateLabel(page.subjectsTakenOut)),
             )
         }
         when (outcome) {
@@ -243,5 +243,5 @@ internal class CoverageFocus {
     val studyEverything = FocusRequester()
 }
 
-internal fun moveDateLabel(page: PlanPageState): Int =
-    if (page.subjectsTakenOut) R.string.plan_move_date_in_plan else R.string.plan_move_date
+internal fun moveDateLabel(subjectsTakenOut: Boolean): Int =
+    if (subjectsTakenOut) R.string.plan_move_date_in_plan else R.string.plan_move_date

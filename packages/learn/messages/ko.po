@@ -338,7 +338,6 @@ msgstr "계속하기"
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
-#: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/profile-step.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/placement-test/placement-test-offers.tsx
@@ -635,6 +634,7 @@ msgstr "내 계획에 포함"
 #: src/mind-maps/not-made-yet.tsx
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-schedule.tsx
+#: src/onboarding/answers-wait.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/step-parts.tsx
@@ -4939,7 +4939,7 @@ msgstr "{name}에게 물어보기"
 
 #: src/journey/journey-menu.tsx
 #: src/journey/schedule-details.tsx
-#: src/onboarding/steps/reveal-body.tsx
+#: src/onboarding/steps/reveal-readouts.tsx
 #: src/plan/plan-editor.tsx
 #: src/plan/plan-past-date-suggestion.tsx
 #: src/plan/plan-suggestion.tsx
@@ -9798,10 +9798,14 @@ msgid "See it whenever you're ready."
 msgstr "준비되면 언제든 확인해 보세요."
 
 #: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "TTJuzU"
-msgid "One last question, then you'll see it."
-msgstr "마지막 질문에 답하면 계획을 볼 수 있어요."
+msgctxt "WHGo-r"
+msgid "Then you'll see your plan."
+msgstr "그러면 계획을 볼 수 있어요."
+
+#: src/onboarding/steps/plan-building.tsx
+msgctxt "ubr5x_"
+msgid "One last question"
+msgstr "마지막 질문 하나"
 
 #: src/onboarding/steps/plan-building.tsx
 msgctxt "zCKNAZ"
@@ -9820,9 +9824,20 @@ msgid "Your plan didn't start"
 msgstr "계획을 시작하지 못했어요"
 
 #: src/onboarding/steps/plan-wait.tsx
+msgctxt "TTJuzU"
+msgid "One last question, then you'll see it."
+msgstr "마지막 질문에 답하면 계획을 볼 수 있어요."
+
+#: src/onboarding/steps/plan-wait.tsx
 msgctxt "x4Kcgs"
 msgid "Your plan will be waiting when you finish."
 msgstr "레슨을 마치면 계획이 준비되어 있을 거예요."
+
+#: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/reveal-body.tsx
+msgctxt "z2snrT"
+msgid "Start lesson 1"
+msgstr "레슨 1 시작하기"
 
 #: src/onboarding/steps/profile-step.tsx
 msgctxt "5o1SSN"
@@ -9948,6 +9963,16 @@ msgctxt "GJAhWB"
 msgid "Why you're learning it"
 msgstr "배우는 이유"
 
+#: src/onboarding/steps/reveal-body.tsx
+msgctxt "4IVFWL"
+msgid "Go to Today"
+msgstr "오늘로 이동"
+
+#: src/onboarding/steps/reveal-first-step.tsx
+msgctxt "-Hh-eG"
+msgid "Lesson 1"
+msgstr "레슨 1"
+
 #: src/onboarding/steps/reveal-notice-day.tsx
 #: src/plan/notice-day.tsx
 msgctxt "xYZ4fs"
@@ -9960,15 +9985,15 @@ msgid "{time} on weekends"
 msgstr "주말에는 {time}"
 
 #: src/onboarding/steps/reveal-structure.tsx
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, other {챕터 #개}}"
+
+#: src/onboarding/steps/reveal-structure.tsx
 #: src/syllabus/use-subject-progress.ts
 msgctxt "gdK5-t"
 msgid "{total, plural, one {# topic} other {# topics}}"
 msgstr "{total, plural, other {주제 #개}}"
-
-#: src/onboarding/steps/reveal-structure.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, other {챕터 #개}}"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "_1P3JX"

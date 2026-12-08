@@ -1,9 +1,9 @@
 import { request } from "@playwright/test";
+import { profileQuestionsResponseSchema } from "@zoonk/core/profile/questions/profile-question-view-schemas";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
-import { profileQuestionsResponseSchema } from "../src/lib/openapi/schemas/profile-questions";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
 test("profile endpoints require a session", async () => {

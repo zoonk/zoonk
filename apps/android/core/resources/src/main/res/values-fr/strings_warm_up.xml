@@ -8,13 +8,14 @@
   "warm_up_first_lesson_writing": "6837fb1749d357a994a701c1f4ca7d3ff76eb610a0cc048b681b18fe19be26a3",
   "warm_up_guess_hint": "a2282c76fdb93b89451d599adab58870a5a39012040df9601616188b4c9de21a",
   "warm_up_next": "7fa09bc6d03e931c84dc0b6475fc00b7464258ff173e8d27e70f3ba654f59d45",
+  "warm_up_one_last_question": "ec551e9846e4a83db80f2e16fb9906b935dbe98a0dc9b3d04bd2176d5e332ac0",
   "warm_up_plan_ready": "d40ef1a74bf27e9f5984ffd4511f98e877062ec29a7d38f10ca91ae91c3e5040",
   "warm_up_plan_ready_one_question": "fb9584f04733c18da6915a6b2a11d7b28b8ff5b0f232a2cf0b976279acbda8f5",
   "warm_up_plan_ready_whenever": "5908b6f3e4be33e7e676b0d1ea3bcc007b56a83185a29d625554db7adfd17398",
   "warm_up_plan_waiting": "53e18097f5fce4e414f11b5718d8dc8554a4790051fc8d3dc5c165306fdf8b27",
   "warm_up_play_quiz": "3a44c2da5e34c8994177c6c3aeb3c475146136e738c465064f0361a237ce6277",
   "warm_up_ready_to_start": "9b363f48fda0e55645b736c1db76b3d744b0fbf904e02a20e8364447a3f7e61d",
-  "warm_up_start_first_lesson": "f107e8e8d1aa7772fc55300d6f55423562aeb51c07b45f3b81e2bccb0458da4a",
+  "warm_up_then_see_plan": "63269ffda87645eff49bb8e69683a046a4b425118f19ff68fafd0f4bd86d2998",
   "warm_up_title": "a41aea69a183af3f30c458d2a38218237bf90040698b3477dcdd9c118c0f9ed4",
   "warm_up_title_ready": "c3ae9fa25deb90b5e8eaad635ec4db29152b535a43d259a96ea0eb82964493b7"
 }
@@ -32,6 +33,10 @@
     <string name="warm_up_plan_ready">Ton plan est prêt</string>
     <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
     <string name="warm_up_plan_ready_one_question">Une dernière question avant de le découvrir.</string>
+    <!-- Title once the plan is built but the daily study time question still comes before it shows. -->
+    <string name="warm_up_one_last_question">Une dernière question</string>
+    <!-- Under "One last question": the plan shows right after the time question. -->
+    <string name="warm_up_then_see_plan">Tu verras ensuite ton plan.</string>
     <!-- Under "Your plan is ready" on the step that shows the plan. -->
     <string name="warm_up_plan_ready_whenever">Découvre-le quand tu veux.</string>
     <!-- Title of the wait for a short level test's questions once they're ready and the learner is still guessing. -->
@@ -40,7 +45,6 @@
     <string name="warm_up_first_lesson_writing">Préparation de ta première leçon : %1$s</string>
     <string name="warm_up_first_lesson_ready">Ta première leçon est prête</string>
     <string name="warm_up_plan_waiting">Ton plan t’attendra quand tu auras fini.</string>
-    <string name="warm_up_start_first_lesson">Commencer</string>
     <string name="warm_up_first_lesson">Ta première leçon</string>
     <string name="warm_up_ready_to_start">Prêt à démarrer</string>
     <string name="warm_up_first_lesson_screens">Préparation d’environ 5 écrans courts</string>

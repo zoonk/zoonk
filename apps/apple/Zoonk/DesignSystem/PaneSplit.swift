@@ -75,6 +75,8 @@ struct PaneBeside<Pane: View, Content: View>: View {
   var paneEdge = HorizontalEdge.leading
   /// The leading side's share of the width where there's no hinge, as in `PaneSplit`.
   var primaryShare: CGFloat = 0.5
+  /// Use the window's breakpoint when navigation takes part of the space offered to both panes.
+  var pageBreakpointWidth: CGFloat?
   @ViewBuilder let pane: () -> Pane
   @ViewBuilder let content: (_ isBeside: Bool) -> Content
 
@@ -85,7 +87,8 @@ struct PaneBeside<Pane: View, Content: View>: View {
       let panes =
         isAvailable
         ? PaneSpace(proxy).pages(
-          primaryShare: primaryShare, stacked: isStacked, atHingeOnly: atHingeOnly) : nil
+          primaryShare: primaryShare, stacked: isStacked, atHingeOnly: atHingeOnly,
+          breakpointWidth: pageBreakpointWidth) : nil
       let isTrailingPane = panes != nil && paneEdge == .trailing
 
       HStack(spacing: 0) {
@@ -171,9 +174,28 @@ struct PaneSpace: Equatable {
   /// A page and what supports it. At a hinge they keep a page each at any text size: the hinge sets
   /// each page's width, about a phone's, and the text reflows inside it as on a phone. Elsewhere
   /// content that stacks gets one column, where a pane would be too narrow for it.
-  func pages(primaryShare: CGFloat, stacked: Bool, atHingeOnly: Bool = false) -> Panes? {
-    hinge == nil && (stacked || atHingeOnly || width < Self.minimumPagesWidth)
-      ? nil : panes(primaryShare: primaryShare)
+  func pages(
+    primaryShare: CGFloat, stacked: Bool, atHingeOnly: Bool = false,
+    breakpointWidth: CGFloat? = nil
+  ) -> Panes? {
+    if hinge != nil {
+      return panes(primaryShare: primaryShare)
+    }
+
+    guard !stacked, !atHingeOnly, (breakpointWidth ?? width) >= Self.minimumPagesWidth else {
+      return nil
+    }
+
+    guard breakpointWidth != nil else {
+      return panes(primaryShare: primaryShare)
+    }
+
+    guard width >= 2 * Self.minimumPane else {
+      return nil
+    }
+
+    let primary = min(max(width * primaryShare, Self.minimumPane), width - Self.minimumPane)
+    return Panes(primary: primary, gap: 0)
   }
 
   /// What a column alone leaves out to keep to the page before the hinge: the hinge and the page

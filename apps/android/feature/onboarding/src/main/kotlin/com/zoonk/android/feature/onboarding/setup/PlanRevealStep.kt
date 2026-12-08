@@ -31,12 +31,9 @@ import com.zoonk.android.data.READING_RUN
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.goalcontent.RevealStructure
+import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
-import com.zoonk.android.feature.plan.ADJUST_CHOICES
-import com.zoonk.android.feature.plan.PlanChoiceLines
 import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.plan.today
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.DayView
 import com.zoonk.android.feature.session.toDayView
@@ -79,15 +76,11 @@ internal fun ColumnScope.PlanRevealStep(
     run: GenerationRun,
     onRetryRun: (() -> Unit)?,
     plans: PlanStore,
+    store: OnboardingStore,
     navigator: AppNavigator,
-    onReveal: () -> Unit = {},
-    saving: Boolean = false,
-    saveFailed: Boolean = false,
-    onUseNoticeDay: (LocalDate) -> Unit = {},
-    onOpenStep: ((DayView, DayStep) -> Unit)? = null,
-    startStepFailed: Boolean = false,
-    today: com.zoonk.android.data.Resource<com.zoonk.api.models.PlanRevealToday>? = null,
+    doors: RevealDoors,
 ) {
+    val reveal = rememberReveal(store, doors, navigator)
     val resource = plans.plan[goal.id]
     val state by resource.collectShown()
     val plan = state.value?.plan
@@ -127,44 +120,11 @@ internal fun ColumnScope.PlanRevealStep(
                     next = PlanNext.Plan,
                 )
             } else {
-                val todayState = today?.collectShown()?.value
-                val day = todayState?.value?.today?.toDayView()
-                val syllabus by plans.syllabus[goal.id].collectShown()
-                RevealBody(
-                    plan = plan,
-                    studyDay = day,
-                    goal = goal,
-                    syllabus = syllabus.value,
-                    // The structure waits for the syllabus, so it never shows the path and then swaps to subjects.
-                    syllabusRead = syllabus != LoadState.Idle && syllabus != LoadState.Loading,
-                    isGuest = isGuest,
-                    starting = saving || todayState == LoadState.Idle || todayState == LoadState.Loading,
-                    startError =
-                        when {
-                            saveFailed -> R.string.onboarding_save_failed
-                            startStepFailed -> R.string.today_step_open_failed
-                            else -> null
-                        },
-                    onStart = {
-                        val step = day?.steps?.firstOrNull { it.position == day.nextPosition && it.canOpen }
-                        if (day != null && step != null && onOpenStep != null) {
-                            onOpenStep(day, step)
-                        } else {
-                            onReveal()
-                        }
-                    },
-                    // Adjust opens the Plan tab until the plan editor (F16) can open here.
-                    onAdjust = {
-                        navigator.closeSection()
-                        navigator.open(AppRoute.Plan())
-                    },
-                    onChangeChoice = {
-                        navigator.closeSection()
-                        navigator.open(AppRoute.Plan(focus = ADJUST_CHOICES))
-                    },
-                    onUseNoticeDay = onUseNoticeDay,
-                    onCreateAccount = { navigator.open(AppRoute.Login) },
-                )
+                val shown = rememberRevealShown(plan, goal, plans, store, reveal, isGuest, navigator)
+                SetupContent(aside = { RevealPlanPane { RevealChoices(shown) } }) {
+                    RevealContent(shown, choicesInline = !LocalWaitBeside.current, goalName = goal.displayName)
+                    PageActions(note = shown.failure?.let { { RevealFailureLine(it) } }) { RevealBar(shown) }
+                }
             }
         }
     }
@@ -172,16 +132,6 @@ internal fun ColumnScope.PlanRevealStep(
 
 /** Where the learner goes once the plan is ready: the time question, or the plan itself. */
 internal enum class PlanNext { TimeQuestion, Plan }
-
-/** Where a reveal leads once the setup's visit acts on it: Today, and the step it opened over it. */
-internal fun leadToRevealed(
-    navigator: AppNavigator,
-    revealed: Revealed,
-) {
-    navigator.closeSection()
-    navigator.open(AppRoute.Today)
-    revealed.step?.let(navigator::open)
-}
 
 @Composable
 internal fun ColumnScope.PlanBuilding(
@@ -197,7 +147,7 @@ internal fun ColumnScope.PlanBuilding(
         shown,
         GenerationKind.Curriculum,
         AnalyticsEvent.WarmUpSurface.PlanWait,
-        stringResource(if (held.holding) R.string.warm_up_plan_ready else R.string.onboarding_reveal_building_title),
+        if (held.holding) readyTitle(next) else stringResource(R.string.onboarding_reveal_building_title),
         held,
         stringResource(if (next == PlanNext.Plan) R.string.onboarding_see_plan else R.string.onboarding_continue),
         onRetry,
@@ -234,7 +184,7 @@ internal val LocalSetupBuddy = staticCompositionLocalOf<BuddyLook?> { null }
 
 /** Main's `BuddyArt` over an onboarding title: thinking over a build that stopped, cheering over a plan that's ready. */
 @Composable
-private fun BuddyHeading(
+internal fun BuddyHeading(
     expression: BuddyExpression,
     reaction: ActReaction<BuddyAct>? = null,
     reserveBuddySpace: Boolean = false,
@@ -253,18 +203,30 @@ private fun BuddyHeading(
 
 private val HEADING_BUDDY_HEIGHT = 96.dp
 
+/** Before the time question the plan isn't shown yet, so the heading says what comes first. */
 @Composable
 private fun PlanReadyHeading(next: PlanNext) {
-    OnboardingHeading(
-        stringResource(R.string.warm_up_plan_ready),
-        stringResource(
-            when (next) {
-                PlanNext.Plan -> R.string.warm_up_plan_ready_whenever
-                PlanNext.TimeQuestion -> R.string.warm_up_plan_ready_one_question
-            },
-        ),
-    )
+    when (next) {
+        PlanNext.Plan -> {
+            OnboardingHeading(
+                stringResource(R.string.warm_up_plan_ready),
+                stringResource(R.string.warm_up_plan_ready_whenever),
+            )
+        }
+
+        PlanNext.TimeQuestion -> {
+            OnboardingHeading(
+                stringResource(R.string.warm_up_one_last_question),
+                stringResource(R.string.warm_up_then_see_plan),
+            )
+        }
+    }
 }
+
+/** The wait's title once the plan is ready: before the time question it says what comes first. */
+@Composable
+private fun readyTitle(next: PlanNext) =
+    stringResource(if (next == PlanNext.TimeQuestion) R.string.warm_up_one_last_question else R.string.warm_up_plan_ready)
 
 @Composable
 internal fun LibraryCourseOffer(
@@ -304,15 +266,11 @@ internal fun ColumnScope.NoticeReading(
             else -> READING_RUN
         }.copy(warmUpId = warmUpId)
     val title =
-        stringResource(
-            if (holding) {
-                R.string.warm_up_plan_ready
-            } else if (lastEdition) {
-                R.string.onboarding_reveal_reading_last_title
-            } else {
-                R.string.onboarding_reveal_reading_title
-            },
-        )
+        when {
+            holding -> readyTitle(next)
+            lastEdition -> stringResource(R.string.onboarding_reveal_reading_last_title)
+            else -> stringResource(R.string.onboarding_reveal_reading_title)
+        }
     SetupWait(
         shown,
         kind,
@@ -343,81 +301,9 @@ internal fun ColumnScope.NoticeReading(
     }
 }
 
-@Composable
-private fun ColumnScope.RevealBody(
-    plan: Plan,
-    studyDay: DayView?,
-    goal: Goal,
-    syllabus: Syllabus?,
-    syllabusRead: Boolean,
-    isGuest: Boolean,
-    starting: Boolean,
-    startError: Int?,
-    onStart: () -> Unit,
-    onAdjust: () -> Unit,
-    onChangeChoice: () -> Unit,
-    onUseNoticeDay: (LocalDate) -> Unit,
-    onCreateAccount: () -> Unit,
-) {
-    // Main's `RevealPlan`: what the learner chose, to check before starting: the time a day and where the plan ends,
-    // an exam's options, and the lines that only show when the plan needs something from them.
-    val choices: @Composable () -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            RevealReadouts(plan, goal)
-            PlanChoiceLines(plan.examChoices, onChange = onChangeChoice)
-            NoticeDayLine(plan, enabled = !starting, onUse = onUseNoticeDay)
-            if (plan.notice == Plan.Notice.USUAL) {
-                Text(
-                    stringResource(R.string.onboarding_reveal_usual_structure),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-    }
-
-    SetupContent(aside = { RevealPlanPane(choices) }) {
-        // A finished moment says so in its title; the goal's name is the line under it.
-        BuddyHeading(BuddyExpression.Happy, ActReaction(BuddyAct.Cheer, ZoonkMotion.BEAT_MILLIS), reserveBuddySpace = true) {
-            StepHeading(stringResource(R.string.warm_up_plan_ready), goal.displayName)
-        }
-        if (!LocalWaitBeside.current) choices()
-        if (syllabusRead) RevealStructure(plan, syllabus)
-
-        val started = studyDay?.steps?.any { it.isFinished } == true
-        PageActions {
-            if (startError != null) {
-                Text(
-                    stringResource(startError),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
-                )
-            }
-            TaskActions { main ->
-                OutlinedButton(onClick = onAdjust) {
-                    Text(stringResource(R.string.plan_adjust_plan))
-                }
-                Button(busy = starting, onClick = onStart, modifier = main) {
-                    Text(
-                        stringResource(if (started) R.string.onboarding_continue else R.string.onboarding_reveal_start),
-                    )
-                }
-            }
-            if (isGuest) {
-                Text(
-                    stringResource(R.string.onboarding_reveal_save_note),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                TextButton(onClick = onCreateAccount) { Text(stringResource(R.string.onboarding_create_account)) }
-            }
-        }
-    }
-}
-
 /** The supporting pane: "Your plan", with its own scroll and margins, as the setup's plan-so-far pane has. */
 @Composable
-private fun RevealPlanPane(choices: @Composable () -> Unit) {
+internal fun RevealPlanPane(choices: @Composable () -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.plan_your_plan))
         choices()
@@ -426,7 +312,7 @@ private fun RevealPlanPane(choices: @Composable () -> Unit) {
 
 /** Main's `RevealNoticeDay`: the exam's day research found after the plan was built, with the way to use it. */
 @Composable
-private fun NoticeDayLine(
+internal fun NoticeDayLine(
     plan: Plan,
     enabled: Boolean,
     onUse: (LocalDate) -> Unit,

@@ -15,6 +15,8 @@ export type LearnLinkComponentProps = Pick<
   "aria-describedby"?: string;
   "aria-label"?: string;
   "aria-labelledby"?: string;
+  /** Something the press started is still on its way, as the link's own lesson opening is. */
+  busy?: boolean;
   children?: ReactNode;
   className?: string;
   href: LearnRoute;
