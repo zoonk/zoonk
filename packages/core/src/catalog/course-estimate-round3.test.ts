@@ -290,6 +290,7 @@ describe("honest course estimates", () => {
             },
           ],
         },
+        language: blueprint.language,
         model: "fixture",
         primaryCourseId: course.id,
         promptVersion: "fixture",

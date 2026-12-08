@@ -68,6 +68,7 @@ describe(examNoticePlansWorkflow, () => {
           examBlueprintId: blueprint.id,
           generatedAt: new Date(),
           graph,
+          language: blueprint.language,
           model: "test",
           promptVersion: "test",
           runId: "test",

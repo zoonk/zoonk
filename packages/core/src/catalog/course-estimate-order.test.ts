@@ -86,6 +86,7 @@ async function orderedCourse(exam: boolean) {
           weight: index === 2 ? 5 : 1,
         })),
       },
+      language: blueprint.language,
       model: "fixture",
       primaryCourseId: course.id,
       promptVersion: "fixture",

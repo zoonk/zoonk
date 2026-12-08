@@ -239,8 +239,7 @@ model ExamSkillGraph {
   id              String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
   examBlueprintId String        @map("exam_blueprint_id") @db.Uuid
   examBlueprint   ExamBlueprint @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade)
-  /// Required once released. Drop the unused exam_skill_graphs compatibility view, exam_graph_document_language trigger and set_exam_graph_document_language() function with the nullable fallback.
-  language        String?       @db.VarChar(10)
+  language        String        @db.VarChar(10)
   /// The graph as plans store it (`PlanGraph`).
   graph           Json
   /// The exam's own course (format `exam`), never a subject course the exam reuses.

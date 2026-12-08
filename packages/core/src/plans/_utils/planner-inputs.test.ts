@@ -218,6 +218,7 @@ describe(chooseExamOptionSkills, () => {
         examBlueprintId: blueprint.id,
         generatedAt: new Date(),
         graph: { phases, skills: [{ ...item, lessons: 12 }, { ...option, lessons: 8 }, small] },
+        language: blueprint.language,
         model: "test/fixture",
         promptVersion: "test",
         runId: crypto.randomUUID(),

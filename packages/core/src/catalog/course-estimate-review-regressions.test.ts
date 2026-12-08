@@ -85,6 +85,7 @@ async function publicExamOutline({
       examBlueprintId: blueprint.id,
       generatedAt: NOW,
       graph,
+      language: blueprint.language,
       model: "fixture",
       primaryCourseId: course.id,
       promptVersion: "fixture",

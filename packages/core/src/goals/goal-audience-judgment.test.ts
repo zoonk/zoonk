@@ -76,7 +76,7 @@ async function finishJudging(goalId: string) {
 
 describe("waiting for audience evidence", () => {
   it("keeps an unmarked goal general through setup and later plan changes", async () => {
-    const { goal, user } = await setupDoctorGoal({ subjectIsDiscipline: null });
+    const { goal, user } = await setupDoctorGoal({ subjectIsDiscipline: false });
 
     await expect(readGoalAudienceWait(goal.id)).resolves.toBe("skipped");
 

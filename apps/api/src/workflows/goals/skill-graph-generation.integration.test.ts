@@ -122,6 +122,7 @@ describe("durable skill graph generation", () => {
         examBlueprintId: otherExam.id,
         generatedAt: new Date(),
         graph: { phases: [], skills: [{ courseIds: [course.id], lessons: 4, skillId: skill.id }] },
+        language: otherExam.language,
         model: "test",
         promptVersion: "test",
         runId: randomUUID(),

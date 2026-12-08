@@ -38,13 +38,7 @@ async function renameSharedGraphs(
 ): Promise<void> {
   const graphs = await tx.examSkillGraph.findMany({
     select: { graph: true, id: true },
-    where: {
-      OR: [
-        ...inLanguage(language),
-        { examBlueprint: { OR: inLanguage(language) }, language: null },
-      ],
-      examBlueprintId,
-    },
+    where: { OR: inLanguage(language), examBlueprintId },
   });
 
   await Promise.all(

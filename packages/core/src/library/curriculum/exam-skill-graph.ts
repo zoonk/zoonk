@@ -18,5 +18,5 @@ export async function listExamGraphLanguages(
     where: { examBlueprintId },
   });
 
-  return rows.flatMap(({ language }) => (language ? [language] : []));
+  return rows.map(({ language }) => language);
 }

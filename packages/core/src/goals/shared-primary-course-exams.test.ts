@@ -101,6 +101,7 @@ async function sharedCourse({
           examBlueprintId: blueprint.id,
           generatedAt: NOW,
           graph,
+          language: blueprint.language,
           model: "fixture",
           primaryCourseId: primary ? course.id : null,
           promptVersion: "fixture",
