@@ -1,8 +1,8 @@
-import "server-only";
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
+import "server-only";
 import { formatExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type SkillGraphParams } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
-import { type Course, type Goal, prisma } from "@zoonk/db";
+import { type Course, type Goal } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getGoalContentCountry } from "../../goals/_utils/goal-content-country";
@@ -22,7 +22,8 @@ import {
 } from "../../view-models/onboarding/onboarding-steps";
 import { getContentCountryScope } from "../content-country";
 import { type CandidateExam, toGoalCandidateExams } from "../exams/candidate-exams";
-import { GOAL_PRODUCT_SELECT, type GoalProduct, toGoalProduct } from "../products/goal-product";
+import { readLearnerExamStructure } from "../exams/words/learner-exam";
+import { type GoalProduct, toGoalProduct } from "../products/goal-product";
 import { loadGoalMaterial } from "../sources/goal-material";
 import {
   type MaterialSource,
@@ -30,6 +31,7 @@ import {
   toMaterialPages,
 } from "../sources/material-pages";
 import { type StartedCourse, toStartedCourse } from "./course-start-graph";
+import { loadCurriculumGoal } from "./curriculum-goal";
 import { toExamOutline } from "./exam-curriculum-outline";
 import { getGoalCourseLevel } from "./goal-course-level";
 import { listGoalReferences } from "./goal-references";
@@ -226,27 +228,16 @@ function toSourceCourse(
   );
 }
 
-/** Internal workflow bridge: the public boundary must already have authorized the goal. */
 export async function loadGoalCurriculumInputs(
   goalId: string,
 ): Promise<GoalCurriculumInputs | null> {
-  const goal = await prisma.goal.findUnique({
-    include: {
-      examBlueprint: true,
-      plan: { select: { graph: true } },
-      primaryCourse: {
-        select: { country: true, id: true, title: true, userId: true, visibility: true },
-      },
-      sourceCourse: { select: { format: true, id: true, title: true, userId: true } },
-      ...GOAL_PRODUCT_SELECT,
-      user: { select: { isAnonymous: true } },
-    },
-    where: { id: goalId },
-  });
+  const goal = await loadCurriculumGoal(goalId);
 
   if (!goal || goal.kind === "explain") {
     return null;
   }
+
+  const { examBlueprint } = goal;
 
   const [references, material, details] = await Promise.all([
     listGoalReferences({ goalId, productId: goal.productId }),
@@ -254,7 +245,7 @@ export async function loadGoalCurriculumInputs(
     loadGoalLevelDetails(goal),
   ]);
 
-  const outline = goal.examBlueprint ? toExamOutline(goal.examBlueprint) : undefined;
+  const outline = examBlueprint ? toExamOutline(examBlueprint) : undefined;
   const product = toGoalProduct(goal);
 
   const { breadth, courseLevel, coverageReferences, purpose } = readLearnShape({
@@ -266,17 +257,17 @@ export async function loadGoalCurriculumInputs(
   });
 
   const blueprint =
-    goal.examBlueprint && outline
-      ? { text: formatExamOutline(outline), title: goal.examBlueprint.name }
+    examBlueprint && outline
+      ? { text: formatExamOutline(outline), title: examBlueprint.name }
       : null;
 
-  const exams = toGoalCandidateExams({ blueprint: goal.examBlueprint, kind: goal.kind });
+  const exams = toGoalCandidateExams({ blueprint: examBlueprint, kind: goal.kind });
   const source = unpinnedCourseSourceId(goal) ? goal.sourceCourse : null;
 
   const country = getContentCountryScope({
     country:
       goal.kind === "exam"
-        ? (goal.examBlueprint?.country ?? goal.contentCountry)
+        ? (examBlueprint?.country ?? goal.contentCountry)
         : getGoalContentCountry({ existingCountry: goal.primaryCourse?.country, goal }),
     language: goal.language,
   });
@@ -320,7 +311,7 @@ export async function loadGoalCurriculumInputs(
     hasPlanGraph: parsePlanGraph(goal.plan?.graph).skills.length > 0,
     isGuest: goal.user.isAnonymous,
     knownSubjects: getKnownSubjects(goal),
-    ownMaterialTest: isOwnMaterialTest(goal.examBlueprint),
+    ownMaterialTest: isOwnMaterialTest(examBlueprint),
     product,
     productChecked: goal.productCheckedAt !== null,
     references: coverageReferences,
@@ -333,6 +324,9 @@ export async function loadGoalCurriculumInputs(
       kind: goal.kind,
     }),
     unansweredQuestions: getUnansweredQuestions(goal, details),
-    usesTools: usesTools({ examStructure: goal.examBlueprint?.structure ?? null, kind: goal.kind }),
+    usesTools: usesTools({
+      examStructure: readLearnerExamStructure(examBlueprint),
+      kind: goal.kind,
+    }),
   };
 }

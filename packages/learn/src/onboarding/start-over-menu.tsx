@@ -20,14 +20,13 @@ import {
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { LearnLink } from "../learn-link";
-import { goBackToApp } from "../shell/app-history";
-import { useOnboardingHost } from "./onboarding-host";
+import { type OnboardingBar } from "./onboarding-host";
 
 const MENU_ROW_CLASS = "flex-col items-start gap-0.5 py-2";
 
 type MenuProps = {
   disabled: boolean;
+  finishLater: NonNullable<OnboardingBar["leave"]>;
   /** Shown only on the questions about the learner. */
   onDeclineProfile?: () => void;
   /** Skips the rest of the questions about the learner, for now. */
@@ -35,14 +34,28 @@ type MenuProps = {
   onStartOver: () => void;
 };
 
-function OnboardingBarMenu({ disabled, onDeclineProfile, onSkipProfile, onStartOver }: MenuProps) {
+function OnboardingBarMenu({
+  disabled,
+  finishLater,
+  onDeclineProfile,
+  onSkipProfile,
+  onStartOver,
+}: MenuProps) {
   const t = useExtracted();
-  const host = useOnboardingHost();
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button edge="end" size="icon-bar" variant="ghost" />}>
-        <EllipsisIcon aria-hidden="true" />
+      <DropdownMenuTrigger
+        render={
+          <Button
+            busy={finishLater.busy}
+            edge="end"
+            icon={<EllipsisIcon aria-hidden="true" />}
+            size="icon-bar"
+            variant="ghost"
+          />
+        }
+      >
         <span className="sr-only">
           {t({
             description:
@@ -52,19 +65,11 @@ function OnboardingBarMenu({ disabled, onDeclineProfile, onSkipProfile, onStartO
         </span>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-64" keepMounted>
+      <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuItem
           className={MENU_ROW_CLASS}
-          render={
-            <LearnLink
-              href={host?.kind === "page" ? host.backHref : "/today"}
-              onClick={(event) => {
-                if (goBackToApp()) {
-                  event.preventDefault();
-                }
-              }}
-            />
-          }
+          disabled={finishLater.disabled}
+          onClick={finishLater.onPress}
         >
           {t("Finish later")}
           <span className="text-muted-foreground text-xs">{t("Your answers are kept")}</span>
@@ -152,12 +157,14 @@ export function StartOverMenuSkeleton() {
 export function StepsBarEnd({
   canSkipAll,
   disabled,
+  finishLater,
   onSkipProfile,
   onStartOver,
   profile,
 }: {
   canSkipAll: boolean;
   disabled: boolean;
+  finishLater: NonNullable<OnboardingBar["leave"]>;
   onSkipProfile: (forever: boolean) => void;
   onStartOver: () => void;
   /** Whether the screen is one of the questions about the learner. */
@@ -166,6 +173,7 @@ export function StepsBarEnd({
   return (
     <StartOverMenu
       disabled={disabled}
+      finishLater={finishLater}
       onDeclineProfile={profile ? () => onSkipProfile(true) : undefined}
       onSkipProfile={canSkipAll ? () => onSkipProfile(false) : undefined}
       onStartOver={onStartOver}

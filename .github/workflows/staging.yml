@@ -9,6 +9,8 @@ permissions:
   actions: read
 
 env:
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
   VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID_API: ${{ vars.VERCEL_PROJECT_ID_API }}
   VERCEL_PROJECT_ID_MAIN: ${{ vars.VERCEL_PROJECT_ID_MAIN }}

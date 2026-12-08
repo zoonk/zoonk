@@ -40,7 +40,6 @@ import com.zoonk.api.models.Onboarding
 import com.zoonk.api.models.OnboardingAnswerInput
 import com.zoonk.api.models.OnboardingDraft
 import com.zoonk.api.models.OnboardingDraftEdit
-import com.zoonk.api.models.OnboardingResumeResume
 import com.zoonk.api.models.OnboardingStep
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
@@ -60,6 +59,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
@@ -75,6 +75,7 @@ import java.time.Instant
 import java.util.TimeZone
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 
 /** What a learner's plan or the server's pace refused; any other failure is [WriteOutcome.Failed]. */
 sealed interface Refusal {
@@ -173,10 +174,9 @@ class OnboardingStore(
             session?.let { api.draft(it, id) }
         }
 
-    /** A goal typed after the learner's newest goal and not confirmed yet, which Today offers back. */
-    val unfinishedGoal =
+    val resume =
         cache.resource(Audience.SignedIn, setOf(DataDomain.Goals)) { session ->
-            session?.let { (api.resume(it).resume as? OnboardingResumeResume.OnboardingResumeResumeDraftValue)?.value }
+            session?.let { api.resume(it) }
         }
 
     /** An upload as it is now, read again while it's still being read so its chip learns how the reading ended. */
@@ -232,7 +232,7 @@ class OnboardingStore(
         return write(setOf(DataDomain.Allowance), replacing = ::replacingDraft) { api.understand(it, input) }
             .also {
                 if (it is WriteOutcome.Done) sent += it.value.id.toString()
-                unfinishedGoal.invalidate()
+                resume.invalidate()
             }
     }
 
@@ -368,15 +368,25 @@ class OnboardingStore(
                 .toString()
         }
 
-    /** A language goal whose reason names a certificate moves to that exam: the reply is the new goal's setup. */
+    /**
+     * A language goal whose reason names a certificate moves to that exam: the reply is the new goal's setup. The
+     * learner is on the next question while it saves, so it goes on once the setup closes, and a request that stalls
+     * past [ANSWER_DEADLINE] says it didn't go through. What sending again can't change is refused.
+     */
     suspend fun answer(
         goalId: String,
         input: OnboardingAnswerInput,
     ): WriteOutcome<Onboarding> =
-        write(
-            invalidating = setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Memory),
-            replacing = { listOf(onboardings[it.goal.id.toString()].replacing(it)) },
-        ) { api.answer(it, goalId, input) }
+        cache.scope
+            .async {
+                withTimeoutOrNull(ANSWER_DEADLINE) {
+                    write(
+                        invalidating = setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Memory),
+                        replacing = { listOf(onboardings[it.goal.id.toString()].replacing(it)) },
+                        refuse = { it.answerRefusal(clock.instant()) },
+                    ) { api.answer(it, goalId, input) }
+                } ?: WriteOutcome.Failed
+            }.await()
 
     val generationRuns =
         cache.keyed<String, GoalGenerationRun>(Audience.SignedIn, setOf(DataDomain.Goals)) { session, goalId ->
@@ -495,7 +505,7 @@ class OnboardingStore(
 
     /** Adding material a read failed on reads it again, so the answer replaces how that earlier read ended. */
     private suspend fun attach(upload: suspend (AuthenticatedSession) -> Source): WriteOutcome<AttachedSource> =
-        when (val outcome = write(setOf(DataDomain.Allowance), replacing = ::replacingSource, upload)) {
+        when (val outcome = write(setOf(DataDomain.Allowance), replacing = ::replacingSource, write = upload)) {
             is WriteOutcome.Done -> WriteOutcome.Done(outcome.value.attached())
             is WriteOutcome.Refused -> outcome
             WriteOutcome.Failed -> WriteOutcome.Failed
@@ -509,6 +519,7 @@ class OnboardingStore(
     private suspend fun <T> write(
         invalidating: Set<DataDomain> = emptySet(),
         replacing: (T) -> List<Replacement> = { emptyList() },
+        refuse: (ApiException) -> Refusal? = { it.refusal(clock.instant()) },
         write: suspend (AuthenticatedSession) -> T,
     ): WriteOutcome<T> {
         val result =
@@ -519,7 +530,7 @@ class OnboardingStore(
                 try {
                     WriteOutcome.Done(write(session))
                 } catch (e: ApiException) {
-                    WriteOutcome.Refused(e.refusal(clock.instant()) ?: throw e)
+                    WriteOutcome.Refused(refuse(e) ?: throw e)
                 }
             }
         return when (result) {
@@ -750,6 +761,17 @@ data class UsageLimit(
 private class LimitDetails(
     val limit: UsageLimit,
 )
+
+/** Past this, an onboarding answer that hasn't come back says it didn't save instead of spinning: the API answers in about 3 s at worst. */
+val ANSWER_DEADLINE = 15.seconds
+
+/**
+ * Sending these again can't change the answer, so they're refusals; a lost request, a sign-in that ended and "slow
+ * down" go out again.
+ */
+private fun ApiException.answerRefusal(receivedAt: Instant): Refusal? =
+    refusal(receivedAt)?.takeUnless { it == Refusal.SlowDown }
+        ?: Refusal.Unsupported.takeIf { status?.let { it in 400..499 && it != 401 && it != 429 } == true }
 
 /** Usage limits nest the limit under `details.limit`; goal limits send it as `details`; any other 429 asks to slow down. */
 internal fun ApiException.refusal(receivedAt: Instant): Refusal? =

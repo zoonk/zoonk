@@ -212,6 +212,8 @@
   "onboarding_reveal_building_description": "535a64320c79d3fc047f89da22ad58f90689688a50fd9c9049b73af22324ebb4",
   "onboarding_reveal_building_title": "7bc9ef76ac38af56f9075ac90e727adca32f96b606e6aded6e742a38eed18ed5",
   "onboarding_reveal_estimated_finish": "6eb371e4de88f6371b001ca72e23b876186b867dcb5dcff02775615cb2540e55",
+  "onboarding_reveal_go_to_today": "85cc168bf7c8f16f6a1a80e3a978bd4545eaa636c49ff482d306133d90ba1967",
+  "onboarding_reveal_lesson_one": "e654610b5e2ff718c26b3796317bf830b045cf77bdabcd3dd0df411783671fed",
   "onboarding_reveal_no_sitting": "80554bdfa1749f17da1d5b064ae0a4792963d8e3def02fa0f54b1e1b73ee686e",
   "onboarding_reveal_notice_day_estimated": "4714b6ff37bbf4b61fdb20f25d0499d6a383784b4fea46983aa69892fbc053d8",
   "onboarding_reveal_notice_day_notice": "47429b70075e6eabc56049f54cd6449d3b13c9741e91033f82f5466538303e8c",
@@ -292,6 +294,7 @@
   "onboarding_source": "48941204c2e9deeaf68b143588cc141ed544ac2d5f0cd8b4193b1e5fa0e4cc53",
   "onboarding_start_description_shared": "20dab0edf8796317ce0945c0fe50191c8b11561b91e4fe49e50cc5197b4693c1",
   "onboarding_start_free": "b763808d40c5d9feef212413c393dfbc78469fbef2c8b93b3172d02dce366f74",
+  "onboarding_start_lesson_one": "20b78e7afa7697ecf6c5a84e687268d5dee20d2fee036ad5df9375bb693bf3b1",
   "onboarding_start_musicianship": "be034300745fb26cda03de8feada4e8ff6e9c8c6d7fe054170dd9de77e7b209c",
   "onboarding_start_over": "db2e2e78bcc5418c8c8d3ed7f93dae05956077af8e87639864b667e278f6b978",
   "onboarding_start_over_confirm": "3265613d1c54e7b822b65f036771b32a34d84305d4b43faae4782a136315ad57",
@@ -582,6 +585,12 @@
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
     <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Commencer</string>
+    <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
+    <string name="onboarding_start_lesson_one">Commencer la leçon 1</string>
+    <!-- Over the first lesson's title in the row at the head of a new plan. -->
+    <string name="onboarding_reveal_lesson_one">Leçon 1</string>
+    <!-- The plan reveal's main button when nothing of the day can open yet; it goes to the Today tab. -->
+    <string name="onboarding_reveal_go_to_today">Aller à Aujourd’hui</string>
     <string name="onboarding_reveal_save_note">Enregistre ton plan pour le retrouver la prochaine fois.</string>
     <string name="onboarding_reveal_phases">Phases</string>
     <string name="onboarding_reveal_usual_structure">Ce plan suit la structure habituelle de l’examen pendant que nous finissons de lire ses documents officiels. S’ils entraînent des changements dans ton plan, tu pourras décider quoi faire dans Aujourd’hui.</string>

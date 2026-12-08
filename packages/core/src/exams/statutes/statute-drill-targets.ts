@@ -1,10 +1,13 @@
-import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
+import "server-only";
 import { type StatuteDrill } from "@zoonk/ai/tasks/items/statute-drills";
 import { prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
-import { examStructureSchema } from "../../library/exams/blueprint-contract";
 import { asksShortAnswers } from "../../library/exams/short-answers";
+import {
+  readLearnerExamStructure,
+  toLearnerBlueprint,
+} from "../../library/exams/words/learner-exam";
 import { type KeyCheckedItem, checkItemKeys } from "../../library/items/check-item-keys";
 import { createItems } from "../../library/items/create-items";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
@@ -94,7 +97,14 @@ export async function loadStatuteDrillTargets(goalId: string): Promise<StatuteDr
   });
 
   const skills = parsePlanGraph(goal.plan?.graph).skills;
-  const structure = examStructureSchema.safeParse(blueprint.structure).data ?? null;
+
+  const localized = await toLearnerBlueprint({
+    blueprint,
+    language: goal.language,
+    wording: "store",
+  });
+
+  const structure = readLearnerExamStructure(localized);
 
   const style = getStyle({
     board: blueprint.board,

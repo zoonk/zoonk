@@ -6,9 +6,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -26,7 +29,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -61,6 +67,7 @@ import com.zoonk.android.feature.placementtest.TestWaysOut
 import com.zoonk.android.feature.placementtest.closeTest
 import com.zoonk.android.feature.placementtest.rememberWaysOut
 import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.DayView
@@ -73,6 +80,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.AlertDialog
+import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MoreButton
@@ -108,6 +116,7 @@ fun GoalSetupScreen(
 ) {
     val placementReport = rememberSaveFailureReport(app, "placement-question")
     val levelTestReport = rememberSaveFailureReport(app, "level-test-question")
+    val answersReport = rememberSaveFailureReport(app, "onboarding-answers")
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = session as? SessionState.SignedIn
     val summary by app.learnerSummary.summary.collectShown()
@@ -115,6 +124,7 @@ fun GoalSetupScreen(
         LocalSetupDrafts provides signedIn?.session?.let { SetupDrafts(app.drafts, it, app.sessions) },
         LocalSetupSpeech provides app.speech,
         LocalSetupBuddy provides summary.value?.buddy?.look(),
+        LocalRevealPlanEditing provides RevealPlanEditing(app.writingWaits, app.readingScripts),
     ) {
         GoalSetupScreen(
             route,
@@ -127,6 +137,7 @@ fun GoalSetupScreen(
             openRevealStep = { day, step, goalId -> app.studyOpener.openRow(day, step, goalId) },
             onReportPlacement = placementReport::open,
             onReportLevelTest = levelTestReport::open,
+            onReportAnswers = answersReport::open,
         )
     }
 }
@@ -143,18 +154,13 @@ fun GoalSetupScreen(
     openRevealStep: (suspend (DayView, DayStep, UUID) -> MutationResult<AppRoute?>)? = null,
     onReportPlacement: () -> Unit = {},
     onReportLevelTest: () -> Unit = {},
+    onReportAnswers: () -> Unit = {},
 ) {
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val drafts = LocalSetupDrafts.current
     val vm =
         viewModel {
-            GoalSetupViewModel(
-                store,
-                drafts,
-                createSavedStateHandle(),
-                route.goalId,
-                RevealDoors(prepareToday, openRevealStep),
-            )
+            GoalSetupViewModel(store, drafts, createSavedStateHandle(), route.goalId)
         }
     VisitOf(vm.visit)
     ActOn(vm.startedOver) {
@@ -191,7 +197,7 @@ fun GoalSetupScreen(
     ) { store.onboardings[vm.goalId].refreshed() }
     val inQuestions = step != null && step != OnboardingStep.PLAN
     val testing = vm.placementProgress.takeIf { step == OnboardingStep.PLACEMENT }
-    val back = { vm.back() }.takeIf { inQuestions && testing == null && vm.flow.goingBack() != null }
+    val questionBack = inQuestions && vm.flow.goingBack() != null && !vm.flow.waitingOnAnswer
 
     // The time question keeps what the learner set while a screen after it is open, such as the date they went to change.
     val schedule = rememberSaveableStateHolder()
@@ -209,18 +215,39 @@ fun GoalSetupScreen(
     // A test's answers are final and saved: its ✕ and Back leave the setup as Finish later does, never a
     // step back, and Start over waits until it ends.
     val tracker = LocalEventTracker.current
-    val leave = {
-        testing?.asking?.let { tracker.track(it.left) }
-        navigator.showRoot(AppTab.Today)
+    val leaveTest = { vm.requestExit(SetupExit.CloseTest) }
+    ActOn(vm.readyToLeave) { exit ->
+        if (exit == SetupExit.Back) {
+            navigator.back()
+        } else {
+            if (exit == SetupExit.CloseTest) testing?.asking?.let { tracker.track(it.left) }
+            navigator.showRoot(AppTab.Today)
+        }
     }
     val waysOut = rememberWaysOut()
-    val close = { closeTest(testing, waysOut, leave) }
-    BackHandler(enabled = back != null || testing != null) { if (testing != null) close() else back?.invoke() }
+    val saveBlocked = vm.flow.queue.failed || vm.flow.queue.refused != null
+    LaunchedEffect(saveBlocked) { if (saveBlocked) waysOut.value = false }
+    val back: () -> Unit = {
+        when {
+            vm.leaving != null || vm.isStartingOver -> Unit
+            testing != null -> closeTest(testing, waysOut, leaveTest)
+            questionBack -> vm.back()
+            else -> vm.requestExit(SetupExit.Back)
+        }
+    }
+    val handlesBack =
+        questionBack || testing != null || vm.answerPending ||
+            vm.flow.queue.answers
+                .isNotEmpty()
+    BackHandler(enabled = handlesBack, onBack = back)
+    val backBusy = vm.leaving == SetupExit.Back || (vm.leaving == SetupExit.CloseTest && !waysOut.value)
 
     PageScaffold(
         onBack = {
-            if (backDispatcher?.hasEnabledCallbacks() == true) backDispatcher.onBackPressed() else navigator.back()
+            if (backDispatcher?.hasEnabledCallbacks() == true) backDispatcher.onBackPressed() else back()
         },
+        backEnabled = !vm.isStartingOver && (vm.leaving == null || backBusy),
+        backBusy = backBusy,
         closes = testing != null,
         middle = {
             when {
@@ -229,7 +256,7 @@ fun GoalSetupScreen(
                 }
 
                 else -> {
-                    view?.let { setupProgress(vm.flow, it.steps) }?.let { StepDots(it.total, it.answered) }
+                    view?.let { setupProgress(vm.flow, vm.flow.stepsAhead) }?.let { StepDots(it.total, it.answered) }
                 }
             }
         },
@@ -237,18 +264,22 @@ fun GoalSetupScreen(
             if (view != null && inQuestions && testing == null) {
                 val profile = step.profileQuestion != null
                 MoreMenu(
-                    disabled = vm.isSaving || vm.isStartingOver,
+                    enabled = !vm.isStartingOver && vm.leaving == null,
+                    answersPending = vm.answerPending,
+                    finishingLater = vm.leaving == SetupExit.FinishLater,
                     onSkipAll =
                         { vm.skipProfiles(false) }
-                            .takeIf { profile && view.steps.any { it != step && it.profileQuestion != null } },
+                            .takeIf { profile && vm.flow.stepsAhead.any { it != step && it.profileQuestion != null } },
                     onNeverAsk = { vm.skipProfiles(true) }.takeIf { profile },
-                    onFinishLater = { navigator.showRoot(AppTab.Today) },
+                    onFinishLater = { vm.requestExit(SetupExit.FinishLater) },
                     onStartOver = { vm.startOver(view.goalIds.map { it.toString() }) },
                 )
             }
         },
     ) { padding ->
         var span by remember { mutableStateOf<PageSpan?>(null) }
+        val staleTaps = remember { StaleTapGuard() }
+        step?.let { StaleTapScreen(staleTaps, it) }
         var announced by remember { mutableStateOf("") }
         val announce = remember { { text: String -> announced = text } }
 
@@ -264,13 +295,9 @@ fun GoalSetupScreen(
                         supportingPane = fold == null && (testing == null || bookFold == null),
                         foldAside = testing == null,
                         aside = { view?.let { PlanSoFar(it.goal) } },
-                        failure =
-                            if (vm.saveFailed && step != OnboardingStep.PLAN) {
-                                vm.dayTooShort?.let { dayTooShortWords(it) } ?: stringResource(R.string.onboarding_save_failed)
-                            } else {
-                                null
-                            },
+                        failure = setupFailure(vm, step, onReportAnswers),
                     ),
+                LocalStaleTapGuard provides staleTaps,
             ) {
                 Column(Modifier.fillMaxSize()) {
                     TestSegments(testing)
@@ -286,7 +313,7 @@ fun GoalSetupScreen(
                                         plans,
                                         isGuest,
                                         navigator,
-                                        openRevealStep,
+                                        RevealDoors(prepareToday, openRevealStep),
                                         announce,
                                         run,
                                         onReportPlacement,
@@ -314,7 +341,7 @@ fun GoalSetupScreen(
             ActivityAnnouncement(announced)
         }
     }
-    TestWaysOut(testing, waysOut, leave)
+    TestWaysOut(testing, waysOut, busy = vm.leaving == SetupExit.CloseTest, leave = leaveTest)
 }
 
 @Composable
@@ -326,14 +353,14 @@ private fun ColumnScope.SetupStep(
     plans: PlanStore,
     isGuest: Boolean,
     navigator: AppNavigator,
-    openRevealStep: (suspend (DayView, DayStep, UUID) -> MutationResult<AppRoute?>)?,
+    doors: RevealDoors,
     announce: (String) -> Unit,
     run: GenerationRun,
     onReportPlacement: () -> Unit,
     onReportLevelTest: () -> Unit,
 ) {
     val subject = view.subject(currentLocale())
-    val pending = vm.isSaving
+    val pending = vm.answerPending
     val onRetryRun = vm.follower::retry.takeIf { run.failure == GenerationFailure.Connection || vm.follower.canRestart }
     val onboardingId = view.goal.details.text("onboardingId")
     if (step != OnboardingStep.SCHEDULE && step != OnboardingStep.PLAN &&
@@ -343,8 +370,6 @@ private fun ColumnScope.SetupStep(
     }
     val firstLesson = run.firstLesson.withRead(view.firstLesson, view.generationId, run.id)
     val startFirstLesson = firstLesson?.let { first -> { navigator.open(AppRoute.Lesson(first.id)) } }
-    ActOn(vm.startLesson) { startFirstLesson?.invoke() }
-    ActOn(vm.revealed) { leadToRevealed(navigator, it) }
     // Placement follows the run itself, so only the questions say it stopped.
     val planStart = PlanStart(run, onRetryRun).takeIf { step != OnboardingStep.PLACEMENT && step != OnboardingStep.PLAN }
 
@@ -371,22 +396,27 @@ private fun ColumnScope.SetupStep(
             ),
         LocalOnboardingAnnounce provides announce,
     ) {
-        QuestionStep(
-            step,
-            view,
-            vm,
-            store,
-            plans,
-            isGuest,
-            navigator,
-            subject,
-            pending,
-            run,
-            onRetryRun,
-            openRevealStep,
-            onReportPlacement,
-            onReportLevelTest,
-        )
+        if (vm.flow.waitsForAnswers) {
+            // A screen that reads the server opens once the answers before it are saved: about a second.
+            StepLoading(onRetry = vm::retry.takeIf { vm.flow.queue.failed })
+        } else {
+            QuestionStep(
+                step,
+                view,
+                vm,
+                store,
+                plans,
+                isGuest,
+                navigator,
+                subject,
+                pending,
+                run,
+                onRetryRun,
+                doors,
+                onReportPlacement,
+                onReportLevelTest,
+            )
+        }
     }
 }
 
@@ -403,7 +433,7 @@ private fun ColumnScope.QuestionStep(
     pending: Boolean,
     run: GenerationRun,
     onRetryRun: (() -> Unit)?,
-    openRevealStep: (suspend (DayView, DayStep, UUID) -> MutationResult<AppRoute?>)?,
+    doors: RevealDoors,
     onReportPlacement: () -> Unit,
     onReportLevelTest: () -> Unit,
 ) {
@@ -500,13 +530,13 @@ private fun ColumnScope.QuestionStep(
             ScheduleStep(
                 view.goal,
                 view.recommendedMinutes.toInt(),
+                view.startsOnRecommended,
                 view.timeChoices,
                 view.planReadiness,
                 run,
                 store,
                 vm,
                 pending,
-                startsOnRecommended = view.startsOnRecommended,
             )
         }
 
@@ -519,9 +549,7 @@ private fun ColumnScope.QuestionStep(
                 OnboardingAnswerInputPlacementValue(
                     OnboardingAnswerInputPlacement(OnboardingAnswerInputPlacement.Question.PLACEMENT, attemptId),
                 )
-            val placed = {
-                vm.answer(placementAnswer(), from = OnboardingStep.PLACEMENT, showFailure = false)
-            }
+            val placed = { vm.answer(placementAnswer()) }
             if (view.goal.kind == Goal.Kind.EXAM) {
                 FocusTestFlow(
                     goalId = view.goal.id.toString(),
@@ -531,7 +559,7 @@ private fun ColumnScope.QuestionStep(
                     run = run,
                     onRetryRun = onRetryRun,
                     onSitting = { vm.placementProgress = it },
-                    handBack = { placed()?.await() ?: WriteOutcome.Obsolete },
+                    handBack = { if (placed()) WriteOutcome.Done(Unit) else WriteOutcome.Obsolete },
                     asked = view.placement?.mode == OnboardingPlacement.Mode.DIRECT,
                     firstLesson = view.firstLesson?.title,
                     onReportSaveFailure = onReportPlacement,
@@ -553,7 +581,7 @@ private fun ColumnScope.QuestionStep(
                     end =
                         PlacementSetupEnd(
                             saving = pending,
-                            continueWith = { vm.answer(placementAnswer(it), from = OnboardingStep.PLACEMENT) },
+                            continueWith = { vm.answer(placementAnswer(it)) },
                         ),
                     onSitting = { vm.placementProgress = it },
                     onReportSaveFailure = if (view.goal.kind == Goal.Kind.LANGUAGE) onReportLevelTest else onReportPlacement,
@@ -562,28 +590,16 @@ private fun ColumnScope.QuestionStep(
         }
 
         OnboardingStep.PLAN -> {
-            PlanRevealStep(
-                view.goal,
-                isGuest,
-                run,
-                onRetryRun,
-                plans,
-                navigator,
-                onReveal = vm::reveal,
-                startStepFailed = vm.startStepFailed,
-                onOpenStep = openRevealStep?.let { { day, step -> vm.openRevealStep(day, step) } },
-                saving = vm.isSaving,
-                saveFailed = vm.saveFailed,
-                onUseNoticeDay = { vm.useNoticeDay(plans, it) },
-                today = store.revealToday[view.goal.id.toString()],
-            )
+            PlanRevealStep(view.goal, isGuest, run, onRetryRun, plans, store, navigator, doors)
         }
     }
 }
 
 @Composable
 private fun MoreMenu(
-    disabled: Boolean,
+    enabled: Boolean,
+    answersPending: Boolean,
+    finishingLater: Boolean,
     onSkipAll: (() -> Unit)? = null,
     onNeverAsk: (() -> Unit)? = null,
     onFinishLater: () -> Unit,
@@ -591,20 +607,31 @@ private fun MoreMenu(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     var confirming by rememberSaveable { mutableStateOf(false) }
+    var finishPressed by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(finishPressed, finishingLater) {
+        if (finishPressed && !finishingLater) {
+            open = false
+            finishPressed = false
+        }
+    }
 
     Box {
-        MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.onboarding_more), enabled = !disabled)
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.onboarding_more), enabled = enabled)
+        DropdownMenu(expanded = open, onDismissRequest = { if (!finishingLater) open = false }) {
             DropdownMenuItem(
                 text = { MenuText(R.string.onboarding_finish_later, R.string.onboarding_finish_later_description) },
+                enabled = enabled && !finishingLater,
+                trailingIcon = { BusyContent(finishingLater) { Spacer(Modifier.size(ButtonDefaults.IconSize)) } },
                 onClick = {
-                    open = false
+                    finishPressed = true
                     onFinishLater()
                 },
             )
             if (onSkipAll != null) {
                 DropdownMenuItem(
                     text = { MenuText(R.string.profile_questions_skip_all, R.string.profile_questions_skip_all_label) },
+                    enabled = !answersPending,
                     onClick = {
                         open = false
                         onSkipAll()
@@ -614,6 +641,7 @@ private fun MoreMenu(
             if (onNeverAsk != null) {
                 DropdownMenuItem(
                     text = { MenuText(R.string.profile_questions_never_ask, R.string.profile_questions_never_ask_help) },
+                    enabled = !answersPending,
                     onClick = {
                         open = false
                         onNeverAsk()
@@ -622,6 +650,7 @@ private fun MoreMenu(
             }
             DropdownMenuItem(
                 text = { MenuText(R.string.onboarding_start_over, R.string.onboarding_start_over_description) },
+                enabled = !answersPending,
                 onClick = {
                     open = false
                     confirming = true
@@ -678,6 +707,48 @@ private fun Goal.levelChoice(): LevelChoice? {
 
 private fun Map<String, kotlinx.serialization.json.JsonElement>.texts(key: String): List<String> =
     (get(key) as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+
+/**
+ * What didn't go through, over the bar: answers that didn't reach the server (kept, with "Try again"), a refused answer
+ * back on its question, or Start over.
+ */
+@Composable
+private fun setupFailure(
+    vm: GoalSetupViewModel,
+    step: OnboardingStep?,
+    onReport: () -> Unit,
+): (@Composable () -> Unit)? {
+    val queue = vm.flow.queue
+    val refused = queue.refused?.takeIf { it.answer.step == step }
+    return when {
+        queue.failed -> {
+            { SaveErrorText(queue.failures, onRetry = vm::retry, onReport = onReport) }
+        }
+
+        refused != null -> {
+            val words = refused.dayTooShort?.let { dayTooShortWords(it) } ?: stringResource(R.string.onboarding_save_failed)
+            ({ FailureLine(words) })
+        }
+
+        vm.saveFailed && step != OnboardingStep.PLAN -> {
+            val words = stringResource(R.string.onboarding_save_failed)
+            ({ FailureLine(words) })
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+@Composable
+private fun FailureLine(words: String) {
+    Text(
+        words,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
 
 @Composable
 private fun dayTooShortWords(short: Refusal.DayTooShort): String =

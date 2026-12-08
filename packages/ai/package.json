@@ -192,6 +192,7 @@
     "./tasks/research/check-exam-reading": "./src/tasks/research/check-exam-reading.ts",
     "./tasks/research/exam-identity-decision": "./src/tasks/research/exam-identity-decision.ts",
     "./tasks/research/exam-parts": "./src/tasks/research/exam-parts.ts",
+    "./tasks/research/exam-word-translations": "./src/tasks/research/exam-word-translations.ts",
     "./tasks/research/extract-exam-blueprint": "./src/tasks/research/extract-exam-blueprint.ts",
     "./tasks/research/extract-question-formats": "./src/tasks/research/extract-question-formats.ts",
     "./tasks/research/find-choice-options": "./src/tasks/research/find-choice-options.ts",
@@ -216,7 +217,7 @@
     "./tasks/research/source-change-notice": "./src/tasks/research/source-change-notice.ts",
     "./tasks/research/source-research-plan": "./src/tasks/research/source-research-plan.ts",
     "./tasks/research/subject-topics": "./src/tasks/research/subject-topics.ts",
-    "./tasks/research/translate-pass-marks": "./src/tasks/research/translate-pass-marks.ts",
+    "./tasks/research/translate-exam-words": "./src/tasks/research/translate-exam-words.ts",
     "./tasks/research/upload-visibility": "./src/tasks/research/upload-visibility.ts",
     "./tasks/tutor/goal-tutor": "./src/tasks/tutor/goal-tutor.ts",
     "./tasks/tutor/goal-tutor-cards": "./src/tasks/tutor/goal-tutor-cards.ts",
@@ -233,7 +234,8 @@
     "./tasks/visuals/visual-schema": "./src/tasks/visuals/visual-schema.ts",
     "./tasks/warm-up/check-warm-up-cards": "./src/tasks/warm-up/check-warm-up-cards.ts",
     "./tasks/warm-up/warm-up-cards": "./src/tasks/warm-up/warm-up-cards.ts",
-    "./tasks/warm-up/write-warm-up-cards": "./src/tasks/warm-up/write-warm-up-cards.ts"
+    "./tasks/warm-up/write-warm-up-cards": "./src/tasks/warm-up/write-warm-up-cards.ts",
+    "./unusable-output": "./src/unusable-output.ts"
   },
   "scripts": {
     "prices:refresh": "tsx scripts/refresh-gateway-prices.ts",

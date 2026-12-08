@@ -1,6 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "conversation_activity_argue_view": "f32be665303b81dad09aaa6faebe8f22cfec67d42278d88927f37acb45fa5649",
+  "conversation_activity_collaborative": "e11893e607c9ea35a232642a98aebf117ca73976a16cfbad189b816e7fd01c38",
+  "conversation_activity_conversation": "ca253e0ecdc57f35980146e25cb6d3195c0821dc4c7abdb5cf2948ee0eb5b3ad",
+  "conversation_activity_debate": "e82e10d3052efaaff6a4667f811410a2d11c6d20593f8174c9626ad2697a1696",
+  "conversation_activity_describe_photo": "883f9af35c9711660c0acb044626a02b1f29ffc9f2509078ae256208e519cb13",
+  "conversation_activity_describe_photo_and_talk": "c950351c7f5e0905fea962c8a9fec32791bd57822d9ed505429a1027bf0f4260",
+  "conversation_activity_discussion": "d1ea72d42ce2ca74a07c9b30e8dc4ec9ccb47926d33d122cd3ef77cfd7d2bfb0",
+  "conversation_activity_exchange_information": "ace3958daba907a50a6ea46cbc1b66dad324311c5a1159e4eabe79384b4b8a95",
+  "conversation_activity_headlines": "d9379daacd3f2efd04d0bc172000a7a12989c6c2361b7ae9e5619302c7b19cfe",
+  "conversation_activity_imagine_photo": "9bccc1c314ee412a53021b39cb9d6cc9c59c5d4055f6d3a368b9db5b478a2f84",
+  "conversation_activity_interview": "a1aa99ad1d6d5132bd7e9c5b1360d8a49d50c8eb88e3e2347804dfa8a2d583d0",
+  "conversation_activity_interview_on_talk": "cc8966758270064d08ed99d7b02786c0df031cacf7e1c1a518e282e2ca550baa",
+  "conversation_activity_interview_on_topic": "127e7778c8e59d0aad5babc7c6c8dd6eb1ab6c38805dfc66c23c85112f2ffadb",
+  "conversation_activity_introduce_yourself": "420cde352c405c2c99419c2e35d866d188172a68dd2756cfae160c6cdc9bacb7",
+  "conversation_activity_make_requests": "e31f74566ebef351751f4fcb0137ab569434b3bcb8f173ff16ee2b6181410cd9",
+  "conversation_activity_monologue": "bb2579670212e21499456542da4754c3a308a0ad58714db777bfc1af3ffe6161",
+  "conversation_activity_monologue_and_discussion": "5cd83cd2f6a6cb1acd241e8bc781913f9cb6a0c4cfa50fa5ac54566170de4093",
+  "conversation_activity_negotiate": "88114845622bcbda0e508870a2cc257c7feb9fdb4aeb800696ecb63edbbcd2ba",
+  "conversation_activity_plan_together": "57dd1997f84c3693cd1187f163b28cae91ff2e2b1103d333636b9e7ec7b7d57b",
+  "conversation_activity_point_of_view": "052cb0e00ec7ccfcb0b50a4d825a317c453708c32d18decb881c0018550a1477",
+  "conversation_activity_present_document": "44734e24a0abccd71a8ff5923bc80f9e4a618d73b85169b78a2f1c758f1159bf",
+  "conversation_activity_present_topic": "21cdfd3811d75d1b35ba63674ec5869d9cc9dfe7450260ec23902520058f514e",
+  "conversation_activity_questions_about_you": "3fa4722eec8bfa4b11e4680c17a456b75d106aa8761f77ba6287592614ba83fe",
+  "conversation_activity_role_play": "7bf13331c7246a62f02654e89a531040a4c99075ab8202c31ae9513037ceb6d7",
+  "conversation_activity_short_presentation": "d5fc5a875f31572591673f1dc82043dfda81c7e0668c844ed45f2dc6854c2905",
+  "conversation_activity_survey_opinion": "bcc0d48cfd17cf2cf88fb304ed2eed708b82c958b21ddb026d773fa294576042",
+  "conversation_activity_talk": "4426ad1a17c7ca8977d991e740b4c12203ba441772607e654902c80ce961dbe1",
+  "conversation_activity_talk_about_topic": "b714660a7844ca210c00fd454a8bb49789643dffcfde0257c6009b92ad19f43e",
+  "conversation_activity_talk_about_yourself": "d8ca00b95c70afd005fa7c7de217c0f6b2c7078fe47fe011b3566c839b35a1b3",
+  "conversation_activity_talk_with_examiner": "6d602fe87bfa309ab44aa849abda51210637824ed99ac34a32b4a01cfa1e2ab2",
+  "conversation_activity_weigh_proposals": "60da89022bd02da1bcd533440e3b52880424eba351a79233a854f574b74cbc64",
   "conversation_answer_out_loud": "1505fce7f59b6a06d6fd5419c3733d30cacacc5c165ae3bc62bfeb6a6f2a0dc2",
   "conversation_answers_first": "78e69121069fd819195f25dd079e83c39492d7dda8e63fbd1b86f4be0bf85214",
   "conversation_at_level": "d7ad9f50b3358a21b0e73fa2bbe314c3334e82b4f3634e517669858fc4715717",
@@ -380,4 +411,66 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_writing_task_line_3">Değerlendiricinin söyleyeceklerini hazırlıyoruz…</string>
     <string name="conversation_writing_task_line_4">Yardımcı olacak ifadeler ekliyoruz…</string>
     <string name="conversation_time_used">%1$s</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_argue_view">Bir bakış açısını savun</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_collaborative">Bir bölüm üzerinde birlikte çalış</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_conversation">Bir sohbete katıl</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_debate">Tartış</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_describe_photo">Bir fotoğrafı anlat</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_describe_photo_and_talk">Bir fotoğrafı anlat ve hakkında konuş</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_discussion">Bir konuyu tartış</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_exchange_information">Bilgi iste ve ver</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_headlines">Haber başlıklarını tartış</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_imagine_photo">Bir fotoğraftaki sahneyi hayal et ve hakkında konuş</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview">Kendinle ilgili soruları cevapla</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview_on_talk">Konuşmanla ilgili soruları cevapla</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview_on_topic">Bir konuyla ilgili soruları cevapla</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_introduce_yourself">Kendini tanıt</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_make_requests">İsteklerde bulun ve karşılık ver</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_monologue">Tek başına konuş</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_monologue_and_discussion">Tek başına konuş, sonra tartış</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_negotiate">Günlük bir sohbette uzlaşmaya çalış</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_plan_together">Birlikte bir şey planla</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_point_of_view">Bakış açını belirt</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_present_document">Bir belge sun</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_present_topic">Bir konu sun</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_questions_about_you">Birbirinizle ilgili sorular sorun ve cevaplayın</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_role_play">Bir durumu canlandır</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_short_presentation">Kısa bir sunum yap</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_survey_opinion">Anket sonuçları hakkındaki görüşünü belirt</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk">Bir konuşma yap</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_about_topic">Bir konu hakkında konuş</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_about_yourself">Kendin hakkında konuş</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_with_examiner">Değerlendiriciyle konuş</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_weigh_proposals">Önerileri değerlendir ve tartış</string>
 </resources>

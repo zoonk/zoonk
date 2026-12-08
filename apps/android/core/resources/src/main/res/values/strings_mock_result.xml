@@ -43,7 +43,6 @@
     <string name="mock_result_blank_wrong">Blank answers count as wrong.</string>
     <string name="mock_result_to_pass">To pass</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">In %1$s, as the exam\'s documents say it.</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
     <string name="mock_result_scale_named">The real exam scores on the %1$s scale, from %2$s to %3$s.</string>
     <string name="mock_result_scale">The real exam scores from %1$s to %2$s.</string>

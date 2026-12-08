@@ -3,6 +3,7 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { getPageLanguage } from "@/i18n/page-language";
 import { switchLanguage } from "@/i18n/switch-language";
 import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
+import { answerOnboarding } from "@/lib/goals/answer-onboarding";
 import { askMaterialQuestion } from "@/lib/goals/goal-material-questions";
 import { findGoalTimeToCover, getGoalTimeAdvice } from "@/lib/goals/goal-time-advice";
 import {
@@ -25,7 +26,6 @@ import { useMemo } from "react";
 import { getFocusTestActions } from "./focus-test-client-actions";
 import { getLanguagePlanTestActions } from "./language-plan-test-client-actions";
 import {
-  answerOnboardingAction,
   createOnboardingGoalsAction,
   finishPlacementAction,
   getPlanAction,
@@ -56,7 +56,7 @@ async function createAsGuest(
  */
 export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
   answer: async ({ goalId, input }) => {
-    const outcome = await answerOnboardingAction(goalId, input, getPageLanguage());
+    const outcome = await answerOnboarding({ goalId, input });
 
     // The frame and the plan's reveal draw the buddy just picked, not the one read before.
     if (input.question === "buddy" && outcome.status === "saved") {

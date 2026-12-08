@@ -1,6 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "conversation_activity_argue_view": "1d2645f2e3306c2ffeae5147dcaa647ac65f51a7eb4fa616c4ffee28ecc818c1",
+  "conversation_activity_collaborative": "509a1cc127ca5fedfed983c663315829945cca4371cbc300c0b44479325bd2eb",
+  "conversation_activity_conversation": "5fe5eaac7bbbf6513ede8af7e4dbc86cfae633b910dfc6a17181364935427314",
+  "conversation_activity_debate": "344271b001958b899f8486532e4a810a0063f2bf8222ed8652d2d7eddcd06055",
+  "conversation_activity_describe_photo": "224c8b46c45fd281db08c9d4dbff6378cd1dbebb7fa4dd4e2b56d6d709791cf8",
+  "conversation_activity_describe_photo_and_talk": "f0ed20be71f982a1479b3815732b4823325ddf9c6dba9c92ce22aab197b0e9ff",
+  "conversation_activity_discussion": "faa0dd80b0b06e433d01d7a706ca6e074c62502c3c2badb957c307e733aa3e06",
+  "conversation_activity_exchange_information": "7d03f2e58ffe3e09b025b63cfe2b38adeb494c6d07a955bf9d2d7d869062b924",
+  "conversation_activity_headlines": "fb62e1bac8de439f86e62d6c478f383782e7269980619c4ea095b334a1241250",
+  "conversation_activity_imagine_photo": "82f00060882301bd27ac8d576261e8a464711ab6831e8db4809ffacb39d050f0",
+  "conversation_activity_interview": "c83c7cffc8050f3bfd9b9419e6a6479de399ac64326179feea5abe5828a49e0e",
+  "conversation_activity_interview_on_talk": "49a22adf02d8255ea810f500ffbb43f10b6e011074ccf36afcb3b197bdd9ecca",
+  "conversation_activity_interview_on_topic": "01bfd2e60693006098016df409101007976473d0b30c2708b0b3b68b3283b180",
+  "conversation_activity_introduce_yourself": "5616f695375e3c6307b50826ba0b00123addc0c120e6b997c8e6851fa6362903",
+  "conversation_activity_make_requests": "cd1b4af5b8e3b3f63a7f05320142f9a39843a693339803e6e3dfe2d9f0ad7816",
+  "conversation_activity_monologue": "7c8439c6845170398dba52391e5f7ab57e8b040fdd37a7ed62fd71991fb0c1a1",
+  "conversation_activity_monologue_and_discussion": "3ef5c04fe6b4653435c6966e6f00ae9ab50588123d57079ed78e4e9f8d0e4d86",
+  "conversation_activity_negotiate": "f5b190673aa250e774bde371faf54a10c4ca04c1103ad1da7276a01f727733ed",
+  "conversation_activity_plan_together": "e4959f13174a3d7f241e57909a9c76224135f2a4fc85e5d79558210cfea2b516",
+  "conversation_activity_point_of_view": "e2609692ed283f51e4f6abaa13161a209332bd8aa34887931ee54fcf09680f52",
+  "conversation_activity_present_document": "46e8e3441fe594f257e5de4bf9e2812cf4be19424d05975a88f4b634bff6d847",
+  "conversation_activity_present_topic": "ae420b9429a52062a6a0741a8ae193f824f9b3ee5129a36b2f76e05a94f7e559",
+  "conversation_activity_questions_about_you": "f09a3e0f29b537e01f4b12160f0df7139bd080dfc868f12f5a81eb02f280bd14",
+  "conversation_activity_role_play": "85772a43623a4399db4856277d9b446a75fad7c8800cc4021b8fb667326f56b3",
+  "conversation_activity_short_presentation": "dbe33b79c16223fb3ac86f52f552d0e92f15273c9919e19b7b61e7eae21cf19b",
+  "conversation_activity_survey_opinion": "62ef715331d1dfc49b2d35a9ef964e291be73b6c2cdd4f22f0e7131af78abbeb",
+  "conversation_activity_talk": "1cfe36d1e8b3c93b7bc8517f1bb2d42a3a1dcd16a4205b94ff1fa66b35871725",
+  "conversation_activity_talk_about_topic": "bab88c29579d97a42dec380c6630924e1f25409a7f81a7d8fffcdc21e393484a",
+  "conversation_activity_talk_about_yourself": "d420e50c1e676ebc4e087c42d93818617592717f13fb74c14219e808cfc78ab1",
+  "conversation_activity_talk_with_examiner": "0d9589ae2eeaaf48544cbd130196139e39b49b745c18b1be170169fe9dcd064e",
+  "conversation_activity_weigh_proposals": "1df5dc5ac50868e56cd2d14bcc90f4abb5f5a12f023a9bfaef0746d8bdfb1082",
   "conversation_answer_out_loud": "9bebc3d91c8c9328a35245e9662f1f4248aedf3669186ab2d8f462d78d64be4d",
   "conversation_answers_first": "4e773220992f4483e04f0622fc2166656b2eb5cdfcbb96e0c48de9421f3a57a5",
   "conversation_at_level": "cfcf9dc7d0fae3c252cb3cd3455f82a36d6138b876a76a17697c0a8d9cc4a56c",
@@ -378,4 +409,66 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_writing_task_line_3">試験官が話す内容を準備しています…</string>
     <string name="conversation_writing_task_line_4">役立つフレーズを追加しています…</string>
     <string name="conversation_time_used">%1$s</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_argue_view">自分の意見を主張する</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_collaborative">一緒にタスクに取り組む</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_conversation">会話に参加する</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_debate">ディベート</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_describe_photo">写真を描写する</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_describe_photo_and_talk">写真を描写して、それについて話す</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_discussion">トピックについて話し合う</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_exchange_information">情報を尋ねたり伝えたりする</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_headlines">ニュースの見出しについて話し合う</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_imagine_photo">写真の場面を想像して話す</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview">自分についての質問に答える</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview_on_talk">発表した内容についての質問に答える</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview_on_topic">トピックについての質問に答える</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_introduce_yourself">自己紹介をする</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_make_requests">依頼をしたり、それに応じたりする</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_monologue">一人で話す</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_monologue_and_discussion">一人で話してから、話し合う</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_negotiate">カジュアルな会話で交渉する</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_plan_together">一緒に何かを計画する</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_point_of_view">自分の意見を伝える</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_present_document">資料を発表する</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_present_topic">トピックを発表する</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_questions_about_you">お互いについて質問したり、答えたりする</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_role_play">状況を演じる</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_short_presentation">短いプレゼンテーションをする</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_survey_opinion">アンケート結果について自分の意見を伝える</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk">スピーチをする</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_about_topic">トピックについて話す</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_about_yourself">自分について話す</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_with_examiner">試験官と話す</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_weigh_proposals">提案を比較検討して話し合う</string>
 </resources>

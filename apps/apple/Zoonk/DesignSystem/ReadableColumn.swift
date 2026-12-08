@@ -13,7 +13,7 @@ private struct ReadableColumn: ViewModifier {
   let width: CGFloat
 
   @Environment(\.readableColumnWidth) private var outerWidth
-  @Environment(\.readableColumnMargin) private var outerMargin
+  @Environment(\.listRowMargin) private var rowMargin
 
   func body(content: Content) -> some View {
     // Inside a column at most as wide, the outer column's padding already holds it.
@@ -31,7 +31,7 @@ private struct ReadableColumn: ViewModifier {
           .environment(\.readableColumnMargin, margin)
           // Under a bottom bar UIKit puts a list's rows only 8pt inside padding an ancestor gave,
           // so a list in this column keeps the system's margin itself, the one the bar takes.
-          .environment(\.listRowMargin, margin > 0 ? regularListMargin : nil)
+          .environment(\.listRowMargin, margin > 0 ? regularListMargin : rowMargin)
           .safeAreaPadding(.horizontal, margin)
           .preference(
             key: ColumnMarginsKey.self, value: [ColumnMargins(leading: margin, trailing: margin)]

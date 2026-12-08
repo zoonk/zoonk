@@ -112,17 +112,21 @@ describe(loadSkillLessons, () => {
     const everything = [...onPaper, ...withTool, ...helped].map((lesson) => lesson.id).toSorted();
     const withoutTool = [...onPaper, ...helped].map((lesson) => lesson.id).toSorted();
 
-    await expect(load({ examBlueprintId: written.id, kind: "exam" })).resolves.toStrictEqual(
-      withoutTool,
-    );
+    await expect(
+      load({ examBlueprintId: written.id, kind: "exam", language: "en" }),
+    ).resolves.toStrictEqual(withoutTool);
 
-    await expect(load({ examBlueprintId: null, kind: "exam" })).resolves.toStrictEqual(withoutTool);
+    await expect(
+      load({ examBlueprintId: null, kind: "exam", language: "en" }),
+    ).resolves.toStrictEqual(withoutTool);
 
-    await expect(load({ examBlueprintId: practical.id, kind: "exam" })).resolves.toStrictEqual(
-      everything,
-    );
+    await expect(
+      load({ examBlueprintId: practical.id, kind: "exam", language: "en" }),
+    ).resolves.toStrictEqual(everything);
 
-    await expect(load({ examBlueprintId: null, kind: "learn" })).resolves.toStrictEqual(everything);
+    await expect(
+      load({ examBlueprintId: null, kind: "learn", language: "en" }),
+    ).resolves.toStrictEqual(everything);
   });
 });
 
@@ -166,7 +170,12 @@ describe(loadGoalPlannerLessons, () => {
       bandChapterOf({ courseId: course.id, level: "intermediate", position: 1, skillId: skill.id }),
     ]);
 
-    const goal = { examBlueprintId: null, kind: "learn" as const, primaryCourseId: null };
+    const goal = {
+      examBlueprintId: null,
+      kind: "learn" as const,
+      language: "en",
+      primaryCourseId: null,
+    };
 
     const lessons = await loadGoalPlannerLessons({
       goal,
@@ -218,7 +227,7 @@ describe(chooseExamOptionSkills, () => {
     const planned = await Promise.all(
       [4, 24].map((lessons) =>
         chooseExamOptionSkills({
-          goal: { examBlueprintId: blueprint.id, kind: "exam" },
+          goal: { examBlueprintId: blueprint.id, kind: "exam", language: blueprint.language },
           graph: { phases, skills: [{ ...item, lessons }, { ...option, lessons }, small, own] },
           picks: { examChoices: [{ group: FOREIGN, subjects: [ENGLISH] }], examSubjects: [] },
         }),

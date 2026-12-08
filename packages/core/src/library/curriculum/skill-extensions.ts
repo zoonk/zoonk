@@ -1,5 +1,5 @@
-import "server-only";
 import { type Course, type CourseLevel, type Goal, prisma } from "@zoonk/db";
+import "server-only";
 import { getOutlineWindow } from "../../lookahead/outline-window";
 import { toPlanCourseScope } from "../../lookahead/plan-outline-needs";
 import { goalUsesTools } from "../../plans/_utils/plan-tools";
@@ -11,6 +11,7 @@ import { CHAPTER_LESSONS } from "../../plans/planner/stand-in-size";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { isChallengeIdentityKey } from "../challenges/challenge-lesson-spec";
 import { needsTool } from "../chapters/chapter-tools";
+import { toLearnerExamGoal } from "../exams/words/learner-exam";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
@@ -260,6 +261,7 @@ export async function listSkillExtensions({
       examBlueprint: true,
       examBlueprintId: true,
       kind: true,
+      language: true,
       plan: { select: { graph: true } },
       primaryCourseId: true,
       status: true,
@@ -300,6 +302,8 @@ export async function listSkillExtensions({
 
   const standIns = getStandInLessons({ lessons, skills: graph.skills });
 
+  const localized = await toLearnerExamGoal(goal, prisma, "store");
+
   const requests = await Promise.all(
     courses.map((course) =>
       toCourseRequest({
@@ -314,7 +318,7 @@ export async function listSkillExtensions({
                 skill: { ...skill, area: graphSkill.area, key: skill.id },
               })),
           ),
-        goal,
+        goal: localized,
         planGraphSkills: joinOptionSkills(graph).skills,
         withToolChapters,
       }),

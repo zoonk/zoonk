@@ -1,4 +1,4 @@
-import { BuddyGlasses, BuddyKind } from "@zoonk/db";
+import { BuddyGlasses, BuddyKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SuggestedCountry, countryCodeSchema } from "../goals/country-contract";

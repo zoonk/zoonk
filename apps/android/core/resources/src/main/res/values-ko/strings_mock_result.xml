@@ -61,7 +61,6 @@
   "mock_result_partly_right": "49480cb4851f4b132ad35afd2af17eaf6788cdadc830dffbe99a2ea565896df4",
   "mock_result_pass_floor": "792c7fe351da47397f6b7ef6f9dba3cee8d10ab4e578c269874f31d35e85801f",
   "mock_result_pass_group": "53999bfe4313a7c105d92bf256981c456af0b9dd98f45826d4f2529e6c49df37",
-  "mock_result_pass_marks_language": "7bbd3f7e9425a4adcc2fad7014c7571144af5d16c575e14f8279ecf00eafb9e9",
   "mock_result_pass_paper": "ed6805fe1dc67b7e41c3765b20c18efeb5461413d9379a2a4522cca62372f867",
   "mock_result_pass_score": "ab6f17bba8667cd9017c2db3586a9bbdc0f0484af4f0b158232d87dc6b099cb5",
   "mock_result_plan_moved": "cb5e2a21726ab392ff18123785d01a7820f5de8a823b83d21269847b2c1c7039",
@@ -169,7 +168,6 @@
     <string name="mock_result_blank_wrong">답을 비워 두면 오답으로 처리돼요.</string>
     <string name="mock_result_to_pass">합격 기준</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">시험 문서에 쓰인 %1$s 표현이에요.</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
     <string name="mock_result_scale_named">실제 시험은 %1$s 척도로 %2$s부터 %3$s까지 점수를 매겨요.</string>
     <string name="mock_result_scale">실제 시험의 점수 범위는 %1$s부터 %2$s까지예요.</string>

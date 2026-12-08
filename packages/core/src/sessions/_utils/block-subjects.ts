@@ -1,6 +1,7 @@
+import { type Goal, prisma } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadPlanSubjects } from "../../view-models/syllabus/_utils/load-syllabus";
 import { readBlockPayload } from "../block-payload";
 import { type DayBlockView } from "../day-view";
@@ -17,8 +18,8 @@ export async function loadBlockSubjects({
 }: {
   blocks: readonly DayBlockInput[];
   /** The goal's exam blueprint when a GET already read it (see `loadNotice`). */
-  blueprint?: ExamBlueprint | null;
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "userId"> | null;
+  blueprint?: LearnerExamBlueprint | null;
+  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language" | "userId"> | null;
 }): Promise<Map<number, BlockSubject>> {
   if (!goal) {
     return new Map();

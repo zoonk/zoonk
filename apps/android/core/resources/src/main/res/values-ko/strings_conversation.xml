@@ -1,6 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "conversation_activity_argue_view": "fadb1e06d8a194aebb8a5210c9044e7151b9580da668796e9080b8ae532872dc",
+  "conversation_activity_collaborative": "9521e71d1f01eb20af6b044f6b0ef895c5749f337b86c3878587de00c9e0ce21",
+  "conversation_activity_conversation": "c86ab37335e2e2cfab24b0b81bed1dc1cc5454eaecfbdc962bf0cad71bba57dd",
+  "conversation_activity_debate": "2f85c752c21782e28cfe0fab4bea15445eb9d6296cb401ab9522241638d9da1d",
+  "conversation_activity_describe_photo": "030d49288d176ab7615b363b61473d775e806021498d19091bae70c281d976ef",
+  "conversation_activity_describe_photo_and_talk": "80d94e55e71da87cbc5b91f1616a1aca24522485e568f36cef7a7ec141d7be11",
+  "conversation_activity_discussion": "4c91a0aa906be7a676ba89c93e750911f0499365156f78867211ad26f1bde613",
+  "conversation_activity_exchange_information": "83330d4472088fd1b5489300ebe902f30d61db170b56ecc602afd5974dec2a2c",
+  "conversation_activity_headlines": "76c86f7b86ce7657b7d37e6c5d2deee6a390260924fc6e670c1b480abc9846ca",
+  "conversation_activity_imagine_photo": "af37f7ba950df5a98085eda46b9a32926cf560cf93007c0f91a654ef26a5ddaf",
+  "conversation_activity_interview": "26e9067b2743140da06c819d601faa3b8b4c39861fd190af5b06e1fed6ed1b2d",
+  "conversation_activity_interview_on_talk": "332406d5f37b62179a5b54f5962f402878de72c16ccbf931cf93eeabcd7a6bcf",
+  "conversation_activity_interview_on_topic": "609a1c4cefdaa02647a22d9955916552f78609009702b6368d4f783b775bcee6",
+  "conversation_activity_introduce_yourself": "363844e625b3d5603ea7f72a7caf9ad8363333fc2d64cce764d528f673d4613d",
+  "conversation_activity_make_requests": "a696761147b849d54e7714aa8e548f56dc9f2f94b7fcef7a29dcd482654a2c0c",
+  "conversation_activity_monologue": "a5b8f952211cebe280ff0de4eeca2ee611534532105f2bfb07409561beb26c5f",
+  "conversation_activity_monologue_and_discussion": "45306cdee93ec3a05f6a909bfd60b1d88fb27bfccf5e18fcac2b79cc78ec28c1",
+  "conversation_activity_negotiate": "7c49a8afc1df348f4a68ec75c6161d5532d256640e5e35b3a9cb077782b51691",
+  "conversation_activity_plan_together": "06c54657173a999e38f8be9264a0f877d3f981b16cf1d0cd1c28b926e572fc29",
+  "conversation_activity_point_of_view": "eea09a1a98dd9dd536f49b1f6ab118ace85763224aff528ae21b8e11fe85e9d5",
+  "conversation_activity_present_document": "6c250d93a8457c87ada0abcd92663e88a5aa5a2d082bb6c339a043e747a2a0ed",
+  "conversation_activity_present_topic": "29c86f7b2d878fb7694513d0547724f416e85b2e1da03f8b1d59bb4a8297fe46",
+  "conversation_activity_questions_about_you": "32a4832809ffc4e149e7572cc94f53f3ee06005e4be5fb2a54e56be58070a246",
+  "conversation_activity_role_play": "8810b3ebd9150c09343873a51fca6106308e29b6daa953c415cb7d77a5479abe",
+  "conversation_activity_short_presentation": "460971c11ffd2c99c0c3f3bc9a2a7e825f300580cd2f352e1868c1e2829dd603",
+  "conversation_activity_survey_opinion": "f9529303b7d3c28e7d9b66932bcef332210036dca80e0e10f8d0eaedfe1f88be",
+  "conversation_activity_talk": "ec9ef00a442b843da40420eb123b3acd542a65a8eaf480b0c3c1712a7b7da775",
+  "conversation_activity_talk_about_topic": "8c6aae2cc6f48debec4b627ee3643cfdec2672e0d6d3dd2dadb65986c32537d2",
+  "conversation_activity_talk_about_yourself": "e704a2a6d53b645957f0520c178aaca3cba5775b0388d1cdeb2ee0f450fae710",
+  "conversation_activity_talk_with_examiner": "f0a90b7f39035f7969d7643f516160660098a9fb83bd2b764b9fef5f6d563ec4",
+  "conversation_activity_weigh_proposals": "56ed24fa47f220e51e8f380f2bac8e2dd1cdc7c1df5afeb56021e730d1873e77",
   "conversation_answer_out_loud": "c67f29aa644c7d2c5db2b4282442fa49a77233d1eef563142b4c57f83da1161d",
   "conversation_answers_first": "71d1fe9ebd6f1b672c20047baaefae284079bf4e20ee5344db12d667976025b9",
   "conversation_at_level": "37f04b9ea1e248bf9fe1e92004d5180e483864f2c45e20027842c1816044bb49",
@@ -378,4 +409,66 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_writing_task_line_3">면접관이 할 말을 준비하고 있어요…</string>
     <string name="conversation_writing_task_line_4">도움이 될 표현을 더하고 있어요…</string>
     <string name="conversation_time_used">%1$s</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_argue_view">관점 주장하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_collaborative">함께 과제 수행하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_conversation">대화에 참여하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_debate">토론하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_describe_photo">사진 묘사하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_describe_photo_and_talk">사진을 묘사하고 이야기하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_discussion">주제 토론하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_exchange_information">정보를 묻고 답하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_headlines">뉴스 헤드라인 토론하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_imagine_photo">사진 속 장면을 상상하고 이야기하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview">자신에 관한 질문에 답하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview_on_talk">발표 내용에 관한 질문에 답하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview_on_topic">주제에 관한 질문에 답하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_introduce_yourself">자기소개하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_make_requests">요청하고 응답하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_monologue">혼자 말하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_monologue_and_discussion">혼자 말한 뒤 토론하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_negotiate">편한 대화에서 협상하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_plan_together">함께 계획 세우기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_point_of_view">의견 말하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_present_document">문서 발표하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_present_topic">주제 발표하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_questions_about_you">서로에 관한 질문을 주고받기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_role_play">상황극 하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_short_presentation">짧게 발표하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_survey_opinion">설문 결과에 대한 의견 말하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk">발표하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_about_topic">주제에 관해 이야기하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_about_yourself">자신에 관해 이야기하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_with_examiner">면접관과 이야기하기</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_weigh_proposals">제안들을 검토하고 토론하기</string>
 </resources>

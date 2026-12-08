@@ -112,7 +112,6 @@
     <string name="exam_calibration_keep_answering">When you\'re not sure, still answer: those answers earn points.</string>
     <string name="exam_to_pass">To pass</string>
     <!-- %1$s is a language's name, such as Spanish. -->
-    <string name="exam_pass_marks_language">In %1$s, as the exam\'s documents say it.</string>
     <!-- %1$s is the scale's name, such as CEFR. -->
     <string name="exam_scale_named">Scored on the %1$s scale</string>
     <string name="exam_scale_own">Scored on its own scale</string>

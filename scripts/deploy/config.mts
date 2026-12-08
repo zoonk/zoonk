@@ -1,3 +1,6 @@
+/** Vercel builds on the Node 26 its project setting names, so pnpm skips downloading devEngines' runtime. */
+export const BUILD_ENV = { PNPM_CONFIG_RUNTIME: "false" };
+
 export const PROJECTS = [
   {
     app: "api",

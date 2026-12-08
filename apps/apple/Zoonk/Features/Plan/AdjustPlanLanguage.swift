@@ -57,8 +57,7 @@ struct AdjustPlanLanguageSections: View {
 
   private func pickerRow(_ value: Text, open: @escaping () -> Void) -> some View {
     Button(action: open) {
-      value
-        .frame(maxWidth: .infinity, alignment: .leading)
+      ListRow(value)
         .disclosureChevron()
     }
     .tint(.primary)

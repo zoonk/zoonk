@@ -2641,7 +2641,7 @@
       }
     },
     "Start" : {
-      "comment" : "[start-button] Opens the goal's first lesson from an About you question, saving its answer first",
+      "comment" : "[start-button] Opens the goal's first lesson from an About you question",
       "localizations" : {
         "de" : {
           "stringUnit" : {

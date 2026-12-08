@@ -61,7 +61,6 @@
   "mock_result_partly_right": "576cefef3212802751199c1f4104b42f0418195e83c8709fb2d3b5c96c8f3dee",
   "mock_result_pass_floor": "10a207b49477a640676fa33848149eb6edf8951057a1c803c0c9f27ad7a7b7b7",
   "mock_result_pass_group": "19c001e446e9a4001f8d320e547ceaec1dc4b9e32c3b247386ccda03ccdcfe3d",
-  "mock_result_pass_marks_language": "70a86c24c8b54844d887e8a9f964fe38279ae56c3c9de2b1bd25b2445f5216d3",
   "mock_result_pass_paper": "8e1bf360b7de5b9c305e7bcba3abcd31faf598615d0dcdeb83f34790cbb0545a",
   "mock_result_pass_score": "fea42e1b3bd2eaff6de72a7ea73104e24fced79ea743367922d4a42ce870bbe2",
   "mock_result_plan_moved": "bfe45549de02c7285fd61a7c39ec8cb1f22b846db5a9474930068b1523b9f4fc",
@@ -169,7 +168,6 @@
     <string name="mock_result_blank_wrong">未回答の問題は不正解として扱います。</string>
     <string name="mock_result_to_pass">合格ライン</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">試験の資料にあるとおり、%1$sで表記しています。</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
     <string name="mock_result_scale_named">本番の試験は%1$sの尺度（%2$s〜%3$s）で採点されます。</string>
     <string name="mock_result_scale">本試験のスコアは%1$s〜%2$sです。</string>

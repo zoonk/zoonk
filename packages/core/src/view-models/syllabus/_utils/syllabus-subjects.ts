@@ -42,6 +42,23 @@ export function findWrittenPart(
   return named ?? parts.find((part) => draft.areas.includes(part));
 }
 
+/** The notice's count for the subject, or its written part's own when the notice gives none. */
+export function countQuestions({
+  draft,
+  part,
+  practice,
+}: {
+  draft: SubjectDraft;
+  part: string | undefined;
+  practice: SyllabusInput["writtenPractice"];
+}): number | null {
+  return (
+    draft.questions ??
+    practice?.subjects?.find(({ points }) => points.name === part)?.questions ??
+    null
+  );
+}
+
 function toModule(area: string): SubjectDraft {
   return {
     areas: [area],
@@ -173,7 +190,7 @@ export function getShortName({
 
 const KEY_MAX_LENGTH = 48;
 
-function toKey(name: string): string {
+export function toKey(name: string): string {
   const words = name.split(/\s+/u).filter(Boolean);
   const prefixes = words.map((_, index) => toSlug(words.slice(0, index + 1).join(" ")));
 

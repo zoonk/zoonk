@@ -89,7 +89,7 @@ class PlanViewModel(
     private val store: PlanStore,
     private val goalId: UUID,
     writingWaits: WritingWaits,
-    private val navigation: PlanNavigationModel,
+    private val navigation: PlanNavigationModel? = null,
     private val scripts: ReadingScriptStore? = null,
 ) : ViewModel() {
     private val saving = MutableStateFlow(false)
@@ -118,7 +118,7 @@ class PlanViewModel(
     val resumeFailure: ResumeFailure? get() = resumeFailed.value
 
     /** What a write did that the screen acts on, while the visit that made it lasts. */
-    val event = navigation.event
+    val event get() = checkNotNull(navigation).event
 
     /** What the editor's and the slot's saves and searches lead to, while the visit that asked lasts. */
     internal val outcomes =
@@ -200,6 +200,7 @@ class PlanViewModel(
 
     fun setStatus(status: LearnerSummaryGoal.Status) {
         if (saving.value) return
+        val navigation = checkNotNull(navigation)
         saving.value = true
         val resuming = status == LearnerSummaryGoal.Status.ACTIVE
         if (resuming) resumeFailed.clear()

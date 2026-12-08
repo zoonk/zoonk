@@ -288,7 +288,7 @@ describe(estimateCoursePlan, () => {
     ]);
 
     await Promise.all([
-      prisma.examSkillGraph.update({
+      prisma.examSkillGraph.updateMany({
         data: { primaryCourseId: areaCourse.id },
         where: { examBlueprintId: blueprint.id },
       }),

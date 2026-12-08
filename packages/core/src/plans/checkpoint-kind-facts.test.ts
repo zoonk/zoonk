@@ -54,6 +54,7 @@ async function recording({
   const set = await listeningSetFixture({
     content: listeningContent(),
     examBlueprintId,
+    language: "pt",
     mediaAssetId: media?.id ?? null,
   });
 
@@ -118,6 +119,7 @@ async function setup({
     details: { placementDeclined: true },
     examBlueprintId: blueprint?.id ?? null,
     kind: listening ? "exam" : kind,
+    language: blueprint?.language ?? "en",
     settings: { startDate: START, weekdayMinutes: [0, 60, 60, 60, 60, 60, 0] },
     targetLanguage: listening ? "en" : targetLanguage,
     timezone: "UTC",
@@ -440,6 +442,7 @@ describe("checkpoint kind facts share the actual planned and played duration", (
         details: { answered: [], placementDeclined: true },
         examBlueprintId: blueprint.id,
         kind: "exam",
+        language: blueprint.language,
         settings: { startDate: START, weekdayMinutes: [0, 60, 60, 60, 60, 60, 0] },
         targetLanguage: "en",
         timezone: "UTC",

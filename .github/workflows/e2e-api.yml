@@ -24,6 +24,10 @@ concurrency:
   # finishes. GitHub keeps one run pending, the newest.
   cancel-in-progress: false
 
+env:
+  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
+
 jobs:
   changes:
     uses: ./.github/workflows/code-changes.yml

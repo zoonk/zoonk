@@ -204,13 +204,18 @@ test("picked conditions are saved with Something else's words, and the next scre
   await expect(page.getByRole("checkbox", { name: /^Shorter study days/u })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: /^Examples first/u })).not.toBeChecked();
 
-  const conditions = await prisma.learnerCondition.findMany({
-    orderBy: { condition: "asc" },
-    where: { userId: noProgressUser.id },
-  });
+  // The next screen shows while the answer saves.
+  await expect
+    .poll(async () => {
+      const conditions = await prisma.learnerCondition.findMany({
+        orderBy: { condition: "asc" },
+        where: { userId: noProgressUser.id },
+      });
 
-  expect(conditions.map(({ condition, note: text }) => ({ condition, text }))).toStrictEqual([
-    { condition: "adhd", text: null },
-    { condition: "other", text: "Migraines" },
-  ]);
+      return conditions.map(({ condition, note: text }) => ({ condition, text }));
+    })
+    .toStrictEqual([
+      { condition: "adhd", text: null },
+      { condition: "other", text: "Migraines" },
+    ]);
 });

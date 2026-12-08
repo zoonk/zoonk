@@ -1,10 +1,11 @@
+import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import {
   loadGoalListeningSkillIds,
   loadListeningSkillIds,
 } from "../../../exams/listening/listening-skills";
+import { type LearnerExamBlueprint } from "../../../library/exams/words/learner-exam";
 import { unique } from "../../_utils/goal-plan-projection";
 import {
   type GoalPlanItem,
@@ -26,8 +27,8 @@ type SavedSource = GoalPlanSource | null | Promise<GoalPlanSource | null>;
 type KnownFacts = {
   tx?: TransactionClient;
   /** The goal's exam blueprint when the request already read it; without it, it's read fresh. */
-  blueprint?: ExamBlueprint | null;
-  goal?: Pick<Goal, "examBlueprintId" | "kind" | "targetLanguage"> | null;
+  blueprint?: LearnerExamBlueprint | null;
+  goal?: Pick<Goal, "examBlueprintId" | "kind" | "language" | "targetLanguage"> | null;
   plan?: TestOutPlan;
   source?: SavedSource;
 };

@@ -212,6 +212,8 @@
   "onboarding_reveal_building_description": "85f0ab61d5c179e294c3667faf53f76457bdf490173e8b830a99d150f7379e15",
   "onboarding_reveal_building_title": "d3c86e343b8e90c8b39f01fb5d537cab4b9905b19a584cf5526bce8b186c0655",
   "onboarding_reveal_estimated_finish": "4f28bf04dd98130ab14c0635abc52d34a2b8ac0ac78cb17f1c067847a1f75a12",
+  "onboarding_reveal_go_to_today": "277806b5ba88a25c17f87c8bf1e3d8bc40667630c41dd543947b2f44b68e6312",
+  "onboarding_reveal_lesson_one": "c7f12ad749b0b62b0e71f8aa0c48eddc86342fff5db7b6bf4bd994b6c524b314",
   "onboarding_reveal_no_sitting": "28f0d1a969762ea58c337fde783df573ab86a366307969e79e1398848ed5e71e",
   "onboarding_reveal_notice_day_estimated": "823310474bb3ad5aa48a4476eed254c8651860296a9c080cdb41354ddab890a6",
   "onboarding_reveal_notice_day_notice": "12d677310cee28d1020d83de5e8160b6318d4271e4a3e3c93e6b35c3bebb4f00",
@@ -292,6 +294,7 @@
   "onboarding_source": "ff59000a3ce9b03de7772fc2392d9a2f4bc9440d21f91a42513eb368a9dd88cc",
   "onboarding_start_description_shared": "831397df4e43723183811ce9f4afcc0c1402e4827d780a3ff5494dde285aba72",
   "onboarding_start_free": "1e38001981eec1bf2b5e4101017c2c0042039187ade78dc41f6b42dcb57a79b5",
+  "onboarding_start_lesson_one": "0b74ab2ba3214a02f1c042cc308e95b1c7a59bfa75c4073c57f65779fb3cd692",
   "onboarding_start_musicianship": "83f04016c7f9899deca4cc9f4add8e2f83b5f00ebc29256bc3fa5e1f1429e456",
   "onboarding_start_over": "4d7c22ec3d07d58cc87f75e582953af130f1b95af0c554f68cfdfb4558a28f34",
   "onboarding_start_over_confirm": "2ae01e6dab64059e7928ccdcc7262326dce3df87e9ae78309f5d54ad781ef846",
@@ -584,6 +587,12 @@
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
     <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Zacznij</string>
+    <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
+    <string name="onboarding_start_lesson_one">Rozpocznij lekcję 1</string>
+    <!-- Over the first lesson's title in the row at the head of a new plan. -->
+    <string name="onboarding_reveal_lesson_one">Lekcja 1</string>
+    <!-- The plan reveal's main button when nothing of the day can open yet; it goes to the Today tab. -->
+    <string name="onboarding_reveal_go_to_today">Przejdź do Dziś</string>
     <string name="onboarding_reveal_save_note">Zapisz plan, żeby wrócić do niego następnym razem.</string>
     <string name="onboarding_reveal_phases">Etapy</string>
     <string name="onboarding_reveal_usual_structure">Ten plan opiera się na typowym układzie egzaminu, dopóki nie skończymy czytać oficjalnych dokumentów. Jeśli wynikną z nich zmiany w planie, zdecydujesz o nich na ekranie Dziś.</string>

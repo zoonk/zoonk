@@ -51,7 +51,6 @@
   "exam_no_sitting_detail_several": "03110c95104eb24b909ff7d9ac6d8242bd5e5dec87ff7a089ef8289d852ef840",
   "exam_no_sitting_title": "caba13a0cbac46fc9269cb09643a7bbbe0d34bcb0b62b63c81a9bef34670cd86",
   "exam_out_of": "940d6514817e95fe6d2908cb978026e3caaaca10915a1f9a0e17ed9f6d12b155",
-  "exam_pass_marks_language": "75077a7e78992c5f4dff1664556507e839fb29e786686111f2f6de73689b73a9",
   "exam_passed_no": "e71d62513781732ea0999cc44984d167762149720b7925f873bdb1a8c7a52a94",
   "exam_passed_unknown": "615df2771aee3805256209b4ff1df34383fb4d33e03ca01ef5c1bae86ccc5351",
   "exam_passed_yes": "0fb0b587e7e8d7c2b663c5c0b7374e507f8c80be24170339b42f9393e42c92b1",
@@ -198,7 +197,6 @@
     <string name="exam_calibration_keep_answering">헷갈려도 답을 고르세요. 그런 답도 점수를 얻을 수 있어요.</string>
     <string name="exam_to_pass">합격 기준</string>
     <!-- %1$s is a language's name, such as Spanish. -->
-    <string name="exam_pass_marks_language">시험 문서에 쓰인 %1$s 표현이에요.</string>
     <!-- %1$s is the scale's name, such as CEFR. -->
     <string name="exam_scale_named">%1$s 척도로 점수를 매겨요</string>
     <string name="exam_scale_own">자체 척도로 점수를 매겨요</string>

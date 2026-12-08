@@ -212,6 +212,8 @@
   "onboarding_reveal_building_description": "71da6f5d2e1b9338f762374aba7f7bd069c86a20283f574183083dc75f5de895",
   "onboarding_reveal_building_title": "390d6dcac027e7435d62b37a00da600c3f9f57f50a603daf14639b3583cc34bd",
   "onboarding_reveal_estimated_finish": "1fb2d381759627d986231f952d0d42b4272765161baf44e5e5c9c67d967346ff",
+  "onboarding_reveal_go_to_today": "8ec1b4abce54d0675eb3e9d9d02977ed277dc610afc04744442c63fd3d719a08",
+  "onboarding_reveal_lesson_one": "c58355423c50d8ac4a7a91c8b28bd7d1e46af219adb61fae9219545d17dc97e8",
   "onboarding_reveal_no_sitting": "845771bad9af314ef4dfabe8d891a4aaa95809b31ebe9484b41866692de06f32",
   "onboarding_reveal_notice_day_estimated": "d09f46c148376c2b6058529e1863493d44d29078326af82d390867ed5f118029",
   "onboarding_reveal_notice_day_notice": "1f56d06b3b5a8e43914aa5a85ce334c97152fb714e3e95877b0c4a81d4958e1d",
@@ -292,6 +294,7 @@
   "onboarding_source": "a34616c9a5adf8b01f59af9e0145f0e857d878a45b596788126733360cbf1d4a",
   "onboarding_start_description_shared": "4ee5d655f789de9bd33f48d3130ee346ef0c779f1dc409e223b25cf076902d3e",
   "onboarding_start_free": "45d16ce8bc5fc18d645260b772de640873483e407fd4413aa4e9c9552a87ad9c",
+  "onboarding_start_lesson_one": "27c651ef7164e57c261ee9045165b7f1ea1686bbe95d42b8b21b0c80b3c0b5fa",
   "onboarding_start_musicianship": "32797b948b2cb4170afbfea202127e83802ab2025ec6bccc167d5edf8fa2a8b3",
   "onboarding_start_over": "bddf6fb9e6eeb9211d71bc0f918d92322fcb74c572f972d84d5c6665a71a44be",
   "onboarding_start_over_confirm": "a5b9590e7085988657cb1b447548111c3630e6158a2c03c897bec84462bbe9f8",
@@ -580,6 +583,12 @@
     <!-- %1$s is the time on study weekdays and %2$s on weekend days, such as "30 min". -->
     <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Başla</string>
+    <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->
+    <string name="onboarding_start_lesson_one">1. derse başla</string>
+    <!-- Over the first lesson's title in the row at the head of a new plan. -->
+    <string name="onboarding_reveal_lesson_one">1. ders</string>
+    <!-- The plan reveal's main button when nothing of the day can open yet; it goes to the Today tab. -->
+    <string name="onboarding_reveal_go_to_today">Bugüne git</string>
     <string name="onboarding_reveal_save_note">Planını kaydet, bir dahaki gelişinde de burada olsun.</string>
     <string name="onboarding_reveal_phases">Aşamalar</string>
     <string name="onboarding_reveal_usual_structure">Resmî belgeleri okumayı bitirene kadar bu plan sınavın her zamanki yapısını temel alır. Belgeler planında değişiklik gerektirirse Bugün ekranında kararı sen verirsin.</string>

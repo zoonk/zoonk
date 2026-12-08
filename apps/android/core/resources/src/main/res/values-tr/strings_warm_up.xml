@@ -8,13 +8,14 @@
   "warm_up_first_lesson_writing": "e878c449ec50d1c2d16fd257732bdecea687a25356b9e33dfc6e3366202cea8c",
   "warm_up_guess_hint": "412988f6fb46f057dfe78860b1c3b17555d8ede2eef4acfaa3fb84e3a5589acd",
   "warm_up_next": "ed135936c809ea19b5c066f24cfbd4acc8a77b4a96473a3f69949de0362bba5a",
+  "warm_up_one_last_question": "adb299e802aa169ce4c57461bb560951373045fcdb39dcbc7b4710a1e20102be",
   "warm_up_plan_ready": "2421219dd41f631bde1c1c28349cd70d23bfac2ec9d57e739c2648007f79d587",
   "warm_up_plan_ready_one_question": "d93dc797d6503ceaa83483001653ea855e075ffddfcbc842c8aa7cbf7d58897f",
   "warm_up_plan_ready_whenever": "ff7f4907ecc4d89abcc91f11995f07fbefaa8fea83519e6e9e3adec05cce750e",
   "warm_up_plan_waiting": "aa80dfdd0d7d52c739886454261a3b025bddb00ddcb671a1adf12f7a0100799d",
   "warm_up_play_quiz": "8db098fbc4d7cecbfa0a638a52efd992704976601cd4559452f6aab2971c1035",
   "warm_up_ready_to_start": "4d143375a0a56066db3c6eeb701a611b02ed34c8dca03a981336e1637dca1ca1",
-  "warm_up_start_first_lesson": "beaa8cfe832455402ff338e6ecb173f327d5ed16351fbe3d76a54ab58895ded2",
+  "warm_up_then_see_plan": "055164c70a46bfb68d66f466874a5db6649b7039835e87f1b62e6be4d136f289",
   "warm_up_title": "1a27954c1c07e28985f1036fd889a79a6be86b533a16834285a45f65ce98365a",
   "warm_up_title_ready": "f1fefdb18569bd27d4319ecc9811c9bfdee39b7f297820992b107c82df023e7a"
 }
@@ -32,6 +33,10 @@
     <string name="warm_up_plan_ready">Planın hazır</string>
     <!-- Under "Your plan is ready" on the daily study time question, which comes before the plan shows. -->
     <string name="warm_up_plan_ready_one_question">Son bir soru kaldı, sonra planını göreceksin.</string>
+    <!-- Title once the plan is built but the daily study time question still comes before it shows. -->
+    <string name="warm_up_one_last_question">Son bir soru</string>
+    <!-- Under "One last question": the plan shows right after the time question. -->
+    <string name="warm_up_then_see_plan">Sonra planını göreceksin.</string>
     <!-- Under "Your plan is ready" on the step that shows the plan. -->
     <string name="warm_up_plan_ready_whenever">Hazır olduğunda planına bakabilirsin.</string>
     <!-- Title of the wait for a short level test's questions once they're ready and the learner is still guessing. -->
@@ -40,8 +45,6 @@
     <string name="warm_up_first_lesson_writing">İlk dersini hazırlıyoruz: %1$s</string>
     <string name="warm_up_first_lesson_ready">İlk dersin hazır</string>
     <string name="warm_up_plan_waiting">Dersi bitirdiğinde planın hazır olacak.</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="warm_up_start_first_lesson">Başla</string>
     <string name="warm_up_first_lesson">İlk dersin</string>
     <string name="warm_up_ready_to_start">Başlamaya hazır</string>
     <string name="warm_up_first_lesson_screens">Yaklaşık 5 kısa ekran hazırlıyoruz</string>

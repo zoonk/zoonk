@@ -8,6 +8,14 @@ describe("a goal sent to be read", () => {
     ).toBe(true);
   });
 
+  it("admits regional app locales and refuses unsupported goal languages", () => {
+    expect(
+      ["pt-BR", "ru"].map(
+        (language) => goalUnderstandingInputSchema.safeParse({ goal: "physics", language }).success,
+      ),
+    ).toStrictEqual([true, false]);
+  });
+
   it("refuses an intent without material", () => {
     const sent = [
       { goal: "test on Friday", language: "en", materialIntent: "exam" },

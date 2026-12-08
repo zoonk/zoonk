@@ -283,7 +283,9 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
               hasPasskey={viewer.hasPasskey}
               reject={isProposed ? { fixId: fix.id } : undefined}
               settingsUrl={getMainPageUrl({ locale: "en", path: "/profile" })}
-              waiting={mediaOwed ? <MediaWaitingNote media={fix.media} /> : undefined}
+              waiting={
+                mediaOwed ? <MediaWaitingNote fixId={fix.id} media={fix.media} /> : undefined
+              }
             />
           ) : null
         }
@@ -294,7 +296,7 @@ async function ContentFixContent({ params }: Pick<Props, "params">) {
 
           <AdminSection title="Changes" titleClassName="text-lg leading-6">
             <ContentFixChanges fix={fix} />
-            {fix.status === "proposed" && <ContentFixMedia fix={fix} />}
+            {fix.status === "proposed" && <ContentFixMedia fix={fix} retry={false} />}
           </AdminSection>
 
           <AdminSection title={contentFixEffectsTitles[contentFixState(fix)]}>

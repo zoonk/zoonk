@@ -14,6 +14,7 @@ import noHandPlacedIconButton from "./rules/no-hand-placed-icon-button.js";
 import noHardcodedAriaLabel from "./rules/no-hardcoded-aria-label.js";
 import noInstantOptOut from "./rules/no-instant-opt-out.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
+import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
@@ -27,6 +28,7 @@ import paddingAroundMultilineStatements from "./rules/padding-around-multiline-s
 import shortcutKeys from "./rules/shortcut-keys.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
+import uniqueSiblingKeys from "./rules/unique-sibling-keys.js";
 import visibleMistakes from "./rules/visible-mistakes.js";
 
 /** @public */
@@ -49,6 +51,7 @@ export default eslintCompatPlugin({
     "no-instant-opt-out": noInstantOptOut,
     "no-page-top-spacing": noPageTopSpacing,
     "no-plus-badge": noPlusBadge,
+    "no-official-exam-text": noOfficialExamText,
     "no-object-params-in-cache": noObjectParamsInCache,
     "no-t-function-as-argument": noTFunctionAsArgument,
     "no-uncaught-transition-await": noUncaughtTransitionAwait,
@@ -61,6 +64,7 @@ export default eslintCompatPlugin({
     "story-not-dialog": storyNotDialog,
     "padding-around-multiline-statements": paddingAroundMultilineStatements,
     "tailwind-canonical-classes": tailwindCanonicalClasses,
+    "unique-sibling-keys": uniqueSiblingKeys,
     "visible-mistakes": visibleMistakes,
   },
 });

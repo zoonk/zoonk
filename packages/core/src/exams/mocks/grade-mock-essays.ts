@@ -1,6 +1,7 @@
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { claimEssayGrades, releaseEssayGradeClaims } from "../essays/_utils/essay-grade-claims";
 import { gradeWriting, recordEssayGrade } from "../essays/_utils/grade-essay-answer";
 import { getWritingAttemptId } from "../essays/_utils/writing-attempt-id";
@@ -144,6 +145,10 @@ export async function gradeMockEssays({
 
   if (!admissionId) {
     return { status: getEssayItemIds(mock.conditions).length === 0 ? "graded" : "notFound" };
+  }
+
+  if (owned.goal) {
+    await ensureGoalExamWords(owned.goal);
   }
 
   const ungraded = await listUngradedEssays({ admissionId, mock });

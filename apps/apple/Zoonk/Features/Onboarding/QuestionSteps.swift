@@ -8,17 +8,10 @@ struct QuestionStep: View {
   let step: Components.Schemas.OnboardingStep
   let view: GoalOnboarding
   let subject: String
-  let isSaving: Bool
-  let failed: Bool
   let onAnswer: ([String: Any]) -> Void
 
-  var body: some View {
-    content
-      .sendsAnswer(isSaving: isSaving, failed: failed)
-  }
-
   @ViewBuilder
-  private var content: some View {
+  var body: some View {
     switch step {
     case .unrecognized: EmptyView()
     case .purpose:
@@ -85,7 +78,7 @@ struct QuestionForm<Content: View, Buttons: View>: View {
   @ViewBuilder let content: Content
   @ViewBuilder let buttons: Buttons
 
-  @Environment(\.answerFailure) private var failure
+  @Environment(\.answerNote) private var note
 
   init(@ViewBuilder content: () -> Content, @ViewBuilder buttons: () -> Buttons) {
     self.content = content()
@@ -97,7 +90,7 @@ struct QuestionForm<Content: View, Buttons: View>: View {
       content
     }
     .scrollDismissesKeyboard(.interactively)
-    .bottomBar(note: failure.map { BarNote($0) }) {
+    .bottomBar(note: note) {
       buttons
     }
   }
@@ -111,22 +104,26 @@ extension QuestionForm where Buttons == EmptyView {
 
 extension EnvironmentValues {
   @Entry var isSavingAnswer = false
-  @Entry fileprivate var answerFailure: String?
+  @Entry fileprivate var answerNote: BarNote?
+  @Entry var setupBarTouches: SetupBarTouches?
 }
 
 extension View {
-  /// The answer this question screen sends: `failure` says why a failed save was refused.
-  func sendsAnswer(isSaving: Bool, failed: Bool, failure: String? = nil) -> some View {
-    environment(\.isSavingAnswer, isSaving)
-      .environment(
-        \.answerFailure,
-        failed
-          ? failure
-            ?? String(
-              localized: "That didn't save. Try again.", table: "Onboarding",
-              comment: "A change couldn't be saved")
-          : nil)
+  /// The answer this question screen sends.
+  func sendsAnswer(isSaving: Bool, failed: Bool) -> some View {
+    sendsAnswer(isSaving: isSaving, note: failed ? .didntSave : nil)
   }
+
+  /// Setup's answers: `note` says a save didn't reach the server, or why this screen's was refused.
+  func sendsAnswer(isSaving: Bool, note: SetupNote?) -> some View {
+    environment(\.isSavingAnswer, isSaving)
+      .environment(\.answerNote, note?.barNote)
+  }
+}
+
+/// Setup's bar asks it whether a press is the second touch of a tap that just moved the screen on.
+struct SetupBarTouches {
+  let ignoresPress: (ContinuousClock.Instant) -> Bool
 }
 
 extension View {
@@ -226,6 +223,7 @@ struct StepButtons: View {
   var onSkip: (() -> Void)?
 
   @Environment(\.isSavingAnswer) private var isSaving
+  @Environment(\.setupBarTouches) private var touches
   @State private var sender = StepSender()
 
   var body: some View {
@@ -234,8 +232,7 @@ struct StepButtons: View {
 
     if let onSkip {
       BusyButton(isBusy: skips, icon: skipIcon) {
-        sender.press(.skip)
-        onSkip()
+        press(.skip, onSkip)
       } label: {
         skipLabel
           ?? Text(
@@ -246,8 +243,7 @@ struct StepButtons: View {
     }
 
     BusyButton(isBusy: proceeds) {
-      sender.press(.proceed)
-      onContinue()
+      press(.proceed, onContinue)
     } label: {
       continueLabel
         ?? Text("Continue", tableName: "Onboarding", comment: "Saves an onboarding answer")
@@ -260,6 +256,16 @@ struct StepButtons: View {
         sender.saveEnded()
       }
     }
+  }
+
+  /// A touch right after a touch moved setup on to this screen is the same tap landing twice.
+  private func press(_ button: StepSender.Button, _ action: () -> Void) {
+    guard touches?.ignoresPress(.now) != true else {
+      return
+    }
+
+    sender.press(button)
+    action()
   }
 }
 

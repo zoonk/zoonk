@@ -141,6 +141,7 @@ internal fun rememberWaysOut(): MutableState<Boolean> = rememberSaveable { mutab
 internal fun TestWaysOut(
     sitting: Sitting?,
     waysOut: MutableState<Boolean>,
+    busy: Boolean = false,
     leave: () -> Unit,
 ) {
     val asking = sitting?.asking
@@ -162,12 +163,10 @@ internal fun TestWaysOut(
                 )
             }
             Button(
-                onClick = {
-                    waysOut.value = false
-                    leave()
-                },
+                onClick = leave,
                 modifier = Modifier.fillMaxWidth(),
                 size = ButtonSize.Large,
+                busy = busy,
             ) {
                 Text(stringResource(R.string.placementtest_finish_later))
             }
@@ -177,7 +176,7 @@ internal fun TestWaysOut(
                     stop.onStop()
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = stop.enabled,
+                enabled = stop.enabled && !busy,
                 size = ButtonSize.Large,
             ) {
                 Text(stringResource(R.string.onboarding_placement_stop))

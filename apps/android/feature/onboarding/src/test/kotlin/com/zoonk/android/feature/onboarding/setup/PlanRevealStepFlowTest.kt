@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
@@ -16,10 +17,10 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
@@ -31,6 +32,8 @@ import com.zoonk.android.data.GenerationFirstLesson
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.data.WritingRuns
+import com.zoonk.android.data.writingWaits
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingApi
@@ -40,6 +43,7 @@ import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.revealTodayOf
 import com.zoonk.android.feature.onboarding.syllabusOf
 import com.zoonk.android.feature.plan.FakePlanApi
+import com.zoonk.android.feature.plan.PlanOp
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.DayStep
 import com.zoonk.android.feature.session.DayView
@@ -50,13 +54,14 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.rememberAppNavigator
-import com.zoonk.android.ui.ActOn
-import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlanRevealToday
+import com.zoonk.api.models.StudyBlock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -97,6 +102,7 @@ class PlanRevealStepFlowTest {
         /** The step shows only while the setup is the current screen, so going back leaves it, as the app's host does. */
         leaves: Boolean = false,
         buddy: () -> BuddyLook? = { null },
+        onToday: Boolean = false,
     ) {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
@@ -107,7 +113,7 @@ class PlanRevealStepFlowTest {
                     override suspend fun revealToday(
                         session: AuthenticatedSession,
                         goalId: String,
-                    ) = readReveal?.invoke() ?: requireNotNull(reveal)
+                    ) = readReveal?.invoke() ?: reveal ?: throw ApiException(ApiError.NotFound)
 
                     override suspend fun markPlanRevealed(
                         session: AuthenticatedSession,
@@ -117,40 +123,129 @@ class PlanRevealStepFlowTest {
                 cache,
                 session,
             ) { SignInResult.SignedIn }
-        val doors = RevealDoors(prepareToday, open?.let { o -> { day, step, _ -> o(day, step) } })
-        val vm = GoalSetupViewModel(onboarding, null, SavedStateHandle(), GOAL_ID, doors = doors)
+        val opens: (suspend (DayView, DayStep) -> MutationResult<AppRoute?>)? =
+            open ?: onOpenStep?.let { tapped ->
+                { day, step ->
+                    tapped(day, step)
+                    MutationResult.Done(null)
+                }
+            }
+        val doors = RevealDoors(prepareToday, opens?.let { o -> { day, step, _ -> o(day, step) } })
         val warmUps = WarmUpStore({ _, _ -> beekeepingDeck() }, cache, session)
         val setContent: (@Composable () -> Unit) -> Unit = restoration?.let { it::setContent } ?: rule::setContent
         setContent {
             ZoonkTheme {
                 navigator = rememberAppNavigator()
-                if (!leaves || navigator.currentRoute == SETUP) {
-                    VisitOf(vm.visit)
-                    ActOn(vm.revealed) { leadToRevealed(navigator, it) }
-                }
-                if (!leaves || navigator.currentRoute == SETUP) {
-                    CompositionLocalProvider(LocalSetupWarmUp provides warmUps, LocalSetupBuddy provides buddy()) {
-                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                            PlanRevealStep(
-                                examGoal(),
-                                isGuest = false,
-                                GenerationRun(status = GenerationRun.Status.Following, warmUpId = WARM_UP_ID),
-                                onRetryRun = null,
-                                plans,
-                                navigator,
-                                onReveal = vm::reveal,
-                                saving = vm.isSaving,
-                                saveFailed = vm.saveFailed,
-                                startStepFailed = vm.startStepFailed,
-                                onOpenStep = if (open != null) vm::openRevealStep else onOpenStep,
-                                today = if (reveal != null || readReveal != null) onboarding.revealToday[GOAL_ID] else null,
-                            )
+                CompositionLocalProvider(LocalRevealPlanEditing provides RevealPlanEditing(writingWaits(WritingRuns(), session), null)) {
+                    if (onToday) {
+                        TodayPlanReveal(
+                            plans,
+                            onboarding,
+                            rememberReveal(onboarding, doors, navigator),
+                            isGuest = false,
+                            navigator,
+                            examGoal(),
+                            BuddyLook(),
+                            frame = { _, bar, _, content ->
+                                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                                    content(false)
+                                    bar()
+                                }
+                            },
+                            fallback = {},
+                        )
+                    } else if (!leaves || navigator.currentRoute == SETUP) {
+                        CompositionLocalProvider(LocalSetupWarmUp provides warmUps, LocalSetupBuddy provides buddy()) {
+                            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                                PlanRevealStep(
+                                    examGoal(),
+                                    isGuest = false,
+                                    GenerationRun(status = GenerationRun.Status.Following, warmUpId = WARM_UP_ID),
+                                    onRetryRun = null,
+                                    plans,
+                                    onboarding,
+                                    navigator,
+                                    doors,
+                                )
+                            }
                         }
                     }
                 }
             }
         }
     }
+
+    @Test
+    fun setupRevealNamesTheGoal() {
+        show(reveal = revealTodayOf(), leaves = true)
+        navigator.open(SETUP)
+
+        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertIsDisplayed()
+        rule.onNodeWithText(examGoal().displayName).assertIsDisplayed()
+    }
+
+    @Test
+    fun todayRevealLeavesTheGoalNameToTheTopBar() {
+        show(reveal = revealTodayOf(), onToday = true)
+
+        rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertIsDisplayed()
+        rule.onNodeWithText(examGoal().displayName).assertDoesNotExist()
+    }
+
+    @Test
+    fun setupReadoutsOpenTheTimeEditorOverTheRevealAndShowTheSavedTime() {
+        planApi.shownPlan = revealPlan(30)
+        show(reveal = revealTodayOf(), leaves = true)
+        navigator.open(SETUP)
+
+        changeDailyTimeOnReveal(SETUP)
+    }
+
+    @Test
+    fun todayReadoutsOpenTheTimeEditorOverTheRevealAndShowTheSavedTime() {
+        planApi.shownPlan = revealPlan(30)
+        show(reveal = revealTodayOf(), onToday = true)
+
+        changeDailyTimeOnReveal(AppRoute.Today)
+    }
+
+    private fun changeDailyTimeOnReveal(route: AppRoute) {
+        val save = CompletableDeferred<Unit>()
+        val operation = PlanOp.DailyMinutes(15)
+        planApi.gates[operation] = save
+
+        rule.onNodeWithText(dailyReadout(30)).performScrollTo().performClick()
+        rule.runOnIdle { assertEquals(route, navigator.currentRoute) }
+        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertIsDisplayed()
+        rule.onNodeWithContentDescription(appString(R.string.daily_time_less)).assertIsDisplayed().performClick()
+
+        rule.runOnIdle { planApi.shownPlan = revealPlan(15) }
+        save.complete(Unit)
+        rule.onNodeWithContentDescription(appString(R.string.plan_editor_close)).performClick()
+
+        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertDoesNotExist()
+        rule.onNodeWithText(dailyReadout(15)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertIsEnabled()
+        rule.runOnIdle {
+            assertEquals(route, navigator.currentRoute)
+            assertEquals(listOf(listOf(operation)), planApi.changes)
+        }
+    }
+
+    private fun dailyReadout(minutes: Int) = appString(R.string.plan_time_per_day, formatMinutes(minutes, appLocale()))
+
+    private fun revealPlan(minutes: Long) =
+        planOf(targetDate = null).let { plan ->
+            val schedule = plan.schedule
+            plan.copy(
+                schedule =
+                    schedule.copy(
+                        dailyMinutes = minutes,
+                        shape = schedule.shape.copy(weekdays = minutes, weekdayDays = (0L..6L).toList()),
+                        weekdayMinutes = List(7) { minutes },
+                    ),
+            )
+        }
 
     @Test
     fun returningToAnAutomaticallyOpenedFirstLessonKeepsTheWaitOpen() {
@@ -176,7 +271,27 @@ class PlanRevealStepFlowTest {
         restoration.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
         assertEquals(1, opened)
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertExists()
+    }
+
+    @Test
+    fun startLessonOneOpensLessonOneAndItsRowAtTheHeadOfThePlanDoesTheSame() {
+        val lesson = AppRoute.Lesson("019a482c-6a00-7000-8000-000000000011")
+        val opened = mutableListOf<StudyBlock.Kind>()
+        show(reveal = revealTodayOf(), open = { _, step -> MutationResult.Done(lesson).also { opened += step.kind } })
+        navigator.open(SETUP)
+
+        rule.onNodeWithText(appString(R.string.onboarding_reveal_lesson_one)).assertExists()
+        rule.onNodeWithText("Mean, median and mode").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(lesson, navigator.currentRoute)
+
+        navigator.open(SETUP)
+        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).performScrollTo().performClick()
+        rule.waitForIdle()
+
+        assertEquals(lesson, navigator.currentRoute)
+        assertEquals(listOf(StudyBlock.Kind.LEARN, StudyBlock.Kind.LEARN), opened)
     }
 
     @Test
@@ -186,7 +301,7 @@ class PlanRevealStepFlowTest {
         show(readReveal = { loaded.await() }, onOpenStep = { _, _ -> opened = true })
         navigator.open(SETUP)
         rule
-            .onNodeWithText(appString(R.string.onboarding_reveal_start))
+            .onNode(revealAction())
             .performScrollTo()
             .assertIsNotEnabled()
             .performClick()
@@ -199,7 +314,7 @@ class PlanRevealStepFlowTest {
                 ).fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
+        rule.onNode(revealAction()).performScrollTo().performClick()
         rule.runOnIdle { assertEquals(true, opened) }
         assertEquals(SETUP, navigator.currentRoute)
     }
@@ -208,11 +323,17 @@ class PlanRevealStepFlowTest {
     fun aFailedRevealTodayReadAllowsTheTodayFallbackAndShowsSaveFailure() {
         show(readReveal = { throw ApiException(ApiError.Network) }, mark = { throw ApiException(ApiError.Network) })
         navigator.open(SETUP)
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
+        rule.onNode(revealAction()).performScrollTo().performClick()
         rule.onNodeWithText(appString(R.string.onboarding_save_failed)).assertExists()
         rule.onNodeWithText(appString(R.string.today_step_open_failed)).assertDoesNotExist()
         assertEquals(SETUP, navigator.currentRoute)
     }
+
+    /** The reveal's one action, whichever step it names: lesson 1, another step, or Today while the day isn't read. */
+    private fun revealAction() =
+        hasText(appString(R.string.onboarding_reveal_start)) or
+            hasText(appString(R.string.onboarding_start_lesson_one)) or
+            hasText(appString(R.string.onboarding_reveal_go_to_today))
 
     private fun revealWithNextPosition(position: Long): PlanRevealToday {
         val reveal = ApiJson.encodeToJsonElement(revealTodayOf()).jsonObject
@@ -229,11 +350,11 @@ class PlanRevealStepFlowTest {
         navigator.select(AppTab.Plan)
         navigator.open(SETUP)
 
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
+        rule.onNode(revealAction()).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(500)
 
         assertNotEquals(AppRoute.Today, navigator.currentRoute)
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).assertIsNotEnabled()
+        rule.onNode(revealAction()).assertIsNotEnabled()
         rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
 
         today.complete(Unit)
@@ -249,7 +370,7 @@ class PlanRevealStepFlowTest {
         navigator.select(AppTab.Plan)
         navigator.open(SETUP)
 
-        rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
+        rule.onNode(revealAction()).performScrollTo().performClick()
         navigator.back()
         today.complete(Unit)
         rule.waitForIdle()
@@ -266,7 +387,7 @@ class PlanRevealStepFlowTest {
         planApi.shownPlan = planOf()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertIsDisplayed()
+        rule.onNode(revealAction()).assertIsDisplayed()
     }
 
     @Test
@@ -278,7 +399,7 @@ class PlanRevealStepFlowTest {
         planApi.shownPlan = planOf()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertIsDisplayed()
+        rule.onNode(revealAction()).assertIsDisplayed()
     }
 
     @Test
@@ -295,7 +416,7 @@ class PlanRevealStepFlowTest {
         planApi.shownPlan = planOf()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertIsDisplayed()
+        rule.onNode(revealAction()).assertIsDisplayed()
     }
 
     @Test
@@ -317,7 +438,7 @@ class PlanRevealStepFlowTest {
         rule.onNodeWithText(appString(R.string.warm_up_plan_ready)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.player_verdict_guess)).assertExists()
         rule.onNodeWithText(appString(R.string.warm_up_next)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.plan_adjust_plan)).assertDoesNotExist()
+        rule.onNode(revealAction()).assertDoesNotExist()
     }
 
     private companion object {

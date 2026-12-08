@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
+import { goalSchema } from "@zoonk/core/goals/goal-view-schema";
 import { getTargetDateBounds } from "@zoonk/core/plans/target-date-range";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -18,7 +19,6 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { courseEstimateResponseSchema } from "../src/lib/openapi/schemas/course-estimates";
-import { goalSchema } from "../src/lib/openapi/schemas/goals";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
 

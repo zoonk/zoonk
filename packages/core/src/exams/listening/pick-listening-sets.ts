@@ -8,11 +8,13 @@ export const MAX_SETS_PER_PART = 10;
 export function getPartSetsFilter({
   mockOnly = false,
   examBlueprintId,
+  language,
   scriptLanguage,
   task,
 }: {
   mockOnly?: boolean;
   examBlueprintId: string;
+  language: string;
   scriptLanguage: string;
   task: string;
 }) {
@@ -24,6 +26,7 @@ export function getPartSetsFilter({
     examBlueprintId,
     items: { some: { retiredAt: null } },
     kind: "audio" as const,
+    language,
     mockOnly,
   };
 }
@@ -80,6 +83,7 @@ export async function pickListeningSets({
   examBlueprintId,
   parts,
   reuse = false,
+  language,
   scriptLanguage,
   userId,
 }: {
@@ -90,6 +94,7 @@ export async function pickListeningSets({
   client?: TransactionClient;
   parts: readonly ListeningPart[];
   reuse?: boolean;
+  language: string;
   scriptLanguage: string;
   userId: string;
 }): Promise<ListeningPartPick[]> {
@@ -115,7 +120,13 @@ export async function pickListeningSets({
           mediaAssetId: true,
         },
         where: {
-          ...getPartSetsFilter({ examBlueprintId, mockOnly, scriptLanguage, task: part.task }),
+          ...getPartSetsFilter({
+            examBlueprintId,
+            language,
+            mockOnly,
+            scriptLanguage,
+            task: part.task,
+          }),
           ...(blocked && {
             items: {
               none: {

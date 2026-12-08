@@ -1,10 +1,12 @@
 import { expect, test } from "vitest";
 import { type PrFacts } from "./pr-facts.mts";
-import { opensWithOutcome, prProgress, reviewGrowthNote } from "./status.mts";
+import { namesReleaseTrigger, opensWithOutcome, prProgress, reviewGrowthNote } from "./status.mts";
 
 function facts(overrides: Partial<PrFacts> = {}): PrFacts {
   return {
     baseRef: "main",
+    blogPosts: [],
+    blogPreview: { status: "missing", url: null },
     body: "",
     checks: [
       { name: "code-quality", outcome: "passed", workflow: "Code Quality" },
@@ -144,6 +146,48 @@ test("an Outcome section counts only as the body's first heading, with something
   expect(opensWithOutcome("Example:\n\n```md\n## Outcome\n\nText\n```")).toBe(false);
 });
 
+test("a body with a step to run after deploy and no trigger isn't done", () => {
+  const body =
+    "## Release\n\n- **Right after deploy, run `pnpm zoonk staff word-exams`.** It translates exams for existing learners.";
+
+  expect(namesReleaseTrigger(body)).toBe(false);
+  expect(prProgress(facts({ body })).problems).toHaveLength(1);
+});
+
+test("work after a release passes once the body names its scheduled task or a standing trigger", () => {
+  expect(
+    namesReleaseTrigger(
+      "## After release\n\nOnce released, scheduled-task:ea994af7-c122 starts a thread that runs `word-exams`.",
+    ),
+  ).toBe(true);
+
+  expect(
+    namesReleaseTrigger(
+      "## After release\n\nThe standing trigger drops the view after this release (the schema mark).",
+    ),
+  ).toBe(true);
+});
+
+test("release words inside code, or a release build, don't count as work that waits", () => {
+  expect(
+    namesReleaseTrigger(
+      "## Verification\n\nAndroid lint and release build pass.\n\n```prisma\n/// Required once released.\n```\n\nThe field keeps `/// Required once released.`",
+    ),
+  ).toBe(true);
+});
+
+test("something that happens after every release isn't work this PR owes", () => {
+  expect(namesReleaseTrigger("| Cold start of ~4.5 s after every release | Medium |")).toBe(true);
+});
+
+test("a task id written as inline code still names the trigger", () => {
+  expect(
+    namesReleaseTrigger(
+      "## After release\n\nOnce released, `scheduled-task:ea994af7-c122` starts the backfill.",
+    ),
+  ).toBe(true);
+});
+
 test("a branch half again as big as the one reviewers were shown gets a note, and small fixes or cuts don't", () => {
   expect(reviewGrowthNote({ atReady: 480, now: 5080 })).toContain("grew from 480 to 5080");
   expect(reviewGrowthNote({ atReady: 400, now: 600 })).not.toBeNull();
@@ -151,4 +195,99 @@ test("a branch half again as big as the one reviewers were shown gets a note, an
   expect(reviewGrowthNote({ atReady: 40, now: 190 })).toBeNull();
   expect(reviewGrowthNote({ atReady: 400, now: 100 })).toBeNull();
   expect(reviewGrowthNote(null)).toBeNull();
+});
+
+test("a PR that adds or edits a blog post isn't done without a fresh Vercel blog preview link", () => {
+  const origin = "https://zoonk-blog-70jg3uyi6-zoonk.vercel.app";
+  const postLink = `${origin}/2026/zoonk-2-8`;
+
+  expect(
+    prProgress(facts({ blogPosts: ["/2026/zoonk-2-8"], body: "Adds the 2.8 post." })).problems,
+  ).toStrictEqual([expect.stringContaining("`pnpm preview`")]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "passed", url: origin },
+        body: `Blog home only: ${origin}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/zoonk-2-8.*`pnpm preview`/u)]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "passed", url: origin },
+        body: `- Post: ${postLink}/`,
+      }),
+    ),
+  ).toStrictEqual({ failed: [], problems: [], running: [] });
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "passed", url: null },
+        body: `- Post: ${postLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/couldn't be read.*`pnpm preview`/u)]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8", "/2026/zoonk-2-7"],
+        blogPreview: { status: "passed", url: origin },
+        body: `- Post: ${postLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringContaining(`${origin}/2026/zoonk-2-7`)]);
+});
+
+test("stale, running and failed blog previews are reported with the right next step", () => {
+  const oldLink = "https://zoonk-blog-old111-zoonk.vercel.app/2026/zoonk-2-8";
+  const newOrigin = "https://zoonk-blog-new222-zoonk.vercel.app";
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "missing", url: null },
+        body: `- Post: ${oldLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/earlier commit.*`pnpm preview`/u)]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "passed", url: newOrigin },
+        body: `- Post: ${oldLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/new222.*`pnpm preview`/u)]);
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "running", url: null },
+        body: "Adds the 2.8 post.",
+        runningWorkflows: ["PR Preview"],
+      }),
+    ),
+  ).toStrictEqual({ failed: [], problems: [], running: ['workflow "PR Preview"'] });
+
+  expect(
+    prProgress(
+      facts({
+        blogPosts: ["/2026/zoonk-2-8"],
+        blogPreview: { status: "failed", url: null },
+        body: `- Post: ${oldLink}`,
+      }),
+    ).problems,
+  ).toStrictEqual([expect.stringMatching(/didn't succeed.*`pnpm preview`/u)]);
 });

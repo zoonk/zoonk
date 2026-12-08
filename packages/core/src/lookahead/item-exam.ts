@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { formatExamName } from "../exams/exam-name";
 import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
@@ -12,8 +12,12 @@ import {
 } from "../library/exams/exam-choice-format";
 import { describeFormat } from "../library/exams/format-style";
 import { type NoticeFormats } from "../library/exams/notice-formats";
-import { readBlueprintContent } from "../library/exams/save-exam-blueprint";
 import { readGoalExamFormats } from "../library/exams/short-answers";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+  toLearnerBlueprint,
+} from "../library/exams/words/learner-exam";
 import { parsePlanGraph } from "../plans/planner/plan-state";
 
 export async function readItemExamPlan(goalId: string) {
@@ -21,6 +25,7 @@ export async function readItemExamPlan(goalId: string) {
     select: {
       examBlueprint: true,
       kind: true,
+      language: true,
       plan: { select: { graph: true } },
       targetLanguage: true,
     },
@@ -33,9 +38,19 @@ export async function readItemExamPlan(goalId: string) {
 
   const graph = parsePlanGraph(goal.plan?.graph);
   const firstPhase = Math.min(...graph.skills.map((skill) => skill.phase));
-  const listening = getListeningSkillIds({ exam: toListeningExam(goal), graph });
 
-  return { blueprint: goal.examBlueprint, firstPhase, graph, listening };
+  const blueprint = await toLearnerBlueprint({
+    blueprint: goal.examBlueprint,
+    language: goal.language,
+    wording: "store",
+  });
+
+  const listening = getListeningSkillIds({
+    exam: toListeningExam({ ...goal, examBlueprint: blueprint }),
+    graph,
+  });
+
+  return { blueprint, firstPhase, graph, listening };
 }
 
 export type PlacementItemExam = {
@@ -68,8 +83,8 @@ function toOptionCount(formats: NoticeFormats): number | null {
   return choice?.kind === "multipleChoice" ? choice.options : null;
 }
 
-export function toItemExam(blueprint: ExamBlueprint): PlacementItemExam & { name: string } {
-  const { structure } = readBlueprintContent(blueprint);
+export function toItemExam(blueprint: LearnerExamBlueprint): PlacementItemExam & { name: string } {
+  const { structure } = readLearnerExamContent(blueprint);
 
   return {
     blueprintId: blueprint.id,
@@ -92,10 +107,10 @@ function toNoticeItemExam({ formats, name }: { formats: NoticeFormats; name: str
 }
 
 export function getGoalItemExam(
-  goal: Pick<Goal, "details" | "kind"> & { examBlueprint: ExamBlueprint | null },
+  goal: Pick<Goal, "details" | "kind"> & { examBlueprint: LearnerExamBlueprint | null },
 ): { exam: PlacementItemExam | null; formats: NoticeFormats | null } {
   const blueprint = goal.examBlueprint;
-  const structure = blueprint ? readBlueprintContent(blueprint).structure : null;
+  const structure = blueprint ? readLearnerExamContent(blueprint).structure : null;
   const formats = readGoalExamFormats({ goal, structure });
 
   if (blueprint) {

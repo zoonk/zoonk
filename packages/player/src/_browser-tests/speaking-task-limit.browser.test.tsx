@@ -16,7 +16,7 @@ const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
 };
 
-const TASK: Omit<SpeakingPaperView["tasks"][number], "key" | "name"> = {
+const TASK: Omit<SpeakingPaperView["tasks"][number], "activity" | "key" | "name"> = {
   criteria: [{ key: "fluency", name: "Fluidez" }],
   lastTry: null,
   minutes: { max: 7, min: 6 },
@@ -39,8 +39,8 @@ const PAPER: SpeakingPaperView = {
   prepTasks: ["t1", "t2"],
   source: "https://examenes.cervantes.es",
   tasks: [
-    { ...TASK, key: "t1", name: "Tarea 1: Valorar propuestas" },
-    { ...TASK, key: "t2", name: "Tarea 2: Describir una fotografía" },
+    { ...TASK, activity: "weighProposals", key: "t1", name: "Tarea 1: Valorar propuestas" },
+    { ...TASK, activity: "describePhoto", key: "t2", name: "Tarea 2: Describir una fotografía" },
   ],
   title: "DELE B2",
 };
@@ -67,8 +67,8 @@ describe("a speaking task refused for call time", () => {
       </LearnProvider>,
     );
 
-    const first = page.getByRole("listitem").filter({ hasText: "Tarea 1" });
-    const second = page.getByRole("listitem").filter({ hasText: "Tarea 2" });
+    const first = page.getByRole("listitem").filter({ hasText: "Weigh up proposals" });
+    const second = page.getByRole("listitem").filter({ hasText: "Describe a photo" });
 
     await second.getByRole("button", { name: "Start" }).click();
 

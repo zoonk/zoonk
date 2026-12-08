@@ -39,7 +39,7 @@ function ToolStatus({ tool }: { tool: PlanToolView }) {
 
   switch (tool.choice) {
     case "have":
-      return <span className="text-success-text font-medium">{t("You have it")}</span>;
+      return <span className="text-success-text">{t("You have it")}</span>;
     case "setup":
       return tool.system
         ? t("Setup lesson for {device}", { device: systemName(tool.system) })
@@ -83,6 +83,7 @@ function ToolRow({ onChoose, tool }: { onChoose: () => void; tool: PlanToolView 
             : t("Choose how you'll use {tool}", { tool: tool.name })
         }
         className="@max-2xs:col-start-2 @max-2xs:justify-self-start"
+        edge={tool.choice ? "end" : undefined}
         onClick={onChoose}
         size="lg"
         variant={tool.choice ? "ghost" : "outline"}

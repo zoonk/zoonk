@@ -26,19 +26,21 @@ export function useOnboardingNavigation(): OnboardingNavigation {
 
   // The goal whose steps open is the active one now, while the pages kept from before show the one
   // before it. The refresh waits for the navigation, so it reads the steps page, not the one left.
+  // The steps take the place of the page that started the goal, so Back leaves setup instead of
+  // offering to start another.
+  const replaceSteps = (goalId: string) => {
+    router.replace(`/start/${goalId}`);
+    router.refresh();
+  };
+
   return {
     refreshPages: () => router.refresh(),
-    replaceSteps: (goalId) => {
-      router.replace(`/start/${goalId}`);
-      router.refresh();
-    },
+    replaceSteps,
     showDraft: replaceDraftParam,
     toExplanation: (goalId) => router.push(`/explain/${goalId}`),
+    toLesson: (href) => router.push(href),
     toStart: () => router.push(`/start?${START_AGAIN_PARAM}=${Date.now()}`),
-    toSteps: (goalId) => {
-      router.push(`/start/${goalId}`);
-      router.refresh();
-    },
+    toSteps: replaceSteps,
     toToday: () => router.push("/today"),
   };
 }

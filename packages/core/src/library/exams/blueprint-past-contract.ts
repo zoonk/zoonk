@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+export const examQuestionsSourceSchema = z
+  .object({ edition: z.string().nullable(), title: z.string().nullable(), url: z.string() })
+  .nullable();
+
+export type ExamQuestionsSource = z.infer<typeof examQuestionsSourceSchema>;
+
 export const TOPIC_FREQUENCY_LEVELS = ["high", "medium", "low"] as const;
 
 export type TopicFrequencyLevel = (typeof TOPIC_FREQUENCY_LEVELS)[number];

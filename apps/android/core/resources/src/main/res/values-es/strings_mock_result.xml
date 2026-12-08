@@ -61,7 +61,6 @@
   "mock_result_partly_right": "ee01b5f71137c672e503d710da3a6e458c91d839bf445e3b82b2c0b7b0abed2b",
   "mock_result_pass_floor": "c241a92bf0a2f59592a195ea33766a918e914089ecd60d98aaf3b36626725be7",
   "mock_result_pass_group": "ed374ab8879fd77eab933b7b6a8841a9a2fa2ed40dd43a00cc26fbf1bdfc66e7",
-  "mock_result_pass_marks_language": "fc9ff98f7d8b2b2872a12bef66f90bd3d66f6dbd44734e6d282b59f7e800b0aa",
   "mock_result_pass_paper": "2c42ab954731df471b77f6cc126df9e936b0718636e3058b5bf135bf3f906022",
   "mock_result_pass_score": "200aae746e2da3088af1a187fee6b52ec59bfd659833f0547685aba3e694a417",
   "mock_result_plan_moved": "78e35022df54ac823ec8d0ef93e30ad13e5ea9ac201a6e846f35148310f1878e",
@@ -169,7 +168,6 @@
     <string name="mock_result_blank_wrong">Las respuestas en blanco cuentan como incorrectas.</string>
     <string name="mock_result_to_pass">Para aprobar</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">En %1$s, tal como aparece en los documentos del examen.</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
     <string name="mock_result_scale_named">El puntaje del examen real se mide en la escala %1$s, de %2$s a %3$s.</string>
     <string name="mock_result_scale">El puntaje del examen real va de %1$s a %2$s.</string>

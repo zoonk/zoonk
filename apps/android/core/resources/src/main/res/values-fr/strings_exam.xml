@@ -51,7 +51,6 @@
   "exam_no_sitting_detail_several": "709c41ff327aa87d2e3f1b3ea406970fbdf0b09cc668a68a129d467ca30a95ae",
   "exam_no_sitting_title": "2e7b5c9c093c5f220e39b66d9e04c789537d1b9b434a7557808cc18913981953",
   "exam_out_of": "70111a5b4525573e3dd292ba42a92992b0f1720b3f0dbabfc128229b3a7c7312",
-  "exam_pass_marks_language": "4c8501c67fbfb364719124952f4b16afb40745a7b85a684376c16bb147b4adab",
   "exam_passed_no": "31cfba98049c9e49307d62d96560f6eca17070407d5284476f552063e4cfc4ae",
   "exam_passed_unknown": "15946b60eb61e0ee35b6d3c7610538c0c7aeb40283c82b8a613e571be0aba884",
   "exam_passed_yes": "49f0d44ed5e91d7c0cc5ec8970d138c0bf96b0998b6f3f13a355def3bbefe84a",
@@ -210,7 +209,6 @@
     <string name="exam_calibration_keep_answering">Quand tu hésites, réponds quand même : ces réponses rapportent des points.</string>
     <string name="exam_to_pass">Pour réussir</string>
     <!-- %1$s is a language's name, such as Spanish. -->
-    <string name="exam_pass_marks_language">En %1$s, comme indiqué dans les documents de l’examen.</string>
     <!-- %1$s is the scale's name, such as CEFR. -->
     <string name="exam_scale_named">Noté sur l’échelle %1$s</string>
     <string name="exam_scale_own">Noté sur sa propre échelle</string>

@@ -258,6 +258,22 @@ export function getOnboardingSteps({
   ];
 }
 
+const STEPS_THAT_DECIDE_WHAT_FOLLOWS = {
+  exam: ["contentCountry", "examChoice", "purpose"],
+  explain: [],
+  language: ["reason"],
+  learn: ["purpose"],
+} as const satisfies Record<GoalKind, readonly OnboardingStep[]>;
+
+/**
+ * Steps a client keeps on screen until the answer saves because it can change the goal, the next
+ * question, or what that question asks (the purpose decides whether the role question follows
+ * and which one). Answered ones count too: Back reopens them.
+ */
+export function getStepsThatDecideWhatFollows(kind: GoalKind): OnboardingStep[] {
+  return [...STEPS_THAT_DECIDE_WHAT_FOLLOWS[kind]];
+}
+
 export function hasOnboardingQuestions(steps: readonly OnboardingStep[]): boolean {
   return steps.some((step) => step !== "plan" && !isProfileQuestion(step));
 }

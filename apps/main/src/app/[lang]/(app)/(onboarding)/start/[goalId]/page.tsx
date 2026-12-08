@@ -9,6 +9,7 @@ import { AuthGate } from "@/components/auth-gate";
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
+import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getSession } from "@zoonk/core/users/get-session";
@@ -30,7 +31,6 @@ import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { OnboardingNotFound } from "../../_components/onboarding-not-found";
-import { readRevealedPlan } from "../revealed-plan";
 import { StepsClient } from "./steps-client";
 
 type Props = PageProps<"/[lang]/start/[goalId]">;

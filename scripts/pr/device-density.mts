@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
+import { adb } from "./adb.mts";
 
 const run = promisify(execFile);
 const ANDROID_BASE_DPI = 160;
@@ -45,7 +46,7 @@ export async function simulatorScale(udid: string): Promise<number> {
 }
 
 export async function emulatorScale(serial: string): Promise<number> {
-  const { stdout } = await run("adb", ["-s", serial, "shell", "wm", "density"]);
+  const { stdout } = await adb(["-s", serial, "shell", "wm", "density"]);
   const override = /^Override density: (?<dpi>\d+)$/mu.exec(stdout.trim())?.groups?.dpi;
   const physical = /^Physical density: (?<dpi>\d+)$/mu.exec(stdout.trim())?.groups?.dpi;
   const density = Number(override ?? physical);

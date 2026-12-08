@@ -158,11 +158,9 @@ function PlanWaitBar({
   }
 
   if (firstLesson?.status === "ready") {
-    const start = t({ description: "[start-button] Starts the first lesson.", message: "Start" });
-
     return (
       <WaitBar note={t("Your plan will be waiting when you finish.")}>
-        <WaitLinkAction href={lessonHref(firstLesson.id)}>{start}</WaitLinkAction>
+        <WaitLinkAction href={lessonHref(firstLesson.id)}>{t("Start lesson 1")}</WaitLinkAction>
       </WaitBar>
     );
   }

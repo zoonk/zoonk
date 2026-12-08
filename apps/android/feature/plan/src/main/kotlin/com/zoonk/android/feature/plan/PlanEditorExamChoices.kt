@@ -44,7 +44,7 @@ import com.zoonk.api.models.ExamChoice
  */
 @Composable
 internal fun PlanExamChoices(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     modifier: Modifier = Modifier,
 ) {

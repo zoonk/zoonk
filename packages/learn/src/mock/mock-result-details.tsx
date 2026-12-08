@@ -3,7 +3,6 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { useExtracted } from "next-intl";
 import { DetailsDrawer } from "../_components/details-drawer";
-import { usePassMarksNote } from "../_utils/use-pass-marks-note";
 import { useMockScreen } from "./mock-context";
 import { useMockAbout } from "./mock-notes";
 import { MockResultInsights, useHasInsights } from "./mock-result-insights";
@@ -15,7 +14,6 @@ function PassMarks() {
   const t = useExtracted();
   const { runner } = useMockScreen();
   const { passMarks } = runner.view;
-  const note = usePassMarksNote(passMarks);
 
   if (!passMarks) {
     return null;
@@ -29,7 +27,6 @@ function PassMarks() {
             {text}
           </p>
         ))}
-        {note && <p>{note}</p>}
       </div>
     </ResultSection>
   );

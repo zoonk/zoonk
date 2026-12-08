@@ -51,7 +51,6 @@
   "exam_no_sitting_detail_several": "e0094b1c7139c635ea4cca71dc0fa7fd8b49fac374a6fd81fb37bba4e8e9c030",
   "exam_no_sitting_title": "22b74522066562561d7377b5b3aa1e02dfc9c764ef124a38518522ab320ed424",
   "exam_out_of": "c2539c17a7e3658e9c867c2c92a0f100e1005c7d6dd3b90bf8b613d538fd2106",
-  "exam_pass_marks_language": "6186ed675e728628925fec046e44e9cacfd176fffd682091ef67f708e8d87025",
   "exam_passed_no": "56674f316a3506879c808195055ca3a39c80744c9b0b7108f6959b0d4628d5b8",
   "exam_passed_unknown": "d9fcf140418181bf4972fe16eeffe2b4ffeb33236ae93b9cfb17267e1a78a973",
   "exam_passed_yes": "a0bff7e6b9ee62af70cbc32434f8228481e279fc7ee0070087e0db51e454070c",
@@ -198,7 +197,6 @@
     <string name="exam_calibration_keep_answering">自信がなくても答えましょう。正解すれば点がもらえます。</string>
     <string name="exam_to_pass">合格ライン</string>
     <!-- %1$s is a language's name, such as Spanish. -->
-    <string name="exam_pass_marks_language">試験の資料にあるとおり、%1$sで表記しています。</string>
     <!-- %1$s is the scale's name, such as CEFR. -->
     <string name="exam_scale_named">%1$sの尺度で採点</string>
     <string name="exam_scale_own">独自の尺度で採点</string>

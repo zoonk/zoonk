@@ -102,8 +102,12 @@ struct ConversationIntro<Footer: View>: View {
         Chip(eyebrow)
           .padding(.bottom, 4)
 
-        Text(intro.speakingTask?.task.name ?? intro.title)
-          .typeStyle(.section)
+        Text(
+          intro.speakingTask.map {
+            speakingTaskActivity($0.task.activity, officialName: $0.task.name)
+          } ?? intro.title
+        )
+        .typeStyle(.section)
 
         Text(intro.speakingTask?.card.summary ?? intro.situation)
           .foregroundStyle(.mutedForeground)

@@ -1,5 +1,5 @@
+import { weekdayNumberSchema } from "@zoonk/core/goals/goal-view-schema";
 import { z } from "zod";
-import { weekdayNumberSchema } from "./weekday-number";
 
 export const planMockScheduleSchema = z
   .object({

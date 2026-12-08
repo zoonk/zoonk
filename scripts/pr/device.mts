@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { z } from "zod";
+import { adb } from "./adb.mts";
 import { carryReads } from "./carry.mts";
 import { emulatorScale, simulatorScale } from "./device-density.mts";
 import { REFERENCE, captionWords, unwritablePath } from "./device-section.mts";
@@ -79,16 +80,35 @@ const simulator: Omit<DeviceBridge, "screenshot"> = {
   scale: simulatorScale,
 };
 
+/** adb ran and answered that it has no such device, or that it's offline. */
+function isMissingDevice(error: unknown): boolean {
+  if (!(error instanceof Error) || !("code" in error) || typeof error.code !== "number") {
+    return false;
+  }
+
+  const said = "stderr" in error && typeof error.stderr === "string" ? error.stderr : error.message;
+
+  return /device '[^']*' not found|device offline|no devices\/emulators found/u.test(said);
+}
+
 /** A booted emulator, by its adb serial. */
 const emulator: Omit<DeviceBridge, "screenshot"> = {
   appearance: async (serial) => {
-    const { stdout } = await run("adb", ["-s", serial, "shell", "cmd", "uimode", "night"]);
+    const { stdout } = await adb(["-s", serial, "shell", "cmd", "uimode", "night"]);
     return stdout.includes("Night mode: yes") ? "dark" : "light";
   },
   describe: async (serial) => {
-    const state = await run("adb", ["-s", serial, "get-state"]).then(
+    // Only adb saying the device is missing or offline means the emulator isn't there; any other
+    // failure (adb missing or not runnable, its server not starting) is reported as itself.
+    const state = await adb(["-s", serial, "get-state"]).then(
       ({ stdout }) => stdout.trim(),
-      () => "",
+      (error: unknown) => {
+        if (isMissingDevice(error)) {
+          return "";
+        }
+
+        throw error;
+      },
     );
 
     if (state !== "device") {
@@ -97,7 +117,7 @@ const emulator: Omit<DeviceBridge, "screenshot"> = {
 
     const [model, release] = await Promise.all(
       ["ro.product.model", "ro.build.version.release"].map(async (name) => {
-        const { stdout } = await run("adb", ["-s", serial, "shell", "getprop", name]);
+        const { stdout } = await adb(["-s", serial, "shell", "getprop", name]);
         return stdout.trim();
       }),
     );
@@ -105,14 +125,7 @@ const emulator: Omit<DeviceBridge, "screenshot"> = {
     return `${model}, Android ${release}`;
   },
   installed: async (serial) => {
-    const { stdout } = await run("adb", [
-      "-s",
-      serial,
-      "shell",
-      "dumpsys",
-      "package",
-      ANDROID_PACKAGE,
-    ]);
+    const { stdout } = await adb(["-s", serial, "shell", "dumpsys", "package", ANDROID_PACKAGE]);
 
     const updated = /lastUpdateTime=(?<at>[\d-]+) (?<time>[\d:]+)/u.exec(stdout)?.groups;
     const version = /versionName=(?<name>\S+)/u.exec(stdout)?.groups?.name ?? "unknown";
@@ -122,7 +135,7 @@ const emulator: Omit<DeviceBridge, "screenshot"> = {
     }
 
     // `dumpsys` writes the device's local time without its zone.
-    const { stdout: zone } = await run("adb", ["-s", serial, "shell", "date", "+%z"]);
+    const { stdout: zone } = await adb(["-s", serial, "shell", "date", "+%z"]);
 
     const offset = zone
       .trim()
@@ -241,7 +254,7 @@ export async function takeDevicePicture({
     throw new Error(unwritable);
   }
 
-  const device = await bridge.describe(deviceId).catch(() => null);
+  const device = await bridge.describe(deviceId);
 
   if (!device) {
     throw new Error(
@@ -249,7 +262,7 @@ export async function takeDevicePicture({
     );
   }
 
-  const [{ current: _current, ...checkout }, installed, scheme] = await Promise.all([
+  const [{ current: _current, stamp: _stamp, ...checkout }, installed, scheme] = await Promise.all([
     readCheckoutBuild({ app: platform, repository }),
     bridge.installed(deviceId),
     bridge.appearance(deviceId),

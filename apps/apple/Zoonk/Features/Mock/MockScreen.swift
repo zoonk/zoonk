@@ -499,7 +499,7 @@ private struct MockSpeakingView: View {
         )
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
-        Text(task.name)
+        Text(speakingTaskActivity(task.activity ?? "", officialName: task.name))
       }
       .frame(maxWidth: .infinity, alignment: .leading)
 

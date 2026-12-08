@@ -31,6 +31,7 @@ async function setup() {
     details: { answered: [] },
     examBlueprintId: blueprint.id,
     kind: "exam",
+    language: blueprint.language,
     userId: user.id,
   });
 
@@ -76,6 +77,7 @@ describe("onboarding an exam with a choice", () => {
     const onboarding = await loadOnboarding(goal.id);
 
     expect(onboarding.steps).toContain("examChoice");
+    expect(onboarding.decidesWhatFollows).toContain("examChoice");
 
     expect(onboarding.examChoices).toStrictEqual([
       {
@@ -115,6 +117,8 @@ describe("onboarding an exam with a choice", () => {
     const onboarding = await loadOnboarding(goal.id);
 
     expect(onboarding.steps).not.toContain("examChoice");
+    // Back reopens it, and a new pick changes the subjects that follow, so it still waits for its save.
+    expect(onboarding.decidesWhatFollows).toContain("examChoice");
     expect(onboarding.examChoices[0]?.subjects).toStrictEqual([SPANISH]);
 
     expect(onboarding.examSubjects.map((subject) => subject.name)).toStrictEqual([

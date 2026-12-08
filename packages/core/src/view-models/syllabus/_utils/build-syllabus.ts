@@ -12,10 +12,10 @@ import { getDisplayWeights } from "./display-weights";
 import { listHeldSkillIds, listLeftOutSkills } from "./left-out-skills";
 import { countDeferredLessons, getSubjectProgress } from "./subject-progress";
 import {
-  buildChapters,
   chapterKeyOf,
   getEarliestTodoDate,
   getItemAreas,
+  listSubjectChapters,
   withoutKey,
 } from "./syllabus-chapters";
 import {
@@ -25,6 +25,7 @@ import {
   hasSyllabusNotice,
 } from "./syllabus-input";
 import {
+  countQuestions,
   draftSubjects,
   findWrittenPart,
   getShortName,
@@ -191,24 +192,21 @@ export function buildSyllabus(
   const keys = toKeys(drafts.map((draft) => draft.name));
   const lessonsOf = countItemLessons;
 
-  const subjects = drafts.map((draft, index): SyllabusSubject => {
-    const extra = index >= subjectsInScope.length;
+  const rows = listSubjectChapters({
+    chapters: { chapterTitles, lessonsOf, nextKey, outlinedUntil, skillNames, taughtSkillIds },
+    subjects: drafts.map((draft, index) => {
+      const extra = index >= subjectsInScope.length;
 
-    const own = items.filter(
-      (item) =>
-        extra === extraIds.has(item.skillId ?? "") && draft.areas.includes(itemArea(item) ?? ""),
-    );
+      const own = items.filter(
+        (item) =>
+          extra === extraIds.has(item.skillId ?? "") && draft.areas.includes(itemArea(item) ?? ""),
+      );
 
-    const chapters = buildChapters({
-      chapterTitles,
-      items: own,
-      lessonsOf,
-      nextKey,
-      outlinedUntil,
-      skillNames,
-      taughtSkillIds,
-    });
+      return { draft, extra, own };
+    }),
+  });
 
+  const subjects = rows.map(({ chapters, draft, extra, linked, own }, index): SyllabusSubject => {
     const skipped =
       draft.areas.length > 0 && draft.areas.every((area) => skippedAreas.includes(area));
 
@@ -224,7 +222,7 @@ export function buildSyllabus(
 
     const built = draft.topics.map((topic) => ({
       ...buildTopic({
-        chapters,
+        chapters: linked,
         items: { all: items, own },
         knownSkillIds,
         mapped: subjectMapped,
@@ -277,7 +275,7 @@ export function buildSyllabus(
       name: draft.name,
       nextDate: getEarliestTodoDate(own),
       notPlannedReason,
-      questions: draft.questions,
+      questions: countQuestions({ draft, part: writtenPart, practice: input.writtenPractice }),
       share: draft.share,
       sharedWith: extra ? [] : getSharedWith({ areas: draft.areas, shared }),
       shortName: getShortName({ areaCourses, draft }),

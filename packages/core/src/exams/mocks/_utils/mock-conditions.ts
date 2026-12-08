@@ -1,7 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import "server-only";
 import { type ExamEdition } from "../../../library/exams/blueprint-contract";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
+import { readLearnerExamContent } from "../../../library/exams/words/learner-exam";
 import { getMockScoring, getPartialCredit, getWrongPenalty } from "../../scoring/mock-scoring";
 import { type MockConditions } from "../mock-contract";
 import { markPlannedItems } from "../mock-marking";
@@ -116,7 +116,7 @@ export function toPlannedConditions({
   payload?: OwnedMock["payload"];
   plan: MockPlan;
 }): MockConditions {
-  const edition = blueprint ? readBlueprintContent(blueprint).edition : null;
+  const edition = blueprint ? readLearnerExamContent(blueprint).edition : null;
   const written = payload?.checkpoint?.written === true;
 
   return {

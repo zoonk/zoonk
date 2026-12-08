@@ -5,6 +5,7 @@ import {
   contentFixBatchPathParamsSchema,
   contentFixDecisionRequestSchema,
   contentFixDecisionResponseSchema,
+  contentFixMediaRetryResponseSchema,
   contentFixPathParamsSchema,
 } from "../schemas/content-fixes";
 import {
@@ -81,6 +82,24 @@ export const contentFixPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Reject a content fix (staff)",
+      tags: ["Content fixes"],
+    },
+  },
+  "/content-fixes/{fixId}/media-retries": {
+    post: {
+      description:
+        "Makes a proposed fix's failed clips, pictures and icons again in the background, as proposing did, once nothing else of its media is still being made. It changes no content and needs no passkey. A repeat finds nothing left to retry. Staff sessions only; a CLI login can't retry.",
+      operationId: "createContentFixMediaRetry",
+      requestParams: { path: contentFixPathParamsSchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: contentFixMediaRetryResponseSchema } },
+          description: "How many failed media are being made again",
+        },
+        ...errorResponses,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Retry a content fix's failed media (staff)",
       tags: ["Content fixes"],
     },
   },

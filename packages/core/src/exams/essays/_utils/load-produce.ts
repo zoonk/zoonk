@@ -1,9 +1,13 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type Goal } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { loadWrittenSamples } from "../../../learner/facts/written-samples";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../../library/exams/words/learner-exam";
 import { type listWrittenTasks } from "../../../library/exams/written-tasks";
 import { daysBetween, fromIsoDate } from "../../../plans/planner/plan-calendar";
 import { type PlanGraph, parsePlanSettings } from "../../../plans/planner/plan-state";
@@ -119,8 +123,8 @@ export async function loadSessionProduce({
   today,
   userId,
 }: {
-  blueprint?: ExamBlueprint | null;
-  goal: Pick<Goal, "examBlueprintId" | "kind" | "targetDate">;
+  blueprint?: LearnerExamBlueprint | null;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "targetDate">;
   onDemand?: boolean;
   planGraph?: PlanGraph;
   planSettings: unknown;
@@ -135,14 +139,17 @@ export async function loadSessionProduce({
 
   const blueprint =
     knownBlueprint === undefined
-      ? await prisma.examBlueprint.findUnique({ where: { id: goal.examBlueprintId } })
+      ? await loadLearnerBlueprint({
+          examBlueprintId: goal.examBlueprintId,
+          language: goal.language,
+        })
       : knownBlueprint;
 
   if (!blueprint || (blueprint.ownerId !== userId && blueprint.visibility !== "public")) {
     return null;
   }
 
-  const { structure } = readBlueprintContent(blueprint);
+  const { structure } = readLearnerExamContent(blueprint);
   const settings = parsePlanSettings(planSettings);
 
   const scope =

@@ -216,6 +216,7 @@ export async function reviseUnderstanding({
   const cutoff = await loadTargetCutoff({
     details: revised.draft.details,
     examBlueprintId: revised.draft.examBlueprintId,
+    language: revised.draft.language,
   });
 
   return {

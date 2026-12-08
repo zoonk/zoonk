@@ -55,7 +55,7 @@ function setGraphAreas({
   });
 }
 
-const LISTENING_GOAL = { kind: "exam", targetLanguage: "en" } as const;
+const LISTENING_GOAL = { kind: "exam", language: "pt", targetLanguage: "en" } as const;
 
 async function listeningLearnerFixture(challengesDone = true) {
   const user = await userFixture();
@@ -124,7 +124,11 @@ async function recordingFixture(
   }: { questions?: object[]; voiced?: boolean } = {},
 ) {
   const audio = voiced ? await mediaAssetFixture({ durationMs: 40_000, kind: "audio" }) : null;
-  const recording = await listeningSetFixture({ mediaAssetId: audio?.id ?? null });
+
+  const recording = await listeningSetFixture({
+    language: LISTENING_GOAL.language,
+    mediaAssetId: audio?.id ?? null,
+  });
 
   return Promise.all(
     questions.map((content, setPosition) =>

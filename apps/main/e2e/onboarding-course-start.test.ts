@@ -14,6 +14,7 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { isJsonObject } from "@zoonk/utils/json";
 import { startCourseWithLevel } from "./course-start";
 import { type Page, expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
@@ -168,6 +169,14 @@ test.describe("Starting a course from its page", () => {
     await expect(page.getByRole("heading", { name: "Choose your buddy" })).toBeVisible();
 
     await expect(page.getByRole("heading", { name: level })).toBeHidden();
+
+    // Buddy shows while the answers before it save.
+    await expect
+      .poll(async () => {
+        const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+        return isJsonObject(goal.details) ? goal.details.answered : null;
+      })
+      .toStrictEqual(["level", "targetDate", ...PROFILE_QUESTIONS]);
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
       details: {
