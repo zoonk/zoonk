@@ -463,7 +463,6 @@ struct QuestionDontKnowButton: View {
       title: title, icon: nil, steadyAmong: steadyAmong, isTight: true, isBusy: isBusy,
       isDisabled: isDisabled, action: action
     )
-    .containerValue(\.isBarAnswer, true)
   }
 }
 

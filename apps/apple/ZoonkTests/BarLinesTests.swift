@@ -20,9 +20,9 @@ final class BarLinesTests: XCTestCase {
       .map { $0.map(\.1) }
   }
 
-  func testALongerAnswerTakesTheLineAboveRatherThanLeavingTheMainActionSmaller() {
+  func testAnAnswerTakesTheLineAboveTheMainActionAndAskEvenWhenTheyFit() {
     let slots = [
-      Slot(oneLine: 214, isAnswer: true), Slot(oneLine: 92, isMain: true),
+      Slot(oneLine: 140), Slot(oneLine: 92, isMain: true),
       Slot(oneLine: 44, isGlyph: true),
     ]
 
@@ -30,18 +30,34 @@ final class BarLinesTests: XCTestCase {
     XCTAssertEqual(widths(slots, width: 358), [[358], [306, 44]])
   }
 
-  /// Main's plain `bar-actions`, as Say it again's Try again beside See result: only "I don't know
-  /// yet" keeps the main action from being the narrower one.
-  func testAnotherLabeledButtonSharesTheLineWhileTheirLabelsFit() {
+  func testReplayStaysBesideTheMainActionAndTheSecondLabelMovesAbove() {
     let slots = [
       Slot(oneLine: 44, isGlyph: true), Slot(oneLine: 160), Slot(oneLine: 130, isMain: true),
     ]
 
-    XCTAssertEqual(widths(slots, width: 370), [[44, 160, 150]])
+    XCTAssertEqual(lines(slots, width: 370), [[1], [0, 2]])
+    XCTAssertEqual(widths(slots, width: 370), [[370], [44, 318]])
+  }
+
+  func testThreeLabeledButtonsTakeSeparateLinesOnACompactBar() {
+    let slots = [
+      Slot(oneLine: 100), Slot(oneLine: 90), Slot(oneLine: 80, isMain: true),
+    ]
+
+    XCTAssertEqual(widths(slots, width: 358), [[358], [358], [358]])
+  }
+
+  func testALongMainLabelCanWrapWithReplayAndAskOnItsLine() {
+    let slots = [
+      Slot(oneLine: 64, isGlyph: true), Slot(oneLine: 180, isMain: true),
+      Slot(oneLine: 64, isGlyph: true),
+    ]
+
+    XCTAssertEqual(widths(slots, width: 200), [[64, 56, 64]])
   }
 
   func testEveryWidthIsWholePixelsSoNoLabelLosesAFractionOfItsLineToDrawing() {
-    // "Stop for today" beside Continue in an iPhone Duo pane, at 3 pixels a point.
+    // Two labels in an iPhone Duo pane, at 3 pixels a point.
     let slots = [Slot(oneLine: 131.2), Slot(oneLine: 100.5, isMain: true)]
 
     let row = widths(slots, width: 351.4, scale: 3)

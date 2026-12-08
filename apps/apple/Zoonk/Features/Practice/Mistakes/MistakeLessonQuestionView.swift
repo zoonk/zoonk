@@ -189,8 +189,8 @@ struct MistakeLessonQuestionView: View {
         }
       }
     } actions: {
-      if showsIdea {
-        DrillIdeaActions(ask: entry.drill.lesson.map(PracticeAskTarget.lesson)) {
+      if showsIdea, let lesson = entry.drill.lesson {
+        DrillIdeaActions(lesson: lesson) {
           showsIdea = false
           shownAt = .now
         }

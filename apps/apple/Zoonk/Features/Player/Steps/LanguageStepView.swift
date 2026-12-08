@@ -92,6 +92,7 @@ struct LessonAudioButton: View {
           .buttonStyle(.outline.icon)
           .controlSize(.large)
           .keyboardShortcut("p", modifiers: [])
+          .containerValue(\.isBarReplay, true)
       case .inline:
         button
           .buttonStyle(.borderless)

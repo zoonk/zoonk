@@ -271,9 +271,11 @@ struct MistakePracticeScreen: View {
   private func stepActions(_ step: MistakePracticeStep) -> some View {
     switch state.phase {
     case .idea:
-      DrillIdeaActions(ask: state.askTarget) {
-        shownAt = .now
-        state.start()
+      if let lesson = step.entry.drill.lesson {
+        DrillIdeaActions(lesson: lesson) {
+          shownAt = .now
+          state.start()
+        }
       }
     case .feedback:
       feedbackActions
