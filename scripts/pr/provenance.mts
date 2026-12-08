@@ -28,8 +28,8 @@ export async function git(repository: string, args: string[]): Promise<string> {
  * files `.gitattributes` marks `never-on-screen`, such as tests. `.gitattributes` counts itself,
  * since a change to it changes which files count.
  */
-export function screenSources(app: string): string[] {
-  return [`apps/${app}`, "packages", ".gitattributes", ":(top,exclude,attr:never-on-screen)"];
+export function screenSources(app: string, packages = ["packages"]): string[] {
+  return [`apps/${app}`, ...packages, ".gitattributes", ":(top,exclude,attr:never-on-screen)"];
 }
 
 /** The `<meta>` a page a command writes names its build in: the `sourcesStamp` of the code that wrote it. */
@@ -140,40 +140,6 @@ export async function notInHistory({
 
   const head = await git(repository, ["log", "-1", "--format=%h %s", "HEAD"]);
   return `${commit.slice(0, 10)} is not in this branch's history; HEAD is ${head}`;
-}
-
-export async function latestCommit({
-  commit,
-  paths,
-  repository,
-}: {
-  commit: string;
-  paths: string[];
-  repository: string;
-}): Promise<string> {
-  return git(repository, ["log", "-1", "--format=%h %s", `${commit}..HEAD`, "--", ...paths]);
-}
-
-/**
- * The newest commit on HEAD after `commit` that touched `paths`, as "<short sha> <subject>"; a
- * commit HEAD doesn't contain (rebased away, another branch) counts as outdated by HEAD itself.
- */
-export async function latestCommitSince({
-  commit,
-  paths,
-  repository,
-}: {
-  commit: string;
-  paths: string[];
-  repository: string;
-}): Promise<string | undefined> {
-  const missing = await notInHistory({ commit, repository });
-
-  if (missing) {
-    return missing;
-  }
-
-  return (await latestCommit({ commit, paths, repository })) || undefined;
 }
 
 async function uncommittedChanges({

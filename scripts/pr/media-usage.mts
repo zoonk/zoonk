@@ -16,9 +16,9 @@ export const USAGE = `Usage: pnpm pr:media check <body.md> [--root <dir>] [--man
 Checks the pictures a PR body shows and the after captures collected for the PR.
 
   check    fails when a picture in the body has no capture record with its bytes; when an after
-           picture's build is unknown, has uncommitted changes, or is older than a change to what
-           draws it (a file its web build compiled, an Android render's app and the fixtures its
-           build reads, or else its app or packages/); when an after picture has no read or an
+           picture's build is unknown, has uncommitted changes, or predates a change by the PR to
+           what draws it (files its web build compiled, an Android render's app and the fixtures
+           its build reads, or else its app or packages/); when an after picture has no read or an
            unresolved finding; when a phone picture's read has no scan answer; when a screen
            the reader found new has no recorded sketch, or when the body includes a sketch;
            when an after capture's alignment.json fails a layout

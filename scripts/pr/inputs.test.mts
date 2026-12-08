@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -118,6 +118,88 @@ describe("pr:media check, on an Android render", () => {
 function git(repository: string, ...args: string[]) {
   execFileSync("git", args, { cwd: repository });
 }
+
+const ROW = "packages/ui/src/row.tsx";
+const ROW_ON_MAIN = "heading\n\n\n\nfooter\n";
+
+function mergeFixture({ compiled = true, incoming = "main heading\n\n\n\nfooter\n" } = {}) {
+  const fixture = checkFixture();
+  const { commit, repository } = fixture;
+  commit(ROW, ROW_ON_MAIN);
+  git(repository, "branch", "picture");
+  git(repository, "switch", "-qc", "upstream");
+  commit(ROW, incoming);
+  commit("packages/ui/src/another-row.css", "main style");
+  git(repository, "update-ref", "refs/remotes/origin/main", "HEAD");
+  git(repository, "switch", "-q", "picture");
+  const captured = commit(ROW, "heading\n\n\n\nPR footer\n");
+  const build = { app: "main", commit: captured, id: "build-1" };
+
+  const picture = fixture.capture(
+    [fixture.shot({ build, file: "a.png" })],
+    compiled ? { inputs: { app: "main", build: build.id, files: COMPILED } } : {},
+  );
+
+  function merge(conflicts = false) {
+    const result = spawnSync("git", ["merge", "--no-edit", "origin/main"], { cwd: repository });
+    assert.equal(result.status, conflicts ? 1 : 0, result.stdout.toString());
+  }
+
+  return { commit, merge, picture };
+}
+
+describe("pr:media check, when main moves after a capture", () => {
+  it.each([true, false])(
+    "keeps the picture through a clean merge (build inputs: %s)",
+    async (compiled) => {
+      const { merge, picture } = mergeFixture({ compiled });
+
+      merge();
+
+      assert.deepEqual(kinds(await picture.check()), []);
+    },
+  );
+
+  it("keeps the picture when the merge takes main's version of the conflicting file", async () => {
+    const incoming = "heading\n\n\n\nmain footer\n";
+    const { commit, merge, picture } = mergeFixture({ incoming });
+
+    merge(true);
+    commit(ROW, incoming);
+
+    assert.deepEqual(kinds(await picture.check()), []);
+  });
+
+  it("asks for a fresh picture when the conflict resolution changes the pictured code", async () => {
+    const { commit, merge, picture } = mergeFixture({ incoming: "heading\n\n\n\nmain footer\n" });
+
+    merge(true);
+    commit(ROW, "heading\n\n\n\nresolved footer\n");
+
+    const result = await picture.check();
+    assert.deepEqual(kinds(result), ["stale"]);
+    assert.match(result.problems[0]?.detail ?? "", /packages\/ui\/src\/row\.tsx/u);
+  });
+
+  it("asks for a fresh picture when a later PR commit changes a pictured file back to main's version", async () => {
+    const incoming = "main heading\n\n\n\nfooter\n";
+    const { commit, merge, picture } = mergeFixture({ incoming });
+
+    merge();
+    commit(ROW, incoming);
+
+    assert.deepEqual(kinds(await picture.check()), ["stale"]);
+  });
+
+  it("keeps a pictured PR edit stale through a later clean merge of the same file", async () => {
+    const { commit, merge, picture } = mergeFixture();
+
+    commit(ROW, "heading\n\n\n\nnew PR footer\n");
+    merge();
+
+    assert.deepEqual(kinds(await picture.check()), ["stale"]);
+  });
+});
 
 function write(repository: string, path: string, text: string) {
   mkdirSync(dirname(join(repository, path)), { recursive: true });

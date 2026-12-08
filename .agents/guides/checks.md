@@ -4,6 +4,7 @@ Which checks to run before a commit and before a PR is marked ready. CI is the f
 
 - **While you work:** the narrowest check that proves the step, such as the one regression test you're making pass.
 - **Before each commit, and on the final tree before a PR is marked ready:** the checks `pnpm verify:diff --plan` prints for the change, once, after fixing everything the last round found, so a slow check doesn't run again for edits you could have batched. Report the checks and their results.
+- **When merging the base into an open PR:** list the conflicts with `git diff --name-only --diff-filter=U` before staging resolutions. Resolve them, run the focused checks for those files, and push for CI. A clean merge goes straight to CI.
 - **A failing check is investigated and fixed, never rerun until green,** an intermittent one included. A failure the change didn't cause gets its own thread ([out-of-task finds](../../AGENTS.md#scope-and-completion)), except pre-existing `pnpm audit` advisories, which the weekly dependency update handles. `main` requires no up-to-date branch and has no merge queue, by choice: when two PRs that pass alone break `main` together, a small PR fixes `main` afterward, so don't propose either.
 - Scope the checks to the behavior and contracts the change touches, including consumers and tests in files it didn't edit. When its reach is broad or unclear, run the containing suites.
 - Repeat a passing check only for a later change it covers. For a timing, concurrency or fixture-isolation change, repeat the focused test to show it's stable.

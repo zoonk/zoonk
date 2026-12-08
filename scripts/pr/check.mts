@@ -69,7 +69,7 @@ function cachedGit(repository: string): Git {
       return included.get(key) ?? false;
     },
     lastAndroidChange: async (commit) => latestScreenChange({ app: "android", commit, repository }),
-    outdatedBy: outdatedSince(repository),
+    outdatedBy: outdatedSince(repository, { ignoreMain: true }),
   };
 }
 

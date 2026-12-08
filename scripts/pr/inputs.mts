@@ -3,13 +3,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { z } from "zod";
 import { type CaptureItem, buildOf } from "./media.mts";
-import {
-  git,
-  latestCommit,
-  latestCommitSince,
-  notInHistory,
-  screenSources,
-} from "./provenance.mts";
+import { type Change, pictureDiff } from "./picture-diff.mts";
+import { git, screenSources } from "./provenance.mts";
 
 /**
  * An Android render is drawn by a screenshot test from the app's own fixtures, so the shared
@@ -30,7 +25,7 @@ async function androidRenderSources(repository: string): Promise<string[]> {
     (match) => match.groups?.path ?? [],
   );
 
-  return ["apps/android", ".gitattributes", ...new Set(files)];
+  return screenSources("android", [...new Set(files)]);
 }
 
 /**
@@ -130,35 +125,6 @@ export async function readBuildInputs({
   return found.size > 0 ? { app, build, files: [...found].toSorted() } : undefined;
 }
 
-type Change = { file: string; status: string };
-
-async function changedFiles({
-  commit,
-  paths,
-  repository,
-}: {
-  commit: string;
-  paths: string[];
-  repository: string;
-}): Promise<Change[]> {
-  const output = await git(repository, [
-    "diff",
-    "--name-status",
-    "--no-renames",
-    "-z",
-    commit,
-    "HEAD",
-    "--",
-    ...paths,
-  ]);
-
-  const fields = output.split("\0").filter(Boolean);
-
-  return fields.flatMap((field, index) =>
-    index % 2 === 0 ? [{ file: fields[index + 1] ?? "", status: field }] : [],
-  );
-}
-
 async function fileAt({
   file,
   repository,
@@ -250,38 +216,38 @@ function withoutScripts(text: string | undefined): string | undefined {
 
 async function changeShows({
   change: { file, status },
-  commit,
+  before,
   inputs,
   locale,
   repository,
 }: {
   change: Change;
-  commit: string;
+  before: string;
   inputs: ReadonlySet<string>;
   locale: string;
   repository: string;
 }): Promise<boolean> {
   const versions = async () =>
-    Promise.all([commit, "HEAD"].map(async (revision) => fileAt({ file, repository, revision })));
+    Promise.all([before, "HEAD"].map(async (revision) => fileAt({ file, repository, revision })));
 
   if (file.endsWith(".po")) {
     if (locale !== "unknown" && basename(file, ".po") !== locale.split("-")[0]) {
       return false;
     }
 
-    const [before, after] = await versions();
+    const [earlier, after] = await versions();
 
     const uses =
-      before === undefined || after === undefined
+      earlier === undefined || after === undefined
         ? undefined
-        : catalogUses({ after, before, catalog: file });
+        : catalogUses({ after, before: earlier, catalog: file });
 
     return uses === undefined || uses.some((use) => inputs.has(use));
   }
 
   if (basename(file) === "package.json") {
-    const [before, after] = await versions();
-    const [was, is] = [withoutScripts(before), withoutScripts(after)];
+    const [earlier, after] = await versions();
+    const [was, is] = [withoutScripts(earlier), withoutScripts(after)];
     return was === undefined || was !== is;
   }
 
@@ -304,52 +270,6 @@ async function changeShows({
   return true;
 }
 
-/**
- * The first change since `commit` that can show on a picture of the build `inputs` lists, as
- * "<file> (<short sha> <subject>)", compared by content, so a change undone since doesn't count.
- * A source file counts only if the build compiled it or Next.js loads it by its name (a new page
- * or layout, the client instrumentation); a document only if the build compiled it; a catalog
- * only in the picture's language, for a message a compiled file uses; a `package.json` unless
- * only its scripts changed. Anything else counts: styles, images, fonts, the schema, the
- * lockfile, configuration outside `src/` and `.gitattributes`.
- */
-async function inputChangeSince({
-  commit,
-  inputs,
-  locale,
-  repository,
-}: {
-  commit: string;
-  inputs: BuildInputs;
-  locale: string;
-  repository: string;
-}): Promise<string | undefined> {
-  const missing = await notInHistory({ commit, repository });
-
-  if (missing) {
-    return missing;
-  }
-
-  const paths = [...screenSources(inputs.app), "pnpm-lock.yaml"];
-  const changes = await changedFiles({ commit, paths, repository });
-  const files = new Set(inputs.files);
-
-  const shown = await Promise.all(
-    changes.map(async (change) =>
-      changeShows({ change, commit, inputs: files, locale, repository }),
-    ),
-  );
-
-  const first = changes.find((_change, index) => shown[index]);
-
-  if (!first) {
-    return undefined;
-  }
-
-  const latest = await latestCommit({ commit, paths: [first.file], repository });
-  return `${first.file} (${latest})`;
-}
-
 export async function readInputs(folder: string): Promise<BuildInputs | undefined> {
   const path = join(folder, INPUTS);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The capture's own file.
@@ -357,41 +277,40 @@ export async function readInputs(folder: string): Promise<BuildInputs | undefine
 }
 
 /**
- * What outdates each picture since its build, remembered per build. A web picture whose build
- * listed what it compiled (`inputs`) is outdated only by a change to that; any other by a commit
- * to what its platform builds from: an Android render's own app and the fixtures it reads, or the
- * app and the shared packages.
+ * Existing PR evidence compares its capture with main's merged changes applied. A retake
+ * compares the actual builds before inheriting a read for different pixels.
  */
 export function outdatedSince(
   repository: string,
+  { ignoreMain = false }: { ignoreMain?: boolean } = {},
 ): (item: CaptureItem, inputs?: BuildInputs) => Promise<string | undefined> {
   const known = new Map<string, Promise<string | undefined>>();
+  const compare = pictureDiff({ ignoreMain, repository });
   const android = androidRenderSources(repository);
-
-  const remembered = async (key: string, work: () => Promise<string | undefined>) => {
-    const started = known.get(key) ?? work();
-    known.set(key, started);
-    return started;
-  };
 
   return async (item, inputs) => {
     const { app, commit, id } = buildOf(item);
     const { locale } = item;
+    const compiled = inputs?.app === app && inputs.build === id ? inputs : undefined;
+    const render = item.platform === "android" && !item.device;
+    const key = compiled ? `${commit} ${app} ${id} ${locale}` : `${commit} ${app} ${render}`;
 
-    if (inputs && inputs.app === app && inputs.build === id) {
-      return remembered(`${commit} ${id} ${locale}`, async () =>
-        inputChangeSince({ commit, inputs, locale, repository }),
-      );
-    }
+    const check = async () => {
+      const paths = render ? await android : screenSources(app);
+      const files = compiled && new Set(compiled.files);
 
-    if (item.platform === "android" && !item.device) {
-      return remembered(`${commit} android`, async () =>
-        latestCommitSince({ commit, paths: await android, repository }),
-      );
-    }
+      return compare({
+        commit,
+        paths: files ? [...paths, "pnpm-lock.yaml"] : paths,
+        shows: files
+          ? async (change, before) =>
+              changeShows({ before, change, inputs: files, locale, repository })
+          : undefined,
+      });
+    };
 
-    return remembered(`${commit} ${app}`, async () =>
-      latestCommitSince({ commit, paths: screenSources(app), repository }),
-    );
+    const started = known.get(key) ?? check();
+    known.set(key, started);
+    return started;
   };
 }

@@ -16,7 +16,7 @@ Run `pnpm verify:diff --plan` (with `--base <base branch>` for the whole branch)
 What a path can't size:
 
 - Copy, or a small visual tweak on one screen: measure that page at a phone and a laptop (`--viewports phone,laptop`), its [alignment](references/pages.md#alignment) passing; screens, flows and waits get every screen, their [scenarios](references/pages.md#scenarios) reached and every touched page [pressed](references/presses.md).
-- Marking a PR ready, or merging: the plan for the whole branch, plus 7 when a learner sees the change, and the [picture gate](../zoonk-commit/references/picture-gate.md).
+- Marking a PR ready takes the plan for the whole branch and, for a learner-visible change, step 7 and the [picture gate](../zoonk-commit/references/picture-gate.md). Merging the base into an open PR takes the [focused conflict checks](../../guides/checks.md).
 
 ## 2. Run the automated checks
 
@@ -57,7 +57,7 @@ Faults get through in what nobody looked at: a size or a language nobody picture
 
 ## 8. Fix and run it again
 
-Once everything passes, run the change's set once more, since fixes break other things. Never loosen a budget or skip a check to pass: a budget is a product decision, so propose a change to it with the evidence. A finding you leave is named in the report with the reason.
+Repeat a check when a later fix changes what it covers. Never loosen a budget or skip a check to pass: a budget is a product decision, so propose a change to it with the evidence. A finding you leave is named in the report with the reason.
 
 ## 9. Report the evidence
 
