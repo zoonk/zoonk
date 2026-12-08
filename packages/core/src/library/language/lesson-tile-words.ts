@@ -7,6 +7,7 @@ import {
   normalizeWordKey,
 } from "../../player/contracts/build-word-bank-options";
 import { saveBankWords } from "./_utils/shared-vocabulary";
+import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
 async function readLesson(lessonId: string) {
   return prisma.lesson.findUnique({
@@ -29,14 +30,18 @@ async function readLesson(lessonId: string) {
 /**
  * Internal workflow bridge. A lesson's reading tiles get their words when it's written, so a tile
  * its sentences now split differently, after a fix or a change to how Japanese splits, has none
- * yet. This saves the missing ones, and the daily silent-audio sweep voices them.
+ * yet. This saves the missing ones and returns the lesson's tile words still to voice.
  */
-export async function saveLessonTileWords({ lessonId }: { lessonId: string }): Promise<void> {
+export async function saveLessonTileWords({
+  lessonId,
+}: {
+  lessonId: string;
+}): Promise<SilentRow[]> {
   const lesson = await readLesson(lessonId);
   const targetLanguage = lesson?.targetLanguage;
 
   if (!lesson || !targetLanguage || !isTTSSupportedLanguage(targetLanguage)) {
-    return;
+    return [];
   }
 
   const organization = await prisma.organization.findUniqueOrThrow({
@@ -53,12 +58,18 @@ export async function saveLessonTileWords({ lessonId }: { lessonId: string }): P
     ]),
   );
 
-  await saveBankWords({
+  const bankWordIds = await saveBankWords({
     organizationId: organization.id,
     provenance: lesson,
     targetLanguage,
     texts: listVoicedBankWords({ sentences, steps: lesson.steps }).filter(
       (word) => !lessonWordKeys.has(toKey(word)),
     ),
+  });
+
+  return listLessonSilentAudio({
+    sentenceIds: [],
+    targetLanguage,
+    wordIds: [...new Set(bankWordIds.values())],
   });
 }

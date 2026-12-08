@@ -1,5 +1,5 @@
 import { type LanguageLessonDraft } from "@zoonk/core/library/language/write-language-lesson-content";
-import { voiceSilentAudio } from "../language/voice-silent-audio";
+import { voiceSilentRows } from "../language/voice-silent-audio";
 import { saveLanguageDraftStep, storeLanguageDraftStep } from "./steps/language-draft-steps";
 import { type LessonWriteOutcome, type WriteInput } from "./steps/write-lesson-content-step";
 
@@ -17,11 +17,10 @@ export async function publishLanguageDraft({
   const stored = await storeLanguageDraftStep({ draft, input });
 
   if (stored) {
-    await Promise.allSettled(
-      stored.silent.map((row) =>
-        voiceSilentAudio({ ...(input.analytics ? { analytics: input.analytics } : {}), row }),
-      ),
-    );
+    await voiceSilentRows({
+      ...(input.analytics ? { analytics: input.analytics } : {}),
+      items: stored.silent,
+    });
   }
 
   return saveLanguageDraftStep({ input, rows: stored?.rows ?? null });

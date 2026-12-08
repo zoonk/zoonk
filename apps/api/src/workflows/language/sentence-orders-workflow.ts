@@ -6,6 +6,7 @@ import {
   saveLessonTileWordsStep,
   writeSentenceOrdersStep,
 } from "./steps/sentence-orders-steps";
+import { voiceSilentRows } from "./voice-silent-audio";
 
 type SentenceOrdersInput = { analytics?: ContentAnalytics; lessonId: string; wait: CallWait };
 
@@ -15,8 +16,8 @@ export function getSentenceOrdersToken(lessonId: string): string {
 
 /**
  * Writes a lesson's owed word orders, holding its token through `startOnce`. Its sentences changed
- * or split differently, so it first saves a word for each new tile, which the daily silent-audio
- * sweep voices.
+ * or split differently, so it first saves and voices a word for each new tile. The orders save
+ * refreshes the lesson after the voicing, so learners hear the new tiles at once.
  */
 export async function sentenceOrdersWorkflow({
   analytics,
@@ -31,7 +32,8 @@ export async function sentenceOrdersWorkflow({
     return generated.status;
   }
 
-  await saveLessonTileWordsStep({ lessonId });
+  const silent = await saveLessonTileWordsStep({ lessonId });
+  await voiceSilentRows({ ...(analytics ? { analytics } : {}), items: silent });
 
   return writeSentenceOrdersStep({ analytics, candidates: generated.candidates, lessonId, wait });
 }
