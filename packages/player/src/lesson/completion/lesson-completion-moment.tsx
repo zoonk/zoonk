@@ -89,7 +89,7 @@ function EndBar({
   }
 
   if (slots.completionActions) {
-    return slots.completionActions(props);
+    return slots.completionActions({ ...props, back: back && <QuestionBack onClick={back} /> });
   }
 
   return (

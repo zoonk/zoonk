@@ -89,9 +89,9 @@ function PlainResult() {
           after={page.after}
           exitHref={hrefs.exit}
           finalAction={page.next ?? wayOn}
+          finalSecondAction={hasReview && !docked ? <CheckpointReviewDrawer /> : null}
           items={[
             {
-              action: hasReview && !docked ? <CheckpointReviewDrawer /> : null,
               content: outcome ? (
                 <StepCard className="gap-6">
                   <StepHeader>

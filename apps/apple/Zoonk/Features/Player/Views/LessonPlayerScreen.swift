@@ -118,6 +118,7 @@ private struct LessonPlayerContent: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.lessonAudio) private var audio
+  @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var session
   @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
   @Environment(GoalContentStore.self) private var goalContent
@@ -367,7 +368,9 @@ private struct LessonPlayerContent: View {
             completion: completion, correct: state.correctCount, answered: state.answeredCount,
             soundsEnabled: store.soundsEnabled,
             guestEnding: guestEnding, chapterRoute: chapter?.value.map(chapterRoute),
-            nextLessonID: next?.lessonId, lesson: store.lesson,
+            nextLessonID: next?.lessonId,
+            isChapterLoading: chapter?.state == .idle || chapter?.state == .loading,
+            lesson: store.lesson,
             ending: ending, dismissPlacementOffer: store.dismissPlacementOffer
           ) {
             Task { await store.finish() }
@@ -407,7 +410,7 @@ private struct LessonPlayerContent: View {
       if hasUnsentAnswer {
         isLeaving = true
       } else {
-        dismiss()
+        closeLesson()
       }
     } label: {
       Label {
@@ -439,6 +442,16 @@ private struct LessonPlayerContent: View {
     } message: {
       Text(
         "Your answer hasn't been checked, so it won't be kept.", tableName: "Player")
+    }
+  }
+
+  private func closeLesson() {
+    if isInStory, store.state?.completion?.summary?.block != nil,
+      router.tasks.dropLast().last == .session
+    {
+      router.task(at: router.tasks.count - 2).wrappedValue = nil
+    } else {
+      dismiss()
     }
   }
 

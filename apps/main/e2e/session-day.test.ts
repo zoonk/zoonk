@@ -8,6 +8,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { pressAnswerKey } from "./answer-key";
 import { type Page, expect, test } from "./fixtures";
 import { type StreamEvent, confirmLessonWriter, followRun } from "./generation-run";
+import { holdActionAnswer } from "./held-action";
 import {
   answerRight,
   createStudyDay,
@@ -324,7 +325,24 @@ test.describe("Today's session", () => {
       page.getByText('What does the electron "cloud" show?'),
     );
 
-    await playLesson(page, started);
+    await finishLesson(page, started);
+    const menu = await continueToUpNext(page);
+    const next = page.getByRole("button", { exact: true, name: "Start" });
+    await expectHydrated(next);
+
+    await holdActionAnswer(page, "/learn/*", {
+      start: () => next.click(),
+      whileHeld: async () => {
+        await menu.click();
+
+        await expect(page.getByRole("menuitem", { name: "Stop for today" })).toBeDisabled();
+
+        await page.keyboard.press("Escape");
+      },
+    });
+
+    await expect(page.getByRole("heading", { name: /^Practice one/u })).toBeVisible();
+
     await playPractice(page);
 
     await continueToFinish(page);

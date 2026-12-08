@@ -21,6 +21,7 @@ struct LessonCompletionView: View {
   var guestEnding: LessonGuestEnding?
   var chapterRoute: AppRoute?
   var nextLessonID: String?
+  var isChapterLoading = false
   /// A spread shows the lesson's map under what was done; one column keeps it in the menu.
   var lesson: PlayableLesson?
   var ending: LessonEndSlot?
@@ -167,7 +168,7 @@ struct LessonCompletionView: View {
     }
     .taskProgressBar(end.dots)
     .bottomBar {
-      if guestEnding == nil, let back = end.back {
+      if let back = end.back {
         StepBackButton(
           label: Text("Back", tableName: "Session", comment: "Goes to the story's previous screen"),
           action: back)
@@ -194,6 +195,7 @@ struct LessonCompletionView: View {
     } else {
       PracticeMainButton(
         title: LocalizedStringResource("Continue", table: "Player"),
+        isBusy: isChapterLoading,
         action: close)
     }
   }

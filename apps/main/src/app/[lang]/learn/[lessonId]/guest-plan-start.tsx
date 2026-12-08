@@ -12,7 +12,9 @@ import { type ReactNode } from "react";
 
 type CourseStart = { chapterId: string | null; courseId: string };
 
-function StartCoursePlan({ other, start }: { other: ReactNode; start: CourseStart }) {
+type GuestPlanActions = { back: ReactNode; other: ReactNode };
+
+function StartCoursePlan({ back, other, start }: GuestPlanActions & { start: CourseStart }) {
   const t = useExtracted();
   const { failure, pending, start: startCourse } = useCourseStart(start);
 
@@ -29,8 +31,7 @@ function StartCoursePlan({ other, start }: { other: ReactNode; start: CourseStar
         )
       }
     >
-      <TaskActions>
-        {other}
+      <TaskActions back={back} secondary={other}>
         <EnterButton busy={pending} onClick={startCourse}>
           {t("Build my plan")}
         </EnterButton>
@@ -47,24 +48,20 @@ function StartCoursePlan({ other, start }: { other: ReactNode; start: CourseStar
 
 /** A visitor's lesson end: `other`, then "Build my plan", in the screen's bar. */
 export function GuestPlanStart({
+  back,
   goal,
   other,
   start,
-}: {
-  goal: string;
-  other: ReactNode;
-  start: CourseStart | null;
-}) {
+}: GuestPlanActions & { goal: string; start: CourseStart | null }) {
   const t = useExtracted();
 
   if (start) {
-    return <StartCoursePlan other={other} start={start} />;
+    return <StartCoursePlan back={back} other={other} start={start} />;
   }
 
   return (
     <TaskActionBar>
-      <TaskActions>
-        {other}
+      <TaskActions back={back} secondary={other}>
         <EnterLink href={getGoalStartHref(goal)} link={Link}>
           {t("Build my plan")}
         </EnterLink>

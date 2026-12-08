@@ -136,8 +136,7 @@ private fun LessonEnd(
     mainAction: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val guestActions = ending.guest && reveal == null && mainAction == null
-    val back: (@Composable () -> Unit)? =
-        if (guestActions) null else ({ StepBackButton(onClick = { story.back?.invoke() }, enabled = story.back != null) })
+    val back = story.back
     TaskScaffold(
         onClose = story.onClose,
         title = { StoryDots(story) },
@@ -145,7 +144,7 @@ private fun LessonEnd(
         note = note,
         bottomBar = {
             TaskActionBar {
-                TaskActions(back = back) { main ->
+                TaskActions(back = back?.let { { StepBackButton(onClick = it) } }) { main ->
                     when {
                         mainAction != null -> {
                             mainAction(main)

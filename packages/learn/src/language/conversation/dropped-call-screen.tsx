@@ -124,7 +124,7 @@ function DroppedCallActions({
           )}
         </>
       }
-      stackSecondary
+      stackSecondary={retry === "microphone"}
     >
       <TaskMainButton onClick={main.onClick}>{main.label}</TaskMainButton>
     </TaskActions>

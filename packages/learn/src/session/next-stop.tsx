@@ -9,7 +9,7 @@ import { StopsLine } from "../_components/stops-line";
 import { type LessonKind } from "../generation/generation-kinds";
 import { WaitScreen } from "../wait/wait-screen";
 import { getDayStops } from "./day-stops";
-import { NextStopActionBar } from "./next-stop-bar";
+import { NextStopActionBar, useNextStopStart } from "./next-stop-bar";
 import { NotWritten, Waiting } from "./next-stop-wait";
 import { LockedWords, StopWords } from "./next-stop-words";
 import { noteReviewStart, useReviewLine } from "./review-intro";
@@ -149,20 +149,31 @@ export function NextStop({
   const aside = useSessionQueueAside({ left: minutesLeft, rows });
   const arrives = Boolean(story?.arrives);
   const stopDay = useSessionAction({ action: actions.stop });
+  const barState = getBarState({ failed, isReady });
 
   const start = (step: DayStep) => {
     noteReviewStart({ block: step, goalId });
     return actions.start(step);
   };
 
+  const starting = useNextStopStart({
+    alternative,
+    block,
+    limited: Boolean(limit),
+    start,
+    state: barState,
+    stopping: stopDay.isPending,
+    tap,
+  });
+
   const bar = (
     <NextStopActionBar
-      actions={{ ...actions, start }}
       alternative={alternative}
       block={block}
       limit={limit}
       notWritten={refused}
-      state={getBarState({ failed, isReady })}
+      start={starting}
+      state={barState}
       stopDay={stopDay}
       story={story}
       tap={tap}
@@ -174,7 +185,8 @@ export function NextStop({
     <NamedStudyBlockSkipMenu
       block={block}
       onSelect={tap?.state === "opening" ? undefined : actions.skip}
-      onStop={sessionBar.completed > 0 && tap?.state !== "opening" ? stopDay.run : undefined}
+      onStop={sessionBar.completed > 0 ? stopDay.run : undefined}
+      stopDisabled={starting.busy || stopDay.isPending}
     />
   );
 
@@ -198,12 +210,7 @@ export function NextStop({
             />
 
             {limit ? (
-              <LockedWords
-                actions={actions}
-                alternative={alternative}
-                block={block}
-                limit={limit}
-              />
+              <LockedWords alternative={alternative} block={block} limit={limit} start={starting} />
             ) : (
               <StopWords
                 block={block}
