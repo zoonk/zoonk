@@ -11,6 +11,9 @@ import { TEST_CASES } from "@/tasks/language-audio/test-cases";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { isSpeechModelName } from "@zoonk/ai/tasks/audio/speech-models";
+import { sourcesStamp } from "../../../scripts/pr/provenance.mts";
+
+const REPOSITORY = path.resolve(import.meta.dirname, "../../..");
 
 const usage = `Usage: pnpm --filter evals eval:listen [options]
 
@@ -96,6 +99,9 @@ async function freshListening(text: string): Promise<Listening> {
 }
 
 async function main() {
+  // Before the audio wait, so a source edited meanwhile can't stamp a page drawn by older code.
+  const build = await sourcesStamp({ app: "evals", repository: REPOSITORY });
+
   const listenings = options.text
     ? [await freshListening(options.text)]
     : await Promise.all((options.case ?? []).map((caseId) => savedListening(caseId)));
@@ -104,7 +110,7 @@ async function main() {
     throw new Error("No clips found. Pass --case with a saved language-audio case, or --text.");
   }
 
-  const page = buildListenPage(listenings);
+  const page = buildListenPage({ build, listenings });
 
   const out = path.resolve(
     options.out ?? path.join(os.tmpdir(), `listen-${randomBytes(4).toString("hex")}`),

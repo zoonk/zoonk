@@ -1,8 +1,11 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { type GoalPlan, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
 import { getWritingSkillIds } from "../../../learner/writing-skills";
-import { readBlueprintContent } from "../../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+} from "../../../library/exams/words/learner-exam";
 import { countLessons } from "../../../plans/_utils/stand-in-lessons";
 import { parsePlanGraph, parsePlanSettings } from "../../../plans/planner/plan-state";
 import { findSkippableItems, getAcedSkillIds } from "../mock-adapt-rules";
@@ -17,7 +20,7 @@ export async function loadMockPlanOffers({
   purpose,
   result,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   goal: Goal | null;
   purpose: MockPurpose;
   result: MockResult | null;
@@ -42,7 +45,7 @@ export async function loadMockPlanOffers({
     ? new Set(writtenSkillIds)
     : getWritingSkillIds({
         graph,
-        structure: blueprint ? readBlueprintContent(blueprint).structure : null,
+        structure: blueprint ? readLearnerExamContent(blueprint).structure : null,
       });
 
   const aced = getAcedSkillIds({ items: plan.items, result }).difference(written);

@@ -138,7 +138,8 @@ model ExamBlueprint {
   courseWeights        ExamCourseWeights[]
   anonymousMockAnswers AnonymousMockAnswer[]
   anonymousExamResults AnonymousExamResult[]
-  skillGraph           ExamSkillGraph?
+  skillGraphs          ExamSkillGraph[]
+  words                ExamBlueprintWords[]
 
   @@unique([language, identityKey], name: "languageIdentity")
   @@index([nextCheckAt])
@@ -209,12 +210,37 @@ model ExamCourseWeights {
   @@map("exam_course_weights")
 }
 
-/// Every later learner of the notice plans from it, whatever prompt version wrote it, with no AI
-/// call. It belongs to the exam, so only an admin resets it.
+/// An exam's learner-facing text in one app language, by its official wording
+/// (`{ "<official text>": "<translation>" }`). A text is added once and kept; only a staff fix
+/// rewords it, renaming what learners' plans stored under the old word.
+model ExamBlueprintWords {
+  id              String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  examBlueprintId String        @map("exam_blueprint_id") @db.Uuid
+  examBlueprint   ExamBlueprint @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade)
+  language        String        @db.VarChar(10)
+  words           Json          @default("{}")
+  registered      Boolean       @default(true)
+  wordingDue      Boolean       @default(false) @map("wording_due")
+  wordingFailedAt DateTime?     @map("wording_failed_at")
+  /// Fingerprint of the source lines and known translations used by the claimed attempt.
+  wordingInput    String?       @map("wording_input")
+  wordingOwner    String?       @map("wording_owner") @db.Uuid
+  wordedAt        DateTime?     @map("worded_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([examBlueprintId, language], name: "blueprintLanguage")
+  @@map("exam_blueprint_words")
+}
+
+/// Every later learner of the notice in that language plans from it, whatever prompt version wrote
+/// it, with no AI call. It belongs to the exam, so only an admin resets it.
 model ExamSkillGraph {
   id              String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  examBlueprintId String        @unique @map("exam_blueprint_id") @db.Uuid
+  examBlueprintId String        @map("exam_blueprint_id") @db.Uuid
   examBlueprint   ExamBlueprint @relation(fields: [examBlueprintId], references: [id], onDelete: Cascade)
+  /// Required once released. Drop the unused exam_skill_graphs compatibility view, exam_graph_document_language trigger and set_exam_graph_document_language() function with the nullable fallback.
+  language        String?       @db.VarChar(10)
   /// The graph as plans store it (`PlanGraph`).
   graph           Json
   /// The exam's own course (format `exam`), never a subject course the exam reuses.
@@ -227,8 +253,9 @@ model ExamSkillGraph {
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at")
 
+  @@unique([examBlueprintId, language], name: "blueprintLanguage")
   @@index([primaryCourseId])
-  @@map("exam_skill_graphs")
+  @@map("localized_exam_skill_graphs")
 }
 
 /// The first graph kept for a shared language goal's typed words and shared answers: every later

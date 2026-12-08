@@ -1,33 +1,38 @@
 import "server-only";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { indexWritingTasks } from "../../exams/essays/_utils/writing-task-positions";
-import { readExamBlueprint } from "../../library/exams/read-exam-blueprint";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  loadLearnerBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
 import { readBlockPayload } from "../block-payload";
 import { type StudySessionRow } from "./study-session-access";
 
-export function listBlueprintWritingTasks(blueprint?: ExamBlueprint | null) {
+export function listBlueprintWritingTasks(blueprint?: LearnerExamBlueprint | null) {
   return blueprint
     ? listPracticeWritingTasks({
         classTest: Boolean(blueprint.ownerId),
-        structure: readBlueprintContent(blueprint).structure,
+        structure: readLearnerExamContent(blueprint).structure,
       })
     : [];
 }
 
-export function getBlueprintWritingTasks(blueprint?: ExamBlueprint | null) {
+export function getBlueprintWritingTasks(blueprint?: LearnerExamBlueprint | null) {
   return indexWritingTasks(listBlueprintWritingTasks(blueprint));
 }
 
 export async function loadWritingTask({
   blueprintId,
+  language,
   taskKey,
 }: {
   blueprintId: string | null | undefined;
+  language: string;
   taskKey: string;
 }) {
-  const blueprint = blueprintId ? await readExamBlueprint(blueprintId) : null;
+  const blueprint = blueprintId ? await readLearnerExamBlueprint({ blueprintId, language }) : null;
   return getBlueprintWritingTasks(blueprint).get(taskKey);
 }
 
@@ -36,11 +41,11 @@ export async function loadSessionWritingTasks({
   fresh,
   session,
 }: {
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   fresh?: boolean;
   session: {
     blocks: StudySessionRow["blocks"];
-    goal: Pick<NonNullable<StudySessionRow["goal"]>, "examBlueprintId"> | null;
+    goal: Pick<NonNullable<StudySessionRow["goal"]>, "examBlueprintId" | "language"> | null;
   };
 }) {
   const writingBlocks = session.blocks.flatMap((block) => {
@@ -48,13 +53,13 @@ export async function loadSessionWritingTasks({
     return block.kind === "produce" && writing ? [{ block, writing }] : [];
   });
 
-  const blueprintId = session.goal?.examBlueprintId;
+  const { examBlueprintId: blueprintId, language } = session.goal ?? {};
 
   const blueprint =
-    knownBlueprint === undefined && blueprintId && writingBlocks.length > 0
+    knownBlueprint === undefined && blueprintId && language && writingBlocks.length > 0
       ? await (fresh
-          ? prisma.examBlueprint.findUnique({ where: { id: blueprintId } })
-          : readExamBlueprint(blueprintId))
+          ? loadLearnerBlueprint({ examBlueprintId: blueprintId, language })
+          : readLearnerExamBlueprint({ blueprintId, language }))
       : knownBlueprint;
 
   const tasks = listBlueprintWritingTasks(blueprint);

@@ -22,8 +22,9 @@ import com.zoonk.api.models.Plan
 internal fun RevealReadouts(
     plan: Plan,
     goal: Goal,
+    end: (@Composable () -> Unit)? = null,
 ) {
-    PlanTopReadouts(plan, isExam = goal.kind == Goal.Kind.EXAM) { TimeReadout(plan) }
+    PlanTopReadouts(plan, isExam = goal.kind == Goal.Kind.EXAM, end = end) { TimeReadout(plan) }
 }
 
 /** The time a day, big; a week that isn't the same every day says which days or the weekend's time under it. */

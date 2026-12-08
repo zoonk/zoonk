@@ -4,22 +4,31 @@ import {
   saveReconciledExamGraph,
 } from "@zoonk/core/library/curriculum/exam-graph-repair";
 import { listExamCourses } from "@zoonk/core/library/curriculum/exam-library-skills";
+import { listExamGraphLanguages } from "@zoonk/core/library/curriculum/exam-skill-graph";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { toNoticeReferences } from "@zoonk/core/library/curriculum/notice-graph-sections";
 import { toContentAnalytics } from "../../_shared/content-analytics";
 import { type GoalRunContext } from "../../goals/goal-run-context";
 import { type NoticeGraphParams } from "../../goals/steps/notice-graph-steps";
 
+export async function listExamGraphLanguagesStep(examBlueprintId: string): Promise<string[]> {
+  "use step";
+
+  return listExamGraphLanguages(examBlueprintId);
+}
+
 export async function loadExamNoticeReconcileStep({
   context,
   examBlueprintId,
+  language,
 }: {
   context: GoalRunContext;
   examBlueprintId: string;
+  language: string;
 }) {
   "use step";
 
-  const state = await loadExamGraphReconcile(examBlueprintId);
+  const state = await loadExamGraphReconcile({ examBlueprintId, language });
 
   if (!state) {
     return null;
@@ -43,19 +52,12 @@ export async function loadExamNoticeReconcileStep({
 }
 
 export async function saveExamNoticeReconcileStep({
-  examBlueprintId,
   reconciled,
-  storedGraph,
-  structure,
+  ...snapshot
 }: Omit<Parameters<typeof saveReconciledExamGraph>[0], "graph"> & {
   reconciled: Parameters<typeof toGoalPlanGraph>[0];
 }) {
   "use step";
 
-  return saveReconciledExamGraph({
-    examBlueprintId,
-    graph: toGoalPlanGraph(reconciled),
-    storedGraph,
-    structure,
-  });
+  return saveReconciledExamGraph({ ...snapshot, graph: toGoalPlanGraph(reconciled) });
 }

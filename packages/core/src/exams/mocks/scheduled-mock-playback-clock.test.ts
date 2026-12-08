@@ -81,6 +81,7 @@ async function setup({
     details: { placementDeclined: true },
     examBlueprintId: exam.id,
     kind: "exam",
+    language: exam.language,
     settings: {
       startDate,
       weekdayMinutes: [0, dailyMinutes, dailyMinutes, dailyMinutes, dailyMinutes, dailyMinutes, 0],
@@ -337,6 +338,7 @@ describe("a scheduled mock's playable sections keep the funded clock", () => {
         const set = await listeningSetFixture({
           content: { ...listeningContent(), task: part.task },
           examBlueprintId: blueprint.id,
+          language: blueprint.language,
           mediaAssetId: media.id,
           mockOnly: true,
         });

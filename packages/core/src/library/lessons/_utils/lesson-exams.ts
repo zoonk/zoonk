@@ -1,28 +1,55 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type ExamBlueprint, prisma } from "@zoonk/db";
 import { type CandidateExam, toCandidateExam } from "../../exams/candidate-exams";
-import { readBlueprintContent } from "../../exams/save-exam-blueprint";
 import { asksShortAnswers, readGoalExamFormats } from "../../exams/short-answers";
+import { MissingExamWordsError } from "../../exams/words/exam-words";
+import { readLearnerExamContent, toLearnerBlueprint } from "../../exams/words/learner-exam";
 import { lessonGoalsFilter } from "../../sources/goal-material";
 
 const MAX_LESSON_EXAMS = 3;
 
 type LessonGoalsOf = Parameters<typeof lessonGoalsFilter>[0];
 
-/** Internal workflow bridge: the lesson must come from the workflow planning or writing it. */
-export async function loadLessonExams(input: LessonGoalsOf): Promise<CandidateExam[]> {
-  const blueprints = await prisma.examBlueprint.findMany({
-    orderBy: { updatedAt: "desc" },
-    take: MAX_LESSON_EXAMS,
-    where: { goals: { some: { kind: "exam", ...lessonGoalsFilter(input) } }, ownerId: null },
-  });
+async function wordedLessonExams(blueprints: ExamBlueprint[], language: string) {
+  const rows = await Promise.all(
+    blueprints.map(async (blueprint) => {
+      try {
+        return await toLearnerBlueprint({ blueprint, language, wording: "store" });
+      } catch (error) {
+        if (error instanceof MissingExamWordsError) {
+          return null;
+        }
 
-  return blueprints.map((blueprint) => toCandidateExam(blueprint));
+        throw error;
+      }
+    }),
+  );
+
+  return rows.filter((row) => row !== null);
 }
 
 /** Internal workflow bridge: the lesson must come from the workflow planning or writing it. */
-export async function loadLessonShortAnswers(input: LessonGoalsOf): Promise<boolean> {
-  const goals = lessonGoalsFilter(input);
+export async function loadLessonExams(
+  input: LessonGoalsOf & { language: string },
+): Promise<CandidateExam[]> {
+  const blueprints = await prisma.examBlueprint.findMany({
+    orderBy: { updatedAt: "desc" },
+    where: {
+      goals: { some: { kind: "exam", language: input.language, ...lessonGoalsFilter(input) } },
+      ownerId: null,
+    },
+  });
+
+  const localized = await wordedLessonExams(blueprints, input.language);
+
+  return localized.slice(0, MAX_LESSON_EXAMS).map((blueprint) => toCandidateExam(blueprint));
+}
+
+/** Internal workflow bridge: the lesson must come from the workflow planning or writing it. */
+export async function loadLessonShortAnswers(
+  input: LessonGoalsOf & { language: string },
+): Promise<boolean> {
+  const goals = { ...lessonGoalsFilter(input), language: input.language };
 
   const [blueprints, noticeGoals] = await Promise.all([
     prisma.examBlueprint.findMany({ where: { goals: { some: goals } } }),
@@ -32,8 +59,10 @@ export async function loadLessonShortAnswers(input: LessonGoalsOf): Promise<bool
     }),
   ]);
 
+  const localized = await wordedLessonExams(blueprints, input.language);
+
   return [
-    ...blueprints.map((blueprint) => readBlueprintContent(blueprint).structure),
+    ...localized.map((blueprint) => readLearnerExamContent(blueprint).structure),
     ...noticeGoals.map((goal) => readGoalExamFormats({ goal, structure: null })),
   ].some((formats) => asksShortAnswers(formats));
 }

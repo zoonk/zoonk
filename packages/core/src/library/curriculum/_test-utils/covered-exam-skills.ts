@@ -4,8 +4,14 @@ import { loadExamGraphReconcile, saveReconciledExamGraph } from "../exam-graph-r
 import { toGoalPlanGraph } from "../goal-plan-graph";
 import { linkGoalSkillPrerequisites, saveGoalSkills } from "../save-goal-skills";
 
-export async function addCoveredExamSkills(examBlueprintId: string): Promise<string[]> {
-  const snapshot = await loadExamGraphReconcile(examBlueprintId);
+export async function addCoveredExamSkills({
+  examBlueprintId,
+  language,
+}: {
+  examBlueprintId: string;
+  language: string;
+}): Promise<string[]> {
+  const snapshot = await loadExamGraphReconcile({ examBlueprintId, language });
 
   if (!snapshot) {
     return [];
@@ -38,6 +44,7 @@ export async function addCoveredExamSkills(examBlueprintId: string): Promise<str
   const saved = await saveReconciledExamGraph({
     examBlueprintId,
     graph: toGoalPlanGraph({ courseIdsByKey: curriculum.courseIdsByKey, graph, idsByKey }),
+    language,
     storedGraph,
     structure,
   });

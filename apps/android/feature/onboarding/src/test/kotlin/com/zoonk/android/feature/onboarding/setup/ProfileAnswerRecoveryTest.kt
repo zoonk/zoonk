@@ -14,6 +14,7 @@ import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.android.feature.profile.ProfileDraft
+import com.zoonk.api.models.OnboardingStep
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
 import com.zoonk.api.models.ProfileQuestionViewSaved
@@ -21,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
@@ -33,7 +35,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ProfileAnswerRecoveryTest {
     @Test
-    fun aFailedSkipKeepsTheAnswerAndASuccessfulSkipDiscardsIt() =
+    fun aSkipMovesOnAtOnceDropsTheDraftAndASkipThatDidNotGoThroughGoesOutAgain() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             val models = ViewModelStore()
@@ -46,16 +48,22 @@ class ProfileAnswerRecoveryTest {
                 vm.begin(setupView(listOf("watch", "plan")))
                 val question =
                     ProfileQuestionView(ProfileQuestion.WATCH, emptyList(), ProfileQuestionViewSaved(emptyList(), emptyList(), ""), null, 1)
-                val draft = ProfileDraft(picks = listOf("sciFi"), text = "Star Trek")
-                vm.changeProfile(ProfileQuestion.WATCH, draft)
+                vm.changeProfile(ProfileQuestion.WATCH, ProfileDraft(picks = listOf("sciFi"), text = "Star Trek"))
                 api.refusal = ApiException(ApiError.Network)
-                vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.WATCH, memoryEnabled = true))!!.await()
-                assertTrue(vm.saveFailed)
-                assertEquals(draft, vm.profileDraft(question, null))
+                assertTrue(vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.WATCH, memoryEnabled = true)))
+                assertEquals(OnboardingStep.PLAN, vm.flow.current)
+                assertEquals(ProfileDraft(), vm.profileDraft(question, null))
+                runCurrent()
+                assertTrue(vm.flow.queue.failed)
                 api.refusal = null
                 api.reply = { _, _ -> setupView(listOf("plan")) }
-                vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.WATCH, memoryEnabled = true))!!.await()
-                assertEquals(ProfileDraft(), vm.profileDraft(question, null))
+                vm.retry()
+                runCurrent()
+                assertEquals(2, api.answers.size)
+                assertTrue(
+                    vm.flow.queue.answers
+                        .isEmpty(),
+                )
             } finally {
                 models.clear()
                 Dispatchers.resetMain()
@@ -85,12 +93,14 @@ class ProfileAnswerRecoveryTest {
                 val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
                 val vm = GoalSetupViewModel(store, null, SavedStateHandle(), GOAL_ID)
                 models.put("profile", vm)
+                api.setup = { view(listOf("conditions", "learningSupport", "plan")) }
+                store.onboardings[GOAL_ID].refresh()
                 vm.begin(view(listOf("conditions", "learningSupport", "plan")))
                 val picks = ProfileDraft(picks = listOf("adhd"))
-                vm.answer(picks.onboardingInput(ProfileQuestion.CONDITIONS, true), profileAnswer = picks)!!.await()
+                vm.answer(picks.onboardingInput(ProfileQuestion.CONDITIONS, true), profileAnswer = picks)
                 assertTrue(vm.supportsSuggested)
                 vm.back()
-                vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.CONDITIONS, true))!!.await()
+                vm.answer(ProfileDraft(declined = true).onboardingInput(ProfileQuestion.CONDITIONS, true))
                 assertFalse(vm.supportsSuggested)
                 assertEquals(ProfileDraft.from(support), vm.profileDraft(support, null))
             } finally {

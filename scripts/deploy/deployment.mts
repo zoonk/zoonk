@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { appendFile } from "node:fs/promises";
 import { z } from "zod";
 import { github, vercel, waitFor } from "./api.mts";
-import { PROJECTS, requiredEnv } from "./config.mts";
+import { BUILD_ENV, PROJECTS, requiredEnv } from "./config.mts";
 
 type Target = "preview" | "staging" | "production";
 type Project = (typeof PROJECTS)[number];
@@ -215,7 +215,7 @@ async function deployApp({
 
   const response = await vercel({
     body: {
-      build: { env },
+      build: { env: { ...env, ...BUILD_ENV } },
       env,
       gitSource: {
         ref: requiredEnv("DEPLOY_REF"),

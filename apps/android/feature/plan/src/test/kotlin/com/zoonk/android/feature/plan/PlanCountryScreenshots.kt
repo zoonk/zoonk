@@ -240,8 +240,17 @@ class PlanCountryScreenshots {
                 ),
             )
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            ContentCountryRow(goal, goal.contentCountry!!, remember { EditorDrafts() }, onPick = {}, pending = false, failed = false)
-            CountryFacts(general)
+            ContentCountryRow(
+                goal.editorState(plan()),
+                goal.contentCountry!!,
+                remember {
+                    EditorDrafts()
+                },
+                onPick = {},
+                pending = false,
+                failed = false,
+            )
+            CountryFacts(general.editorState(plan()))
             TutorOffer(offer(TutorToolOfferCountry.Kind.CONTENT_COUNTRY), routes, null, {})
             TutorOffer(offer(TutorToolOfferCountry.Kind.CONTENT_COUNTRY), routes, OfferSave.Saved, {})
             TutorOffer(offer(TutorToolOfferCountry.Kind.HOME_COUNTRY), routes, OfferSave.Failed, {})

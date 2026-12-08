@@ -29,6 +29,13 @@ function placed({
   return { ...weighted(key, name, examWeight), area, topics };
 }
 
+const EGE_SUBJECTS = {
+  electro: "Электродинамика",
+  mechanics: "Механика",
+  quantum: "Квантовая физика",
+  thermo: "Молекулярная физика. Термодинамика",
+};
+
 const CAMARA_SUBJECTS = { politics: "Ciência Política", portuguese: "Língua Portuguesa" };
 const LAW_SUBJECT = "Conhecimentos em Direito";
 
@@ -690,6 +697,134 @@ export const TEST_CASES: TestCase<CoverageCheckExpected, CoverageCheckParams>[] 
           examWeight: 5,
           key: "situacao-problema",
           name: "Resolver situação-problema em 60 linhas",
+          topics: [],
+        }),
+      ],
+    },
+  },
+  {
+    expected: {
+      gaps: [],
+      placements: [
+        { area: EGE_SUBJECTS.mechanics, key: "vectors", topics: [] },
+        { area: EGE_SUBJECTS.mechanics, key: "motion", topics: ["1.1 Кинематика"] },
+        { area: EGE_SUBJECTS.mechanics, key: "forces", topics: ["1.2 Динамика"] },
+        { area: EGE_SUBJECTS.thermo, key: "gas", topics: ["2.1 Молекулярная физика"] },
+        { area: EGE_SUBJECTS.thermo, key: "first-law", topics: ["2.2 Термодинамика"] },
+        { area: EGE_SUBJECTS.electro, key: "circuits", topics: ["3.1 Постоянный ток"] },
+        { area: EGE_SUBJECTS.electro, key: "induction", topics: ["3.2 Электромагнитная индукция"] },
+        {
+          area: EGE_SUBJECTS.quantum,
+          key: "photons",
+          topics: ["4.1 Корпускулярно-волновой дуализм"],
+        },
+        { area: EGE_SUBJECTS.quantum, key: "nucleus", topics: ["4.2 Физика атомного ядра"] },
+      ],
+    },
+    id: "en-ege-physics-areas-named-in-english",
+    userInput: {
+      courses: [{ key: "physics", title: "Physics" }],
+      examOutline: {
+        name: "ЕГЭ по физике",
+        notes: [],
+        subjects: [
+          {
+            group: null,
+            name: EGE_SUBJECTS.mechanics,
+            questions: null,
+            topics: ["1.1 Кинематика", "1.2 Динамика"],
+            weight: null,
+          },
+          {
+            group: null,
+            name: EGE_SUBJECTS.thermo,
+            questions: null,
+            topics: ["2.1 Молекулярная физика", "2.2 Термодинамика"],
+            weight: null,
+          },
+          {
+            group: null,
+            name: EGE_SUBJECTS.electro,
+            questions: null,
+            topics: ["3.1 Постоянный ток", "3.2 Электромагнитная индукция"],
+            weight: null,
+          },
+          {
+            group: null,
+            name: EGE_SUBJECTS.quantum,
+            questions: null,
+            topics: ["4.1 Корпускулярно-волновой дуализм", "4.2 Физика атомного ядра"],
+            weight: null,
+          },
+        ],
+        topicFrequency: [],
+      },
+      goal: "Pass the ЕГЭ physics exam",
+      goalKind: "exam",
+      language: "en",
+      references: [],
+      skills: [
+        placed({
+          area: "Mathematical Methods",
+          examWeight: 1,
+          key: "vectors",
+          name: "Add and resolve vectors",
+          topics: [],
+        }),
+        placed({
+          area: "Mechanics",
+          examWeight: 4,
+          key: "motion",
+          name: "Describe uniformly accelerated motion",
+          topics: [],
+        }),
+        placed({
+          area: "Mechanics",
+          examWeight: 4,
+          key: "forces",
+          name: "Apply Newton's laws to moving bodies",
+          topics: [],
+        }),
+        placed({
+          area: "Molecular Physics and Thermodynamics",
+          examWeight: 3,
+          key: "gas",
+          name: "Use the ideal gas equation",
+          topics: [],
+        }),
+        placed({
+          area: "Molecular Physics and Thermodynamics",
+          examWeight: 3,
+          key: "first-law",
+          name: "Apply the first law of thermodynamics",
+          topics: [],
+        }),
+        placed({
+          area: "Electrodynamics",
+          examWeight: 4,
+          key: "circuits",
+          name: "Calculate current and voltage in DC circuits",
+          topics: [],
+        }),
+        placed({
+          area: "Electrodynamics",
+          examWeight: 3,
+          key: "induction",
+          name: "Explain electromagnetic induction",
+          topics: [],
+        }),
+        placed({
+          area: "Quantum Physics",
+          examWeight: 2,
+          key: "photons",
+          name: "Explain the photoelectric effect",
+          topics: [],
+        }),
+        placed({
+          area: "Quantum Physics",
+          examWeight: 2,
+          key: "nucleus",
+          name: "Balance nuclear reactions",
           topics: [],
         }),
       ],

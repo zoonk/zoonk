@@ -223,7 +223,7 @@ describe("sizes count the lessons chapters teach an exam goal", () => {
         language: "pt",
       }),
       loadSkillLessons({
-        goal: { examBlueprintId: blueprint.id, kind: "exam" },
+        goal: { examBlueprintId: blueprint.id, kind: "exam", language: "en" },
         skillCourses: new Map([[skill.id, [course.id]]]),
         skillIds: [skill.id],
         userId: null,
@@ -288,7 +288,7 @@ describe("sizes count the lessons chapters teach an exam goal", () => {
         language: "pt",
       }),
       loadSkillLessons({
-        goal: { examBlueprintId: blueprint.id, kind: "exam" },
+        goal: { examBlueprintId: blueprint.id, kind: "exam", language: "en" },
         skillCourses: new Map([[foundation.id, [mathematics.id]]]),
         skillIds: [foundation.id],
         userId: null,

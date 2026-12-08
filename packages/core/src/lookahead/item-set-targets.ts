@@ -5,7 +5,7 @@ import {
   type PlacementQuickFormat,
   getPlacementQuickFormat,
 } from "../learner/placement/placement-quick-format";
-import { readBlueprintContent } from "../library/exams/save-exam-blueprint";
+import { readLearnerExamContent } from "../library/exams/words/learner-exam";
 import { ITEM_WRITING_SKILL_SELECT } from "../library/items/item-writing-skill";
 import { listPastQuestionExamples } from "../library/items/past-question-examples";
 import { loadUsedSituations } from "../library/items/used-situations";
@@ -69,7 +69,7 @@ export async function pickItemSetTargets({
 
   const usedTitles = sets.flatMap((set) => readTitle(set.content) ?? []);
   const exam = toItemExam(blueprint);
-  const format = getPlacementQuickFormat(readBlueprintContent(blueprint).structure);
+  const format = getPlacementQuickFormat(readLearnerExamContent(blueprint).structure);
 
   const areas = Map.groupBy(firstSkills, (skill) =>
     JSON.stringify([

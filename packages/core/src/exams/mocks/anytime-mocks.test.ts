@@ -368,6 +368,24 @@ describe("mocks taken any time", () => {
     ).resolves.toMatchObject({ evidence: "replay", isCorrect: true });
   });
 
+  it("starts a subject mock chosen from options shown before the exam's words, by its official name", async () => {
+    const { goal } = await anytimeSetup();
+
+    await prisma.examBlueprintWords.create({
+      data: {
+        examBlueprintId: goal.examBlueprintId!,
+        language: goal.language,
+        words: { Matemática: MATH_SHAPE.area },
+      },
+    });
+
+    const shape = { ...MATH_SHAPE, area: "Matemática" };
+
+    await expect(startAnytimeMock({ goalId: goal.id, input: { shape } })).resolves.toMatchObject({
+      status: "started",
+    });
+  });
+
   it("compares a mock with the last one of the same part of the exam", async () => {
     const { goal, skills } = await anytimeSetup({ itemsPerSkill: 12 });
     const everyTopic = new Set(skills.map((skill) => skill.id));

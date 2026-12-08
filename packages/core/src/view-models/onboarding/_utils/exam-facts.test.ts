@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { findExamDate } from "@zoonk/ai/tasks/goals/find-exam-date";
 import { type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
+import { prisma } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildExamIdentityKey } from "../../../library/exams/exam-identity";
@@ -243,6 +244,41 @@ describe(searchStoredExam, () => {
 
     expect(named).toStrictEqual(expected);
     expect(unnamed).toStrictEqual(expected);
+  });
+
+  it("finds an ordinary exam across document languages and reads the local date and source", async () => {
+    const { blueprint, examName } = await storedExam({
+      days: ["2027-06-01"],
+      language: "ru",
+      year: 2027,
+    });
+
+    await prisma.examBlueprintWords.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        language: "en",
+        words: {
+          "Day 1": "Main sitting",
+          "Official notice": "Official schedule",
+          [examName]: `National exam ${blueprint.id}`,
+        },
+      },
+    });
+
+    const english = lookupFor({ examName: `National exam ${blueprint.id}`, ...placed("BR") });
+
+    await expect(findStoredExam({ language: "en", lookup: english })).resolves.toMatchObject({
+      blueprintId: blueprint.id,
+    });
+
+    const lookup = lookupFor({ examName, ...placed("BR") });
+
+    await expect(findStoredExam({ language: "en", lookup })).resolves.toMatchObject({
+      blueprintId: blueprint.id,
+      dates: [
+        { date: "2027-06-01", label: "Main sitting", source: { title: "Official schedule" } },
+      ],
+    });
   });
 
   it("finds only the notice of the country the learner gave for their exam", async () => {

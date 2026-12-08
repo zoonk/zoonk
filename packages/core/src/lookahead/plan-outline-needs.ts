@@ -1,5 +1,5 @@
+import { type Course, type Goal, type Skill, prisma } from "@zoonk/db";
 import "server-only";
-import { type Course, type ExamBlueprint, type Goal, type Skill, prisma } from "@zoonk/db";
 import { findUntaughtSkills } from "../library/curriculum/course-outline-state";
 import {
   type CourseBandNeed,
@@ -9,6 +9,7 @@ import {
 } from "../library/curriculum/curriculum-scope";
 import { toSharedGoalName } from "../library/curriculum/shared-graph-prompt";
 import { toGoalCandidateExams } from "../library/exams/candidate-exams";
+import { type LearnerExamBlueprint, toLearnerExamGoal } from "../library/exams/words/learner-exam";
 import { goalUsesTools } from "../plans/_utils/plan-tools";
 import { joinOptionSkills } from "../plans/planner/option-skills";
 import { isStandIn } from "../plans/planner/plan-item-rules";
@@ -22,8 +23,8 @@ type NeedCourse = Pick<Course, "id" | "language" | "targetLanguage" | "userId" |
 
 type PlanGoal = Pick<
   Goal,
-  "details" | "examBlueprintId" | "kind" | "primaryCourseId" | "targetLanguage"
-> & { examBlueprint: ExamBlueprint | null };
+  "details" | "examBlueprintId" | "kind" | "language" | "primaryCourseId" | "targetLanguage"
+> & { examBlueprint: LearnerExamBlueprint | null };
 
 const DEFAULT_LEVEL: CourseBandNeed["level"] = "beginner";
 
@@ -42,6 +43,7 @@ async function loadStandIns({
           examBlueprint: true,
           examBlueprintId: true,
           kind: true,
+          language: true,
           primaryCourseId: true,
           targetLanguage: true,
         },
@@ -64,7 +66,13 @@ async function loadStandIns({
 
   const skillIds = (plan?.items ?? []).flatMap((item) => (item.skillId ? [item.skillId] : []));
 
-  return plan ? { goal: plan.goal, graph: plan.graph, skillIds: [...new Set(skillIds)] } : null;
+  return plan
+    ? {
+        goal: await toLearnerExamGoal(plan.goal, prisma, "store"),
+        graph: plan.graph,
+        skillIds: [...new Set(skillIds)],
+      }
+    : null;
 }
 
 /** Falls back to the goal's course for graph skills without a course mapping. */
@@ -215,8 +223,8 @@ export async function listTaughtStandInSkills({
   items,
 }: {
   /** The exam's blueprint a GET already read, so it isn't read again. */
-  blueprint?: Pick<ExamBlueprint, "structure"> | null;
-  goal: Pick<Goal, "examBlueprintId" | "kind" | "primaryCourseId">;
+  blueprint?: Pick<LearnerExamBlueprint, "officialName" | "officialRole" | "structure"> | null;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "primaryCourseId">;
   graph: unknown;
   items: readonly Pick<
     ExistingPlanItem,

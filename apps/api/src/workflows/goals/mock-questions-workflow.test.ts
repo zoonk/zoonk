@@ -16,6 +16,8 @@ import {
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), flush: vi.fn() }));
 
+vi.mock("../research/steps/exam-words-steps", () => ({ ensureGoalExamWordsStep: vi.fn() }));
+
 vi.mock("./mock-question-writes", () => ({
   prepareMockRecordings: vi.fn(),
   writeMockQuestions: vi.fn(),

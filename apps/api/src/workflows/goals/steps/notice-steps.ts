@@ -1,4 +1,4 @@
-import { prepareNoticeGraphRepair } from "@zoonk/core/library/curriculum/exam-graph-repair";
+import { prepareNoticeGraphRepairs } from "@zoonk/core/library/curriculum/exam-graph-repair";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { applyNoticeGraph } from "@zoonk/core/plans/apply-notice-graph";
@@ -105,8 +105,8 @@ export async function listNoticeRepairBlueprintsStep(after: string | null): Prom
   return listNoticeRepairBlueprints(after);
 }
 
-export async function prepareNoticeGraphRepairStep(blueprintId: string) {
+export async function prepareNoticeGraphRepairStep(blueprintId: string): Promise<boolean> {
   "use step";
 
-  return prepareNoticeGraphRepair(blueprintId);
+  return prepareNoticeGraphRepairs(blueprintId);
 }

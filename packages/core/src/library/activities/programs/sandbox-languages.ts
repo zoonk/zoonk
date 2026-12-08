@@ -2,13 +2,14 @@ import "server-only";
 import { MS_PER_HOUR, MS_PER_SECOND } from "@zoonk/utils/date";
 import { type SandboxLanguage } from "./program-languages";
 import { type SandboxToolchain, apt, defaultResources, nativeRun } from "./sandbox-toolchain";
+import { PINNED_SANDBOX_TOOLCHAINS } from "./sandbox-toolchain-versions";
 import { SUPPLEMENTAL_SANDBOX_TOOLCHAINS } from "./supplemental-sandbox-toolchains";
 
-const swiftArchive =
-  "https://download.swift.org/swift-6.4.3-release/ubuntu2604/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-ubuntu26.04.tar.gz";
+const { version: kotlinVersion } = PINNED_SANDBOX_TOOLCHAINS.kotlin;
+const { version: swiftVersion } = PINNED_SANDBOX_TOOLCHAINS.swift;
+const swiftArchive = `https://download.swift.org/swift-${swiftVersion}-release/ubuntu2604/swift-${swiftVersion}-RELEASE/swift-${swiftVersion}-RELEASE-ubuntu26.04.tar.gz`;
 
-const kotlinArchive =
-  "https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip";
+const kotlinArchive = `https://github.com/JetBrains/kotlin/releases/download/v${kotlinVersion}/kotlin-compiler-${kotlinVersion}.zip`;
 
 export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
   ...SUPPLEMENTAL_SANDBOX_TOOLCHAINS,
@@ -153,7 +154,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
       "main.ts",
     ],
     errorLine: /main\.ts\((?<line>\d+),\d+\)/u,
-    install: "npm install --prefix /opt/typescript --no-audit --no-fund typescript@7.0.2",
+    install: `npm install --prefix /opt/typescript --no-audit --no-fund typescript@${PINNED_SANDBOX_TOOLCHAINS.typescript.version}`,
     run: ["node", "main.js"],
     smoke: {
       hello: 'const greeting: string = "hello"; console.log(greeting);',

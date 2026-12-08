@@ -18,6 +18,20 @@ final class OnboardingAnswerTests: XCTestCase {
     }
   }
 
+  func testAnAnswerTheServerDoesntTakeIsRefusedNotLost() async throws {
+    let refusal = #"""
+      {"error":{"code":"CONSENT_REQUIRED","message":"Conditions are saved only with your consent"}}
+      """#
+
+    do {
+      _ = try await answer(replying: refusal)
+      XCTFail("an answer the server doesn't take is refused")
+    } catch let error as OnboardingError {
+      XCTAssertEqual(error, .refused)
+      XCTAssertTrue(error.isAnswer)
+    }
+  }
+
   private func answer(replying body: String) async throws -> GoalOnboarding {
     let api = OnboardingAPI(
       clients: APIClientFactory(

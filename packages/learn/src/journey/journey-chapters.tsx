@@ -37,7 +37,7 @@ function getChapterKey(chapter: PlanChapterView): string {
 }
 
 /** Core leaves the title empty for lessons being written in the goal's own course. */
-function useChapterTitle() {
+export function useChapterTitle() {
   const t = useExtracted();
 
   return (chapter: PlanChapterView): string => {
@@ -67,7 +67,8 @@ function isWritingAhead(chapter: PlanChapterView): boolean {
   return chapter.writing && !chapter.far && chapter.skills.length === 0;
 }
 
-function FoldedNames({ names }: { names: readonly string[] }) {
+/** Names under a fold, read and never tapped. */
+export function FoldedNames({ names }: { names: readonly string[] }) {
   return (
     <ul className="text-muted-foreground flex list-disc flex-col gap-1 pb-2 pl-7 text-sm">
       {names.map((name) => (
@@ -78,8 +79,13 @@ function FoldedNames({ names }: { names: readonly string[] }) {
 }
 
 /** Whether the list would name any chapter: lessons being written right now aren't rows yet. */
-export function hasListedChapters(chapters: readonly PlanChapterView[]): boolean {
+function hasListedChapters(chapters: readonly PlanChapterView[]): boolean {
   return chapters.some((chapter) => !isWritingAhead(chapter));
+}
+
+/** The chapters the list names, in order. */
+export function getListedChapters(chapters: readonly PlanChapterView[]): PlanChapterView[] {
+  return chapters.filter((chapter) => !isWritingAhead(chapter));
 }
 
 export function hasPhaseTopics(phase: Pick<PlanPhaseView, "chapters" | "leftOut">): boolean {

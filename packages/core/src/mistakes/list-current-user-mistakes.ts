@@ -6,7 +6,7 @@ import { readExamPicks } from "../exams/choices/exam-choices";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { readSavedPlan } from "../learner/facts/saved-plan";
 import { getOwnedGoal } from "../learner/get-owned-goal";
-import { readExamBlueprint } from "../library/exams/read-exam-blueprint";
+import { readLearnerExamBlueprint } from "../library/exams/read-exam-blueprint";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
 import { getSession } from "../users/get-session";
@@ -98,7 +98,9 @@ export async function listCurrentUserMistakes(
 
   const [skillIds, blueprint, savedPlan] = await Promise.all([
     getScopeSkillIds(input),
-    goal?.examBlueprintId ? readExamBlueprint(goal.examBlueprintId) : null,
+    goal?.examBlueprintId
+      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
+      : null,
     goal?.examBlueprintId ? readSavedPlan(userId, goal.id) : null,
   ]);
 

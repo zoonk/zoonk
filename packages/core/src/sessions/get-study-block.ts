@@ -1,5 +1,5 @@
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
 import { io } from "next/cache";
 import {
   getCheckpointQuestionCount,
@@ -11,6 +11,7 @@ import { readSavedPlan } from "../learner/facts/saved-plan";
 import { loadBlockedTestOutChapters } from "../learner/test-out/_utils/offer-eligibility";
 import { readNoticeFormats } from "../library/exams/notice-formats";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
+import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { isQuotedItem } from "../library/items/item-content";
 import { ITEM_IMAGE_INCLUDE, isStillAsked } from "../library/items/item-image";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../library/items/item-sets";
@@ -177,14 +178,14 @@ export async function loadStudyBlock(
   const sessionId = owned.session.id;
   const storedPayload = readBlockPayload(owned.block);
   const storedItemIds = getBlockItemIds(storedPayload);
-  const blueprintId = owned.session.goal?.examBlueprintId;
+  const { examBlueprintId: blueprintId, language } = owned.session.goal ?? {};
 
   await io();
   const now = new Date();
 
   const blueprintRead =
-    storedPayload.writing && blueprintId
-      ? Promise.resolve(prisma.examBlueprint.findUnique({ where: { id: blueprintId } }))
+    storedPayload.writing && blueprintId && language
+      ? loadLearnerBlueprint({ examBlueprintId: blueprintId, language })
       : undefined;
 
   const [

@@ -8,7 +8,7 @@ import { Eyebrow } from "../../_components/eyebrow";
 import { TaskAsideContent } from "../../_components/task-layout";
 import { TaskFrame } from "../../shell/task-frame";
 import { CharacterRow, SoundNote } from "../conversation/conversation-parts";
-import { useTaskRoleNoun } from "./exam-speaking-labels";
+import { useTaskActivity, useTaskRoleNoun } from "./exam-speaking-labels";
 import { PrepTimer } from "./prep-timer";
 import { SpeakingCard } from "./speaking-card";
 import { useTaskMinutes } from "./speaking-task-row";
@@ -39,6 +39,8 @@ export function ExamTaskIntro({
   const title = useExamTaskTitle();
   const minutes = useTaskMinutes();
   const roleNoun = useTaskRoleNoun();
+  const activity = useTaskActivity();
+  const asks = activity(examTask.task);
   const heading = useRef<HTMLHeadingElement>(null);
   const { character } = conversation;
 
@@ -57,11 +59,11 @@ export function ExamTaskIntro({
         <Eyebrow className="mb-1">{minutes(examTask.task.minutes)}</Eyebrow>
         <h1
           className="text-title text-balance outline-none"
-          lang={conversation.targetLanguage}
+          lang={asks === examTask.task.name ? conversation.targetLanguage : undefined}
           ref={heading}
           tabIndex={-1}
         >
-          {examTask.task.name}
+          {asks}
         </h1>
         <p>{examTask.card.summary}</p>
       </header>

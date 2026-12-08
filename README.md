@@ -29,7 +29,7 @@
 - pnpm v12
 - PostgreSQL v18, running on this machine
 
-We recommend using [mise](https://mise.jdx.dev/) to manage your Node.js and pnpm versions. On macOS, install PostgreSQL with `brew install postgresql@18 && brew services start postgresql@18` and put `$(brew --prefix postgresql@18)/bin` on your `PATH`. On a Linux machine or a cloud agent, `bash scripts/cloud/setup.sh` installs all three ([cloud agents](./.agents/guides/cloud-agents.md)).
+pnpm downloads the Node.js the scripts run on, so any Node.js that runs pnpm 12 will do. We recommend [mise](https://mise.jdx.dev/) for both. On macOS, install PostgreSQL with `brew install postgresql@18 && brew services start postgresql@18` and put `$(brew --prefix postgresql@18)/bin` on your `PATH`. On a Linux machine or a cloud agent, `bash scripts/cloud/setup.sh` installs all three ([cloud agents](./.agents/guides/cloud-agents.md)).
 
 ### Installation
 

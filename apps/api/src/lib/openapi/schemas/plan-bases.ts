@@ -34,7 +34,7 @@ export const planBasesSchema = z
             .array(z.string())
             .meta({
               description:
-                "What's built on it and worth more: an exam's notice topics, in the notice's own words, or a goal's outcome skills (its portfolio, its job search), the most valuable first",
+                "What's built on it and worth more: an exam's notice topics, in the learner's language, or a goal's outcome skills (its portfolio, its job search), the most valuable first",
             }),
           skillId: uuidSchema(),
           studied: z

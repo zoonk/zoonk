@@ -16,6 +16,7 @@ import {
 } from "../_components/step-card";
 import { type StepsItem } from "../_components/steps";
 import { useFormatRange } from "../_utils/range";
+import { useTaskActivity } from "../language/exam-speaking/exam-speaking-labels";
 import { LearnLink } from "../learn-link";
 import { useMockScreen } from "./mock-context";
 
@@ -77,12 +78,13 @@ function useNoEstimateReason({ done, estimate }: { done: boolean; estimate: Esti
 function SpeakingTaskRows({ tasks }: { tasks: SpeakingSectionView["tasks"] }) {
   const t = useExtracted();
   const { hrefs } = useMockScreen();
+  const activity = useTaskActivity();
 
   return (
     <StepRows aria-label={t("Tasks")}>
       {tasks.map((task) => (
         <StepRow key={task.key}>
-          <span className="min-w-0 flex-1">{task.name}</span>
+          <span className="min-w-0 flex-1">{activity(task)}</span>
 
           {task.status === "completed" ? (
             <LearnLink

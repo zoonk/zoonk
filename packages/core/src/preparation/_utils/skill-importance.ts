@@ -1,6 +1,7 @@
+import { type Goal, prisma } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { loadExamFacts } from "../../plans/_utils/planner-exam-facts";
 import { readCourseWeights } from "../../plans/planner/course-weights";
@@ -49,9 +50,9 @@ export async function loadSkillImportance({
   skills,
   survivorOf,
 }: {
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   picks: ExamPicks;
-  goal: Pick<Goal, "details" | "examBlueprintId" | "kind"> | null;
+  goal: Pick<Goal, "details" | "examBlueprintId" | "kind" | "language"> | null;
   graph: PlanGraph;
   skills: readonly ImportanceSkill[];
   survivorOf: (skillId: string) => string;

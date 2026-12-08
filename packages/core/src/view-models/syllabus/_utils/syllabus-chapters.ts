@@ -52,7 +52,7 @@ function compareChapters(first: UnnumberedChapter, second: UnnumberedChapter): n
 }
 
 /** Order completed chapters first, then scheduled work; unwritten skills can be requested early only beyond outlinedUntil and when untaught. */
-export function buildChapters({
+function buildChapters({
   chapterTitles,
   items,
   lessonsOf,
@@ -114,6 +114,49 @@ export function buildChapters({
   return chapters
     .toSorted(compareChapters)
     .map((chapter, index) => ({ ...chapter, position: index + 1 }));
+}
+
+type ChapterFacts = Omit<Parameters<typeof buildChapters>[0], "items">;
+
+/**
+ * A chapter can teach skills of several subjects. It's listed once, whole, under the subject most
+ * of its lessons teach (the first on a tie), while each subject still counts its own lessons and
+ * its topics link to the chapter wherever it's listed, their own subject's first.
+ */
+export function listSubjectChapters<Subject extends { own: readonly SyllabusItem[] }>({
+  chapters: facts,
+  subjects,
+}: {
+  chapters: ChapterFacts;
+  subjects: readonly Subject[];
+}): (Subject & { chapters: KeyedChapter[]; linked: KeyedChapter[] })[] {
+  const counts = subjects.flatMap((subject, index) =>
+    [...Map.groupBy(uniquePlanItems(subject.own), (item) => chapterKeyOf(item))].map(
+      ([key, list]) => ({ count: list.length, index, key }),
+    ),
+  );
+
+  const homes = new Map(
+    counts
+      .toSorted((first, second) => first.count - second.count || second.index - first.index)
+      .map(({ index, key }) => [key, index]),
+  );
+
+  const all = subjects.flatMap((subject) => subject.own);
+
+  const listed = subjects.map((_, index) =>
+    buildChapters({
+      ...facts,
+      items: all.filter((item) => homes.get(chapterKeyOf(item)) === index),
+    }),
+  );
+
+  return subjects.map((subject, index) => {
+    const chapters = listed[index] ?? [];
+    const elsewhere = listed.flatMap((list, other) => (other === index ? [] : list));
+
+    return { ...subject, chapters, linked: [...chapters, ...elsewhere] };
+  });
 }
 
 export function withoutKey({ key: _key, ...chapter }: KeyedChapter): SyllabusChapter {

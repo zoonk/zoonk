@@ -178,8 +178,7 @@ extension GoalPlan {
   /// estimate while it's ahead, and while it's current with its challenge, which has no booked
   /// day, still to come. A phase that ends on its challenge's day is an estimate too, and so is
   /// every phase of a plan whose own date is one, since its phases are laid out back from it.
-  /// `monthly` gives every phase its month, for a plan seen whole before it starts.
-  func phaseEnd(_ phase: PlanPhase, monthly: Bool = false) -> PhaseEnd? {
+  func phaseEnd(_ phase: PlanPhase) -> PhaseEnd? {
     guard phase.state == .current || phase.state == .upcoming else {
       return nil
     }
@@ -205,8 +204,7 @@ extension GoalPlan {
       phase.endingChallengeDay != nil || schedule.targetDateEstimated
       || (learns && (ahead || phase.checkpoint?.state == .upcoming))
 
-    let byPhase = phaseGrain(lastDay, phase: phase)
-    let grain: DateGrain = monthly && byPhase == .day ? .month : byPhase
+    let grain = phaseGrain(lastDay, phase: phase)
 
     return PhaseEnd(
       lastDay, estimate: isEstimate, grain: grain, today: today,
@@ -367,9 +365,7 @@ struct PlanMoreSection: View {
 
         if listsPlaces, goal.kind == .exam {
           PageLink(route: .mockChooser) {
-            Label {
-              Text("Mock exams", tableName: "Plan")
-            } icon: {
+            ListRow(Text("Mock exams", tableName: "Plan")) {
               Image(systemName: AppTab.mockExam.systemImage)
             }
           }
@@ -381,10 +377,8 @@ struct PlanMoreSection: View {
 
         if listsPlaces, goal.kind == .exam {
           PageLink(route: .exam) {
-            Label {
-              Text("About the exam", tableName: "Plan", comment: "Opens the exam's page")
-            } icon: {
-              Image(systemName: "graduationcap")
+            ListRow(Text("About the exam", tableName: "Plan", comment: "Opens the exam's page")) {
+              RowSymbol(AppTab.exam.systemImage)
             }
           }
         }

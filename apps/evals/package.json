@@ -4,13 +4,13 @@
   "type": "module",
   "scripts": {
     "commands": "tsx scripts/commands.ts",
-    "eval:compare": "tsx --conditions=react-server --env-file=.env --import ../../scripts/dev/register-core-imports.mts scripts/compare.ts",
+    "eval:compare": "tsx --conditions=react-server --env-file-if-exists=.env --import ../../scripts/dev/register-core-imports.mts scripts/compare.ts",
     "eval:comparison": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/comparison.ts",
     "eval:gate-rates": "tsx scripts/gate-rates.ts",
     "eval:languages": "tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts scripts/check-language-coverage.ts",
-    "eval:listen": "tsx --conditions=react-server --env-file=.env --import ../../scripts/dev/register-core-imports.mts scripts/listen.ts",
-    "eval:run": "tsx --conditions=react-server --env-file=.env --import ../../scripts/dev/register-core-imports.mts scripts/run-eval.ts",
-    "eval:spoken-grading": "tsx --conditions=react-server --env-file=.env --import ../../scripts/dev/register-core-imports.mts scripts/spoken-grading.ts",
+    "eval:listen": "tsx --conditions=react-server --env-file-if-exists=.env --import ../../scripts/dev/register-core-imports.mts scripts/listen.ts",
+    "eval:run": "tsx --conditions=react-server --env-file-if-exists=.env --import ../../scripts/dev/register-core-imports.mts scripts/run-eval.ts",
+    "eval:spoken-grading": "tsx --conditions=react-server --env-file-if-exists=.env --import ../../scripts/dev/register-core-imports.mts scripts/spoken-grading.ts",
     "sample:library": "tsx scripts/sample-library.ts",
     "sample:production": "tsx scripts/sample-production-inputs.ts",
     "typecheck": "tsrs --noEmit"

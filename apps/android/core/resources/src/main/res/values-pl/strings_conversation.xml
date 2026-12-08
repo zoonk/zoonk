@@ -1,6 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "conversation_activity_argue_view": "b975acc0bf9e1038e663ebfffeb9f12140b984c9fe551d18e6564edccb78a4ca",
+  "conversation_activity_collaborative": "1488abef20cd2859d428c1ca0c582a609f51cdd4fb061bbb1502faed7cac4d13",
+  "conversation_activity_conversation": "d403d0ba2f6796fe2099e64accf0a63717ad3fcdd82758602608412fd3d1d89a",
+  "conversation_activity_debate": "4f2a01e0a4f141c3ff6c0e063a54b7b0ba75b7bcec99b1c32bdcab02666252ab",
+  "conversation_activity_describe_photo": "8db178d9edd988e6bba5229e8f74e20ffa58a31838d5c3b72d7557ce50823c10",
+  "conversation_activity_describe_photo_and_talk": "d9d20eeb02f1cbab56892df763600227ac42d3fec8e5435bb21671206b29bd2e",
+  "conversation_activity_discussion": "56cb0aab43a6757bc83ec0d14a8b0d7d3b745dc02dc83fcae9f6f60e490ffc23",
+  "conversation_activity_exchange_information": "870a2d40b33500b78559c1c7f375b20dc4160930a6f32c8588ef28e8aeeecbd5",
+  "conversation_activity_headlines": "01a56de1e6191b83134d37e63bc8e32c12a2b0fbe74db2e48008056b90a7a38a",
+  "conversation_activity_imagine_photo": "ee3e227980a053f4bfe6425b97b2052617c217432c75a0598c38433dfff84052",
+  "conversation_activity_interview": "f89f71ce94da7b0e70447486785ff44b2e341e006ce52d7b7799012038a7dfa5",
+  "conversation_activity_interview_on_talk": "bb020ee4c553d273ca4c0f33087b43697805578bbf9834bf63a1b1bc558f0af5",
+  "conversation_activity_interview_on_topic": "c08a9947c581c884bbde09f2ac3d84a664843fb7cfb3a1364573e050dd9bc1bc",
+  "conversation_activity_introduce_yourself": "b59e33bb8946cd9571bf960496a8f54b900cfe9eda3a4ea18d7ee036348e3cdf",
+  "conversation_activity_make_requests": "46ff038480d553e44ec956130b3c1b7027d9a4b5047b6514b3c5188e952749dc",
+  "conversation_activity_monologue": "613c06e251b3484aad72340d2fb434f3bbcade7e12537cc8e214860e12d0b7db",
+  "conversation_activity_monologue_and_discussion": "653e0f421babd909e5a773e532c3118e7d424bce763b15fcb649c9650c3801cf",
+  "conversation_activity_negotiate": "29d1a7bab0c159695ff7a80c4d052b3bc136cb04015874dc585f68ac277b36c7",
+  "conversation_activity_plan_together": "3104a725538e3ed486f3b57828fe0501bbc5bef437c4053423cd6a40b183f737",
+  "conversation_activity_point_of_view": "76806c38422bd611af0fe3a28e3716579a9f4e689f0e75a54d9927c75a1f9e67",
+  "conversation_activity_present_document": "c300216ae9055ca30dc7279de2c04a0023a69b4d7a67fca40deb5e85d3382bbc",
+  "conversation_activity_present_topic": "6b7724b05ce86d7f2255ed79bbc82a0bc5e433b3c18ee7c8cfacfaa88d899f98",
+  "conversation_activity_questions_about_you": "d3554977a229c981e9f1dcac4c3d656d64981a8cd8e8dc1c70159659035a5216",
+  "conversation_activity_role_play": "753649e9f506c4bc28aaacfac02494939a82277101b4168f3894140a010fbc99",
+  "conversation_activity_short_presentation": "d7863db529d21f328b2d5d43b4ceaad29fe04719d4d1c3887995f2cc460f912f",
+  "conversation_activity_survey_opinion": "aafd3201091d39f6e36ec3caf37ecc5d42383a12cff6424c4b66188039010cd3",
+  "conversation_activity_talk": "d4d864004e69437f065ec0c4b927b2b6436323d313533eecc58805813f8a3639",
+  "conversation_activity_talk_about_topic": "66ec757bf3ffde29803a04695ff08971c6fb0b420a2960265dc3aa8ff72e357b",
+  "conversation_activity_talk_about_yourself": "cf8faa646d39a65dffff24f66092f5aef9ce2e3ae6bf47de2cc6004f5c75fa01",
+  "conversation_activity_talk_with_examiner": "8d0a6e851059f43998a40c364a637bd8a792c3b5bed23c69c96bc787923d6cad",
+  "conversation_activity_weigh_proposals": "626b339eddbb45fc3b505b69f0dfdb8e3d5457e323989ad3bff58874207b3faf",
   "conversation_answer_out_loud": "c5d22777d8d145f68e206c11ba725e5ee2e2b959af0569271c525389b28b2a19",
   "conversation_answers_first": "73111e2fa13127b9cdf10e30cce745e6b751c79359e594befa777adb7dafbbb1",
   "conversation_at_level": "494c45910ade52ba8e42c46409edb656fd01c2ae7771226e30e1d4dff1888088",
@@ -370,4 +401,66 @@ The name of a study step: the week's live voice call in the language being learn
     <string name="conversation_writing_task_line_3">Przygotowujemy wypowiedzi egzaminatora…</string>
     <string name="conversation_writing_task_line_4">Dodajemy zwroty, które ci pomogą…</string>
     <string name="conversation_time_used">%1$s</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_argue_view">Broń swojego punktu widzenia</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_collaborative">Wspólnie wykonaj zadanie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_conversation">Weź udział w rozmowie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_debate">Weź udział w debacie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_describe_photo">Opisz zdjęcie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_describe_photo_and_talk">Opisz zdjęcie i opowiedz o nim</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_discussion">Omów temat</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_exchange_information">Poproś o informacje i ich udziel</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_headlines">Omów nagłówki wiadomości</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_imagine_photo">Wyobraź sobie scenę ze zdjęcia i opowiedz o niej</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview">Odpowiedz na pytania o sobie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview_on_talk">Odpowiedz na pytania dotyczące swojej wypowiedzi</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_interview_on_topic">Odpowiedz na pytania dotyczące tematu</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_introduce_yourself">Przedstaw się</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_make_requests">Proś o coś i odpowiadaj na prośby</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_monologue">Mów samodzielnie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_monologue_and_discussion">Mów samodzielnie, a potem weź udział w dyskusji</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_negotiate">Negocjuj w swobodnej rozmowie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_plan_together">Zaplanuj coś wspólnie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_point_of_view">Przedstaw swój punkt widzenia</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_present_document">Przedstaw dokument</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_present_topic">Przedstaw temat</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_questions_about_you">Zadawajcie sobie pytania i odpowiadajcie na nie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_role_play">Odegraj scenkę</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_short_presentation">Wygłoś krótką prezentację</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_survey_opinion">Przedstaw swoją opinię o wynikach ankiety</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk">Wygłoś przemówienie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_about_topic">Opowiedz o temacie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_about_yourself">Opowiedz o sobie</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_talk_with_examiner">Porozmawiaj z egzaminatorem</string>
+    <!-- What a speaking exam task asks -->
+    <string name="conversation_activity_weigh_proposals">Oceń propozycje i omów je</string>
 </resources>

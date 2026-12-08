@@ -32,7 +32,7 @@ async function settledLearner(
         { area: "Reading", builds: 4, lessons: 2, phase: 1 },
       ],
     }),
-    listeningBlueprintFixture({ name: `IELTS ${crypto.randomUUID()}` }),
+    listeningBlueprintFixture({ language: "en", name: `IELTS ${crypto.randomUUID()}` }),
   ]);
 
   const { goal, plan } = await unplannedGoalFixture({

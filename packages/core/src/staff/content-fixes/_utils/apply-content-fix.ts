@@ -18,6 +18,7 @@ import {
 } from "../../../library/_utils/plan-input-write";
 import { getChapterCacheTags } from "../../../library/chapters/chapter-cache-tags";
 import { type StoredChange } from "../contract";
+import { lockExamWordCorrections } from "../handlers/exam-words";
 import { type FixContext } from "../handlers/fix-handler";
 import { findStoredHandler } from "../handlers/registry";
 import { oweExamGraphPlanRepair } from "./exam-graph-unit";
@@ -34,7 +35,7 @@ const UNIT_TABLES = {
   chapter: sql`library_chapters`,
   course: sql`courses`,
   examBlueprint: sql`exam_blueprints`,
-  examSkillGraph: sql`exam_skill_graphs`,
+  examSkillGraph: sql`localized_exam_skill_graphs`,
   item: sql`items`,
   itemSet: sql`item_sets`,
   languageSkillGraph: sql`language_skill_graphs`,
@@ -129,6 +130,11 @@ export async function lockFixPlans(
       : [];
 
   const [blueprintId] = blueprintIds;
+
+  if (blueprintId && changes.every((change) => change.model === "ExamBlueprintWords")) {
+    await lockExamWordCorrections(tx, blueprintId, changes);
+    return;
+  }
 
   if (blueprintId && changes.every((change) => change.model === "ExamSkillGraph")) {
     await lockPlanBlueprintWrite(tx, blueprintId);

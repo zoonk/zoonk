@@ -91,7 +91,8 @@ describe("the reader's sheet", () => {
       sheet.includes("Found on the picture read before:\n- `f-1` The title is cut, marked fixed\n"),
     );
 
-    assert.ok(sheet.includes("--gone <id>... --still <id>..."));
+    assert.ok(sheet.includes("--gone <id> --gone <id> --still <id> "));
+    assert.ok(sheet.includes("one id per flag"));
     assert.ok(!sheet.includes("## Then sort each finding"));
     assert.ok(!sheet.includes("goal"));
   });

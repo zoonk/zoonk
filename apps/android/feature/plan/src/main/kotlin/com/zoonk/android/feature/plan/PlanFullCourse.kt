@@ -53,11 +53,11 @@ internal fun finishText(
  */
 @Composable
 internal fun FullCourseSwitch(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     focus: FocusRequester,
 ) {
-    val course = fullCourse(page)?.takeIf { it.isExam && it.on } ?: return
+    val course = page.fullCourse?.takeIf { it.isExam && it.on } ?: return
     val finish = finishText(course.endDate, course.precision)
     val on =
         edits
@@ -103,7 +103,7 @@ internal fun StudyEverythingAction(onOpen: () -> Unit) {
  */
 @Composable
 internal fun StudyEverythingSheet(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     preview: PlanPreviewState,
     onPreview: (List<PlanOp>) -> Unit,
@@ -114,7 +114,7 @@ internal fun StudyEverythingSheet(
 
 @Composable
 internal fun ColumnScope.StudyEverythingBody(
-    page: PlanPageState,
+    page: PlanEditorState,
     edits: PlanEdits,
     preview: PlanPreviewState,
     onPreview: (List<PlanOp>) -> Unit,
@@ -123,7 +123,7 @@ internal fun ColumnScope.StudyEverythingBody(
     var saved by rememberSaveable { mutableStateOf<UUID?>(null) }
     val save = saved
     val applied = save?.let(edits::sheetApplied)
-    val course = fullCourse(page)
+    val course = page.fullCourse
     val exam = course?.isExam ?: page.isExam
     val title = stringResource(if (exam) R.string.plan_study_everything_after_exam else R.string.plan_study_everything)
     val description =

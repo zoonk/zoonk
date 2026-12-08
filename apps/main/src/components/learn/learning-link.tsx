@@ -37,17 +37,18 @@ function LinkPendingMark() {
 
 /** Only lessons not known to be written ask for writing before navigation; prefetches only read. */
 export function LearningLink({
+  busy = false,
   children,
   className,
   lessonWritten = false,
   onNavigate,
   ...props
-}: ComponentProps<typeof Link> & { lessonWritten?: boolean }) {
+}: ComponentProps<typeof Link> & { busy?: boolean; lessonWritten?: boolean }) {
   const router = useRouter();
   const opening = useRef(false);
   const [requesting, setRequesting] = useState(false);
   const [navigating, startTransition] = useTransition();
-  const pending = requesting || navigating;
+  const pending = busy || requesting || navigating;
 
   async function openLesson(lessonId: string) {
     const signIn = ensureGuestSession();

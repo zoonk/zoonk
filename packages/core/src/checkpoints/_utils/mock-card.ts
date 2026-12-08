@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, type Goal } from "@zoonk/db";
+import { type Goal } from "@zoonk/db";
 import { isScheduledPaperComplete } from "../../exams/mocks/_utils/mock-complete";
 import { getExamStartTime } from "../../exams/mocks/_utils/mock-conditions";
 import { getBankTypedParts } from "../../exams/mocks/_utils/mock-typed-parts";
@@ -11,7 +11,10 @@ import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { readFinishedMockCount } from "../../learner/facts/finished-mocks";
 import { readMockEssays } from "../../learner/facts/mock-essays";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
-import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import {
+  type LearnerExamBlueprint,
+  readLearnerExamContent,
+} from "../../library/exams/words/learner-exam";
 import { type MockIdentity, findScheduledMock } from "../../plans/planner/mock-identity";
 import { toIsoDate } from "../../plans/planner/plan-calendar";
 import { parsePlanSettings } from "../../plans/planner/plan-state";
@@ -26,7 +29,7 @@ export async function loadMockCard({
   source,
   today,
 }: {
-  blueprint: ExamBlueprint | null;
+  blueprint: LearnerExamBlueprint | null;
   /** The mock's day, as a UTC-midnight label. */
   date: Date;
   goal: Goal;
@@ -35,7 +38,7 @@ export async function loadMockCard({
   /** The learner-local date, as a UTC-midnight label. */
   today: Date;
 }) {
-  const content = blueprint ? readBlueprintContent(blueprint) : null;
+  const content = blueprint ? readLearnerExamContent(blueprint) : null;
 
   const [saved, { skills }, essays, typed] = await Promise.all([
     readSavedPlan(goal.userId, goal.id),

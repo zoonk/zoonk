@@ -1,10 +1,11 @@
+import { type Plan } from "@zoonk/db";
 import "server-only";
-import { type ExamBlueprint, type Plan } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { withoutLockedPhaseChallenges } from "../../checkpoints/_utils/phase-challenge-access";
 import { readEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { getExamPrepAccess as getTierExamPrep } from "../../entitlements/limits";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { parsePlanGraph } from "../../plans/planner/plan-state";
 import { loadStudyWeek } from "../../progress/_utils/load-study-week";
@@ -135,7 +136,7 @@ export async function loadStudySessionView({
   userId,
   weekDate = storedSession.localDate,
 }: {
-  blueprint?: ExamBlueprint | null;
+  blueprint?: LearnerExamBlueprint | null;
   /** A GET's request-wide catch-up items; without it, they're read fresh. */
   readCatchUp?: () => Promise<readonly SessionPlanItem[]>;
   readDayProgress?: DayProgressReader;

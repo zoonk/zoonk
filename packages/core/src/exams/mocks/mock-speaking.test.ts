@@ -66,6 +66,7 @@ async function speakingSetup() {
   const goal = await goalFixture({
     examBlueprintId: blueprint.id,
     kind: "exam",
+    language: blueprint.language,
     targetLanguage: "es",
     timezone: "UTC",
     title: "DELE B2",

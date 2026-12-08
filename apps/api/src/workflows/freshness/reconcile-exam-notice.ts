@@ -4,20 +4,23 @@ import { findGoalCourses } from "../goals/goal-courses";
 import { reconcileNoticeGraph } from "../goals/reconcile-notice-graph";
 import { type ResearchAnalytics } from "../research/_utils/research-analytics";
 import {
+  listExamGraphLanguagesStep,
   loadExamNoticeReconcileStep,
   saveExamNoticeReconcileStep,
 } from "./steps/exam-graph-reconcile-steps";
 
-export async function reconcileExamNotice({
+async function reconcileExamGraph({
   analytics,
   examBlueprintId,
+  language,
 }: {
   analytics: ResearchAnalytics;
   examBlueprintId: string;
+  language: string;
 }): Promise<void> {
   const { workflowRunId } = getWorkflowMetadata();
   const context = { analytics, workflowRunId };
-  const state = await loadExamNoticeReconcileStep({ context, examBlueprintId });
+  const state = await loadExamNoticeReconcileStep({ context, examBlueprintId, language });
 
   if (!state) {
     return;
@@ -49,8 +52,24 @@ export async function reconcileExamNotice({
 
   await saveExamNoticeReconcileStep({
     examBlueprintId,
+    language,
     reconciled: { courseIdsByKey, graph, idsByKey },
     storedGraph,
     structure,
   });
+}
+
+/** The exam keeps a graph per language its learners read; each is brought in line with the notice. */
+export async function reconcileExamNotice({
+  analytics,
+  examBlueprintId,
+}: {
+  analytics: ResearchAnalytics;
+  examBlueprintId: string;
+}): Promise<void> {
+  const languages = await listExamGraphLanguagesStep(examBlueprintId);
+
+  await Promise.all(
+    languages.map((language) => reconcileExamGraph({ analytics, examBlueprintId, language })),
+  );
 }

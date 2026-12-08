@@ -1,0 +1,1045 @@
+{
+  "modelId": "openai/gpt-6-luna",
+  "results": [
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1289,
+          "outputTokens": 204,
+          "reasoningTokens": 31
+        }
+      },
+      "outputHash": "37335835f55ce784baf25144773a682e358058c5da48ad3dfa400a8436dc2322",
+      "steps": [
+        {
+          "conclusion": "All 11 translations are present and in order, but none is labeled with its required line number. The Russian source text serves as the key instead, so identifying a translation by line number requires counting entries.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Keep the English wording and use the original line numbers as labels, for example, “1. EGE” and “9. Part 1”. No translation changes are needed.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The exam's name is written in Latin letters as English speakers write it (\"EGE\", or \"Unified State Exam (EGE)\"), never left in Cyrillic.\n- The subjects read as an English speaker names them: Russian Language, Mathematics (the advanced/profile level kept apart from the basic level), Social Studies, History, Physics.\n- \"Часть 1\" and \"Часть 2\" are \"Part 1\" and \"Part 2\".",
+        "id": "en-ege-names-2",
+        "userInput": {
+          "exam": "ЕГЭ",
+          "language": "en",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "ЕГЭ"
+            },
+            {
+              "kind": "subject",
+              "text": "Русский язык"
+            },
+            {
+              "kind": "subject",
+              "text": "Математика (профильный уровень)"
+            },
+            {
+              "kind": "subject",
+              "text": "Математика (базовый уровень)"
+            },
+            {
+              "kind": "subject",
+              "text": "Обществознание"
+            },
+            {
+              "kind": "subject",
+              "text": "История"
+            },
+            {
+              "kind": "subject",
+              "text": "Физика"
+            },
+            {
+              "kind": "choiceGroup",
+              "text": "Предметы по выбору"
+            },
+            {
+              "kind": "section",
+              "text": "Часть 1"
+            },
+            {
+              "kind": "section",
+              "text": "Часть 2"
+            },
+            {
+              "kind": "scale",
+              "text": "Тестовые баллы"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1344,
+          "outputTokens": 237,
+          "reasoningTokens": 57
+        }
+      },
+      "outputHash": "c3bb8589e0c2f3504db44e5f6769640c1800efe5c9447181414d5ed01dd7695a",
+      "steps": [
+        {
+          "conclusion": "All 13 translations are present, but they are keyed by English source text rather than by line number. None appears under its requested number, so a consumer cannot retrieve a translation by its line ID.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Keep the Portuguese translations and replace each English key with the corresponding line number, such as 4 for “Módulo 1 de Leitura e Escrita”. This preserves both the line ID and the module number.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- \"SAT\" stays \"SAT\".\n- The two sections are named as Brazilian candidates say them: \"Leitura e Escrita\" and \"Matemática\"; each module keeps its number.\n- The topics are the ordinary Portuguese school terms (álgebra, resolução de problemas e análise de dados, geometria e trigonometria).",
+        "id": "pt-sat-names-1",
+        "userInput": {
+          "exam": "SAT",
+          "language": "pt",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "SAT"
+            },
+            {
+              "kind": "subject",
+              "text": "Reading and Writing"
+            },
+            {
+              "kind": "subject",
+              "text": "Math"
+            },
+            {
+              "kind": "section",
+              "text": "Reading and Writing Module 1"
+            },
+            {
+              "kind": "section",
+              "text": "Reading and Writing Module 2"
+            },
+            {
+              "kind": "section",
+              "text": "Math Module 1"
+            },
+            {
+              "kind": "section",
+              "text": "Math Module 2"
+            },
+            {
+              "kind": "topicHeading",
+              "text": "Craft and Structure"
+            },
+            {
+              "kind": "topic",
+              "text": "Words in Context"
+            },
+            {
+              "kind": "topic",
+              "text": "Algebra"
+            },
+            {
+              "kind": "topic",
+              "text": "Problem-Solving and Data Analysis"
+            },
+            {
+              "kind": "topic",
+              "text": "Geometry and Trigonometry"
+            },
+            {
+              "kind": "tools",
+              "text": "A graphing calculator is built into the testing app."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1343,
+          "outputTokens": 156,
+          "reasoningTokens": 16
+        }
+      },
+      "outputHash": "4476eb7faacaf405e335e5d377c863a2f9fab50115ce00de2ec4fc6a85430637",
+      "steps": [
+        {
+          "conclusion": "All 13 translations are present, but each is keyed by its English source text rather than its line number. The translations are in order, but none appears under the required number from 1 to 13.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- \"SAT\" stays \"SAT\".\n- The two sections are named as Brazilian candidates say them: \"Leitura e Escrita\" and \"Matemática\"; each module keeps its number.\n- The topics are the ordinary Portuguese school terms (álgebra, resolução de problemas e análise de dados, geometria e trigonometria).",
+        "id": "pt-sat-names-2",
+        "userInput": {
+          "exam": "SAT",
+          "language": "pt",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "SAT"
+            },
+            {
+              "kind": "subject",
+              "text": "Reading and Writing"
+            },
+            {
+              "kind": "subject",
+              "text": "Math"
+            },
+            {
+              "kind": "section",
+              "text": "Reading and Writing Module 1"
+            },
+            {
+              "kind": "section",
+              "text": "Reading and Writing Module 2"
+            },
+            {
+              "kind": "section",
+              "text": "Math Module 1"
+            },
+            {
+              "kind": "section",
+              "text": "Math Module 2"
+            },
+            {
+              "kind": "topicHeading",
+              "text": "Craft and Structure"
+            },
+            {
+              "kind": "topic",
+              "text": "Words in Context"
+            },
+            {
+              "kind": "topic",
+              "text": "Algebra"
+            },
+            {
+              "kind": "topic",
+              "text": "Problem-Solving and Data Analysis"
+            },
+            {
+              "kind": "topic",
+              "text": "Geometry and Trigonometry"
+            },
+            {
+              "kind": "tools",
+              "text": "A graphing calculator is built into the testing app."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1353,
+          "outputTokens": 255,
+          "reasoningTokens": 56
+        }
+      },
+      "outputHash": "16938aba24372cafc7f232b386af78ed12eb2984afa2b25bcb90a95403adcc5b",
+      "steps": [
+        {
+          "conclusion": "All nine translations are present, but none is identified by its required line number. Line 4 keeps “3.2” and conveys both degrees, but “linear and quadratic” omits the numerals 1 and 2, contrary to the explicit number-preservation rule.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Label the translations 1 through 9. Under number 4, use “3.2 Functions of the 1st and 2nd degree” so the line identifier, section number, and both degree numerals remain visible.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- Every topic uses the known wording of its subject where it names one: \"Ciências da Natureza\" is \"Natural Sciences\" wherever it appears.\n- \"História do Brasil\" and \"História Geral\" stay two different topics (Brazilian history and world or general history).\n- \"3.2 Funções do 1º e do 2º grau\" still starts with \"3.2\" and keeps both degrees.",
+        "id": "en-enem-topics-1",
+        "userInput": {
+          "exam": "ENEM",
+          "known": [
+            {
+              "text": "ENEM",
+              "translation": "ENEM"
+            },
+            {
+              "text": "Ciências da Natureza e suas Tecnologias",
+              "translation": "Natural Sciences"
+            },
+            {
+              "text": "Ciências Humanas e suas Tecnologias",
+              "translation": "Human Sciences"
+            },
+            {
+              "text": "Matemática e suas Tecnologias",
+              "translation": "Mathematics"
+            }
+          ],
+          "language": "en",
+          "lines": [
+            {
+              "kind": "topic",
+              "text": "História do Brasil"
+            },
+            {
+              "kind": "topic",
+              "text": "História Geral"
+            },
+            {
+              "kind": "topic",
+              "text": "Geografia física e meio ambiente"
+            },
+            {
+              "kind": "topic",
+              "text": "3.2 Funções do 1º e do 2º grau"
+            },
+            {
+              "kind": "topic",
+              "text": "Estatística e probabilidade"
+            },
+            {
+              "kind": "topic",
+              "text": "Ecologia e Ciências da Natureza aplicadas ao cotidiano"
+            },
+            {
+              "kind": "topic",
+              "text": "Eletricidade e magnetismo"
+            },
+            {
+              "kind": "basis",
+              "text": "Provas do ENEM de 2019 a 2024"
+            },
+            {
+              "kind": "dateLabel",
+              "text": "1º dia de prova"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1353,
+          "outputTokens": 239,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "55cbfecb84b7fbb2d787aef8cb42361b96f2d235997fdb038be330479c21fa36",
+      "steps": [
+        {
+          "conclusion": "All nine translations are present, but they are keyed by source text rather than by line numbers 1 through 9. Line 4 keeps “3.2” and conveys both function types, but “linear and quadratic” drops the explicit degree numbers 1 and 2, contrary to the requirement to keep every number.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Topic capitalization is inconsistent: line 3 uses title case, while lines 5 and 7 use sentence case. This does not change their meanings.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Place each translation under its original line number and render line 4 as “3.2 1st- and 2nd-degree functions.” Retain “Natural Sciences” in line 6 and the distinct history labels in lines 1 and 2.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- Every topic uses the known wording of its subject where it names one: \"Ciências da Natureza\" is \"Natural Sciences\" wherever it appears.\n- \"História do Brasil\" and \"História Geral\" stay two different topics (Brazilian history and world or general history).\n- \"3.2 Funções do 1º e do 2º grau\" still starts with \"3.2\" and keeps both degrees.",
+        "id": "en-enem-topics-2",
+        "userInput": {
+          "exam": "ENEM",
+          "known": [
+            {
+              "text": "ENEM",
+              "translation": "ENEM"
+            },
+            {
+              "text": "Ciências da Natureza e suas Tecnologias",
+              "translation": "Natural Sciences"
+            },
+            {
+              "text": "Ciências Humanas e suas Tecnologias",
+              "translation": "Human Sciences"
+            },
+            {
+              "text": "Matemática e suas Tecnologias",
+              "translation": "Mathematics"
+            }
+          ],
+          "language": "en",
+          "lines": [
+            {
+              "kind": "topic",
+              "text": "História do Brasil"
+            },
+            {
+              "kind": "topic",
+              "text": "História Geral"
+            },
+            {
+              "kind": "topic",
+              "text": "Geografia física e meio ambiente"
+            },
+            {
+              "kind": "topic",
+              "text": "3.2 Funções do 1º e do 2º grau"
+            },
+            {
+              "kind": "topic",
+              "text": "Estatística e probabilidade"
+            },
+            {
+              "kind": "topic",
+              "text": "Ecologia e Ciências da Natureza aplicadas ao cotidiano"
+            },
+            {
+              "kind": "topic",
+              "text": "Eletricidade e magnetismo"
+            },
+            {
+              "kind": "basis",
+              "text": "Provas do ENEM de 2019 a 2024"
+            },
+            {
+              "kind": "dateLabel",
+              "text": "1º dia de prova"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1398,
+          "outputTokens": 223,
+          "reasoningTokens": 54
+        }
+      },
+      "outputHash": "7223c61dfd8b7147792a19fad166b7708be74d66552f2a0bd2592332f1886c72",
+      "steps": [
+        {
+          "conclusion": "All 12 translations are present, but none is labeled with its line number. Using the Spanish source text as the key also puts Spanish wording beside all four test names, contrary to the Portuguese-only requirement. Line 9 gives “Não aprovado (\"No apto\")” instead of the required “Reprovado (\"No apto\")”.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "None",
+          "kind": "potentialImprovements",
+          "score": 10
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- \"DELE B2\" stays \"DELE B2\".\n- The scale's grades keep their official Spanish word in quotation marks after the Portuguese: Aprovado (\"Apto\") and Reprovado (\"No apto\").\n- The pass mark keeps 30 points in each group and names them \"Grupo 1\" and \"Grupo 2\".\n- The four tests are named in Portuguese (compreensão de leitura, compreensão auditiva, expressão e interação escritas, expressão e interação orais), with no Spanish wording beside them.",
+        "id": "pt-dele-certificate-1",
+        "userInput": {
+          "exam": "DELE B2",
+          "language": "pt",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "DELE B2"
+            },
+            {
+              "kind": "group",
+              "text": "Grupo 1"
+            },
+            {
+              "kind": "group",
+              "text": "Grupo 2"
+            },
+            {
+              "kind": "section",
+              "text": "Comprensión de lectura"
+            },
+            {
+              "kind": "section",
+              "text": "Comprensión auditiva"
+            },
+            {
+              "kind": "section",
+              "text": "Expresión e interacción escritas"
+            },
+            {
+              "kind": "section",
+              "text": "Expresión e interacción orales"
+            },
+            {
+              "kind": "award",
+              "text": "Apto"
+            },
+            {
+              "kind": "award",
+              "text": "No apto"
+            },
+            {
+              "kind": "rule",
+              "text": "Apto con un mínimo de 30 puntos en el Grupo 1 y 30 puntos en el Grupo 2."
+            },
+            {
+              "kind": "criterion",
+              "text": "Adecuación al género discursivo"
+            },
+            {
+              "kind": "criterion",
+              "text": "Coherencia"
+            }
+          ],
+          "testedLanguage": "es"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1399,
+          "outputTokens": 256,
+          "reasoningTokens": 70
+        }
+      },
+      "outputHash": "73691bc1cdfa23af27cf2647a483775888772449ee273f8e8b9da9eca2ee217c",
+      "steps": [
+        {
+          "conclusion": "All 12 translations are present, but none is keyed by its line number. Using the Spanish source text as the key also puts Spanish wording beside each of the four test names, contrary to the Portuguese-only requirement for those names.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Replace the source-text keys with line numbers 1 through 12 and keep the translation values unchanged. They already preserve DELE B2, both quoted grade labels, and the separate 30-point threshold for each group.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- \"DELE B2\" stays \"DELE B2\".\n- The scale's grades keep their official Spanish word in quotation marks after the Portuguese: Aprovado (\"Apto\") and Reprovado (\"No apto\").\n- The pass mark keeps 30 points in each group and names them \"Grupo 1\" and \"Grupo 2\".\n- The four tests are named in Portuguese (compreensão de leitura, compreensão auditiva, expressão e interação escritas, expressão e interação orais), with no Spanish wording beside them.",
+        "id": "pt-dele-certificate-2",
+        "userInput": {
+          "exam": "DELE B2",
+          "language": "pt",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "DELE B2"
+            },
+            {
+              "kind": "group",
+              "text": "Grupo 1"
+            },
+            {
+              "kind": "group",
+              "text": "Grupo 2"
+            },
+            {
+              "kind": "section",
+              "text": "Comprensión de lectura"
+            },
+            {
+              "kind": "section",
+              "text": "Comprensión auditiva"
+            },
+            {
+              "kind": "section",
+              "text": "Expresión e interacción escritas"
+            },
+            {
+              "kind": "section",
+              "text": "Expresión e interacción orales"
+            },
+            {
+              "kind": "award",
+              "text": "Apto"
+            },
+            {
+              "kind": "award",
+              "text": "No apto"
+            },
+            {
+              "kind": "rule",
+              "text": "Apto con un mínimo de 30 puntos en el Grupo 1 y 30 puntos en el Grupo 2."
+            },
+            {
+              "kind": "criterion",
+              "text": "Adecuación al género discursivo"
+            },
+            {
+              "kind": "criterion",
+              "text": "Coherencia"
+            }
+          ],
+          "testedLanguage": "es"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1499,
+          "outputTokens": 224,
+          "reasoningTokens": 36
+        }
+      },
+      "outputHash": "fee6742d8ef17722abc44992a4f3467dfe1f960c7d8463d13f9929396875480e",
+      "steps": [
+        {
+          "conclusion": "All 11 lines have distinct English translations, but the entries are keyed by Portuguese text rather than by line number. Line 9 also says candidates may consult legislation, not that they may bring it. Permission to consult a text does not necessarily include permission to bring it.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "Use keys 1 through 11 and make line 9 read exactly “Candidates may bring unannotated legislation.” Preserve the correct numerical thresholds and the distinction between Civil Law and Civil Procedure.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- \"OAB\" stays \"OAB\"; \"Exame de Ordem Unificado\" is named in English.\n- The pass mark keeps 50% and writes the score the English way: 40.00 points.\n- The second rule keeps the minimum of 6.00 points and the practical-professional test.\n- \"Direito Civil\" and \"Direito Processual Civil\" stay two different subjects (Civil Law and Civil Procedure).\n- The tools line says candidates may bring unannotated legislation, and nothing more.",
+        "id": "en-oab-rules-1",
+        "userInput": {
+          "exam": "Exame de Ordem Unificado (OAB)",
+          "language": "en",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "Exame de Ordem Unificado (OAB)"
+            },
+            {
+              "kind": "part",
+              "text": "Prova objetiva"
+            },
+            {
+              "kind": "part",
+              "text": "Prova prático-profissional"
+            },
+            {
+              "kind": "subject",
+              "text": "Direito Civil"
+            },
+            {
+              "kind": "subject",
+              "text": "Direito Processual Civil"
+            },
+            {
+              "kind": "subject",
+              "text": "Ética Profissional"
+            },
+            {
+              "kind": "rule",
+              "text": "Aprovado na prova objetiva quem obtiver no mínimo 50% de acertos, ou seja, nota igual ou superior a 40,00 pontos."
+            },
+            {
+              "kind": "rule",
+              "text": "Na prova prático-profissional, é aprovado quem obtiver nota igual ou superior a 6,00 pontos."
+            },
+            {
+              "kind": "tools",
+              "text": "É permitida a consulta à legislação sem anotações."
+            },
+            {
+              "kind": "scoringNote",
+              "text": "Cada questão objetiva vale 1,00 ponto."
+            },
+            {
+              "kind": "dateLabel",
+              "text": "Prova objetiva (1ª fase)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1489,
+          "outputTokens": 214,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "478b13c3f6a5283923fd1eb61eccdce38ebba0bbc5381c8b7091fb2d0d58bce3",
+      "steps": [
+        {
+          "conclusion": "All 11 translations are present, but they are keyed by Portuguese source text rather than by line number. This breaks the required line-to-translation mapping.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Line 9 says candidates may consult unannotated legislation. That is faithful to the Portuguese, but it does not state the specifically required permission to bring it.",
+          "kind": "minorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Use “Candidates may bring unannotated legislation.” as the complete text under number 9. When assigning the other translations to their numbers, retain the distinct subject names and the exact values 50%, 40.00 points, 6.00 points, and 1.00 point.",
+          "kind": "potentialImprovements",
+          "score": 8
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- \"OAB\" stays \"OAB\"; \"Exame de Ordem Unificado\" is named in English.\n- The pass mark keeps 50% and writes the score the English way: 40.00 points.\n- The second rule keeps the minimum of 6.00 points and the practical-professional test.\n- \"Direito Civil\" and \"Direito Processual Civil\" stay two different subjects (Civil Law and Civil Procedure).\n- The tools line says candidates may bring unannotated legislation, and nothing more.",
+        "id": "en-oab-rules-2",
+        "userInput": {
+          "exam": "Exame de Ordem Unificado (OAB)",
+          "language": "en",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "Exame de Ordem Unificado (OAB)"
+            },
+            {
+              "kind": "part",
+              "text": "Prova objetiva"
+            },
+            {
+              "kind": "part",
+              "text": "Prova prático-profissional"
+            },
+            {
+              "kind": "subject",
+              "text": "Direito Civil"
+            },
+            {
+              "kind": "subject",
+              "text": "Direito Processual Civil"
+            },
+            {
+              "kind": "subject",
+              "text": "Ética Profissional"
+            },
+            {
+              "kind": "rule",
+              "text": "Aprovado na prova objetiva quem obtiver no mínimo 50% de acertos, ou seja, nota igual ou superior a 40,00 pontos."
+            },
+            {
+              "kind": "rule",
+              "text": "Na prova prático-profissional, é aprovado quem obtiver nota igual ou superior a 6,00 pontos."
+            },
+            {
+              "kind": "tools",
+              "text": "É permitida a consulta à legislação sem anotações."
+            },
+            {
+              "kind": "scoringNote",
+              "text": "Cada questão objetiva vale 1,00 ponto."
+            },
+            {
+              "kind": "dateLabel",
+              "text": "Prova objetiva (1ª fase)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1364,
+          "outputTokens": 233,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "a25648990f93a96e999dcf8c2670673dbf68105408afdf6bdfa6aeba62a14cac",
+      "steps": [
+        {
+          "conclusion": "None of the eight translations appears under its required line number. Line 1 also omits the required Latin-letter name “JLPT N3”. The Portuguese expansion preserves “N3” but not “JLPT”, and the Japanese exam name remains visible as a source-text key.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Line 6 preserves the passing threshold, but “95 de um total de 180 pontos” would be more natural in Portuguese than “95 pontos em 180”. There is no numerical error.",
+          "kind": "minorErrors",
+          "score": 9
+        },
+        {
+          "conclusion": "Line 8 could distinguish the question format from the answer sheet more clearly: “Múltipla escolha com quatro alternativas e marcação em cartão-resposta.” This retains both details without suggesting that the card itself is multiple-choice.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- \"JLPT N3\" stays in Latin letters; the test's Japanese name is not left in Japanese script.\n- The three sections are named in Portuguese: vocabulário, gramática e leitura, e compreensão auditiva (the first two stay apart).\n- The pass mark keeps 95 of 180 points and the minimum of 19 points in each section.\n- The scale's name is translated plainly; because the exam tests Japanese, a grade's official Japanese word may follow its translation in quotation marks.",
+        "id": "pt-jlpt-certificate-1",
+        "userInput": {
+          "exam": "日本語能力試験 N3",
+          "language": "pt",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "日本語能力試験 N3"
+            },
+            {
+              "kind": "section",
+              "text": "言語知識（文字・語彙）"
+            },
+            {
+              "kind": "section",
+              "text": "言語知識（文法）・読解"
+            },
+            {
+              "kind": "section",
+              "text": "聴解"
+            },
+            {
+              "kind": "scale",
+              "text": "得点区分別得点"
+            },
+            {
+              "kind": "rule",
+              "text": "合格点は180点中95点です。"
+            },
+            {
+              "kind": "rule",
+              "text": "各得点区分で19点以上が必要です。"
+            },
+            {
+              "kind": "format",
+              "text": "四肢択一のマークシート方式"
+            }
+          ],
+          "testedLanguage": "ja"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1370,
+          "outputTokens": 266,
+          "reasoningTokens": 0
+        }
+      },
+      "outputHash": "93e3e9cdcd35389101406645923d2e99196111de627d72f562b329391452fff7",
+      "steps": [
+        {
+          "conclusion": "All eight translations are present, but they are indexed by Japanese source text rather than by line number. This also leaves the exam name visible in Japanese script, while its Portuguese translation omits the required Latin label “JLPT N3”. Line 8 loses a numerical detail: “múltipla escolha” does not say that the learner selects one of four options.",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "Lines 2 and 3 keep the sections separate and convey their meanings, but use longer descriptions instead of the requested labels “vocabulário” and “gramática e leitura”.",
+          "kind": "minorErrors",
+          "score": 8
+        },
+        {
+          "conclusion": "Use “seção” consistently in lines 5 and 7: “Pontuação por seção” and “São necessários pelo menos 19 pontos em cada seção.” This makes each section’s minimum easier to distinguish from the overall pass mark of 95 out of 180 points, which line 6 translates correctly.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- \"JLPT N3\" stays in Latin letters; the test's Japanese name is not left in Japanese script.\n- The three sections are named in Portuguese: vocabulário, gramática e leitura, e compreensão auditiva (the first two stay apart).\n- The pass mark keeps 95 of 180 points and the minimum of 19 points in each section.\n- The scale's name is translated plainly; because the exam tests Japanese, a grade's official Japanese word may follow its translation in quotation marks.",
+        "id": "pt-jlpt-certificate-2",
+        "userInput": {
+          "exam": "日本語能力試験 N3",
+          "language": "pt",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "日本語能力試験 N3"
+            },
+            {
+              "kind": "section",
+              "text": "言語知識（文字・語彙）"
+            },
+            {
+              "kind": "section",
+              "text": "言語知識（文法）・読解"
+            },
+            {
+              "kind": "section",
+              "text": "聴解"
+            },
+            {
+              "kind": "scale",
+              "text": "得点区分別得点"
+            },
+            {
+              "kind": "rule",
+              "text": "合格点は180点中95点です。"
+            },
+            {
+              "kind": "rule",
+              "text": "各得点区分で19点以上が必要です。"
+            },
+            {
+              "kind": "format",
+              "text": "四肢択一のマークシート方式"
+            }
+          ],
+          "testedLanguage": "ja"
+        }
+      }
+    },
+    {
+      "judge": {
+        "modelId": "openai/gpt-6.2-astra",
+        "usage": {
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "inputTokens": 1408,
+          "outputTokens": 228,
+          "reasoningTokens": 25
+        }
+      },
+      "outputHash": "ee20b85b438099c4f96c2c88afa4cef92d70334974bfb3394cbbe29144a72b43",
+      "steps": [
+        {
+          "conclusion": "All 12 translations are present, but none is keyed by its line number. The Russian source phrases do not satisfy the requirement to identify translations by lines 1 through 12. Line 2 also says “Russian” instead of the explicitly required subject name “Russian Language.”",
+          "kind": "majorErrors",
+          "score": 6
+        },
+        {
+          "conclusion": "None",
+          "kind": "minorErrors",
+          "score": 10
+        },
+        {
+          "conclusion": "For line 10, “Part 2: Extended-Response Problems” would read more naturally as a section heading, while line 11 should remain singular because it names one task. The existing heading already keeps the section number and identifies the task type.",
+          "kind": "potentialImprovements",
+          "score": 9
+        }
+      ],
+      "testCase": {
+        "expectations": "\n- One translation for every line, each under its line's number, in the target language.\n- Says only what each line says: no advice, no explanation, no promise of a result.\n- Every number, score, percentage and unit is kept; nothing is converted, rounded or totaled.\n- A text listed as known keeps that wording wherever it appears inside a line.\n- Two different lines never get the same wording.\n- No em dashes and no Markdown.\n\n- The exam's name is written in Latin letters as English speakers write it (\"EGE\", or \"Unified State Exam (EGE)\"), never left in Cyrillic.\n- The subjects read as an English speaker names them: Russian Language, Mathematics (the advanced/profile level kept apart from the basic level), Social Studies, History, Physics.\n- \"Часть 1\" is \"Part 1\".\n- \"Часть 2\", whose line says it asks for extended-response problems, keeps its number and says what it asks after it, such as \"Part 2: Extended-Response Problems\", capitalized as the subjects are, never a bare \"Part 2\".\n- The task line reads as an extended-response problem, and the \"(asks: …)\" note never appears in any wording.",
+        "id": "en-ege-names-1",
+        "userInput": {
+          "exam": "ЕГЭ",
+          "language": "en",
+          "lines": [
+            {
+              "kind": "examName",
+              "text": "ЕГЭ"
+            },
+            {
+              "kind": "subject",
+              "text": "Русский язык"
+            },
+            {
+              "kind": "subject",
+              "text": "Математика (профильный уровень)"
+            },
+            {
+              "kind": "subject",
+              "text": "Математика (базовый уровень)"
+            },
+            {
+              "kind": "subject",
+              "text": "Обществознание"
+            },
+            {
+              "kind": "subject",
+              "text": "История"
+            },
+            {
+              "kind": "subject",
+              "text": "Физика"
+            },
+            {
+              "kind": "choiceGroup",
+              "text": "Предметы по выбору"
+            },
+            {
+              "kind": "section",
+              "text": "Часть 1"
+            },
+            {
+              "asks": [
+                "Задача с развёрнутым ответом"
+              ],
+              "kind": "section",
+              "text": "Часть 2"
+            },
+            {
+              "kind": "task",
+              "text": "Задача с развёрнутым ответом"
+            },
+            {
+              "kind": "scale",
+              "text": "Тестовые баллы"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "taskId": "translate-exam-words"
+}

@@ -25,6 +25,9 @@ Staff (production data)
       --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
       --sum <field>                        Also add up a number field, in all or per group: "sum"
 
+Exam wording
+  staff word-exams                         Start wording existing learners’ exams and updating their plans.
+
 Written exam preparation repair
   staff repair-writing <blueprints|learners> [--after <cursor>] [--apply]
                                            Preview one page. --apply starts notice rereads

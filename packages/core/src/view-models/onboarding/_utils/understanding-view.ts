@@ -176,7 +176,7 @@ async function toGoalView({
     targetScore: goal.targetScore,
   });
 
-  const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId });
+  const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId, language });
 
   const { readingScript, regionChoices, scriptChoices, targetLanguage } = understoodLanguage({
     goal,

@@ -20,7 +20,7 @@ import { OnboardingQuestionShown } from "../onboarding-clock";
 import { PlanReceipt } from "../plan-receipt";
 import { type LibraryCourseLink, PlanWait } from "./plan-wait";
 import { ScheduleAim } from "./schedule-aim";
-import { type GoalsTogether, toPickedMinutes, waitsToSave } from "./schedule-time";
+import { type GoalsTogether, toPickedMinutes } from "./schedule-time";
 import { StepForm } from "./step-form";
 import { EVERY_DAY, WeekdayToggles, WeekendMinutes } from "./study-week";
 import {
@@ -46,12 +46,8 @@ function getGoalDate(schedule: Schedule): GoalDate | null {
     : null;
 }
 
-function getScheduleAnswer(schedule: Schedule): OnboardingAnswerInput | null {
+function getScheduleAnswer(schedule: Schedule): OnboardingAnswerInput {
   const { days, weekend } = schedule.week;
-
-  if (schedule.minutes === null) {
-    return null;
-  }
 
   return {
     dailyMinutes: schedule.minutes,
@@ -228,20 +224,14 @@ export function ScheduleStep({
       wait={wait}
     >
       <StepForm
-        canContinue={schedule.week.days.length > 0 && schedule.minutes !== null}
-        onContinue={() => {
-          const answer = getScheduleAnswer(schedule);
-
-          if (answer) {
-            onAnswer(answer);
-          }
-        }}
-        pending={pending || waitsToSave({ line: schedule.line, picked: schedule.picked })}
+        canContinue={schedule.week.days.length > 0}
+        onContinue={() => onAnswer(getScheduleAnswer(schedule))}
+        pending={pending}
         rail={<PlanReceipt goal={goal} />}
         title={t("How much time can you study each day?")}
       >
         <ScheduleTime aim={aim} schedule={schedule} />
-        <ScheduleWeek minutes={schedule.minutes ?? recommendedMinutes} week={schedule.week} />
+        <ScheduleWeek minutes={schedule.minutes} week={schedule.week} />
         <ScheduleAim
           forecast={getForecast(schedule)}
           languageAim={languageAim}

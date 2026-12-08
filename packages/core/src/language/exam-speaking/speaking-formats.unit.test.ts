@@ -21,3 +21,15 @@ describe(listTaskCriteria, () => {
     ]);
   });
 });
+
+describe("a speaking task's activity", () => {
+  it("gives the same activity to tasks the papers name alike", () => {
+    const b1 = getSpeakingFormat({ exam: "goethe", level: "B1" });
+    const a2 = getSpeakingFormat({ exam: "goethe", level: "A2" });
+
+    expect([a2?.tasks[2]?.activity, b1?.tasks[0]?.activity]).toStrictEqual([
+      "planTogether",
+      "planTogether",
+    ]);
+  });
+});

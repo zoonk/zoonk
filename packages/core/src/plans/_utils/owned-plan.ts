@@ -88,7 +88,7 @@ export async function loadPlanChangeView(
     include: {
       plan: {
         select: {
-          goal: { select: { ...changeGoalSelect, examBlueprintId: true } },
+          goal: { select: { ...changeGoalSelect, examBlueprintId: true, language: true } },
           graph: true,
           version: true,
         },
@@ -99,11 +99,7 @@ export async function loadPlanChangeView(
 
   const { goal, graph, version } = change.plan;
 
-  const partAreas = await loadGraphPartAreas({
-    examBlueprintId: goal.examBlueprintId,
-    graph: parsePlanGraph(graph),
-    tx,
-  });
+  const partAreas = await loadGraphPartAreas({ goal, graph: parsePlanGraph(graph), tx });
 
   return foldChangeAreas({
     change: toPlanChangeView({ change, goal, planVersion: version }),

@@ -148,7 +148,12 @@ async function lawGoal() {
   const blueprint = await examBlueprintFixture({ board: "Cebraspe", language: "pt" });
 
   const [goal, skill, law] = await Promise.all([
-    goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id }),
+    goalFixture({
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      language: blueprint.language,
+      userId: user.id,
+    }),
     skillFixture({ name: "Lei nº 8.112" }),
     sourceFixture({
       extractedText: lawText("trinta"),

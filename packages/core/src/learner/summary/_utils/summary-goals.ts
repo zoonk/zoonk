@@ -12,6 +12,7 @@ import {
   type ReadingScripts,
   getReaderScriptView,
 } from "../../../language/reading-script/_utils/reader-script";
+import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../../plans/planner/plan-calendar";
 import { isGoalSetupLeft } from "../../../view-models/onboarding/onboarding-steps";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
@@ -76,10 +77,13 @@ export async function toSummaryGoals({
           ? phaseFacts.find((facts) => facts.goalId === goal.id)
           : undefined;
 
-        const dateKind = await loadGoalDateKind(
-          goal,
-          goal.examBlueprintId ? (byId.get(goal.examBlueprintId) ?? null) : null,
-        );
+        const row = goal.examBlueprintId ? byId.get(goal.examBlueprintId) : null;
+
+        const blueprint = row
+          ? await toLearnerBlueprint({ blueprint: row, language: goal.language })
+          : null;
+
+        const dateKind = await loadGoalDateKind(goal, blueprint);
 
         const targetDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
         const language = goal.kind === "language" ? goal.targetLanguage : null;

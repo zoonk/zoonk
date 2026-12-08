@@ -36,6 +36,7 @@ export type BackgroundTask = Exclude<
       | "makeChapterMindMap"
       | "prepareMockSupply"
       | "prepareGoalLessons"
+      | "placeExamSkills"
       | "preparePlacementItems"
       | "prepareLevelTestBank"
       | "prepareLevelTestOut"

@@ -338,7 +338,6 @@ msgstr "Kontynuuj"
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
-#: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/profile-step.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/placement-test/placement-test-offers.tsx
@@ -635,6 +634,7 @@ msgstr "W twoim planie"
 #: src/mind-maps/not-made-yet.tsx
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-schedule.tsx
+#: src/onboarding/answers-wait.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/step-parts.tsx
@@ -1532,11 +1532,6 @@ msgstr "{count, plural, =0 {sekund} one {sekunda} many {sekund} other {sekundy}}
 msgctxt "UAppyx"
 msgid "{count, plural, =0 {atoms} one {atom} other {atoms}}"
 msgstr "{count, plural, =0 {atomów} one {atom} few {atomy} many {atomów} other {atomu}}"
-
-#: src/_utils/use-pass-marks-note.ts
-msgctxt "Yc8HfI"
-msgid "In {language}, as the exam's documents say it."
-msgstr "Język: {language}, zgodnie z dokumentacją egzaminu."
 
 #: src/_utils/use-score-range.ts
 msgctxt "4Z0cf0"
@@ -4939,7 +4934,7 @@ msgstr "Zapytaj. Odpowie {name}"
 
 #: src/journey/journey-menu.tsx
 #: src/journey/schedule-details.tsx
-#: src/onboarding/steps/reveal-body.tsx
+#: src/onboarding/steps/reveal-readouts.tsx
 #: src/plan/plan-editor.tsx
 #: src/plan/plan-past-date-suggestion.tsx
 #: src/plan/plan-suggestion.tsx
@@ -6316,6 +6311,192 @@ msgstr "Zakres środków językowych"
 msgctxt "0z-9Cc"
 msgid "Doing the task"
 msgstr "Wykonanie zadania"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "oYmqpP"
+msgid "Argue a point of view"
+msgstr "Broń swojego punktu widzenia"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "VPoY32"
+msgid "Work on a task together"
+msgstr "Wspólnie wykonaj zadanie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "kRxkw6"
+msgid "Take part in a conversation"
+msgstr "Weź udział w rozmowie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "6GzaOk"
+msgid "Debate"
+msgstr "Weź udział w debacie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "GRN0Ol"
+msgid "Describe a photo"
+msgstr "Opisz zdjęcie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "lM8Hzn"
+msgid "Describe a photo and talk about it"
+msgstr "Opisz zdjęcie i opowiedz o nim"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "0yFjVv"
+msgid "Discuss a topic"
+msgstr "Omów temat"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "qwUuHa"
+msgid "Ask for and give information"
+msgstr "Poproś o informacje i ich udziel"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "AoaykJ"
+msgid "Discuss news headlines"
+msgstr "Omów nagłówki wiadomości"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "7vrLGT"
+msgid "Imagine the scene in a photo and talk about it"
+msgstr "Wyobraź sobie scenę ze zdjęcia i opowiedz o niej"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "cT2bBa"
+msgid "Answer questions about yourself"
+msgstr "Odpowiedz na pytania o sobie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "kcL6fu"
+msgid "Answer questions on your talk"
+msgstr "Odpowiedz na pytania dotyczące swojej wypowiedzi"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "N8kIXp"
+msgid "Answer questions on a topic"
+msgstr "Odpowiedz na pytania dotyczące tematu"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "of4q2G"
+msgid "Introduce yourself"
+msgstr "Przedstaw się"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "8T3v74"
+msgid "Make requests and respond to them"
+msgstr "Proś o coś i odpowiadaj na prośby"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "SkrPkm"
+msgid "Talk on your own"
+msgstr "Mów samodzielnie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "Kei4vG"
+msgid "Talk on your own, then discuss"
+msgstr "Mów samodzielnie, a potem weź udział w dyskusji"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "zvcV1F"
+msgid "Negotiate in a casual conversation"
+msgstr "Negocjuj w swobodnej rozmowie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "Z_AvD-"
+msgid "Plan something together"
+msgstr "Zaplanuj coś wspólnie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "KQ8Ntz"
+msgid "Give your point of view"
+msgstr "Przedstaw swój punkt widzenia"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "85SAoy"
+msgid "Present a document"
+msgstr "Przedstaw dokument"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "fl258Y"
+msgid "Present a topic"
+msgstr "Przedstaw temat"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "he6Deu"
+msgid "Ask and answer questions about yourselves"
+msgstr "Zadawajcie sobie pytania i odpowiadajcie na nie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "CPE9Mg"
+msgid "Act out a situation"
+msgstr "Odegraj scenkę"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "7AdarY"
+msgid "Give a short presentation"
+msgstr "Wygłoś krótką prezentację"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "l9h8Fr"
+msgid "Give your view on survey results"
+msgstr "Przedstaw swoją opinię o wynikach ankiety"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "UJ4G0D"
+msgid "Give a talk"
+msgstr "Wygłoś przemówienie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "gN4GZq"
+msgid "Talk about a topic"
+msgstr "Opowiedz o temacie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "cYQ9-5"
+msgid "Talk about yourself"
+msgstr "Opowiedz o sobie"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "G276if"
+msgid "Talk with the examiner"
+msgstr "Porozmawiaj z egzaminatorem"
+
+#. What a speaking exam task asks
+#: src/language/exam-speaking/exam-speaking-labels.ts
+msgctxt "VydQ0E"
+msgid "Weigh up proposals and discuss them"
+msgstr "Oceń propozycje i omów je"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "_5gLPg"
@@ -9798,10 +9979,14 @@ msgid "See it whenever you're ready."
 msgstr "Zobacz go, kiedy chcesz."
 
 #: src/onboarding/steps/plan-building.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "TTJuzU"
-msgid "One last question, then you'll see it."
-msgstr "Jeszcze jedno pytanie i zobaczysz plan."
+msgctxt "WHGo-r"
+msgid "Then you'll see your plan."
+msgstr "Potem zobaczysz swój plan."
+
+#: src/onboarding/steps/plan-building.tsx
+msgctxt "ubr5x_"
+msgid "One last question"
+msgstr "Ostatnie pytanie"
 
 #: src/onboarding/steps/plan-building.tsx
 msgctxt "zCKNAZ"
@@ -9820,9 +10005,20 @@ msgid "Your plan didn't start"
 msgstr "Nie udało się rozpocząć twojego planu"
 
 #: src/onboarding/steps/plan-wait.tsx
+msgctxt "TTJuzU"
+msgid "One last question, then you'll see it."
+msgstr "Jeszcze jedno pytanie i zobaczysz plan."
+
+#: src/onboarding/steps/plan-wait.tsx
 msgctxt "x4Kcgs"
 msgid "Your plan will be waiting when you finish."
 msgstr "Gdy skończysz lekcję, twój plan będzie na ciebie czekać."
+
+#: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/reveal-body.tsx
+msgctxt "z2snrT"
+msgid "Start lesson 1"
+msgstr "Rozpocznij lekcję 1"
 
 #: src/onboarding/steps/profile-step.tsx
 msgctxt "5o1SSN"
@@ -9948,6 +10144,16 @@ msgctxt "GJAhWB"
 msgid "Why you're learning it"
 msgstr "Dlaczego uczysz się tego języka"
 
+#: src/onboarding/steps/reveal-body.tsx
+msgctxt "4IVFWL"
+msgid "Go to Today"
+msgstr "Przejdź do Dziś"
+
+#: src/onboarding/steps/reveal-first-step.tsx
+msgctxt "-Hh-eG"
+msgid "Lesson 1"
+msgstr "Lekcja 1"
+
 #: src/onboarding/steps/reveal-notice-day.tsx
 #: src/plan/notice-day.tsx
 msgctxt "xYZ4fs"
@@ -9960,15 +10166,15 @@ msgid "{time} on weekends"
 msgstr "{time} w weekendy"
 
 #: src/onboarding/steps/reveal-structure.tsx
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, one {# rozdział} few {# rozdziały} many {# rozdziałów} other {# rozdziału}}"
+
+#: src/onboarding/steps/reveal-structure.tsx
 #: src/syllabus/use-subject-progress.ts
 msgctxt "gdK5-t"
 msgid "{total, plural, one {# topic} other {# topics}}"
 msgstr "{total, plural, one {# temat} few {# tematy} other {# tematów}}"
-
-#: src/onboarding/steps/reveal-structure.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, one {# rozdział} few {# rozdziały} many {# rozdziałów} other {# rozdziału}}"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "_1P3JX"

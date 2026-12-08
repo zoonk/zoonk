@@ -61,7 +61,6 @@
   "mock_result_partly_right": "3556b27162a4a95871fe9b151c48f2b28d8dc43512d0eb3b69fab6d8c2404ef7",
   "mock_result_pass_floor": "4c39c91b9a772a7f2cfcfa898e7c125dc7aa8a26f6d4eb777d10198db9b0a02b",
   "mock_result_pass_group": "452ad3c1b3a628bb02326b6774c0557ae25de2634bc85d3ec05807223097982e",
-  "mock_result_pass_marks_language": "0c1a9a8b658f02ebe2b1d293551273c2ec6c8428211658edd438252feb706a93",
   "mock_result_pass_paper": "5ee08634409724028a082afda43e5b06662d3b697f08238d30a9098c2c370d54",
   "mock_result_pass_score": "c23a2c639f383d046913a86c19047b403fd4b5caef048aef9d09ea34882a340b",
   "mock_result_plan_moved": "bccde19b9878446e2e1f1177b388892b8171739610e09c85f75fb48431789311",
@@ -166,7 +165,6 @@
     <string name="mock_result_blank_wrong">Boş bırakılan sorular yanlış sayılır.</string>
     <string name="mock_result_to_pass">Geçmek için</string>
     <!-- %1$s is a language's name, such as "Portuguese". -->
-    <string name="mock_result_pass_marks_language">Sınav belgelerindeki %1$s ifadelerle.</string>
     <!-- %1$s is the scale's name, such as "ENEM"; %2$s and %3$s are its lowest and highest scores. -->
     <string name="mock_result_scale_named">Gerçek sınav, %1$s ölçeğinde %2$s ile %3$s arasında puanlanır.</string>
     <string name="mock_result_scale">Gerçek sınav %1$s ile %2$s arasında puanlanır.</string>

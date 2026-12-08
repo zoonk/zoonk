@@ -541,19 +541,18 @@ struct ProfileStep: View {
   let view: GoalOnboarding
   let question: ProfileQuestionView
   let context: ProfileScreenContext
-  let isSaving: Bool
-  let failed: Bool
   let onAnswer: ([String: Any]) -> Void
-  /// Saves the answer, then opens lesson 1; nil starts it without saving.
+  /// Opens lesson 1, the answer on its way; nil starts it with none.
   let onStartLesson: ([String: Any]?) -> Void
   /// The conditions Continue leaves for the screen after to check what helps.
   let onPickConditions: ([String]) -> Void
 
+  @Environment(\.isSavingAnswer) private var isSaving
   @State private var draft: ProfileDraft
 
   init(
     view: GoalOnboarding, question: ProfileQuestionView, context: ProfileScreenContext,
-    draft: ProfileDraft, isSaving: Bool, failed: Bool,
+    draft: ProfileDraft,
     onAnswer: @escaping ([String: Any]) -> Void,
     onStartLesson: @escaping ([String: Any]?) -> Void,
     onPickConditions: @escaping ([String]) -> Void
@@ -561,8 +560,6 @@ struct ProfileStep: View {
     self.view = view
     self.question = question
     self.context = context
-    self.isSaving = isSaving
-    self.failed = failed
     self.onAnswer = onAnswer
     self.onStartLesson = onStartLesson
     self.onPickConditions = onPickConditions
@@ -605,8 +602,7 @@ struct ProfileStep: View {
             Label {
               Text(
                 "Start", tableName: "AboutYou",
-                comment:
-                  "Opens the goal's first lesson from an About you question, saving its answer first"
+                comment: "Opens the goal's first lesson from an About you question"
               )
               .underline()
             } icon: {
@@ -638,6 +634,5 @@ struct ProfileStep: View {
         onAnswer(draft.skipInput)
       }
     }
-    .sendsAnswer(isSaving: isSaving, failed: failed)
   }
 }

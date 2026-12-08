@@ -19,6 +19,14 @@ function sentRequest(argv: string[]) {
 }
 
 describe(parseInvocation, () => {
+  it("starts the release exam wording sweep as a staff job", () => {
+    expect(sentRequest(["staff", "word-exams"])).toStrictEqual({
+      body: {},
+      method: "POST",
+      path: "/staff/exam-wording-jobs",
+    });
+  });
+
   it("previews an exam goal repair by default and sends one answer", () => {
     expect(sentRequest(["staff", "repair-exam-goal", "goal-1", "--country", "ca"])).toStrictEqual({
       body: { apply: false, country: "CA", goalId: "goal-1" },

@@ -1,0 +1,168 @@
+import "server-only";
+import { isDeepStrictEqual } from "node:util";
+import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
+import { z } from "zod";
+import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
+import {
+  getExamBlueprintCacheTag,
+  getGoalsCacheTag,
+  getLearnerModelCacheTag,
+} from "../../../cache/tags";
+import { type FollowUp } from "../../../follow-ups/follow-up-contract";
+import { writePlanInputs } from "../../_utils/plan-input-write";
+import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
+import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
+import { loadLearnerBlueprint } from "./learner-exam";
+import { inLanguage, lockExamLanguagePlans } from "./lock-exam-language";
+import { settleStoredAreas, storedSkills } from "./settle-stored-areas";
+
+type Target = Extract<FollowUp, { kind: "placeExamSkills" }>["input"];
+
+export async function readPlacementTarget(
+  db: TransactionClient,
+  { id, examBlueprintId, language, target }: Target,
+  userId: string,
+) {
+  const row =
+    target === "plan"
+      ? await db.plan.findFirst({
+          select: { graph: true },
+          where: { goal: { OR: inLanguage(language), examBlueprintId, userId }, id },
+        })
+      : await db.examSkillGraph.findFirst({
+          select: { graph: true },
+          where: { examBlueprintId, id, language },
+        });
+
+  if (!isJsonObject(row?.graph)) {
+    return null;
+  }
+
+  const blueprint = await loadLearnerBlueprint({ examBlueprintId, language, wording: "store" }, db);
+  return blueprint && { graph: row.graph, outline: toExamOutline(blueprint) };
+}
+
+async function placeRemainingSkills(
+  outline: ReturnType<typeof toExamOutline>,
+  skills: ReturnType<typeof storedSkills>,
+  userId: string,
+  language: string,
+) {
+  const outside = new Set(
+    skills.filter((skill) => hasUnplacedAreas(outline, [skill])).map((skill) => skill.key),
+  );
+
+  if (outside.size === 0) {
+    return [];
+  }
+
+  const stored = await prisma.skill.findMany({
+    select: { description: true, id: true },
+    where: { id: { in: skills.map((skill) => skill.key) } },
+  });
+
+  const descriptions = new Map(stored.map((skill) => [skill.id, skill.description]));
+
+  const { data } = await checkCoverage({
+    analytics: { contentScope: "personal", distinctId: userId },
+    courses: [],
+    examOutline: outline,
+    goal: outline.name,
+    goalKind: "exam",
+    language,
+    references: [],
+    skills: skills.map(({ key, area, topics, name }) => ({
+      area,
+      description: descriptions.get(key) ?? name,
+      key,
+      name,
+      topics,
+    })),
+  });
+
+  return data.placements.filter((place) => outside.has(place.key));
+}
+
+/** Receives the target recorded in the wording transaction, never an id supplied by a client. */
+export async function placeStoredExamSkills(target: Target, userId: string) {
+  const snapshot = await readPlacementTarget(prisma, target, userId);
+
+  if (!snapshot) {
+    return;
+  }
+
+  const { graph, outline } = snapshot;
+  const skills = storedSkills(graph);
+
+  if (!hasUnplacedAreas(outline, skills)) {
+    return;
+  }
+
+  const settled = await settleStoredAreas(prisma, { before: graph, graph, outline });
+
+  if (!isJsonObject(settled)) {
+    return;
+  }
+
+  const placements = await placeRemainingSkills(
+    outline,
+    storedSkills(settled),
+    userId,
+    target.language,
+  );
+
+  await writePlanInputs(async (tx) => {
+    await lockExamLanguagePlans(
+      tx,
+      target.examBlueprintId,
+      target.language,
+      target.target === "plan" ? target.id : undefined,
+    );
+
+    const current = await readPlacementTarget(tx, target, userId);
+
+    if (!current) {
+      return;
+    }
+
+    if (!isDeepStrictEqual(snapshot, current)) {
+      throw new Error("The exam plan changed during placement.");
+    }
+
+    const updated = await settleStoredAreas(tx, {
+      before: graph,
+      graph: settled,
+      outline,
+      placements,
+    });
+
+    const change = {
+      data: { graph: z.record(z.string(), z.json()).parse(updated) },
+      where: { id: target.id },
+    };
+
+    if (target.target === "plan") {
+      const kept = new Set(storedSkills(change.data.graph).map((skill) => skill.key));
+      const removed = skills.flatMap((skill) => (kept.has(skill.key) ? [] : [skill.key]));
+
+      if (removed.length > 0) {
+        await tx.planItem.deleteMany({
+          where: { planId: target.id, skillId: { in: removed }, status: "todo" },
+        });
+      }
+
+      // A new version retires the Undo of the change before, whose snapshot keeps the old groups.
+      await tx.plan.update({ ...change, data: { ...change.data, version: { increment: 1 } } });
+    } else {
+      await tx.examSkillGraph.update(change);
+    }
+  });
+
+  revalidateCacheTags([
+    getGoalsCacheTag(userId),
+    getLearnerModelCacheTag(userId),
+    getExamBlueprintCacheTag(target.examBlueprintId),
+  ]);
+}

@@ -137,7 +137,7 @@ export async function loadSkillLessons({
   userId,
 }: {
   db?: TransactionClient;
-  goal: Pick<Goal, "examBlueprintId" | "kind">;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language">;
   skillCourses?: SkillCourses;
   skillIds: string[];
   userId: string | null;
@@ -214,7 +214,8 @@ export async function loadGoalPlannerLessons({
 }: {
   courseChapters?: readonly CourseOutlineChapter[];
   db?: TransactionClient;
-  goal: Pick<Goal, "examBlueprintId" | "kind" | "primaryCourseId"> & Partial<Pick<Goal, "details">>;
+  goal: Pick<Goal, "examBlueprintId" | "kind" | "language" | "primaryCourseId"> &
+    Partial<Pick<Goal, "details">>;
   graph: PlanGraph;
   userId: string | null;
 }): Promise<PlannerLesson[]> {

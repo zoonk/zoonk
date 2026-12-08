@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
+import { goalSchema } from "@zoonk/core/goals/goal-view-schema";
 import { planChangeSchema } from "@zoonk/core/plans/plan-change-contract";
 import { planChangedSinceSchema } from "@zoonk/core/plans/plan-changed-since-contract";
 import {
@@ -28,7 +29,6 @@ import { z } from "zod";
 import {
   goalCreateResponseSchema,
   goalListResponseSchema,
-  goalSchema,
   goalUpdateResponseSchema,
 } from "../src/lib/openapi/schemas/goals";
 import { planChangeResultSchema } from "../src/lib/openapi/schemas/plan-change-results";

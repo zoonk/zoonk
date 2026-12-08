@@ -95,6 +95,7 @@ struct DailyTimeStepper: View {
         Text("More time", tableName: "Plan", comment: "Raises the daily study time by one step")
       }
     }
+    .layoutBlock(.readout, text: Text(perDay))
     .opacity(updating ? 0.6 : 1)
     .disabled(updating)
   }
@@ -166,5 +167,6 @@ struct DailyTimeRow<Time: View>: View {
         .accessibilityHidden(true)
       }
     }
+    .layoutBlock(.readout)
   }
 }

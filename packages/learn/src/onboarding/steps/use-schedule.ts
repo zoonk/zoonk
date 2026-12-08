@@ -11,7 +11,6 @@ import { type PollStatus } from "../../_utils/use-poll";
 import {
   type GoalsTogether,
   type StudyWeek,
-  asksAboutTime,
   getShownLine,
   getShownMinutes,
   toFindWeek,
@@ -153,17 +152,12 @@ export function useSchedule({
     first: found.first,
     found: found.found ?? found.last,
     picked,
-    settled: !dated || found.failed || startsOnRecommended,
   });
 
-  const asked = toStudyWeek({
-    days: week.days,
-    minutes: minutes ?? recommendedMinutes,
-    weekend: week.weekend,
-  });
+  const asked = toStudyWeek({ days: week.days, minutes, weekend: week.weekend });
 
   const askAdvice = (askedAim?: LanguageAim) =>
-    actions.getTimeAdvice({ ...asked, aim: askedAim, dailyMinutes: minutes ?? recommendedMinutes });
+    actions.getTimeAdvice({ ...asked, aim: askedAim, dailyMinutes: minutes });
 
   /** When another aim would be reached at the week shown, as the line would say once it's picked. */
   const readAimEnd = async (other: LanguageAim) => {
@@ -176,7 +170,8 @@ export function useSchedule({
 
   const timeAdvice = usePlanAnswer({
     ask: () => askAdvice(),
-    enabled: hasDays && asksAboutTime({ dated, minutes }),
+    // Only an undated goal's line depends on the time picked: when it would finish.
+    enabled: hasDays && !dated,
     key: JSON.stringify({ ...asked, aim, dailyMinutes: minutes }),
     paused,
     planMade,
@@ -219,10 +214,16 @@ export function useSchedule({
     readAimEnd,
     setPicked,
     shown: getShownLine({ last: lineAt(lastAnswers), now: line }),
-    split: hasDays && minutes !== null ? getDaySplit({ budget: minutes, ...together }) : null,
+    split: hasDays ? getDaySplit({ budget: minutes, ...together }) : null,
     stale:
       hasDays &&
-      waitsForSuggestion({ failed: found.failed, first: found.first, found: found.found, picked }),
+      waitsForSuggestion({
+        failed: found.failed,
+        first: found.first,
+        follows: dated && !startsOnRecommended,
+        found: found.found,
+        picked,
+      }),
     timeAdvice,
     week,
   };

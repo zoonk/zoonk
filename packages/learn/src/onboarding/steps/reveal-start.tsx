@@ -1,7 +1,7 @@
 "use client";
 
 import { type PlanRevealDays } from "@zoonk/core/view-models/today/get-plan-reveal-today";
-import { DayStepOpener } from "../../session/day-step-opener";
+import { type DayStepOpen, DayStepOpener } from "../../session/day-step-opener";
 import { type DayStep } from "../../session/session-types";
 import { isFinished } from "../../today/today-queue";
 
@@ -23,7 +23,7 @@ export function RevealDayOpener({
   refresh,
   reveal,
 }: {
-  children: (open: ((step: DayStep) => Promise<boolean>) | null) => React.ReactNode;
+  children: (open: DayStepOpen | null) => React.ReactNode;
   goalId: string;
   markRevealed: () => Promise<boolean>;
   refresh: () => void;

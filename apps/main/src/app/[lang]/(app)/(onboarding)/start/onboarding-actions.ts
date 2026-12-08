@@ -2,6 +2,7 @@
 
 import { postAsLearner } from "@/lib/api/learner-api";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
+import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { updateGoal } from "@zoonk/core/goals/update-goal";
 import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
@@ -18,21 +19,16 @@ import {
   placementCompletionInputSchema,
 } from "@zoonk/core/learner/placement/placement-contract";
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
-import { getOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { onboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import {
-  type AnswerOutcome,
   type CreateGoalsOutcome,
   type PlacementOutcome,
   type PlanOutcome,
   type WaitlistOutcome,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { type PlacementFinishOutcome } from "@zoonk/learn/placement-test/placement-test-actions";
-import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 import { toPlacementOutcome } from "./placement-outcome";
-import { readRevealedPlan } from "./revealed-plan";
 
 /** Failures become outcomes the screens can say, never thrown errors. */
 
@@ -40,15 +36,6 @@ const createdGoalsSchema = z.object({
   generations: z.array(z.object({ generationId: z.string(), goalId: z.string() })),
   goals: z.array(z.object({ id: z.string() })),
 });
-
-const dayTooShortSchema = z.object({
-  error: z.object({
-    code: z.literal("DAY_TOO_SHORT"),
-    details: z.object({ goals: z.number(), minutes: z.number() }),
-  }),
-});
-
-const answeredSchema = z.object({ goal: z.object({ id: z.string() }) });
 
 const generationSchema = z.object({ generationId: z.string() });
 
@@ -75,44 +62,6 @@ export async function createOnboardingGoalsAction(input: unknown): Promise<Creat
   const generation = created.generations.find((start) => start.goalId === main.id);
 
   return { generationId: generation?.generationId ?? null, goalId: main.id, status: "created" };
-}
-
-/** `language` is the page's: what's saved about the learner and the answers' labels are in it. */
-export async function answerOnboardingAction(
-  goalId: string,
-  input: unknown,
-  language: string,
-): Promise<AnswerOutcome> {
-  const parsed = onboardingAnswerInputSchema.safeParse(input);
-  const locale = getSupportedLocaleFromLanguage(language);
-
-  if (!parsed.success || !isUuid(goalId)) {
-    return { status: "failed" };
-  }
-
-  const response = await postAsLearner({
-    body: parsed.data,
-    locale,
-    path: `/v1/goals/${encodeURIComponent(goalId)}/onboarding/answers`,
-  });
-
-  if (!response.ok) {
-    const dayTooShort = dayTooShortSchema.safeParse(response.json).data?.error.details;
-    return dayTooShort ? { ...dayTooShort, status: "dayTooShort" } : { status: "failed" };
-  }
-
-  // A language goal that moved to its exam goes on as that goal.
-  const answered = answeredSchema.safeParse(response.json).data;
-
-  if (!answered) {
-    return { status: "failed" };
-  }
-
-  const onboarding = await getOnboarding({ goalId: answered.goal.id, locale });
-
-  return onboarding.status === "ready"
-    ? { onboarding: onboarding.onboarding, status: "saved" }
-    : { status: "failed" };
 }
 
 export async function getPlacementAction({

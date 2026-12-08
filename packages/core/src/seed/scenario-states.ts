@@ -30,6 +30,7 @@ export const SCENARIO_STATES = [
   "call-result",
   "lessons-used-up",
   "maps-used-up",
+  "foreign-exam",
   "narrow-goal",
 ] as const;
 
