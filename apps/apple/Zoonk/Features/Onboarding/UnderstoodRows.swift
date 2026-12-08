@@ -414,7 +414,8 @@ enum UnderstoodRows {
         UnderstoodRow(
           id: "targetLanguage",
           label: LocalizedStringResource(
-            "Language", table: "Onboarding", comment: "Row with the language a goal learns"),
+            "Language", table: "Onboarding",
+            comment: "[language-label] Row with the language a goal learns"),
           value: language, field: hasCountry ? .targetRegion : nil))
     }
 
@@ -425,7 +426,8 @@ enum UnderstoodRows {
           label: LocalizedStringResource(
             "Alphabet", table: "Onboarding",
             comment:
-              "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin"),
+              "[script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin"
+          ),
           value: name.labelCased(locale), editValue: script))
     }
 
@@ -754,15 +756,18 @@ enum UnderstoodRows {
     guard let month, let start = PlanDate.date("\(year)-\(month)-1") else {
       return String(
         localized: LocalizedStringResource(
-          "\(String(year)), to be confirmed", table: "Onboarding",
-          comment: "An exam date that isn't out yet, with the year the learner named"))
+          "unconfirmedExamYear", defaultValue: "\(String(year)), to be confirmed",
+          table: "Onboarding",
+          comment:
+            "[bare-year-row] An exam date that isn't out yet, with the year the learner named"))
     }
 
     return String(
       localized: LocalizedStringResource(
         "\(PlanDate.format(PlanDate.isoDate(start), .rowMonth, today: "", year: .always)), to be confirmed",
         table: "Onboarding",
-        comment: "An exam date that isn't out yet, with the month the learner named"))
+        comment:
+          "[formatted-date-row] An exam date that isn't out yet, with the month the learner named"))
   }
 
   private static func daysLeft(until isoDate: String, today: String) -> String? {

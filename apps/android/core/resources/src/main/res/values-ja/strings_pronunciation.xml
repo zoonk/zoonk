@@ -5,7 +5,7 @@
   "pronunciation_continue_studying": "22b493094cfa8c6e572c60178e6a36ed08aac02a35708f83619a430ba9a35586",
   "pronunciation_done": "de123c80613e26bcf53ac1243cb17a250bb4d0c74a65fadd5ad5705179fd850a",
   "pronunciation_hear_again": "f8441985fb8e86fd98b2e9061fb8bacadd9d6b4da7813a74abcf1bbd3d95c5e8",
-  "pronunciation_heard": "2c2dc986abb6707039f1af4fbca3b192a677329926b71e49e13758424cf3395a",
+  "pronunciation_heard": "3a43bf5ae25a377344a603330ab57123464ac7532fcf24e301a52e7ac8835752",
   "pronunciation_listen": "66df8a35f691aa67d5d0daa6047d182f0c64c2b41d267b9f0e1e5f130dcd111b",
   "pronunciation_microphone_off": "cdf1cb6d4676e9d70c8d68e4ba51a9c8919977819066b4db7e7cfa636e75a73d",
   "pronunciation_microphone_unavailable": "62c8dcc7cbe74ab595287d19663dfdda80199ac96814cd0faad9b35623967406",
@@ -37,7 +37,7 @@
     <string name="pronunciation_microphone_unavailable">マイクを使えないため、この文はスキップしてください。</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">「今すぐ話してください」のあとに、文を声に出して言ってください</string>
-    <string name="pronunciation_heard">「%1$s」と聞こえました</string>
+    <string name="pronunciation_heard">「%1$s」と聞き取りました</string>
     <string name="pronunciation_no_speech">文全体を聞き取れませんでした。もう一度お試しください。</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">もう一度試す</string>
@@ -55,5 +55,6 @@
     <string name="pronunciation_nothing_today">今日はもう一度練習する単語はありません。</string>
     <string name="pronunciation_continue_studying">学習を続ける</string>
     <string name="pronunciation_practice_done">練習完了</string>
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">完了</string>
 </resources>

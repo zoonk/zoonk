@@ -9,8 +9,8 @@
   "practice_done_title": "48dc429c4408e302cbb06c4240e84313c9ffd2df5603b1cc89380bde44e62c3a",
   "practice_finish": "2a0892e4f4042c35a8ded465e06f28b1ed4a938c3ae1648448b446338137bb41",
   "practice_finish_now": "0455693431e5cf8fb94726c040ca32ff17f5d8f5363eefb968d496218dc35ffb",
-  "practice_finish_ready_detail": "eb35825e1ab3006ffcb954068e7ea7f7d89e21927a285f7cef621c9dbdf621f6",
-  "practice_finish_ready_title": "c44237c90e21ae8ee657cd224238d8fd0ff6675b9ac8ec5d78b74215d66ee5b7",
+  "practice_finish_ready_detail": "3519650036cef727ded8b3479d7ef4829f769f1b02a19a8b82446369340e6667",
+  "practice_finish_ready_title": "018e4c22b8531efd14a0510b8fc3edfaff28b0305b556aa61717f7da02c6ae34",
   "practice_leave_saved": "6611c4014ad677f3b9ac599503de5a9a359f55e1b5b67d3695a4a6b188b9ae90",
   "practice_net": "773e400b823978fdded4ac71e7ad4c2fcbc2ff93a11178bb6ed7c7fb25652b61",
   "practice_net_hint": "8085f0e6b68879fd4654f669a428dcdb044551b897c4014f363478ffb0c0e1fd",
@@ -23,24 +23,26 @@
   "practice_save_error_repeat": "8791c509134f1240c06c96933817002a0da09655c2dbe3c6fb1b806e4b783cfa",
   "practice_try_again": "c29d521202cf605b08968464f1356d0c5259dc50866ece8ccced28a451967bca",
   "practice_undo": "c8e154628abccd213e9425fa9bda36b3fa26ed68ea87e79a2733fab449b5a6fb",
-  "practice_undo_failed": "30aa724c4dfcd2d601a4c7c5061dcbfcad53dbbf4c68336c2fa1c2a9c75e8b75"
+  "practice_undo_failed": "ebfe3917bf0cef25616797bbca06eebb283c77424eca454be28124b3ae58770c"
 }
 -->
 <resources>
     <string name="practice_progress">Question %1$d sur %2$d</string>
     <string name="practice_check">Vérifier</string>
     <string name="practice_continue">Continuer</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Terminer</string>
     <string name="practice_leave_saved">Quitter. Tes réponses sont enregistrées.</string>
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Suivant</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
     <string name="practice_finish_now">Terminer avec ces réponses</string>
     <string name="practice_undo">Annuler</string>
-    <string name="practice_undo_failed">L’enregistrement a échoué. Réessaie.</string>
+    <string name="practice_undo_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <string name="practice_count">%1$d sur %2$d</string>
     <string name="practice_try_again">Réessayer</string>
-    <string name="practice_finish_ready_title">Tu n’as plus de questions auxquelles répondre</string>
-    <string name="practice_finish_ready_detail">Termine pour voir comment ça s’est passé.</string>
+    <string name="practice_finish_ready_title">Tu as répondu à tout</string>
+    <string name="practice_finish_ready_detail">Termine pour voir tes résultats.</string>
     <string name="practice_already_answered">Tu as déjà répondu à cette question.</string>
     <string name="practice_save_error">Ça n’a pas marché. Tes réponses sont conservées.</string>
     <string name="practice_save_error_repeat">Ça ne marche toujours pas. Tu peux revenir plus tard.</string>

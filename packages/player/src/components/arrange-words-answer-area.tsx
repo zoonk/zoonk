@@ -71,7 +71,15 @@ function PlacedWordTile({
 
   const ariaLabel = (() => {
     if (hasResult) {
-      const result = resultState === "correct" ? t("Correct") : t("Incorrect");
+      const result =
+        resultState === "correct"
+          ? t({
+              description: "[word-status] Indicates that a word was entered or placed correctly.",
+              id: "wordPlacementCorrect",
+              message: "Correct",
+            })
+          : t("Incorrect");
+
       return t("{item}. {result}.", { item: option.word, result });
     }
 

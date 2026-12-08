@@ -9,20 +9,20 @@
   "buddy_page_energy_named": "b9f9be4aaf2e83b17be0ed46897063b317da7c83f8a0c074e43eaba7d2ce9071",
   "buddy_page_glasses_description": "1b4ac3c13805ec1d07eae70fa513f81ef06b06ffb533c16413eed959e9b22edb",
   "buddy_page_glasses_named": "e8f37bca5eef399ba0fb8b61b918df3805e846f2815aeb676faee94f9946aa60",
-  "buddy_page_goal_greeting": "9c90efb93c484d4a20c1bed3003c3d3c7b28bed3028af28b6f63ebfef9f4fd4e",
+  "buddy_page_goal_greeting": "0413153df5caa7705d83dadd5c7a56f82c15edd7d8a193e9f7992335422bc867",
   "buddy_page_goal_label": "ad71928b3f9d5db26b7d8997b07f49005b6e29899610168913c5a65df0d0ab5b",
   "buddy_page_goal_placeholder": "b37d2e2b74bb31269a3f814e7b679a4418b572d1241ebcd7ae0f62fb5e4a4966",
-  "buddy_page_greeting": "20d0334bac860a2e8b10eebe0fae1b33051b9ffc7adc84440a1bc85f541d8b52",
+  "buddy_page_greeting": "80c09a2079733bb4167e648bdf01e4114fdda64acdd78ccc2e333a461f340019",
   "buddy_page_new_conversation": "a2a0ef6fb1fa991f9ec2dec76e29ccc399765bec6f2ceff0a21c0278c5266949",
   "buddy_page_past_conversations": "1edc7c0d04438c57a12d023f783acbef0ba1471bb36b2598c7c952c32087e3ad",
   "buddy_page_placeholder": "a6d797519a04770772242d8ff4a2d742ccf4f29184064773f41c2e1e341f6fd4",
   "buddy_page_remembers": "9ed368023fa7d2ae9afc289cb90b462afeca767ce23e95d616618ad10fa8ca03",
   "buddy_page_save_failed": "8f30e08077eb54582b6db1ff9a7c8ba53a028fa19b8a1257b03c8f189c1d8bb9",
   "buddy_page_show_more": "758522051a3e94a123c189eaf077dcc92c179255268da3121ac90bf30dfb9a3f",
-  "buddy_page_suggest_focus": "3b43cd7a162f7e34957dce8505736d50a8fdf10f7f59c21ba3f70fbc2868854a",
-  "buddy_page_suggest_lighter": "b80b217c11cd18203cc50b5dae4dcfc7c9f18c5888dd8154537543638fb159d8",
-  "buddy_page_suggest_mistake": "bc24fe38824e5e08dfe4ad1ed6be12c334961ddde7390f341e6ab8763b6c46a6",
-  "buddy_page_suggest_plan_today": "7d9537572762a4ffad2bf28816457595c4dea0a8d562b5286d77f85d750dec27",
+  "buddy_page_suggest_focus": "e2366061876326583dcb5cafe28e71a97f039372a95e321e95f60bfb46ed4677",
+  "buddy_page_suggest_lighter": "4075a80a5bbe297af971ccb7b012101cfab0e4438c917f1213a755dc15823ad0",
+  "buddy_page_suggest_mistake": "6ce0e7b334621452e9068fb7b9a05fc054da1eaff23f1149c999755aed5690b8",
+  "buddy_page_suggest_plan_today": "082b34407df7bd0d8dd3bc63d23b8102db3db32e77002545141dcbb923b9044b",
   "buddy_page_weekly_summary": "04b4c99226f3160d4ac894b1498c9e197d829909a32017db2514044bf25c073e"
 }
 -->
@@ -36,15 +36,15 @@
     <string name="buddy_page_count">%1$s/%2$s</string>
     <string name="buddy_page_save_failed">保存できませんでした。もう一度お試しください。</string>
     <!-- The buddy says it's an AI where every conversation opens (EU AI Act art. 50). -->
-    <string name="buddy_page_greeting">こんにちは！わたしはAIの学習の相棒、%1$sです。何でも聞いてください。学習計画で変えたいことも教えてください。</string>
+    <string name="buddy_page_greeting">こんにちは！わたしは%1$sです。学習の相棒としてお手伝いするAIです。何でも聞いてください。学習計画で変えたいことも教えてください。</string>
     <string name="buddy_page_goal_placeholder">学びたいこと</string>
     <string name="buddy_page_goal_label">目標</string>
-    <string name="buddy_page_goal_greeting">こんにちは！わたしはAIの学習の相棒、%1$sです。学びたいことを教えてください。それに合わせて学習計画を作ります。</string>
+    <string name="buddy_page_goal_greeting">こんにちは！わたしは%1$sです。学習の相棒としてお手伝いするAIです。学びたいことを教えてください。学習計画を作ります。</string>
     <string name="buddy_page_placeholder">何でも聞いてください</string>
-    <string name="buddy_page_suggest_plan_today">今日の学習計画は？</string>
-    <string name="buddy_page_suggest_lighter">今週は学習量を減らしたい</string>
-    <string name="buddy_page_suggest_mistake">直前の間違いを説明してほしい</string>
-    <string name="buddy_page_suggest_focus">まず取り組むことは？</string>
+    <string name="buddy_page_suggest_plan_today">今日の学習計画はどうなっていますか？</string>
+    <string name="buddy_page_suggest_lighter">今週は学習量を減らしたいです。</string>
+    <string name="buddy_page_suggest_mistake">直前の間違いを説明してもらえますか？</string>
+    <string name="buddy_page_suggest_focus">まず何に集中すればいいですか？</string>
     <!-- The list of the learner's separate conversations with their buddy, and the button that opens it. -->
     <string name="buddy_page_conversations">チャット</string>
     <!-- The first row of the conversations list: starts a conversation with no questions yet. -->

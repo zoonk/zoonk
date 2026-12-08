@@ -644,7 +644,7 @@ struct LessonActionBar: View {
         return PrimaryAction(
           action: .continueLesson,
           title: LocalizedStringResource(
-            "Start", table: "Player"))
+            "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
       case .ended:
         return PrimaryAction(
           action: .check,

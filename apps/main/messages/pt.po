@@ -78,7 +78,7 @@ msgstr "Ir para"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "CbsWrd"
 msgid "bug, problem, report, idea, suggestion, feature request, contact"
-msgstr "bug, erro, problema, relatar, relato, ideia, sugestão, pedido de funcionalidade, contato"
+msgstr "bug, erro, problema, relatar, ideia, sugestão, nova função, contato, feedback"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
@@ -105,6 +105,7 @@ msgctxt "tv5FG3"
 msgid "Blog"
 msgstr "Blog"
 
+#. [support] The help area for contacting Zoonk.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(catalog)/_components/user-dropdown-menu.tsx
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
@@ -365,7 +366,8 @@ msgctxt "2GURQY"
 msgid "Appearance"
 msgstr "Aparência"
 
-#. A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
+#. [app-settings] The Preferences page for configuring the buddy, sounds, and app language.
+#. [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/appearance/page.tsx
@@ -380,6 +382,7 @@ msgctxt "-vBFap"
 msgid "Reminders"
 msgstr "Lembretes"
 
+#. [language-label] Label for choosing the app language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
 #: src/components/public/footer-languages.tsx
 msgctxt "y1Z3or"
@@ -402,7 +405,7 @@ msgstr "Não conseguimos trocar de objetivo. Tente de novo."
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "60v8Pt"
 msgid "Search or ask"
-msgstr "Busque ou pergunte"
+msgstr "Buscar ou perguntar"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "z5av6z"
@@ -523,7 +526,7 @@ msgstr "O que você vai aprender"
 #: src/app/[lang]/(app)/(catalog)/courses/course-list-client.tsx
 msgctxt "nxKjXi"
 msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, one {# aula} other {# aulas}} · {duration}"
+msgstr "{count, plural, one {# aula} other {# aulas}} · {duration}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/lesson-more.tsx
 msgctxt "DybWe7"
@@ -543,7 +546,7 @@ msgstr "As aulas deste capítulo são preparadas quando você começa."
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "lwelz-"
 msgid "Start from this chapter"
-msgstr "Comece por este capítulo"
+msgstr "Começar por este capítulo"
 
 #. Heading over the ways to start a plan. “your level” is what the learner already knows.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
@@ -561,7 +564,7 @@ msgstr "Você recebe um plano para cada dia, deste capítulo até o fim do curso
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "6i_Ywx"
 msgid "A few quick questions, then your plan and your first lesson."
-msgstr "Responda a algumas perguntas rápidas e receba seu plano e sua primeira aula."
+msgstr "Algumas perguntas rápidas, depois seu plano e sua primeira aula."
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "uPK7mm"
@@ -592,7 +595,7 @@ msgstr "Para quem é"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/course-start.tsx
 msgctxt "SFqn9B"
 msgid "Try a lesson"
-msgstr "Experimente uma aula"
+msgstr "Experimentar uma aula"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/c/[courseSlug]/edition-notice.tsx
 msgctxt "mHs85k"
@@ -668,6 +671,7 @@ msgctxt "_qSEiw"
 msgid "Learn {course}: online course"
 msgstr "Aprenda {course}: curso online"
 
+#. [catalog-filter] Shows courses from every catalog category.
 #: src/app/[lang]/(app)/(catalog)/courses/category-nav.tsx
 msgctxt "zQvVDJ"
 msgid "All"
@@ -749,7 +753,7 @@ msgstr "Comece com um objetivo"
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 msgctxt "FqgLH3"
 msgid "Tell us what you want to learn, and we'll plan every day until you get there."
-msgstr "Conte o que você quer aprender, e a gente planeja cada dia até você chegar lá."
+msgstr "Conte o que você quer aprender e a gente planeja cada dia até você chegar lá."
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/mock/[blockId]/page.tsx
@@ -868,14 +872,14 @@ msgstr "Simulado extra"
 #: src/app/[lang]/(app)/(learn)/mock/new/page.tsx
 msgctxt "OsH_hN"
 msgid "Mock exam, timed like the real one"
-msgstr "Simulado com tempo igual ao da prova real"
+msgstr "Simulado com o mesmo tempo da prova"
 
 #: src/app/[lang]/(app)/(learn)/plan/[subject]/page.tsx
 #: src/app/[lang]/(app)/(learn)/plan/plan-no-goal.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/[goalId]/page.tsx
 msgctxt "R6T7P_"
 msgid "What you'll study each day until your goal, and what it covers."
-msgstr "O que você vai estudar a cada dia até alcançar seu objetivo e os assuntos que ele abrange."
+msgstr "O que você vai estudar a cada dia até alcançar seu objetivo e o que o plano abrange."
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
@@ -890,7 +894,7 @@ msgstr "O que você vai estudar a cada dia até alcançar seu objetivo e os assu
 #: src/components/public/visitor-start.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
-msgstr "Criar meu plano"
+msgstr "Montar meu plano"
 
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
 msgctxt "wRaHK-"
@@ -949,18 +953,18 @@ msgctxt "PcSnMu"
 msgid "You finished your {goal} goal."
 msgstr "Você concluiu seu objetivo de {goal}."
 
-#. Today's title while the learner's goal is paused.
+#. [status] Today's title while the learner's goal is paused.
 #: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
 msgctxt "C2iTEH"
 msgid "Paused"
-msgstr "Pausado"
+msgstr "Em pausa"
 
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Seu plano está pronto"
 
-#. Today's title while the learner still has questions to answer before their plan is made.
+#. [setup-heading] Today's title while the learner still has questions to answer before their plan is made.
 #: src/app/[lang]/(app)/(learn)/today/today-onboarding-left.tsx
 msgctxt "Bk6B6r"
 msgid "Almost there"
@@ -985,7 +989,7 @@ msgstr "Um objetivo que você começou"
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 msgctxt "jAiADb"
 msgid "You didn't finish setting this up."
-msgstr "Você não terminou de configurar este objetivo."
+msgstr "Você não terminou de criar este objetivo."
 
 #: src/app/[lang]/(app)/(onboarding)/focus-test/page.tsx
 msgctxt "-3M8u-"
@@ -1053,6 +1057,7 @@ msgctxt "1bImNc"
 msgid "Starting your plan…"
 msgstr "Começando seu plano…"
 
+#. [course-heading] Page title for starting the named course as a learning goal.
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/page.tsx
 msgctxt "6e3fLf"
 msgid "Start {course}"
@@ -1075,7 +1080,7 @@ msgstr "Este curso está em {courseLanguage}. Suas aulas serão em {language}."
 #: src/components/public/start-free-note.tsx
 msgctxt "npIkqE"
 msgid "Start free, no account needed."
-msgstr "Comece grátis, sem precisar de uma conta."
+msgstr "Comece grátis, sem precisar de conta."
 
 #: src/app/[lang]/(app)/(onboarding)/start/page.tsx
 msgctxt "j8Jfmw"
@@ -1111,7 +1116,7 @@ msgctxt "95pnlV"
 msgid "Your account"
 msgstr "Sua conta"
 
-#. The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
+#. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
 msgctxt "settingsPrivacy"
@@ -1148,6 +1153,7 @@ msgctxt "I4oZQq"
 msgid "Your name, username and account on Zoonk."
 msgstr "Seu nome, nome de usuário e conta no Zoonk."
 
+#. [profile-or-buddy-name] Label for the learner’s profile name.
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "HAlOn1"
@@ -1665,6 +1671,7 @@ msgctxt "ZmlNQ3"
 msgid "Activity"
 msgstr "Atividade"
 
+#. [accuracy-rate] The share of answers that were correct.
 #: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
 #: src/app/[lang]/(app)/(stats)/score/page.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
@@ -1683,7 +1690,7 @@ msgctxt "eos-eP"
 msgid "No study"
 msgstr "Sem estudo"
 
-#. The dark end of a heatmap's legend: more activity.
+#. [activity-legend] The dark end of a heatmap's legend: more activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 msgctxt "activityLegend.I5NMJ8"
 msgid "More"
@@ -1701,7 +1708,7 @@ msgctxt "activityLegend.mFYgAX"
 msgid "Less"
 msgstr "Menos"
 
-#. Names the legend of a calendar of study days: a darker square means more minutes studied that day.
+#. [activity-legend] Names the legend of a calendar of study days: a darker square means more minutes studied that day.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 msgctxt "activityLegendStudyTime"
 msgid "Study time"
@@ -1715,7 +1722,7 @@ msgstr "Atividade por dia"
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 msgctxt "1e-UpX"
 msgid "{count, plural, one {# day studied} other {# days studied}}"
-msgstr "{count, plural, one {# dia estudado} other {# dias estudados}}"
+msgstr "{count, plural, =0 {# dias de estudo} one {# dia de estudo} other {# dias de estudo}}"
 
 #: src/app/[lang]/(app)/(stats)/activity/page.tsx
 msgctxt "LYW_o7"
@@ -1750,7 +1757,7 @@ msgctxt "0i1UHO"
 msgid "Energy by day"
 msgstr "Energia por dia"
 
-#. The buddy's Energy now, as a big number, such as “72% today”.
+#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
 msgctxt "FTi3b8"
 msgid "{percentage} today"
@@ -1766,6 +1773,7 @@ msgctxt "CIQa5T"
 msgid "{color, select, white {White} yellow {Yellow} orange {Orange} green {Green} blue {Blue} purple {Purple} brown {Brown} red {Red} gray {Gray} black {Black} other {Belt}}"
 msgstr "{color, select, white {Branca} yellow {Amarela} orange {Laranja} green {Verde} blue {Azul} purple {Roxa} brown {Marrom} red {Vermelha} gray {Cinza} black {Preta} other {Faixa}}"
 
+#. [belt-status] Indicates that the learner has earned the belt.
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "Ysr8td"
 msgid "Earned"
@@ -1787,7 +1795,7 @@ msgctxt "CBM6im"
 msgid "{points} BP to go"
 msgstr "Faltam {points} PM"
 
-#. The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
+#. [belt-readout] The learner's level inside their belt, from 1 to 10, then the belt, as in “4 Yellow belt”. It heads the Level page as a big number.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "3q3PUS"
 msgid "{level} {belt}"
@@ -1883,7 +1891,7 @@ msgstr "<big>Igual</big><small> todos os dias</small>"
 #: src/app/[lang]/(app)/(stats)/patterns/patterns-content.tsx
 msgctxt "IrWIWh"
 msgid "Answer more questions to see when you do best."
-msgstr "Responda mais perguntas para ver quando você se sai melhor."
+msgstr "Responda a mais perguntas para ver quando você se sai melhor."
 
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"
@@ -2001,6 +2009,7 @@ msgctxt "GENWbK"
 msgid "Continue, Check or Start"
 msgstr "Continuar, Conferir ou Começar"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/app/[lang]/app-keyboard-shortcuts-dialog.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -2198,10 +2207,27 @@ msgctxt "IpYj6L"
 msgid "It can propose fixes to course content. Each one waits until a person approves it in Admin with a passkey."
 msgstr "Pode sugerir correções no conteúdo dos cursos. Cada correção fica pendente até uma pessoa aprovar no Admin com uma chave de acesso."
 
+#. A row on the CLI login page: what the CLI may do once approved. Shown with a check mark.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "ngUvxA"
-msgid "It can't change anything by itself."
-msgstr "Não pode alterar nada por conta própria."
+msgctxt "KWweZc"
+msgid "Repair plans"
+msgstr "Reparar planos"
+
+#. At the end of the Repair plans row on the CLI login page: the CLI runs only the repairs that Zoonk's releases add.
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "vA7UyT"
+msgid "after a release"
+msgstr "após uma versão"
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "K3qArd"
+msgid "It can run the repairs a release adds to learners' plans and progress. Each repair is logged as yours."
+msgstr "Ele pode aplicar as correções que uma versão adiciona aos planos e ao progresso de quem está aprendendo. Cada correção fica registrada como feita por você."
+
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "z06lTS"
+msgid "It can't change course content by itself."
+msgstr "A ferramenta não pode alterar o conteúdo do curso por conta própria."
 
 #. A row on the CLI login page: the CLI stays logged in on that computer until it goes unused for the time at the row's end.
 #: src/app/[lang]/device/cli-login-grant.tsx
@@ -2278,7 +2304,7 @@ msgstr "Para começar agora"
 #: src/app/[lang]/learn/[lessonId]/lesson-ready-alternative.tsx
 msgctxt "P0sSfc"
 msgid "{count, plural, one {Review # idea} other {Review # ideas}}"
-msgstr "{count, plural, one {Revise # ideia} other {Revise # ideias}}"
+msgstr "{count, plural, one {Revisar # ideia} other {Revisar # ideias}}"
 
 #: src/app/[lang]/learn/[lessonId]/lesson-route-frame.tsx
 msgctxt "A6lEGi"
@@ -2300,6 +2326,7 @@ msgctxt "KPgx8T"
 msgid "Your challenge is ready"
 msgstr "Seu desafio está pronto"
 
+#. [start-button] Button to start a lesson or challenge once it is ready.
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -2487,7 +2514,7 @@ msgstr "Gerenciar lembretes"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "DxPDlc"
 msgid "That didn't save. Try again."
-msgstr "Não foi possível salvar. Tente de novo."
+msgstr "Não deu para salvar. Tente de novo."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "Ih9a17"
@@ -2645,7 +2672,7 @@ msgstr "Seu primeiro dia"
 #: src/components/catalog/course-plan-window.tsx
 msgctxt "lM5n28"
 msgid "+ {count, plural, one {# more lesson} other {# more lessons}}"
-msgstr "+ {count, plural, one {mais # aula} other {mais # aulas}}"
+msgstr "{count, plural, one {+ # aula} many {+ # aulas} other {+ # aulas}}"
 
 #. Heading on a course's page: how long the whole course takes to finish.
 #: src/components/catalog/course-plan-window.tsx
@@ -2667,7 +2694,7 @@ msgstr "Estudando {minutes, plural, one {# minuto} other {# minutos}} por dia. S
 #: src/components/catalog/course-progress.tsx
 msgctxt "YdCF9O"
 msgid "Continue your plan"
-msgstr "Continuar meu plano"
+msgstr "Continuar seu plano"
 
 #: src/components/catalog/course-progress.tsx
 msgctxt "mElWfu"
@@ -2708,7 +2735,7 @@ msgstr "Você já começou esta aula. Ela continua de onde você parou."
 #: src/components/catalog/try-lesson.tsx
 msgctxt "iHnKCj"
 msgid "Try a lesson · free · {time}"
-msgstr "Experimente uma aula · grátis · {time}"
+msgstr "Experimente uma aula · grátis · {time}"
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "xUnZ3u"
@@ -2733,7 +2760,7 @@ msgstr "Seu plano precisa de um documento"
 #: src/components/learn/upload-request-client.tsx
 msgctxt "osDDWB"
 msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
-msgstr "Obrigado. A gente está lendo o material, e seu plano será atualizado em alguns minutos."
+msgstr "Valeu! A gente está lendo o documento e seu plano vai ser atualizado em alguns minutos."
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "p4N05H"
@@ -3211,7 +3238,7 @@ msgstr "Antes da hora H"
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.1ooK0d"
 msgid "Every day"
-msgstr "Todo dia"
+msgstr "Todos os dias"
 
 #. A group of features that help you remember what you learned.
 #: src/components/marketing/marketing-names.ts
@@ -3233,7 +3260,7 @@ msgstr "Trilha de navegação"
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.npIkqE"
 msgid "Start free, no account needed."
-msgstr "Comece grátis, sem precisar de uma conta."
+msgstr "Comece grátis, sem precisar de conta."
 
 #: src/components/marketing/marketing-page.tsx
 msgctxt "marketing.AaFZIp"
@@ -5502,10 +5529,11 @@ msgctxt "marketing.sGdfOh"
 msgid "{broken, plural, =0 {# of {count} to win} one {# of {count} to win} other {# of {count} to win}}"
 msgstr "{broken, plural, =0 {# de {count} para vencer} one {# de {count} para vencer} other {# de {count} para vencer}}"
 
+#. [assessment-count] Number of questions in an assessment or practice activity, including questions answered.
 #: src/components/marketing/scenes/challenge-scenes.tsx
 msgctxt "marketing.UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
-msgstr "{count, plural, one {# pergunta} other {# perguntas}}"
+msgstr "{count, plural, one {# questão} other {# questões}}"
 
 #: src/components/marketing/scenes/challenge-scenes.tsx
 msgctxt "marketing.wgbX9o"
@@ -5599,6 +5627,7 @@ msgctxt "marketing.12euM9"
 msgid "Missed yesterday"
 msgstr "Não estudou ontem"
 
+#. [noun] Title or type label for a review activity.
 #: src/components/marketing/scenes/day-scenes.tsx
 msgctxt "marketing.R-J5ox"
 msgid "Review"
@@ -5639,8 +5668,9 @@ msgstr "{count, plural, one {# tópico} other {# tópicos}}"
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.m4QgXr"
 msgid "{days, plural, one {# day left} other {# days left}}"
-msgstr "{days, plural, one {Falta # dia} other {Faltam # dias}}"
+msgstr "{days, plural, one {# dia restante} other {# dias restantes}}"
 
+#. [coverage-label] Label for material covered by studying.
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.cMaydB"
 msgid "Studied"
@@ -5671,6 +5701,7 @@ msgctxt "marketing.g3GlDw"
 msgid "Mistakes notebook"
 msgstr "Caderno de erros"
 
+#. [wrong-answer] An incorrectly answered question in the mistakes notebook timeline.
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.3-2MvO"
 msgid "Missed"
@@ -5681,6 +5712,7 @@ msgctxt "marketing.sCWsHd"
 msgid "Comes back"
 msgstr "Volta"
 
+#. [mistake-status] Status confirming that one mistake has been corrected.
 #: src/components/marketing/scenes/exam-scenes.tsx
 msgctxt "marketing.jzcSPW"
 msgid "Fixed"
@@ -5733,6 +5765,7 @@ msgctxt "marketing.OelCmv"
 msgid "Phrases you can use"
 msgstr "Frases que você pode usar"
 
+#. [call-hints] The control that reveals suggested phrases during a practice call.
 #: src/components/marketing/scenes/language-scenes.tsx
 msgctxt "marketing.SENRqu"
 msgid "Help"
@@ -6008,6 +6041,7 @@ msgctxt "marketing.gTq4jF"
 msgid "Break"
 msgstr "Intervalo"
 
+#. [start-button] The Start button on the example practice exam.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.mOFG3K"
 msgid "Start"
@@ -6040,10 +6074,11 @@ msgctxt "marketing.QfgG-Y"
 msgid "Skip 4 lessons you already know?"
 msgstr "Pular 4 aulas que você já conhece?"
 
+#. [action] Button to practice mistakes saved from a mock exam.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.KV-O0y"
 msgid "Practice"
-msgstr "Prática"
+msgstr "Praticar"
 
 #. {count} is a number of wrong answers saved from a practice exam.
 #: src/components/marketing/scenes/mock-scenes.tsx
@@ -6051,12 +6086,13 @@ msgctxt "marketing.VglbHX"
 msgid "{count} mistakes saved"
 msgstr "{count} erros salvos"
 
+#. [accuracy-rate] The share of answers that were correct.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.yQlMuI"
 msgid "Right answers"
 msgstr "Respostas certas"
 
-#. Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.
+#. [exam-label] Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.
 #: src/components/marketing/scenes/mock-scenes.tsx
 msgctxt "marketing.mockTrendNext"
 msgid "Next"
@@ -6073,6 +6109,7 @@ msgctxt "marketing.n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# aula} other {# aulas}}"
 
+#. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.djZCU5"
 msgid "Skipped"
@@ -6102,7 +6139,7 @@ msgstr "34 aulas"
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.E7pYSQ"
 msgid "{count, plural, one {# more chapter} other {# more chapters}}"
-msgstr "{count, plural, one {# capítulo a mais} other {# capítulos a mais}}"
+msgstr "{count, plural, one {Mais # capítulo} other {Mais # capítulos}}"
 
 #: src/components/marketing/scenes/plan-scenes.tsx
 msgctxt "marketing.qZG-GZ"
@@ -6245,11 +6282,11 @@ msgctxt "marketing.--l7ni"
 msgid "Not quite"
 msgstr "Não é bem isso"
 
-#. Says a missed question went into the mistakes notebook.
+#. [item-status] Says a missed question went into the mistakes notebook.
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.fsB_4p"
 msgid "Saved"
-msgstr "Salva"
+msgstr "Salvo"
 
 #: src/components/marketing/scenes/practice-scenes.tsx
 msgctxt "marketing.AmcmkV"
@@ -6367,6 +6404,7 @@ msgctxt "marketing.rihWTl"
 msgid "Structure"
 msgstr "Estrutura"
 
+#. [speaking-criterion] The use-of-language criterion for an essay, and the heading over its language corrections.
 #: src/components/marketing/scenes/proof-scenes.tsx
 msgctxt "marketing.y1Z3or"
 msgid "Language"
@@ -6591,7 +6629,7 @@ msgstr "O que o Plus oferece a mais"
 #: src/components/pricing/plus-adds.tsx
 msgctxt "QtkJr8"
 msgid "At {minutes, number} minutes a day, {lessons, plural, one {# lesson lasts} other {# lessons last}} {days, plural, =5 {about a week} =10 {about two weeks} one {a day} other {about # days of study}}."
-msgstr "Com {minutes, number} minutos por dia, {lessons, plural, one {# aula rende} other {# aulas rendem}} {days, plural, =5 {cerca de uma semana} =10 {cerca de duas semanas} =1 {um dia} other {cerca de # dias de estudo}}."
+msgstr "Com {minutes, number} minutos por dia, {lessons, plural, =10 {# aulas rendem} =5 {# aulas rendem} one {# aula rende} other {# aulas rendem}} {days, plural, =5 {cerca de uma semana} =10 {cerca de duas semanas} =1 {um dia} other {cerca de # dias de estudo}}."
 
 #: src/components/pricing/plus-adds.tsx
 msgctxt "RYNUZm"
@@ -6612,7 +6650,7 @@ msgstr "Um colega de estudos com IA para quando você precisar de ajuda"
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "K8v_UD"
 msgid "More speaking practice calls"
-msgstr "Mais conversas de prática"
+msgstr "Mais conversas para praticar a fala"
 
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "udRZBr"
@@ -6622,7 +6660,7 @@ msgstr "Um certificado para cada nível que você concluir"
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "CRK05Z"
 msgid "Mock exams, timed like the real one"
-msgstr "Simulados com tempo de prova real"
+msgstr "Simulados com tempo marcado, como na prova de verdade"
 
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "v0Vpb-"
@@ -6736,7 +6774,7 @@ msgstr "Seu próprio material de estudo: {count, plural, one {# arquivo} other {
 #: src/components/pricing/plus-questions.tsx
 msgctxt "jug76X"
 msgid "Speaking practice calls, fewer than with Plus"
-msgstr "Conversas de prática, menos que no Plus"
+msgstr "Prática de conversação, com menos conversas que no Plus"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "vtGEce"
@@ -6824,10 +6862,11 @@ msgctxt "6qTSET"
 msgid "We couldn't start this course."
 msgstr "Não foi possível começar este curso."
 
+#. [session-progress] Number of completed steps out of the total for today’s study session.
 #: src/components/public/day-list.tsx
 msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
-msgstr "{done, plural, =0 {# de {total, number} concluídos} other {# de {total, number} concluídos}}"
+msgstr "{done, plural, =0 {# de {total, number} concluídos} one {# de {total, number} concluído} other {# de {total, number} concluídos}}"
 
 #: src/components/public/goal-example.ts
 msgctxt "IWESF6"
@@ -6875,6 +6914,7 @@ msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Rodapé"
 
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/components/public/public-footer.tsx
 msgctxt "cXBJ7U"
 msgid "Privacy"
@@ -7049,7 +7089,7 @@ msgctxt "dx3nJs"
 msgid "Passed by test"
 msgstr "Aulas dispensadas por teste"
 
-#. A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.
+#. [certificate-workload] A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.
 #: src/lib/certificates/certificate-study-view.ts
 msgctxt "KHL8ap"
 msgid "Study time"

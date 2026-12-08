@@ -59,7 +59,14 @@ function useSegmentFacts() {
     const time = isAlreadyFixed(block) ? undefined : formatDuration(block.estimatedMinutes);
 
     if (state === "done") {
-      return { status: t("Done") };
+      return {
+        status: t({
+          description:
+            "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+          id: "studyItemDone",
+          message: "Done",
+        }),
+      };
     }
 
     if (isGettingReady(block)) {
@@ -171,7 +178,13 @@ export function HeldSegment({ minutes }: { minutes: number }) {
   const formatDuration = useFormatDuration();
   const { asks, title } = useComingLessons();
   const time = formatDuration(minutes);
-  const note = asks ? t("Not ready yet") : t("Getting ready…");
+
+  const note = asks
+    ? t({
+        description: "[upcoming-lessons] Status while upcoming lessons are still being prepared.",
+        message: "Not ready yet",
+      })
+    : t("Getting ready…");
 
   return (
     <Popover>

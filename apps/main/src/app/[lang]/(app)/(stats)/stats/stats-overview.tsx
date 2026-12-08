@@ -107,7 +107,10 @@ async function RightAnswersRow({ score }: { score: ScorePerformance | null }) {
     <StatRow
       href={getMenu("score").url}
       mark={<CircleCheckIcon aria-hidden="true" className="text-success" />}
-      title={t("Right answers")}
+      title={t({
+        description: "[accuracy-rate] The share of answers that were correct.",
+        message: "Right answers",
+      })}
       value={score ? formatMetricPercent({ format, value: score.score }) : DASH}
     >
       <StatRowMeter className="bg-success" share={score ? score.score / PERCENT : null} />

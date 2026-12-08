@@ -35,10 +35,26 @@ function DoneLink({ href, saving }: { href: string; saving: boolean }) {
   const t = useExtracted();
 
   if (saving) {
-    return <PendingMainAction>{t("Done")}</PendingMainAction>;
+    return (
+      <PendingMainAction>
+        {t({
+          description:
+            "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+          message: "Done",
+        })}
+      </PendingMainAction>
+    );
   }
 
-  return <EnterLink href={href}>{t("Done")}</EnterLink>;
+  return (
+    <EnterLink href={href}>
+      {t({
+        description:
+          "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+        message: "Done",
+      })}
+    </EnterLink>
+  );
 }
 
 function QuestionRow({ href, question }: { href: string; question: string }) {

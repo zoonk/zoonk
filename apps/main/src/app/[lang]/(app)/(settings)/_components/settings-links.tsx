@@ -55,7 +55,7 @@ function useSettingsPages({
       "appearance",
       t({
         description:
-          "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.",
+          "[app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.",
         message: "Preferences",
       }),
     ),
@@ -66,14 +66,20 @@ function useSettingsPages({
       "privacy",
       t({
         description:
-          "The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.",
+          "[privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.",
         id: "settingsPrivacy",
         message: "Privacy",
       }),
     ),
   ].filter((item) => item !== false);
 
-  const plan = [toPage("subscription", t("Subscription")), toPage("support", t("Help"))];
+  const plan = [
+    toPage("subscription", t("Subscription")),
+    toPage(
+      "support",
+      t({ description: "[support] The help area for contacting Zoonk.", message: "Help" }),
+    ),
+  ];
 
   return { label: t("Settings"), plan, yours };
 }

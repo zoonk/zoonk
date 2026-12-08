@@ -28,6 +28,7 @@
     <string name="mock_chooser_bar_title">Un simulacro de examen extra</string>
     <string name="mock_chooser_title">Hacer un simulacro</string>
     <string name="mock_chooser_line">Con límite de tiempo, como en el examen real. Verás tu resultado al final.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Empezar</string>
     <string name="mock_chooser_one_subject">Una materia</string>
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->

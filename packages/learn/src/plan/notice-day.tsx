@@ -55,7 +55,11 @@ export function NoSittingWords({
             type="button"
             variant="link"
           >
-            {t("Use {date}", { date: formatDate(date, "sentence") })}
+            {t({
+              description: "[date-button] Button that chooses the suggested exam date.",
+              message: "Use {date}",
+              values: { date: formatDate(date, "sentence") },
+            })}
           </Button>
         </Fragment>
       ))}
@@ -169,7 +173,11 @@ function NoSittingCard({
               size="sm"
               variant="outline"
             >
-              {t("Use {date}", { date: formatDate(date, "sentence") })}
+              {t({
+                description: "[date-button] Button that chooses the suggested exam date.",
+                message: "Use {date}",
+                values: { date: formatDate(date, "sentence") },
+              })}
             </Button>
           ))}
         </NoticeCardActions>

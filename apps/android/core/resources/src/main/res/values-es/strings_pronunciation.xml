@@ -5,7 +5,7 @@
   "pronunciation_continue_studying": "5fe78ecb4ecba333d877535e74ecc6d331765fbc5be616d85c72b5183ebcd4fb",
   "pronunciation_done": "588154963dff89c10ebff6bd4a426d1a8e8363cd0063f62631b8c1fa771bdbb3",
   "pronunciation_hear_again": "588daa804a8acb2f443cc35eace33f2d90de203c0415ca1894807810be685faa",
-  "pronunciation_heard": "8be4101531f5ad3d41c55f49c5a533f8b9ce189efad384829cd39f04e0adb6c4",
+  "pronunciation_heard": "5e3dc59ce178e935eb4b3f6dc06c38b81867797a814ca731585b1db1a687335f",
   "pronunciation_listen": "cefed615e5ab62605620d1c986a01e0e590622a274d37a47978da5eb452edee8",
   "pronunciation_microphone_off": "9db8db3f81df45483a5ecbecc742e5ae53ea439df6341a05b601c46f91f9fa36",
   "pronunciation_microphone_unavailable": "8a505937d3c642ab5acfcfeb7040e864d05f4ac8e410377a09ea78c1cb770968",
@@ -18,16 +18,16 @@
   "pronunciation_position": "285fb76c39758576d0f6e9c43c49c266d938c061aa26e5b6de9e109c8d7ee48c",
   "pronunciation_practice_done": "540608430463115c532f22c633111e20c4976e81bc43333410843938b51e6aca",
   "pronunciation_save_failed": "3035e4493d803e2299d9b569b87a44c489d82584f93890578c37e9411ccfcba6",
-  "pronunciation_save_retry": "977cb605e0eccba037c4e79501a2f53903e6ba16a328e823b59912137b7e67bb",
+  "pronunciation_save_retry": "f1482edd8b22f39e4119559edb9df8ab927e3243745ca4f21f5a18dadd8ac328",
   "pronunciation_say_the_sentence": "6bee3b0be45c36f34322d1644ca628fddb03f54a687709aafd850aaa230bca75",
   "pronunciation_see_how": "59396c2ce2bbb841b0f784234a4a33174fdad2a918c22303c9dcb5e464c38c57",
   "pronunciation_skip": "3242f7af2f46911dc8934df24c6eccdba7ca22f3ca5e56b27abe964de6174f9a",
-  "pronunciation_title": "ed8805b8c8f6f3eda8d65372377a4459839473628c5e0cc7000b1b3063969cae",
-  "pronunciation_try_again": "d3cde5af43d8ba8fc9cb1135a61aa8278d821f81d6db8654a7f8dfb5ae1931b4"
+  "pronunciation_title": "ddf23b0e26b6b014cd1df62a0e7951287ecdf6bd7f1beb5318a51d7b76e19a9b",
+  "pronunciation_try_again": "de9140388a737ef80aeb1e77f0eebaf9f86620d558d0d93d3b088e1e93e98ad3"
 }
 -->
 <resources>
-    <string name="pronunciation_title">Dilo de nuevo</string>
+    <string name="pronunciation_title">Dilo otra vez</string>
     <string name="pronunciation_position">Oración %1$s de %2$s</string>
     <string name="pronunciation_listen">Escuchar</string>
     <string name="pronunciation_hear_again">Volver a escuchar la oración</string>
@@ -37,15 +37,15 @@
     <string name="pronunciation_microphone_unavailable">No podemos usar tu micrófono, así que salta esta oración.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">Di la oración después de “Habla ahora”</string>
-    <string name="pronunciation_heard">Escuchamos “%1$s”</string>
+    <string name="pronunciation_heard">Oímos “%1$s”</string>
     <string name="pronunciation_no_speech">No pudimos escuchar la oración completa. Inténtalo de nuevo.</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
-    <string name="pronunciation_try_again">Volver a intentar</string>
+    <string name="pronunciation_try_again">Reintentar</string>
     <string name="pronunciation_continue">Continuar</string>
     <string name="pronunciation_see_how">Ver resultado</string>
     <string name="pronunciation_save_failed">No se pudo guardar. Conservamos tus respuestas.</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
-    <string name="pronunciation_save_retry">Volver a intentar</string>
+    <string name="pronunciation_save_retry">Reintentar</string>
     <string name="pronunciation_no_words">Hoy no hay palabras para repasar</string>
     <string name="pronunciation_no_words_detail">Aquí vuelven las palabras que te costó pronunciar.</string>
     <!-- Under the date the words the learner found hard to say come back to the Say it again practice: how many come back that day (%1$d). -->
@@ -57,5 +57,6 @@
     <string name="pronunciation_nothing_today">Nada que repetir hoy.</string>
     <string name="pronunciation_continue_studying">Seguir estudiando</string>
     <string name="pronunciation_practice_done">Práctica completada</string>
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">Listo</string>
 </resources>

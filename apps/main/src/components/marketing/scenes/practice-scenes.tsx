@@ -73,7 +73,7 @@ export async function SavedMiss() {
           <span className="text-muted-foreground ms-auto flex items-center gap-1.5 text-xs font-medium">
             <NotebookPenIcon aria-hidden="true" className="size-3.5" />
             {t({
-              description: "Says a missed question went into the mistakes notebook.",
+              description: "[item-status] Says a missed question went into the mistakes notebook.",
               message: "Saved",
             })}
           </span>

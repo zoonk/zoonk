@@ -7,7 +7,7 @@
   "memory_category_learning": "8876e752aa6790d90fe093b535f810f3a4f8255f7917de1e72e8bcb1543121d2",
   "memory_category_preferences": "c578228e900689045a3d29d7aa3900bb19f7d7f0d0b63200ef183e8d76421a39",
   "memory_category_routine": "e4c7fa92d463f10268524f86a43bfb2f480eb4b7f289c65d621c484ce0d622e2",
-  "memory_change_undone": "5899a7872b7d47713a4c0757434e34373bf71a79a7537de4c700747ce6bb19d9",
+  "memory_change_undone": "74452c24007b1da26add2951d72be1a85f400afb2f6684fb0d133b73bcc9553d",
   "memory_delete": "364d76d54430196d45167d5a794447277899b58b751abc439e60c7fe1d245df8",
   "memory_description": "c2940877e91e9d999021716e7d0583cbf7d222a381bc5b940d41c48edf9b5535",
   "memory_edit": "0126f8657f26e6b919727f2abb3d6b35de9d2dd5f0973bce96daab897040bfe9",
@@ -17,7 +17,7 @@
   "memory_empty": "304e052af00e14777e45d17d7eb059ad05f0852ad6d4b5f4fb5c1beebfc2acc9",
   "memory_fact_options": "151bcc4e145753a25df65ab4f2a7ff445fe76420adef28447d168b5031357522",
   "memory_fact_source": "e4323f46e985fed5a7f0fd16d203ba9757f17aed2e994e7c00d8ee067a06e0fc",
-  "memory_save_failed": "99a1073fb7ba091f3da4bb81ca750b6503ac00bdcfcde306e7d199ceb844bbb4",
+  "memory_save_failed": "e0c18bdb1dd04948d572d76235861df28539ea1b2c89d5076626b9f0d2b04372",
   "memory_sensitive_note": "f0069f219ae40eb86bcbf6ffdd08c4317933b6f2e383e96aa8bb5abc64102855",
   "memory_source_call": "14c3ec4ee9aefd5ebe06a7cd70066bc72cfa95ed9f2bdc676213c4d99a5b20a0",
   "memory_source_chat": "7b586a4292b3760e79edf6c0f7f0c6e11eca318eb1cda4349037dbd0e20ddea1",
@@ -37,13 +37,14 @@
     <string name="memory_description">O que o Zoonk lembra para te dar exemplos e planos que combinam com a sua vida.</string>
     <string name="memory_use">Usar memória</string>
     <string name="memory_empty">Nada por enquanto. O que você conta aparece aqui conforme você estuda e conversa.</string>
-    <string name="memory_save_failed">Não foi possível salvar. Tente de novo.</string>
+    <string name="memory_save_failed">Não deu para salvar. Tente de novo.</string>
     <string name="memory_category_goals">Objetivos</string>
     <!-- A category of what Zoonk remembers about the learner: their studies, job, school year and the languages they speak. -->
     <string name="memory_category_background">Estudos e trabalho</string>
     <string name="memory_category_routine">Rotina</string>
+    <!-- [memory-category] The category of memories about the learner's preferences. -->
     <string name="memory_category_preferences">Preferências</string>
-    <!-- A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
+    <!-- [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak. -->
     <string name="memory_category_learning">Aprendizado</string>
     <string name="memory_category_context">Contexto</string>
     <string name="memory_source_noticed">Percebido pela sua atividade</string>
@@ -70,7 +71,7 @@
         <item quantity="other">e mais %d alterações</item>
     </plurals>
     <string name="memory_undo">Desfazer</string>
-    <string name="memory_change_undone">Alteração desfeita</string>
+    <string name="memory_change_undone">Mudança desfeita</string>
     <string name="memory_undo_failed">Não foi possível desfazer. A informação mudou desde então.</string>
     <string name="memory_undo_retry">Não foi possível desfazer. Tente de novo.</string>
     <!-- What memory does while it's on; the placeholder is the learner's buddy name, Zu unless they renamed it. -->

@@ -27,15 +27,6 @@ describe(parseInvocation, () => {
     });
   });
 
-  it("requests repair authority only on an explicit login", () => {
-    expect(parseInvocation(["login"]).command).toStrictEqual({ name: "login" });
-
-    expect(parseInvocation(["login", "--repair"]).command).toStrictEqual({
-      name: "login",
-      repair: true,
-    });
-  });
-
   it("previews an exam goal repair by default and sends one answer", () => {
     expect(sentRequest(["staff", "repair-exam-goal", "goal-1", "--country", "ca"])).toStrictEqual({
       body: { apply: false, country: "CA", goalId: "goal-1" },

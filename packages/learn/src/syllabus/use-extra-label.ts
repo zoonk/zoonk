@@ -16,5 +16,9 @@ export function useExtraLabel() {
             "{document, select, notice {Not in the official guide} other {Not in the official guide}}",
           values: { document },
         })
-      : t("Optional");
+      : t({
+          description:
+            "[plan-label] Marks a tool or study material as optional in the learning plan.",
+          message: "Optional",
+        });
 }

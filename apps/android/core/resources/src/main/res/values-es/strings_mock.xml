@@ -6,7 +6,7 @@
   "mock_answered_count": "5e155fe8e72c049bda600a93ff6c8e43dd353770cc30cf18443d236486d3e03a",
   "mock_answers_saved": "bb0e0cdf79cbfec0a0b67167eed794bb123f4ecb9d06c8982b4c83b2f4b8c4b5",
   "mock_break": "e54a73a775856c57c4488b05d4da6e7053b80fe5ef7a9f753007f61246344dcb",
-  "mock_break_detail": "d5d3bdbb2d58e9cadefa16ba615870a7be29c90a364a66023a943eb7b54a341f",
+  "mock_break_detail": "1606388a64f7cacb3434d0bbc672dc6a7bc5ded37c8f603ba22c2114009bdc61",
   "mock_break_time_left": "37c4adf6f41cc8b6762d53515415f239765e7982a697c2a26b97e7aeb437f12b",
   "mock_cell_answered": "cc64f077487484589ba1200b9d81c35a1514bb13f8353678d92a5b47d95984f5",
   "mock_cell_unsure": "5b312c911096770b9436ccaf6b0f122a90eadb80a52cbe4fe6944e50dec415d3",
@@ -34,8 +34,8 @@
   "mock_left_blank_only": "b3da440c4fcf5b0bfb286f8bec155096956cee46fe1ef978e4f75946a08dc50f",
   "mock_left_unsure": "51bb71cee1d0d915682de42cd7a91f18a7c2e54a0ec52b9823a60ca3d88e1a3e",
   "mock_left_unsure_only": "4f5310c741ec80cc2b050fce6fd4afafd503235a8457082c8b59a2f1ed7578cb",
-  "mock_moves_forward": "228d40cdf798ce4ab7eb122c943bc11e07bcf30f7a5e58929fb791bde23ef6b2",
-  "mock_moves_forward_must": "1fddb15a6974484ee502f72e6d10eefdd7fc3f338528c652d1b464b59a04dc42",
+  "mock_moves_forward": "72e21b4be97d76963bcd1dc7fab64af40638f252ceb545d5278b7a894507fdeb",
+  "mock_moves_forward_must": "a73f120bb59b2c74971b6922b642295d93884d19cee33b573fc10042ea739f15",
   "mock_moves_must": "3199eecea202ff9d33e6e9435a2a0937496880b3602e8b4c08267e86a978dbcc",
   "mock_moves_review_any": "a70ed00ce56907341a1ff2b1541a1de7e9a11a782fd458014d0715fb11095344",
   "mock_moves_review_changes": "0adf2848b2bfd454de27a88e88393be790d9a4b1d642ba9863b6159136dcb695",
@@ -69,9 +69,9 @@
   "mock_sheet": "794a9804454c754b027bc1b4dcebb86cf2f4edd78712043c25ae52bfab3b0019",
   "mock_speaking": "35ca252f160e36945b501d0afa3d986521573e986db6f66007e51e3eab8de570",
   "mock_speaking_all_done": "ed1d8e3287eca9b66958680b4cbebaa582c8fa7baca6179bf34758fb4ad206e4",
-  "mock_speaking_done": "8712829870b14f28b839853d552f23686505edc7099623d022e853a694888736",
+  "mock_speaking_done": "9f647a4fd963c482fd6b9fb4f1cf111f5700e87aeffb594d0afa7cb74028e3b6",
   "mock_speaking_hand_in_done": "ab98b7cc403c4de4cd08063f5cff84831495e31770b08bb3ea0b082bf99b1af0",
-  "mock_speaking_hand_in_left": "b7fa9a6e49c93a15fe1604a165a2d11882c591e33ace3bf371e18ecb13d70791",
+  "mock_speaking_hand_in_left": "8fb63b63c75e6b5243ee0c4d700c6028c8a006f54ddc19eda315fcde917e77f7",
   "mock_speaking_intro": "12b29d0d71643269e52a7da5e4254ef769254e6ecb2d628d733dafcfacebd90d",
   "mock_speaking_left": "176d6f0a49278f33d4fd54bb0960526c4800429d09c71f0769924a24b58cc659",
   "mock_speaking_paper_opens": "e966c3760578415c5d1545409a09686d616981f546fdca711f1ac4a99a27ffa0",
@@ -87,9 +87,9 @@
   "mock_speaking_writing_paper_phase": "46ec3cf13787cba79e2a8db869a446ea900857810f62a8aa727cb583b0f0f61e",
   "mock_start_now": "ce4dcb4f28a4cd4ab9cd4f22b24b0e45376a211a4adc8e32bb82e135c00ebaa2",
   "mock_step_failed": "c4f52911ede83ad142941a34feff27f49383e728d622f4ae68c5fa851437cab8",
-  "mock_step_failed_saved": "fe9d5593baa0d080ab54165163c94c7bf200b4939667996e50990ac9d4a3a1fe",
-  "mock_step_slow": "cb77162165981c1e111ca3be66a1a60e27d80979d8eafe6f460a4136e4c73bd7",
-  "mock_take": "14d41efe1289ea3168bee573fe3896d1e0a60c2459e366eae42ee251995d51e9",
+  "mock_step_failed_saved": "12ba081dc8c5f81e6f13589868bca4dfe70f87402749cdba93735a9f011cfac6",
+  "mock_step_slow": "8adfae3780ea0375fd9ef3e94263fb0a6abeb61bdab182830ceeeaee8c068c00",
+  "mock_take": "0087ffada833d2f7cbee588af7817b36a5753d2a70f3e93a7a20deb67a7eeed6",
   "mock_take_another": "58be408532fe343ecae29f8201687e3f8644e608b83d1578b0ff8a03f7ddc42f",
   "mock_take_exam": "6d3d541c6cafeacdb4f71e71a11494f9bca014fecc43bec8059d137b0a47e8ff",
   "mock_take_extra": "072b7282784b65895f31677556820fb7107fe8fdd415a3cc54a7a5b730c2d49f",
@@ -97,11 +97,11 @@
   "mock_time_left_label": "59d57109af0acb34a2310e57321e15bfeb3c0f30a3ecd164d334d765f7e227b3",
   "mock_time_left_question": "86cb6613dad0b60479087e0bb09ebe65402cad1066e7ed2a80edae1d1cc23406",
   "mock_time_up": "ac22a1e79a6fe69b0075cd2eb86d78304f88078a3aaca44de52550abd43dd538",
-  "mock_title": "811cc41a300f06c962f0e20bf4c1b3232c9b9ea2ba8ac20e77e043cc611ead0e",
-  "mock_try_again": "b70a6aef3a42a89ad6e99d65be9af4df03c1e7dc53badbdb958507a517a1a39e",
+  "mock_title": "c3b5a3b2efd5940f7fe6c5676e97ed9fe979e251d0fc29762aec5d775f14f985",
+  "mock_try_again": "f1f0e0b5e000df0d62d70e833a97db0d1e9e36bd2c3fc1c2fd80f48f4d8817f5",
   "mock_unsure_count": "95870ab02a2daa56dd600a6eaf115f190cc85b78d8ab37290210cc122b410893",
   "mock_words": "eb553ea24edc73926f9077a568fc91bd79dbdc7fba73368ff845152ab1feb5e9",
-  "mock_writing_done": "55a90e4865f383268b410dad35bc51f5e4a1ccb3b2de6410d3ffd17d46fb0250",
+  "mock_writing_done": "1dad25ee4dc9fc1ce1280175384f5a332b4fd9fb45e4cb10cdc2ee99a55edfb1",
   "mock_writing_listening": "080509d609b2fb4eac8aac3edf67938c7c256c4ba481d21d017654b6078f46cd",
   "mock_writing_questions": "5426b08075197ec4a1e7462ffae8c100aea60bc5c1cfbcca51699d7c047b9573",
   "mock_writing_texts": "1834de8bc2a59184475f5d928e95241ef82c8b7e8ad7ffd2dca5e1587d1f5720",
@@ -114,7 +114,7 @@
 }
 -->
 <resources>
-    <string name="mock_title">Simulacro %1$d</string>
+    <string name="mock_title">Simulacro de examen %1$d</string>
     <!-- A scheduled mock's start time, before it opens: "Opens 1:30 PM". -->
     <string name="mock_opens_at">Se abre %1$s</string>
     <!-- A scheduled mock that is as long as the real exam. -->
@@ -139,7 +139,7 @@
     </plurals>
     <!-- Two facts about a mock, such as its date and what it covered: "Oct 28 · Mathematics". -->
     <string name="mock_row_detail">%1$s · %2$s</string>
-    <string name="mock_take">Nuevo simulacro de examen</string>
+    <string name="mock_take">Nuevo simulacro</string>
     <string name="mock_take_exam">Hacer un simulacro</string>
     <!-- Opens the mock exam chooser, from the exam page, when the plan already has a mock exam coming. -->
     <string name="mock_take_extra">Hacer un simulacro extra</string>
@@ -168,6 +168,7 @@
     <!-- Shown once beside the mock_not_sure button, the first time the learner turns it on. -->
     <string name="mock_not_sure_tip">Vuelve a comprobarla antes de entregar. El resultado muestra cómo te fue con estas respuestas.</string>
     <string name="mock_not_sure_tip_forward_only">Tu resultado muestra cómo te fue en estas respuestas.</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
     <string name="mock_next">Siguiente</string>
     <string name="mock_hand_in_section">Entregar sección</string>
     <string name="mock_moves_review_any">Revisión: puedes volver a cualquier pregunta.</string>
@@ -177,8 +178,8 @@
         <item quantity="many">Revisión: puedes cambiar %d respuestas más.</item>
         <item quantity="other">Revisión: puedes cambiar %d respuestas más.</item>
     </plurals>
-    <string name="mock_moves_forward_must">Responde cada pregunta para avanzar. No puedes volver a ella.</string>
-    <string name="mock_moves_forward">No puedes volver a una pregunta después de avanzar.</string>
+    <string name="mock_moves_forward_must">Responde cada pregunta para avanzar. No podrás volver a ella.</string>
+    <string name="mock_moves_forward">No puedes volver a una pregunta después de pasar a la siguiente.</string>
     <string name="mock_moves_must">Responde cada pregunta para avanzar.</string>
     <string name="mock_hand_in_mock_title">¿Entregar el simulacro?</string>
     <string name="mock_hand_in_section_title">¿Entregar esta sección?</string>
@@ -234,6 +235,7 @@
         <item quantity="many">%d con dudas</item>
         <item quantity="other">%d con dudas</item>
     </plurals>
+    <!-- [question-label] Names the questions in an activity, answer sheet, or usage allowance. -->
     <string name="mock_questions">Preguntas</string>
     <!-- A cell on the answer sheet, for screen readers: "Question 12". -->
     <string name="mock_question_number">Pregunta %1$d</string>
@@ -246,12 +248,12 @@
     <string name="mock_handed_in">Entregada</string>
     <string name="mock_section_answered_of">%1$s de %2$s</string>
     <string name="mock_save_retry">Vuelve a intentarlo antes de continuar</string>
-    <string name="mock_try_again">Intentar de nuevo</string>
+    <string name="mock_try_again">Reintentar</string>
     <!-- During a mock exam: one of the learner's answers couldn't be saved. -->
     <string name="mock_answer_not_saved">No se guardó una respuesta.</string>
-    <string name="mock_step_failed_saved">No se pudo completar. Tus respuestas están guardadas. Inténtalo de nuevo en un momento.</string>
+    <string name="mock_step_failed_saved">No se pudo completar. Tus respuestas están guardadas. Vuelve a intentarlo en un momento.</string>
     <string name="mock_step_failed">No se pudo completar. Inténtalo de nuevo en un momento.</string>
-    <string name="mock_step_slow">Aún estamos procesando la entrega. Está tardando más de lo habitual.</string>
+    <string name="mock_step_slow">Aún se está enviando. Está tardando más de lo habitual.</string>
     <string name="mock_handed_in_title">Simulacro entregado</string>
     <string name="mock_see_result">Ver resultado</string>
     <string name="mock_continue_section">Continuar</string>
@@ -259,7 +261,7 @@
     <string name="mock_answers_saved">Tus respuestas están guardadas.</string>
     <string name="mock_break">Descanso</string>
     <string name="mock_break_time_left">Tiempo de descanso restante</string>
-    <string name="mock_break_detail">La siguiente sección empieza automáticamente cuando termina el descanso.</string>
+    <string name="mock_break_detail">La siguiente sección empieza automáticamente al terminar el descanso.</string>
     <!-- %1$s is the next section's name, such as Mathematics. -->
     <string name="mock_next_named">Siguiente: %1$s</string>
     <string name="mock_next_section">Siguiente sección</string>
@@ -274,6 +276,7 @@
     </plurals>
     <string name="mock_speaking">Expresión oral</string>
     <string name="mock_speaking_intro">Cada tarea es una llamada en vivo con un examinador, como en el examen: una IA ocupa el lugar de esa persona.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start">Empezar</string>
     <string name="mock_speaking_paper_opens">Tu prueba de expresión oral se abrirá en cuanto esté lista.</string>
     <string name="mock_speaking_writing_paper">Preparando tu prueba de expresión oral</string>
@@ -287,14 +290,15 @@
     <string name="mock_speaking_all_done">Completaste todas las tareas. Entrega esta sección para seguir.</string>
     <!-- %2$s is how long the task lasts, such as "4–5 min". -->
     <string name="mock_speaking_task">Tarea %1$d · %2$s</string>
-    <!-- Status beside a speaking task the learner has finished. -->
-    <string name="mock_speaking_done">Completada</string>
+    <!-- [completion-status] Status beside a speaking task the learner has finished. -->
+    <string name="mock_speaking_done">Completado</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_speaking_start_task">Empezar</string>
     <string name="mock_speaking_start_task_number">Iniciar la tarea %1$d</string>
     <plurals name="mock_speaking_hand_in_left">
-        <item quantity="one">Queda %d tarea sin terminar, así que esta prueba no tendrá un puntaje estimado. Después, no podrás hacer esa tarea en este simulacro.</item>
-        <item quantity="many">Quedan %d tareas sin terminar, así que esta prueba no tendrá un puntaje estimado. Después, no podrás hacer esas tareas en este simulacro.</item>
-        <item quantity="other">Quedan %d tareas sin terminar, así que esta prueba no tendrá un puntaje estimado. Después, no podrás hacer esas tareas en este simulacro.</item>
+        <item quantity="one">Queda %d tarea sin terminar, así que esta parte no tendrá un puntaje estimado. Después, no podrás completarla en este simulacro.</item>
+        <item quantity="many">Quedan %d tareas sin terminar, así que esta parte no tendrá un puntaje estimado. Después, no podrás completarlas en este simulacro.</item>
+        <item quantity="other">Quedan %d tareas sin terminar, así que esta parte no tendrá un puntaje estimado. Después, no podrás completarlas en este simulacro.</item>
     </plurals>
     <string name="mock_speaking_hand_in_done">Completaste todas las tareas. Después de esto, no podrás repetirlas en este simulacro.</string>
     <string name="mock_keep_going">Seguir</string>
@@ -309,5 +313,6 @@
     <string name="mock_writing_questions">Preparando las preguntas</string>
     <string name="mock_writing_listening">Grabando la sección de Escucha</string>
     <string name="mock_writing_time_left">Quedan aproximadamente %1$s</string>
-    <string name="mock_writing_done">Listo</string>
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
+    <string name="mock_writing_done">Completado</string>
 </resources>

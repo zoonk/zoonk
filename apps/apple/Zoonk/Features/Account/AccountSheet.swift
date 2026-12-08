@@ -398,7 +398,7 @@ private struct SettingsHubView: View {
             LocalizedStringResource(
               "Preferences", table: "Account",
               comment:
-                "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”."
+                "[app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”."
             )
           ) {
             RowSymbol("slider.horizontal.3")
@@ -454,7 +454,8 @@ private struct SettingsHubView: View {
         AccountSectionLink(destination: .privacy, sectionOpen: sectionOpen) {
           ListRow(
             LocalizedStringResource(
-              "Privacy", table: "Settings", comment: "Settings row for the Privacy page")
+              "Privacy", table: "Settings",
+              comment: "[privacy-settings] Settings row for the Privacy page")
           ) {
             RowSymbol("shield")
           } trailing: {
@@ -473,7 +474,7 @@ private struct SettingsHubView: View {
           ListRow(
             LocalizedStringResource(
               "Help", table: "Account",
-              comment: "Settings row that opens the form to write to Zoonk")
+              comment: "[support] Settings row that opens the form to write to Zoonk")
           ) {
             RowSymbol("lifepreserver")
           } trailing: {

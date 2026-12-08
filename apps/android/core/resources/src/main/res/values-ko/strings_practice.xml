@@ -1,59 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "practice_already_answered": "4362b9ff579957e8eff5748053f24f439607f00e56b27a3a42906c9014015f7e",
+  "practice_already_answered": "d116cac4763026efdf95d47fb045c15b2a04a288e799d22c61ab70cebae92ebf",
   "practice_check": "ab739b6c916697277f454e70fd17c227b5158fc350ce607233a647568de1a8ea",
   "practice_continue": "da13e3dd6965d849db62bd46de1099218078a3364683e7b3f26db8abac2fb254",
-  "practice_count": "9e376a9fd0884accd62b84681dbaf5752cd99011596b1f56d0e00e34a95895a1",
+  "practice_count": "1cb11f09c6d3e5240895ddae539b2b459136de1dd519cb981638ae6d578b45e5",
   "practice_done_review": "2e8e0b4e3c4cf93cdf235d5d1f0253bc434c55061adfe6143de659b0db7d5643",
   "practice_done_title": "80df0ae8f09401766c8f07b9646c525134e07a99a168e58afdb085f074052139",
-  "practice_finish": "b9455b5490d23b44690010edbf8f5a59193492573ca744253ad20ff3ef80113d",
-  "practice_finish_now": "4fc794e90e80447577fc7b22ad0d78cccd069a9e76caaa0f58cb5c6d20b610e2",
+  "practice_finish": "47cce149e769cf79b1fd260c8244a8c2164794f8a35ef26caddce0191fb1882f",
+  "practice_finish_now": "5a6caafcc449bb4f8e6320f3b770080cc18c720a3a7e37fce962e458df6a1036",
   "practice_finish_ready_detail": "0db249bb4ecb665c3f73f003aba3049f4551adabfd7146febccbd9794acf696f",
   "practice_finish_ready_title": "32f62ca1b09b7f1d626a7e57e26f78138723a60dd0e25428bc9918756c89d025",
   "practice_leave_saved": "39bea6ba6310753029b4a228caf2cb1bcf90fb7280fca78dea42fbf6fe0019af",
   "practice_net": "f412c31a996c2eec12cbd150097514487e9fc90d06f618499d8d7367935310f5",
-  "practice_net_hint": "9dea4c9bb8dd68b9f45b72302bdbc549f97744de6f59f0641dbdafd0225fad05",
-  "practice_net_right": "6b962b6d5229ed4513b07243a68faf5666e594a835fe441bc44d8a0843ccc54b",
+  "practice_net_hint": "7a76d4a5e6eab6d34924f1a84cea5f132bad154b1dabddb8d40e1fff400f3eaa",
+  "practice_net_right": "eef627e6ddb3620f093357d617a6ccc13aef99a95195c878108c655fbe84362e",
   "practice_net_tally": "66732a0b7a12322ee2ff9fa204c0c15392b517c17600bf1bd0d3000471fbddb1",
-  "practice_net_wrong": "355ad1ffd5f1217667ce64b1914f4aaacaff13ead53f83463966af9e58e09deb",
+  "practice_net_wrong": "0200c37033d82998dec3fe2a6c0a1bcac9d42755cbca5316aaa2d3bfe6027752",
   "practice_next": "5f03a455487d7af03dc5a112100cf4e94170bfdcceb230cb932f339b9bf56cd7",
   "practice_progress": "ec4a6c86d92a50fe9723f08d798007031c4708aa73b8de760a1c9cc06d187b89",
   "practice_save_error": "ef24919fed92ca180d002b565fa932de3f76cdd927edf1a7c25e2ee4a0f7aa78",
   "practice_save_error_repeat": "1b912e22001918f2f308c8b8fbae2ec9aa65940cc8c451f2ce7864d935e99e36",
   "practice_try_again": "abb96c63f3a375c87ae792cbf0fa3c24501d2a9a52cc32fbfcb0eea6fca316bf",
   "practice_undo": "93d9b3087ddab858838ce6a74c93aee37bed4870503408dd8f97c91ed82666bc",
-  "practice_undo_failed": "40832f0839175f6c2e39e5253c16ed74a3aa948125ecb6eeab5db560165bc430"
+  "practice_undo_failed": "75ba102bd9d81695aecf3e189acd9d851551a328b5726f32161ea15a533a8b38"
 }
 -->
 <resources>
     <string name="practice_progress">%1$d번 문제 (총 %2$d문제)</string>
     <string name="practice_check">확인</string>
     <string name="practice_continue">계속하기</string>
-    <string name="practice_finish">마치기</string>
+    <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
+    <string name="practice_finish">완료</string>
     <string name="practice_leave_saved">나가기. 답한 내용은 저장되어 있어요.</string>
+    <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">다음</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->
-    <string name="practice_finish_now">이 답으로 제출하기</string>
+    <string name="practice_finish_now">지금까지 답한 내용으로 끝내기</string>
     <string name="practice_undo">실행 취소</string>
-    <string name="practice_undo_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
-    <string name="practice_count">%1$d / %2$d</string>
+    <string name="practice_undo_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
+    <string name="practice_count">%1$d/%2$d</string>
     <string name="practice_try_again">다시 시도</string>
     <string name="practice_finish_ready_title">더 답할 문제가 없어요</string>
     <string name="practice_finish_ready_detail">마치고 결과를 확인해 보세요.</string>
-    <string name="practice_already_answered">이미 이 문제에 답했어요.</string>
+    <string name="practice_already_answered">이미 답한 문제예요.</string>
     <string name="practice_save_error">전송하지 못했어요. 답은 그대로 남아 있어요.</string>
     <string name="practice_save_error_repeat">이번에도 전송하지 못했어요. 나중에 다시 와도 돼요.</string>
     <plurals name="practice_net_right">
-        <item quantity="other">%d문제 정답</item>
+        <item quantity="other">정답 %d개</item>
     </plurals>
     <plurals name="practice_net_wrong">
-        <item quantity="other">%d문제 오답</item>
+        <item quantity="other">오답 %d개</item>
     </plurals>
     <string name="practice_net">순점수 %1$d</string>
     <!-- The block's score so far: right (%1$s), wrong (%2$s) and net (%3$s). -->
     <string name="practice_net_tally">%1$s · %2$s · %3$s</string>
-    <string name="practice_net_hint">하나 틀리면 정답 하나가 차감돼요. 확신이 없나요? 답을 비워 두세요.</string>
+    <string name="practice_net_hint">오답 하나당 정답 하나의 점수가 깎여요. 확신이 없나요? 빈칸으로 남겨 두세요.</string>
     <string name="practice_done_title">연습 완료</string>
     <string name="practice_done_review">복습 완료</string>
 </resources>

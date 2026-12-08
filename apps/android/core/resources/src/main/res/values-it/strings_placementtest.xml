@@ -3,7 +3,7 @@
 {
   "placementtest_about": "33a3f038bd0b92a5645386a7a7eb23055ee2c87f7b0d78972c8f48a7f695da2f",
   "placementtest_choose_description": "4a8fce2d8b9045471712ed3c83c8004d6427c6cffe9056695657415753711cc9",
-  "placementtest_done": "bb8db314e2fa91a25d8b39a4eb149141daf53a8e2088b9608a67e06564acbafe",
+  "placementtest_done": "24a52967b14bfbbb2dc071ec399cd4d3783646bcb7b2906f3a6f73b41536c6c5",
   "placementtest_finish_later": "dcbfd24f3237e911c58917fb029f219e8addf9553f5584af9d81850da7fc107a",
   "placementtest_first_lesson": "5609aed3c9bdf4ea5027f7d135b4d09c378e853646b728f65ba65ca3e9c9b3c5",
   "placementtest_keeps_adjusting": "2f0c65956c97150e3480b7c33208761b3791781013408620a145a03642975c28",
@@ -55,10 +55,12 @@
     <string name="placementtest_listening_range">Ascolto %1$s</string>
     <string name="placementtest_start_title">Salta ciò che sai già</string>
     <string name="placementtest_choose_description">Un test individua le lezioni che puoi saltare.</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="placementtest_about">Circa %1$s</string>
     <!-- A short test of one language level, such as “Test out of B2”. -->
     <string name="placementtest_test_out">Fai il test di %1$s</string>
     <string name="placementtest_test_out_description">Salta %1$s se lo conosci già</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Inizia</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_one">La conosci già. Resta nei tuoi ripassi.</string>
@@ -66,7 +68,8 @@
     <string name="placementtest_known_other">Le conosci già. Restano nei tuoi ripassi.</string>
     <string name="placementtest_retake_tomorrow">Oggi hai annullato queste lezioni. Rispondi di nuovo domani per saltarle.</string>
     <string name="placementtest_up_next">A seguire</string>
-    <string name="placementtest_done">Fatto</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
+    <string name="placementtest_done">Fine</string>
     <string name="placementtest_not_now">Non ora</string>
     <string name="placementtest_your_level">Il tuo livello di %1$s</string>
     <string name="placementtest_keeps_adjusting">Le tue lezioni si adattano man mano che rispondi.</string>

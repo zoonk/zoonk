@@ -1,4 +1,4 @@
-import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
+import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { GOAL_BREADTHS } from "@zoonk/core/goals/goal-breadth";
@@ -6,6 +6,7 @@ import { repairGoalBreadth } from "@zoonk/core/staff/repair-goal-breadth";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { repairScopeRequired } from "../_utils/response";
 
 const inputSchema = z.strictObject({
   apply: z.boolean().default(false),
@@ -22,11 +23,7 @@ async function repairBreadth(request: Request) {
   }
 
   if (result.status === "missingScope" && input.apply) {
-    return createErrorResponse({
-      code: "REPAIR_SCOPE_REQUIRED",
-      message: "Log in with pnpm zoonk login --repair to apply repairs.",
-      status: httpStatus.forbidden,
-    });
+    return repairScopeRequired();
   }
 
   if (result.status === "missingScope" || result.status === "forbidden") {

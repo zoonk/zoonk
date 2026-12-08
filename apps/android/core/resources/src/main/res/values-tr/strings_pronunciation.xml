@@ -3,9 +3,9 @@
 {
   "pronunciation_continue": "8dd5f087670b30801618d8224a5f64ea11ad4675843051882d66cdf5c94be897",
   "pronunciation_continue_studying": "b6e542b4764f6a24c6a5bf63dd236e89afbe4569f63650a833296312bcada8db",
-  "pronunciation_done": "c19eb334b00f421ec7cc7ddc5ca3b78b2bd8d976cc7fca3bae9f571108475d34",
+  "pronunciation_done": "5227b650e8fcf92e9c0218364aa8040be3db47ca8a0bf6301b932544fe96aa57",
   "pronunciation_hear_again": "289d8d1ece0270b9153dcf373b3ec9fb6c3722f62ccb7a4e4cdf625a7d0ad6a3",
-  "pronunciation_heard": "57f2dc9c37d313fb58464fb0c3f9b473ec265e8910bca0c55a2ffbf095cda211",
+  "pronunciation_heard": "d5a96ceef2a9a907d288e2c14b53d6c7b31d9c1dac9157a9d5ed88832d657455",
   "pronunciation_listen": "76ac75c032492fa7783783865e222450324c2d02fb6203521896c51b8b1980b8",
   "pronunciation_microphone_off": "e6b20e483c462244798bf7d93eff000e9f4a17d89dcdabe42ba93c905ae7c849",
   "pronunciation_microphone_unavailable": "2a0819effb7a875a0f6d6d0999fec69fdb025c3ed18b19bc831201768a6a2320",
@@ -37,7 +37,7 @@
     <string name="pronunciation_microphone_unavailable">Mikrofonunu kullanamıyoruz, bu yüzden bu cümleyi atla.</string>
     <!-- Before recording a sentence. “Speak now” must match the cue shown when the microphone is on. -->
     <string name="pronunciation_say_the_sentence">“Şimdi konuş”tan sonra cümleyi söyle</string>
-    <string name="pronunciation_heard">“%1$s” diye duyduk</string>
+    <string name="pronunciation_heard">“%1$s” duyduk</string>
     <string name="pronunciation_no_speech">Cümlenin tamamını duyamadık. Tekrar dene.</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="pronunciation_try_again">Tekrar dene</string>
@@ -56,5 +56,6 @@
     <string name="pronunciation_nothing_today">Bugün tekrar söyleyecek bir şey yok.</string>
     <string name="pronunciation_continue_studying">Çalışmaya devam et</string>
     <string name="pronunciation_practice_done">Alıştırma tamamlandı</string>
-    <string name="pronunciation_done">Tamamlandı</string>
+    <!-- [button] Closes the finished round. -->
+    <string name="pronunciation_done">Tamam</string>
 </resources>

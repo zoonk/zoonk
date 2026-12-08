@@ -8,7 +8,7 @@
   "speaking_last_below": "8aae2044c68220ea2981a2e6a1c259d65ccc40e458343074368dffc6a57eb880",
   "speaking_last_near": "cc13070f1243a09eef6973c49c3d8052bcbf7deb62d0b963191edb7a6b367f60",
   "speaking_last_none": "cf64d3794341c4048b9c7367bbf013577cb32bc450ef57bfde623e5bf0bb30ec",
-  "speaking_last_result": "ab59bd90da5552675d3fbf8ec5d3d233570cc10d94aba20a05606bc3b8618086",
+  "speaking_last_result": "a448e64d09075c2e1cc921f43d92edd0f2160297b3dc70d22a56254f51eda7c0",
   "speaking_mock_failed": "a4d1b4477e6931db19acb90d3290a40b7eebe843e440e6a4b41077e56774bddb",
   "speaking_mock_ielts": "257783843cd3dfb93473c1b36cef4685b4fe7b5ac9fc5e1475705ebeb12c9150",
   "speaking_mock_opens": "77ac8c199ddad12816de4a4798465593b7b5ad37b270c144cee6ca54e21561ee",
@@ -46,8 +46,9 @@
     <string name="speaking_opens_when_ready">Kart hazır olur olmaz bölümün açılır.</string>
     <string name="speaking_start_failed">Bölüm başlamadı. Birazdan tekrar dene.</string>
     <string name="speaking_official_format">Resmî formatı incele</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Başla</string>
-    <string name="speaking_last_result">Son sonucu gör</string>
+    <string name="speaking_last_result">Son sonuç</string>
     <string name="speaking_last_none">Son deneme: tahmin yok</string>
     <string name="speaking_last_at">Son deneme: %3$s düzeyinde (%1$s / %2$s ölçüt)</string>
     <string name="speaking_last_near">Son deneme: %3$s düzeyine yakın (%1$s / %2$s ölçüt)</string>
@@ -59,6 +60,7 @@
     <string name="speaking_rated_on">%1$s ölçütlerine göre değerlendirilir.</string>
     <string name="speaking_mock_ielts">Bir değerlendiriciyle kısa bir konuşma sınavı. Sonunda her ölçüt için tahmini bir puan alırsın.</string>
     <string name="speaking_mock_toefl">Cümleleri tekrar et, ardından bir değerlendiriciyle kısa bir görüşme yap. Sonunda her ölçüt için 1 ile 6 arasında tahmini bir puan alırsın.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Başla</string>
     <string name="speaking_mock_opens">Deneme sınavın hazır olur olmaz açılacak.</string>
     <string name="speaking_mock_failed">Deneme sınavı başlamadı. Birazdan tekrar dene.</string>

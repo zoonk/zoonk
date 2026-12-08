@@ -557,7 +557,7 @@ private struct PlanToolRow: View {
         if tool.essential {
           Text("Needed to practice", tableName: "Plan", comment: "An essential tool")
         } else {
-          Text("Optional", tableName: "Plan", comment: "An optional tool")
+          Text("Optional", tableName: "Plan", comment: "[plan-label] An optional tool")
         }
       }
       .typeStyle(.meta)

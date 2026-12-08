@@ -5,7 +5,7 @@
   "account_change": "5df5f8f7f2ec7986b527840632436348fcf2458fdaaea7710ac35fd5b82f311a",
   "account_change_email": "e65925f96111c15ecb3ecd4c482fea9ba5df99bf127c84b94b81e7f8d78fa6cd",
   "account_change_username": "940cc2e430a8c3ef4d048f11dde77f85c75c4ae3ac11fd8aea45ae81233bec16",
-  "account_check_email_description": "404dcb3f16694ace8074dbd6941c8e1aeafa839744b0e9f7522d9cef6f208af6",
+  "account_check_email_description": "a7f454e30799c22b063c9c7538cc2dca816b7c83ff3c042fbf57b2f94ee7a803",
   "account_check_email_title": "6ab144d6b4bd8c18c5f11792304fa6818ac3fe6f09865f9f6ed20647c5abe01e",
   "account_code_label": "aa2f573a68a9e5103ee35100c4890a5ea75f93fd2772e1695c384991853e1f64",
   "account_continue": "1bc4c028b56d8b5ca14e0c501d09ce51d3d76877e24fdcf2eabd2c14bec6077a",
@@ -46,7 +46,7 @@
   "account_terms": "1a2a62f1c99935dfe8a96c16230b712b55bb12b8f3234ca8244b9fe601711c20",
   "account_username": "233b6deee82a158fd307302ebd2d7da152d011063bb0b1600f352c2f766194d0",
   "account_username_available": "28dc88738b72409979adbbaa57bef7c832b8ebc861710e1d03d591d2811debf7",
-  "account_username_checking": "bfc172866735014513d8665182de533258661705874661956747f7fa1ed959f9",
+  "account_username_checking": "cdba37f2553a2bea0e1ab9204cf282f4c7d37b7e60070cb3e7eb3ee64913792d",
   "account_username_line": "74544e383fdf647f18edf60cda27fc1c20b5ab711dd36d7132896ca3534919ec",
   "account_username_required": "e593f6b64980b7a77f8b398b2de43c9483cc4a873065b7a489732d0d5ef80129",
   "account_username_rules": "b44e851c0f342349a06212a725a737bc2bb65f1577c5211104f9b28015cffbd6",
@@ -75,7 +75,7 @@
     <string name="account_agreement">Wenn du fortfährst, stimmst du den %1$s und der %2$s von Zoonk zu.</string>
     <string name="account_check_email_title">Schau in dein E-Mail-Postfach</string>
     <!-- %1$s is an email address. -->
-    <string name="account_check_email_description">Gib den Code ein, den wir an %1$s geschickt haben.</string>
+    <string name="account_check_email_description">Gib den Code ein, den wir an %1$s gesendet haben.</string>
     <string name="account_code_label">Code aus der E-Mail</string>
     <string name="account_send_new_code">Neuen Code senden</string>
     <string name="account_did_not_get_it">Nicht erhalten?</string>
@@ -94,6 +94,7 @@
     <string name="account_failure_code_locked">Zu viele falsche Versuche mit diesem Code. Fordere einen neuen an.</string>
     <string name="account_failure_sign_in">Wir konnten dich nicht anmelden. Versuch es noch einmal oder schreib an hello@zoonk.com.</string>
     <string name="account_setup_title">Wie sollen wir dich nennen?</string>
+    <!-- [profile-or-buddy-name] The label of the profile name field. -->
     <string name="account_name">Name</string>
     <string name="account_name_too_long">Gib höchstens 150 Zeichen ein.</string>
     <string name="account_username">Benutzername</string>
@@ -101,7 +102,7 @@
     <string name="account_username_line">Dein Benutzername: @%1$s</string>
     <string name="account_change">Ändern</string>
     <string name="account_change_username">Benutzernamen ändern</string>
-    <string name="account_username_checking">Wird geprüft…</string>
+    <string name="account_username_checking">Wir prüfen…</string>
     <!-- %1$s is a username. -->
     <string name="account_username_available">%1$s ist verfügbar</string>
     <!-- %1$s is a username. -->
@@ -111,10 +112,12 @@
     <string name="account_menu_settings">Einstellungen</string>
     <string name="account_menu_subscription">Abo</string>
     <string name="account_menu_pricing">Preise</string>
+    <!-- [support] Zoonk’s help area and the form for contacting Zoonk. -->
     <string name="account_menu_help">Hilfe</string>
     <string name="account_menu_log_out">Abmelden</string>
     <string name="account_menu_create_account">Kostenloses Konto erstellen</string>
     <string name="account_sign_out_failed">Wir konnten dich nicht abmelden. Prüf deine Verbindung und versuch es noch einmal.</string>
+    <!-- [profile-or-buddy-name] The supporting text under a required profile name field left empty. -->
     <string name="account_name_required">Name</string>
     <string name="account_username_required">Benutzername</string>
 </resources>

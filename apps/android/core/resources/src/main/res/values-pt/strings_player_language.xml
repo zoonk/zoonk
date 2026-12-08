@@ -22,16 +22,16 @@
   "player_language_translate": "2f7bbdfdc824b4da1dd5d09489acda8e9a73fb189eaab05bd88d66f067d20584",
   "player_language_usage": "56a91713474bd7e2ef8fbd6a7d19e7a6b1f2e32b9795f0d616124771b9fd6570",
   "player_language_vocabulary": "3cde074fdc078a7fa0773f9f45ee8a38a66af7044dbed6a54e8dabc9ef09122b",
-  "player_language_what_do_you_hear": "24243b71f530720ed5e8f6f64a6ecbd931f9e6ee5a2f669f17070c31e7481aa9",
-  "player_language_which_means_this": "62bee20c24ab0076b16142a101608d4f54f80c7fb5f66c02c031ea588a6a2df7",
+  "player_language_what_do_you_hear": "3d53c4fddd9d130e5fccdb05e3c0a89722cb5de81628080cf7fc1aa155b78539",
+  "player_language_which_means_this": "04cb939e9d2311d7b83e6431fc3a83257a386c3981b7f3f231049f2af5fd39dd",
   "player_language_word_bank": "27b345c7344c5138dd6ef792625b2faf8ba1883931a2020e72a8ebd59cdd6576",
   "player_language_your_answer": "e18b4b3923283f60e07a5e00f2ff3f354bfca186b45143ee4e6600a83b599b06"
 }
 -->
 <resources>
     <string name="player_language_translate">Traduza</string>
-    <string name="player_language_which_means_this">Qual opção tem esse significado?</string>
-    <string name="player_language_what_do_you_hear">O que você escuta?</string>
+    <string name="player_language_which_means_this">Qual tem esse significado?</string>
+    <string name="player_language_what_do_you_hear">O que você ouve?</string>
     <string name="player_language_play_pronunciation">Ouvir pronúncia</string>
     <string name="player_language_play_slowly">Tocar devagar</string>
     <string name="player_language_play_again">Tocar de novo</string>
@@ -48,6 +48,7 @@
     <string name="player_language_position">Posição %1$d: %2$s</string>
     <!-- Screen reader name of a checked word; %1$s is the word, %2$s says whether it's correct. -->
     <string name="player_language_checked_word">%1$s. %2$s.</string>
+    <!-- [word-status] Indicates that a word was entered or placed correctly. -->
     <string name="player_language_correct">Correto</string>
     <string name="player_language_incorrect">Incorreto</string>
     <!-- Screen reader action that moves a placed word one place earlier in the answer. -->
@@ -59,7 +60,7 @@
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. -->
     <string name="player_language_blank">Lacuna %1$d</string>
     <string name="player_language_blank_filled">Lacuna %1$d: %2$s</string>
-    <!-- Screen reader action that takes a placed word back to the word bank. -->
+    <!-- [activity-remove] Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">Remover</string>
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Lacuna %1$d: %2$s. %3$s.</string>

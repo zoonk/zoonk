@@ -13,7 +13,7 @@
   "activities_before_after_no_change": "aff9abc721453c02c26bee0c8762970d66e0355c0cefaa041e8037d0fb4ce004",
   "activities_before_after_show": "83abd02e6686759f23bf36911daa073b8e7ab30410da77eea29139713ddafaba",
   "activities_chart_description": "ccaa67ec3481e9a445daad1efec1621e59b6624b1477db5b3584d514a0c63f49",
-  "activities_chart_rate": "f4c7ac8f468d91b8c45a6e6a64b8df88abe3baa8de178d77a9026ff26c4b80d7",
+  "activities_chart_rate": "b303008a51e375ee2fd04dbba839f914bbf8628c9ff877c425b3034021a4c508",
   "activities_chart_span": "e95f5115ecbb98e632cfea5a10f7d038044a11d41faf55befa64db466cd46d5f",
   "activities_chart_spans": "f37695631e0203edb3f0e4ce0bf4b3d1637fac5c6f7fec02937a5b8862221be1",
   "activities_chart_tap_span": "b418763af0c54e40ffcda471e51abe29e91dedf22acd4d3cccf52f71f43cee2d",
@@ -36,17 +36,17 @@
   "activities_find_error_your_pick": "d10ca9646e87cacaed41d669fc977ddb0890d0d54c778a23a377d1a4f6e47101",
   "activities_guess_close": "c9f62ca819c696c88146002162b04118facd100cb45059196bc7a51c3a10fbfd",
   "activities_guess_drag": "8469a810016f1e72bf61ee596ce17bdeb0e0c74cab1811d767aa2b45f4de0dfe",
-  "activities_guess_none": "17848d6f80bd4a0bf7bc5fe43555481327006d837dbcd78c6eca5bb78d04c5e5",
-  "activities_guess_off_by": "8112a91c5ff4d8ff24e074981da0ea66fe339bca1f8e3400f7141f70272e92ee",
+  "activities_guess_none": "dd826b23efa51b945535931be47317c2d8bc30e579917139c5928e9e770a532b",
+  "activities_guess_off_by": "c120fb10f071a9c9666985366a294dcbf1a32158f0317b370ad72c24c895e24c",
   "activities_guess_real_value": "1a251075037476b8c650a3cc4e0816f9fdbb7ace55fc5bfc7a5c3210690105be",
-  "activities_guess_scale": "44a47d942d9dd0704bd9755a692a3561ee863e1ce155d0d02b1cdaed61444722",
-  "activities_guess_scale_revealed": "3feeb2d7385736025841b98d97e0195cdd2b08f8e9679fed5a9a997347d959b8",
+  "activities_guess_scale": "a9f866ba8e00418e5ff3d6de094d107bded09cffe29969a3653bea17b4b06039",
+  "activities_guess_scale_revealed": "a9a5592c7c68d6730896096e2a51be5a479f059568cc5cf09eb501f13bb1b9fe",
   "activities_guess_slider": "cab9473b3157374c303a323ecc655f3ee890aa924de22d8b97c45a307577777b",
   "activities_guess_too_big": "57a060a80442db97d4e1d50c5cd6b8c50edc81f8640cd5c4819ad4e20b660228",
   "activities_guess_too_small": "9130f63caf01b6dd6eae0f6ab2a50eb12c28e87f51a0ef8b635347fb0142c578",
   "activities_guess_yours": "1b123e4902c7dc360e33b7356868bdce907d656c50481af058072585c44ebe52",
   "activities_pattern_blank": "43bcb4a301c584380fc5b9c7bd0686e8249546d37643d8a2b96893a88fa17ea6",
-  "activities_pattern_endings": "a4bdef0060d9bc06fb8188c89fddffc8b641dd1350fe44f6220f0c25b7030636",
+  "activities_pattern_endings": "409418020be1fc31eab0651c7548f29148265135b9e4d76aa46a40b6e2e506f5",
   "activities_pattern_which_ending": "978a89c336460ed62b994491272fe6d496beb70ac319a007e057604881142c2f",
   "activities_solver_first_pick": "b7690705a6faa55870e2949b4e2ab3ef3f4b167ceeb9c398fcf3893d44bf29aa",
   "activities_solver_not_quite": "647c95b311c86d2b50900624735f26e7aeed511029e9001e670725ce35d984e5",
@@ -58,7 +58,7 @@
   "activities_sortable_move_up": "bb4e216aab51fc6ee6bd24212a3a5bd37b223cb1e5ef5d15416a8790eb4b6501",
   "activities_sortable_over": "c6163db424a4b13337a9b620619b061ea70896de6f3918156d03019505596922",
   "activities_sortable_picked_up": "92dddb02ed4b8efe9415574ad3d22e0f4770dddb85b7a831e59b0431234b1c27",
-  "activities_sortable_stopped": "c28c087deca3f0d4cc456cdf4f2d268e9f220936859f439ab8d093d12214a0cd",
+  "activities_sortable_stopped": "fa2a10d18f7b782270bc339542d28c9e0b28f1ea01ce09d9d8e475f9c42c7d27",
   "activities_your_answer": "28f7324b8a4fe3e9ebdac6e9340873a6674c57f1da97610c56673e9ad92cf1db"
 }
 -->
@@ -71,15 +71,16 @@
     <string name="activities_badge_step_by_step">Krok po kroku</string>
     <string name="activities_badge_spot_pattern">Znajdź regułę</string>
     <string name="activities_badge_reply">Odpowiedz</string>
-    <string name="activities_guess_scale">Skala od %1$s do %2$s.</string>
-    <string name="activities_guess_scale_revealed">Skala od %1$s do %2$s. Rzeczywista wartość to %3$s.</string>
+    <string name="activities_guess_scale">%1$s i %2$s to krańce skali.</string>
+    <string name="activities_guess_scale_revealed">%1$s i %2$s to krańce skali. %3$s to rzeczywista wartość.</string>
     <string name="activities_guess_real_value">Rzeczywista wartość: %1$s</string>
     <string name="activities_guess_drag">Przeciągnij, żeby zgadnąć</string>
     <string name="activities_guess_yours">Twój strzał: %1$s</string>
+    <!-- [slider-label] The guess slider's name, for TalkBack. -->
     <string name="activities_guess_slider">Twój strzał</string>
-    <string name="activities_guess_none">Nie ma jeszcze strzału</string>
+    <string name="activities_guess_none">Jeszcze bez strzału</string>
     <string name="activities_guess_close">Twój strzał jest bliski rzeczywistej wartości.</string>
-    <string name="activities_guess_off_by">Twój strzał różni się od rzeczywistej wartości o %1$s.</string>
+    <string name="activities_guess_off_by">Twój strzał różni się o %1$s od rzeczywistej wartości.</string>
     <string name="activities_guess_too_big">Twój strzał jest około %1$s razy za duży.</string>
     <string name="activities_guess_too_small">Twój strzał jest około %1$s razy za mały.</string>
     <string name="activities_before_after_show">Pokaż stan po zmianie: %1$s</string>
@@ -91,8 +92,9 @@
     <string name="activities_chart_span">%1$s: %2$s.</string>
     <string name="activities_chart_tap_span">Wybierz część wykresu, aby ją zmierzyć</string>
     <string name="activities_chart_spans">Części wykresu do zmierzenia</string>
-    <string name="activities_chart_rate">%1$s na %2$s</string>
+    <string name="activities_chart_rate">%1$s na jednostkę osi: %2$s</string>
     <string name="activities_find_error_ai_asked">Ktoś zapytał asystenta AI</string>
+    <!-- [exercise-heading] Heading for the exercise whose worked answer the learner checks for errors. -->
     <string name="activities_find_error_problem">Zadanie</string>
     <string name="activities_find_error_ai_note">Odpowiedź AI. W jednym z kroków jest błąd: znajdź go.</string>
     <string name="activities_find_error_ai_answer">Odpowiedź asystenta AI</string>
@@ -112,7 +114,7 @@
     <!-- The learner's first, wrong pick at a step, like "Your first pick: Add 8% first". -->
     <string name="activities_solver_first_pick">Twój pierwszy wybór: %1$s</string>
     <string name="activities_pattern_which_ending">Która końcówka pasuje do „%1$s”?</string>
-    <string name="activities_pattern_endings">Końcówki: %1$s</string>
+    <string name="activities_pattern_endings">Końcówki dla: %1$s</string>
     <string name="activities_pattern_blank">%1$s: %2$s, wybierz końcówkę</string>
     <string name="activities_correct_answer">Poprawna odpowiedź:</string>
     <string name="activities_your_answer">Twoja odpowiedź:</string>
@@ -126,7 +128,7 @@
     <string name="activities_sortable_picked_up">%1$s: podniesiono z pozycji %2$d.</string>
     <string name="activities_sortable_over">%1$s: nad pozycją %2$d.</string>
     <string name="activities_sortable_dropped">%1$s: umieszczono na pozycji %2$d.</string>
-    <string name="activities_sortable_stopped">Anulowano przenoszenie: %1$s. Pozycja pozostaje bez zmian.</string>
+    <string name="activities_sortable_stopped">Anulowano przenoszenie: %1$s. Element zostaje na swoim miejscu.</string>
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">Przesuń w górę</string>
     <string name="activities_sortable_move_down">Przesuń w dół</string>

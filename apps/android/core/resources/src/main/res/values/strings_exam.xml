@@ -49,7 +49,7 @@
     <string name="exam_no_sitting_title">No exam date in %1$s</string>
     <string name="exam_no_sitting_detail_one">Your plan keeps your date unless you switch to the closest one.</string>
     <string name="exam_no_sitting_detail_several">Your plan keeps your date unless you switch to one of the closest.</string>
-    <!-- %1$s is a date, such as "November 8". -->
+    <!-- [date-button] %1$s is a date, such as "November 8". -->
     <string name="exam_use_date">Use %1$s</string>
     <string name="exam_result_detail">Add your official result when it comes out. You can change it later.</string>
     <string name="exam_result_saved">Result saved. Thank you for telling us.</string>
@@ -66,13 +66,16 @@
     <!-- %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT). -->
     <string name="exam_score_off_scale">Scores go from %1$s to %2$s in steps of %3$s.</string>
     <string name="exam_did_you_pass">Did you pass?</string>
+    <!-- [pass-option] Affirmative answer to whether the learner passed the exam. -->
     <string name="exam_passed_yes">Yes</string>
+    <!-- [pass-option] Negative answer to whether the learner passed the exam. -->
     <string name="exam_passed_no">No</string>
+    <!-- [pass-status] The learner does not yet know whether they passed the exam. -->
     <string name="exam_passed_unknown">Not yet</string>
     <string name="exam_save_result">Save my result</string>
     <string name="exam_mocks_title">Mock exams</string>
     <string name="exam_next_mock">Next mock exam</string>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
@@ -87,7 +90,7 @@
     </plurals>
     <string name="exam_format_day">Day %1$d</string>
     <string name="exam_about">About the exam</string>
-    <!-- Said by screen readers on the mock the learner is on or is next. -->
+    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Current</string>
     <string name="exam_scoring_title">How the score works</string>
     <string name="exam_rule_net_cancels">A wrong answer cancels a right one</string>
@@ -121,7 +124,7 @@
     <string name="exam_cutoff_source">%1$s, according to %2$s</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">Your goal: %1$s</string>
-    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <!-- [accuracy-rate] Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
     <string name="exam_mocks_right_answers">Right answers</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Score</string>
@@ -136,7 +139,7 @@
     </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">Continue</string>
-    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
     <plurals name="exam_mocks_taken">
         <item quantity="one">%d taken</item>
         <item quantity="other">%d taken</item>

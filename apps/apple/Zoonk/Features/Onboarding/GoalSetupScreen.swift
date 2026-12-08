@@ -318,7 +318,8 @@ private struct GoalSteps: View {
     )
     .taskOptions(
       isShown: step != .plan && testTop == nil && flow.leavingFrom != .finishLater,
-      label: Text("More", tableName: "Onboarding", comment: "Opens onboarding's menu")
+      label: Text(
+        "More", tableName: "Onboarding", comment: "[other-options] Opens onboarding's menu")
     ) {
       moreActions
     }

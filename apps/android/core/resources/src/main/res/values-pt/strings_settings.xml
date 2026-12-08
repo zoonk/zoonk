@@ -33,9 +33,9 @@
   "settings_preferences_buddy": "74519878a20d0e6accc5d8b26290888df46e19e3bb76118fb01ce3180cbbec55",
   "settings_preferences_change": "ff44a8afc5b03cff9f8fdcb7f11a6683eabff82d8ddb1a5705308593750d4d49",
   "settings_preferences_choose_buddy": "85cbd1e1f4b1e03f1d10953f07a72cde0720152eed58c497aee29f6eb4fec3ac",
-  "settings_preferences_save_failed": "2133eb17c035b4a6f3b99fc91990813db74349c8b80a25d39bfeb6beb8334209",
+  "settings_preferences_save_failed": "99b956cf37ed86eb149b30497edc41e6fc213ad084506203aa1c2160f5557333",
   "settings_preferences_share_usage_data": "c0ad4b213ec440a4c8c1205c5cca7668090aa9216944571ac31ec56c9da9f9f5",
-  "settings_preferences_share_usage_data_description": "033692e7e6adebde337e8bf67bc7aab31f4072abccfd830dc3f1dfb8718ee692",
+  "settings_preferences_share_usage_data_description": "5fcafc51e6c07824cace52af81a76a9f820bb10cdd9ba8e3e66d3d20ea0af109",
   "settings_preferences_sounds": "5dd41cffd2cfdbc54e13a2c4b2d0d6a4d9fa517f48a20e1b38c02a07acd8f5b1",
   "settings_privacy": "51ff7fbb6e62b4744e166d0f700a73b5023f2ec04234f2a217daab3d8b029f24",
   "settings_profile": "3ac0f382033488d93e1ce7e9e71d31356bd4514738c43c85899083f40cc2367f",
@@ -49,10 +49,10 @@
 }
 -->
 <resources>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Preferências</string>
     <string name="settings_memory">Memória</string>
-    <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
+    <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Privacidade</string>
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Desativados</string>
@@ -83,19 +83,20 @@
     <string name="settings_account_deleted_title">Conta excluída</string>
     <string name="settings_apple_not_revoked">Seus dados do Zoonk foram excluídos, mas a Apple não conseguiu confirmar que o Zoonk foi removido da sua Conta Apple. Para terminar, remova o Zoonk de Iniciar sessão com a Apple.</string>
     <string name="settings_manage_apple">Gerenciar Iniciar sessão com a Apple</string>
+    <!-- [button] Closes the confirmation after the learner has deleted their account. -->
     <string name="settings_done">Concluir</string>
     <string name="settings_preferences_buddy">Seu colega</string>
     <string name="settings_preferences_change">Alterar</string>
     <string name="settings_preferences_choose_buddy">Escolha seu colega</string>
     <string name="settings_preferences_sounds">Sons</string>
     <string name="settings_preferences_app_language">Idioma do app</string>
-    <string name="settings_preferences_save_failed">Não foi salvo. Tente de novo.</string>
+    <string name="settings_preferences_save_failed">Não deu para salvar. Tente de novo.</string>
     <string name="settings_licenses">Licenças de código aberto</string>
     <string name="settings_licenses_website">Site</string>
     <string name="settings_licenses_read">Ler a licença</string>
     <!-- A switch that lets Zoonk record how the learner uses the app, for analytics. -->
     <string name="settings_preferences_share_usage_data">Compartilhar dados de uso</string>
-    <string name="settings_preferences_share_usage_data_description">Mostra como você usa o Zoonk e ajuda a gente a melhorar o app</string>
+    <string name="settings_preferences_share_usage_data_description">Mostra como você usa o Zoonk para a gente poder melhorar o app</string>
     <!-- A setting in Preferences: the country the learner lives in. -->
     <string name="settings_home_country">Onde você mora</string>
     <!-- Tag beside the country the learner said they live in, in a list of countries -->

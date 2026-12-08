@@ -12,17 +12,17 @@
   "goalcontent_chapters_done": "94fc18e057dc0972d5b391e4727bb9fe9e4cf5539b2f28d6ccafb247dc0221f5",
   "goalcontent_chapters_known_after_done": "0c0504ede188ec88390421130d3d53bf37ba5fb4deb4cb30ddbef166612fe4f4",
   "goalcontent_continue": "b5607d1a9ba08c4a92d545f23a6dc9378faac40bb96171cbfbeb2ffe0d5f5e81",
-  "goalcontent_course_weights_even": "b6325f2d41216c9b767cb475c8b7f76d9a7731fd30a7172dd9318e891bd4b021",
-  "goalcontent_course_weights_heavier": "5b5f4cef21da76ea0935ed314fd5837e61d2d85eafa5f77acc6e4a36c88a421a",
+  "goalcontent_course_weights_even": "372bb8360d80c4b790f218acf3f0b2e39bc5a13d83c6ec2a2a8d42c404c9d5b7",
+  "goalcontent_course_weights_heavier": "aabec2475a64187af31a0409d7191e272ae4a945710c29054e970994dc52a126",
   "goalcontent_covers": "4313d8e9301da8c1a061ba722ab0812a7a39bb9b7c326450f63d6409f7124de8",
   "goalcontent_details": "5380ed3c2e6eac9c8eea0e2200c2d7a83faa2c7b273bdb8926f5c8a76c31c493",
   "goalcontent_done_and_known": "a06696e3b674415b643ebb5f3e5475518ed04a3ade6626e89d988e62ba376573",
   "goalcontent_exam_asks": "a47aec949148b661b03a3cd77eb6b539c2903150ecb643c0c3cb23d19f670bb4",
   "goalcontent_for_reference": "62cc543bc357ecc43feb26a55a9129053efc71811deeaf06f5dd11363935b1bd",
-  "goalcontent_frequency_source": "405cc9ed81d7c08b744eb7aede495409307f7f5c9aead2b2bed781f6a596f524",
+  "goalcontent_frequency_source": "7df26687984c600c3148081dd4f3647c2a3ca3ee0b1e0113efba44c7856120cd",
   "goalcontent_from_material": "e9a6aa83e053e233201f68734bf278f4de079db2f16c55486ce26381dc59ea4c",
   "goalcontent_known": "a89c0198b85d7d04e18a8d038ebc64d723809e11cf440aa663ac45e80bea387c",
-  "goalcontent_known_before": "ea5de7e855076970f7b66cea77a1b98492b0a5c8c0a6686e63c5abd971e3db1d",
+  "goalcontent_known_before": "a50fb60c1c79247996360277970408caa214be3e58960cd08ac344a2b5d9ac0c",
   "goalcontent_left_out_why": "8252d154ef91f6e9b7768bc3e63b876f7fc8fbd18ee6e119f4f836d30647009d",
   "goalcontent_lessons_known_skipped": "7b18ddc7fcbe101ed5233bcfb1af1d2a0eeff5e9d43b05300f1b1293178f0da2",
   "goalcontent_lessons_skipped": "53c222769e1d1237053b9f494158be023d8a9d6deefa683c8b5ddde23cb9a0f1",
@@ -41,7 +41,8 @@
   "goalcontent_not_in_notice": "d4582c0ccea255a709cfab90d2a153d17ed1fe54ee2487d9989597fc8caf344f",
   "goalcontent_not_in_plan": "e8ea036a740f088f95a6856b9a18b5aa164186649f1654cad50e475a4b0196b5",
   "goalcontent_optional_study": "3e167977077943e214e1eaa83e8deacb0f0e627d990f6fa2427c6be0b91a7239",
-  "goalcontent_practice": "684706db3beab299a139c57b7f6df96b6199b529109d312b38045f80cd11c497",
+  "goalcontent_practice": "de43f5b2f367c1433649fee1679c3ef282b010092742e50570c6605894340de2",
+  "goalcontent_practice_action": "d09622f15a12f8d976e38b2a65f59a3520d9e822a82b6a3b3b940b9b0eaafca0",
   "goalcontent_practice_chapter": "8619fe7f85de82b9dfd0340005f1462dedb6295c67f2f116fea135ce61e11662",
   "goalcontent_practice_failed": "b77ea1a045c29ee1d76c2353177536541224520f93006c4867142e460a4bcba1",
   "goalcontent_practice_nothing": "19bf53d782cc0f0299f342ec28ec35090cc9d93ffb3e24ffe6e5f27b4037a2e7",
@@ -50,7 +51,7 @@
   "goalcontent_questions_source_edition": "1fcdfef891400148c69eaf2bb2d0ad4ecaf74d1cf6e219c1fb0824898092c67b",
   "goalcontent_questions_source_latest": "74638fddec26f927e6341751aad14a521ffef3b31bdb6c18124f2451df4ad99b",
   "goalcontent_right_of_answered": "c947534f4a9274a301b047c8dc1d189fd542ddf56b10061315c13497838498d7",
-  "goalcontent_save_failed": "af0a00389dae73c8b5deb7763fd81afb0fe22f7e5bb376b733e36b12b04d5903",
+  "goalcontent_save_failed": "dc55541ba9d10f41661b828167a9527fbb3e2939e2fe8f8f4283dd7f09976620",
   "goalcontent_see_all": "e00b920319e041e1a88b8010462446b2a153080faabbe0b75d44305c3b72d665",
   "goalcontent_share_of_exam": "a6b7cc6517f53797bcb27ebf758d2154ef77a3d3b120c53aca3193f61bea587d",
   "goalcontent_shared_exams_counted": "3072fcd2ddd79be93bd29b97f5a50e1fb13dd6a37ffd429086ad7b5c4f88d6de",
@@ -64,8 +65,8 @@
   "goalcontent_start": "da74b1d50d8751f9a5a5fed95a80ca4922f32194fb191b465094c04588475fbb",
   "goalcontent_studied": "be5601ef2a4098ecc355fe4679d71aa189469376eb797cc7a461d8cb0a1c3bea",
   "goalcontent_subject_missing": "c754733055be579e21727d3318ae8009e93fb91bf3f94f907f0aab623b239896",
-  "goalcontent_subject_skipped": "3c7f82504b7a6fe2ffc2b4fa1d2285da7e716d39cf7c0a6b7d47cb5f1f2def9d",
-  "goalcontent_subject_time": "5b863a0778aa8f88d26408b581c99d4a75a59b9f3698ee918c1487be7ab211e1",
+  "goalcontent_subject_skipped": "5097705846702e7944af517925a2d7f4e089bb3d25abbd9178ba41612b63037e",
+  "goalcontent_subject_time": "bb19586a301d32ea2f372930b26f9b8bc479ae9b6cca2d6efed5b7726da7cfef",
   "goalcontent_subjects": "9387e6e35a57bfde615cbb5e2d1e4f0f4e23ebb44348c999310e93ad6d354931",
   "goalcontent_to_review": "66842a155cc165e17c7eb6d6df4e5c25dad4963fdbcc1adee36c34d6c4a6206b",
   "goalcontent_topic_count": "daee3b00ec2a2388f8f43af26f9b810e9e6fbf0b79183a59ec18ca96b884d6a3",
@@ -100,7 +101,7 @@
         <item quantity="many">%d sujets</item>
         <item quantity="other">%d sujets</item>
     </plurals>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="goalcontent_question_count">
         <item quantity="one">%d question</item>
         <item quantity="many">%d questions</item>
@@ -123,23 +124,24 @@
         <item quantity="many">%1$s sur %2$d sujets étudiés</item>
         <item quantity="other">%1$s sur %2$d sujets étudiés</item>
     </plurals>
-    <!-- Legend of a progress bar's parts. -->
+    <!-- [coverage-label] Legend of a progress bar's parts. -->
     <string name="goalcontent_studied">Étudié</string>
     <string name="goalcontent_known">Déjà acquis</string>
     <string name="goalcontent_new">Nouveau</string>
     <string name="goalcontent_not_in_plan">Pas dans ton plan</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
+    <!-- [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital"). -->
     <string name="goalcontent_not_in_notice">Absent de l’avis officiel</string>
-    <!-- Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
+    <!-- [official-guide] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's official guide. -->
     <string name="goalcontent_not_in_guide">Absent du guide officiel</string>
+    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
     <string name="goalcontent_optional_study">Facultatif</string>
     <!-- %1$s is a past exam edition, such as "2024 exam"; %2$s the site that counted its questions, such as "inep.gov.br". -->
     <string name="goalcontent_questions_source_edition">Nombre de questions par matière pour %1$s, selon le décompte de %2$s.</string>
     <!-- %1$s is the site that counted the questions, such as "inep.gov.br". -->
     <string name="goalcontent_questions_source_latest">Nombre de questions par matière au dernier examen, selon le décompte de %1$s.</string>
     <!-- %1$s is a course, %2$s a university, %3$s the parts of the exam it weighs more, %4$s a link to the source's site. -->
-    <string name="goalcontent_course_weights_heavier">%1$s, à %2$s, compte %3$s de plus, alors ton plan leur consacre plus de temps. Pondérations fournies par %4$s.</string>
-    <string name="goalcontent_course_weights_even">%1$s, à %2$s, accorde le même poids à chaque partie de l’examen. Pondérations fournies par %3$s.</string>
+    <string name="goalcontent_course_weights_heavier">Pour %1$s à %2$s, %3$s comptent davantage. Ton plan leur consacre donc plus de temps. Pondérations selon %4$s.</string>
+    <string name="goalcontent_course_weights_even">Pour %1$s à %2$s, toutes les parties de l’examen ont le même poids. Pondérations selon %3$s.</string>
     <!-- On one exam's plan. %1$s names the learner's other exams that test some of the same topics. -->
     <plurals name="goalcontent_shared_exams_named">
         <item quantity="one">Les sujets aussi au programme de %1$s comptent pour les deux examens : tu ne les étudies qu’une fois.</item>
@@ -176,7 +178,7 @@
     </plurals>
     <!-- Opens the next chapter or lesson once some are done. -->
     <string name="goalcontent_continue">Continuer</string>
-    <!-- Opens the first chapter or lesson. -->
+    <!-- [start-button] Opens the first chapter or lesson. -->
     <string name="goalcontent_start">Commencer</string>
     <!-- Beside a subject's preparation: how many of the questions the learner answered were right, like "11 of 15 right". -->
     <string name="goalcontent_right_of_answered">Bonnes réponses : %1$s sur %2$s</string>
@@ -185,21 +187,21 @@
     <!-- A subject's row that opens the topics the learner's own material covers. -->
     <string name="goalcontent_material_covers">Ce que couvrent tes documents</string>
     <string name="goalcontent_details">Détails</string>
-    <!-- Labels the number of questions in an exam or a mock exam. -->
+    <!-- [count-label] Labels the number of questions in an exam or a mock exam. -->
     <string name="goalcontent_questions">Questions</string>
     <string name="goalcontent_chapters">Chapitres</string>
     <!-- The next day the plan studies a subject. -->
     <string name="goalcontent_next_date">Prochaine date</string>
-    <!-- Lessons the learner skipped because they already knew them. -->
-    <string name="goalcontent_known_before">Sautés</string>
+    <!-- [lesson-count-label] Lessons the learner skipped because they already knew them. -->
+    <string name="goalcontent_known_before">Sautées</string>
     <plurals name="goalcontent_lessons_skipped">
         <item quantity="one">%d leçon</item>
         <item quantity="many">%d leçons</item>
         <item quantity="other">%d leçons</item>
     </plurals>
-    <string name="goalcontent_subject_skipped">Tu as retiré ce sujet de ton plan.</string>
+    <string name="goalcontent_subject_skipped">Tu as retiré cette matière de ton plan.</string>
     <!-- Why a subject isn't in the learner's plan: their time goes to other subjects first. -->
-    <string name="goalcontent_subject_time">Cette matière n’est pas dans ton plan. Les autres passent d’abord.</string>
+    <string name="goalcontent_subject_time">Cette matière n’est pas dans ton plan. Les autres matières passent d’abord.</string>
     <string name="goalcontent_subject_missing">Cette matière n’est pas encore dans ton plan.</string>
     <!-- On a module's page, on a plan that isn't for an exam: the learner took this module out of their plan. Followed by a button to add it back. -->
     <string name="goalcontent_module_skipped">Tu as retiré ce module de ton plan.</string>
@@ -213,7 +215,7 @@
     <!-- Under the folded list of a module's or a subject's topics that the learner's plan leaves out: they don't fit in the study time before the date the learner set. Followed by a button to change the plan. -->
     <string name="goalcontent_left_out_why">Ils ne rentrent pas dans le temps qu’il te reste avant la date choisie.</string>
     <string name="goalcontent_add_back">La rajouter</string>
-    <string name="goalcontent_save_failed">L’enregistrement a échoué. Réessaie.</string>
+    <string name="goalcontent_save_failed">Ça n’a pas été enregistré. Réessaie.</string>
     <plurals name="goalcontent_chapters_done">
         <item quantity="one">%d chapitre terminé</item>
         <item quantity="many">%d chapitres terminés</item>
@@ -239,12 +241,15 @@
     <!-- Marks a topic that comes up often in the exam. -->
     <string name="goalcontent_asked_a_lot">Tombe souvent</string>
     <!-- Under a subject's topics, behind "Sources". %1$s is what was counted, such as "ENEM 2009–2024"; %2$s is the publisher's site, shown as a link. -->
-    <string name="goalcontent_frequency_source">À quelle fréquence chaque sujet est apparu aux examens précédents : %1$s, d’après %2$s.</string>
+    <string name="goalcontent_frequency_source">Fréquence de chaque sujet aux examens précédents : %1$s, selon %2$s.</string>
     <!-- A section of a subject listing its skills matrix (ENEM's competencies and abilities). -->
     <string name="goalcontent_matrix_title">Ce que demandent les questions</string>
     <string name="goalcontent_see_all">Voir les %1$s</string>
     <string name="goalcontent_chapter_number">Chapitre %1$s</string>
-    <string name="goalcontent_practice">S’entraîner</string>
+    <!-- [noun] Heading above the practice section in a chapter. -->
+    <string name="goalcontent_practice">Entraînement</string>
+    <!-- [action] Button to practice a finished chapter or language unit. -->
+    <string name="goalcontent_practice_action">S’entraîner</string>
     <!-- A finished chapter's main action: opens the chapter the plan teaches after it. -->
     <string name="goalcontent_next_chapter">Chapitre suivant</string>
     <!-- A finished language unit's main action: opens the unit the plan teaches after it. -->
@@ -258,6 +263,7 @@
     <string name="goalcontent_skills">Compétences</string>
     <!-- A skill whose recall is fading. -->
     <string name="goalcontent_to_review">À revoir</string>
+    <!-- [skill-status] A status indicating that the learner is currently acquiring the skill. -->
     <string name="goalcontent_skill_learning">En cours</string>
     <string name="goalcontent_skill_solid">Solide</string>
     <string name="goalcontent_skill_mastered">Maîtrisé</string>
@@ -265,6 +271,7 @@
     <string name="goalcontent_written_minimum">Minimum pour réussir : %1$s</string>
     <string name="goalcontent_written_minimum_of">Minimum pour réussir : %1$s sur %2$s</string>
     <string name="goalcontent_written_levels">Tes réponses sont évaluées par niveau. L’estimation du Score n’est pas encore disponible pour ce test.</string>
+    <!-- [assessment-count] Number of questions in an assessment or practice activity, including questions answered. -->
     <plurals name="goalcontent_written_questions">
         <item quantity="one">%d question</item>
         <item quantity="many">%d questions</item>

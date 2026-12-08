@@ -7,26 +7,26 @@
   "warm_up_first_lesson_screens": "51e343f0299e57cf3b668a455c6ce8bb49febe2e3fff242220dc549a151f5b39",
   "warm_up_first_lesson_writing": "ad55a3d3601dc02ca0b8ce31fb6ffde8b44da34d9a37544c5e391092b61ba3c9",
   "warm_up_guess_hint": "e43b50e3c6b97b94fe8e99e6d8e5606c01fb90b32b2f00f40fa3018a6c6f3ac6",
-  "warm_up_next": "d9580d132abd7ce2f184ec9485113aefa92d0cece3aead2de829a39ab40036e7",
+  "warm_up_next": "609a3f236d23e2757e2a119f4bb33f0197286723a8c2fc774bb14e232da2576b",
   "warm_up_one_last_question": "aff977c9bdd1dd79914b40331119eb838f64cfcad949d3ac978673cae17b7e53",
   "warm_up_plan_ready": "b30a816aa9f8346d61d4236f70cb3ab397a6b8f89efd3e8c4f70f6914f402363",
   "warm_up_plan_ready_one_question": "b3f2f333b472ba384a087697306fa51ff71324ab5246ba7104db9240419513d9",
   "warm_up_plan_ready_whenever": "850f6cf0d13e3a25be1f4e886cde671330f83f9ccd695723c790d3320e92d1d8",
   "warm_up_plan_waiting": "a37af85b456288865fb1aaa1c2b0e1321c67cf7cd36119b0bc49c9fdc9c4dbc2",
   "warm_up_play_quiz": "08341caa7d6a5c8af66f3daf90cae50eb82d6c383fa89224ddde7ed9c25de27e",
-  "warm_up_ready_to_start": "ee7d33cfe6e8965d9f427e6151e311d41658c84e67aa6838a54d01eb5b1cb199",
+  "warm_up_ready_to_start": "55361862d5727937c4917e3c809944778f98eb5af5110e1596f95bac7d893fdd",
   "warm_up_then_see_plan": "f165d1dfd655953ceed82ddb7c5b06a31633242f8cabf971e5e5baa48ed3f72e",
-  "warm_up_title": "6589f3a0fddd5bcb9351d87fb4dc6678f4af1fc5804b759912997fea3d0a7335",
+  "warm_up_title": "7cb6ca936eae06bf2f9ab3e75bb600319da259e0384615435071b1812b98cc70",
   "warm_up_title_ready": "3293a394131cfe52dab654a5895d752e3868651272a9e92760a6b0d63ed3249c"
 }
 -->
 <resources>
     <!-- Heading of a card of quick guessing questions about the learner's subject, shown while their plan or lesson is being written. -->
-    <string name="warm_up_title">Preguntas mientras esperas</string>
+    <string name="warm_up_title">Trivia mientras esperas</string>
     <!-- The same card's heading once the plan or lesson is ready and the learner is still reading their last guess. -->
     <string name="warm_up_title_ready">Cuestionario</string>
     <!-- Button under a guessed question's answer: shows the next question. -->
-    <string name="warm_up_next">Seguir adivinando</string>
+    <string name="warm_up_next">Siguiente suposición</string>
     <!-- Under the last question's answer: there are no more questions to guess. -->
     <!-- Under a warm-up question: a guess never counts -->
     <string name="warm_up_guess_hint">Solo por diversión. Tus respuestas no cuentan.</string>
@@ -46,6 +46,6 @@
     <string name="warm_up_first_lesson_ready">Tu primera lección está lista</string>
     <string name="warm_up_plan_waiting">Tu plan te estará esperando cuando termines.</string>
     <string name="warm_up_first_lesson">Tu primera lección</string>
-    <string name="warm_up_ready_to_start">Ya puedes crearlo</string>
+    <string name="warm_up_ready_to_start">Ya puedes empezar</string>
     <string name="warm_up_first_lesson_screens">Preparando unas 5 pantallas con texto breve</string>
 </resources>

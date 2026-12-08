@@ -59,25 +59,23 @@ function MockCount({ count }: { count: number }) {
   );
 }
 
-function PhaseValue({ phase }: { phase: PlanPhaseView }) {
+function PhaseColumns({ phase }: { phase: PlanPhaseView }) {
   const { paused } = usePlanScreen();
   const mocks = !paused && phase.state === "upcoming" ? phase.mocks.count : 0;
 
-  return (
+  const value = (
     <span className="flex items-center gap-3">
       {mocks > 0 && <MockCount count={mocks} />}
       <PhaseWhen className={PHASE_END_CLASS} phase={phase} />
     </span>
   );
-}
 
-function PhaseColumns({ phase }: { phase: PlanPhaseView }) {
   return (
     <>
       <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
         <PhaseNode state={phase.state} />
       </span>
-      <PathRowBody value={<PhaseValue phase={phase} />}>
+      <PathRowBody value={value}>
         <PhaseName phase={phase} />
       </PathRowBody>
     </>
@@ -126,6 +124,12 @@ function LessonsRow({
   const t = useExtracted();
   const formatProgressShare = useFormatProgressShare();
 
+  const done = t({
+    description: "[completion-status] Finished lessons.",
+    id: "studyItemDone",
+    message: "Done",
+  });
+
   return (
     <Drawer>
       <DrawerTrigger
@@ -135,11 +139,7 @@ function LessonsRow({
         {...railProps(isPlace ? "place" : "walked")}
       >
         <span className={PATH_ROW_LEADING_CLASS} data-slot="path-row-mark">
-          {isPlace ? (
-            <StatusMark label={t("Up next")} status="next" />
-          ) : (
-            <StatusMark label={t("Done")} status="done" />
-          )}
+          <StatusMark label={isPlace ? t("Up next") : done} status={isPlace ? "next" : "done"} />
         </span>
         <PathRowBody
           value={

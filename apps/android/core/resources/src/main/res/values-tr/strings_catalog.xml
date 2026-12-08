@@ -16,7 +16,7 @@
   "catalog_chapters": "200c5a1c03e45cbfca0a838a9c916989c805d33449bc8fd673ab1c5c6e14ffbd",
   "catalog_closing_follows": "73692e9631c28a5d50b7eeff184180212ffc5955cca7f0bdad6adcd8e0b7ac95",
   "catalog_closing_start": "2e5662f4083ce4802e9588606de85fc426bed43d77e139d02a92b58e75c8ad42",
-  "catalog_closing_steps": "4c34a717a0a332a4b424f83cee37cfee96fc4e5306f549ac0709a62728eeb0f2",
+  "catalog_closing_steps": "621fa7599615b57b3cefeb3539de8db0ef34e2f3adab1727cf805b5affd2f3b8",
   "catalog_collapse": "c3c8144cc584fb220953048e27e86ccd1c525715a57be80571e5030153c39661",
   "catalog_continue_lesson": "cb296af89374ec228d13de555282d4cedf0c17579c323ed6e105d2c1d4464c27",
   "catalog_continue_plan": "c509d065a2f94f3cea37c78b4fbf35d4d4f4a5ad0fe46d463ad36fd82ce8e24f",
@@ -45,7 +45,7 @@
   "catalog_level_beginner": "1813ac78f3b6c72d10fe62073f85da3fb9efe0b81f7b9edacbafa231501e452c",
   "catalog_level_intermediate": "1c414520cb5b971931886a2fefbf5762a7731ee1b85220ea0297e64f99db74f5",
   "catalog_level_overview": "e845be8166fb6b5900fa3831d2aaaf14f3dccc52d1ae6c74b8808c5abc406c03",
-  "catalog_level_unwritten": "ca59e3e18d10e25b58f153e2c71f0775fad1ceab954e06b75357d1e342ed7ea4",
+  "catalog_level_unwritten": "fcbc71c22f02a2e8f97f0926a79ee01e4bc283232258f3a7bc4c1fe05e3397e3",
   "catalog_load_more_failed": "99b37e54d9e0641fa4dc0f342d707bc2867715b3de13bc2aa61e53f94373f78e",
   "catalog_loading_more": "fdacc73dcdecb8d792b276f5f8896bbab37c2879360f04e50bb155276e78e0f8",
   "catalog_open_course": "c8fa13a834e3bc191c3816a37713f5707269bfa96faac4463379d33942acda3a",
@@ -67,7 +67,7 @@
   "catalog_start_lesson": "8a24c17271f7197e4a75dc99a61acfd46e43c7548a71c0cbd38983f8fa4cf40b",
   "catalog_start_this_lesson": "e3fd6c17d456db35d84fd1b6c1bb1289610299e8fcf54ca439e9775403b4ead2",
   "catalog_subject_arts": "0b106b436eb9b85d6208172b99f09d0ee0020850881cde5cc86910606de6a5a2",
-  "catalog_subject_business": "86e9dc921205be5907e86e8f86abf28b9f942a8ce81136ea74226a9530d0417c",
+  "catalog_subject_business": "a76afebc6fdbe2e29a86fd7e47ccc72cec71ee8735743faba116aeb08fbb22da",
   "catalog_subject_communication": "d94341e3edc44dfbb02d7aa8a25abc1a72240fc5b2d91a8cc321cbb4f1117b0b",
   "catalog_subject_culture": "2e97c4532cfcaae2298274613427047a1ce8e62595a147c0decb049f7858c630",
   "catalog_subject_economics": "a545462e0a4ad5a350af827cde64ddd2bac95bb410b07065bdb80196798e8c12",
@@ -94,7 +94,7 @@
 -->
 <resources>
     <string name="catalog_subject_arts">Sanat</string>
-    <string name="catalog_subject_business">İş dünyası</string>
+    <string name="catalog_subject_business">İşletme</string>
     <string name="catalog_subject_communication">İletişim</string>
     <string name="catalog_subject_culture">Kültür</string>
     <string name="catalog_subject_economics">Ekonomi</string>
@@ -115,6 +115,7 @@
     <string name="catalog_goal_example">hazirana kadar veri analisti olmak</string>
     <string name="catalog_goal_example_enem">hazirandaki YKS’ye hazırlanmak</string>
     <string name="catalog_subtitle">Bir kursla başla ya da neye hazırlandığını Zoonk’a anlat.</string>
+    <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tümü</string>
     <string name="catalog_categories">Kurs kategorileri</string>
     <plurals name="catalog_course_meta">
@@ -179,7 +180,7 @@
         <item quantity="other">%1$d ünite</item>
     </plurals>
     <!-- Under the name of a course's level, such as Intermediate, that has no chapters yet; its lessons get ready when the learner reaches it. -->
-    <string name="catalog_level_unwritten">Bu seviyeye geldiğinde üniteler hazır olur.</string>
+    <string name="catalog_level_unwritten">Bu seviyeye ulaştığında üniteler hazır olur.</string>
     <!-- Marks the chapter (or level) of the next lesson in the learner's plan on the course's outline. -->
     <string name="catalog_you_are_here">Buradasın</string>
     <string name="catalog_outline_unwritten">Planını oluştur, Zoonk bu kursun derslerini zaten bildiklerine göre hazırlasın.</string>
@@ -196,7 +197,7 @@
     <string name="catalog_collapse">Daralt</string>
     <string name="catalog_closing_start">Bugün kendi seviyenden başla</string>
     <string name="catalog_closing_follows">Planın bu kursu takip ediyor</string>
-    <string name="catalog_closing_steps">Önce birkaç kısa soru, ardından planın ve ilk dersin.</string>
+    <string name="catalog_closing_steps">Birkaç kısa soru, ardından planın ve ilk dersin.</string>
     <string name="catalog_chapter_writes_lessons">Buradan başla, Zoonk bu ünitenin derslerini seviyene göre hazırlasın.</string>
     <string name="catalog_what_you_learn">Öğreneceklerin</string>
     <string name="catalog_chapter_closing">Bu üniteden başlayan planın</string>

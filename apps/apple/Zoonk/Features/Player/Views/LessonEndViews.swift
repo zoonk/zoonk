@@ -71,7 +71,9 @@ struct LessonCompletionView: View {
           .taskProgressBar(page.dots)
       } wayOn: {
         PracticeMainButton(
-          title: LocalizedStringResource("Done", table: "Player"), action: ending.done)
+          title: LocalizedStringResource(
+            "Done", table: "Player", comment: "[button] Leaves the lesson after finishing it."),
+          action: ending.done)
       }
     } else if completion.status == .saved, let summary = completion.summary {
       if let moment = handsStory(summary) {
@@ -88,7 +90,7 @@ struct LessonCompletionView: View {
 
   private func endingDone(_ ending: LessonEndSlot) -> some View {
     Button(action: ending.done) {
-      Text("Done", tableName: "Player")
+      Text("Done", tableName: "Player", comment: "[button] Leaves the lesson after finishing it.")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
@@ -410,7 +412,8 @@ struct LessonCompletionView: View {
         case .ready:
           Button(action: finish) {
             Text(
-              "Finish", tableName: "Player"
+              "Finish", tableName: "Player",
+              comment: "[finish-button] Saves a lesson answered in an earlier sitting"
             )
           }
         case .failed:
@@ -689,7 +692,9 @@ private struct LessonUnavailableBody: View {
     switch refusal {
     case .limitReached where isReady:
       Button(action: retry) {
-        Text("Start", tableName: "Player")
+        Text(
+          "Start", tableName: "Player",
+          comment: "[start-button] Starts the lesson once it is ready.")
       }
     case .failed:
       Button(action: retry) {
@@ -924,7 +929,9 @@ enum LessonWaitWords {
   }
 
   var start: LocalizedStringResource {
-    LocalizedStringResource("Start", table: "Player")
+    LocalizedStringResource(
+      "Start", table: "Player",
+      comment: "[start-button] Starts a lesson or challenge from its wait screen.")
   }
 }
 
@@ -945,7 +952,11 @@ struct LessonWaitingView: View {
   /// Main's `useGenerationStepLabel` under a title that already says the lesson is getting ready.
   private func stripLabel(title: Text) -> Text {
     if holding != nil {
-      return Text("Done", tableName: "Player")
+      return Text(
+        LocalizedStringResource(
+          "lessonWaitDone", defaultValue: "Done", table: "Player",
+          comment:
+            "[completion-status] The wait progress strip once a lesson or challenge is ready."))
     }
 
     guard writing == .writing, let step = progress.phases.first(where: { $0.state == .working })

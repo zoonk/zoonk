@@ -255,7 +255,12 @@ export function CallControls({
     <div className="flex gap-2 *:min-w-0 *:flex-1">
       <Button aria-haspopup={helpPopup} onClick={onHelp} size="lg" type="button" variant="outline">
         <LifeBuoyIcon aria-hidden="true" />
-        {t("Help")}
+        {t({
+          description:
+            "[call-hints] The control that reveals suggested phrases during a practice call.",
+          id: "callHintsHelp",
+          message: "Help",
+        })}
       </Button>
       <Button
         aria-pressed={call.muted}

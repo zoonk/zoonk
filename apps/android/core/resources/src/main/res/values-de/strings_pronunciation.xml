@@ -56,5 +56,6 @@
     <string name="pronunciation_nothing_today">Heute gibt es nichts zum Wiederholen.</string>
     <string name="pronunciation_continue_studying">Weiterlernen</string>
     <string name="pronunciation_practice_done">Übung abgeschlossen</string>
+    <!-- [button] Closes the finished round. -->
     <string name="pronunciation_done">Fertig</string>
 </resources>

@@ -10,16 +10,16 @@
   "activities_reasoning_evidence": "9e17090b759990306b137a202f8a1405276fa473bd846b30f68827bb6dce8f79",
   "activities_reasoning_evidence_chosen": "152cc65da82d045310728d4a3cab3269c0a2808b261bd1ff20ffc4ca836cfb89",
   "activities_reasoning_evidence_hint": "0a4362601a8b68167b4ccda9b22ee392797277de7ceb54ecbcd237a61c482710",
-  "activities_reasoning_grid_all_filled": "25fc79cec2a963ca3e68774b210b5cee24339d808247d7044242d10dfd9c3450",
+  "activities_reasoning_grid_all_filled": "07fc41f3645bcb7884c3beb7ed1339710a0c2a2784035014b0461ad91f97dd7a",
   "activities_reasoning_grid_counted": "d926e0efe36185ddf1bd36f6dca1c53073d5c2b73e4570b1862e9e3cbc889a1f",
   "activities_reasoning_grid_filled": "2142316f9100455605283e27fcc321f708eebb06a99249468113af21929684cc",
-  "activities_reasoning_grid_products": "c25ad489acb2955fc28c402b5eecea56e5a1304221c3f8896913aef4b82649f4",
-  "activities_reasoning_grid_punnett": "a215fab25914d6ec59affa78094e254bccbe72a4f1ffa5d7f3962e70894cce3d",
+  "activities_reasoning_grid_products": "b02c10de1fa218222f10d4ccd02e612b298dc9bedf4b8baeb014ff2198461592",
+  "activities_reasoning_grid_punnett": "a41a4876f1bccb239f7a0e159c71b899d80f3854c66b9ada14b87ea3e6a79a34",
   "activities_reasoning_grid_right": "bbd5fd8db8424defde030f3ae2bbc56a57c1ee1b9bdda08626d9d44e860f99b6",
   "activities_reasoning_grid_square": "8215c04df917a0f2514edd4bc01bcc9bc9ceae224d9b0b81aa9c5afc564e164b",
   "activities_reasoning_grid_square_empty": "72c21069e0c4324a3906a76a65959b837d630b1036b3cc60e74981f861046ad7",
-  "activities_reasoning_grid_sums": "4c9e71d43197c18224102100f55defba61c6f9e12205695f38dd2140bd6c690f",
-  "activities_reasoning_grid_traits": "fa68a31927cf6499c806918290e698e759fd957f379b1c7b09daa153d0cc4e31",
+  "activities_reasoning_grid_sums": "1ac3c85e53b0c1d9c422721f243e7cec784d5b5bddf0772abf084f83f0dc8655",
+  "activities_reasoning_grid_traits": "f5c2aed0ade2da5b8c2065914ab466d154c734d9e4d146fd6a7281cb3f571539",
   "activities_reasoning_grid_value_trait": "faeeb79fd703eec751b5f70620ee86eac3948d416e169db81e184c7a77b6ea8a",
   "activities_reasoning_grid_what_goes": "8eae5635b57d03496021a61e543a48b96c31290de0af1521bc643a2ffdf5dd6d",
   "activities_reasoning_grid_which_genotype": "12383d15a647558c98469f708e599d1821de18f44a724a86e83a36aacabce838",
@@ -54,7 +54,7 @@
   "activities_reasoning_map_label_united_kingdom": "d8bdb31e2e328cee28dc2af3c0a8d0ac786794d7974ce9b1775d0aff8e2f73de",
   "activities_reasoning_map_london_1854": "1a3dfff1258c54789c5e30f081001c7dd06d49e31bec8073713112bb9f6f67f1",
   "activities_reasoning_map_note_borders": "f42f69bf3c27a07c2a4c2cbebfb248131b064494fcdc1ea9629325c3b1ffad6f",
-  "activities_reasoning_map_note_london_1854": "d67cf88dd930227e2fcc37d4f16fbc0e567e3498c4ca153e28baa6dc08e2b36f",
+  "activities_reasoning_map_note_london_1854": "86dae09f0261db1d411fbee9e78b0ce435ee866d0ebfb1aa2edc7ae5ba7c3026",
   "activities_reasoning_map_place": "76ea9f0a9f934e96a3a76c2fea8a71f291ff9f9d2fb8a8ea1331c6873d32ddf2",
   "activities_reasoning_map_roman_empire_117": "f50f72e8bd9bf39cd693638a586c714ae8e5f7623d27d7c6ed453c5fb2d1a142",
   "activities_reasoning_map_unavailable": "3b23634bde3cc4eac75c976b60616d55ae06d58a3d852247c275ce2949072a87",
@@ -68,20 +68,20 @@
   "activities_reasoning_reasoning_hint": "5d180a7f103dfcb71ef772e274062ca660a5a930e9ed7899fdcbbc3df6bb0c5f",
   "activities_reasoning_reasoning_next": "d09ef3db47a281051b1d37b2552ebda7cf1490f374c127b061522ffe92c89761",
   "activities_reasoning_source_mark": "22aced29ff6cabea910e572cc9e606222d0e3a79ef2c2dbb8177ca83a44694b5",
-  "activities_reasoning_source_missed": "cac100b8cfa71949db575584ba151bb7446f1457c754ddb43fb1d7a6c902c9c6",
+  "activities_reasoning_source_missed": "39a0b3a7a314df3a2a8ab70707b243346ae96afc6fdcd4298f7cbe0efee4c9ff",
   "activities_reasoning_source_missed_passages": "59b77c324e0a13acbff6d6b55e29260c578ba2c62fdd230c5bb377cee3c45073",
-  "activities_reasoning_source_nothing_marked": "8656f4fb13016298b7f844152806a36a648df19b09f6440ec34f1774823338dc",
+  "activities_reasoning_source_nothing_marked": "f2a0596513e8f0c1baacf4ad7b308c851ad33c35c43a36d890ee5c331793e602",
   "activities_reasoning_source_to_mark": "3b86162d7599551aec0fc86f48e2efc1e9df3a505cefa88e927d6f0a549fa691",
   "activities_reasoning_source_unmark": "1a20b9f8b46a7eedfb9636ce49c26f36e08cab3c7b84110065f3857966dbdccd",
-  "activities_reasoning_source_what_to_mark": "89821045b9b7a3eb30b17d1172dcea3ac453c2d542af0709a3c6f4e863cf2a8f",
-  "activities_reasoning_source_wrong_mark": "b1b2776936ed1e718e54bfd757ff561da4806685f69b78579ae2cd547d364545",
+  "activities_reasoning_source_what_to_mark": "2979ff2d8b37d88611da47970827d4119ac9efd137e23702af1604537eb6f9de",
+  "activities_reasoning_source_wrong_mark": "138bafffa8d14320f333c8cfd150852e11c8d62350fb533a6adca5245dd00d11",
   "activities_reasoning_source_wrong_passages": "77bfdeb1f8f2daceadfb35c5bd607a33f57f2bac3f015b929cfc473db856c5f4",
   "activities_reasoning_source_you_marked": "f2efa9eb92f622763bbb98a4cb516551239a35f071b59e35c802e0327f4c147d",
   "activities_reasoning_strong": "22acfdd5474ae49aba09aecd53a037b280e360a30f3a481cb19669a260428c15",
   "activities_reasoning_stronger_evidence": "6c97b299b6fec22cabea5a2b9d1bb7e37b401a4df3e8f1057fb4e288b624cbfa",
   "activities_reasoning_stronger_reasoning": "5ecdccadda40f5319736493d74d16acf0cd7c3a01d464c53b3d69e0b98c82d95",
-  "activities_reasoning_take_quote_out": "e4d519f838165cd63984c5ff3a8f640b2ba7c8a95d5afe5660d06af34c2852d7",
-  "activities_reasoning_take_reasoning_out": "e095f9425bda40d2004f35170d5ee7b023e661ef4faa8dd956c16a79dd9891e8",
+  "activities_reasoning_take_quote_out": "8cf0ae2095f030528ab633a32d34ff3a0d4819b741e36632c55eb53f146bd5e2",
+  "activities_reasoning_take_reasoning_out": "449ba9a998f145b765b579639263203572156bade979af0cb1da8dec9f3a0e6b",
   "activities_reasoning_use_as_evidence": "f6bf62d6f532722f7f6db9b685525e899a6b7b6a3a0b8fa7c2f801b2248cb9bf",
   "activities_reasoning_use_as_reasoning": "df8e2c894e8bf6d0b968cc5aa79fffdb954b48a52149cd4b8331e7ee33bb3d5b",
   "activities_reasoning_weak": "3a15d360925e8296f39c8b8d8a83565a49e5ca04278eb79dabd614e505a86e7a"
@@ -90,9 +90,9 @@
 <resources>
     <!-- A grid like a Punnett square, where the learner fills each square. -->
     <string name="activities_reasoning_badge_fill_square">Kareyi doldur</string>
-    <string name="activities_reasoning_grid_punnett">%1$s için Punnett karesi: yan kenarda %2$s (%3$s), üst kenarda %4$s (%5$s).</string>
-    <string name="activities_reasoning_grid_sums">%1$s: yan kenarda %2$s (%3$s), üst kenarda %4$s (%5$s); her karede ilgili değerlerin toplamı var.</string>
-    <string name="activities_reasoning_grid_products">%1$s: yan kenarda %2$s (%3$s), üst kenarda %4$s (%5$s); her karede ilgili değerlerin çarpımı var.</string>
+    <string name="activities_reasoning_grid_punnett">%1$s için Punnett karesi: yan tarafta %2$s (%3$s), üstte %4$s (%5$s).</string>
+    <string name="activities_reasoning_grid_sums">%1$s: yan tarafta %2$s (%3$s), üstte %4$s (%5$s); her karede ilgili iki değerin toplamı var.</string>
+    <string name="activities_reasoning_grid_products">%1$s: yan tarafta %2$s (%3$s), üstte %4$s (%5$s); her karede ilgili iki değerin çarpımı var.</string>
     <string name="activities_reasoning_grid_square_empty">%1$d. kare, %2$s ve %3$s: boş</string>
     <!-- A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple". -->
     <string name="activities_reasoning_grid_square">%1$d. kare, %2$s ve %3$s: %4$s</string>
@@ -111,8 +111,8 @@
         <item quantity="other">%1$d/%2$d kare dolu</item>
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
-    <string name="activities_reasoning_grid_traits">%1$s: %2$d/%5$d · %3$s: %4$d/%5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Tüm kareler dolu. Değiştirmek için birine dokun.</string>
+    <string name="activities_reasoning_grid_traits">%1$s: %2$d / %5$d · %3$s: %4$d / %5$d</string>
+    <string name="activities_reasoning_grid_all_filled">Her kare dolu. Değerini değiştirmek için birine dokun.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">%1$d. kareye hangi genotip gelmeli?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -124,16 +124,17 @@
     <!-- A TalkBack action on a source's text that unmarks one of its passages, like "Unmark: The regulars fired on us". -->
     <string name="activities_reasoning_source_unmark">İşareti kaldır: %1$s</string>
     <string name="activities_reasoning_source_you_marked">İşaretlediklerin: %1$s.</string>
-    <string name="activities_reasoning_source_nothing_marked">Henüz bir yer işaretlemedin.</string>
+    <string name="activities_reasoning_source_nothing_marked">Henüz hiçbir yer işaretlenmedi.</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner should have marked, separated by semicolons. -->
     <string name="activities_reasoning_source_missed_passages">Gözden kaçanlar: %1$s.</string>
     <!-- For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons. -->
     <string name="activities_reasoning_source_wrong_passages">Yanlışlıkla işaretlediklerin: %1$s.</string>
     <string name="activities_reasoning_source_to_mark">İşaretlenmesi gereken yerler: %1$s.</string>
-    <string name="activities_reasoning_source_what_to_mark">İşaretlenecekler</string>
-    <string name="activities_reasoning_source_missed">Gözden kaçanlar</string>
+    <string name="activities_reasoning_source_what_to_mark">İşaretlenecek yerler</string>
+    <!-- [unmarked-passage] Legend once checked: the dashed line under a passage the learner should have marked. -->
+    <string name="activities_reasoning_source_missed">Gözden kaçan</string>
     <!-- Legend entry: a passage the learner marked by mistake. -->
-    <string name="activities_reasoning_source_wrong_mark">Yanlış işaretleme</string>
+    <string name="activities_reasoning_source_wrong_mark">Yanlış işaretlenen</string>
     <!-- A map the learner explores by tapping its numbered places. -->
     <string name="activities_reasoning_badge_explore_map">Haritayı keşfet</string>
     <!-- How many of the map's places the learner has opened, out of all of them, like "2 of 3 explored". -->
@@ -142,7 +143,7 @@
         <item quantity="other">%1$d/%2$d yer keşfedildi</item>
     </plurals>
     <string name="activities_reasoning_map_hint">Orada neler olduğunu görmek için numaralı bir yere dokun.</string>
-    <!-- A numbered place on the map, like "1. Broad Street pump". -->
+    <!-- [numbered-label] A numbered place on the map, like "1. Broad Street pump". -->
     <string name="activities_reasoning_map_place">%1$d. %2$s</string>
     <!-- What the map shows, for TalkBack, before its numbered places: its name and how many places it has, like "Map of Soho, London, in 1854 with 3 places to explore." -->
     <plurals name="activities_reasoning_map_description">
@@ -163,7 +164,7 @@
     <string name="activities_reasoning_map_world">Dünya haritası</string>
     <string name="activities_reasoning_map_world_continents">Kıtaları gösteren dünya haritası</string>
     <string name="activities_reasoning_map_note_borders">Sınırlar sadeleştirildi.</string>
-    <string name="activities_reasoning_map_note_london_1854">John Snow’un 1854 tarihli haritasına dayanan sadeleştirilmiş sokak planı.</string>
+    <string name="activities_reasoning_map_note_london_1854">John Snow’un 1854 tarihli haritasından uyarlanmış sadeleştirilmiş sokak planı.</string>
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_africa">Afrika</string>
     <!-- A place labeled on a map: use its usual name in your language. -->
@@ -216,8 +217,8 @@
     <string name="activities_reasoning_evidence_hint">İddiayı en iyi destekleyen alıntıyı seç veya sürükle</string>
     <string name="activities_reasoning_reasoning_hint">Alıntının iddiayı nasıl kanıtladığını açıklayan ifadeyi seç veya sürükle</string>
     <string name="activities_reasoning_reasoning_next">Sıradaki adım: Alıntının iddiayı nasıl kanıtladığını açıkla</string>
-    <string name="activities_reasoning_take_quote_out">Alıntıyı çıkar</string>
-    <string name="activities_reasoning_take_reasoning_out">Gerekçeyi çıkar</string>
+    <string name="activities_reasoning_take_quote_out">Alıntıyı kaldır</string>
+    <string name="activities_reasoning_take_reasoning_out">Gerekçeyi kaldır</string>
     <string name="activities_reasoning_quotes">Alıntılar</string>
     <!-- What tapping a quote does, read by TalkBack as "Double-tap to use as evidence". -->
     <string name="activities_reasoning_use_as_evidence">Kanıt olarak kullan</string>

@@ -132,7 +132,10 @@ export async function MockStart() {
           ))}
         </SceneRows>
         <span className="ring-input text-foreground mt-4 flex h-11 items-center justify-center rounded-lg text-sm font-medium ring-1 ring-inset">
-          {t("Start")}
+          {t({
+            description: "[start-button] The Start button on the example practice exam.",
+            message: "Start",
+          })}
         </span>
       </SceneBody>
     </ProductWindow>
@@ -173,7 +176,10 @@ export async function PlanAfterMock() {
             lead={<Kind kind="mistakes" />}
             trail={
               <span className="border-input inline-flex h-8 items-center rounded-lg border px-2.5 text-xs font-medium">
-                {t("Practice")}
+                {t({
+                  description: "[action] Button to practice mistakes saved from a mock exam.",
+                  message: "Practice",
+                })}
               </span>
             }
           >
@@ -215,7 +221,18 @@ export async function MockTrend() {
     <ProductWindow>
       <SceneHead title={exam.headline} />
       <SceneBody>
-        <SceneTitle trail={<Mono>{t("Right answers")}</Mono>}>{t("Mock exams")}</SceneTitle>
+        <SceneTitle
+          trail={
+            <Mono>
+              {t({
+                description: "[accuracy-rate] The share of answers that were correct.",
+                message: "Right answers",
+              })}
+            </Mono>
+          }
+        >
+          {t("Mock exams")}
+        </SceneTitle>
         <div className="mt-3 flex items-end gap-2">
           {MOCK_RESULTS.map((result, index) => (
             <MockBar key={result.value} label={String(index + 1)} value={result.value} />
@@ -228,7 +245,7 @@ export async function MockTrend() {
             <Mono>
               {t({
                 description:
-                  "Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.",
+                  "[exam-label] Labels the bar of the practice exam still to come, as in “the next one”, not a button that moves on. It agrees with the word for a practice exam: German “Nächste”, since “Probeprüfung” is feminine.",
                 id: "mockTrendNext",
                 message: "Next",
               })}

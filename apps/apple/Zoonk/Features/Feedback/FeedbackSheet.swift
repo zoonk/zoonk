@@ -113,7 +113,8 @@ private struct FeedbackForm: View {
       }
       .navigationTitle(
         store.topic != nil
-          ? Text("Help", tableName: "Feedback", comment: "Title of the Help form in Settings")
+          ? Text(
+            "Help", tableName: "Feedback", comment: "[support] Title of the Help form in Settings")
           : isReport
             ? Text(
               "Report a problem", tableName: "Feedback")
@@ -129,7 +130,7 @@ private struct FeedbackForm: View {
               Text(
                 "Done",
                 tableName: "Feedback",
-                comment: "Dismisses the feedback success confirmation.")
+                comment: "[button] Dismisses the feedback success confirmation.")
             }
           }
         } else {

@@ -31,7 +31,7 @@
   "placementtest_test_out_description": "c7555ff52c4f82c414d36dc56d8ea19e7c8cc8f9c78fed9ab8c04be27583f93f",
   "placementtest_test_out_unavailable": "90b9620e6159b5cf0fd5dfa8f597fd1f4c005b7eb8dc48f14a6d6898425809a1",
   "placementtest_title": "17db165ceda770c13ecd933455c0d75886a5dab6cf4cece91999e820c72ac5cb",
-  "placementtest_up_next": "93da1716da984a71aec8d04b6afa02dd7f1443156aa6ecb003d9afa3427ecf6d",
+  "placementtest_up_next": "e7a95e74b1da0318b8684db3b1b36ffb87dfe6c16ccffec774ec054a7f1b20c4",
   "placementtest_up_to_questions": "a548ab2059dcf140507aa266981f939f6a4d2ff75ad3811ef713c1eda48e357e",
   "placementtest_where_to_start": "642aae406f331671ea258deb9be86551845dff1ddc5bcab7d92c0b522a4291db",
   "placementtest_you_start_here": "297b1b7e838943f280fb7ecc1569b0dc8902752e52397b462f4ac73621bd3de4",
@@ -56,17 +56,20 @@
     <string name="placementtest_listening_range">Słuchanie %1$s</string>
     <string name="placementtest_start_title">Pomiń to, co już znasz</string>
     <string name="placementtest_choose_description">Test wskaże lekcje, które możesz pominąć.</string>
+    <!-- [duration] An approximate amount of time an activity takes, such as about two minutes. -->
     <string name="placementtest_about">Około %1$s</string>
     <!-- A short test of one language level, such as “Test out of B2”. -->
     <string name="placementtest_test_out">Sprawdź, czy możesz pominąć %1$s</string>
     <string name="placementtest_test_out_description">Pomiń %1$s, jeśli już go znasz</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Zacznij</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_one">Już to znasz. Nadal będzie w twoich powtórkach.</string>
     <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
     <string name="placementtest_known_other">Już je znasz. Nadal będą w twoich powtórkach.</string>
     <string name="placementtest_retake_tomorrow">Dziś cofnięto te odpowiedzi. Odpowiedz na nie ponownie jutro, żeby pominąć te lekcje.</string>
-    <string name="placementtest_up_next">Następne</string>
+    <string name="placementtest_up_next">Następnie</string>
+    <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Gotowe</string>
     <string name="placementtest_not_now">Nie teraz</string>
     <string name="placementtest_your_level">Twój poziom: %1$s</string>

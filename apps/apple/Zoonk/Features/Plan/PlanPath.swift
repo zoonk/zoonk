@@ -571,11 +571,11 @@ struct PlanChapterRow: View {
     case .done:
       LocalizedStringResource(
         "chapterMarkDone", defaultValue: "Done", table: "Plan",
-        comment: "Spoken on a done chapter, before its title")
+        comment: "[completion-status] Spoken on a done chapter, before its title")
     case .skipped:
       LocalizedStringResource(
         "chapterMarkSkipped", defaultValue: "Skipped", table: "Plan",
-        comment: "Spoken on a chapter the learner already knew, before its title")
+        comment: "[item-status] Spoken on a chapter the learner already knew, before its title")
     case .todo where chapter.lessonsDone > 0 && chapter.lessonsTotal > 0 && !chapter.writing:
       LocalizedStringResource(
         "\(chapter.lessonsDone) of \(chapter.lessonsTotal) lessons done", table: "Plan",
@@ -762,17 +762,21 @@ extension PlanDate {
       case .day:
         String(
           localized: "About \(date)", table: "Plan",
-          comment: "An estimated day, read aloud; the argument is a day like 'Nov 20'")
+          comment:
+            "[date-estimate] An estimated day, read aloud; the argument is a day like 'Nov 20'")
       case .month:
         String(
           localized: LocalizedStringResource(
             "aboutMonth", defaultValue: "About \(date)", table: "Plan",
-            comment: "An estimated month, read aloud; the argument is a month like 'May 2027'"))
+            comment:
+              "[month-estimate] An estimated month, read aloud; the argument is a month like 'May 2027'"
+          ))
       case .year:
         String(
           localized: LocalizedStringResource(
             "aboutYear", defaultValue: "About \(date)", table: "Plan",
-            comment: "An estimated year, read aloud; the argument is a year like '2031'"))
+            comment:
+              "[year-estimate] An estimated year, read aloud; the argument is a year like '2031'"))
       }
 
     return (date, spoken)
@@ -1127,10 +1131,13 @@ struct SyllabusSubjectRow: View {
 
   @ViewBuilder private var questions: some View {
     if let count = subject.questions, count > 0 {
-      Text("\(count) questions", tableName: "Plan")
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-        .lineLimit(1)
+      Text(
+        "\(count) questions", tableName: "Plan",
+        comment: "[assessment-count] How many questions a subject has on the exam."
+      )
+      .typeStyle(.data)
+      .foregroundStyle(.mutedForeground)
+      .lineLimit(1)
     }
   }
 }
@@ -1139,7 +1146,9 @@ struct SyllabusSubjectRow: View {
 /// (its day this month, else its month), else "Not ready yet".
 func planNotReadyLine(lessons: Int, start: String?, today: String) -> Text {
   guard lessons > 0, let start else {
-    return Text("Not ready yet", tableName: "Plan", comment: "A topic whose lessons aren't ready")
+    return Text(
+      "Not ready yet", tableName: "Plan",
+      comment: "[topic-status] A topic whose lessons aren't ready")
   }
 
   if start.prefix(7) != today.prefix(7) {
@@ -1243,7 +1252,9 @@ func planOutsideReason(_ reason: String?, module: Bool) -> Text {
   case "skippedBase":
     Text("Skipped\u{00A0}· your choice", tableName: "Plan")
   case "missing":
-    Text("Not ready yet", tableName: "Plan", comment: "A topic whose lessons aren't ready")
+    Text(
+      "Not ready yet", tableName: "Plan",
+      comment: "[topic-status] A topic whose lessons aren't ready")
   case "time":
     Text(
       "Not in your plan\u{00A0}· other topics come first", tableName: "Plan",
@@ -1262,7 +1273,7 @@ func examExtraLabel(hasNotice: Bool, document: ExamDocument) -> String {
     return String(
       localized: "Optional", table: "Plan",
       comment:
-        "Labels an exam's optional study, such as its strategy, when the exam has no official guide"
+        "[plan-label] Labels an exam's optional study, such as its strategy, when the exam has no official guide"
     )
   }
 
@@ -1272,13 +1283,13 @@ func examExtraLabel(hasNotice: Bool, document: ExamDocument) -> String {
       localized: LocalizedStringResource(
         "notInNotice", defaultValue: "Not in the official guide", table: "Plan",
         comment:
-          "Labels an exam's optional study, such as its strategy, which the exam's public notice doesn't list"
+          "[public-notice] Labels an exam's optional study, such as its strategy, which the exam's public notice doesn't list"
       ))
   case .guide:
     return String(
       localized: "Not in the official guide", table: "Plan",
       comment:
-        "Labels a language certificate's optional study, such as its strategy, which its official guide doesn't list"
+        "[official-guide] Labels a language certificate's optional study, such as its strategy, which its official guide doesn't list"
     )
   }
 }

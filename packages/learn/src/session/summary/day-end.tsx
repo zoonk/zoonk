@@ -131,7 +131,11 @@ function FinishLink({ href }: { href: string }) {
 
   return (
     <TaskMainLink data-slot="question-main-action" href={href}>
-      {t("Finish")}
+      {t({
+        description:
+          "[finish-button] Completes an activity, submits answers, or closes the summary.",
+        message: "Finish",
+      })}
     </TaskMainLink>
   );
 }

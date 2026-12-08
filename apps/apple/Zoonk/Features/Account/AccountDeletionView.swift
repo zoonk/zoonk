@@ -286,7 +286,7 @@ struct AccountDeletionView: View {
       }
     } actions: {
       Button(action: dismiss.callAsFunction) {
-        Text("Done", tableName: "Account", comment: "Closes successful account deletion")
+        Text("Done", tableName: "Account", comment: "[button] Closes successful account deletion")
       }
       .buttonStyle(.mainAction)
     }
@@ -319,7 +319,7 @@ struct AccountDeletionView: View {
           Text(
             "Done",
             tableName: "Account",
-            comment: "Closes the Apple revocation outcome")
+            comment: "[button] Closes the Apple revocation outcome")
         }
       }
     }

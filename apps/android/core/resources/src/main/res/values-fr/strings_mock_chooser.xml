@@ -3,7 +3,7 @@
 {
   "mock_chooser_all_tests": "95efe10142c1b355ad581dd087f46ad282346ebc20b05901cd72285c403c12ec",
   "mock_chooser_an_essay": "37be272fb40e4b3503587f53250711864e72e8f8301005ac7c55e6d7f78811d4",
-  "mock_chooser_bar_title": "76f15004e4cc1f527d1507d0752f76256ed54532ba30100d79c7264a67db51bc",
+  "mock_chooser_bar_title": "15e04eed3d67aff612d2089ba011c84e628658144fdbeb931a24cbb4959b57f7",
   "mock_chooser_both_tests": "71366aed4a14bf87945a1bb8b865d8f7ad1bd15fffb727dd324ca9910615840a",
   "mock_chooser_day": "fdefa2f49263d35c47e7cc05f426e09c4684e83a3c62873b0d4c6f6cf86bf791",
   "mock_chooser_day_without": "9b6c53bf9fcf53712b512a02b8bf11dff76fe4826738031bb91f1a8577fdaadb",
@@ -13,7 +13,7 @@
   "mock_chooser_failed": "f7317a980213b87e0930228f5a592899d30bdbe5de4ccd01170a196e816b9fdc",
   "mock_chooser_full_exam": "65ded4bc1469dd4d1cfe78ff25f104a6e4561fcbec04e58650d093c08ae40233",
   "mock_chooser_full_exam_without": "8740abbed6a78aed8fefb1c28960809dd9ee6ec0b70281e61f3d5e66beca35d4",
-  "mock_chooser_half_day": "ffcd549f43fe8f96eff48548737366287e86e260f8c87982842495c8ab489644",
+  "mock_chooser_half_day": "55ada8a9c9c4f8539e7a72b82e265dac50b35012b0d681cbfddc850e9a9004b2",
   "mock_chooser_half_exam": "c77d4092c2b2e6605f1ac457afc81cd8b41e9cf583df45a20f9dce4876ec6a23",
   "mock_chooser_last_mock": "b2e972243280a3559ab4134d39bca3b8bd0623035af9359da85ee0a784402e29",
   "mock_chooser_line": "e885d701ddf66cb643d7f78fe06fcac465ecdf74e1694ef9bb4ff46c8b202e72",
@@ -25,9 +25,10 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="mock_chooser_bar_title">Un examen blanc supplémentaire</string>
+    <string name="mock_chooser_bar_title">Un examen blanc en plus</string>
     <string name="mock_chooser_title">Passer un examen blanc</string>
     <string name="mock_chooser_line">Chronométré comme l’examen officiel. Tu verras ton résultat à la fin.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="mock_chooser_start">Commencer</string>
     <string name="mock_chooser_one_subject">Une matière</string>
     <!-- The group of options that take all or part of the exam, above mock_chooser_one_subject. -->
@@ -50,7 +51,7 @@
     <!-- An option for one exam day, on an exam held over several days. -->
     <string name="mock_chooser_day">Jour %1$d</string>
     <!-- An option for half of one exam day, on an exam held over several days. -->
-    <string name="mock_chooser_half_day">La moitié du jour %1$d</string>
+    <string name="mock_chooser_half_day">La moitié de la journée %1$d</string>
     <string name="mock_chooser_full_exam">L’examen complet</string>
     <string name="mock_chooser_half_exam">La moitié de l’examen</string>
     <!-- An exam day's option that leaves out tests the learner hasn't picked an option for yet. %1$d is the day's number; %2$s lists the tests, such as "Foreign language". -->

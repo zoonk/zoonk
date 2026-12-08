@@ -11,7 +11,7 @@ export function useExamQuestionCount() {
 
   return (count: number) =>
     t({
-      description: "The number of questions in an exam or a mock exam.",
+      description: "[assessment-count] The number of questions in an exam or a mock exam.",
       id: "examQuestionCount",
       message: "{count, plural, one {# question} other {# questions}}",
       values: { count },
@@ -22,7 +22,7 @@ export function useExamQuestionsLabel() {
   const t = useExtracted();
 
   return t({
-    description: "Labels the number of questions in an exam or a mock exam.",
+    description: "[count-label] Labels the number of questions in an exam or a mock exam.",
     id: "examQuestionsLabel",
     message: "Questions",
   });

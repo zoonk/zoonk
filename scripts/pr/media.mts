@@ -302,19 +302,14 @@ export function pairItems(sides: Sides, kind: CaptureItem["kind"]): Pair[] {
   return [...pairs.values()];
 }
 
-/**
- * Each video stands alone in its paragraph: GitHub plays a video only there. A screen with a
- * sketch in `sketches`, by its name, shows it under its pictures.
- */
+/** Each video stands alone in its paragraph: GitHub plays a video only there. */
 export function renderMedia({
   root,
   sides,
-  sketches = new Map(),
   unchanged = new Set(),
 }: {
   root: string;
   sides: Sides;
-  sketches?: ReadonlyMap<string, string>;
   unchanged?: ReadonlySet<string>;
 }): { attachments: string[]; markdown: string } {
   const link = (side: Side, item: CaptureItem) => `${root}/${side}/${item.file}`;
@@ -326,25 +321,17 @@ export function renderMedia({
     return item ? `![${SIDE_LABEL[side]}: ${pair.row}](${link(side, item)})` : "–";
   };
 
-  const screenPanels = [...Map.groupBy(shots, (pair) => pair.name)].map(([name, pairs]) => {
-    const sketch = sketches.get(name);
-
-    return {
-      body: [
-        "| | Before | After |",
-        "| --- | --- | --- |",
-        ...pairs.map(
-          (pair) => `| ${pair.screen} | ${image("before", pair)} | ${image("after", pair)} |`,
-        ),
-        "",
-        ...(sketch
-          ? [`Its sketch, drawn before it was built: ![Sketch: ${name}](${sketch})`, ""]
-          : []),
-      ],
-      sketch,
-      summary: name,
-    };
-  });
+  const screenPanels = [...Map.groupBy(shots, (pair) => pair.name)].map(([name, pairs]) => ({
+    body: [
+      "| | Before | After |",
+      "| --- | --- | --- |",
+      ...pairs.map(
+        (pair) => `| ${pair.screen} | ${image("before", pair)} | ${image("after", pair)} |`,
+      ),
+      "",
+    ],
+    summary: name,
+  }));
 
   const videoPanels = videos.map((pair) => ({
     body: SIDES.flatMap((side) => {
@@ -363,15 +350,12 @@ export function renderMedia({
     "",
   ]);
 
-  const attachments = [
-    ...[...shots, ...videos].flatMap((pair) =>
-      SIDES.flatMap((side) => {
-        const item = pair[side];
-        return item ? [link(side, item)] : [];
-      }),
-    ),
-    ...screenPanels.flatMap(({ sketch }) => sketch ?? []),
-  ];
+  const attachments = [...shots, ...videos].flatMap((pair) =>
+    SIDES.flatMap((side) => {
+      const item = pair[side];
+      return item ? [link(side, item)] : [];
+    }),
+  );
 
   return { attachments, markdown: ["## Before and after", "", ...panels].join("\n") };
 }

@@ -63,7 +63,7 @@
   "certificates_name_label": "664cc5920eabfbbfbabe8156217cd81fa1e514f7e4fd842bb010f58843a9681f",
   "certificates_name_label_new": "fbbedce28f931108b64f89e3c852ff9e32359118dca3a57a3b504d07aafa25d0",
   "certificates_name_placeholder": "9c4a637b67042ce1454a25df88acd02aaf3376aa74b28acc087fd44e958bd335",
-  "certificates_name_save_failed": "9d3a8eb6c7cac7a7ecb7422bfed2085c9fbfa24f83cfeb97fe1dbd49517386cf",
+  "certificates_name_save_failed": "b8a3e59d11bf6009e267fd6a914417cd04f2c457ecae9bca33ecead2884bdf4c",
   "certificates_not_found": "b9cb76cb612316b3a218ff8b82c4da499cc2df96d0e79069eebe925ad8c56c10",
   "certificates_of_completion": "838c039d9b65f4ece1add56693cae94ac0248b3620ca812ee88132ed21508420",
   "certificates_picture_failed": "d01d30ff391fc983f399806440a401497d17a69185329e4c974ddd14a9d5f1bf",
@@ -83,7 +83,7 @@
 <resources>
     <!-- A place name, like "Completed lessons": the page listing the learner's completion certificates, to print, download or share. -->
     <string name="certificates_title">Zertifikate</string>
-    <!-- A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
+    <!-- [joined-parts] A language certificate's name: %1$s is the language, such as "Spanish", and %2$s its CEFR level, such as "B1". -->
     <string name="certificates_language_level">%1$s %2$s</string>
     <!-- A course level's certificate name, such as "Python · Beginner": the course's title, then the level's name. -->
     <string name="certificates_course_level">%1$s · %2$s</string>
@@ -114,7 +114,7 @@
     <string name="certificates_name_hint">Dieser Name steht auf deinen Zertifikaten. Dein Buddy nennt dich auch so.</string>
     <string name="certificates_save">Speichern</string>
     <string name="certificates_cancel">Abbrechen</string>
-    <string name="certificates_name_save_failed">Das wurde nicht gespeichert. Versuch es noch einmal.</string>
+    <string name="certificates_name_save_failed">Das Speichern hat nicht geklappt. Versuch es noch einmal.</string>
     <string name="certificates_share">Teilen</string>
     <!-- Opens a sheet that helps the learner add the certificate to their LinkedIn profile. -->
     <string name="certificates_add_to_linkedin">Zu LinkedIn hinzufügen</string>
@@ -145,7 +145,7 @@
     <string name="certificates_issued_on">Abschlusszertifikat, ausgestellt am %1$s.</string>
     <!-- The heading over a certificate's facts on its page. -->
     <string name="certificates_details">Details</string>
-    <!-- Labels the learner's full name, as their certificates print it. -->
+    <!-- [recipient-full-name] Labels the learner's full name, as their certificates print it. -->
     <string name="certificates_recipient_name">Name</string>
     <!-- Labels the course level a certificate is for, such as "Beginner". -->
     <string name="certificates_detail_level">Level</string>
@@ -154,6 +154,7 @@
     <string name="certificates_detail_lessons_studied">Bearbeitete Lektionen</string>
     <!-- Labels how many of a certificate's lessons the learner skipped by passing their test. -->
     <string name="certificates_detail_passed_by_test">Durch Test bestanden</string>
+    <!-- [certificate-workload] The estimated time required for the lessons covered by the certificate. -->
     <string name="certificates_detail_study_time">Lernzeit</string>
     <string name="certificates_detail_id">Zertifikats-ID</string>
     <!-- Labels the address of a certificate's public page. -->
@@ -196,7 +197,7 @@
     <string name="certificates_caption_level">Ich habe gerade Level %1$s in %2$s auf Zoonk abgeschlossen.</string>
     <string name="certificates_linkedin_title">Zum LinkedIn-Profil hinzufügen</string>
     <string name="certificates_linkedin_description">LinkedIn öffnet das Formular zum Hinzufügen einer Lizenz oder eines Zertifikats. Kopier die Angaben in die passenden Felder.</string>
-    <!-- The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
+    <!-- [item-name] The fields of LinkedIn's "Add license or certification" form, named as LinkedIn names them. -->
     <string name="certificates_linkedin_name">Name</string>
     <string name="certificates_linkedin_organization">Ausstellende Organisation</string>
     <string name="certificates_linkedin_issue_date">Ausstellungsdatum</string>

@@ -50,6 +50,29 @@ export function createTrackedAndroidXmlCodec({
   reportUnwritable?: (report: string) => void;
   sourceLocale?: string;
 }) {
+  const sourceCache: {
+    xml?: string[];
+    catalogs?: ReturnType<typeof decodeXml>[];
+    byId?: Map<string, ReturnType<typeof decodeXml>[number]>;
+  } = {};
+
+  /**
+   * Every catalog decodes against all sources, so the codec reads and decodes them once: a codec lives for one
+   * command, and no command changes the English sources while it reads or writes translations.
+   */
+  function sourceCatalogs() {
+    sourceCache.xml ??= readSources();
+    sourceCache.catalogs ??= sourceCache.xml.map((source) => decodeXml(source));
+
+    sourceCache.byId ??= new Map(
+      sourceCache.catalogs.flatMap((catalog) =>
+        catalog.map((message) => [message.id, message] as const),
+      ),
+    );
+
+    return { byId: sourceCache.byId, catalogs: sourceCache.catalogs, xml: sourceCache.xml };
+  }
+
   return defineCodec(() => ({
     decode(content, { locale }) {
       const messages = decodeXml(stripFingerprints(content));
@@ -60,11 +83,7 @@ export function createTrackedAndroidXmlCodec({
 
       const fingerprints = readFingerprints(content);
 
-      const sources = new Map(
-        readSources()
-          .flatMap((xml) => decodeXml(xml))
-          .map((message) => [message.id, message]),
-      );
+      const sources = sourceCatalogs().byId;
 
       function markStale(target: (typeof messages)[number]) {
         const source = sources.get(target.id);
@@ -83,8 +102,10 @@ export function createTrackedAndroidXmlCodec({
       const codec = createAndroidXmlCodec();
       const [sourceId] = sourceMessagesById.keys();
 
+      const { xml: sourceFiles, catalogs } = sourceCatalogs();
+
       const sourceXml =
-        readSources().find((xml) => decodeXml(xml).some((message) => message.id === sourceId)) ??
+        sourceFiles[catalogs.findIndex((catalog) => catalog.some(({ id }) => id === sourceId))] ??
         "<resources />";
 
       codec.decode(locale === sourceLocale ? sourceXml : translationTemplate(sourceXml));

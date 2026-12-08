@@ -3,20 +3,20 @@
 {
   "ceremony_belt": "efc7ba49817c8477d1101ea15b44fc91078d0b5a644adbaa7fde2588d5ea8e15",
   "ceremony_belt_detail": "54c46b76fa2bb61fa4ffe6f46c17c041f9bce92270db29af448e5164320ce474",
-  "ceremony_belt_reached": "5bea6569ddcdc2b8da30f6aa44eecc7d62afd1af5398b702167f3c6548c6a849",
+  "ceremony_belt_reached": "94edde116352eb076291ac125a86941a4858a1f086c74ccf7ee645128e8af7da",
   "ceremony_glasses_aviator": "fa8bc02a1757a8ffe2bcd0151bc85f63611ab880222e85fc587f0730443f18b9",
   "ceremony_glasses_aviator_detail": "98ce9332e29cb2d7918bb04c3b7f8f7542e1182ec3d919be0e1cf092f9e25db9",
   "ceremony_glasses_cat_eye": "c9b58e9f19662e182a2dff5732f6beea3e12742873d95af74e76575edcf99e82",
-  "ceremony_glasses_cat_eye_detail": "0e569a05b593d385d58d8672e2435b2ee5fae3f935f992c7990746418bf142c5",
+  "ceremony_glasses_cat_eye_detail": "58f261401aaac8ab96190962c504a5e43c257bd36f7824564d58ccec1da8b43d",
   "ceremony_glasses_monocle": "bba9d880855c12207deeab3748a49e4f8eda58d2e96b7882467a7b23e14ddbd2",
   "ceremony_glasses_monocle_detail": "72b20e7d857b74a241780f62f1dcb52da51c8e43df5b25800451851e201370a5",
   "ceremony_glasses_new": "32da88657fe739c8ae29b930f26867bc29f478d35284d8c9393d03d5199f871a",
   "ceremony_glasses_new_detail": "9434b1498227447c9ecd56548e29c1a6e7edddfda2f8d41c90c9a660ae767813",
   "ceremony_glasses_retro": "9c493966a0b9c1beac2e9aa3c8a4a8970160a8cd402b5bb40d704a193828c314",
-  "ceremony_glasses_retro_detail": "0f2498669fdad5af089186590f7cde93ac26661a74f1655311b0cbb158f9bd3c",
+  "ceremony_glasses_retro_detail": "fd996a1782e28949870c108e2cd2bcd83c76893ea76c2b0c8d60b04b4fabe977",
   "ceremony_glasses_star": "235adac9f5b036e97baeac431991a765eb4dd565386c892867e94ecd6e603707",
   "ceremony_glasses_star_detail": "a559ab1abca0ae0150eec3375ee7990acee78bec73c8aa9d77b293e0fbe459db",
-  "ceremony_grew_up": "a60b32cce4358ffa6a29c097e6367f1b2a38cfee42c2b331494d1076f4ed0b34",
+  "ceremony_grew_up": "723b7ba328811e60db9f8cc344637cbe2c641c833175adc606708921701553c5",
   "ceremony_new_belt": "df05a047f34c8fd2fcf92961ceb299ed7488afc3db716e058b3674457aafd72b",
   "ceremony_not_now": "27f34a5b48bf82d7b7f23f2bab035cddc077676f27f90e4d358a3c7530386a09",
   "ceremony_stage_adult": "d6f266d05aa4c30a1a425c0ba92c3f96848acbace35c7f223c0c721bfaf61b83",
@@ -30,10 +30,10 @@
     <string name="ceremony_belt">%1$s!</string>
     <string name="ceremony_new_belt">새 띠!</string>
     <!-- %1$s is a formatted amount of Brain Power, such as 1,000. -->
-    <string name="ceremony_belt_reached">공부해서 두뇌력이 %1$s까지 올랐어요.</string>
+    <string name="ceremony_belt_reached">공부해서 두뇌력 %1$s에 도달했어요.</string>
     <string name="ceremony_belt_detail">두뇌력을 쌓아서 받았어요.</string>
     <!-- %1$s is the buddy's name. -->
-    <string name="ceremony_grew_up">%1$s(이)가 자랐어요!</string>
+    <string name="ceremony_grew_up">%1$s(이)가 훌쩍 자랐어요!</string>
     <!-- %1$s is the buddy's name. -->
     <string name="ceremony_stage_young">두뇌력 덕분에 %1$s(이)가 자랐어요.</string>
     <!-- %1$s is the buddy's name. -->
@@ -43,9 +43,9 @@
     <string name="ceremony_glasses_aviator">파일럿 안경!</string>
     <string name="ceremony_glasses_aviator_detail">첫 주간 트릭스터 대결을 마쳐서 받았어요.</string>
     <string name="ceremony_glasses_cat_eye">캣아이 안경!</string>
-    <string name="ceremony_glasses_cat_eye_detail">하루 미션을 모두 끝낸 날이 7일이 되어 받았어요.</string>
+    <string name="ceremony_glasses_cat_eye_detail">모든 미션을 마친 날이 7일이 돼서 받았어요.</string>
     <string name="ceremony_glasses_retro">복고풍 안경!</string>
-    <string name="ceremony_glasses_retro_detail">복습을 50번 끝내서 받았어요.</string>
+    <string name="ceremony_glasses_retro_detail">복습을 50번 마쳐서 받았어요.</string>
     <string name="ceremony_glasses_monocle">외알안경!</string>
     <string name="ceremony_glasses_monocle_detail">계획의 마지막 챌린지에서 이겨서 받았어요.</string>
     <string name="ceremony_glasses_new">새 안경!</string>

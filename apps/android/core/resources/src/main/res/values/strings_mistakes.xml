@@ -15,7 +15,7 @@
     <!-- Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”. %1$s is the number. -->
     <string name="mistakes_fixed_count">%1$s fixed</string>
     <string name="mistakes_tab_open">To fix</string>
-    <!-- One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
+    <!-- [notebook-tab] One word at a verdict's end: this mistake is fixed and leaves the notebook. -->
     <string name="mistakes_tab_fixed">Fixed</string>
     <string name="mistakes_other_questions">Other questions</string>
     <string name="mistakes_empty_open">Nothing to fix right now. Mistakes from your lessons and reviews show up here.</string>
@@ -38,6 +38,7 @@
     <string name="mistakes_practice_later_day">This question comes back another day to make sure.</string>
     <!-- Beside Done at the end of a practice of mistakes: starts another round right away. -->
     <string name="mistakes_practice_again">Practice again</string>
+    <!-- [button] The button that leaves a finished practice of mistakes. -->
     <string name="mistakes_practice_done">Done</string>
     <!-- Shown instead of a practice when its one mistake is on a kind of screen the installed app can't show yet. -->
     <string name="mistakes_practice_unsupported_title_one">This mistake needs the latest Zoonk</string>

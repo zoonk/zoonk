@@ -33,6 +33,11 @@ export function useGenerationStepLabel({
   const progress = getPhaseProgress({ definition: getGenerationKind(kind), run });
 
   return progress.progress === 100
-    ? t("Done")
+    ? t({
+        description:
+          "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+        id: "studyItemDone",
+        message: "Done",
+      })
     : getActiveStepLabel({ copy: copy.phases, progress, run });
 }

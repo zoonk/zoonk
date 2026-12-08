@@ -94,7 +94,10 @@ export function SpeakingMockCard({
               size="lg"
               variant="outline"
             >
-              {t("Start")}
+              {t({
+                description: "[start-button] Button that starts a learning activity.",
+                message: "Start",
+              })}
             </Button>
 
             <CallStartNote

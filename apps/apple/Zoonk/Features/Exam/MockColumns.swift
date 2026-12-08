@@ -275,7 +275,7 @@ private struct NextColumn: View {
             date,
             String(
               localized: "\(next.questions) questions", table: "Exam",
-              comment: "The number of questions in an exam or a mock exam."),
+              comment: "[assessment-count] The number of questions in an exam or a mock exam."),
           ].compactMap(\.self).joined(separator: ", "))
       )
       .accessibilityAddTraits(isCurrent ? .isSelected : [])

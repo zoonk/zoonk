@@ -19,7 +19,7 @@ struct PreferencesView: View {
           LocalizedStringResource(
             "Preferences", table: "Account",
             comment:
-              "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”."
+              "[app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”."
           ))
       }
 
@@ -84,7 +84,9 @@ struct PreferencesView: View {
       }
     }
     .barTitleAfterHero(
-      String(localized: "Preferences", table: "Account", comment: "Title of the Preferences page")
+      String(
+        localized: "Preferences", table: "Account",
+        comment: "[app-settings] Title of the Preferences page")
     )
     .overlay {
       SettingsLoadingState(state: settings.preferences.state) {

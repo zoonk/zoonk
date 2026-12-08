@@ -123,7 +123,13 @@ export function FirstLessonRow({
         <span className="col-start-2 text-sm leading-5 font-medium">{lesson.title}</span>
         <LessonTime stopped={stopped} ready={ready} run={run} />
         <span className="text-muted-foreground col-start-2 text-xs">
-          {lesson.status === "done" && t("Done")}
+          {lesson.status === "done" &&
+            t({
+              description:
+                "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+              id: "studyItemDone",
+              message: "Done",
+            })}
           {lesson.status === "ready" && t("Ready to start")}
           {stopped && t("Something went wrong on our side.")}
           {lesson.status === "writing" && t("Writing about 5 short screens")}

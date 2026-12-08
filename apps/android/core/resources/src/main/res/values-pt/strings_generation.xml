@@ -3,8 +3,8 @@
 {
   "generation_connection_lost": "aa1998702eebce03c2ef276ad79773cd20867506c634acc29f822bdbae8b718f",
   "generation_connection_lost_description": "da0333a4012fabb9ebf2d6b1deeebcbc6a59c7e0b156311092afb44714312ee6",
-  "generation_curriculum": "3319c668d3176b51ac074a6782653e40fbdaefda4f65f85b87d00cb964996e9b",
-  "generation_curriculum_plan": "64db63b818968f887e3331b1a85e8fed2d21e8e6ec17051b3c1677a19855fb7d",
+  "generation_curriculum": "7efcc8d50d1ed1ac62af11a4e01c6acf1809fbfd512283feaab56a800d922416",
+  "generation_curriculum_plan": "6972e1b7d020777c4b2303913f86b03ea291d188d81ac240b3073da24f9d307d",
   "generation_curriculum_plan_line_1": "db2c740c3ee6098dd826705d09e301a6b27bd796643172dee99445fb00df9109",
   "generation_curriculum_plan_line_2": "eef943eea04dda77a755647adabc228b8ed20863084dcf747333470e8b7ffa4f",
   "generation_curriculum_plan_line_3": "6a00457d75c76c358aebd4a6b10c744aa8390c4f4432b3e64edc6a1c4958f8c9",
@@ -24,7 +24,7 @@
   "generation_level_test_bank_line_3": "456e8e8b4f459ef62c71bb87ca87e48ae381acf5eeedd119299c84950c5cc9c7",
   "generation_level_test_bank_line_4": "d9d7d24523fa1fd7d5b45e2c45e843c0cfbbab408633aea62e06a4540ef90aaa",
   "generation_notice": "e7d22059f37252cfbbb608ce9415c5334d465676c965fea3f3e3014bea6b6a64",
-  "generation_notice_line_1": "e8abbf0ccffc0b6bc32346c3c2b312d5b908b842d822e88d5ad0ab3698a3b2ca",
+  "generation_notice_line_1": "65e5d94142e1c36f640ed7f5f7ebd7190b41c1473abfb857e31d355fb61da4b6",
   "generation_notice_line_2": "c1b5729e4afb728e4443acd27d7562904e6a3d97743e9971b3b4eabd8d504ef6",
   "generation_phase_active": "abcee5619fdad05818e3f1ea7c894d71f51d5e1518bf625f7116f51b7788961b",
   "generation_phase_completed": "81758654b81286e6f45665a67e24271e56abe30527768b0fd2c9a09b62ebe518",
@@ -40,11 +40,11 @@
   "generation_skills_line_1": "dfef3c16285050057c5463ad49967ae48903b58d9c5406cf730150ffaf78d5fb",
   "generation_skills_line_2": "7fe9eeacf772b6f71abf5afa07aa7129a3b6f6a4d06fae49cc2a9e404d5127c2",
   "generation_skills_line_3": "18ba208a96d442b350fafc05f0d6a299c8ee5fdbbe0e58977a97de3e2fbe4ddc",
-  "generation_try_again": "024b8c169e9224f87e39b7d643e273d677e39434d62765330a79888980eb0bae",
+  "generation_try_again": "1afd3d0b62270b98903502d29a9a7b91ccbb5a0802d9fb6239490f8d8e8976d6",
   "generation_understanding": "0b891fe170dc4f2311f8ab52a2e924b38d86d352bd26a3d749f70393a8694221",
   "generation_understanding_dates": "135d05a2279cc25cedc06ccd41098a16bc47c5e033a88714c2dc7a2539e6ed1e",
   "generation_understanding_dates_line_1": "e673aa0ef5ac091df36dbcf82bf4339e19f1369fce8a798108c6e7095b4aa860",
-  "generation_understanding_dates_line_2": "7aff5352ea3cef7a3ceec193cff81fc714bcd0536119bb46176a98cd2a6dafa0",
+  "generation_understanding_dates_line_2": "68fc398333bcbf8d395521a73dfb7eb94b707fc3fa9cd8421ca9c38ae227c4de",
   "generation_understanding_read": "79226ff73a99f0a5bb631cbbd1c34d8511902d9bb1b8ae0d16e2b2a0a730b50c",
   "generation_understanding_read_line_1": "c439491b4fd4e7c869d405c5ac2f1aba8f2126607df4c178662ee36c9ef9d860",
   "generation_understanding_read_line_2": "16391e8dceb931e766e11895fd75f5711bff053ca09ac502d57e12fab98d9a69",
@@ -61,7 +61,7 @@
     <!-- A stopped lesson's line in a list. -->
     <string name="generation_failed_description">Algo deu errado do nosso lado.</string>
     <!-- Starts something that failed or never started again. -->
-    <string name="generation_try_again">Tente de novo</string>
+    <string name="generation_try_again">Tentar de novo</string>
     <string name="generation_phase_pending">ainda não começou</string>
     <string name="generation_phase_active">em andamento</string>
     <string name="generation_phase_completed">concluído</string>
@@ -72,7 +72,7 @@
     <string name="generation_goal_line_1">Lendo suas respostas…</string>
     <string name="generation_goal_line_2">Decidindo até onde aprofundar…</string>
     <string name="generation_notice">Lendo seu material</string>
-    <string name="generation_notice_line_1">Encontrando os tópicos que ele aborda…</string>
+    <string name="generation_notice_line_1">Buscando os tópicos que ele aborda…</string>
     <string name="generation_notice_line_2">Organizando os tópicos na ordem em que são ensinados…</string>
     <string name="generation_skills">Mapeando as habilidades necessárias</string>
     <string name="generation_skills_line_1">Listando o que seu objetivo exige…</string>
@@ -86,9 +86,9 @@
     <string name="generation_understanding_read_line_3">Conferindo se é uma prova, um idioma ou uma matéria…</string>
     <string name="generation_understanding_dates">Conferindo as datas da prova</string>
     <string name="generation_understanding_dates_line_1">Consultando o calendário da prova…</string>
-    <string name="generation_understanding_dates_line_2">Buscando as datas para o seu ano…</string>
-    <string name="generation_curriculum">Criando seu plano</string>
-    <string name="generation_curriculum_plan">Encaixando o plano nos seus dias</string>
+    <string name="generation_understanding_dates_line_2">Buscando as datas do ano da sua prova…</string>
+    <string name="generation_curriculum">Montando seu plano</string>
+    <string name="generation_curriculum_plan">Ajustando o plano à sua rotina</string>
     <string name="generation_curriculum_plan_line_1">Buscando aulas para seu objetivo…</string>
     <string name="generation_curriculum_plan_line_2">Distribuindo as habilidades pelos seus dias…</string>
     <string name="generation_curriculum_plan_line_3">Salvando seu plano…</string>

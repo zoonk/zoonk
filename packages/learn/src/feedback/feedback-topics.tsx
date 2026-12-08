@@ -26,11 +26,12 @@ function useTopicWords() {
         message: "Idea",
       }),
       problem: t({
-        description: "A kind of message on the Help page: something in Zoonk that went wrong.",
+        description:
+          "[feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong.",
         message: "Problem",
       }),
       question: t({
-        description: "A kind of message on the Help page: a question about Zoonk.",
+        description: "[feedback-topic] A kind of message on the Help page: a question about Zoonk.",
         message: "Question",
       }),
     } satisfies Record<FeedbackTopic, string>,

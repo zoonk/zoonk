@@ -532,7 +532,9 @@ private struct CallImproveStep: View {
         HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 8) {
             labeled(
-              Text("You said", tableName: "Voice")
+              Text(
+                "You said", tableName: "Voice",
+                comment: "[correction-label] What the learner said in the call")
             ) {
               Text(improve.said)
                 .typesettingLanguage(.init(identifier: language))

@@ -85,7 +85,7 @@ struct SuggestedGoalButtons: View {
     BusyButton(isBusy: answer.answering == true) {
       respond(accepted: true)
     } label: {
-      Text("Start", tableName: "Today", comment: "Accepts the suggested goal")
+      Text("Start", tableName: "Today", comment: "[start-button] Accepts the suggested goal")
     }
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)

@@ -110,9 +110,11 @@ struct GradedAtEndRun: View {
           PracticeMainButton(
             title: index + 1 >= total
               ? LocalizedStringResource(
-                "Finish", table: "Practice")
+                "Finish", table: "Practice",
+                comment: "[finish-button] Sends a test's answers to be graded.")
               : LocalizedStringResource(
-                "Next", table: "Practice"),
+                "Next", table: "Practice",
+                comment: "[navigation-action] Moves to a test's next question."),
             isBusy: isPending && sentBy == .check,
             isDisabled: picked == nil || locked
           ) {
@@ -126,7 +128,8 @@ struct GradedAtEndRun: View {
         // Answers kept on the device from a send that didn't go through: they go as the same test.
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Finish", table: "Practice"),
+            "Finish", table: "Practice",
+            comment: "[finish-button] Sends a test's answers to be graded."),
           isBusy: isPending
         ) { onFinish(answers) }
       } else if upcomingEnded, failures == 0 || isPending {

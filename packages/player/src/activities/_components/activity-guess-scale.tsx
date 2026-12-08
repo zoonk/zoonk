@@ -179,7 +179,12 @@ export function ActivityGuessScale({
               )}
 
               <SliderThumb
-                aria-label={t("Your guess")}
+                aria-label={t({
+                  description:
+                    "[slider-label] Names the control the learner uses to enter a numerical estimate.",
+                  id: "numericalGuessLabel",
+                  message: "Your guess",
+                })}
                 aria-valuetext={
                   guess === null
                     ? [t("No guess yet"), label].filter(Boolean).join(". ")

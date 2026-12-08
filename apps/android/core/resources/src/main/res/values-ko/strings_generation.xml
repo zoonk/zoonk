@@ -4,7 +4,7 @@
   "generation_connection_lost": "147cafc6c9c789877c01c0806060e39b94ae76101d71dabb203de6fb8412ee62",
   "generation_connection_lost_description": "7a877cdd7b54619d9122dda99b4acd7804ace01d8ba5fafad380189a8f218263",
   "generation_curriculum": "9a1b4b5c77cbdb2174aae0ad213b6235995a726e7cab5889e228b844e67d54d8",
-  "generation_curriculum_plan": "5864b8e4d13d5ee33a98968ecce03ccb48e8e06444e7e92264a874ead72467e2",
+  "generation_curriculum_plan": "2970f24b6fbbbbc6da44a24a39741a051cfc0f3fa0286fa31f91d68af639b821",
   "generation_curriculum_plan_line_1": "897c7ffd5cf4fca7676ede181428601e09ee662025c41beb4c43cf4e2d4f5fa1",
   "generation_curriculum_plan_line_2": "b5367bb0bd2dadcdde1d627a8e24ee14040c106d482a882ab9abf4d6cb864194",
   "generation_curriculum_plan_line_3": "0035f127cb544f326d1bca115f602aa9be7cf2419f9ceb8c862a1347e7774f2d",
@@ -88,7 +88,7 @@
     <string name="generation_understanding_dates_line_1">시험 일정을 찾아보고 있어요…</string>
     <string name="generation_understanding_dates_line_2">시험을 볼 해의 일정을 찾고 있어요…</string>
     <string name="generation_curriculum">계획을 만들고 있어요</string>
-    <string name="generation_curriculum_plan">일정에 맞춰 계획을 짜고 있어요</string>
+    <string name="generation_curriculum_plan">일정에 맞춰 계획을 세우고 있어요</string>
     <string name="generation_curriculum_plan_line_1">목표에 맞는 레슨을 찾고 있어요…</string>
     <string name="generation_curriculum_plan_line_2">날짜별로 배울 스킬을 정하고 있어요…</string>
     <string name="generation_curriculum_plan_line_3">계획을 저장하고 있어요…</string>

@@ -4,17 +4,17 @@
   "speaking_eyebrow": "2b570c48e183b71fcaf56a805450728cf74c80e232b082027b6511ca2ba9c273",
   "speaking_facts": "efd908f35fe122692283691b2df0c950f2e5a0b47b442887893e8c73bbaf2748",
   "speaking_gate": "2ba3e770b7e77d02d39a8eeff565b79a5b35d428645cf128be729529e571936f",
-  "speaking_last_at": "41f56bbc75e86907dfbf83978af318f52fa9d5f2a28193296d1a3cd35e1536c9",
+  "speaking_last_at": "eda8eafe7c31cc723b1cccb9c5487bc2b8f92b98f7714dff4e743752aca15609",
   "speaking_last_below": "7a5c258f0fa335386590e3eba6e115599b0bca539015fa7b3fbe0c8a01489a79",
   "speaking_last_near": "258b2bdf2a039a3ff6e690e2c8c7a08939ce229946d58822d374207b4b1a6912",
   "speaking_last_none": "9ab6793af609f7eb3cc50463809ef2daac667ff45a5780cb2057be1dbf915f42",
-  "speaking_last_result": "fe472d60a82601d75c77e314ed1906a8a9a161a3934171633ddd10a2b8a68032",
+  "speaking_last_result": "c7a5da82cd868712dc46dbc467d0f7ba4735c9f5154594740b32e0f4a5943b64",
   "speaking_mock_failed": "e6296c736066c7b62b8670f1f37b65a59a525112c1ce9245dca8c7a468aa01e4",
-  "speaking_mock_ielts": "9c26d1b8c12578ee4886af0e67ef90994c7fdd0283fa9f52c91f1d255ab4a858",
+  "speaking_mock_ielts": "8b69451b3100e25b2d62221d8637aef7a3e81f79b358a5c50a7f17687f60e258",
   "speaking_mock_opens": "786189c30777e75141444b256bd017475dfd322ae1822b26903c7d3e5648ad5c",
   "speaking_mock_start": "5bb7ae2ec30190542c1151d75f7f2cb16633c015f9a039735765a8d3ffd0be54",
-  "speaking_mock_toefl": "516c8697449200b8c9cb3b374a8563b0ed1b6b1c434d1524e83e9f76f4d7e0ae",
-  "speaking_official_format": "de08b343fa372f16db5228e6d8732e5dcc3b9561d1f9c487b366aee8faae4158",
+  "speaking_mock_toefl": "47878af2e45298faaa03c425fbff976f11d93fc24135c86aedb879ab26f2f598",
+  "speaking_official_format": "e3eaa6e0134b5c7eb366e7efb7f84a1b987e9f26e673e9f0da8a519ccb0a48a7",
   "speaking_opens_when_ready": "6985e32649cd619258908e9a35e4aa359cd082161d53bc04de573a5a90dbc5d1",
   "speaking_prep": "c2805ec6fe62f74a99feceb1f403a6a6310f568014bc11880b89c99669f597d2",
   "speaking_prep_shared": "1fcc405e1e0fc6369789b2a4c6bd53ee85bc47176a8cf1ffdedd1e20d453ceed",
@@ -23,7 +23,7 @@
   "speaking_start_failed": "f3be51932d38d48b4bc8150e6a0147aaa8760bfd0daff6bd84129bc482599c93",
   "speaking_start_task": "b4a4e6e87019a7269ab6952452f7dd4548bacd9bd37a7be784b31fefde9ed3b8",
   "speaking_tasks": "80434f9ee9975a5b72eadd5a2dc3692ecc896be28075e37fbf76a796f9e71bfb",
-  "speaking_title": "5a9a5322b1209419ef069f84c7e4ad74d7c7cfa82f005c9d1631e66a7276a650",
+  "speaking_title": "61ca9ec9d00eacd0c7be44c05ff441872080bcef9bbb30366e06bbc932042148",
   "speaking_writing_mock": "8235d60d6c6521997c39008b882f48a44ff1503c7cdccb442c719082aa6d2dd9",
   "speaking_writing_mock_line_1": "a436f374a8b0e78b1e441f4045446f44e89d2ce4563d3b8397d11360e67330fc",
   "speaking_writing_mock_line_2": "447a444adaaaf194010f413810e15e6a0e8cdde5c2ad88ae9595a0369bf76b52",
@@ -33,7 +33,7 @@
 }
 -->
 <resources>
-    <string name="speaking_title">Ćwiczenie mówienia</string>
+    <string name="speaking_title">Ćwiczenia z mówienia</string>
     <string name="speaking_eyebrow">Mówienie jak na egzaminie</string>
     <!-- The paper's task count and how long its speaking part lasts in the exam, such as "4 tasks · 15 min in the exam". -->
     <plurals name="speaking_facts">
@@ -47,11 +47,12 @@
     <string name="speaking_gate">Ćwiczenie mówienia wymaga subskrypcji</string>
     <string name="speaking_opens_when_ready">Zadanie otworzy się, gdy tylko karta będzie gotowa.</string>
     <string name="speaking_start_failed">Nie udało się rozpocząć zadania. Spróbuj ponownie za chwilę.</string>
-    <string name="speaking_official_format">Sprawdź oficjalny format</string>
+    <string name="speaking_official_format">Oficjalny format</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_start_task">Zacznij</string>
-    <string name="speaking_last_result">Zobacz ostatni wynik</string>
+    <string name="speaking_last_result">Ostatni wynik</string>
     <string name="speaking_last_none">Ostatnia próba: brak szacunkowego wyniku</string>
-    <string name="speaking_last_at">Ostatnia próba: poziom %3$s w %1$s z %2$s kryteriów</string>
+    <string name="speaking_last_at">Ostatnia próba: na poziomie %3$s w %1$s z %2$s kryteriów</string>
     <string name="speaking_last_near">Ostatnia próba: blisko poziomu %3$s w %1$s z %2$s kryteriów</string>
     <string name="speaking_last_below">Ostatnia próba: poniżej poziomu %1$s</string>
     <!-- Time the learner gets to prepare before answering these speaking exam tasks. {tasks} lists task numbers. -->
@@ -59,8 +60,9 @@
     <!-- Time the learner gets to prepare before answering a speaking exam task. -->
     <string name="speaking_prep">%1$s na przygotowanie</string>
     <string name="speaking_rated_on">Kryteria oceny: %1$s.</string>
-    <string name="speaking_mock_ielts">Krótki egzamin ustny z egzaminatorem. Po nim zobaczysz szacunkowy wynik za każde kryterium.</string>
-    <string name="speaking_mock_toefl">Powtórz zdania, a potem porozmawiaj krótko z egzaminatorem. Na koniec zobaczysz szacunkowy wynik od 1 do 6 za każde kryterium.</string>
+    <string name="speaking_mock_ielts">Krótki test ustny z egzaminatorem. Na koniec poznasz szacunkowy wynik dla każdego kryterium.</string>
+    <string name="speaking_mock_toefl">Powtarzanie zdań, a potem krótka rozmowa z egzaminatorem. Na koniec szacunkowy wynik w skali od 1 do 6 dla każdego kryterium.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="speaking_mock_start">Zacznij</string>
     <string name="speaking_mock_opens">Twój egzamin próbny otworzy się, gdy tylko będzie gotowy.</string>
     <string name="speaking_mock_failed">Nie udało się rozpocząć egzaminu próbnego. Spróbuj ponownie za chwilę.</string>

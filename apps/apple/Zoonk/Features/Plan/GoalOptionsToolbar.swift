@@ -47,7 +47,7 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
         isPresented: Bindable(changes).isRenaming
       ) {
         TextField(text: $name) {
-          Text("Name", tableName: "Plan", comment: "Field holding the goal's name")
+          Text("Name", tableName: "Plan", comment: "[item-name] Field holding the goal's name")
         }
         .fitsAlertText($name, limit: goalNameLimit)
 

@@ -5,7 +5,7 @@
   "questions_dont_know_yet": "3cf7dfdd2ab237db138c6d984cf7c659001db206b01cdec97b66ff9f843545f9",
   "questions_drill_no_guessing": "5d4d34ce226600b9120ef0a032b4d8ca3d6d4392aad060c6905b042160e6f4d4",
   "questions_drill_not_sure": "17ba0bebce51fc64e7b73d2bcd565179bed8045b080ac651c3a7c9c5d3d58aa5",
-  "questions_drill_not_sure_praise": "5d1566a9b8f7cb5a495125e500cd19302f873824039a512b250cdad194c5dd5e",
+  "questions_drill_not_sure_praise": "482c43fed6a96cf3f30ee79f35ff9646305810a523af0da81bdc11d17936f053",
   "questions_drill_open_lesson": "217687ab5a61a30bf2abfe83b2fca85dfa54f9fe5491587be41a9b3ec2966a89",
   "questions_drill_redo": "45b1cfa617421deb7012f96fd4c4b15c33cd676ca10980468db2835862ef248f",
   "questions_drill_spot_the_trap": "324a9816d921de8362947bf87850cd69a23a1725c18f3d9733063555662f1333",
@@ -21,7 +21,7 @@
   "questions_invalid_number": "2e0cb9277ded06fe46bb733229c045dc0da7e2495dc4600fcf192975070576fa",
   "questions_leave_blank": "e9a8f50244ac0215bba9550e97619d71729f51a6f027f39a08f28b1acbe3658f",
   "questions_left_blank": "b50efbca552cadd0879aedaaa38db2ac589a7a24e033505b1bbceea601086f12",
-  "questions_mark_correct": "a0945e3516d512955edb9c9ee9d41d2bda6c54bc16af9ede18d45d7a600d779e",
+  "questions_mark_correct": "daa0ec24812d480cbb77a796018189c95c533eecd88663c44eed2ff71ca715db",
   "questions_mark_wrong": "55a13884779f665e2eebc3cdf986d1d690114b5ae614bacd9ca8ee28b908cfa1",
   "questions_match_first_tries": "6441ba5d8938e556322a74c64039e95af9130186d626e81190b8d25d5f990b19",
   "questions_match_not_a_pair": "2169a76f81eaced5bba3e4aab7216fd1f1f00be5b30cbe9dcdc42086b7399e2d",
@@ -34,8 +34,8 @@
   "questions_pick_count": "863b0475d69fede971d2f0eee1c6fa84e088952d4b2ee41533dd77342980a50d",
   "questions_place_right": "71968d44b7cd4a7e0c1ac506921de3934f5a69af0cec5c09547c27e367cec01e",
   "questions_place_wrong": "20de412472a81696e160d0cef8b1833d22536ea5a2bcc2b7ea286f3990dbac59",
-  "questions_placement_note": "a00b9f1f7645b53b66481e81ddd8d5431495874042a76944211d12bc88e6a2af",
-  "questions_quoted_source": "02c7c552351312bdcec10c4524122ff4c25eb7a79a2927288db896cb20be6ffa",
+  "questions_placement_note": "a7c99836d2bfdcc84fc32b59d6c20b7bd40916081f23c998797a600076e5c5b7",
+  "questions_quoted_source": "c2513b3cf47c2601981b3f96b3e31ede1349c4ca5144cca420801df5eff8c260",
   "questions_read_again": "03e35336b3ebbe43047ff9acda2f3dcb08892638c4d8624d9511b6dea0b00270",
   "questions_result": "062e76836c422c5dbe4995293e30c49be647430dfeaa18c695b528a96e46f9fc",
   "questions_right": "0601a4a91208cd71a19c1daf83a6776bc43876f25ab9dc41267fb5cea3fe2476",
@@ -60,9 +60,9 @@
     </plurals>
     <string name="questions_true">Verdadeiro</string>
     <string name="questions_false">Falso</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Certo</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Errado</string>
     <string name="questions_leave_blank">Deixar em branco</string>
     <!-- The place a step was put in, read aloud. -->
@@ -75,7 +75,9 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">Você tinha combinado primeiro:</string>
     <string name="questions_your_answer">Sua resposta</string>
-    <string name="questions_mark_correct">Correto</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
+    <string name="questions_mark_correct">Correta</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
     <string name="questions_mark_wrong">Errada</string>
     <string name="questions_entry_round_to_whole">Arredonde para o número inteiro mais próximo.</string>
     <plurals name="questions_entry_decimals">
@@ -109,12 +111,12 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_chart">Pergunta %1$d de %2$d sobre este gráfico</string>
     <string name="questions_set_place_map">Questão %1$d de %2$d neste mapa</string>
     <string name="questions_set_place_text">Pergunta %1$d de %2$d sobre este texto</string>
-    <string name="questions_placement_note">Ajustando seu plano. Um erro aqui nunca é salvo no seu caderno.</string>
-    <string name="questions_quoted_source">Questão de prova anterior · %1$s</string>
+    <string name="questions_placement_note">Ajustando seu plano. Um erro aqui nunca é salvo no caderno de erros.</string>
+    <string name="questions_quoted_source">Questão de prova anterior · %1$s</string>
     <string name="questions_drill_spot_the_trap">Tem uma pegadinha aqui. Encontre ela antes de responder.</string>
     <string name="questions_drill_no_guessing">Responda só quando tiver certeza. Tudo bem dizer que não tem certeza.</string>
     <string name="questions_drill_start">Começar as perguntas</string>
-    <string name="questions_drill_not_sure_praise">Boa escolha. Dizer que não tem certeza é melhor do que chutar.</string>
+    <string name="questions_drill_not_sure_praise">Boa escolha. É melhor dizer que não tem certeza do que chutar.</string>
     <string name="questions_drill_trap">A pegadinha:</string>
     <string name="questions_drill_not_sure">Não tenho certeza</string>
     <string name="questions_drill_open_lesson">Revisar a aula</string>

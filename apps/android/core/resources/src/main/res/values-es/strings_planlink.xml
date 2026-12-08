@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "planlink_eyebrow": "bf2c511174c2ec7700938c852fa999401c31491d619115123381073b8f0f0e3b",
-  "planlink_failed": "23a9ed836aa3ea6ad8198c718762bcb1754086bd7095ef96a7440767544121e6",
+  "planlink_failed": "c022009ed6eddb9db5bd6abd8aad6ef9aa2e722a96fffea0c3fe8c2e88c37604",
   "planlink_goals_held": "a30e162d24e7450ae4e207e37d929427181498eb696131d7dd19a14a118df1dc",
   "planlink_hours_of_study": "0d5d011bfb6540d28f15e758bf20d857f3a080c6a708f2f9b4e0e44137d28238",
   "planlink_make_it_yours": "a49d01c7fb80152b2c0e8c95279a692be3b102dfd0f389a9575fedfd58fe417d",
@@ -30,7 +30,7 @@
     <!-- Under a shared plan, for a reader who isn't signed in. -->
     <string name="planlink_signed_out">Prepararemos tu propio plan de estudio para el mismo objetivo, según el tiempo que tengas cada día. Empieza gratis, sin necesidad de tener una cuenta.</string>
     <string name="planlink_refused">No puedes crear otro objetivo en este momento. Primero completa o pausa uno.</string>
-    <string name="planlink_failed">No funcionó. Vuelve a intentarlo en un momento.</string>
+    <string name="planlink_failed">No funcionó. Inténtalo de nuevo en un momento.</string>
     <!-- A shared plan's size under an hour, its number big: "45 min of study". -->
     <string name="planlink_minutes_of_study">%1$s min de estudio</string>
     <!-- A shared plan's size in whole hours, its number big: "40 hr of study". -->

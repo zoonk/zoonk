@@ -36,7 +36,7 @@
   "search_preferences": "c0943b65788ec0aff16ee368b794d925ff0a9136c2017384a0273ce805285375",
   "search_pricing": "78a07454af96ddac6fba13970fb3aa4ef6b8c37115cc60eef0e39a895b458061",
   "search_profile": "438514bc4cc5d81ebb068ce62b2457847ed01a5c01a9c62ab4ceccd41c271f01",
-  "search_send_feedback_keywords": "8ac1661b5e3919ca3f963759c87487b753a0db4703f23afc43ef3d69b22f2e7a",
+  "search_send_feedback_keywords": "6305e74256323fb429a40d61971a463872d4386559a617ffd70cad900cfdaedf",
   "search_settings": "61a41d8630a5b299c8b8892816bb6f692839d3d91aa171d1504ddaadf643a8ea",
   "search_start_goal": "a3d457e7b8b02bb25e71a83fbeac33ed73f17a538cbac23bca6f80aa9a0bef54",
   "search_start_goal_named": "0355ee7d3770d5daa369ebb4f09e008f8ab4f6db6e9cdbb2e664dc1582ba31ae",
@@ -62,6 +62,7 @@
     <string name="search_group_mocks">Simulados</string>
     <string name="search_group_catalog">No catálogo</string>
     <string name="search_group_account">Minha conta</string>
+    <!-- [support] The search group for results about Zoonk support. -->
     <string name="search_group_help">Ajuda</string>
     <string name="search_group_ask">Perguntar</string>
     <string name="search_continue">Continuar a sessão de hoje</string>
@@ -83,15 +84,17 @@
     <string name="search_log_out">Sair</string>
     <string name="search_blog">Blog</string>
     <!-- Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language. -->
-    <string name="search_send_feedback_keywords">bug, erro, problema, relatar, relato, ideia, sugestão, pedido de funcionalidade, contato</string>
+    <string name="search_send_feedback_keywords">bug, erro, problema, relatar, ideia, sugestão, nova função, contato, feedback</string>
+    <!-- [support] Opens Zoonk's Help page from search. -->
     <string name="search_help">Ajuda</string>
     <string name="search_settings">Configurações</string>
     <string name="search_profile">Perfil</string>
     <string name="search_memory">Memória</string>
     <string name="search_subscription">Assinatura</string>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="search_preferences">Preferências</string>
     <string name="search_appearance">Aparência</string>
+    <!-- [language-label] Opens the app language preference from search. -->
     <string name="search_language">Idioma</string>
     <string name="search_ask_question">Pergunte para %1$s: “%2$s”</string>
     <string name="search_ask_detail">Abre o chat</string>

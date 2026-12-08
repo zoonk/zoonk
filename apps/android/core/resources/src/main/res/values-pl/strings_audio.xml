@@ -16,7 +16,7 @@
   "audio_missed_start": "84320a75a9c20af3bf5221240428b6ad13dd32bb6cf16438cccd0efac1f8e5c1",
   "audio_no_speech": "bc7a4777dd617d1c7ed962574d0738e21a94681a320f981fcbcea26ad907174c",
   "audio_not_counted": "2b221a7ea8893fd772b562d1caed6441649fd893dda479d6690d5f800ac511ca",
-  "audio_open_settings": "254d1e1928829c039ff9d74a1077a1b6447f53c19457421aa1e950d51eed3677",
+  "audio_open_settings": "9881595c106858a2996641f5e913bff4ed753db4707c159832261a4158ab4650",
   "audio_record": "e5e63c7b203b5ffb642aa74f3aab779ae4aab1e8d3375505d85bcffb87c1483e",
   "audio_record_stop": "7816575b06d1910b02636e2ea15967cd543e5d433854723fad77ca7eae90fd2e",
   "audio_recording_ask": "34b3bceb10c28efa4e7f99aedfdd1add4a5a7a84c57e8993d57febb553cd4b39",
@@ -59,7 +59,8 @@
     <string name="audio_microphone_blocked">Zezwól na dostęp do mikrofonu w Ustawieniach, a potem stuknij „Nagraj”.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">Nie możemy użyć mikrofonu. Sprawdź go, a potem naciśnij „Nagraj”.</string>
-    <string name="audio_open_settings">Otwórz ustawienia</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
+    <string name="audio_open_settings">Otwórz Ustawienia</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">Moja odpowiedź była poprawna</string>
     <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->

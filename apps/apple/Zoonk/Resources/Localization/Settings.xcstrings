@@ -96,7 +96,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "モノクル"
+            "value" : "片眼鏡"
           }
         },
         "ko" : {
@@ -180,6 +180,190 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yetişkin"
+          }
+        }
+      }
+    },
+    "and %lld more changes" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weitere Änderung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "und %lld weitere Änderungen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "and %lld more change"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "and %lld more changes"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "y %lld cambio más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "y %lld cambios más"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autre modification"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "et %lld autres modifications"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "e %lld altra modifica"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "e %lld altre modifiche"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "さらに%lld件の変更"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "그리고 변경 사항 %lld개 더"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld dodatkowe zmiany"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld dodatkowych zmian"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld dodatkowa zmiana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "i jeszcze %lld dodatkowej zmiany"
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "e mais %lld alteração"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "e mais %lld alterações"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ve %lld değişiklik daha"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ve %lld değişiklik daha"
+                }
+              }
+            }
           }
         }
       }
@@ -308,7 +492,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Pilotenbrille"
+            "value" : "Pilotenbrille"
           }
         },
         "es" : {
@@ -320,7 +504,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lunettes aviateur"
+            "value" : "Lunettes d’aviateur"
           }
         },
         "it" : {
@@ -544,7 +728,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Katzenaugen"
+            "value" : "Katzenaugenbrille"
           }
         },
         "es" : {
@@ -639,7 +823,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Okulary w kształcie kocich oczu"
+            "value" : "Okulary typu kocie oczy"
           }
         },
         "pt" : {
@@ -744,7 +928,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変更を取り消しました"
+            "value" : "変更を元に戻しました"
           }
         },
         "ko" : {
@@ -762,7 +946,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alteração desfeita"
+            "value" : "Mudança desfeita"
           }
         },
         "tr" : {
@@ -884,7 +1068,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ders arkadaşını seç"
+            "value" : "Arkadaşını seç"
           }
         }
       }
@@ -925,7 +1109,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "짝꿍과 함께 제공돼요"
+            "value" : "짝꿍이 처음부터 갖고 있어요"
           }
         },
         "pl" : {
@@ -1077,13 +1261,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo deshacer. Ya hubo otro cambio."
+            "value" : "No pudimos deshacerlo. Volvió a cambiar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’annuler. Cela a changé depuis."
+            "value" : "Impossible d’annuler. Cette information a changé depuis."
           }
         },
         "it" : {
@@ -1095,19 +1279,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取り消せませんでした。その後、内容が変更されています。"
+            "value" : "その後に変更があったため、元に戻せませんでした。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "그사이 내용이 바뀌어서 되돌릴 수 없어요."
+            "value" : "되돌리지 못했어요. 그사이에 내용이 바뀌었어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się cofnąć zmiany. W międzyczasie wprowadzono kolejną."
+            "value" : "Nie udało się cofnąć zmiany. W międzyczasie dane się zmieniły."
           }
         },
         "pt" : {
@@ -1436,7 +1620,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termine 50 révisions"
+            "value" : "Terminer 50 révisions"
           }
         },
         "it" : {
@@ -1472,7 +1656,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50 tekrarı tamamla"
+            "value" : "50 tekrar tamamla"
           }
         }
       }
@@ -1489,13 +1673,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Completa todas las misiones en 7 días distintos"
+            "value" : "Completa todas las misiones del día en 7 días diferentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termine toutes les missions pendant 7 jours différents"
+            "value" : "Terminer toutes les missions pendant 7 jours différents"
           }
         },
         "it" : {
@@ -1890,7 +2074,7 @@
       }
     },
     "Learning" : {
-      "comment" : "Memory category: learning",
+      "comment" : "[memory-category] Memory category: learning",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2095,7 +2279,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "モノクル"
+            "value" : "片眼鏡"
           }
         },
         "ko" : {
@@ -2225,7 +2409,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie podano"
+            "value" : "Nie ustawiono"
           }
         },
         "pt" : {
@@ -2536,12 +2720,12 @@
       }
     },
     "Preferences" : {
-      "comment" : "A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”.",
+      "comment" : "[memory-category] Memory category: the learner's likes and preferences.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personalisierung"
+            "value" : "Vorlieben"
           }
         },
         "es" : {
@@ -2565,13 +2749,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "環境設定"
+            "value" : "好み"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용 환경"
+            "value" : "선호 사항"
           }
         },
         "pl" : {
@@ -2595,7 +2779,7 @@
       }
     },
     "Privacy" : {
-      "comment" : "Settings row for the Privacy page\nTitle of the Privacy page",
+      "comment" : "[privacy-settings] Settings row for the Privacy page\n[privacy-settings] Title of the Privacy page",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2689,7 +2873,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레트로"
+            "value" : "복고풍"
           }
         },
         "pl" : {
@@ -2748,7 +2932,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레트로 안경"
+            "value" : "복고풍 안경"
           }
         },
         "pl" : {
@@ -2801,7 +2985,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "丸形"
+            "value" : "丸型"
           }
         },
         "ko" : {
@@ -2866,7 +3050,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "원형 안경"
+            "value" : "동그란 안경"
           }
         },
         "pl" : {
@@ -2977,7 +3161,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存する"
+            "value" : "保存"
           }
         },
         "ko" : {
@@ -3106,7 +3290,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udostępniam dane o użytkowaniu"
+            "value" : "Udostępniasz dane o korzystaniu z aplikacji"
           }
         },
         "pt" : {
@@ -3140,7 +3324,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous aide à améliorer Zoonk en montrant comment tu l’utilises"
+            "value" : "Nous montre comment tu utilises Zoonk et nous aide à l’améliorer"
           }
         },
         "it" : {
@@ -3252,7 +3436,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estrella"
+            "value" : "De estrella"
           }
         },
         "fr" : {
@@ -3270,7 +3454,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "星形"
+            "value" : "星型"
           }
         },
         "ko" : {
@@ -3282,7 +3466,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W kształcie gwiazdek"
+            "value" : "Gwiazdki"
           }
         },
         "pt" : {
@@ -3311,7 +3495,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lentes con forma de estrella"
+            "value" : "Lentes de estrella"
           }
         },
         "fr" : {
@@ -3363,13 +3547,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ließ sich nicht speichern. Versuch es noch einmal."
+            "value" : "Das Speichern hat nicht geklappt. Versuch es noch einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se guardó el cambio. Inténtalo de nuevo."
+            "value" : "No se guardó. Inténtalo de nuevo."
           }
         },
         "fr" : {
@@ -3381,7 +3565,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La modifica non è stata salvata. Riprova."
+            "value" : "Il salvataggio non è riuscito. Riprova."
           }
         },
         "ja" : {
@@ -3393,13 +3577,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장하지 못했어요. 다시 시도해 보세요."
+            "value" : "저장되지 않았어요. 다시 시도해 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się zapisać zmiany. Spróbuj ponownie."
+            "value" : "Nie udało się zapisać. Spróbuj ponownie."
           }
         },
         "pt" : {
@@ -3779,7 +3963,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Donde vives"
+            "value" : "Dónde vives"
           }
         },
         "fr" : {
@@ -3797,19 +3981,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お住まいの国"
+            "value" : "住んでいる国"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "거주 국가"
+            "value" : "사는 나라"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu mieszkasz"
+            "value" : "Kraj zamieszkania"
           }
         },
         "pt" : {
@@ -3915,7 +4099,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "初めてのチャレンジに勝つ"
+            "value" : "チャレンジで初めて勝つ"
           }
         },
         "ko" : {
@@ -4292,190 +4476,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zu"
-          }
-        }
-      }
-    },
-    "and %lld more changes" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "and %lld more change"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "and %lld more changes"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "und %lld weitere Änderung"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "und %lld weitere Änderungen"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "y %lld cambio más"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "y %lld cambios más"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "et %lld autre modification"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "et %lld autres modifications"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "e %lld altra modifica"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "e %lld altre modifiche"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "ほかに%lld件の変更"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "그리고 변경 사항을 %lld개 더"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowa zmiana"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowe zmiany"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowych zmian"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "i jeszcze %lld dodatkowej zmiany"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "e mais %lld alteração"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "e mais %lld alterações"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "ve %lld değişiklik daha"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "ve %lld değişiklik daha"
-                }
-              }
-            }
           }
         }
       }

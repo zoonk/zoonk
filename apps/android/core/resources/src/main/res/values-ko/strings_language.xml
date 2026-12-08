@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "language_alphabet_anytime": "54b2b7cf3055faa8c804e8380b6a89b5f4166e0140ed7ce0b437b9d8523e2645",
+  "language_alphabet_anytime": "6684dc5f98831fd2cbd61915628a4d2e36e385cfd2aaaec8a08994dba9ab2ebb",
   "language_alphabet_first_next_session": "0ec29e40b0b0ca5b6f0339ebcff9042f7d08bec57da4aedf52d03eeaf0d25637",
   "language_alphabet_skip": "703a90b50d231a4100648e4d1c535bf86a55bb0460e6cdc27cb81d9212cd2401",
-  "language_alphabet_skip_failed": "2ce9887a6792478653c790e2ee94346a1dfc4e72ed1387b42b4daa130c7ddede",
+  "language_alphabet_skip_failed": "55c593315b4e9f7d6d8be682530fd439e27bbdffd2fd4992ca21ad98080c5e95",
   "language_can_already": "b2031a458c18ce6691f0e3ef73c196bc838f2444fb907a1b1716ff1656b3628f",
   "language_can_do_not_yet": "b2b2b979f68f3c47debe2149a806f2f3c609332076a5793c3a8e3e3d439d0c42",
   "language_estimate_listening": "877d4bc2fa61c0ba8eb0996418260188b136b8da10799b90305de41aeb397a48",
@@ -20,12 +20,12 @@
   "language_estimates_rose": "cf41c32aa87aa8ddb28897bb515ea8352654ca490528e578d7f01ec847c03739",
   "language_level_down": "c149f52ebc71324b500c01f91dd134120a87c6a5897ef338ab1bc4195a28b48c",
   "language_level_goal": "45fe4b27a6163c8eb7418d5758e0d4dada7205efb37de94edbb72f78f2880171",
-  "language_level_goal_by": "d5963be10f24db1ec7b830bcd109d3fc5f52708ca36eabdc4e46cded9971bac9",
+  "language_level_goal_by": "3cd97ed393abc0301ebb7b69a95f60a809bc29c11a9f20750697a4b7b445924b",
   "language_level_toward_goal": "807341cf2633e295850bd165f875ad85c4e1cf1c718de1e9690157d57e1dfdfa",
   "language_level_up": "c2f76de9d2d276340db5525e0c9cac11eec4f8ee2c9872afc90684a13cf2b7d5",
   "language_levels_move": "f2974907a65bc6c4e7b59210388781970fd5f30f37426674e6840dd0184ee83e",
   "language_pattern_noticed": "261e97ac353e6b79aa1151ac85e9654767b7cfa0c0108378ae646a0d2fd8f214",
-  "language_pattern_typos": "21b82ee8be32eb3aabe744d75a3eeac39c8bc5f29759262ab9eabfce140109ed",
+  "language_pattern_typos": "7b1dea4069590381b982d69350ad6aff92ca41e940ac7cf677b299705312ae03",
   "language_pattern_typos_description": "1ab8d6332bc73837a2d71f36de15c1705046f9aec919fa53af54d5658ea157e9",
   "language_practice_estimates": "830ba9947f608b06dee627b08d6f72ec44ceaad5f7384dc0c0572356adc53973",
   "language_reading_script": "b27cf20000545d40da9e3746320e8b15f8b036c0eb4d472e22195d9d98dd9eb7",
@@ -40,12 +40,12 @@
   "language_unit_continue": "52e48c19941addb535cb06c888d4069e41fa2cedb1c795eb98c39d8ff8344496",
   "language_unit_grammar_tips": "9a3999302c86b05ebe5017195d2b00eb593c9a07c391281d5ae993e4514a8009",
   "language_unit_mistakes": "8b451d252dcb0b370bb91dabf7ba6bbf04153784ca6686315b53e69ff4859d97",
-  "language_unit_number": "c1a0a60049b3eb850a276bb273900da191aa517fe29a490bb3fe7e697a97fb34",
+  "language_unit_number": "6f0b4a05fccc23cd05338745ad8346395624defb6980efacd85ee11dee892d37",
   "language_unit_objectives": "4ec74803db15223ff606819e38682c16a62dc4bc98fd09563dfd388ac2743834",
-  "language_unit_practice": "9ae98396d8412d23368887d843fcf7d54838e967a2bd8bb8d1201e4978aa9dc2",
+  "language_unit_practice": "16fb5ab2563d3545656e192a50bde2736f9f01794ec68998f0ce6f434aba5394",
   "language_unit_practice_nothing": "fa774db524835ca3a5720b8139ce807f7d7b279f1bb950dd0abbd8b929acd9a1",
   "language_unit_reference": "7f05fe741289a10e60c09cdd74153fc560a028ad0657a42c55817bb642a3d9da",
-  "language_unit_start": "0f5ee7e3d45a2cf3513e13f2ed2fd7ad32c60e02f74e1ad743bb39bd6bcbe8c5",
+  "language_unit_start": "f76d80aeccbc8afd861c2d721d52169690ebead199bac3c30c75408d192c3f59",
   "language_unit_summary": "c3b4b4c40654e6ecce2d45131c6dbf6b7ccb151df0bd94faeb67c3133f3d5a3f",
   "language_unit_words": "37341ee45a8f999a0c96eac44ae352d6ef6ec19840fdd8c30b54b78ba77b9761",
   "language_unit_words_more": "d0a0f5cc1a6a9c5cb6546edf0613750614a2221648e365147f7dcbeef5582ae1"
@@ -53,11 +53,13 @@
 -->
 <resources>
     <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
-    <string name="language_unit_number">단원 %1$s</string>
-    <string name="language_unit_start">시작하기</string>
+    <string name="language_unit_number">%1$s단원</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
+    <string name="language_unit_start">시작</string>
     <string name="language_unit_continue">계속하기</string>
     <string name="language_unit_objectives">이 단원을 마치면</string>
-    <string name="language_unit_practice">연습하기</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
+    <string name="language_unit_practice">연습</string>
     <string name="language_unit_practice_nothing">아직 이 단원에서 연습할 내용이 없어요.</string>
     <string name="language_unit_mistakes">내 실수</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
@@ -77,7 +79,7 @@
     <!-- Heads each skill's level (reading, listening, speaking, writing) on the CEFR scale from A1 to C2, estimated from the learner's answers to set how hard practice is. -->
     <string name="language_practice_estimates">연습 수준 추정치</string>
     <!-- The level the learner aims for and when: "Goal B2 by June 2027". %1$s is a CEFR level, %2$s a month and year. -->
-    <string name="language_level_goal_by">목표 %1$s · %2$s까지</string>
+    <string name="language_level_goal_by">목표 %1$s, %2$s까지</string>
     <!-- The level the learner aims for: "Goal B2". -->
     <string name="language_level_goal">목표 %1$s</string>
     <!-- What TalkBack says for a skill's row. %1$s is a CEFR level, such as "B1". -->
@@ -105,12 +107,12 @@
     </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">이제 할 수 있어요…</string>
-    <!-- Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
+    <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">아직 못 해요</string>
     <!-- What TalkBack says for a level and the level the learner aims for, shown as "B1 → B2": "B1, goal B2". -->
     <string name="language_level_toward_goal">%1$s, 목표 %2$s</string>
     <string name="language_pattern_noticed">실수 패턴을 발견했어요</string>
-    <string name="language_pattern_typos">단순한 오타</string>
+    <string name="language_pattern_typos">오타만 있었어요</string>
     <string name="language_pattern_typos_description">최근 실수는 오타였어요. 새로 배울 규칙은 없어요.</string>
     <!-- A practice row. %d is how many words are due to be said out loud again, a count, never a word's number: "Say 2 words again" means repeat two words. -->
     <plurals name="language_say_again">
@@ -119,12 +121,12 @@
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
     <string name="language_alphabet_first_next_session">다음 학습에서 가장 먼저 · %1$s</string>
     <!-- %1$s is how long the alphabet lesson takes, such as "10 min". -->
-    <string name="language_alphabet_anytime">언제든 연습하기 · %1$s</string>
+    <string name="language_alphabet_anytime">언제든 연습 가능 · %1$s</string>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
     <string name="language_alphabet_skip">이미 읽을 수 있어요</string>
-    <string name="language_alphabet_skip_failed">저장하지 못했어요. 다시 시도해 보세요.</string>
+    <string name="language_alphabet_skip_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">소리 내어 말하기</string>
-    <!-- Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">문자 체계</string>
 </resources>

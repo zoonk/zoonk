@@ -14,10 +14,10 @@
   "activities_geometry_board_corner_value": "886148756050a79778292ed7f1c61ed5e69dced44b4edb84940b61fa2c6ce4c9",
   "activities_geometry_board_fan": "d1c577078ef058e4bd593f414cebfd6d859ff49a45215e55e629e53677e399fa",
   "activities_geometry_board_full_turn": "589f7fb3e7cd2f201b1e0a04afdaf134936bb7f90a3d987fa0baffbdb94e151e",
-  "activities_geometry_board_move_down": "cefb12b14d263f7e44857ad698264e7bc5ea0ab1507c91e908acc3ab67792dd0",
+  "activities_geometry_board_move_down": "0227a56c114b5cc7828f4e08393e12fa4d754ca11d27ec26306ce922aad65c63",
   "activities_geometry_board_move_left": "ff29a35494ef9c407c742883487e34c85e2e94dffd16f92286ed38a2ed386f6d",
   "activities_geometry_board_move_right": "d603d185d25c59e9e10d8fd9c692cb5bf13e0aa1613a0ad06831130177595b5d",
-  "activities_geometry_board_move_up": "524a5647802702eeb55189565629e2ca0f79d9cb2206162a9f9b990aacf1cf7c",
+  "activities_geometry_board_move_up": "644965520487f93a174f4956460efa56a25e64b2e4a4fd58114fb71e4403be03",
   "activities_geometry_board_moving": "f5fc4c2978fd958d4b811aa3eda257982537efbcb381b9ab4e30d6326e86ad7c",
   "activities_geometry_board_shape": "902af32b2bde5b2fc146c4abd4e8e7a046cf54c6b05f3a46956918a4e4748ec8",
   "activities_geometry_board_sides": "076fd44ed44e91a419696f6168718616066a9d5f99294c606a59c65e19238081",
@@ -53,14 +53,14 @@
   "activities_geometry_line_new_crossing": "17b312180c77a220fb12b6becf15f39e7611c77b00e13c4a4c581e0a25c360a7",
   "activities_geometry_line_unmoved": "7b1d5a20b00a68412ef5ecbbecc462442b63d0995a0c0f64310bdbafff0c6fd7",
   "activities_geometry_line_unmoved_line": "9ff743d595d827f54a2d621859c5817cb31dd5542c5e5bde393a7b155c4110b8",
-  "activities_geometry_line_what_happened": "5a3eeac513ddb15274cb50f949de32db49f4fe1ed5d8c54fe4ffe40f476bdd84",
+  "activities_geometry_line_what_happened": "e3c494c91d0c138471ee98797c2040f444c47cd99fbc00498c07376c7d691f44",
   "activities_geometry_molecule_add": "f777ca9a9a89e06ab494e8cf9e0593e039471bf10e746d4b81f842e422b12f25",
   "activities_geometry_molecule_add_bonded": "993aedb714a09ec9bbe9a39c16440c89551244fdd0a754a67d4b32ad528e43b8",
   "activities_geometry_molecule_added": "8c071a3e069ccd0a66ad231366e3b88cecbc2727361e45a0cd2432593c4daf66",
   "activities_geometry_molecule_added_bonded": "01646c7ca2dfee21f133d298f6d08b9eb981f35e74ce2bed6c68d75cbbcc7831",
   "activities_geometry_molecule_atom": "722efae40536e21544605b93a4b779816948d80d4da8f1dcaa5382f5257949b1",
   "activities_geometry_molecule_atom_bonds": "8e0a1f292830b50a97b800b073103f9a4878267471f109513ced79a38cf9eaf2",
-  "activities_geometry_molecule_bonds": "518c3a32e663e00c04316779c81fcf8fe1edee8f5065713de6593b493ef6f9d9",
+  "activities_geometry_molecule_bonds": "d5ea7e677f95f4118a3866af97c768591e77c2eb2132cb6fbf592f1116b28be6",
   "activities_geometry_molecule_bonds_in_all": "a11950cd30128dac516616f1e10efa539dd05ec1e60295e5031716d0a41de291",
   "activities_geometry_molecule_build": "6b739b58b30b1e6c0870fa38b924fb5d30f6331a37ad8089a405412ddcc22e6d",
   "activities_geometry_molecule_built": "8bfe096b949994ea8ac8ef0fce163f4aedd7b642a0a8b63b0e7aa118fbff00e6",
@@ -70,7 +70,7 @@
   "activities_geometry_molecule_loose": "42adea19236803ccffcbcaf6766f32767a49e30acef7b82a948353f4775fdb79",
   "activities_geometry_molecule_no_bond": "f495d0b46a356fc1cac60dc92495357f71660e10546015eb565ac945d753c2fa",
   "activities_geometry_molecule_none_selected": "c21dfed5251d88cceeff4544bb5dc7c5642553b7136737721d9e8e5c5f6586bf",
-  "activities_geometry_molecule_open": "fa4eb05766c5c02a77e0c150b940d2b7394ff2a665c551d372ddb908cd02303c",
+  "activities_geometry_molecule_open": "2c0b4e3b9c5a6e207ba8f9eeed1f26f7895925c33933c871e5c1be02595cbd8e",
   "activities_geometry_molecule_over": "0f09786179af4ec994621239dfceb83e3179db8da676bc97b451e0c9a19cda56",
   "activities_geometry_molecule_remove": "d28a52361cf1372836fdb8e02e1966aec574806bdade04f292f1be7f5f0833c9",
   "activities_geometry_molecule_remove_selected": "4c3020d3f51264d360add84734b4d1aff0d335ab80cdc168fa896260ef45152a",
@@ -80,15 +80,15 @@
   "activities_geometry_molecule_selected_hint": "584232731a4d9f42666f548c49f126107ca6dbcc86acec9bba0d535866f8f37a",
   "activities_geometry_molecule_single_bond": "c344a38dfce8bfd8db953e353b7744869ae9f32cc22c2a000f5ba4d75e92bb96",
   "activities_geometry_molecule_start": "cc1511ab448731224de659a3b006049a80ac53feb0075d34a6c53f4cb474caae",
-  "activities_geometry_molecule_target": "d0c2827c86f27600d7c80e7d773b1ee086a788a7d66ac6f397900b4d8e70c831",
+  "activities_geometry_molecule_target": "5a0dddcc4f3f8edb5d79a274882fda4c80daed0cb73714351fa8a13e99d8afbe",
   "activities_geometry_molecule_triple_bond": "c1c417ce095fcc73b8186976e0c18709d5b5a57301eae69d25d14381e5602618",
   "activities_geometry_molecule_undo": "988456be582ebb81f873016c695599985880335d1188467d8e4e5a0ceb2f7381",
   "activities_geometry_molecule_undone": "6ad9427abec96eee844c7d1eefd09aa2b0fb9ef9be96e79dad5eec0118b4d9b0",
-  "activities_geometry_radians": "c692fcd8d92a1ee4828d05f70e67967d0e7e665391fed48c78f86654d8f136c2",
+  "activities_geometry_radians": "8a72c69d60095e0da2ec363d521c75e2ac951f8081ebb7b90e1fc84033569abc",
   "activities_geometry_sin": "e6ae0a5a47f98ad90026baa80b83eec9a22b62e858f0632e39bd213757dc8146",
   "activities_geometry_tan": "eee565d51427b3d9a47d79fb195baefaf10717b313528c9fd6754ead4abbfb14",
   "activities_geometry_undefined": "c2aa72d31c7cc6e29904955608d6f26bc69e814ecd4eea088bc2116f0688126b",
-  "activities_geometry_unit_circle_as_turns": "124a15fa7b791f818ce477fd576e8488160bdbfc61d9ce86634a596d504df844",
+  "activities_geometry_unit_circle_as_turns": "a51589de627d724e5b832ffe61378abda979bb9820ebca1a396071c20adefb73",
   "activities_geometry_unit_circle_asks": "85fdfa2d0e0a685dd708d50624baa959c2e3803e99be38df8e826f026fd68c97",
   "activities_geometry_unit_circle_description": "2fbba2b094fddc322327230e008e1e103dc11204b09f8d234d86ef3daa8b40aa",
   "activities_geometry_unit_circle_point": "027183f25d4cb065cfeb4934007db2bb59a5c5a0aaf82c4bd0d7f798a99cb6d8",
@@ -98,24 +98,24 @@
 <resources>
     <string name="activities_geometry_badge_turn_it">回す</string>
     <string name="activities_geometry_unit_circle_point">円周上の点</string>
-    <!-- The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
+    <!-- [text-pair] The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_value">%1$s。%2$s</string>
     <string name="activities_geometry_unit_circle_description">半径1の円周上に点があり、角度は%1$sです。点の高さがサイン、中心からの横方向の距離がコサインです。値は%2$sです。</string>
     <string name="activities_geometry_unit_circle_asks">問題の角度は%1$sです。このとき、%2$s = %3$sです。</string>
-    <string name="activities_geometry_unit_circle_as_turns">点が回転すると</string>
+    <string name="activities_geometry_unit_circle_as_turns">点が回ると</string>
     <string name="activities_geometry_sin">sin</string>
     <string name="activities_geometry_cos">cos</string>
     <string name="activities_geometry_tan">tan</string>
     <string name="activities_geometry_undefined">未定義</string>
-    <string name="activities_geometry_radians">%1$s rad</string>
+    <string name="activities_geometry_radians">%1$sラジアン</string>
     <string name="activities_geometry_badge_drag_corner">角をドラッグする</string>
     <string name="activities_geometry_board_corner">頂点%1$s</string>
     <string name="activities_geometry_board_corner_value">座標は%1$s、%2$sです。%3$s</string>
     <!-- TalkBack actions that move a shape's corner one grid step. -->
     <string name="activities_geometry_board_move_left">左に動かす</string>
     <string name="activities_geometry_board_move_right">右に動かす</string>
-    <string name="activities_geometry_board_move_up">上に動かす</string>
-    <string name="activities_geometry_board_move_down">下に動かす</string>
+    <string name="activities_geometry_board_move_up">上に移動する</string>
+    <string name="activities_geometry_board_move_down">下に移動する</string>
     <string name="activities_geometry_board_back_to_start">最初の位置に戻す</string>
     <!-- A geometry board, for TalkBack. -->
     <plurals name="activities_geometry_board_shape">
@@ -137,9 +137,9 @@
     <string name="activities_geometry_board_area">面積</string>
     <string name="activities_geometry_badge_build_it">組み立てる</string>
     <!-- The molecule to build, like "Target: CO₂". -->
-    <string name="activities_geometry_molecule_target">目標の分子：%1$s</string>
+    <string name="activities_geometry_molecule_target">作る分子：%1$s</string>
     <string name="activities_geometry_molecule_built">作った分子：%1$s</string>
-    <!-- An atom: its element and its number, like "Oxygen 2". -->
+    <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>
     <!-- An atom and how many of its bonds are made, for TalkBack, like "Oxygen 1: 1 of 2 bonds". -->
     <plurals name="activities_geometry_molecule_atom_bonds">
@@ -161,7 +161,7 @@
     <string name="activities_geometry_molecule_add_bonded">%1$sを追加し、%2$sと結合させる</string>
     <!-- How many bonds an element makes, under its symbol. -->
     <plurals name="activities_geometry_molecule_bonds">
-        <item quantity="other">結合%1$d本</item>
+        <item quantity="other">%1$d本の結合</item>
     </plurals>
     <string name="activities_geometry_molecule_undo">元に戻す</string>
     <string name="activities_geometry_molecule_remove">%1$sを取り除く</string>
@@ -169,7 +169,7 @@
     <string name="activities_geometry_molecule_start">分子を作り始めるには、元素を選んでください。</string>
     <string name="activities_geometry_molecule_over">%1$sの結合の数が上限を超えています。</string>
     <plurals name="activities_geometry_molecule_open">
-        <item quantity="other">%1$d個の原子に結合できる部分が残っていて、点で示されています。</item>
+        <item quantity="other">%1$d個の原子に、点で示された未結合の箇所があります。</item>
     </plurals>
     <string name="activities_geometry_molecule_full">すべての原子が必要な数だけ結合しています。</string>
     <string name="activities_geometry_molecule_selected_hint">%1$sを選択中です。別の原子を選ぶと結合できます。元素を選ぶと、新しい原子が結合した状態で追加されます。</string>
@@ -206,7 +206,8 @@
     <string name="activities_geometry_line_hint_sideways">つまみをドラッグして、線を左右に動かしてください。</string>
     <string name="activities_geometry_line_hint_up_down">つまみをドラッグして、線を上下に動かしてください。</string>
     <string name="activities_geometry_line_before">変更前</string>
-    <string name="activities_geometry_line_what_happened">結果</string>
+    <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
+    <string name="activities_geometry_line_what_happened">実際の動き</string>
     <string name="activities_geometry_line_description">%1$sと%2$sの2本の線を示すグラフです。縦軸は%3$s、横軸は%4$sです。</string>
     <string name="activities_geometry_line_unmoved">どちらの線もまだ動いていません。</string>
     <string name="activities_geometry_line_new_crossing">新しい交点は%1$sです。</string>

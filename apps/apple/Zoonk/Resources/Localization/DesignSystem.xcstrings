@@ -36,13 +36,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld"
+            "value" : "%1$lld/%2$lld"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld / %2$lld"
+            "value" : "%1$lld/%2$lld"
           }
         },
         "pl" : {
@@ -654,7 +654,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Torna indietro"
+            "value" : "Indietro"
           }
         },
         "ja" : {
@@ -666,7 +666,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "뒤로"
+            "value" : "돌아가기"
           }
         },
         "pl" : {
@@ -967,7 +967,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyjaśnij"
+            "value" : "Wyjaśnienie"
           }
         },
         "pt" : {
@@ -985,7 +985,7 @@
       }
     },
     "Fixed" : {
-      "comment" : "One word at a verdict's end: this mistake is fixed and leaves the notebook.",
+      "comment" : "[mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1002,7 +1002,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corrigées"
+            "value" : "Corrigée"
           }
         },
         "it" : {
@@ -1020,7 +1020,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "고친 문제"
+            "value" : "고침"
           }
         },
         "pl" : {
@@ -1032,13 +1032,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corrigidos"
+            "value" : "Corrigido"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Düzeltilenler"
+            "value" : "Düzeltildi"
           }
         }
       }
@@ -1132,7 +1132,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "処理中"
+            "value" : "進行中"
           }
         },
         "ko" : {
@@ -1144,7 +1144,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W toku"
+            "value" : "W trakcie"
           }
         },
         "pt" : {
@@ -1156,7 +1156,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İşlem sürüyor"
+            "value" : "Devam ediyor"
           }
         }
       }
@@ -1333,7 +1333,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satır %lld: %@"
+            "value" : "%lld. satır: %@"
           }
         }
       }
@@ -1478,7 +1478,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Errore corretto. Non è più nel tuo quaderno."
+            "value" : "Errore corretto. Viene rimosso dal tuo quaderno degli errori."
           }
         },
         "ja" : {
@@ -1572,7 +1572,7 @@
       }
     },
     "Saved" : {
-      "comment" : "One word at a verdict's end: this miss was saved to the Mistakes notebook.\nAn answer the learner saved, without showing it.",
+      "comment" : "[item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.\n[item-status] An answer the learner saved, without showing it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1583,7 +1583,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Respuesta guardada"
+            "value" : "Guardado"
           }
         },
         "fr" : {
@@ -1595,7 +1595,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salvata"
+            "value" : "Salvato"
           }
         },
         "ja" : {
@@ -1619,7 +1619,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salva"
+            "value" : "Salvo"
           }
         },
         "tr" : {
@@ -1725,13 +1725,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ステップ%1$lld／%2$lld"
+            "value" : "ステップ%1$lld（全%2$lldステップ）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld/%2$lld단계"
+            "value" : "%1$lld단계, 전체 %2$lld단계"
           }
         },
         "pl" : {
@@ -1743,7 +1743,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etapa %1$lld de %2$lld"
+            "value" : "Passo %1$lld de %2$lld"
           }
         },
         "tr" : {
@@ -1766,7 +1766,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intentar de nuevo"
+            "value" : "Reintentar"
           }
         },
         "fr" : {
@@ -1862,7 +1862,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyjaśnij"
+            "value" : "Wyjaśnienie"
           }
         },
         "pt" : {

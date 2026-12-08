@@ -271,7 +271,7 @@ struct CallMicrophoneOff: View {
   static func text(name: String) -> Text {
     Text(
       "Allow the microphone in Settings to talk with \(name), or do this call by typing.",
-      tableName: "Voice", comment: "How to do a call with the microphone blocked")
+      tableName: "Voice", comment: "[ios-permission] How to do a call with the microphone blocked")
   }
 
   var body: some View {
@@ -280,7 +280,10 @@ struct CallMicrophoneOff: View {
         openURL(url)
       }
     } label: {
-      Text("Open Settings", tableName: "Voice", comment: "Button that opens the app's settings")
+      Text(
+        "Open Settings", tableName: "Voice",
+        comment:
+          "[system-settings] Opens the app's page in iOS Settings to manage microphone access.")
     }
     .buttonStyle(.outline)
 

@@ -488,12 +488,12 @@ struct TodayPlanChangeSection: View {
             "planFollowsNotice", defaultValue: "Your plan now follows the official guide",
             table: "Today",
             comment:
-              "Title once the plan changed by itself to follow the exam's public notice, the document that lists its subjects"
+              "[notice-title] Title once the plan changed by itself to follow the exam's public notice, the document that lists its subjects"
           ))
         : Text(
           "Your plan now follows the official guide", tableName: "Today",
           comment:
-            "Title once the plan changed by itself to follow the official guide of a language certificate"
+            "[guide-title] Title once the plan changed by itself to follow the official guide of a language certificate"
         ),
       sentence: noticeRemovedSentence(change.effect?.noticeRemoved ?? [])
     ) {

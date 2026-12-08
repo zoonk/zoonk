@@ -117,7 +117,12 @@ function SubscribeGateScreen({ limit, total }: { limit: ReachedLimit; total: num
 
   // Once the next free lesson opens, the gate offers to start it; the server decides again.
   const action = ready ? (
-    <EnterButton onClick={actions.retryStart}>{t("Start")}</EnterButton>
+    <EnterButton onClick={actions.retryStart}>
+      {t({
+        description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+        message: "Start",
+      })}
+    </EnterButton>
   ) : (
     <EnterLink href={routes.upgrade} link={LinkComponent}>
       {t("Subscribe")}

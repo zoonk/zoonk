@@ -225,12 +225,13 @@ struct PatternTesterCanvas: View {
         name: String(
           localized: "Group", table: "ActivitiesCharts",
           comment:
-            "A noun on a palette of pattern parts: a group of characters.")
+            "[noun] A noun on a palette of pattern parts: a group of characters.")
       ),
       SnippetKey(
         label: "?", before: "?",
         name: String(
-          localized: "Optional", table: "ActivitiesCharts")),
+          localized: "Optional", table: "ActivitiesCharts",
+          comment: "[regex-quantifier] The regex ? button")),
       SnippetKey(
         label: "+", before: "+",
         name: String(

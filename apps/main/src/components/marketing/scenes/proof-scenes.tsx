@@ -62,7 +62,15 @@ export async function EssayFeedback() {
           <Criterion name={t("Thesis")} share={0.8} value="4/5" />
           <Criterion name={t("Arguments")} share={0.6} value="3/5" />
           <Criterion name={t("Structure")} share={0.8} value="4/5" />
-          <Criterion name={t("Language")} share={0.6} value="3/5" />
+          <Criterion
+            name={t({
+              description:
+                "[speaking-criterion] The use-of-language criterion for an essay, and the heading over its language corrections.",
+              message: "Language",
+            })}
+            share={0.6}
+            value="3/5"
+          />
         </SceneRows>
         <div className="bg-muted/60 mt-4 rounded-lg px-4 py-3">
           {t.rich({
@@ -91,7 +99,15 @@ export async function VersionChange() {
     { after: "4", before: "3", name: t("Thesis") },
     { after: "3", before: "2", name: t("Arguments") },
     { after: "4", before: "4", name: t("Structure") },
-    { after: "3", before: "3", name: t("Language") },
+    {
+      after: "3",
+      before: "3",
+      name: t({
+        description:
+          "[speaking-criterion] The use-of-language criterion for an essay, and the heading over its language corrections.",
+        message: "Language",
+      }),
+    },
   ];
 
   return (
@@ -202,7 +218,14 @@ export async function EssayErrors() {
 
   return (
     <ProductWindow>
-      <SceneHead title={t("Language")} trail={<Mono>{t("3 marked")}</Mono>} />
+      <SceneHead
+        title={t({
+          description:
+            "[speaking-criterion] The use-of-language criterion for an essay, and the heading over its language corrections.",
+          message: "Language",
+        })}
+        trail={<Mono>{t("3 marked")}</Mono>}
+      />
       {errors.map(([key, error]) => (
         <div className="border-b px-5 py-4 last:border-b-0 sm:px-6" key={key}>
           {error}

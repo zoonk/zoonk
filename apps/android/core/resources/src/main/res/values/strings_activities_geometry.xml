@@ -3,7 +3,7 @@
     <string name="activities_geometry_badge_turn_it">Turn it</string>
 
     <string name="activities_geometry_unit_circle_point">Point on the circle</string>
-    <!-- The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
+    <!-- [text-pair] The point's angle, then the values at it, like "30°. sin = 0.5, cos = 0.87". -->
     <string name="activities_geometry_unit_circle_value">%1$s. %2$s</string>
     <string name="activities_geometry_unit_circle_description">A circle of radius 1 with a point at %1$s. Its height is the sine and its sideways distance from the center is the cosine: %2$s.</string>
     <string name="activities_geometry_unit_circle_asks">The question asks about %1$s, where %2$s = %3$s.</string>
@@ -48,7 +48,7 @@
     <!-- The molecule to build, like "Target: CO₂". -->
     <string name="activities_geometry_molecule_target">Target: %1$s</string>
     <string name="activities_geometry_molecule_built">Built: %1$s</string>
-    <!-- An atom: its element and its number, like "Oxygen 2". -->
+    <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>
     <!-- An atom and how many of its bonds are made, for TalkBack, like "Oxygen 1: 1 of 2 bonds". -->
     <plurals name="activities_geometry_molecule_atom_bonds">
@@ -120,6 +120,7 @@
     <string name="activities_geometry_line_hint_sideways">Drag a line left or right by its handle.</string>
     <string name="activities_geometry_line_hint_up_down">Drag a line up or down by its handle.</string>
     <string name="activities_geometry_line_before">Before</string>
+    <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">What happened</string>
     <string name="activities_geometry_line_description">A chart of two lines, %1$s and %2$s, with %3$s against %4$s.</string>
     <string name="activities_geometry_line_unmoved">Neither line has moved yet.</string>

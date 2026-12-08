@@ -17,7 +17,7 @@
   "audio_no_speech": "59688df3e7f3d67a754f719b43161f1cd677629f09fabe4deec27b2dd24a3005",
   "audio_not_counted": "0016f7c61c579977dc957459605959ef9a0e4d963ddc349353e56d47cb40e92f",
   "audio_open_settings": "9945fe5c9979a3d245acb4c0ee47b7e75fa99feb86d6a2536dc26cf1d48822e2",
-  "audio_record": "ab72dddaf1c84e7b693c19abb832b2f7c380b55d2af78637a4318c78f562b9eb",
+  "audio_record": "8327ca0ab6c34341f29cc190040b83eecc676a3c891d85699258f5402327ec30",
   "audio_record_stop": "c8146287dc6cca3de5a501f0c9e6d1c2bcb713af26790824e08587c34024a715",
   "audio_recording_ask": "07055753ab787a61e11745c1f90b7035847f66c4195920112e69a1884465e355",
   "audio_recording_sent": "849abff725dc37a2453d8d502345f04b4b2af567880eac90cdc69dcce3bf3cd5",
@@ -40,7 +40,7 @@
     <string name="audio_here_is_what_it_says">%1$s 音声の内容はこちらです：</string>
     <string name="audio_try_again">もう一度試す</string>
     <!-- Starts a recording. Hints tell the learner to press it by this name. -->
-    <string name="audio_record">録音</string>
+    <string name="audio_record">録音する</string>
     <!-- Stops a recording. Hints tell the learner to press it by this name. -->
     <string name="audio_record_stop">停止</string>
     <string name="audio_checking_slow">答え合わせを続けています。いつもより時間がかかっています。</string>
@@ -59,6 +59,7 @@
     <string name="audio_microphone_blocked">設定でマイクを許可してから、「録音」をタップしてください。</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">マイクを使用できません。マイクを確認してから、「録音」をタップしてください。</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">設定を開く</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">正しく言えたと思う</string>

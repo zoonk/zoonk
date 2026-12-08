@@ -95,7 +95,13 @@ export function BuddyPicker({
       </RadioGroup>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor={nameId}>{t("Name")}</Label>
+        <Label htmlFor={nameId}>
+          {t({
+            description:
+              "[profile-or-buddy-name] Label for the field where the learner names their buddy.",
+            message: "Name",
+          })}
+        </Label>
         <Input
           autoComplete="off"
           id={nameId}

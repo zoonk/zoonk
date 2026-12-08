@@ -2,13 +2,13 @@
 <!-- eloqnt-fingerprints-v1
 {
   "player_language_alphabet": "a792a7c363e196b0b84b6f597dbf224c1a89d6ef62ca51118ed26d5e9810eaf4",
-  "player_language_blank": "bb8961f63401d93c640c44fa9612f18845dad9f5a7e6651ad2e46a016c35c115",
+  "player_language_blank": "98baff9fb1efd56dfab1d15af7192b329acfeec7a079185d06ea312e3e25929a",
   "player_language_blank_checked": "25987f557858166da73838033fb96f4f766df7e9076e8324248ef272da922f46",
   "player_language_blank_filled": "548c4193108f8cec91a5fd49de900b6cccafb9681d782f1bb2c4c99331740846",
   "player_language_checked_word": "220af346d63434b792ccb8a869d328b8a0359598c1c0a217fa54cd4bfc7b1d7b",
   "player_language_correct": "9a84cbe181afb853928d3cb5e60082e5fa9c186327dbb9fa90bc891a1e84ea2f",
   "player_language_incorrect": "079fa537fc5a6a8a24d025aa56677f43bd76cb6343be1395437215e2c2c7a6ad",
-  "player_language_match_the_pairs": "81f613d8f193876e2910042782e4a6cf272add73488ff00a364fde781e34da01",
+  "player_language_match_the_pairs": "75ceec131e144c880cfbdc3da8d21db81e6d01962e7be2e84349e6aa54d33677",
   "player_language_move_earlier": "7bf828184ed2254b7a5079d431ddfa38a215ef836716ed3e8b97b4aa013515c6",
   "player_language_move_later": "eed37151e17ce82c167821a81d35959897cabc1731e91d59209cacd0541097aa",
   "player_language_pick_words": "2a26c739c71ed697f9df86a7d10aa9a43992d7562265bef321193e757e03386d",
@@ -48,6 +48,7 @@
     <string name="player_language_position">Posizione %1$d: %2$s</string>
     <!-- Screen reader name of a checked word; %1$s is the word, %2$s says whether it's correct. -->
     <string name="player_language_checked_word">%1$s. %2$s.</string>
+    <!-- [word-status] Indicates that a word was entered or placed correctly. -->
     <string name="player_language_correct">Corretta</string>
     <string name="player_language_incorrect">Errato</string>
     <!-- Screen reader action that moves a placed word one place earlier in the answer. -->
@@ -57,11 +58,11 @@
     <!-- Screen reader action that shows a word's translation. -->
     <string name="player_language_show_translation">Mostra la traduzione</string>
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. -->
-    <string name="player_language_blank">Spazio %1$d</string>
+    <string name="player_language_blank">Spazio vuoto %1$d</string>
     <string name="player_language_blank_filled">Spazio %1$d: %2$s</string>
-    <!-- Screen reader action that takes a placed word back to the word bank. -->
+    <!-- [activity-remove] Screen reader action that takes a placed word back to the word bank. -->
     <string name="player_language_remove">Rimuovi</string>
     <!-- The numbered gap in a fill-in-the-blank sentence, read by screen readers. {item} is the word placed in it. -->
     <string name="player_language_blank_checked">Spazio %1$d: %2$s. %3$s.</string>
-    <string name="player_language_match_the_pairs">Abbina le coppie.</string>
+    <string name="player_language_match_the_pairs">Forma le coppie.</string>
 </resources>

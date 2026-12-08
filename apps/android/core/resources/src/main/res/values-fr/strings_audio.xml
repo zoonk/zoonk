@@ -3,7 +3,7 @@
 {
   "audio_check_failed": "9e15bb9306e2b45ffad52a69f99cf0112c1620ef52cb7be619952d5b716c7ebe",
   "audio_checking_slow": "9fb43487f7e49d3edf3800bf27468fcbd2d125f85d54ca054bfcdf20ae4440c4",
-  "audio_did_not_play": "71524c0523b000c34e745f3363455301b9b0c66d959a3e148873733c800d1563",
+  "audio_did_not_play": "294995803f58317eed55f285c57d49ba9e0248de1e47dcdee1c83ad25dd77358",
   "audio_dispute_counted": "c0fa210a157e650243f36f56553b51735342bb271684d737f712aea3dade4eba",
   "audio_dispute_failed": "abe3e1c9dcd5b6525bbc7ff3b651b1c7c412cb8845795980cb2ec187c43e847e",
   "audio_getting_ready": "d596797d368b08d32f814b97170ed894e46ccd16ed3a572bbf95c0524b88fc60",
@@ -16,7 +16,7 @@
   "audio_missed_start": "2ba44c3a1a841e93e8d7e5adae2699902a168f9e8963a02c6a994a3a0568578c",
   "audio_no_speech": "f80a543348f9749c667047c72ed05ae1c1298f8d1952d8de44d11e9df887a887",
   "audio_not_counted": "aa7bdb5f112f8def628019024d51958aa290948e0427419d4b1699404f1267dd",
-  "audio_open_settings": "faa9ebb2a645f11f29ebbbeb0157e1a089f28264e5b1fd8124ae24aa788e9761",
+  "audio_open_settings": "739927c5adbfd54cb16ffae96a1bf6f072ec4bfd014fc90f10e719ab148d411f",
   "audio_record": "693b387c4398cce4334373939e42ca9fbac2522d6bc88237da4c5f5ab04568d4",
   "audio_record_stop": "41d858f4fb46369b514886843f1ed6d01ea678cf59c01a8801ff677e1f4c08a0",
   "audio_recording_ask": "ad0f462ee21a616357e73c1bf533d16b3ed4407f4fca93729886090b4ca6428b",
@@ -35,7 +35,7 @@
     <string name="audio_getting_ready">Préparation de l’audio…</string>
     <string name="audio_stop">Arrêter l’audio</string>
     <string name="audio_try_again_label">Réessayer l’audio</string>
-    <string name="audio_did_not_play">L’audio n’a pas pu être lu.</string>
+    <string name="audio_did_not_play">L’audio ne s’est pas lancé.</string>
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
     <string name="audio_here_is_what_it_says">%1$s Voici ce qui est dit :</string>
     <string name="audio_try_again">Réessayer</string>
@@ -59,7 +59,8 @@
     <string name="audio_microphone_blocked">Autorise l’accès au micro dans Réglages, puis appuie sur Enregistrer.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">On ne peut pas utiliser ton micro. Vérifie-le, puis appuie sur Enregistrer.</string>
-    <string name="audio_open_settings">Ouvrir les paramètres</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
+    <string name="audio_open_settings">Ouvrir les réglages</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">Je l’ai dit correctement</string>
     <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->

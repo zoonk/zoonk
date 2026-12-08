@@ -16,7 +16,7 @@
   "audio_missed_start": "21403e89b784c45983b39a05f7c56bc6202e661050cf9a48ca6c6cf6faaa6be8",
   "audio_no_speech": "1408b1168e74b616d853cf8b1df81737a042fe701c9dfabe53725fc49026db85",
   "audio_not_counted": "a4dc769b52b20f846219ed739f6212fc11429e14ca77fa9c46fa2509859af472",
-  "audio_open_settings": "23162c5b9dbe02a234b7ade9008b02385d5b2879d19d28cdb6a4e0b6a61b119a",
+  "audio_open_settings": "350a02e57e1723192e03fb07855e4fd51517e1965f038440a5a5db80cc68d17e",
   "audio_record": "46c04060ebbef14ba6adf260e09a829f9803ff98614effeb797079870b638ec6",
   "audio_record_stop": "8816870597de039f249527d7048c668a48a92d01676c9dd2dd59949dc7621b8b",
   "audio_recording_ask": "75454cce62460fd16c9c7a2f6efb84e05cbdf2a4243cde985aa9aaeb58249c9f",
@@ -59,7 +59,8 @@
     <string name="audio_microphone_blocked">Ayarlar’da mikrofona izin ver, ardından Kaydet’e dokun.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">Mikrofonunu kullanamıyoruz. Kontrol et, sonra Kaydet’e dokun.</string>
-    <string name="audio_open_settings">Ayarlar’ı aç</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
+    <string name="audio_open_settings">Ayarları aç</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">Doğru söyledim</string>
     <!-- Verdict word on a spoken answer the learner said was right: this answer doesn't count toward their score. -->

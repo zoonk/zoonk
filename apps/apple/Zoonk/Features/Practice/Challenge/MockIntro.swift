@@ -169,7 +169,7 @@ struct MockIntro: View {
       if let questions = challenge.questions, questions > 0 {
         Text(
           "\(questions) questions", tableName: "Practice",
-          comment: "How many questions a test asks."
+          comment: "[assessment-count] How many questions a test asks."
         )
       }
 
@@ -213,7 +213,8 @@ struct MockIntro: View {
     ForEach(challenge.sections, id: \.index) { section in
       ListRow(
         section.name.map { Text($0) }
-          ?? Text("Questions", tableName: "Practice", comment: "A mock's unnamed part"),
+          ?? Text(
+            "Questions", tableName: "Practice", comment: "[question-label] A mock's unnamed part"),
         description: section.tools.map { Text($0) }
       ) {
         EmptyView()

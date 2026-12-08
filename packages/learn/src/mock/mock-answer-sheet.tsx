@@ -112,7 +112,10 @@ function SheetGrid({ onPick }: { onPick: (position: number) => void }) {
 
   return (
     <ol
-      aria-label={t("Questions")}
+      aria-label={t({
+        description: "[question-label] Label for the questions in a section or answer sheet.",
+        message: "Questions",
+      })}
       className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2"
     >
       {questions.map((question, index) => (
@@ -181,7 +184,13 @@ export function MockQuestionMap({ className }: { className?: string }) {
   }
 
   return (
-    <SidewaysScroll className={className} label={t("Questions")}>
+    <SidewaysScroll
+      className={className}
+      label={t({
+        description: "[question-label] Label for the questions in a section or answer sheet.",
+        message: "Questions",
+      })}
+    >
       <ol className="flex w-max min-w-full gap-2 p-0.5" data-slot="mock-question-map" ref={row}>
         {questions.map((question, index) => (
           <li className="w-11 shrink-0 grow" key={question.itemId}>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "explain_deeper": "f702d8a7b0939f10c4f609f6b91a4bb43d348b47eb2d9cb9508a0430bc938929",
+  "explain_deeper": "a0adc68eb188125dd647053ddf5abf05e671371917f569ddeb47ea0337b3a34e",
   "explain_deeper_course": "cf326f6a27bbb4fb7de3641cbaf6b7514cf2e686845abcb9a756d713d42a079f",
   "explain_deeper_goal": "b29d591f0e9d9d7d5ece5f40646000bc006c15ccf693df0d3071abb314ea0bc6",
   "explain_deeper_subject": "3134a7ca0ccd46c4737e2dad056f7565809ba93f6ae11125915015b092f1434a",
@@ -37,7 +37,7 @@
     <!-- Eyebrow over a quick explanation's title: %1$s is how long it takes, such as "5 min". -->
     <string name="explain_quick">Kısa açıklama · %1$s</string>
     <string name="explain_one_question">En sonda 1 kısa soru</string>
-    <string name="explain_deeper">Bu konuda daha çok şey öğren</string>
+    <string name="explain_deeper">Bu konuda daha fazlasını öğren</string>
     <!-- %1$s is a course's title. -->
     <string name="explain_deeper_course">%1$s için plan oluştur</string>
     <string name="explain_deeper_subject">Konunun tamamı için bir plan oluştur</string>
@@ -46,6 +46,7 @@
     <string name="explain_slow">Normalden uzun sürüyor.</string>
     <string name="explain_still_writing">Açıklamanı hâlâ hazırlıyoruz.</string>
     <string name="explain_try_again">Tekrar dene</string>
+    <!-- [playback-button] Starts playing the quick explanation after it is ready. -->
     <string name="explain_see">Başla</string>
     <string name="explain_load_failed">Bu açıklamayı yükleyemedik</string>
     <string name="explain_now_you_know">Artık biliyorsun</string>

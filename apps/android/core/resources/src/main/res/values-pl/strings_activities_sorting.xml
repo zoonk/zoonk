@@ -22,19 +22,19 @@
   "activities_sorting_how_they_connect": "62f433d2c1d07fa8da119ec73d0c9697976274aef3385f0ec5f93e3055231943",
   "activities_sorting_is_in": "1f4e59ec9b872a226db10773176f98e8a2c1aa59a46cca2d1e84d38e0fde30c6",
   "activities_sorting_is_in_next": "7842c3a1c2f5b2664f6f4875971f579126509e76676b6049ce7ca65cef1e7f49",
-  "activities_sorting_led_to": "909aa735aa2433939f924cc2162fcd0f9cd646f1604146bffcd58f2ff263bbcd",
-  "activities_sorting_linked": "2bc8390ffbacd961e78c1153cc0fbbefd425094035e05f434158aa78a499f422",
+  "activities_sorting_led_to": "c8ba54c29200190e33db066651ea76dbc7a1ceaf40343a1c3ef737da6657bf8b",
+  "activities_sorting_linked": "b44e091c869e9fc8953b2049c34de03ee267d1674b0c44a8fb92cbe1716702a9",
   "activities_sorting_links_count": "ceff88c3a207cbce6367928d0cd0f46c492907def1b746d0451eb48865f94577",
-  "activities_sorting_missed_link": "c998e7ec46016a0f043dc153b35a8b6af57db33de96d74b6cdf444ddc9de2447",
+  "activities_sorting_missed_link": "98bcb89ad8c613df3973ff8c440b0afd0ec010baaa381ac367b99e795eba89f3",
   "activities_sorting_more_count": "950b2be5274702b1a8def01c6be69df9edeff2a0eac52092ba6cca919af88a29",
   "activities_sorting_move_to": "0abd2ec1d8afe250e5820bd0ce78bfc67ded593be9c78659ed577da1d5422511",
   "activities_sorting_name_on_spot": "999f5666c6703d46207b4adc64d4a9ea68060e6f5728162611d02893617e5282",
   "activities_sorting_name_taken_off": "85c5673a9119cb9e8f197950d23ea36367981ba36caeb1da339fdf7bb84bd1c3",
   "activities_sorting_names": "5a450da23c9443c4f46b4687df632c0083e85cc3345472db2e5a1ade6011ccb3",
-  "activities_sorting_names_dont_belong": "d3ffecc0820898f4f8f18fac39ecf4ec3ba0af0f08ab5cb1838e63e114724da0",
+  "activities_sorting_names_dont_belong": "edc8d1d47d48480f1f4229973e541a232e76ab4071a6a50d5626e5ab4deb52ef",
   "activities_sorting_names_left_over": "4e48ee1dbe48cd6c6e6c5295649ba5eadf7707d531e6d35ab3aa2dda497e5df7",
   "activities_sorting_no_cards": "39648607263e4ece10fab58c725cedeef267b799f7de93d5c95441fb1683e4ce",
-  "activities_sorting_not_a_link": "e16bbf7a8e64d8ba8599b0bd3b12f2d3c12bafb8e6df1cd56f83d5fc96082ffb",
+  "activities_sorting_not_a_link": "32386d49e4c7bf54c4c7f700c3ebd2714a6b4bc6f973b07a6f6a9a145811e702",
   "activities_sorting_not_quite": "88558c30410659317f16cd5856eb9cec65112161c4f61dc8e892f7b5d2552823",
   "activities_sorting_not_straight": "a134b627effc183984a9029e69dd065df5ee4035d3e127c781318ca8bcb32603",
   "activities_sorting_now_pick": "4d8c32b681703ff483f990cb9eb8090f17506e998860c804f25f069b848b7f33",
@@ -43,7 +43,7 @@
   "activities_sorting_place_on_timeline": "2b25680249607ac84ce07dc15886c163aec89123eeb1f5236c0b021fea66b7ad",
   "activities_sorting_put_on_spot": "bf1593908780415f5e2b7f374138ccd3a30e98809fe79b300ca1bdd3cdae37b9",
   "activities_sorting_remove_link": "1eb3c9b5086075c82487ef0582ed5ce6e2046e2ec3c717a3c91f914f8802ef51",
-  "activities_sorting_removed": "bcace631d872a0f1b8e3871b3a6bbe68f79bcf8b3fdd4c8327c8220c3ca68e20",
+  "activities_sorting_removed": "5c3c66dd9bf70ad08ed988416acef491ff93dc2c29420c4fdab3e344dbf1f330",
   "activities_sorting_right_count": "c07f5a5610359d15f5531121489a307a1a1271bae725b0033a77eaf69d5411dc",
   "activities_sorting_right_group": "a1b387fd0a2c0f9330a8395cb4a53db8e9a9ccc11971f36874ba16f4fc24ec1f",
   "activities_sorting_right_order": "bca161d7a35abd0804f1563824f0cd86a6f3ea3f2752f28ab66847c1ea821678",
@@ -69,7 +69,7 @@
   "activities_sorting_years": "07dbd0348765f3009c601b70e2f88e10e954ae80918c1e5528f921dc1cf594c3",
   "activities_sorting_you_had_it_at": "a7c2251c86d8f707c3e874f3e5a7fce6e55e459d618f811f2e81c62720086682",
   "activities_sorting_your_guess": "700095bccb4c0d1bc7b87078c0189e59726aa98fb185a7eb41d5d7734fe8e714",
-  "activities_sorting_your_links": "a1a56704eaface114faf2f36f9e40f19714c9d1acc842cf3d144bb6b44381ec5"
+  "activities_sorting_your_links": "1c2376d4bcd64e897eebcc632dd2a551a8ba01f3cef6e4faabd7d3d70efb2b77"
 }
 -->
 <resources>
@@ -136,17 +136,17 @@
     </plurals>
     <string name="activities_sorting_cause">Przyczyna</string>
     <string name="activities_sorting_not_straight">Przyczyna „%1$s” nie prowadzi tu bezpośrednio do skutku: %2$s. Spróbuj innego związku.</string>
-    <string name="activities_sorting_removed">Usunięto związek. Przyczyna: %1$s, skutek: %2$s.</string>
-    <string name="activities_sorting_linked">Dodano związek. Przyczyna: %1$s, skutek: %2$s.</string>
+    <string name="activities_sorting_removed">Usunięto związek. Przyczyna: %1$s. Skutek: %2$s.</string>
+    <string name="activities_sorting_linked">Połączono przyczynę „%1$s” ze skutkiem „%2$s”.</string>
     <string name="activities_sorting_cause_picked">Wybrano przyczynę: %1$s. Teraz wybierz jej skutek.</string>
     <string name="activities_sorting_causes_and_effects">Przyczyny i skutki</string>
-    <string name="activities_sorting_your_links">Twoje związki</string>
+    <string name="activities_sorting_your_links">Twoje związki przyczynowo-skutkowe</string>
     <!-- Names the list of an explained cause-and-effect chain's links, which the lesson drew. -->
     <string name="activities_sorting_how_they_connect">Jak się ze sobą wiążą</string>
-    <string name="activities_sorting_led_to">doprowadziło do</string>
+    <string name="activities_sorting_led_to">skutek:</string>
     <!-- Marks a cause-and-effect link the learner made that isn't part of the story. -->
-    <string name="activities_sorting_not_a_link">Ten związek nie występuje w tej historii</string>
-    <string name="activities_sorting_missed_link">Przeoczony związek</string>
+    <string name="activities_sorting_not_a_link">W tej historii nie ma takiego związku</string>
+    <string name="activities_sorting_missed_link">Brakujący związek</string>
     <string name="activities_sorting_remove_link">Usuń związek między przyczyną „%1$s” a skutkiem „%2$s”</string>
     <string name="activities_sorting_badge_place_in_time">Umieść na osi czasu</string>
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
@@ -193,10 +193,10 @@
     <string name="activities_sorting_names_left_over">Pozostałe nazwy</string>
     <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
     <plurals name="activities_sorting_names_dont_belong">
-        <item quantity="one">%1$d imię nie pasuje do diagramu.</item>
-        <item quantity="few">%1$d imiona nie pasują do diagramu.</item>
-        <item quantity="many">%1$d imion nie pasuje do diagramu.</item>
-        <item quantity="other">%1$d imienia nie pasuje do diagramu.</item>
+        <item quantity="one">%1$d nazwa nie pasuje do diagramu.</item>
+        <item quantity="few">%1$d nazwy nie pasują do diagramu.</item>
+        <item quantity="many">%1$d nazw nie pasuje do diagramu.</item>
+        <item quantity="other">%1$d nazwy nie pasuje do diagramu.</item>
     </plurals>
     <string name="activities_sorting_put_on_spot">Umieść nazwę „%1$s” w miejscu %2$d</string>
     <string name="activities_sorting_spots_to_label">Miejsca do podpisania</string>

@@ -120,7 +120,15 @@ function NotebookTabs({
 
   const tabs = [
     { current: !showingFixed, label: t("To fix"), status: "open" as const },
-    { current: showingFixed, label: t("Fixed"), status: "fixed" as const },
+    {
+      current: showingFixed,
+      label: t({
+        description: "[notebook-tab] The tab listing mistakes the learner has fixed.",
+        id: "fixedMistakesTab",
+        message: "Fixed",
+      }),
+      status: "fixed" as const,
+    },
   ];
 
   return (

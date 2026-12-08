@@ -120,7 +120,7 @@ export function WeekReadouts() {
           <Gain>
             {t({
               description:
-                "Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.",
+                "[study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.",
               message: "{time} more",
               values: { time: formatDuration(minutes) },
             })}
@@ -129,15 +129,18 @@ export function WeekReadouts() {
       </p>
       <p className="flex flex-col gap-1">
         <BigQuantity className="text-4xl">
-          {t("{count, plural, one {# question} other {# questions}}", {
-            count: recap.week.questions,
+          {t({
+            description:
+              "[assessment-count] Number of questions in an assessment or practice activity, including questions answered.",
+            message: "{count, plural, one {# question} other {# questions}}",
+            values: { count: recap.week.questions },
           })}
         </BigQuantity>
         {minutes <= 0 && questions > 0 && (
           <Gain>
             {t({
               description:
-                "Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.",
+                "[question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.",
               message: "{count, number} more",
               values: { count: questions },
             })}

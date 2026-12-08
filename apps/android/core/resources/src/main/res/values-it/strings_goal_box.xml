@@ -3,7 +3,7 @@
 {
   "goal_box_example_exam": "6cd8e9524a972b2db3318e64e099d44891b66cb86924ca907a7ba8817e77b2d7",
   "goal_box_example_explanation": "96364d18d9132793eda447840911d5232b4fc9d0c16b1ea62915cc16b7f567d4",
-  "goal_box_example_language": "5b2c3454c2bf77f7d9900d286d1613a0c7148e7502686b275d9f39c186593ce4",
+  "goal_box_example_language": "e7ec9560041818a2a057d5e17497138f278b1135257c5d1b3e53f7e10ef47095",
   "goal_box_example_music": "26848c9626c2ad8ba4167691eb9b8df4f67371a823feea3a037c241e999070ec",
   "goal_box_example_pick": "7ef1575da1cc8ef4d1a6709a7ccf29e900713c0f7a1c1ba78e604f2137789301",
   "goal_box_example_topic": "9205e8884420eb48ce7c1d26def14dacbd23c83664a93542e6ba7c868cc121c6",
@@ -23,10 +23,10 @@
     <string name="goal_box_examples">Esempi</string>
     <!-- What TalkBack says a tap on an example does: it sends that example as the learner's goal. -->
     <string name="goal_box_example_pick">inizia questo obiettivo</string>
-    <!-- Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. -->
+    <!-- [local-exam-goal] Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. -->
     <string name="goal_box_example_exam">Supera la maturità</string>
     <!-- %1$s is a language name. -->
-    <string name="goal_box_example_language">Parla %1$s a un colloquio di lavoro</string>
+    <string name="goal_box_example_language">Parlare %1$s a un colloquio di lavoro</string>
     <string name="goal_box_example_topic">Capire la fisica quantistica</string>
     <string name="goal_box_example_music">Studiare musica da zero</string>
     <string name="goal_box_example_explanation">Come funziona l’inflazione?</string>

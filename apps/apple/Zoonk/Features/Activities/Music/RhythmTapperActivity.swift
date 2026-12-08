@@ -474,7 +474,7 @@ private struct RhythmCalibrationView: View {
         } else {
           Text(
             "Start", tableName: "ActivitiesMusic",
-            comment: "Starts the clicks to tap along with")
+            comment: "[start-button] Starts the clicks to tap along with")
         }
       }
       .buttonStyle(.mainAction)

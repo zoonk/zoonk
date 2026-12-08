@@ -6,7 +6,7 @@
   "activities_music_badge_play_it": "314c6853a02a2c1f9b1b88c73af3d089dcab381f6eb7e99c9db3f741828f50ee",
   "activities_music_badge_read_listen": "a2e88942cdd8a30d4084abee88f8502864f597b07233d3dea1abb50f44af93c5",
   "activities_music_badge_tap_along": "031670fd3c0f525bb382572b1db3359b97d02f9a45740fc8362c9d0f3c64df66",
-  "activities_music_bar_notes": "f76ec663aa891227a137e1062d1f6e980aec1fd2a332e4af2a60277e16a9287a",
+  "activities_music_bar_notes": "ea6b2467bef81b39244603dbb5957c3c7e1f1a6ed65eff783863009693129a7d",
   "activities_music_bar_of": "86f59299cacce89fb6813587ddc42513defcec4b13a8f600272c0e78b46ee286",
   "activities_music_bars": "501879b3ed07844b944d15ef27599f4245863ba9c607ade74b49750344c67285",
   "activities_music_bpm": "ffb81c62825f7a55ac456093fef780438df0afb4c6f90d9a27bf6f9bab67799a",
@@ -28,11 +28,11 @@
   "activities_music_get_ready": "059742dd37ece293aafbec98576f1a78d12b20f812f4960c826b8d03b0912dcb",
   "activities_music_guitar_strings": "5b002e3fc8de61a75a954563bb84635f7ada4d85cba3b183733472e6d0c499dc",
   "activities_music_hear_your_notes": "8e6519517f4fcb988cf2b45c912f25e40fde9cf89642517dac76ca62a1519330",
-  "activities_music_higher_frets": "4f5e37291c133393baf2075597a4008d58e39b488a2fa4bd50ca334f41d27616",
+  "activities_music_higher_frets": "36af27b488d6b6a4126a2acea7e3ad2ec869f490ee6cc432f86fc6fdc2b5a777",
   "activities_music_legend_muted": "aee65df47a3680dda07fc899898ad5227539ab4c6dd770538805a5a59da57e12",
   "activities_music_legend_open": "e4294ecb776e221ab16cebdebf795b87badf27b66b64123610e60aa46fe6ac41",
   "activities_music_listen_first": "658a31cfd0833b8c9a9f988af5169e4e749792ad7d6dc8841804b9a230a9cfd0",
-  "activities_music_lower_frets": "087cac30773323d167c40befc9910349bc64aa16b73a348c10c04e276858a738",
+  "activities_music_lower_frets": "ac3ed96e52e08d3c2ee992c30b30af2ef7a794f9d2399651e6e4d868eb595c3c",
   "activities_music_melody": "8699c4c7ed87e939f962864be11a7c3b29aaaf3a7d9dcec5bcb59a721139d911",
   "activities_music_no_hand_shape": "84b2b6ffd371b658ccd7a471610b271ccfde3c1f4f3160fda3c26aba757b6a95",
   "activities_music_no_notes": "8295186890b4b1524f17a6112dbce8aafdc35cffd95c64c140d99a2dcbba84c5",
@@ -56,16 +56,16 @@
   "activities_music_rhythm_rounds": "29e21d1d6c6fd3b167ccda2d8dea5c660d1d2d4c9bff080589d78077ead2aadb",
   "activities_music_same_chord_guitar": "7d931ee16f30155eaf0878a4610414059e163acfc48d8f4f9a7b1e5fc4409e90",
   "activities_music_same_notes_guitar": "bf25c9ef276b52243fced3def4b7236c2ba8031a3ad1eaf69514b9964607586b",
-  "activities_music_show_as": "e38a8e11c317f1c6b3cabbfd7e236bca08d840a209905c7e600e7a765195749b",
+  "activities_music_show_as": "f2b8b2d298048165dbf83fa488fcab9256804af1a917b763cfb8774b7b4c9796",
   "activities_music_skip_for_now": "b8080f358550c3bc536fd0f39a8adedda28a2022a16be496bc56399fdaeee85f",
   "activities_music_sound_check_done": "3281798a7ca8fa8fef3e2d544189727b2584638608e78e5f0fd511e868cb2e6a",
   "activities_music_sound_check_failed": "492a4d8da7f24527a6eff3c6baf8a1dfc028033cbb478fca37fb830ace089f42",
   "activities_music_sound_check_intro": "62a583b225717cd59a7d2ec8cbd035dc5340f3877d6a863db9887ad845c7b509",
   "activities_music_sound_check_listen": "3f56f23400356c7d4e89651f0530e6ac65e58133b2c166bc55d8ec1a9b1a2255",
   "activities_music_sound_check_start": "0eace99c42844543c5b21bc8628c12c19d19c144bb1e74efbdd9529a3fcf191d",
-  "activities_music_sound_check_tap": "29ac85a580c39b56dfcfc1b2c207726b05d213941e22a2bbaaf1def08490d35e",
+  "activities_music_sound_check_tap": "a82d9e42857cb9dbcb4701daf149e24e90b586e83bb6205c9c1fbe41635e19a7",
   "activities_music_sound_check_title": "61fb4073e72f2c3b820821aa1538a9984d5cac13f6696b4d27b63e3576a05465",
-  "activities_music_sound_notes": "60978bb089b5db97302880ecfa3a05aaa61d88a63a5c54ec9e48b7eef75ec4af",
+  "activities_music_sound_notes": "73ea87a55951f5b00c1ad16c4c246d7a2e3b97687d64bc88008fa29f3ea30a9e",
   "activities_music_sound_unavailable": "e04e4182cf3748e54792b43847316e0bd3d071d449da690e284cab6845025709",
   "activities_music_staff": "32aae5c5d5bac4abdd4eadf590a670b351303629c17e8f3a92cffcf0b8bd539a",
   "activities_music_start_tapping": "6e28f83d6a29ff0e369ff8c43a760c1dd0899e0829056941d09d6ee2aaabbbf3",
@@ -78,7 +78,7 @@
   "activities_music_tap_early": "a24038403c8bd2d8e6be40bc1b758508fcef6fb9f4f3fad724bfa99837897ca6",
   "activities_music_tap_here": "dea88577739e7c3cec0957aeab95c84b7d1eaff7b4954a84438fa43699a40b0e",
   "activities_music_tap_late": "6e31ac39791e9eaa3fc36de2d92511a5f62d19cf022b8108aafadfa5728a8c95",
-  "activities_music_tap_missed": "853fa53ed97155910c0c5dd083cdc0c775c7f25fe443bd9c0ff8e490a27688b6",
+  "activities_music_tap_missed": "c1cdcbbc8312660dc5aea8755bbfe704d2b5d9764ed1561ff3e62f750cb749a3",
   "activities_music_taps_on_time": "d640636c32f308449c834c9b443919fda526f35d2876c1998967863de2be835f",
   "activities_music_tempo": "a72604a940d82aab5a37610c54a07723dd77dc113f3513a656d723b1f3c1edcb",
   "activities_music_try_again": "0d483fa147694c68b1f7cb50bb9adbe70317eb65db45854288a4d9e12c3262bc",
@@ -115,7 +115,7 @@
     <string name="activities_music_your_notes">Notaların</string>
     <string name="activities_music_cant_listen_now">Şu an dinleyemiyorum</string>
     <string name="activities_music_can_listen_now">Artık dinleyebilirim</string>
-    <string name="activities_music_sound_notes">Çalan notalar: %1$s</string>
+    <string name="activities_music_sound_notes">Çalınan notalar: %1$s</string>
     <string name="activities_music_sound_unavailable">Ses yüklenemedi. Yine de tüm notaları görebilirsin.</string>
     <string name="activities_music_piano_keys">Piyano tuşları</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
@@ -127,8 +127,8 @@
     <string name="activities_music_same_notes_guitar">Gitarda aynı notalar</string>
     <string name="activities_music_answer_on_guitar">Cevabı çalmanın bir yolu</string>
     <string name="activities_music_no_hand_shape">Bu notalar gitarda tek bir el pozisyonuyla çalınamıyor.</string>
-    <string name="activities_music_lower_frets">Daha düşük numaralı perdelere geç</string>
-    <string name="activities_music_higher_frets">Daha yüksek numaralı perdelere geç</string>
+    <string name="activities_music_lower_frets">Daha düşük numaralı perdeler</string>
+    <string name="activities_music_higher_frets">Daha yüksek numaralı perdeler</string>
     <string name="activities_music_frets">Perdeler: %1$d–%2$d</string>
     <string name="activities_music_string_low_e">Kalın mi teli</string>
     <string name="activities_music_string_high_e">İnce mi teli</string>
@@ -139,7 +139,7 @@
     <!-- For TalkBack: one string of a guitar shape, like "A string: Fret 3, C". -->
     <string name="activities_music_string_position">%1$s: %2$s</string>
     <string name="activities_music_melody">Melodi</string>
-    <string name="activities_music_show_as">Müziğin gösterim biçimi</string>
+    <string name="activities_music_show_as">Nota gösterimi</string>
     <!-- Music written on the five-line staff. -->
     <string name="activities_music_staff">Porte</string>
     <!-- Guitar tablature: music written as fret numbers on the guitar's strings. -->
@@ -156,7 +156,7 @@
     <string name="activities_music_tempo">Tempo: %1$s</string>
     <!-- Beats per minute, like "80 bpm". -->
     <string name="activities_music_bpm">Dakikada %1$d vuruş</string>
-    <string name="activities_music_bar_notes">Ölçü %1$d: %2$s.</string>
+    <string name="activities_music_bar_notes">%1$d. ölçü: %2$s.</string>
     <string name="activities_music_rhythm_round" tools:ignore="PluralsCandidate">Dakikada %1$d vuruş · Tur %2$d / %3$d</string>
     <!-- The rhythm's tempo and how many times it repeats, like "90 beats a minute · 2 rounds". -->
     <plurals name="activities_music_rhythm_rounds">
@@ -188,7 +188,7 @@
     <!-- A tap is one beat the learner taps in a rhythm activity. -->
     <string name="activities_music_tap_late">%1$s. vuruş %2$d ms geç geldi.</string>
     <!-- A tap is one beat the learner taps in a rhythm activity. -->
-    <string name="activities_music_tap_missed">%1$s. vuruş kaçtı.</string>
+    <string name="activities_music_tap_missed">%1$s. vuruş kaçırıldı.</string>
     <!-- Taps that matched none of the rhythm's steps. -->
     <plurals name="activities_music_extra_taps">
         <item quantity="one">Fazladan %d vuruş.</item>
@@ -200,9 +200,10 @@
         <item quantity="other">Hoparlör ve kulaklıklarda ses biraz gecikebilir. Dokunuşlarının zamanını doğru ölçebilmemiz için %1$d tık sesine eşlik ederek dokun.</item>
     </plurals>
     <string name="activities_music_sound_check_listen">Tık seslerini dinle…</string>
-    <string name="activities_music_sound_check_tap">Her tık sesinde dokun · %1$d / %2$d</string>
+    <string name="activities_music_sound_check_tap">Her tıkta dokun · %1$d / %2$d</string>
     <string name="activities_music_sound_check_failed">Yeterli sayıda vuruşu tık sesleriyle eşleştiremedik. Her tık sesinde dokunarak tekrar dene.</string>
     <string name="activities_music_sound_check_done">Her şey hazır.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="activities_music_sound_check_start">Başla</string>
     <string name="activities_music_skip_for_now">Şimdilik atla</string>
     <string name="activities_music_continue">Devam et</string>

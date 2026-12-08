@@ -3,13 +3,13 @@
 {
   "questions_correct": "fcd1cb3bb2096d2a49c36050a596d971990dabe14399dd1fa06b8009414ec913",
   "questions_dont_know_yet": "dcea57c2548df8cae77b839f7bdd9a1ea4c531065178c18bdca51e94e7f107a9",
-  "questions_drill_no_guessing": "0e9cfc6db357194225cd274aaabbd8d0f3ff3c4357144594c33f2f982a4425c3",
+  "questions_drill_no_guessing": "0aafaa2880b3442cccac1507b9cff37fc8a9a436ef711d6864a7c7c5ec6e6905",
   "questions_drill_not_sure": "228d011c46a39387cc1474ca0f03cd36bbd37ede3f51bce203ab2e8fde3b5996",
   "questions_drill_not_sure_praise": "43e9784bf535800729abf39c5d73ad69e9c7bbbabeea23f699a625604488b8f2",
   "questions_drill_open_lesson": "58f620fe5c0a19bd98782b31413999f4949913aeb7492b566428a10b7198ffad",
   "questions_drill_redo": "7161440288ddca91504d313481e5d4472f0de5be0e0a207d9664940b387d1c91",
   "questions_drill_spot_the_trap": "a67cc1584cdb9b8cbaeaf71718f0218997323fb282b28b78acabc28643396efa",
-  "questions_drill_start": "329cde0101dc687c83bce43add7caec2caa17635110f0b80eeafc8f6db0f8bcc",
+  "questions_drill_start": "fdc934fdc269c62912abf99ac4252f4005d3f20778ce25c26b29f26c72b74e9c",
   "questions_drill_trap": "b396a49b45b393fc0294354dc17bdb291f8a37d44a31893929e9471a92b22e45",
   "questions_entry_decimals": "f697232daa753e1efc84b0b1f891af35811861bb18f3410468f533dfc4bdf616",
   "questions_entry_fraction": "bba07614df3ec12a828b4b495ccf89adde1562154607e7003a6f0ec4f66c1c9b",
@@ -29,13 +29,13 @@
   "questions_match_unpaired": "7e218f17ffe451273501598009025cfb1ce33033b6346a58f05018829e2e686f",
   "questions_matched_with": "b2638afbeaf521387a821946109267b1ce988655edb4376b1e8b2c7872d91494",
   "questions_mistakes_fixed": "5ab4316176c0a6ae3f409c6cc0de54cddeca916b1ddd9eafd93646f1e9dbe735",
-  "questions_not_quite": "c5cb074a92c7b73f26484c03d5d85613a6d6dfb79d70b541ef6dbfc33b325233",
+  "questions_not_quite": "a5ab28d499b4c8d4ae819a92fccbe849492eda9eb150bf5fa94557c350ea7b83",
   "questions_pick_all": "6d28ba82c14953788277725937de6f9c59442c21a9abe9f3cb60750c1cc28570",
   "questions_pick_count": "6afcda4bc467e55e5c793545f9e5c444af132bfb47ef5803389d34e6f27719f9",
   "questions_place_right": "7dea2aa836862b8180d78307d18ead0af00273896edf257473259ccb2f76a9ca",
   "questions_place_wrong": "84e9975589d287ca1199591402ec826a78c5734dd0d18e24b9efa71391ed5669",
   "questions_placement_note": "305948be5751317f242b6c68ae66aedddbedd5fff302a1cf3f3c540592e4bb9c",
-  "questions_quoted_source": "a842cc2e0c882bd2559d626709d59ebfc3ee4c17c7f58b926b3fecc94ce1fd54",
+  "questions_quoted_source": "1b7ef8b2c116099d3e122f1a8f6346768db27f5118dbf7ff0468ca4c182cebd0",
   "questions_read_again": "437aa0085b042dcc4b36417640021008aacfc932664ecb2e7fcf8cb43c94f8ff",
   "questions_result": "3d63c060370ae35fbf4126f148cdea1b20c3549c1d86723e412ff0fe914291be",
   "questions_right": "a1953c57f8b2e34cdb2611f83effbaec10f6f9f53bd264084a9085a98e5ead17",
@@ -60,9 +60,9 @@
     </plurals>
     <string name="questions_true">Vero</string>
     <string name="questions_false">Falso</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Corretto</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Errato</string>
     <string name="questions_leave_blank">Lascia in bianco</string>
     <!-- The place a step was put in, read aloud. -->
@@ -75,7 +75,9 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">Avevi abbinato:</string>
     <string name="questions_your_answer">La tua risposta</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
     <string name="questions_mark_correct">Corretta</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
     <string name="questions_mark_wrong">Errata</string>
     <string name="questions_entry_round_to_whole">Arrotonda al numero intero più vicino.</string>
     <plurals name="questions_entry_decimals">
@@ -91,7 +93,7 @@
     <string name="questions_correct">Esatto!</string>
     <!-- Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 Marks the learner's answer as wrong. -->
-    <string name="questions_not_quite">Non proprio</string>
+    <string name="questions_not_quite">Non è la risposta giusta</string>
     <string name="questions_left_blank">Senza risposta</string>
     <string name="questions_dont_know_yet">Non lo so ancora</string>
     <string name="questions_right_answer">Risposta corretta: %1$s</string>
@@ -110,10 +112,10 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_map">Domanda %1$d di %2$d su questa mappa</string>
     <string name="questions_set_place_text">Domanda %1$d di %2$d su questo testo</string>
     <string name="questions_placement_note">Stiamo mettendo a punto il tuo piano. Qui le risposte sbagliate non vengono mai salvate come errori.</string>
-    <string name="questions_quoted_source">Domanda di un esame precedente · %1$s</string>
+    <string name="questions_quoted_source">Domanda di un esame precedente · %1$s</string>
     <string name="questions_drill_spot_the_trap">Qui c’è una trappola. Trovala prima di rispondere.</string>
-    <string name="questions_drill_no_guessing">Rispondi solo se non hai dubbi. Va bene anche dire che ne hai.</string>
-    <string name="questions_drill_start">Inizia a rispondere</string>
+    <string name="questions_drill_no_guessing">Rispondi solo quando non hai dubbi. Se hai dubbi, va bene dirlo.</string>
+    <string name="questions_drill_start">Passa alle domande</string>
     <string name="questions_drill_not_sure_praise">Hai fatto bene. Meglio dire che hai dei dubbi che tirare a indovinare.</string>
     <string name="questions_drill_trap">La trappola:</string>
     <string name="questions_drill_not_sure">Ho dei dubbi</string>

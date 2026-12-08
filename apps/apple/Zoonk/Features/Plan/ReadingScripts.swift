@@ -61,6 +61,8 @@ struct ReadingScriptRows: View {
   static var title: Text {
     Text(
       "Alphabet", tableName: "Plan",
-      comment: "Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin")
+      comment:
+        "[script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin"
+    )
   }
 }

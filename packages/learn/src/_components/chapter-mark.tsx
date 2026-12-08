@@ -43,9 +43,24 @@ export function ChapterMark({
 
   if (state === "done") {
     return skipped ? (
-      <StatusMark label={t("Skipped")} status="skipped" />
+      <StatusMark
+        label={t({
+          description:
+            "[item-status] Status of an individual chapter or study step that was skipped.",
+          message: "Skipped",
+        })}
+        status="skipped"
+      />
     ) : (
-      <StatusMark label={t("Done")} status="done" />
+      <StatusMark
+        label={t({
+          description:
+            "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+          id: "studyItemDone",
+          message: "Done",
+        })}
+        status="done"
+      />
     );
   }
 

@@ -33,7 +33,9 @@
     <string name="story_certificate_kind">Certificate of completion</string>
     <!-- The kind of the day's next stop, as a small chip over its title. -->
     <string name="story_kind_lesson">Lesson</string>
+    <!-- [noun] Title or type label for a review activity. -->
     <string name="story_kind_review">Review</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
     <string name="story_kind_practice">Practice</string>
     <string name="story_kind_mistakes">Mistakes</string>
     <string name="story_kind_mock">Mock exam</string>

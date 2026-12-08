@@ -9,14 +9,16 @@ msgstr ""
 #: src/_components/answer-option.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
-msgstr "回答の選択肢"
+msgstr "選択肢"
 
-#. Tags the learner's pick when it counts as neither right nor wrong.
+#. [option-tag] Tags the learner's pick when it counts as neither right nor wrong.
 #: src/_components/answer-option.tsx
 msgctxt "ihtBFm"
 msgid "Your guess"
 msgstr "予想"
 
+#. [option-tag] Names the correct option.
+#. [option-tag] Screen reader label for a correct answer.
 #: src/_components/answer-option.tsx
 #: src/checkpoints/checkpoint-review.tsx
 msgctxt "6NoIUl"
@@ -37,7 +39,7 @@ msgstr "回答と正解"
 #: src/writing/writing-write-screen.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
-msgstr "選んだ答え"
+msgstr "答え"
 
 #: src/_components/brain-power-amount.tsx
 #: src/_components/moment-readouts.tsx
@@ -66,33 +68,25 @@ msgctxt "npC_pq"
 msgid "{total, plural, one {{done, number} of # lesson done} other {{done, number} of # lessons done}}"
 msgstr "{total, plural, other {{done, number}レッスン完了（全#レッスン）}}"
 
+#. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
-#: src/syllabus/subject-aside.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "スキップ"
 
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#. [completion-status] Finished lessons.
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/_components/lessons-meter.tsx
-#: src/explain/explain-ending.tsx
-#: src/focus-test/focus-test-result.tsx
 #: src/generation/generation-step-label.ts
 #: src/generation/generation-wait.tsx
 #: src/journey/journey-path.tsx
 #: src/journey/phase-details.tsx
-#: src/language/level-test/level-test-results.tsx
-#: src/language/pattern/language-pattern-screen.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/mistakes/practice-done.tsx
 #: src/mock/mock-speaking.tsx
-#: src/placement-test/placement-test-flow.tsx
-#: src/placement-test/placement-test-screens.tsx
-#: src/plan/plan-change-applied.tsx
 #: src/today/today-segment-popover.tsx
 #: src/wait/first-lesson-row.tsx
-msgctxt "JXdbo8"
+msgctxt "studyItemDone"
 msgid "Done"
 msgstr "完了"
 
@@ -109,7 +103,7 @@ msgstr "答え合わせを続けています。いつもより時間がかかっ
 #: src/_components/checklist.tsx
 msgctxt "hd07WZ"
 msgid "{done} of {total}"
-msgstr "{done} / {total}"
+msgstr "{done}/{total}"
 
 #. The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: the day more comes back. {date} is a day and its month, such as "November 22" in English.
 #: src/_components/comes-back-words.ts
@@ -127,7 +121,7 @@ msgstr "今日このあと、また利用できます。有料プランに登録
 #: src/_components/comes-back-words.ts
 msgctxt "limits.wwdPGH"
 msgid "More tomorrow, or subscribe to keep going."
-msgstr "明日また利用できます。有料プランに登録すると、今すぐ続けられます。"
+msgstr "明日また利用できます。サブスクリプションに登録すると、このまま続けられます。"
 
 #. The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: the day more comes back. {date} is a day and its month, such as "November 22" in English.
 #: src/_components/comes-back-words.ts
@@ -153,7 +147,7 @@ msgctxt "limits.d8xWY_"
 msgid "You can try again now."
 msgstr "今すぐもう一度試せます。"
 
-#. A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."
+#. [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."
 #: src/_components/comes-back-words.ts
 msgctxt "limits.mEm9UA"
 msgid "{title}. {line}"
@@ -163,7 +157,7 @@ msgstr "{title}。{line}"
 #: src/_components/comes-back-words.ts
 msgctxt "cfIXX0"
 msgid "This chapter has more lessons than you get for free."
-msgstr "この章には、無料で利用できる数を超えるレッスンがあります"
+msgstr "このチャプターには、無料で利用できる数を超えるレッスンがあります。"
 
 #: src/_components/comes-back-words.ts
 msgctxt "PzQ0ot"
@@ -209,8 +203,8 @@ msgctxt "bW7B87"
 msgid "New"
 msgstr "新規"
 
+#. [coverage-label] Label for material covered by studying.
 #: src/_components/coverage-bar.tsx
-#: src/plan/plan-bases-choices.tsx
 msgctxt "cMaydB"
 msgid "Studied"
 msgstr "学習済み"
@@ -281,7 +275,7 @@ msgstr "{days, plural, other {あと約#日}}"
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.1L3MIn"
 msgid "Day not set yet"
-msgstr "試験日未定"
+msgstr "日程未設定"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.qYeHQe"
@@ -330,11 +324,11 @@ msgctxt "acrOoz"
 msgid "Continue"
 msgstr "続ける"
 
+#. [start-button] Button that starts a learning activity.
 #: src/_components/detail-page.tsx
 #: src/_components/lesson-not-written-notice.tsx
 #: src/_components/question-actions.tsx
 #: src/challenge/challenge-footer.tsx
-#: src/explain/explain-waiting.tsx
 #: src/focus-test/focus-test-screens.tsx
 #: src/language/conversation/checkpoint-call-preparing.tsx
 #: src/language/exam-speaking/speaking-task-row.tsx
@@ -396,7 +390,7 @@ msgstr "キャンセル"
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "jvo0vs"
 msgid "Save"
-msgstr "保存する"
+msgstr "保存"
 
 #. Under the level a language plan reaches: when. {month} is a month and year, like "Nov 2027", or a year alone, like "2031", when the finish is far.
 #: src/_components/finish-readout.tsx
@@ -424,12 +418,12 @@ msgstr "完了の目安"
 #: src/_components/finish-ready.tsx
 msgctxt "MaLZrn"
 msgid "Nothing left to answer"
-msgstr "すべての問題に回答しました"
+msgstr "すべて回答済みです"
 
 #: src/_components/finish-ready.tsx
 msgctxt "kwl__x"
 msgid "Finish to see how it went."
-msgstr "終了すると結果を確認できます。"
+msgstr "終了すると結果が見られます。"
 
 #. {date} is a month and year, like "January 2027", or a year, like "2031".
 #: src/_components/finish-sentence.ts
@@ -437,13 +431,11 @@ msgctxt "6_LCjp"
 msgid "You finish around {date}."
 msgstr "学習計画は{date}ごろに完了します。"
 
+#. [action] Starts practice after a completed learning item.
 #: src/_components/finished-bar.tsx
-#: src/chapter/chapter-screen.tsx
-#: src/language/unit/language-unit-screen.tsx
-#: src/plan/use-short-plan.ts
-msgctxt "KV-O0y"
+msgctxt "practiceButton"
 msgid "Practice"
-msgstr "練習"
+msgstr "練習する"
 
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
@@ -460,7 +452,7 @@ msgstr "アカウントなしで試せるのはここまでです"
 #: src/_components/help-limit-notice.tsx
 msgctxt "x0gg1d"
 msgid "No more messages today"
-msgstr "今日のメッセージ数が上限に達しました"
+msgstr "今日送れるメッセージはここまでです"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "BRz34t"
@@ -470,7 +462,7 @@ msgstr "メッセージの利用上限に達しました"
 #: src/_components/help-limit-notice.tsx
 msgctxt "cPoE5U"
 msgid "No more explanations today"
-msgstr "今日の解説の利用回数が上限に達しました"
+msgstr "今日利用できる解説はここまでです"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "uycXLZ"
@@ -520,7 +512,7 @@ msgstr "利用上限に達しました"
 #: src/_components/help-limit-notice.tsx
 msgctxt "j9Za23"
 msgid "No more new lessons today"
-msgstr "今日はこれ以上新しいレッスンを始められません"
+msgstr "今日始められる新しいレッスンはここまでです"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "2LDIQ9"
@@ -540,7 +532,7 @@ msgstr "次の無料レッスンを始められます"
 #: src/_components/help-limit-notice.tsx
 msgctxt "jaoJk9"
 msgid "No more new mind maps today"
-msgstr "今日はこれ以上新しいマインドマップを作れません"
+msgstr "今日作れる新しいマインドマップはここまでです"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "NphhW6"
@@ -588,12 +580,12 @@ msgstr "<strong>{day}</strong>に追加"
 #: src/_components/lesson-allowance.tsx
 msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
-msgstr "残り<strong>{left}</strong> / {total}"
+msgstr "残り<strong>{left}</strong>/{total}"
 
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
-msgstr "今後の学習"
+msgstr "これから"
 
 #. On a lesson the learner's plan still counts but gave no day: they can study it whenever they like, and Today won't bring it
 #: src/_components/lesson-list.tsx
@@ -697,7 +689,7 @@ msgctxt "limits.Cr7jPy"
 msgid "Back on {date}"
 msgstr "{date}にまた使える"
 
-#. On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
+#. [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.6klpOH"
 msgid "Call time"
@@ -745,7 +737,7 @@ msgctxt "limits.a7xAS4"
 msgid "New lessons"
 msgstr "新しいレッスン"
 
-#. On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
+#. [question-label] On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.KV_9Hv"
 msgid "Questions"
@@ -829,7 +821,7 @@ msgstr "右にスクロールする"
 #: src/_components/practice-outcome-message.tsx
 msgctxt "kaDIbJ"
 msgid "That didn't work. Try again in a moment."
-msgstr "うまくいきませんでした。少し待ってから、もう一度お試しください。"
+msgstr "うまくいきませんでした。少し待ってからもう一度お試しください。"
 
 #: src/_components/question-actions.tsx
 msgctxt "RDZVQL"
@@ -841,14 +833,16 @@ msgctxt "N2IrpM"
 msgid "Confirm"
 msgstr "確定する"
 
+#. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/_components/question-actions.tsx
 #: src/session/question-block/block-finish-ready.tsx
 #: src/session/summary/day-end.tsx
 #: src/session/summary/day-stopped.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
-msgstr "終了する"
+msgstr "終了"
 
+#. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/_components/question-actions.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -974,19 +968,19 @@ msgstr "項目を移動するには、SpaceキーかEnterキーを押し、矢�
 #: src/_components/sources-chip.tsx
 msgctxt "x8PRvI"
 msgid "Sources · Checked {date}"
-msgstr "出典 · {date}確認済み"
+msgstr "出典・確認日：{date}"
 
 #. {date} is a full date, like "May 5, 2026".
 #: src/_components/sources-chip.tsx
 msgctxt "vQuiMG"
 msgid "{publisher} · Checked {date}"
-msgstr "{publisher} · {date}確認済み"
+msgstr "{publisher}・確認日：{date}"
 
 #. {date} is a full date, like "May 5, 2026".
 #: src/_components/sources-chip.tsx
 msgctxt "Aoy3jt"
 msgid "Checked {date}"
-msgstr "{date}確認済み"
+msgstr "最終確認：{date}"
 
 #: src/_components/sources-chip.tsx
 msgctxt "iTdtVS"
@@ -1007,7 +1001,7 @@ msgstr "脳力"
 #: src/_components/standing-row.tsx
 msgctxt "MX1GTL"
 msgid "{count, plural, one {# day studied this week} other {# days studied this week}}"
-msgstr "{count, plural, other {今週学習した日数：#日}}"
+msgstr "{count, plural, other {今週は#日学習しました}}"
 
 #: src/_components/step-dots.tsx
 msgctxt "KPL2U8"
@@ -1099,7 +1093,7 @@ msgstr "テストを受ける"
 #: src/questions/test-out-preparing.tsx
 msgctxt "27gMHa"
 msgid "Already know this?"
-msgstr "すでに知っている内容ですか？"
+msgstr "もう知っていますか？"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "osZ9ZA"
@@ -1151,12 +1145,12 @@ msgstr "学習する日を1日以上選んでください。"
 #: src/plan/plan-schedule.tsx
 msgctxt "53o9vK"
 msgid "Working out the time your goal needs…"
-msgstr "目標に必要な学習時間を計算しています…"
+msgstr "目標の達成に必要な1日の学習時間を計算しています…"
 
 #: src/_components/time-answer-lines.tsx
 msgctxt "fiywvR"
 msgid "We couldn't work out the time your goal needs."
-msgstr "目標に必要な学習時間を計算できませんでした。"
+msgstr "目標達成に必要な1日の学習時間を見積もれませんでした。"
 
 #: src/_components/time-answer-lines.tsx
 msgctxt "OGpEA-"
@@ -1200,7 +1194,7 @@ msgstr "学習計画では、目標にとって特に重要な内容から学び
 #: src/_components/time-answer-texts.ts
 msgctxt "UE-bQq"
 msgid "We suggest {time} a day"
-msgstr "1日{time}の学習をおすすめします"
+msgstr "1日{time}がおすすめです"
 
 #: src/_components/time-answer.tsx
 msgctxt "AHugH9"
@@ -1212,7 +1206,7 @@ msgctxt "L1otxC"
 msgid "This goal gets {main} a day and your other goals {other} together."
 msgstr "1日の学習時間は、この目標が{main}、ほかの目標が合わせて{other}です。"
 
-#. A button that sets the daily study time to the one we suggest. {time} is like "2 h".
+#. [duration-button] A button that sets the daily study time to the one we suggest. {time} is like "2 h".
 #: src/_components/time-answer.tsx
 msgctxt "T3LP-r"
 msgid "Use {time}"
@@ -1238,9 +1232,9 @@ msgctxt "BwID7H"
 msgid "{entry}, matched with {other}"
 msgstr "{entry}、{other}と組み合わせ済み"
 
-#. Verdict on an answer that is almost right.
+#. [answer-verdict] Verdict on an answer that is almost right.
 #: src/_components/verdict-bar.tsx
-msgctxt "Bk6B6r"
+msgctxt "answerAlmostThere"
 msgid "Almost there"
 msgstr "惜しいです"
 
@@ -1286,7 +1280,7 @@ msgstr "回答例はこちらです"
 #: src/_components/verdict-bar.tsx
 msgctxt "9DZ20y"
 msgid "Right, watch the spelling"
-msgstr "正解です。つづりに気をつけましょう"
+msgstr "正解です。つづりを確認しましょう"
 
 #. Verdict when the learner's answer wasn't checked this time.
 #: src/_components/verdict-bar.tsx
@@ -1304,9 +1298,8 @@ msgctxt "szaiZD"
 msgid "Mistake fixed. It leaves your notebook."
 msgstr "間違いを克服しました。間違いノートから外れます。"
 
-#. One word at a verdict's end: this mistake is fixed and leaves the notebook.
+#. [mistake-status] One word at a verdict's end: this mistake is fixed and leaves the notebook.
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/mistakes-notebook.tsx
 msgctxt "jzcSPW"
 msgid "Fixed"
 msgstr "克服済み"
@@ -1317,8 +1310,8 @@ msgctxt "GHR6FB"
 msgid "Saved to your mistakes"
 msgstr "間違いノートに保存しました"
 
-#. One word at a verdict's end: this miss was saved to the Mistakes notebook.
-#. An answer the learner saved, without showing it.
+#. [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.
+#. [item-status] An answer the learner saved, without showing it.
 #: src/_components/verdict-bar.tsx
 #: src/profile-questions/about-you-screen.tsx
 msgctxt "fsB_4p"
@@ -1349,10 +1342,9 @@ msgctxt "B7ijKz"
 msgid "done"
 msgstr "完了"
 
-#. Under a duration such as "14 min": how long the learner studied today.
+#. [day-status] Screen reader status for a calendar day on which the learner studied.
 #: src/_components/week-row.tsx
-#: src/session/summary/day-screens.tsx
-msgctxt "F8phHs"
+msgctxt "weekDayStudied"
 msgid "studied"
 msgstr "学習済み"
 
@@ -1374,12 +1366,12 @@ msgstr "学習計画の開始前"
 #: src/_components/week-row.tsx
 msgctxt "1RBuve"
 msgid "after your exam"
-msgstr "試験後"
+msgstr "試験日より後"
 
 #: src/_components/week-row.tsx
 msgctxt "coog-B"
 msgid "after your end date"
-msgstr "終了日後"
+msgstr "終了日より後"
 
 #: src/_components/week-row.tsx
 msgctxt "1sq74z"
@@ -1395,7 +1387,7 @@ msgstr "今日"
 #: src/today/today-segment-popover.tsx
 msgctxt "sl8z6d"
 msgid "planned"
-msgstr "学習予定"
+msgstr "予定あり"
 
 #: src/_components/week-row.tsx
 msgctxt "LeNKyW"
@@ -1411,7 +1403,7 @@ msgstr "週末の学習時間"
 #: src/_components/weekend-time.tsx
 msgctxt "f4Zmb7"
 msgid "Different time on weekends"
-msgstr "週末は学習時間を変える"
+msgstr "週末は1日の学習時間を変える"
 
 #: src/_components/zoom-dialog.tsx
 msgctxt "Mxc7gH"
@@ -1519,7 +1511,7 @@ msgstr "最大{take, number}個まで選ぶと、学習計画に含まれます�
 #: src/_utils/use-choice-left-out.ts
 msgctxt "vYD7Jb"
 msgid "Pick one so your plan includes it."
-msgstr "学習計画に入れるには、1つ選んでください。"
+msgstr "学習計画に含めるものを1つ選んでください。"
 
 #: src/_utils/use-citation-label.ts
 msgctxt "VjK2d_"
@@ -1551,6 +1543,7 @@ msgctxt "FxEDDu"
 msgid "Band {score}"
 msgstr "バンドスコア{score}"
 
+#. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
 msgctxt "BkpBqH"
 msgid "Learning"
@@ -1594,7 +1587,7 @@ msgstr "相棒"
 #: src/reminders/reminder-schedule.tsx
 msgctxt "BY343C"
 msgid "Change"
-msgstr "変更する"
+msgstr "変更"
 
 #: src/appearance/buddy-settings.tsx
 #: src/buddies/buddy-menu.tsx
@@ -1668,7 +1661,7 @@ msgstr "復習を{current}回完了（目標{target}回）"
 #: src/buddies/buddy-glasses-sheet.tsx
 msgctxt "lw-2jH"
 msgid "Pick a pair you've earned."
-msgstr "手に入れたメガネから選んでください。"
+msgstr "獲得したメガネから選んでください。"
 
 #: src/buddies/buddy-goal-start.tsx
 #: src/onboarding/entry/goal-examples.tsx
@@ -1679,14 +1672,14 @@ msgstr "例"
 #: src/buddies/buddy-goal-start.tsx
 msgctxt "Py3YsI"
 msgid "Hi! I'm {name}, your AI study buddy. Tell me what you want to learn, and I'll build your plan."
-msgstr "こんにちは！学習の相棒としてお手伝いするAIの{name}です。学びたいことを教えてください。わたしが学習計画を作ります。"
+msgstr "こんにちは！わたしは{name}です。学習の相棒としてお手伝いするAIです。学びたいことを教えてください。学習計画を作ります。"
 
 #: src/buddies/buddy-goal-start.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
-msgstr "学習計画を作成する"
+msgstr "学習計画を作る"
 
 #: src/buddies/buddy-header.tsx
 msgctxt "RquZa1"
@@ -1716,7 +1709,7 @@ msgstr "好奇心いっぱいの宇宙人"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "星形"
+msgstr "星型"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -1741,7 +1734,7 @@ msgstr "片眼鏡"
 #: src/buddies/buddy-labels.tsx
 msgctxt "V55xlZ"
 msgid "Round"
-msgstr "丸形"
+msgstr "丸型"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "0Ys5Rm"
@@ -1756,7 +1749,7 @@ msgstr "初めての週間トリックスター対決を完了する"
 #: src/buddies/buddy-labels.tsx
 msgctxt "eIhLRn"
 msgid "Finish every mission on 7 different days"
-msgstr "1日のミッションをすべて終える日を合計7日つくる"
+msgstr "合計7日、その日のミッションをすべて終える"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "ncAUD0"
@@ -1772,7 +1765,7 @@ msgstr "学習計画の最後のチャレンジに勝つ"
 #: src/buddies/buddy-labels.tsx
 msgctxt "QRnLkX"
 msgid "Comes with your buddy"
-msgstr "相棒が最初から持っています"
+msgstr "相棒と一緒に手に入ります"
 
 #: src/buddies/buddy-menu.tsx
 msgctxt "wjFAMp"
@@ -1809,6 +1802,7 @@ msgctxt "1L2nnA"
 msgid "Buddy"
 msgstr "相棒"
 
+#. [profile-or-buddy-name] Label for the field where the learner names their buddy.
 #: src/buddies/buddy-picker.tsx
 msgctxt "HAlOn1"
 msgid "Name"
@@ -1852,7 +1846,7 @@ msgstr "初めての週間トリックスター戦を終えた記念です。"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
 msgid "Aviator glasses!"
-msgstr "アビエーター型のメガネ！"
+msgstr "アビエーター型メガネ！"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "C-l1GK"
@@ -1862,7 +1856,7 @@ msgstr "すべてのミッションを達成した日が合計7日になった�
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "pji4rl"
 msgid "Cat-eye glasses!"
-msgstr "キャットアイメガネ！"
+msgstr "キャットアイ型メガネ！"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "4SvJuJ"
@@ -1887,7 +1881,7 @@ msgstr "片眼鏡！"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "vwv1rM"
 msgid "They come with your buddy."
-msgstr "相棒とセットのメガネです。"
+msgstr "相棒と一緒にもらえます。"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "DIrp2X"
@@ -1907,7 +1901,7 @@ msgstr "脳力のおかげで{buddy}が成長しました。"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "bCJ2Za"
 msgid "Your Brain Power earned it."
-msgstr "脳力を伸ばしたごほうびです。"
+msgstr "積み重ねた脳力で手に入れました。"
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "FuC-da"
@@ -1945,7 +1939,7 @@ msgstr "コピーしました"
 #: src/certificates/certificate-copy-button.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
-msgstr "コピーする"
+msgstr "コピー"
 
 #: src/certificates/certificate-copy-button.tsx
 msgctxt "lbr3Lq"
@@ -1974,6 +1968,7 @@ msgctxt "dx3nJs"
 msgid "Passed by test"
 msgstr "テスト合格で免除されたレッスン数"
 
+#. [certificate-workload] Estimated study time for the lessons covered by the certificate.
 #: src/certificates/certificate-details.tsx
 msgctxt "KHL8ap"
 msgid "Study time"
@@ -1984,7 +1979,7 @@ msgctxt "LbAVCO"
 msgid "Certificate ID"
 msgstr "証明書ID"
 
-#. Labels the learner's full name, as their certificates print it
+#. [recipient-full-name] Labels the learner's full name, as their certificates print it
 #: src/certificates/certificate-details.tsx
 msgctxt "certificateRecipientName"
 msgid "Name"
@@ -2020,7 +2015,7 @@ msgctxt "LD0O-X"
 msgid "{course} · {level}"
 msgstr "{course}・{level}"
 
-#. A language and a CEFR level, such as "Spanish B1": a certificate's name.
+#. [joined-parts] A language and a CEFR level, such as "Spanish B1": a certificate's name.
 #: src/certificates/certificate-labels.ts
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
@@ -2061,7 +2056,7 @@ msgctxt "Gsc9HO"
 msgid "Copy the name"
 msgstr "名称をコピーする"
 
-#. LinkedIn's field for the certificate's name, labeled as in LinkedIn's "Add license or certification" form
+#. [item-name] LinkedIn's field for the certificate's name, labeled as in LinkedIn's "Add license or certification" form
 #: src/certificates/certificate-linkedin.tsx
 msgctxt "linkedInCertificationName"
 msgid "Name"
@@ -2176,7 +2171,7 @@ msgstr "このコースを始める"
 #: src/onboarding/free-start-note.tsx
 msgctxt "npIkqE"
 msgid "Start free, no account needed."
-msgstr "アカウントなしで無料で始められます。"
+msgstr "アカウントなしで、無料で始められます。"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
@@ -2249,12 +2244,12 @@ msgstr "Zoonkで{course}を修了しました（{lessons, plural, =0 {#レッス
 #: src/certificates/certificate-share.tsx
 msgctxt "_w9o_B"
 msgid "I just finished {course} on Zoonk: {lessons, plural, =0 {# lessons} one {# lesson} other {# lessons}} and about {minutes, plural, one {# minute} other {# minutes}} of study."
-msgstr "Zoonkで{course}を修了しました（{lessons, plural, =0 {#レッスン} other {#レッスン}}、学習時間は約{minutes, plural, other {#分}}）。"
+msgstr "Zoonkで{course}を修了しました（{lessons, plural, =0 {#レッスン} other {#レッスン}}、学習時間は約{minutes, plural, =0 {#分} other {#分}}）。"
 
 #: src/certificates/certificate-share.tsx
 msgctxt "WJJ7jr"
 msgid "I just finished {course} on Zoonk: {lessons, plural, =0 {# lessons} one {# lesson} other {# lessons}} and about {hours, plural, one {# hour} other {# hours}} of study."
-msgstr "Zoonkで{course}を修了しました（{lessons, plural, =0 {#レッスン} other {#レッスン}}、学習時間は約{hours, plural, other {#時間}}）。"
+msgstr "Zoonkで{course}を修了しました（{lessons, plural, =0 {#レッスン} other {#レッスン}}、学習時間は約{hours, plural, =0 {#時間} other {#時間}}）。"
 
 #: src/certificates/certificate-share.tsx
 msgctxt "DquYTO"
@@ -2315,7 +2310,7 @@ msgstr "まだ証明書はありません"
 #: src/certificates/certificates-screen.tsx
 msgctxt "GTvW0W"
 msgid "Your next certificate"
-msgstr "次に獲得できる証明書"
+msgstr "次の証明書"
 
 #: src/certificates/certificates-screen.tsx
 msgctxt "0X-xfW"
@@ -2351,13 +2346,13 @@ msgstr "言いたいことを伝えるリアルタイムの会話です。音声
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "w6o3nb"
 msgid "The unit's call"
-msgstr "このユニットの会話"
+msgstr "ユニットの会話"
 
 #: src/challenge/challenge-call-intro.tsx
 #: src/language/conversation/conversation-intro.tsx
 msgctxt "YAmuVo"
 msgid "{time} · Level {level}"
-msgstr "{time} · レベル{level}"
+msgstr "{time}・レベル{level}"
 
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "xSBYc8"
@@ -2374,7 +2369,7 @@ msgstr "目標を{count}個達成で勝利"
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "odjFY1"
 msgid "Challenge passed"
-msgstr "チャレンジ合格"
+msgstr "チャレンジクリア"
 
 #: src/challenge/challenge-call-intro.tsx
 msgctxt "V2Yax2"
@@ -2413,7 +2408,7 @@ msgstr "学習を続ける"
 #: src/mock/mock-chooser-page.tsx
 msgctxt "JUvBan"
 msgid "Mock exams need a subscription"
-msgstr "模試にはサブスクリプションへの登録が必要です"
+msgstr "模試にはサブスクリプションが必要です"
 
 #: src/challenge/challenge-footer.tsx
 #: src/writing/writing-choice.tsx
@@ -2438,6 +2433,7 @@ msgctxt "k2oGSw"
 msgid "Getting your mock exam ready"
 msgstr "模試を準備しています"
 
+#. [assessment-count] Number of questions in an assessment or practice activity, including questions answered.
 #: src/challenge/challenge-intro-parts.tsx
 #: src/mock/mock-option-labels.ts
 #: src/session/use-block-copy.ts
@@ -2544,17 +2540,17 @@ msgstr "準備ができたら、ここで始まります。"
 #: src/challenge/challenge-status-line.tsx
 msgctxt "O274f-"
 msgid "{count, plural, one {Opens tomorrow} other {Opens in <mono>#</mono> days}}"
-msgstr "{count, plural, other {あと<mono>#</mono>日で挑戦できます}}"
+msgstr "{count, plural, =1 {明日から挑戦できます} other {あと<mono>#</mono>日で挑戦できます}}"
 
 #: src/challenge/challenge-status-line.tsx
 msgctxt "rnxGr1"
 msgid "Opens when you finish the lessons before it"
-msgstr "前のレッスンを終えると挑戦できます"
+msgstr "ここまでのレッスンをすべて終えると挑戦できます"
 
 #: src/challenge/challenge-status-line.tsx
 msgctxt "aAHI1T"
 msgid "This challenge isn't ready yet."
-msgstr "このチャレンジはまだ準備中です。"
+msgstr "このチャレンジはまだ準備ができていません。"
 
 #: src/challenge/challenge-status-line.tsx
 msgctxt "a-rJRp"
@@ -2595,7 +2591,7 @@ msgstr "{count, plural, other {正解#問で勝利}}, {misses, plural, other {�
 #: src/mock/mock-summary-row.tsx
 msgctxt "wlkxOQ"
 msgid "{correct, plural, =0 {# of {total} right} one {# of {total} right} other {# of {total} right}}"
-msgstr "{correct, plural, =0 {#問正解（全{total}問）} other {#問正解（全{total}問）}}"
+msgstr "{correct, plural, =0 {正解は#問でした（全{total}問）} other {#問に正解しました（全{total}問）}}"
 
 #: src/challenge/duel-intro.tsx
 #: src/checkpoints/duel-aside.tsx
@@ -2612,7 +2608,7 @@ msgstr "トリックスターに勝ちました！"
 #: src/challenge/duel-intro.tsx
 msgctxt "_N9GlC"
 msgid "Beat the Trickster"
-msgstr "トリックスターを倒す"
+msgstr "トリックスターに勝つ"
 
 #: src/chapter/chapter-header.tsx
 #: src/mind-maps/mind-map-index-rows.tsx
@@ -2629,7 +2625,7 @@ msgstr "次の章"
 #: src/chapter/chapter-mistakes.tsx
 msgctxt "AH7TuQ"
 msgid "Nothing to practice in this chapter yet."
-msgstr "この章にはまだ練習する内容がありません。"
+msgstr "この章には、まだ練習できる内容がありません。"
 
 #: src/chapter/chapter-header.tsx
 #: src/journey/plan-header.tsx
@@ -2644,7 +2640,7 @@ msgstr "学習計画"
 #: src/chapter/chapter-header.tsx
 msgctxt "uPK7mm"
 msgid "Chapter options"
-msgstr "章のオプション"
+msgstr "章のメニュー"
 
 #: src/chapter/chapter-mistakes.tsx
 msgctxt "EwFu5D"
@@ -2655,7 +2651,7 @@ msgstr "この章を練習する"
 #: src/language/unit/language-unit-screen.tsx
 msgctxt "qM5T8q"
 msgid "For reference"
-msgstr "参考情報"
+msgstr "参考資料"
 
 #: src/chapter/chapter-screen.tsx
 msgctxt "cZn6U5"
@@ -2666,6 +2662,14 @@ msgstr "章のまとめ"
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "トピック"
+
+#. [noun] Name of a practice section, phase, block, or study step.
+#: src/chapter/chapter-screen.tsx
+#: src/language/unit/language-unit-screen.tsx
+#: src/plan/use-short-plan.ts
+msgctxt "KV-O0y"
+msgid "Practice"
+msgstr "練習"
 
 #: src/chapter/chapter-screen.tsx
 msgctxt "xY7fiy"
@@ -2744,13 +2748,13 @@ msgstr "答えを見る"
 #: src/checkpoints/duel-aside.tsx
 msgctxt "b4H0QH"
 msgid "Winning"
-msgstr "勝利報酬"
+msgstr "勝利"
 
 #. Heading of a reward row: the Brain Power that finishing this challenge earns. Not something still to finish.
 #: src/checkpoints/duel-aside.tsx
 msgctxt "fX7dJB"
 msgid "Finishing"
-msgstr "完了報酬"
+msgstr "完了"
 
 #: src/checkpoints/duel-aside.tsx
 msgctxt "ooL306"
@@ -2942,7 +2946,7 @@ msgctxt "P7djTu"
 msgid "Phases"
 msgstr "フェーズ"
 
-#. The first choice of the filter on Completed lessons, before the subjects: every lesson.
+#. [completed-lessons-filter] The first choice of the filter on Completed lessons, before the subjects: every lesson.
 #: src/completed-lessons/completed-lessons-screen.tsx
 msgctxt "completedLessonsAll"
 msgid "All"
@@ -2951,13 +2955,13 @@ msgstr "すべて"
 #: src/completed-lessons/completed-lessons-screen.tsx
 msgctxt "qckJsw"
 msgid "Lessons you finish show up here, so you can do them again anytime."
-msgstr "完了したレッスンはここに表示され、いつでももう一度学べます。"
+msgstr "完了したレッスンがここに表示され、いつでももう一度取り組めます。"
 
 #: src/conversation/tutor-composer.tsx
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "zf_3aa"
 msgid "Ask anything"
-msgstr "何でも質問してください"
+msgstr "何でも聞いてください"
 
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "pSjxNB"
@@ -2967,29 +2971,29 @@ msgstr "今日これを学ぶのはなぜですか？"
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "4XhCbt"
 msgid "What's in my plan for today?"
-msgstr "今日の学習計画は？"
+msgstr "今日の学習計画はどうなっていますか？"
 
 #. A suggestion the learner sends to the buddy as their own message.
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "6BPV1l"
 msgid "Explain my last mistake"
-msgstr "直前の間違いを説明してほしい"
+msgstr "直前の間違いを説明してもらえますか？"
 
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "U1SYIe"
 msgid "What should I focus on first?"
-msgstr "まず取り組むことは？"
+msgstr "まず何に集中すればいいですか？"
 
 #. A suggestion the learner sends to the buddy as their own message.
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "31_FZO"
 msgid "I want to study less this week"
-msgstr "今週は学習量を減らしたい"
+msgstr "今週は学習量を減らしたいです。"
 
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "IihZBt"
 msgid "Hi! I'm {name}, your AI study buddy. Ask me anything, or tell me what to change in your plan."
-msgstr "こんにちは！学習の相棒としてお手伝いするAIの{name}です。何でも質問してください。学習計画で変えたいことも教えてください。"
+msgstr "こんにちは！わたしは{name}です。学習の相棒としてお手伝いするAIです。何でも聞いてください。学習計画で変えたいことも教えてください。"
 
 #: src/conversation/tutor-conversation-content.tsx
 msgctxt "Dij_iT"
@@ -3010,7 +3014,7 @@ msgstr "その国に合わせて新しい学習計画を作成します。レッ
 #: src/conversation/tutor-country-offer.tsx
 msgctxt "BcB9ZH"
 msgid "Saved. Your new plan is getting ready, and you can keep studying."
-msgstr "保存しました。新しい学習計画を準備しています。学習はそのまま続けられます。"
+msgstr "保存しました。新しい学習計画を準備しています。このまま学習を続けられます。"
 
 #. {country} is a country's name. It always follows the colon, so it never needs an article or a case.
 #: src/conversation/tutor-country-offer.tsx
@@ -3053,7 +3057,7 @@ msgstr "やり直す"
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "RO3SOh"
 msgid "{count, plural, one {# new lesson} other {# new lessons}}"
-msgstr "{count, plural, other {新しいレッスン（#レッスン）}}"
+msgstr "{count, plural, other {新規#レッスン}}"
 
 #: src/conversation/tutor-deepen-rows.tsx
 msgctxt "tVZstv"
@@ -3115,19 +3119,19 @@ msgstr "別の目標を始めるにはサブスクリプションが必要です
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "t3Qrnl"
 msgid "Practiced every other week in your plan, each draft graded."
-msgstr "学習計画に沿って隔週で練習し、書くたびに採点を受けられます。"
+msgstr "学習計画に隔週で小論文の練習が入り、書くたびに採点を受けられます。"
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "zVDbmM"
 msgid "Practiced in the final weeks before the exam, each draft graded."
-msgstr "試験前の数週間に練習し、書くたびに採点を受けられます。"
+msgstr "試験直前の数週間に小論文を練習し、書くたびに採点を受けられます。"
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "akAdXf"
 msgid "Practiced every week in your plan, each draft graded."
-msgstr "学習計画に沿って毎週練習し、書くたびに採点を受けられます。"
+msgstr "学習計画に毎週の練習が入り、書いた小論文は毎回採点されます。"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "FP60i-"
@@ -3192,12 +3196,12 @@ msgstr "統計"
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "cLaQUf"
 msgid "Your plan and its billing."
-msgstr "契約中のプランとお支払いを確認できます。"
+msgstr "契約中のプランと請求情報。"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "_xThLm"
 msgid "What it includes and its price."
-msgstr "プランの内容と料金を確認できます。"
+msgstr "プランの内容と料金がわかります。"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "R_6nsx"
@@ -3209,6 +3213,7 @@ msgctxt "0Azlrb"
 msgid "Manage"
 msgstr "管理する"
 
+#. [action] Button to begin a practice activity the buddy offers.
 #: src/conversation/tutor-offer-card.tsx
 msgctxt "offers.KV-O0y"
 msgid "Practice"
@@ -3220,7 +3225,7 @@ msgstr "練習する"
 #: src/today/today-plan-change.tsx
 msgctxt "PxpLj-"
 msgid "Your plan stays as it was."
-msgstr "学習計画はそのままです。"
+msgstr "学習計画はこれまでのままです。"
 
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/use-result-line.ts
@@ -3254,7 +3259,7 @@ msgstr "学習計画を変更する"
 #: src/today/today-plan-change.tsx
 msgctxt "VRiHEe"
 msgid "Keep official date"
-msgstr "公式の日付をそのまま使う"
+msgstr "正式な試験日のままにする"
 
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/focus-test-proposal.tsx
@@ -3274,12 +3279,12 @@ msgstr "公式の日付をそのまま使う"
 #: src/today/today-suggested-goal.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
-msgstr "今はしない"
+msgstr "今はやめておく"
 
 #: src/conversation/tutor-tool-offer.tsx
 msgctxt "mytixa"
 msgid "{lessons, plural, one {Pass it to skip # lesson you already know.} other {Pass it to skip up to # lessons you already know.}}"
-msgstr "{lessons, plural, other {合格すると、すでに知っている内容のレッスンを最大#件スキップできます。}}"
+msgstr "{lessons, plural, =1 {合格すると、すでに知っている内容なら#レッスンをスキップできます。} other {合格すると、すでに知っている内容なら最大#レッスンをスキップできます。}}"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/questions/test-out-preparing.tsx
@@ -3291,7 +3296,7 @@ msgstr "テスト：{chapter}"
 #: src/conversation/tutor-tool-offer.tsx
 msgctxt "1Qd90j"
 msgid "Find which subjects should get more of your study time."
-msgstr "どの科目にもっと時間をかけるとよいかがわかります。"
+msgstr "どの科目に学習時間を多くかけるとよいかがわかります。"
 
 #: src/conversation/tutor-tool-offer.tsx
 #: src/plan/plan-focus.tsx
@@ -3299,7 +3304,7 @@ msgstr "どの科目にもっと時間をかけるとよいかがわかります
 #: src/today/today-falling-behind.tsx
 msgctxt "RQQnfC"
 msgid "Choose where to focus"
-msgstr "重点的に学ぶ科目を選ぶ"
+msgstr "重点的に学ぶ内容を選ぶ"
 
 #: src/conversation/tutor-tool-offer.tsx
 msgctxt "T4Jya7"
@@ -3426,7 +3431,7 @@ msgstr "うまくいきませんでした。文章はここに残っています
 #: src/mock/mock-result-essays.tsx
 msgctxt "mrTM3l"
 msgid "Still grading. This is taking longer than usual."
-msgstr "引き続き採点しています。いつもより時間がかかっています。"
+msgstr "まだ採点しています。いつもより時間がかかっています。"
 
 #: src/essay/essay-status-line.tsx
 msgctxt "fzh_pw"
@@ -3489,12 +3494,12 @@ msgstr "日程未定"
 #: src/exam/exam-hero.tsx
 msgctxt "1L3MIn"
 msgid "Day not set yet"
-msgstr "試験日未定"
+msgstr "日程未設定"
 
 #: src/exam/exam-hero.tsx
 msgctxt "pV2uIU"
 msgid "We'll tell you the day once it's set."
-msgstr "試験日が決まり次第お知らせします。"
+msgstr "日にちが決まったらお知らせします。"
 
 #: src/exam/exam-hero.tsx
 msgctxt "sUmQE0"
@@ -3518,7 +3523,7 @@ msgstr "明日"
 #: src/exam/exam-labels.tsx
 msgctxt "_Dh3uU"
 msgid "Photo ID and your registration card"
-msgstr "顔写真付きの本人確認書類と受験票"
+msgstr "顔写真付きの身分証明書と受験票"
 
 #: src/exam/exam-labels.tsx
 msgctxt "Y0ozHS"
@@ -3528,7 +3533,7 @@ msgstr "軸が透明な黒インクのペン"
 #: src/exam/exam-labels.tsx
 msgctxt "29ClcZ"
 msgid "Your route there, with time to spare"
-msgstr "時間に余裕を持って到着できる会場までの経路"
+msgstr "余裕を持って会場に着ける経路"
 
 #: src/exam/exam-labels.tsx
 msgctxt "Uwdd4O"
@@ -3543,12 +3548,12 @@ msgstr "前夜の十分な睡眠"
 #: src/exam/exam-labels.tsx
 msgctxt "lgUn_m"
 msgid "What your teacher lets you bring, like a pen or a calculator"
-msgstr "ペンや電卓など、先生が持ち込みを認めたもの"
+msgstr "ペンや電卓など、先生が持ち込みを認めているもの"
 
 #: src/exam/exam-labels.tsx
 msgctxt "SI6y4w"
 msgid "{date} · {time}"
-msgstr "{date} · {time}"
+msgstr "{date}・{time}"
 
 #: src/exam/exam-map-section.tsx
 msgctxt "lIEwYT"
@@ -3565,17 +3570,17 @@ msgstr "試験全体の{share}"
 #: src/exam/exam-map-section.tsx
 msgctxt "3c2Q4B"
 msgid "From past exams"
-msgstr "過去の試験より"
+msgstr "過去の試験から"
 
 #: src/exam/exam-map-section.tsx
 msgctxt "OodtCc"
 msgid "What's on the exam"
-msgstr "出題範囲"
+msgstr "試験の出題科目"
 
 #: src/exam/exam-moment-card.tsx
 msgctxt "5LQ3R0"
 msgid "{days, plural, =0 {# days} one {# day} other {# days}} of study and {mocks, plural, one {# mock exam} other {# mock exams}} done."
-msgstr "{days, plural, =0 {#日間} other {#日間}}の学習と{mocks, plural, other {#回の模試}}を終えました。"
+msgstr "{days, plural, =0 {#日間} other {#日間}}の学習と{mocks, plural, =0 {#回の模試} other {#回の模試}}を終えました。"
 
 #: src/exam/exam-moment-card.tsx
 msgctxt "czfb7X"
@@ -3610,13 +3615,13 @@ msgstr "{exam}は今日です"
 #: src/exam/exam-moment-card.tsx
 msgctxt "26WdKI"
 msgid "Add your official result when it comes out."
-msgstr "公式の結果が出たら入力してください。"
+msgstr "正式な結果が出たら追加してください。"
 
 #: src/exam/exam-moment-card.tsx
 #: src/exam/exam-result-section.tsx
 msgctxt "yMXlRJ"
 msgid "How did it go?"
-msgstr "結果はどうでしたか？"
+msgstr "試験はどうでしたか？"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "JoUgIU"
@@ -3656,32 +3661,35 @@ msgstr "結果を保存しました（{score}）。教えていただきあり�
 #: src/exam/exam-result-section.tsx
 msgctxt "v31QfA"
 msgid "Add your official result when it comes out. You can change it later."
-msgstr "正式な結果が発表されたら入力してください。後から変更できます。"
+msgstr "正式な結果が出たら入力してください。あとから変更できます。"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "JKQ8DN"
 msgid "out of"
-msgstr "満点"
+msgstr "／"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "78W_fr"
 msgid "Did you pass?"
 msgstr "合格しましたか？"
 
+#. [pass-option] Affirmative answer to whether the learner passed the exam.
 #: src/exam/exam-result-section.tsx
 msgctxt "a5msuh"
 msgid "Yes"
 msgstr "はい"
 
+#. [pass-option] Negative answer to whether the learner passed the exam.
 #: src/exam/exam-result-section.tsx
 msgctxt "oUWADl"
 msgid "No"
 msgstr "いいえ"
 
+#. [pass-status] Option for a learner who does not know yet if they passed.
 #: src/exam/exam-result-section.tsx
 msgctxt "lO7wKc"
 msgid "Not yet"
-msgstr "まだです"
+msgstr "まだわかりません"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "2yY10O"
@@ -3712,13 +3720,13 @@ msgstr "正解する自信が{share}を超えるときだけ回答しましょ�
 #: src/exam/exam-scoring-section.tsx
 msgctxt "CtVWjT"
 msgid "A wrong answer cancels a right one"
-msgstr "不正解1問で正解1問分の得点が差し引かれます"
+msgstr "1問間違えると、正解1問分のスコアが引かれます"
 
 #. {share} is a percentage, like "25%".
 #: src/exam/exam-scoring-section.tsx
 msgctxt "lJLTFK"
 msgid "A wrong answer costs {share} of a right one"
-msgstr "不正解1問につき、正解1問分の得点の{share}が差し引かれます"
+msgstr "1問間違えると、正解1問分のスコアの{share}が引かれます"
 
 #: src/exam/exam-scoring-section.tsx
 msgctxt "5WNCuK"
@@ -3749,12 +3757,12 @@ msgstr "合格ライン"
 #: src/exam/exam-scoring-section.tsx
 msgctxt "p4LsAu"
 msgid "Scored on the {name} scale"
-msgstr "{name}の基準で採点"
+msgstr "{name}の尺度で採点"
 
 #: src/exam/exam-scoring-section.tsx
 msgctxt "IeeTZJ"
 msgid "Scored on its own scale"
-msgstr "独自の基準で採点"
+msgstr "独自の尺度で採点"
 
 #: src/exam/exam-scoring-section.tsx
 msgctxt "417Fuv"
@@ -3775,7 +3783,7 @@ msgstr "スコアの仕組み"
 #: src/exam/exam-screen.tsx
 msgctxt "Akn-bs"
 msgid "Exam options"
-msgstr "試験のオプション"
+msgstr "試験のメニュー"
 
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
@@ -3786,7 +3794,7 @@ msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "模試"
 
-#. How many mock exams the learner has taken, beside the Mock exams row.
+#. [mock-exam-count] How many mock exams the learner has taken, beside the Mock exams row.
 #: src/exam/exam-screen.tsx
 msgctxt "9_WhRd"
 msgid "{count, plural, one {# taken} other {# taken}}"
@@ -3844,9 +3852,9 @@ msgctxt "oLkLww"
 msgid "Score"
 msgstr "スコア"
 
+#. [accuracy-rate] The share of answers that were correct.
 #: src/exam/mock-columns.tsx
 #: src/journey/preparation/use-preparation-parts.ts
-#: src/mock/mock-result-score.tsx
 msgctxt "yQlMuI"
 msgid "Right answers"
 msgstr "正解率"
@@ -3854,7 +3862,7 @@ msgstr "正解率"
 #: src/exam/target-cutoff.tsx
 msgctxt "sFQuMA"
 msgid "{score} out of {max}"
-msgstr "{score} / {max}"
+msgstr "{score}／{max}"
 
 #: src/exam/target-cutoff.tsx
 msgctxt "rcWU4o"
@@ -3877,17 +3885,33 @@ msgctxt "gemtGt"
 msgid "Your goal: {target}"
 msgstr "目標：{target}"
 
-#. The number of questions in an exam or a mock exam.
+#. [assessment-count] The number of questions in an exam or a mock exam.
 #: src/exam/use-exam-question-count.ts
 msgctxt "examQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {#問}}"
 
-#. Labels the number of questions in an exam or a mock exam.
+#. [count-label] Labels the number of questions in an exam or a mock exam.
 #: src/exam/use-exam-question-count.ts
 msgctxt "examQuestionsLabel"
 msgid "Questions"
 msgstr "問題数"
+
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
+#. [button] Closes the practice result.
+#: src/explain/explain-ending.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/language/level-test/level-test-results.tsx
+#: src/language/pattern/language-pattern-screen.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
+#: src/mistakes/practice-done.tsx
+#: src/placement-test/placement-test-flow.tsx
+#: src/placement-test/placement-test-screens.tsx
+#: src/plan/plan-change-applied.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "完了"
 
 #: src/explain/explain-ending.tsx
 msgctxt "D1mqTL"
@@ -3897,12 +3921,12 @@ msgstr "{count, plural, other {#文でまとめると}}"
 #: src/explain/explain-ending.tsx
 msgctxt "L9WMqc"
 msgid "Now you know"
-msgstr "理解できました"
+msgstr "わかったこと"
 
 #: src/explain/explain-ending.tsx
 msgctxt "22f_xs"
 msgid "Want to go further?"
-msgstr "もっと詳しく学びたいですか？"
+msgstr "もっと学んでみますか？"
 
 #: src/explain/explain-waiting.tsx
 msgctxt "g39tyg"
@@ -3912,7 +3936,7 @@ msgstr "これから学ぶこと"
 #: src/explain/explain-waiting.tsx
 msgctxt "V4ek2f"
 msgid "1 quick question at the end"
-msgstr "最後に短い問題を1問"
+msgstr "最後に短い問題が1問"
 
 #: src/explain/explain-waiting.tsx
 msgctxt "zfh8W-"
@@ -3930,10 +3954,16 @@ msgctxt "fL_sD1"
 msgid "This is taking longer than usual."
 msgstr "いつもより時間がかかっています。"
 
+#. [playback-button] Opens the player for a prepared quick explanation.
+#: src/explain/explain-waiting.tsx
+msgctxt "startQuickExplanation"
+msgid "Start"
+msgstr "再生する"
+
 #: src/explain/quick-explanation-label.ts
 msgctxt "fjrJL6"
 msgid "Quick explanation · {time}"
-msgstr "クイック解説 · {time}"
+msgstr "クイック解説・{time}"
 
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.IVDs_9"
@@ -4008,13 +4038,13 @@ msgctxt "feedback.Wszvu5"
 msgid "Idea"
 msgstr "アイデア"
 
-#. A kind of message on the Help page: something in Zoonk that went wrong.
+#. [feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong.
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.nFXP1b"
 msgid "Problem"
-msgstr "問題の報告"
+msgstr "問題"
 
-#. A kind of message on the Help page: a question about Zoonk.
+#. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.kgOBET"
 msgid "Question"
@@ -4033,7 +4063,7 @@ msgstr "何が起きましたか？そのとき何をしていましたか？"
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.M6PcEI"
 msgid "How can we help you?"
-msgstr "どのようなことでお困りですか？"
+msgstr "何かお手伝いできることはありますか？"
 
 #. Names the Question, Problem and Idea choices on the Help page.
 #: src/feedback/feedback-topics.tsx
@@ -4136,7 +4166,7 @@ msgstr "このテストの対象外"
 #: src/focus-test/focus-test-subjects.tsx
 msgctxt "896vht"
 msgid "{right} of {total}"
-msgstr "{right} / {total}"
+msgstr "{right}/{total}"
 
 #: src/focus-test/focus-test-subjects.tsx
 msgctxt "_y7g74"
@@ -4154,7 +4184,7 @@ msgstr "まだわからない"
 #: src/questions/test-out-run.tsx
 msgctxt "sgSz4r"
 msgid "{correct, plural, =0 {# of {total, number} right} one {# of {total, number} right} other {# of {total, number} right}}"
-msgstr "{correct, plural, =0 {#問正解（全{total, number}問）} other {#問正解（全{total, number}問）}}"
+msgstr "{correct, plural, =0 {正解は#問でした（全{total, number}問）} other {#問に正解しました（全{total, number}問）}}"
 
 #. A part of the exam the Focus test's questions can't ask about, such as the essay.
 #: src/focus-test/use-focus-test-texts.ts
@@ -4165,7 +4195,7 @@ msgstr "{part, select, written {ライティング：このテストの対象外
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "-5FSfX"
 msgid "Find what to study most"
-msgstr "重点的に学習する内容を見つける"
+msgstr "重点的に学ぶ内容を見つける"
 
 #: src/focus-test/use-focus-test-texts.ts
 msgctxt "YSXaxI"
@@ -4238,7 +4268,7 @@ msgstr "学習計画では、これらの科目の時間を多く取っていま
 #: src/focus-test/use-result-line.ts
 msgctxt "Y7U0Jy"
 msgid "Your plan keeps the focus you chose."
-msgstr "学習計画では、選んだ科目を引き続き重点的に学びます。"
+msgstr "学習計画では、選んだ内容を引き続き重点的に学びます。"
 
 #: src/focus-test/use-result-line.ts
 #: src/mock/mock-result-plan.tsx
@@ -4247,12 +4277,12 @@ msgstr "学習計画では、選んだ科目を引き続き重点的に学びま
 #: src/plan/plan-offer-preview.tsx
 msgctxt "D0KGfN"
 msgid "Your plan stays as it is."
-msgstr "学習計画はそのままです。"
+msgstr "学習計画は今のままです。"
 
 #: src/generation/call-generation-copy.ts
 msgctxt "jLGASr"
 msgid "Writing your call"
-msgstr "会話を作成しています"
+msgstr "会話練習の内容を作成しています"
 
 #: src/generation/call-generation-copy.ts
 msgctxt "A_Bcs6"
@@ -4302,7 +4332,7 @@ msgstr "試験官が出す問題を作成しています…"
 #: src/generation/call-generation-copy.ts
 msgctxt "bTJras"
 msgid "Fitting the parts into about five minutes…"
-msgstr "全体が5分ほどに収まるよう調整しています…"
+msgstr "全体が5分ほどに収まるように調整しています…"
 
 #: src/generation/call-generation-copy.ts
 msgctxt "bI13IC"
@@ -4332,7 +4362,7 @@ msgstr "試験官が話す内容を準備しています…"
 #: src/generation/call-generation-copy.ts
 msgctxt "stcnR5"
 msgid "Writing your speaking paper"
-msgstr "スピーキングの問題を作成しています"
+msgstr "スピーキングの試験問題を作成しています"
 
 #: src/generation/call-generation-copy.ts
 msgctxt "KlQNf-"
@@ -4354,7 +4384,7 @@ msgstr "各カードの指示文を作成しています…"
 #: src/generation/generation-wait.tsx
 msgctxt "Yc1thK"
 msgid "Something went wrong on our side"
-msgstr "システム側で問題が発生しました"
+msgstr "サービス側で問題が発生しました"
 
 #: src/generation/generation-failure-notice.tsx
 msgctxt "Eg11ZY"
@@ -4493,7 +4523,7 @@ msgstr "すべての展開を確認しています…"
 #: src/generation/lesson-generation-copy.ts
 msgctxt "mpnHDw"
 msgid "Planning the challenge"
-msgstr "チャレンジの構成を考えています"
+msgstr "チャレンジの内容を考えています"
 
 #: src/generation/lesson-generation-copy.ts
 msgctxt "OvsNse"
@@ -4583,7 +4613,7 @@ msgstr "試験の日程を調べています…"
 #: src/generation/use-generation-copy.ts
 msgctxt "CM2hwx"
 msgid "Finding the dates for your year…"
-msgstr "受験する年の日程を調べています…"
+msgstr "受験する年の試験日程を調べています…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "PbFfVi"
@@ -4610,7 +4640,7 @@ msgstr "学習計画を作成しています"
 #: src/generation/use-generation-copy.ts
 msgctxt "BGUM6i"
 msgid "Fitting the plan into your days"
-msgstr "日々の予定に合わせて学習計画を立てています"
+msgstr "毎日の予定に合わせて学習計画を組んでいます"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "YSOHV2"
@@ -4643,7 +4673,7 @@ msgstr "問題を作成しています"
 #: src/generation/use-generation-copy.ts
 msgctxt "gLVFz1"
 msgid "Picking the skills to ask about…"
-msgstr "問題にするスキルを選んでいます…"
+msgstr "出題するスキルを選んでいます…"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "zKi0x9"
@@ -4693,12 +4723,12 @@ msgstr "目標に合うコースを探しています…"
 #: src/generation/use-generation-copy.ts
 msgctxt "rZi01R"
 msgid "Preparing your level test"
-msgstr "レベルテストを準備しています"
+msgstr "レベル診断テストを準備しています"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "A5uGfq"
 msgid "Getting the questions ready"
-msgstr "問題を準備しています…"
+msgstr "問題を準備しています"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "CUwgbT"
@@ -4800,7 +4830,7 @@ msgstr "質問を作成しています…"
 #: src/generation/use-generation-copy.ts
 msgctxt "_49owu"
 msgid "Adding a setup lesson"
-msgstr "初期設定のレッスンを追加しています"
+msgstr "セットアップのレッスンを作成しています"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "8Lpa5Z"
@@ -4927,7 +4957,7 @@ msgstr "{count, plural, other {ほか#ユニット}}"
 #: src/mind-maps/not-made-yet.tsx
 msgctxt "OGR3YM"
 msgid "Show fewer chapters"
-msgstr "章の表示を減らす"
+msgstr "表示する章を減らす"
 
 #: src/journey/journey-chapters.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -5051,7 +5081,7 @@ msgstr "この目標は一時停止中です"
 #: src/journey/journey-planless.tsx
 msgctxt "NIpBgv"
 msgid "Your plan comes after a few questions"
-msgstr "学習計画を作る前に、いくつか質問があります"
+msgstr "いくつかの質問に答えると学習計画ができます"
 
 #: src/journey/journey-planless.tsx
 #: src/journey/schedule-details.tsx
@@ -5062,7 +5092,7 @@ msgstr "再開するまで、学習の予定は入りません。"
 #: src/journey/journey-planless.tsx
 msgctxt "mMlLhC"
 msgid "Answer them and we'll plan every day until you reach your goal."
-msgstr "質問への回答をもとに、目標達成までの毎日の学習計画を立てます。"
+msgstr "質問に答えると、目標達成までの毎日の学習計画を作成します。"
 
 #: src/journey/journey-planless.tsx
 msgctxt "vKk5P_"
@@ -5118,7 +5148,7 @@ msgstr "<start></start>〜<end></end>"
 #: src/journey/phase-details.tsx
 msgctxt "yYQBka"
 msgid "{total, plural, =0 {{done, number} of # lessons} one {{done, number} of # lesson} other {{done, number} of # lessons}}"
-msgstr "{total, plural, =0 {{done, number}レッスン完了（全#レッスン）} other {{done, number}レッスン完了（#レッスン中）}}"
+msgstr "{total, plural, =0 {{done, number} / #レッスン} other {{done, number} / #レッスン}}"
 
 #. When a phase of the plan ends. In the month form, {date} is a month and year, like "Jan 2028"; in the year form, a year, like "2031"; otherwise a day, like "Sat, Dec 12".
 #: src/journey/phase-when.tsx
@@ -5137,7 +5167,7 @@ msgctxt "NkyTeK"
 msgid "{dateKind, select, month {Ends around {date}} year {Ends around {date}} other {Ends around {date}}}"
 msgstr "{dateKind, select, month {終了は{date}ごろ} year {終了は{date}ごろ} other {終了は{date}ごろ}}"
 
-#. A menu or section of other options and links, like an app's “More” menu.
+#. [other-options] A menu or section of other options and links, like an app's “More” menu.
 #: src/journey/plan-sections.tsx
 #: src/onboarding/start-over-menu.tsx
 msgctxt "I5NMJ8"
@@ -5180,8 +5210,8 @@ msgctxt "yaK5-i"
 msgid "Not tested yet"
 msgstr "未受験"
 
-#. The plan's schedule while the learner has paused the goal.
-#. On a row whose calls can't start right now because calls are paused
+#. [status] The plan's schedule while the learner has paused the goal.
+#. [status] On a row whose calls can't start right now because calls are paused
 #: src/journey/plan-summary.tsx
 #: src/journey/schedule-details.tsx
 #: src/language/unit/practice-conversation.tsx
@@ -5223,7 +5253,7 @@ msgstr "{count, plural, other {全トピックを#回復習した結果に基づ
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "DJCbLV"
 msgid "{count, plural, one {Based on your last mock exam} other {Based on your last # mock exams}}"
-msgstr "{count, plural, other {直近#回の模試の結果に基づいています}}"
+msgstr "{count, plural, =1 {前回の模試をもとに算出} other {直近#回の模試の結果に基づいています}}"
 
 #: src/journey/preparation/preparation-details.tsx
 #: src/journey/preparation/written-projection.tsx
@@ -5242,14 +5272,14 @@ msgstr "試験での配点に応じて、各科目の割合が決まります。
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "xxx7_8"
 msgid "Each subject counts as much as it's worth on the exam. Its number grows as you study more of it and answer better, and stays under 75% until you take a mock exam."
-msgstr "試験での配点に応じて、各科目の割合が決まります。その数値は、その科目を学習し、正解を重ねるほど上がりますが、模試を受けるまでは75％未満のままです。"
+msgstr "各科目は、試験での配点に応じて準備状況に反映されます。学習を進め、問題に正しく答えるほど数値が上がりますが、模試を受けるまでは75％未満のままです。"
 
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "z76dXn"
 msgid "The share of your plan's lessons you've studied or already knew. Right answers, what you remember and your Trickster fights show how well you know them."
 msgstr "学習した、またはすでに知っていた学習計画のレッスンの割合です。正解した数、覚えていること、トリックスターとの対戦から、どれだけ身についているかがわかります。"
 
-#. A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
+#. [next-steps-heading] A section heading over the next steps toward the learner's goal, such as "Take your first mock exam". Not a button.
 #: src/journey/preparation/preparation-details.tsx
 msgctxt "preparationNextSteps"
 msgid "Next"
@@ -5290,7 +5320,7 @@ msgctxt "cCkuyl"
 msgid "Trickster fights"
 msgstr "トリックスターとの対戦"
 
-#. How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.
+#. [review-count] How many reviews of every topic the learner has done, beside the label "Reviews of every topic". The count is of reviews.
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "z8bUxd"
 msgid "{reviews, plural, one {# done} other {# done}}"
@@ -5342,7 +5372,7 @@ msgstr "トリックスターに挑戦する"
 #: src/syllabus/subject-written-standing.tsx
 msgctxt "st8F-L"
 msgid "{range} of {max}"
-msgstr "{range} / {max}"
+msgstr "{range}/{max}"
 
 #: src/journey/preparation/written-projection.tsx
 msgctxt "RfVIN3"
@@ -5398,11 +5428,11 @@ msgctxt "r70P1f"
 msgid "Objective test"
 msgstr "選択式テスト"
 
-#. A learning goal's name, not a person's name
+#. [item-name] A learning goal's name, not a person's name
 #: src/journey/rename-goal-dialog.tsx
 msgctxt "goalDisplayName"
 msgid "Name"
-msgstr "目標名"
+msgstr "名前"
 
 #: src/journey/resume-effect.tsx
 msgctxt "ViPPTn"
@@ -5417,7 +5447,7 @@ msgstr "同時に進められる目標の数が上限に達しています。こ
 #: src/journey/schedule-details.tsx
 msgctxt "v4LcAP"
 msgid "{done} of {planned}"
-msgstr "{done} / {planned}"
+msgstr "{done}/{planned}"
 
 #: src/journey/schedule-details.tsx
 #: src/today/today-week-sheet.tsx
@@ -5454,7 +5484,7 @@ msgstr "進み具合"
 #: src/journey/study-next.tsx
 msgctxt "rw5sWV"
 msgid "Continue at {level}"
-msgstr "{level}で学習を続ける"
+msgstr "{level}から続ける"
 
 #: src/journey/study-next.tsx
 msgctxt "XiEsMO"
@@ -5514,7 +5544,7 @@ msgstr "重点的に練習すること"
 #: src/onboarding/understood/understood-row.tsx
 msgctxt "C9D4Tz"
 msgid "Edit {field}"
-msgstr "{field}を編集"
+msgstr "{field}を編集する"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "DV8li2"
@@ -5625,7 +5655,7 @@ msgctxt "Sp07LQ"
 msgid "Your practice calls and our answers to your questions match the country you choose. Lessons and their audio use {taughtVariety}."
 msgstr "会話練習と質問への回答は、選んだ国に合わせたものになります。レッスンと音声には{taughtVariety}を使用します。"
 
-#. Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin
+#. [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin
 #: src/language-variety/script-choices.tsx
 #: src/onboarding/understood/use-script-row.ts
 #: src/plan/plan-reading-script.tsx
@@ -5706,7 +5736,7 @@ msgstr "再接続しています…"
 #: src/language/conversation/call-control.tsx
 msgctxt "TFeaSI"
 msgid "{name} answers first."
-msgstr "まず{name}さんが応答します。"
+msgstr "{name}さんが先に話します。"
 
 #: src/language/conversation/call-control.tsx
 msgctxt "qAF84R"
@@ -5731,7 +5761,7 @@ msgstr "{name}さんが話しています"
 #: src/language/conversation/call-control.tsx
 msgctxt "IDdLoL"
 msgid "Unmute to answer out loud, or type your reply."
-msgstr "ミュートを解除して声で答えるか、文字で返事を入力してください。"
+msgstr "ミュートを解除して声に出して答えるか、返事を入力してください。"
 
 #: src/language/conversation/call-control.tsx
 msgctxt "HOzFdo"
@@ -5760,8 +5790,9 @@ msgctxt "eisS9Z"
 msgid "Call ended"
 msgstr "会話が終わりました"
 
+#. [call-hints] The control that reveals suggested phrases during a practice call.
 #: src/language/conversation/call-control.tsx
-msgctxt "SENRqu"
+msgctxt "callHintsHelp"
 msgid "Help"
 msgstr "ヘルプ"
 
@@ -5773,7 +5804,7 @@ msgstr "ミュートする"
 #: src/language/conversation/call-control.tsx
 msgctxt "3JVa6k"
 msgid "End"
-msgstr "終了"
+msgstr "終了する"
 
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "RMqmiK"
@@ -5784,7 +5815,7 @@ msgstr "{name}さんと会話するには、マイクの使用を許可してく
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "KBc0tZ"
 msgid "Type instead"
-msgstr "文字で会話する"
+msgstr "文字入力に切り替える"
 
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "aUNKrh"
@@ -5804,7 +5835,7 @@ msgstr "ブラウザの設定でZoonkにマイクの使用を許可すると、{
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "lLV_X_"
 msgid "Your microphone is off"
-msgstr "マイクがオフになっています"
+msgstr "マイクがオフです"
 
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/checkpoint-call-preparing.tsx
@@ -5812,7 +5843,7 @@ msgstr "マイクがオフになっています"
 #: src/language/unit/practice-conversation.tsx
 msgctxt "l3VAtp"
 msgid "The call didn't start. Try again in a moment."
-msgstr "会話を開始できませんでした。少し待ってから、もう一度試してください。"
+msgstr "会話を始められませんでした。少し待ってから、もう一度試してください。"
 
 #. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/call-intro-footer.tsx
@@ -5867,7 +5898,7 @@ msgstr "別の会話を始めたため、この会話は終了しました。"
 #: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
 msgid "This happens sometimes. Try again in a moment."
-msgstr "うまくつながらないことがあります。少し待ってからもう一度お試しください。"
+msgstr "うまくつながらないことがあります。少し待ってからもう一度試してください。"
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "q6CI6e"
@@ -5882,7 +5913,7 @@ msgstr "引き続きスピーキングを評価しています。通常より時
 #: src/language/conversation/call-problem.tsx
 msgctxt "foEK61"
 msgid "Rating your speaking on the exam's criteria. It usually takes about half a minute."
-msgstr "試験の評価基準に沿ってスピーキングを評価しています。通常は30秒ほどかかります。"
+msgstr "試験の評価基準に沿ってスピーキングを評価しています。通常30秒ほどかかります。"
 
 #: src/language/conversation/call-problem.tsx
 msgctxt "pUiJI5"
@@ -5907,7 +5938,7 @@ msgstr "会話を保存できませんでした。"
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "M52hjU"
 msgid "That call is open in another tab or on another device. Starting this one ends it without feedback."
-msgstr "この会話は別のタブか端末で開いています。こちらで始めると、フィードバックなしでそちらの会話が終了します。"
+msgstr "その会話は別のタブまたは別の端末で開いています。こちらを始めると、フィードバックなしで終了します。"
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "mWWPs0"
@@ -5935,7 +5966,7 @@ msgstr "会話機能を一時停止しています"
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "bSm8pu"
 msgid "Start a new call to keep practicing."
-msgstr "練習を続けるには、新しい会話を始めてください。"
+msgstr "新しい会話を始めて、練習を続けましょう。"
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "ZXosfu"
@@ -5968,10 +5999,11 @@ msgstr "ヘルプなし"
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "T1FmHH"
 msgid "{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}"
-msgstr "{stars, plural, =0 {3個の星のうち#個} other {星3個中#個}}"
+msgstr "{stars, plural, =0 {星#個（3個中）} other {星#個（3個中）}}"
 
+#. [star-status] Indicates that the learner has earned the conversation star.
 #: src/language/conversation/call-stars-step.tsx
-msgctxt "Ysr8td"
+msgctxt "conversationStarEarned"
 msgid "Earned"
 msgstr "獲得済み"
 
@@ -5983,7 +6015,7 @@ msgstr "未獲得"
 #: src/language/conversation/call-stars-step.tsx
 msgctxt "3ekog5"
 msgid "Rematch next time you study"
-msgstr "再戦は次に学習するとき"
+msgstr "次の学習で再戦"
 
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "QJJTto"
@@ -6009,7 +6041,7 @@ msgstr "このユニットの内容について、AIキャラクターと音声�
 #: src/language/conversation/conversation-live.tsx
 msgctxt "yw3d7J"
 msgid "{role} · {place}"
-msgstr "{role} · {place}"
+msgstr "{role}・{place}"
 
 #: src/language/conversation/conversation-labels.ts
 msgctxt "naDR8I"
@@ -6084,7 +6116,7 @@ msgstr "返答を入力"
 #: src/language/conversation/conversation-live.tsx
 msgctxt "Gh0GOH"
 msgid "Or type your reply"
-msgstr "文字でも返答できます"
+msgstr "または返答を入力"
 
 #: src/language/conversation/conversation-live.tsx
 msgctxt "9WRlF4"
@@ -6096,10 +6128,11 @@ msgctxt "E6r0bc"
 msgid "Scroll to latest"
 msgstr "最新のメッセージまでスクロールする"
 
+#. [call-timer] Labels the timer or time progress for the current voice call.
 #: src/language/conversation/conversation-live.tsx
 msgctxt "6klpOH"
 msgid "Call time"
-msgstr "会話時間"
+msgstr "会話の経過時間"
 
 #: src/language/conversation/conversation-live.tsx
 msgctxt "Dxp-r-"
@@ -6126,8 +6159,8 @@ msgctxt "Q7grVq"
 msgid "Better"
 msgstr "よりよい言い方"
 
+#. [correction-label] On-screen label for the learner’s original wording in a correction.
 #: src/language/conversation/conversation-result.tsx
-#: src/language/pattern/pattern-intro.tsx
 msgctxt "XcNq4y"
 msgid "You said"
 msgstr "使った表現"
@@ -6146,7 +6179,7 @@ msgstr "声に出して練習する単語"
 #: src/language/conversation/conversation-result.tsx
 msgctxt "emrMOH"
 msgid "What went well"
-msgstr "うまくできたこと"
+msgstr "よかったところ"
 
 #: src/language/conversation/conversation-result.tsx
 msgctxt "A4Mc64"
@@ -6161,7 +6194,7 @@ msgstr "会話の接続が切れました"
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "253hZZ"
 msgid "Call again, or end the call to get feedback on what you said."
-msgstr "もう一度つなぐか、会話を終了して話した内容へのフィードバックを受け取ってください。"
+msgstr "もう一度会話練習をするか、会話を終了して話した内容へのフィードバックを確認してください。"
 
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "Hzws31"
@@ -6186,7 +6219,7 @@ msgstr "推定バンドスコア（1〜6）"
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "GQZyOJ"
 msgid "An estimate from one short mock, not an official score."
-msgstr "短い模試1回の結果から推定したもので、公式のスコアではありません。"
+msgstr "短い模試1回に基づく推定バンドスコアです。公式スコアではありません。"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
@@ -6198,7 +6231,7 @@ msgstr "評価項目別"
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "F4DXOt"
 msgid "You typed your replies, so this estimate leaves out how you sound."
-msgstr "文字で回答したため、実際の話し方はこの推定に反映されていません。"
+msgstr "文字で返答したため、この推定スコアには発音や話し方の評価は含まれていません。"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
@@ -6210,7 +6243,7 @@ msgstr "重点項目"
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "X2wFAX"
 msgid "Not rated"
-msgstr "未評価"
+msgstr "評価なし"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/exam-speaking/exam-speaking-result.tsx
@@ -6232,18 +6265,18 @@ msgstr "この模試にはスコアがありません"
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "fGsKy9"
 msgid "Try another one when you're ready."
-msgstr "準備ができたら、もう一度挑戦してみてください。"
+msgstr "準備ができたら、別の模試に挑戦してください。"
 
 #: src/language/conversation/speaking-mock-result.tsx
 #: src/language/progress/speaking-mock-card.tsx
 msgctxt "8uq58m"
 msgid "Your mock opens as soon as it's ready."
-msgstr "準備ができ次第、模試の画面が開きます。"
+msgstr "準備ができ次第、模試が自動で開きます。"
 
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "Vyzuj3"
 msgid "Try another mock"
-msgstr "もう一度模試を受ける"
+msgstr "別の模試に挑戦する"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6290,11 +6323,11 @@ msgctxt "Ic9iSK"
 msgid "The examiner's overall rating"
 msgstr "試験官による総合評価"
 
+#. [speaking-criterion] A criterion for the learner’s use of language in a speaking assessment.
 #: src/language/exam-speaking/exam-speaking-labels.ts
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "y1Z3or"
+msgctxt "speakingCriterionLanguage"
 msgid "Language"
-msgstr "言語"
+msgstr "言語力"
 
 #: src/language/exam-speaking/exam-speaking-labels.ts
 msgctxt "Wq6wrK"
@@ -6550,17 +6583,17 @@ msgstr "この評価基準では、{band}は{level}レベルに相当します�
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "Y8Cr96"
 msgid "You didn't say much, so this estimate is rough."
-msgstr "あまり話さなかったため、この推定は大まかなものです。"
+msgstr "話した内容が少ないため、スコアは大まかな推定です。"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "p7Ub7O"
 msgid "An estimate, not an official score."
-msgstr "公式スコアではなく、推定スコアです。"
+msgstr "推定スコアです。公式のスコアではありません。"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "1E_0vf"
 msgid "This task has no estimate"
-msgstr "このタスクの推定スコアはありません"
+msgstr "このタスクには推定スコアがありません"
 
 #: src/language/exam-speaking/exam-speaking-result.tsx
 msgctxt "gc2Yof"
@@ -6571,12 +6604,12 @@ msgstr "次のタスク"
 #: src/language/exam-speaking/speaking-paper-section.tsx
 msgctxt "uBvT9W"
 msgid "Your task opens as soon as its card is ready."
-msgstr "カードの準備ができ次第、タスクが開きます。"
+msgstr "カードの準備ができ次第、タスクが自動で開きます。"
 
 #: src/language/exam-speaking/exam-task-intro.tsx
 msgctxt "X_5MNN"
 msgid "{exam} · Task {number} of {count}"
-msgstr "{exam} · タスク{number}（全{count}タスク）"
+msgstr "{exam}・タスク{number}／{count}"
 
 #: src/language/exam-speaking/exam-task-intro.tsx
 #: src/language/exam-speaking/speaking-card.tsx
@@ -6589,11 +6622,11 @@ msgctxt "XHHPD9"
 msgid "Preparation time is over."
 msgstr "準備時間が終わりました。"
 
+#. [prep-timer] Labels the time allotted to prepare for a speaking task.
 #: src/language/exam-speaking/prep-timer.tsx
-#: src/session/summary/day-screens.tsx
-msgctxt "Kus9gk"
+msgctxt "speakingPreparationTimer"
 msgid "Preparation"
-msgstr "準備状況"
+msgstr "準備時間"
 
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "q-Y54s"
@@ -6608,7 +6641,7 @@ msgstr "準備を始める"
 #: src/language/exam-speaking/prep-timer.tsx
 msgctxt "JgLxsC"
 msgid "Start again"
-msgstr "やり直す"
+msgstr "最初から始める"
 
 #: src/language/exam-speaking/speaking-paper-section.tsx
 msgctxt "cNEc28"
@@ -6633,7 +6666,7 @@ msgstr "スピーキングの練習"
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "xeIdwV"
 msgid "{count, plural, one {# task} other {# tasks}} · {minutes} in the exam"
-msgstr "{count, plural, other {#個のタスク}} · 本番では{minutes}"
+msgstr "{count, plural, other {#タスク · 本番では{minutes}}}"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 #: src/mock/mock-result-speaking.tsx
@@ -6661,17 +6694,17 @@ msgstr "準備時間：{time}"
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "j4JxR0"
 msgid "Last try: no estimate"
-msgstr "前回：推定スコアなし"
+msgstr "前回：評価なし"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "PMoeDJ"
 msgid "Last try: at {level} on {count} of {rated} criteria"
-msgstr "前回：{level}に達した評価項目は{count}項目（全{rated}項目）"
+msgstr "前回：{level}相当と評価されたのは{count}項目（全{rated}項目）"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "FD6ztN"
 msgid "Last try: near {level} on {count} of {rated} criteria"
-msgstr "前回：{level}に近い評価項目は{count}項目（全{rated}項目）"
+msgstr "前回：{level}に近いと評価されたのは{count}項目（全{rated}項目）"
 
 #: src/language/exam-speaking/speaking-task-row.tsx
 msgctxt "KYNzwA"
@@ -6727,7 +6760,7 @@ msgstr "メッセージを再生する"
 #: src/language/level-test/level-test-parts.tsx
 msgctxt "jsopgk"
 msgid "The voice message is on its way…"
-msgstr "音声メッセージを準備しています…"
+msgstr "音声メッセージを作成しています…"
 
 #. A CEFR level range the test found for reading, such as “B1–B2”.
 #: src/language/level-test/level-test-parts.tsx
@@ -6830,10 +6863,16 @@ msgctxt "TvGh65"
 msgid "Practice done"
 msgstr "練習完了"
 
+#. [spoken-lead-in] A screen reader introduction to the learner’s original sentence.
+#: src/language/pattern/pattern-intro.tsx
+msgctxt "patternYouSaid"
+msgid "You said"
+msgstr "こう言いました"
+
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "3kIIo-"
 msgid "Correct version"
-msgstr "正しい表現"
+msgstr "正しい文"
 
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "PcukE0"
@@ -6844,18 +6883,18 @@ msgstr "間違えたところ"
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "7rbKgQ"
 msgid "{count, number}×"
-msgstr "{count, number}×"
+msgstr "{count, number}回"
 
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "SSEH4H"
 msgid "{count, plural, one {It came up once in your recent answers.} other {It came up # times in your recent answers.}}"
-msgstr "{count, plural, =1 {最近の回答で1回出てきました。} other {最近の回答で#回出てきました。}}"
+msgstr "{count, plural, =1 {最近の回答に1回出てきました。} other {最近の回答に#回出てきました。}}"
 
 #: src/language/pattern/pattern-intro.tsx
 #: src/language/today/language-today-section.tsx
 msgctxt "u4V62g"
 msgid "Just typos"
-msgstr "入力ミスだけです"
+msgstr "入力ミスだけ"
 
 #: src/language/pattern/pattern-intro.tsx
 msgctxt "Xg1Xcy"
@@ -6866,7 +6905,7 @@ msgstr "最近の間違いは入力ミスで、ルールの理解不足ではあ
 #: src/language/unit/unit-sections.tsx
 msgctxt "ckVYxx"
 msgid "I can already…"
-msgstr "もうできること…"
+msgstr "できるようになったこと…"
 
 #: src/language/progress/level-value.tsx
 msgctxt "slNkkm"
@@ -6927,12 +6966,12 @@ msgstr "ライティングのレベルが{level}に上がりました"
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "Dy0WBR"
 msgid "up since the level test"
-msgstr "レベルテスト時より上昇"
+msgstr "レベル診断テストのときより上がっています"
 
 #: src/language/progress/skill-levels-card.tsx
 msgctxt "LPKiOF"
 msgid "down since the level test"
-msgstr "レベルテスト時より低下"
+msgstr "レベル診断テストのときより下がっています"
 
 #. Two or more skills' levels rose since the level test. {skills} lists them: "Speaking and Writing".
 #: src/language/progress/skill-levels-card.tsx
@@ -6948,12 +6987,12 @@ msgstr "練習すると、ここにレベルが表示されます。"
 #: src/language/progress/speaking-mock-card.tsx
 msgctxt "v806h7"
 msgid "A short speaking test with an examiner. After it, an estimated band for each criterion."
-msgstr "試験官との短いスピーキングテストです。終了後、評価項目ごとの推定バンドスコアを確認できます。"
+msgstr "試験官と行う短いスピーキングテストです。終了後に、各評価項目の推定バンドスコアがわかります。"
 
 #: src/language/progress/speaking-mock-card.tsx
 msgctxt "pAwPcF"
 msgid "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion."
-msgstr "文を復唱した後、試験官と短い面接を行います。終了後、評価項目ごとに1〜6の推定バンドスコアを確認できます。"
+msgstr "文を復唱してから、試験官と短い面接を行います。終了後、各評価項目の推定バンドスコア（1〜6）がわかります。"
 
 #: src/language/progress/speaking-mock-card.tsx
 msgctxt "7BEgpM"
@@ -7016,7 +7055,7 @@ msgstr "学習を続ける"
 #: src/language/pronunciation/pronunciation-verdict.tsx
 msgctxt "kA_8QW"
 msgid "We heard “{heard}”"
-msgstr "「{heard}」と聞こえました"
+msgstr "「{heard}」と聞き取りました"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "zhvWvI"
@@ -7026,7 +7065,7 @@ msgstr "聞く"
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "BvZ66J"
 msgid "Slowly"
-msgstr "ゆっくり聞く"
+msgstr "ゆっくり"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ZuxJ26"
@@ -7141,7 +7180,7 @@ msgstr "このユニットで身につくこと"
 #: src/language/unit/unit-sections.tsx
 msgctxt "LCL__I"
 msgid "and {count, number} more"
-msgstr "ほか{count, number}語"
+msgstr "ほか{count, number}項目"
 
 #: src/language/units/alphabet-row.tsx
 msgctxt "1Y0zuD"
@@ -7151,7 +7190,7 @@ msgstr "最初のレッスン・{time}"
 #: src/language/units/alphabet-row.tsx
 msgctxt "p3fcZv"
 msgid "Practice anytime · {time}"
-msgstr "いつでも練習できます · {time}"
+msgstr "いつでも練習できます・{time}"
 
 #: src/language/units/alphabet-row.tsx
 msgctxt "PvuXWm"
@@ -7181,12 +7220,12 @@ msgstr "あと1回聞けます。"
 #: src/listening/listening-player.tsx
 msgctxt "GPsm_J"
 msgid "You hear it once, like in the exam. Read the questions first."
-msgstr "試験と同じく、聞けるのは1回です。先に問題を読んでください。"
+msgstr "本番と同じく、音声は1回だけ聞けます。先に問題を読んでおいてください。"
 
 #: src/listening/listening-player.tsx
 msgctxt "ORdNHa"
 msgid "You hear it twice, like in the exam. Read the questions first."
-msgstr "試験と同じく、聞けるのは2回です。先に問題を読んでください。"
+msgstr "本番と同じく、音声は2回聞けます。先に問題を読んでおいてください。"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
@@ -7218,12 +7257,12 @@ msgstr "一時停止"
 #: src/listening/listening-player.tsx
 msgctxt "6BZTod"
 msgid "{elapsed} of {total}"
-msgstr "{elapsed} / {total}"
+msgstr "{elapsed}/{total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "IHoAY4"
 msgid "The recording didn't load. Check your connection and try again."
-msgstr "音声を読み込めませんでした。通信状況を確認して、もう一度試してください。"
+msgstr "音声を読み込めませんでした。インターネット接続を確認して、もう一度試してください。"
 
 #: src/listening/listening-player.tsx
 msgctxt "-ElgNo"
@@ -7288,12 +7327,13 @@ msgctxt "memoryCategories.lEdpUM"
 msgid "Routine"
 msgstr "生活リズム"
 
+#. [memory-category] The category for remembered learner likes and preferences.
 #: src/memory/memory-labels.tsx
 msgctxt "memoryCategories.PCSt5T"
 msgid "Preferences"
 msgstr "好み"
 
-#. A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.
+#. [memory-category] A category of what Zoonk remembers about the learner: how their studies are going, like mixing up two ideas or reading better than they speak.
 #: src/memory/memory-labels.tsx
 msgctxt "memoryCategories.BkpBqH"
 msgid "Learning"
@@ -7350,7 +7390,7 @@ msgstr "取り消せませんでした。もう一度お試しください。"
 #: src/memory/memory-updated.tsx
 msgctxt "_718cU"
 msgid "Couldn't undo. It changed since."
-msgstr "取り消せませんでした。その後、内容が変更されています。"
+msgstr "その後に変更があったため、元に戻せませんでした。"
 
 #: src/memory/memory-screen.tsx
 msgctxt "z7tQIR"
@@ -7375,12 +7415,12 @@ msgstr "メモリを更新しました："
 #: src/memory/memory-updated.tsx
 msgctxt "4djuRG"
 msgid "{count, plural, one {and # more change} other {and # more changes}}"
-msgstr "{count, plural, =1 {ほかに#件変更} other {ほかに#件の変更}}"
+msgstr "{count, plural, other {さらに#件の変更}}"
 
 #: src/memory/memory-updated.tsx
 msgctxt "to7ZbS"
 msgid "Change undone"
-msgstr "変更を取り消しました"
+msgstr "変更を元に戻しました"
 
 #: src/mind-maps/finished-chapter-map.tsx
 #: src/mind-maps/mind-map-copy.ts
@@ -7489,7 +7529,7 @@ msgstr "マインドマップ：{title}。{idea}"
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "1Ed5Dt"
 msgid "As text"
-msgstr "テキストで見る"
+msgstr "テキスト表示"
 
 #: src/mind-maps/mind-map-index-rows.tsx
 msgctxt "dTo20G"
@@ -7506,7 +7546,7 @@ msgstr "章のマップ"
 #: src/mind-maps/mind-map-index-rows.tsx
 msgctxt "Oku1XG"
 msgid "Lesson map"
-msgstr "レッスンのマップ"
+msgstr "レッスンマップ"
 
 #. What screen readers say for Remove, naming the map.
 #: src/mind-maps/mind-map-index-rows.tsx
@@ -7514,6 +7554,7 @@ msgctxt "-S6z5P"
 msgid "Remove {title} from saved maps"
 msgstr "{title}を保存済みのマップから削除する"
 
+#. [unsave] Remove a mind map or lesson from the learner’s saved items.
 #: src/mind-maps/mind-map-index-rows.tsx
 #: src/saved-lessons/saved-lessons-screen.tsx
 msgctxt "G_yZLu"
@@ -7530,7 +7571,7 @@ msgctxt "DTMTVD"
 msgid "In short:"
 msgstr "まとめ："
 
-#. A mind map the learner saved: the Save button's state, and a mark on its row.
+#. [map-status] A mind map the learner saved: the Save button's state, and a mark on its row.
 #: src/mind-maps/mind-map-save-button.tsx
 msgctxt "mindMapSaved"
 msgid "Saved"
@@ -7542,7 +7583,7 @@ msgctxt "eIjk1v"
 msgid "Save {title}"
 msgstr "{title}を保存"
 
-#. Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.
+#. [map-bookmark] Read aloud for the bookmark on a saved mind map's row, which removes it: says the map {title} is saved.
 #: src/mind-maps/mind-map-save-button.tsx
 msgctxt "mindMapSavedTitle"
 msgid "Saved {title}"
@@ -7602,7 +7643,7 @@ msgctxt "vV6CgL"
 msgid "Lesson maps"
 msgstr "レッスンのマップ"
 
-#. A tab's name: the list of mind maps the learner saved.
+#. [saved-tab] A tab's name: the list of mind maps the learner saved.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "mindMapsSavedTab"
 msgid "Saved"
@@ -7632,7 +7673,7 @@ msgstr "マップはまだありません"
 #: src/mind-maps/not-made-yet.tsx
 msgctxt "_Dbnvs"
 msgid "Creating maps counts toward your free lessons."
-msgstr "マップの作成には無料レッスンが使われます。"
+msgstr "マップの作成も無料レッスンの上限に含まれます。"
 
 #: src/mind-maps/not-made-yet.tsx
 msgctxt "Q3GPLT"
@@ -7667,18 +7708,21 @@ msgstr "トリックスターに再挑戦する"
 #: src/missions/mission-copy.tsx
 msgctxt "missions._N9GlC"
 msgid "Beat the Trickster"
-msgstr "トリックスターを倒す"
+msgstr "トリックスターに勝つ"
 
+#. [mission] A mission to practice the named skill area.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.u5JP1z"
 msgid "Practice {area}"
 msgstr "{area}を練習する"
 
+#. [action] A mission asking the learner to practice.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.KV-O0y"
 msgid "Practice"
-msgstr "練習"
+msgstr "練習する"
 
+#. [mission] Instruction to review previously studied material.
 #: src/missions/mission-copy.tsx
 msgctxt "missions.R-J5ox"
 msgid "Review"
@@ -7809,7 +7853,7 @@ msgstr "脳力を+{points}獲得しました。"
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "8G7Scx"
 msgid "Good call. Saying you're not sure beats a guess."
-msgstr "いい判断です。当てずっぽうで答えるより、自信がないと伝えるほうがいいです。"
+msgstr "いい判断です。予想で答えるより、自信がないと伝えるほうがいいですね。"
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "AmTEu0"
@@ -7844,7 +7888,7 @@ msgstr "ひっかけがあります。見つけてから答えましょう。"
 #: src/mistakes/drill/use-drill-line.ts
 msgctxt "rs59fn"
 msgid "Only answer when you're sure. Saying you're not sure is fine."
-msgstr "自信があるときだけ答えましょう。自信がないと言っても大丈夫です。"
+msgstr "自信があるときだけ答えてください。「自信がない」と答えても大丈夫です。"
 
 #: src/mistakes/mistake-entry.tsx
 msgctxt "UuiQw6"
@@ -7859,7 +7903,7 @@ msgstr "このトピックを練習する"
 #: src/mistakes/mistake-practice-run.tsx
 msgctxt "z2HeMD"
 msgid "Leave. What you answered counts."
-msgstr "中断する。ここまでの回答は反映されます。"
+msgstr "練習を終了する。ここまでの解答は結果に反映されます。"
 
 #. Under "Already fixed" when marking the day's practice done didn't reach the server.
 #: src/mistakes/mistake-practice-run.tsx
@@ -7897,12 +7941,18 @@ msgstr "この問題について相談する"
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "iM0Anq"
 msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
-msgstr "ミスを{count, plural, other {#件}}練習する"
+msgstr "間違いを{count, plural, other {#件}}練習する"
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "GvnPe5"
 msgid "To fix"
 msgstr "未克服"
+
+#. [notebook-tab] The tab listing mistakes the learner has fixed.
+#: src/mistakes/mistakes-notebook.tsx
+msgctxt "fixedMistakesTab"
+msgid "Fixed"
+msgstr "克服済み"
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "8anod9"
@@ -7917,7 +7967,7 @@ msgstr "その他の問題"
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "XhoaEf"
 msgid "Mistakes you fix in practice show up here."
-msgstr "練習で克服した問題がここに表示されます。"
+msgstr "練習で克服した間違いがここに表示されます。"
 
 #: src/mistakes/mistakes-notebook.tsx
 msgctxt "1TA3cp"
@@ -7937,7 +7987,7 @@ msgstr "間違えた問題"
 #: src/mistakes/mistakes-row.tsx
 msgctxt "DWCSOn"
 msgid "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
-msgstr "{count, plural, =0 {練習できる問題は#問です} other {#問を練習できます}}"
+msgstr "{count, plural, =0 {練習できる問題は#問です} other {練習できる問題は#問です}}"
 
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 #: src/mistakes/mistakes-tally.tsx
@@ -7996,19 +8046,19 @@ msgstr "問題の読み違い"
 #: src/mistakes/use-cause-label.ts
 msgctxt "g0vfFx"
 msgid "Fell for a trap"
-msgstr "ひっかけに引っかかりました"
+msgstr "ひっかけに惑わされた"
 
 #. Why the learner got a question wrong, as a short tag on a mistake card: they ran out of time.
 #: src/mistakes/use-cause-label.ts
 msgctxt "OVroZO"
 msgid "Ran out of time"
-msgstr "時間が足りませんでした"
+msgstr "時間が足りなかった"
 
 #. Why the learner got a question wrong, as a short tag on a mistake card: they guessed.
 #: src/mistakes/use-cause-label.ts
 msgctxt "Wgnnu5"
 msgid "Guessed"
-msgstr "予想で答えました"
+msgstr "予想で答えた"
 
 #: src/mistakes/use-cause-label.ts
 msgctxt "v5Hndp"
@@ -8026,6 +8076,7 @@ msgctxt "q_puC8"
 msgid "{unsure, plural, one {# not sure} other {# not sure}}"
 msgstr "{unsure, plural, other {自信なし：#問}}"
 
+#. [question-label] Label for the questions in a section or answer sheet.
 #: src/mock/mock-answer-sheet.tsx
 #: src/mock/mock-intro.tsx
 msgctxt "KV_9Hv"
@@ -8102,7 +8153,7 @@ msgstr "この模試を準備しています"
 #: src/mock/mock-chooser-page.tsx
 msgctxt "njHHu_"
 msgid "We couldn't start the mock exam. Try again."
-msgstr "模試を開始できませんでした。もう一度試してください。"
+msgstr "模試を始められませんでした。もう一度試してください。"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "aDMxKM"
@@ -8112,7 +8163,7 @@ msgstr "{count, plural, other {試験は#件あります}}"
 #: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"
 msgid "The exam"
-msgstr "試験全体"
+msgstr "試験"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "9yIpY-"
@@ -8170,12 +8221,12 @@ msgstr "追加の模試を受ける"
 #: src/mock/mock-expired.tsx
 msgctxt "lCUjGY"
 msgid "Take another"
-msgstr "別の模試を受ける"
+msgstr "もう一度受ける"
 
 #: src/mock/mock-expired.tsx
 msgctxt "GGML-d"
 msgid "Time ran out while you were away"
-msgstr "中断している間に制限時間が過ぎました"
+msgstr "中断中に時間切れになりました"
 
 #: src/mock/mock-expired.tsx
 msgctxt "DyP46n"
@@ -8195,7 +8246,7 @@ msgstr "次に進む前にもう一度試してください"
 #: src/mock/mock-frame.tsx
 msgctxt "hM4teD"
 msgid "That didn't go through. Your answers are saved. Try again in a moment."
-msgstr "うまくいきませんでした。回答は保存されています。少し待ってから、もう一度お試しください。"
+msgstr "うまくいきませんでした。回答は保存されています。少し待ってからもう一度試してください。"
 
 #. During a mock exam: one of the learner's answers couldn't be saved.
 #: src/mock/mock-frame.tsx
@@ -8207,7 +8258,7 @@ msgstr "答えを保存できませんでした。"
 #: src/mock/mock-hand-in.tsx
 msgctxt "INKJBm"
 msgid "{blank, plural, one {# question is blank} other {# questions are blank}} and you're not sure of {unsure, plural, one {#} other {#}}."
-msgstr "{blank, plural, other {空欄が#問}}で、自信なしが{unsure, plural, other {#問}}あります。"
+msgstr "{blank, plural, other {#問が空欄}}で、{unsure, plural, other {#問に「自信なし」の印が付いています}}。"
 
 #. Before handing in a mock exam: how many of its questions are blank.
 #. Before handing in a mock exam: how many of its questions are blank or flagged.
@@ -8226,7 +8277,7 @@ msgstr "{count, plural, other {自信なしが#問あります。}}"
 #: src/mock/mock-hand-in.tsx
 msgctxt "KIPpp4"
 msgid "{count, plural, one {The written question is blank.} other {# written questions are blank.}}"
-msgstr "{count, plural, other {記述式の問題が#問未回答です。}}"
+msgstr "{count, plural, =1 {記述式の問題が未回答です。} other {記述式の問題が#問未回答です。}}"
 
 #: src/mock/mock-hand-in.tsx
 #: src/mock/mock-speaking.tsx
@@ -8253,7 +8304,7 @@ msgstr "解答を続ける"
 #: src/mock/mock-intro.tsx
 msgctxt "lOV4AS"
 msgid "{count, plural, one {# question} other {# questions}} · {time}"
-msgstr "{count, plural, other {#問}} · {time}"
+msgstr "{count, plural, other {#問}}・{time}"
 
 #: src/mock/mock-intro.tsx
 msgctxt "onvyDn"
@@ -8289,7 +8340,7 @@ msgstr "誤答1問で正解1問分の得点が差し引かれるので、自信�
 #: src/mock/mock-intro.tsx
 msgctxt "mUS0LF"
 msgid "A wrong answer costs {share} of a right one, so leave a question blank when you're less than {breakEven} sure."
-msgstr "誤答1問で正解1問分の得点の{share}が差し引かれるので、正解する自信が{breakEven}未満の問題は空欄にしてください。"
+msgstr "間違えると、正解1問分の得点の{share}が引かれるので、正解する自信が{breakEven}未満なら空欄にしておきましょう。"
 
 #: src/mock/mock-intro.tsx
 msgctxt "JbcAGc"
@@ -8310,12 +8361,12 @@ msgstr "セクション{number, number}"
 #: src/mock/mock-labels.tsx
 msgctxt "cPym2K"
 msgid "Question {number} of {total} · {area}"
-msgstr "第{number}問（全{total}問） · {area}"
+msgstr "第{number}問（全{total}問）・{area}"
 
 #: src/mock/mock-labels.tsx
 msgctxt "IbIchk"
 msgid "Question {number} of {total}"
-msgstr "第{number}問（全{total}問）"
+msgstr "{number}問目（全{total}問）"
 
 #: src/mock/mock-moves.tsx
 msgctxt "ny5qRG"
@@ -8330,17 +8381,17 @@ msgstr "{count, plural, =0 {見直し：回答はもう変更できません。}
 #: src/mock/mock-moves.tsx
 msgctxt "oBsWkG"
 msgid "Answer each question to move on. You can't go back to it."
-msgstr "次に進むには各問題への回答が必要です。進むと、その問題には戻れません。"
+msgstr "各問題に回答すると次に進めます。前の問題には戻れません。"
 
 #: src/mock/mock-moves.tsx
 msgctxt "yPJ89Y"
 msgid "You can't go back to a question once you move on."
-msgstr "一度次に進むと、前の問題には戻れません。"
+msgstr "次の問題に進むと、前の問題には戻れません。"
 
 #: src/mock/mock-moves.tsx
 msgctxt "W06ZJ0"
 msgid "Answer each question to move on."
-msgstr "次に進むには各問題への回答が必要です。"
+msgstr "各問題に回答すると次に進めます。"
 
 #: src/mock/mock-moves.tsx
 msgctxt "b7H9qh"
@@ -8351,7 +8402,7 @@ msgstr "この問題の残り時間"
 #: src/mock/mock-notes.tsx
 msgctxt "JWLTm5"
 msgid "{name} isn't in your mock exams until you pick which one you take."
-msgstr "受けるものを選ぶまで、模試に{name}は含まれません"
+msgstr "受けるものを選ぶまで、{name}は模試に含まれません。"
 
 #: src/mock/mock-notes.tsx
 msgctxt "9WllVa"
@@ -8392,7 +8443,7 @@ msgstr "本番の試験は{name}の尺度（{min}〜{max}）で採点されま�
 #: src/mock/mock-notes.tsx
 msgctxt "6uJHx6"
 msgid "The real exam scores from {min} to {max}."
-msgstr "本番の試験のスコアは{min}から{max}です。"
+msgstr "本試験のスコアは{min}〜{max}です。"
 
 #: src/mock/mock-notes.tsx
 msgctxt "u4GCGr"
@@ -8417,7 +8468,7 @@ msgstr "この模試では、本番の試験で換算される前の素点が表
 #: src/mock/mock-notes.tsx
 msgctxt "ICvZGI"
 msgid "This mock exam shows how many you got right."
-msgstr "この模試では正解数を表示します。"
+msgstr "この模試では、正解した問題数がわかります。"
 
 #: src/mock/mock-notes.tsx
 msgctxt "mghA1j"
@@ -8427,12 +8478,12 @@ msgstr "本番の試験の採点方法：{rule}"
 #: src/mock/mock-notes.tsx
 msgctxt "VKsBvN"
 msgid "The real exam ranks you against the other candidates."
-msgstr "本番では、ほかの受験者との比較で順位が決まります。"
+msgstr "本番の試験では、ほかの受験者と比べて順位が決まります。"
 
 #: src/mock/mock-notes.tsx
 msgctxt "zzfogS"
 msgid "Your material doesn't say the test's size, so this mock exam used {count, plural, one {# question} other {# questions}} in {time}."
-msgstr "資料に試験の問題数や時間が書かれていないため、この模試は{count, plural, other {#問}}、制限時間{time}で実施しました。"
+msgstr "{count, plural, other {資料に試験の問題数が書かれていないため、この模試は#問、制限時間{time}で実施しました。}}"
 
 #. The notice branch is for an exam whose official document is a public notice (Portuguese: edital).
 #: src/mock/mock-notes.tsx
@@ -8443,7 +8494,7 @@ msgstr "{document, select, notice {要項に試験の問題数や時間が書か
 #: src/mock/mock-notes.tsx
 msgctxt "A5qJXf"
 msgid "This mock exam had {count, plural, one {# of the exam's {total, number} questions} other {# of the exam's {total, number} questions}}."
-msgstr "この模試では{count, plural, other {#問を出題しました（本番は全{total, number}問）}}。"
+msgstr "{count, plural, other {この模試は#問で、本試験は全{total, number}問です。}}"
 
 #: src/mock/mock-notes.tsx
 msgctxt "rDAHmY"
@@ -8507,7 +8558,7 @@ msgstr "小論文"
 #: src/session/question-block/true-false-question.tsx
 msgctxt "-IhwDy"
 msgid "Leave blank"
-msgstr "未回答にする"
+msgstr "空欄にする"
 
 #. Shown right under a line saying the mock exam is being prepared; 'it' is the mock exam, so don't repeat the noun.
 #: src/mock/mock-preparing.tsx
@@ -8523,14 +8574,14 @@ msgstr "残り約{time}"
 #: src/mock/mock-question.tsx
 msgctxt "VqcJmC"
 msgid "Written part · {area}"
-msgstr "記述問題 · {area}"
+msgstr "記述パート · {area}"
 
 #: src/mock/mock-question.tsx
 #: src/mock/mock-runner-view.tsx
 #: src/mock/use-question-cell-label.ts
 msgctxt "kyHVVK"
 msgid "Written part"
-msgstr "記述問題"
+msgstr "小論文パート"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/mock/mock-result-actions.tsx
@@ -8565,14 +8616,14 @@ msgstr "不正解"
 #: src/mock/mock-result-answers.tsx
 msgctxt "z4KSsF"
 msgid "Blank answers count as wrong."
-msgstr "空欄は不正解として扱います。"
+msgstr "未回答の問題は不正解として扱います。"
 
 #: src/mock/mock-result-breakdown.tsx
 #: src/mock/mock-result-points.tsx
 #: src/mock/mock-result-score.tsx
 msgctxt "3YnSzO"
 msgid "{correct} of {total}"
-msgstr "{correct} / {total}"
+msgstr "{correct}/{total}"
 
 #: src/mock/mock-result-breakdown.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -8614,12 +8665,12 @@ msgstr "採点する"
 #: src/mock/mock-result-essays.tsx
 msgctxt "f31iBH"
 msgid "You left it blank."
-msgstr "未回答でした。"
+msgstr "空欄のままでした。"
 
 #: src/mock/mock-result-essays.tsx
 msgctxt "Ba_giP"
 msgid "Written part · {number} of {total}"
-msgstr "記述問題 · {number} / {total}"
+msgstr "記述式パート・{number}/{total}"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
@@ -8630,7 +8681,7 @@ msgstr "時間配分"
 #: src/mock/mock-result-insights.tsx
 msgctxt "jSIlJG"
 msgid "{seconds, plural, =0 {# seconds} one {# second} other {# seconds}} per {area} question. Aim for {target} or less."
-msgstr "1問あたり{seconds, plural, =0 {#秒} other {#秒}}かかっている{area}は、{target}以下を目指しましょう。"
+msgstr "{seconds, plural, =0 {1問あたり#秒かかりました（{area}）。{target}以内を目指しましょう。} other {1問あたり#秒かかりました（{area}）。{target}以内を目指しましょう。}}"
 
 #. A mock exam's result: its questions left unanswered when time ran out.
 #: src/mock/mock-result-insights.tsx
@@ -8641,12 +8692,12 @@ msgstr "{count, plural, other {#問}}が未回答のまま時間切れになり�
 #: src/mock/mock-result-insights.tsx
 msgctxt "kMilyR"
 msgid "Easy questions"
-msgstr "簡単な問題"
+msgstr "やさしい問題"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "O8lrLi"
 msgid "You missed {count, plural, one {# easy question} other {# easy questions}}. Review those first."
-msgstr "簡単な問題で{count, plural, other {#問}}間違いがありました。まずはその問題から復習しましょう。"
+msgstr "{count, plural, other {やさしい問題を#問間違えました。まずはその問題を復習しましょう。}}"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "v-WZ1x"
@@ -8661,7 +8712,7 @@ msgstr "自信あり：{sureRight, plural, =0 {全{sureAnswered}問中#問正解
 #: src/mock/mock-result-insights.tsx
 msgctxt "BxnoFo"
 msgid "Leaving the ones you weren't sure of blank would have added {points, plural, one {# point} other {# points}}."
-msgstr "自信がなかった問題を空欄にしていれば、{points, plural, other {#点}}多く得られていました。"
+msgstr "「自信なし」を付けた問題を空欄にしていれば、{points, plural, other {#点}}多く取れていました。"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "riHnND"
@@ -8691,7 +8742,7 @@ msgstr "スキップする"
 #: src/mock/mock-result-plan.tsx
 msgctxt "htJVOu"
 msgid "Keep them"
-msgstr "計画に残す"
+msgstr "残す"
 
 #: src/mock/mock-result-plan.tsx
 msgctxt "SvO1ek"
@@ -8734,7 +8785,7 @@ msgstr "約{correct}／{total}"
 #: src/mock/mock-result-points.tsx
 msgctxt "8Qf9bm"
 msgid "Doesn't count toward the total"
-msgstr "合計には含まれません"
+msgstr "合計には加算されません"
 
 #: src/mock/mock-result-points.tsx
 msgctxt "GcvagU"
@@ -8785,7 +8836,7 @@ msgstr "試験別"
 #: src/mock/mock-result-preparation.tsx
 msgctxt "XP2M5d"
 msgid "{share} prepared"
-msgstr "{share}準備完了"
+msgstr "準備状況：{share}"
 
 #: src/mock/mock-result-preparation.tsx
 msgctxt "iaHiP_"
@@ -8795,7 +8846,7 @@ msgstr "{before}から低下"
 #: src/mock/mock-result-preparation.tsx
 msgctxt "U5RRFl"
 msgid "Up from {before}"
-msgstr "{before}から上昇"
+msgstr "{before}から上がりました"
 
 #. Caption under a mock exam's score, like 16 of 28, for an exam that converts these points to another scale afterward (ЕГЭ's primary points, a SAT raw score).
 #: src/mock/mock-result-score.tsx
@@ -8812,6 +8863,12 @@ msgstr "得点"
 msgctxt "bYZf2G"
 msgid "Score out of {max}"
 msgstr "スコア（満点：{max}）"
+
+#. [raw-count] The number of correct answers out of the total on a mock exam.
+#: src/mock/mock-result-score.tsx
+msgctxt "mockRightAnswerCount"
+msgid "Right answers"
+msgstr "正解数"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "uLf3MG"
@@ -8852,7 +8909,7 @@ msgstr "未完了のタスクがあるため、この科目の推定スコアは
 #: src/mock/mock-result-speaking.tsx
 msgctxt "O_pcml"
 msgid "You typed in at least one task, and typing shows nothing of how you sound, so the speaking part has no estimate. Speak every task next time to get one."
-msgstr "文字で回答したタスクがあり、文字だけでは話し方を評価できないため、スピーキングの推定スコアはありません。次回はすべてのタスクに声で回答すると、推定スコアが出ます。"
+msgstr "文字入力で答えたタスクがあり、その回答では話し方を評価できないため、スピーキングの推定スコアは出ません。次回はすべてのタスクに声で答えると、推定スコアが出ます。"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "fRznnC"
@@ -8882,12 +8939,12 @@ msgstr "推定スコア（<mono>0</mono>〜<mono>{max}</mono>）"
 #: src/mock/mock-result-speaking.tsx
 msgctxt "xQAJsr"
 msgid "You typed in at least one task, so the estimate leaves out how you sounded there."
-msgstr "文字で回答したタスクがあるため、そのタスクの話し方は推定スコアに反映されていません。"
+msgstr "文字入力で答えたタスクがあるため、そのタスクでの話し方は推定スコアに反映されていません。"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "2mUitd"
 msgid "Answers"
-msgstr "回答数"
+msgstr "回答"
 
 #: src/mock/mock-result-view.tsx
 msgctxt "InkuxH"
@@ -8904,15 +8961,15 @@ msgstr "未回答"
 #: src/mock/mock-review.tsx
 msgctxt "mockReviewPartlyRight"
 msgid "Partly right"
-msgstr "部分正解"
+msgstr "一部正解"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review.tsx
 msgctxt "mockReviewRight"
 msgid "Right"
 msgstr "正解"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
 #: src/mock/mock-review.tsx
 msgctxt "mockReviewWrong"
 msgid "Wrong"
@@ -8926,7 +8983,7 @@ msgstr "このセクションで回答した問題数"
 #: src/mock/mock-runner-view.tsx
 msgctxt "sK0sq-"
 msgid "{number} of {total}"
-msgstr "{number} / {total}"
+msgstr "{number}/{total}"
 
 #: src/mock/mock-runner-view.tsx
 msgctxt "d9n-z1"
@@ -8942,7 +8999,7 @@ msgstr "結果を見ると、これらの答えがどうだったかわかりま
 #: src/mock/mock-speaking.tsx
 msgctxt "mPbiU_"
 msgid "Hand in section"
-msgstr "このパートの解答を提出する"
+msgstr "セクションを提出する"
 
 #: src/mock/mock-runner-view.tsx
 msgctxt "r5QD8t"
@@ -9010,12 +9067,12 @@ msgstr "提出済み"
 #: src/mock/mock-speaking.tsx
 msgctxt "YaAVNM"
 msgid "Task {number, number} · {time}"
-msgstr "タスク{number, number} · {time}"
+msgstr "タスク{number, number}・{time}"
 
 #: src/mock/mock-speaking.tsx
 msgctxt "xdlBRi"
 msgid "Do the tasks in order. Each one is a call."
-msgstr "タスクを順番に進めてください。各タスクで会話練習をします。"
+msgstr "タスクを順番に進めてください。タスクごとに会話練習をします。"
 
 #: src/mock/mock-speaking.tsx
 msgctxt "fSmt4A"
@@ -9030,7 +9087,7 @@ msgstr "{count, plural, other {#件のタスクが終わっていないため、
 #: src/mock/mock-speaking.tsx
 msgctxt "nkxAft"
 msgid "Every task is done. After this, you can't do them again in this mock exam."
-msgstr "すべてのタスクが終わりました。提出後は、この模試のタスクをやり直せません。"
+msgstr "すべてのタスクが終わりました。提出すると、この模試ではやり直せなくなります。"
 
 #: src/mock/mock-speaking.tsx
 msgctxt "JiaScE"
@@ -9040,7 +9097,7 @@ msgstr "続ける"
 #: src/mock/mock-speaking.tsx
 msgctxt "i9hrw7"
 msgid "Your speaking paper opens as soon as it's ready."
-msgstr "準備ができ次第、スピーキングの問題が表示されます。"
+msgstr "準備ができ次第、スピーキングのパートが自動で開きます。"
 
 #: src/mock/mock-speaking.tsx
 msgctxt "VBXPHn"
@@ -9055,7 +9112,7 @@ msgstr "減点後のスコア {score}／{total}"
 #: src/mock/use-mock-verdict.ts
 msgctxt "I3yltc"
 msgid "You reached every minimum in this mock exam."
-msgstr "この模試では、すべての基準点に達しました。"
+msgstr "この模試では、すべての最低基準を満たしました。"
 
 #: src/mock/use-mock-verdict.ts
 msgctxt "x2l-vn"
@@ -9099,7 +9156,7 @@ msgstr "短時間に資料が続けて追加されています。数分後にも
 #: src/onboarding/entry/attach-panel.tsx
 msgctxt "DQywGf"
 msgid "We can't read this file. Try a PDF, a photo, Word, PowerPoint or text."
-msgstr "このファイルを読み取れません。PDF、写真、Word、PowerPoint、テキストのいずれかをお試しください。"
+msgstr "このファイルは読み取れません。PDF、写真、Word、PowerPoint、テキストのいずれかをお試しください。"
 
 #: src/onboarding/entry/attach-panel.tsx
 msgctxt "zJMQ2A"
@@ -9134,7 +9191,7 @@ msgstr "テキスト"
 #: src/onboarding/entry/attach-panel.tsx
 msgctxt "P6wzyj"
 msgid "Paste the syllabus, your notes or a chapter"
-msgstr "シラバスやノート、章の本文を貼り付ける"
+msgstr "シラバスやメモ、本の1章分を貼り付ける"
 
 #: src/onboarding/entry/attach-panel.tsx
 msgctxt "8hvuZ8"
@@ -9309,7 +9366,7 @@ msgstr "例：<example></example>"
 #: src/today/today-action.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
-msgstr "プランを見る"
+msgstr "学習計画を見る"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "n-6wcY"
@@ -9330,7 +9387,7 @@ msgstr "この目標には対応できません"
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "Q354iN"
 msgid "Zoonk doesn't teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you'd like to learn?"
-msgstr "Zoonkでは、自分やほかの人を傷つけること、ギャンブル、不正行為の方法は教えていません。ほかに学びたいことはありますか？"
+msgstr "Zoonkでは、自分やほかの人を傷つけるおそれのある内容、ギャンブル、不正をする方法は教えていません。ほかに学びたいことはありますか？"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "0ijmyj"
@@ -9350,7 +9407,7 @@ msgstr "学びたいことを特定できませんでした。"
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "2P4gfK"
 msgid "You're on the list. We'll let you know when lessons for playing are ready."
-msgstr "事前登録が完了しました。演奏のレッスンの準備ができたらお知らせします。"
+msgstr "登録が完了しました。演奏レッスンの準備ができたらお知らせします。"
 
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "nOrf4S"
@@ -9387,13 +9444,13 @@ msgstr "アカウントなしで取り組める目標は1つです。アカウ�
 #: src/onboarding/entry/material-goal.ts
 msgctxt "6dvkek"
 msgid "my notes"
-msgstr "自分のノート"
+msgstr "自分のメモ"
 
 #. The learner's goal, in their words: studying for an exam, not writing one. {titles} lists the titles of their study material.
 #: src/onboarding/entry/material-goal.ts
 msgctxt "eblSlT"
 msgid "Prepare for an exam on my material: {titles}"
-msgstr "試験に向けて資料の内容を学ぶ：{titles}"
+msgstr "資料の内容が出る試験に備える：{titles}"
 
 #: src/onboarding/entry/material-goal.ts
 msgctxt "s35-fq"
@@ -9403,18 +9460,18 @@ msgstr "資料の内容を理解する：{titles}"
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "2CSyac"
 msgid "Give a date and we'll plan up to it"
-msgstr "日付を指定すると、その日までの学習計画を作成します"
+msgstr "日付を指定すると、その日までの学習計画を立てます"
 
 #. The learner preparing themselves for an exam.
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "QWGFJl"
 msgid "Prepare for an exam"
-msgstr "試験に備える"
+msgstr "試験対策をする"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "yoct6M"
 msgid "Short lessons, in the right order"
-msgstr "短いレッスンで、順を追って学べます"
+msgstr "短いレッスンを学びやすい順番で"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "mLa9AZ"
@@ -9424,7 +9481,7 @@ msgstr "この資料の内容を理解する"
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "wiVam4"
 msgid "Answers show the page they came from"
-msgstr "回答には参照したページも表示します"
+msgstr "回答には参照元のページが表示されます"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "FyE_0i"
@@ -9444,12 +9501,12 @@ msgstr "資料を使ってやりたいこと"
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "KIdIMi"
 msgid "We couldn't answer that. Try again in a moment."
-msgstr "回答できませんでした。少し待ってからもう一度お試しください。"
+msgstr "質問に答えられませんでした。少し時間をおいて、もう一度お試しください。"
 
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "UHHrrX"
 msgid "Create an account to ask about your material."
-msgstr "資料について質問するには、アカウントを作成してください。"
+msgstr "アカウントを作成すると、資料について質問できます。"
 
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "9lyG_H"
@@ -9469,7 +9526,7 @@ msgstr "資料について質問する"
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "TyYGf-"
 msgid "Answers come from your pages and show where they came from."
-msgstr "資料の内容をもとに回答し、参照したページも表示します。"
+msgstr "資料の内容をもとに回答し、参照元のページも示します。"
 
 #: src/onboarding/entry/material-questions.tsx
 msgctxt "Se8ZuD"
@@ -9536,12 +9593,12 @@ msgstr "新しく始められる目標の上限に達しました"
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.1oUkSm"
 msgid "Pause one in your Plan, or subscribe to study more at once."
-msgstr "学習計画で目標を1つ一時停止するか、登録して同時に進める目標を増やしてください。"
+msgstr "学習計画で目標を1つ一時停止するか、サブスクリプションに登録して同時に取り組める目標を増やしてください。"
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.EreSqP"
 msgid "That's all the goals you can study at once"
-msgstr "同時に進められる目標の上限に達しました"
+msgstr "同時に取り組める目標の上限に達しました"
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors._8pCzX"
@@ -9566,12 +9623,12 @@ msgstr "無料アカウントが必要です。"
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.8iLlgO"
 msgid "You're starting goals quickly. Try again in a few minutes."
-msgstr "短時間にいくつも目標を始めています。数分後にもう一度試してください。"
+msgstr "短時間に次々と目標を始めています。数分後にもう一度お試しください。"
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.ib5oUK"
 msgid "No more new goals today without an account."
-msgstr "アカウントなしでは、今日はこれ以上、新しい目標を始められません。"
+msgstr "アカウントなしでは、今日はこれ以上新しい目標を始められません。"
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.YYmbyX"
@@ -9581,12 +9638,12 @@ msgstr "少しお待ちください。数秒後にもう一度試してくださ
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.MHrK7m"
 msgid "We couldn't read your goal. Try again in a moment."
-msgstr "目標の内容を読み取れませんでした。少し待ってからもう一度試してください。"
+msgstr "目標を読み取れませんでした。少し時間をおいて、もう一度お試しください。"
 
 #: src/onboarding/guest-lesson-ending.tsx
 msgctxt "_SKZXL"
 msgid "This is part of"
-msgstr "このレッスンの位置づけ"
+msgstr "このレッスンを含むコース"
 
 #: src/onboarding/guest-lesson-ending.tsx
 msgctxt "W5Ff78"
@@ -9596,27 +9653,27 @@ msgstr "{chapters, plural, other {#章}}・約{time}"
 #: src/onboarding/guest-lesson-ending.tsx
 msgctxt "ik72yw"
 msgid "{number, number} of {total, plural, one {# lesson} other {# lessons}}"
-msgstr "{number, number}レッスン目（{total, plural, other {全#レッスン}}）"
+msgstr "{total, plural, other {{number, number} / #レッスン}}"
 
 #: src/onboarding/how-it-works.tsx
 msgctxt "3DwJaq"
 msgid "Say what you want to achieve"
-msgstr "達成したいことを伝える"
+msgstr "達成したいことを入力する"
 
 #: src/onboarding/how-it-works.tsx
 msgctxt "ctiEvk"
 msgid "Answer a few questions"
-msgstr "いくつかの問題に答える"
+msgstr "いくつかの質問に答える"
 
 #: src/onboarding/how-it-works.tsx
 msgctxt "bL7-Qo"
 msgid "Get a plan with dates, and your first lesson"
-msgstr "日程付きの学習計画と最初のレッスンを受け取る"
+msgstr "日程の入った学習計画と最初のレッスンを受け取る"
 
 #: src/onboarding/how-it-works.tsx
 msgctxt "HK3ph8"
 msgid "How it works"
-msgstr "使い方"
+msgstr "利用の流れ"
 
 #: src/onboarding/library-course-offer.tsx
 msgctxt "UdYIBZ"
@@ -9659,7 +9716,7 @@ msgstr "試験日"
 #: src/plan/plan-date.tsx
 msgctxt "Humfno"
 msgid "End date"
-msgstr "終了日"
+msgstr "目標日"
 
 #: src/onboarding/plan-receipt.tsx
 #: src/onboarding/understood/understood-date-row.ts
@@ -9694,7 +9751,7 @@ msgstr "ここまでの学習計画"
 #: src/onboarding/save-plan-note.tsx
 msgctxt "_zDDtb"
 msgid "Save your plan so it's here next time."
-msgstr "次回も見られるように、学習計画を保存しましょう。"
+msgstr "次回も使えるように、学習計画を保存しましょう。"
 
 #: src/onboarding/start-over-menu.tsx
 msgctxt "kbmC81"
@@ -9710,17 +9767,17 @@ msgstr "すべてスキップする"
 #: src/onboarding/start-over-menu.tsx
 msgctxt "Y_OSFo"
 msgid "Skip the rest of the questions about you"
-msgstr "プロフィールに関する残りの質問をスキップする"
+msgstr "自分についての残りの質問をすべてスキップする"
 
 #: src/onboarding/start-over-menu.tsx
 msgctxt "9IcKHz"
 msgid "Don't ask me these again"
-msgstr "これらの質問を今後表示しない"
+msgstr "今後これらの質問を表示しない"
 
 #: src/onboarding/start-over-menu.tsx
 msgctxt "cVuuNj"
 msgid "You can still answer them anytime in Settings › About you."
-msgstr "設定 › プロフィールから、いつでも回答できます。"
+msgstr "「設定」›「自分について」からいつでも回答できます。"
 
 #: src/onboarding/start-over-menu.tsx
 msgctxt "4prk89"
@@ -9745,7 +9802,7 @@ msgstr "この目標への回答が消去され、目標の入力からやり直
 #: src/onboarding/steps-flow.tsx
 msgctxt "9RSqMB"
 msgid "{count, plural, one {Choose at least {time} a day for your # goal.} other {Choose at least {time} a day for your # goals.}}"
-msgstr "{count, plural, other {1日あたり{time}以上を#個の目標の学習に充ててください。}}"
+msgstr "1日{time}以上を、{count, plural, other {#個の目標}}の学習時間に設定してください。"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "bv5Y_i"
@@ -9785,7 +9842,7 @@ msgstr "ほかの国"
 #: src/onboarding/steps/date-step.tsx
 msgctxt "xM69fy"
 msgid "This is the expected date until the notice confirms it."
-msgstr "要項で確定するまでは、見込みの日程です。"
+msgstr "要項で正式な日程が発表されるまでの予想日です。"
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "V5oclX"
@@ -9820,7 +9877,7 @@ msgstr "試験日はいつですか？"
 #: src/onboarding/steps/date-step.tsx
 msgctxt "xle5hd"
 msgid "Is there a date you're aiming for?"
-msgstr "目標日はありますか？"
+msgstr "目標にしている日はありますか？"
 
 #: src/onboarding/steps/date-step.tsx
 msgctxt "P7PLVj"
@@ -9835,7 +9892,7 @@ msgstr "明日以降の日付を選んでください。"
 #: src/onboarding/steps/exam-choice-step.tsx
 msgctxt "K8LmJV"
 msgid "Decide later"
-msgstr "後で決める"
+msgstr "あとで決める"
 
 #: src/onboarding/steps/exam-choice-step.tsx
 msgctxt "y_efbE"
@@ -9851,12 +9908,12 @@ msgstr "よく知っている"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "wouTdw"
 msgid "The basics"
-msgstr "基礎は知っている"
+msgstr "基礎"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "koLFLL"
 msgid "I studied it before"
-msgstr "以前に学んだことがある"
+msgstr "学んだことがある"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "pIPmbB"
@@ -9881,8 +9938,9 @@ msgstr "知っている内容はスキップします"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "47D0tB"
 msgid "Only what's new or hard"
-msgstr "知らないことや難しいことだけを学びます"
+msgstr "初めて学ぶ内容や難しい内容だけ"
 
+#. [duration] An approximate amount of time an activity takes, such as about two minutes.
 #: src/onboarding/steps/level-choices.tsx
 #: src/placement-test/use-test-facts.ts
 #: src/writing/writing-start.tsx
@@ -9946,7 +10004,7 @@ msgstr "学習計画ができました"
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "O9QcuL"
 msgid "Your plan, from what you told us"
-msgstr "回答内容をもとにした学習計画"
+msgstr "回答をもとにした学習計画"
 
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "hToC0O"
@@ -9956,7 +10014,7 @@ msgstr "公式資料を読み込んでいます"
 #: src/onboarding/steps/notice-reading.tsx
 msgctxt "vFV7b5"
 msgid "This plan follows the exam's usual structure while we finish reading its official documents. If they change your plan, you'll decide on Today."
-msgstr "公式資料の読み込みが終わるまでは、試験の通常の構成に沿った学習計画になっています。資料の内容で学習計画が変わる場合は、「今日」で変更するかどうかを決められます。"
+msgstr "公式資料の読み取りが終わるまでは、この試験の通常の構成に沿った学習計画です。資料の内容に応じて計画を変える必要があれば、「今日」画面で変更するかどうかを選べます。"
 
 #: src/onboarding/steps/placement-screens.tsx
 msgctxt "rxz4rg"
@@ -9981,7 +10039,7 @@ msgstr "あとで学習計画からテストを受けられます。"
 #: src/onboarding/steps/plan-building.tsx
 msgctxt "JoLgk1"
 msgid "See it whenever you're ready."
-msgstr "好きなタイミングで学習計画を見られます。"
+msgstr "好きなときに見られます。"
 
 #: src/onboarding/steps/plan-building.tsx
 msgctxt "WHGo-r"
@@ -9996,7 +10054,7 @@ msgstr "最後の質問"
 #: src/onboarding/steps/plan-building.tsx
 msgctxt "zCKNAZ"
 msgid "We're choosing what to learn first and fitting it into your days. A new subject can take a minute or two."
-msgstr "最初に学ぶ内容を選び、毎日の予定に合わせて調整しています。新しい科目の場合は1〜2分かかることがあります。"
+msgstr "最初に学ぶ内容を選び、毎日の予定に組み込んでいます。新しい科目の場合は1〜2分かかることがあります。"
 
 #: src/onboarding/steps/plan-building.tsx
 #: src/onboarding/steps/plan-start-notice.tsx
@@ -10017,7 +10075,7 @@ msgstr "最後の質問に答えると、学習計画が見られます。"
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "x4Kcgs"
 msgid "Your plan will be waiting when you finish."
-msgstr "レッスンが終わる頃には、学習計画ができています。"
+msgstr "レッスンが終わるころには学習計画もできています。"
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -10053,7 +10111,7 @@ msgstr "しっかり理解する"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "6SMSwM"
 msgid "Use it at work"
-msgstr "仕事に活かす"
+msgstr "仕事で使う"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "J3TL_F"
@@ -10063,7 +10121,7 @@ msgstr "新しい仕事に必要なことを学び、ポートフォリオを作
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "D05Dha"
 msgid "Change careers"
-msgstr "転職する"
+msgstr "別の分野の仕事に就く"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "rOoGXV"
@@ -10073,13 +10131,13 @@ msgstr "以前の実力を取り戻したいです"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "Aicr0G"
 msgid "Refresh what I studied"
-msgstr "以前学んだことを復習する"
+msgstr "学んだことを復習する"
 
 #. Asks what the learner hopes to get out of learning this subject.
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "u-tiM5"
 msgid "What do you want from it?"
-msgstr "学習の目的は何ですか？"
+msgstr "何のために学びたいですか？"
 
 #. Asks what the learner hopes to get out of learning this subject.
 #: src/onboarding/steps/question-steps.tsx
@@ -10105,7 +10163,7 @@ msgstr "例：医学部、750点"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "lGos3p"
 msgid "Which course and score are you aiming for?"
-msgstr "志望する学部と目標の点数は何ですか？"
+msgstr "志望する学科と目標スコアは何ですか？"
 
 #: src/onboarding/steps/question-steps.tsx
 #: src/onboarding/understood/use-understood-rows.ts
@@ -10127,12 +10185,12 @@ msgstr "例：バンドスコア7、100点"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "Y7fjZb"
 msgid "What score do you need?"
-msgstr "必要なスコアはいくつですか？"
+msgstr "必要なスコアはどのくらいですか？"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "E10uH8"
 msgid "Tell us a bit more"
-msgstr "もう少し教えてください"
+msgstr "もう少し詳しく教えてください"
 
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "22M_i9"
@@ -10142,7 +10200,7 @@ msgstr "どの試験ですか？"
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "j4_o5O"
 msgid "Why are you learning it?"
-msgstr "何のために学びますか？"
+msgstr "何のために学んでいますか？"
 
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "GJAhWB"
@@ -10184,7 +10242,7 @@ msgstr "{total, plural, other {#トピック}}"
 #: src/onboarding/steps/role-step.tsx
 msgctxt "_1P3JX"
 msgid "Where are you headed?"
-msgstr "どんな仕事に就きたいですか？"
+msgstr "どんな仕事を目指していますか？"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "mHYLmy"
@@ -10207,7 +10265,7 @@ msgstr "例：データアナリスト、看護師"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "bFPvIH"
 msgid "What you do now"
-msgstr "現在の仕事や立場"
+msgstr "今していること"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "sGZqa-"
@@ -10218,7 +10276,7 @@ msgstr "例：教師、学生"
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "8UHLr_"
 msgid "Your role"
-msgstr "職業・立場"
+msgstr "仕事での役割"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "8wmIea"
@@ -10228,12 +10286,12 @@ msgstr "例：看護師、教師"
 #: src/onboarding/steps/role-step.tsx
 msgctxt "XOYwLV"
 msgid "What you'll use it for"
-msgstr "学んだことの使い道"
+msgstr "仕事での使い道"
 
 #: src/onboarding/steps/role-step.tsx
 msgctxt "LHVFe7"
 msgid "E.g., reports, A/B tests"
-msgstr "例：レポート作成、A/Bテスト"
+msgstr "例：報告書、A/Bテスト"
 
 #: src/onboarding/steps/schedule-step.tsx
 msgctxt "ZlcS6d"
@@ -10243,7 +10301,7 @@ msgstr "試験日を変更する"
 #: src/onboarding/steps/schedule-step.tsx
 msgctxt "eGfhjz"
 msgid "Change end date"
-msgstr "終了日を変更する"
+msgstr "目標日を変更する"
 
 #: src/onboarding/steps/schedule-step.tsx
 msgctxt "_1vMUa"
@@ -10265,7 +10323,7 @@ msgstr "画面を開けませんでした"
 #: src/wait/first-lesson-row.tsx
 msgctxt "YXnM-X"
 msgid "Something went wrong on our side."
-msgstr "こちら側で問題が発生しました。"
+msgstr "Zoonk側で問題が発生しました。"
 
 #. Small label over the seven weekday marks on Reminders: the days the learner's plan has them study.
 #: src/onboarding/steps/study-week.tsx
@@ -10278,7 +10336,7 @@ msgstr "学習する曜日"
 #: src/onboarding/steps/subjects-level-step.tsx
 msgctxt "5Imb5S"
 msgid "Your plan skips their basics."
-msgstr "選んだ科目の基礎は学習計画でスキップします。"
+msgstr "学習計画では、選んだ科目の基礎をスキップします。"
 
 #: src/onboarding/steps/subjects-level-step.tsx
 msgctxt "OpYINI"
@@ -10290,11 +10348,13 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "よく理解している科目"
 
+#. [bare-year-row] An unconfirmed exam date with a bare year number.
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
 msgid "{year}, to be confirmed"
 msgstr "{year}年（未確定）"
 
+#. [formatted-date-row] An unconfirmed exam date with a formatted month and year.
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "B7kOWZ"
 msgid "{date}, to be confirmed"
@@ -10303,7 +10363,7 @@ msgstr "{date}（未確定）"
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "pXXfy-"
 msgid "This exam is held several times a year. Until you pick one, your plan uses the first."
-msgstr "この試験は年に数回実施されます。受験日を選ぶまでは、最初の日程に合わせて学習計画を立てます。"
+msgstr "この試験は年に数回実施されます。受験する回を選ぶまでは、最初の回に合わせて学習計画を組みます。"
 
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "I5Nteo"
@@ -10329,7 +10389,7 @@ msgstr "{count, plural, other {試験日}}"
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "8Km3jP"
 msgid "From its usual dates. We'll tell you when the official ones are out."
-msgstr "例年の日程から予想しています。正式な日程が発表されたらお知らせします。"
+msgstr "例年の日程をもとにしています。正式な日程が発表されたらお知らせします。"
 
 #: src/onboarding/understood/understood-material-row.ts
 msgctxt "d68iA8"
@@ -10389,7 +10449,7 @@ msgstr "内容を修正する"
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "pWjhwg"
 msgid "Looks right"
-msgstr "この内容で進める"
+msgstr "この内容で進む"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "8nmZkr"
@@ -10409,7 +10469,7 @@ msgstr "入力した内容"
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "BwHV3w"
 msgid "We'll read it again. To fix one detail, use its pencil below."
-msgstr "もう一度読み取ります。一部だけ直す場合は、下の項目の鉛筆アイコンを使ってください。"
+msgstr "もう一度読み取ります。一部だけ直す場合は、下の各項目にある鉛筆アイコンを使ってください。"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "Q47TXB"
@@ -10430,12 +10490,18 @@ msgstr "自己申告"
 #: src/onboarding/understood/use-content-country-row.ts
 msgctxt "lbfh2z"
 msgid "Exam country"
-msgstr "試験の対象国"
+msgstr "試験の国"
 
 #: src/onboarding/understood/use-schedule-row.ts
 msgctxt "0l2vvH"
 msgid "When you study"
-msgstr "学習スケジュール"
+msgstr "学習する時刻"
+
+#. [language-label] Label for the language the learner wants to study.
+#: src/onboarding/understood/use-understood-rows.ts
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "言語"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "A3FR2N"
@@ -10460,7 +10526,7 @@ msgstr "教育機関：{institution}"
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "ujaB7H"
 msgid "Where"
-msgstr "志望先"
+msgstr "志望校"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "AkCxS_"
@@ -10692,7 +10758,7 @@ msgstr "{subjects}から始まります"
 #: src/plan-diff/use-change-rows.ts
 msgctxt "GgV_JT"
 msgid "Review on {date}"
-msgstr "{date}の復習"
+msgstr "{date}に復習"
 
 #: src/plan-diff/use-change-rows.ts
 msgctxt "LcFFqV"
@@ -10734,6 +10800,7 @@ msgctxt "78R32n"
 msgid "No exam date in {month}"
 msgstr "{month}に試験の予定はありません"
 
+#. [date-button] Button that chooses the suggested exam date.
 #: src/plan/notice-day.tsx
 msgctxt "wMxWx9"
 msgid "Use {date}"
@@ -10759,13 +10826,13 @@ msgstr "すべてのレッスン"
 #: src/plan/plan-bases-choices.tsx
 msgctxt "JAb8N8"
 msgid "First lessons only"
-msgstr "最初のレッスンのみ"
+msgstr "序盤のレッスンだけ"
 
 #. Choice to study a prerequisite as one short lesson.
 #: src/plan/plan-bases-choices.tsx
 msgctxt "5EBgSS"
 msgid "One short lesson each"
-msgstr "それぞれ短いレッスンを1つ"
+msgstr "短い1レッスンずつ"
 
 #: src/plan/plan-bases-choices.tsx
 msgctxt "VKfWR3"
@@ -10781,6 +10848,12 @@ msgstr "すべての前提知識"
 msgctxt "vtSOPA"
 msgid "{name} (studied)"
 msgstr "{name}（学習済み）"
+
+#. [prerequisite-status] A prerequisite the learner has already studied.
+#: src/plan/plan-bases-choices.tsx
+msgctxt "studiedPrerequisite"
+msgid "Studied"
+msgstr "学習済み"
 
 #: src/plan/plan-bases-choices.tsx
 msgctxt "fQZLRH"
@@ -10864,9 +10937,9 @@ msgstr "{dateKind, select, month {{date}ごろ} year {{date}ごろ} other {{date
 #: src/plan/plan-date.tsx
 msgctxt "3VeTk-"
 msgid "{month} for now. Pick the day when you know it."
-msgstr "ひとまず{month}に設定しています。日にちがわかったら選んでください。"
+msgstr "ひとまず{month}にしておきます。日にちが決まったら選んでください。"
 
-#. A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”).
+#. [end-date-label] A row's label beside the date the plan ends, like “Finish  Jul 2027”: a noun for the end date, never a button that finishes something (German “Ende”, Portuguese “Término”).
 #: src/plan/plan-date.tsx
 msgctxt "planFinishRow"
 msgid "Finish"
@@ -10953,7 +11026,7 @@ msgstr "{part}のみ"
 #: src/plan/plan-focus.tsx
 msgctxt "chooseFocusSubjectsManually"
 msgid "Or choose them yourself"
-msgstr "または自分で科目を選ぶ"
+msgstr "または自分で選ぶ"
 
 #: src/plan/plan-focus.tsx
 msgctxt "JLgN5q"
@@ -10963,7 +11036,7 @@ msgstr "重点的に学ぶ科目"
 #: src/plan/plan-focus.tsx
 msgctxt "gRHXuD"
 msgid "Remove focus"
-msgstr "重点分野の設定を解除する"
+msgstr "重点科目の指定を解除する"
 
 #: src/plan/plan-focus.tsx
 msgctxt "vCf1zw"
@@ -10973,7 +11046,7 @@ msgstr "重点的に学ぶ科目"
 #: src/plan/plan-focus.tsx
 msgctxt "gUh9a6"
 msgid "The subjects you pick get more of your time."
-msgstr "選んだ科目に、より多くの学習時間を使います。"
+msgstr "選んだ科目を学ぶ時間が多くなります。"
 
 #: src/plan/plan-full-course.tsx
 #: src/today/today-falling-behind.tsx
@@ -10994,7 +11067,7 @@ msgstr "残り時間に合わせて学習計画を調整しましょう。1日�
 #: src/plan/plan-notice.tsx
 msgctxt "Z7cgdl"
 msgid "They come first on Today."
-msgstr "「今日」では、遅れているレッスンが先に表示されます。"
+msgstr "「今日」の最初に表示されます。"
 
 #: src/plan/plan-notice.tsx
 msgctxt "XVhC0H"
@@ -11023,7 +11096,7 @@ msgstr "終了日をなくす"
 #: src/plan/plan-past-date-suggestion.tsx
 msgctxt "hZ68v2"
 msgid "Keep studying, or archive this goal?"
-msgstr "学習を続けますか？それとも、この目標をアーカイブしますか？"
+msgstr "学習を続けますか、それともこの目標をアーカイブしますか？"
 
 #: src/plan/plan-past-date-suggestion.tsx
 msgctxt "PpW8Dz"
@@ -11038,12 +11111,12 @@ msgstr "{count, plural, other {あと#レッスン残っています。終了日
 #: src/plan/plan-past-date-suggestion.tsx
 msgctxt "A4AeAM"
 msgid "Find a date"
-msgstr "終了日を決める"
+msgstr "終了日を見つける"
 
 #: src/plan/plan-placement-test.tsx
 msgctxt "QZI9sA"
 msgid "Test what you know"
-msgstr "知っている内容をテストする"
+msgstr "知っていることをテストする"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "pTY-Gt"
@@ -11063,7 +11136,7 @@ msgstr "新しい学習計画を作成できませんでした"
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "qeSUI3"
 msgid "Your plan is as it was."
-msgstr "学習計画は変更されていません。"
+msgstr "学習計画は元のままです。"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"
@@ -11203,7 +11276,7 @@ msgstr "使う端末"
 #: src/plan/plan-tool-sheet.tsx
 msgctxt "FwBrsg"
 msgid "Your plan updates as soon as it's ready."
-msgstr "準備ができ次第、学習計画が更新されます。"
+msgstr "レッスンができ次第、学習計画に自動で追加されます。"
 
 #: src/plan/plan-tool-sheet.tsx
 msgctxt "g1qapO"
@@ -11213,17 +11286,17 @@ msgstr "持っていますか？"
 #: src/plan/plan-tools.tsx
 msgctxt "CFLl9U"
 msgid "You have it"
-msgstr "用意済み"
+msgstr "持っています"
 
 #: src/plan/plan-tools.tsx
 msgctxt "kNLTOj"
 msgid "Setup lesson for {device}"
-msgstr "{device}向けのセットアップレッスン"
+msgstr "{device}の準備レッスン"
 
 #: src/plan/plan-tools.tsx
 msgctxt "ih2bSo"
 msgid "Setup lesson first"
-msgstr "まずはセットアップレッスン"
+msgstr "まずは準備レッスンから"
 
 #: src/plan/plan-tools.tsx
 msgctxt "cja58y"
@@ -11235,21 +11308,22 @@ msgctxt "1F736y"
 msgid "Needed to practice"
 msgstr "練習に必要"
 
+#. [plan-label] Marks a tool or study material as optional in the learning plan.
 #: src/plan/plan-tools.tsx
 #: src/syllabus/use-extra-label.ts
 msgctxt "InWqys"
 msgid "Optional"
-msgstr "省略可能"
+msgstr "任意"
 
 #: src/plan/plan-tools.tsx
 msgctxt "-fGv0z"
 msgid "Change how you'll use {tool}"
-msgstr "{tool}の利用方法を変更する"
+msgstr "{tool}の使い方を変更する"
 
 #: src/plan/plan-tools.tsx
 msgctxt "EQmYkj"
 msgid "Choose how you'll use {tool}"
-msgstr "{tool}の利用方法を選ぶ"
+msgstr "{tool}の使い方を選ぶ"
 
 #: src/plan/plan-tools.tsx
 msgctxt "u4q1Pf"
@@ -11260,7 +11334,7 @@ msgstr "自分の端末を使った練習はありません。レッスンでは
 #: src/plan/plan-tools.tsx
 msgctxt "xMezs8"
 msgid "No tools? You can do it all with examples."
-msgstr "ツールがなくても、例題だけですべて学ぶ。"
+msgstr "ツールを使わず、例だけですべて学ぶ"
 
 #: src/plan/plan-tools.tsx
 msgctxt "r_GVXm"
@@ -11290,17 +11364,17 @@ msgstr "期限を決めず、学習計画の内容をすべて学びます。"
 #: src/plan/study-everything.tsx
 msgctxt "x7ZSzV"
 msgid "Every part of your goal, with no end date."
-msgstr "終了日を決めずに、目標の内容をすべて学びます。"
+msgstr "終了日を決めずに、目標に必要な内容をすべて学びます。"
 
 #: src/plan/use-bases-texts.ts
 msgctxt "c28kAC"
 msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · your choices · {time}"
-msgstr "{count, plural, other {#項目の前提知識}}・選択した内容・{time}"
+msgstr "{count, plural, other {前提知識#項目・選んだ学び方・{time}}}"
 
 #: src/plan/use-bases-texts.ts
 msgctxt "TnvUWN"
 msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · every lesson · {time}"
-msgstr "{count, plural, other {#項目の前提知識}}・すべてのレッスン・{time}"
+msgstr "{count, plural, other {前提知識#項目・全レッスン・{time}}}"
 
 #: src/plan/use-bases-texts.ts
 msgctxt "i9Y_He"
@@ -11315,7 +11389,7 @@ msgstr "{count, plural, other {#項目の前提知識}}・スキップ"
 #: src/plan/use-bases-texts.ts
 msgctxt "i9cQu4"
 msgid "{count, plural, one {# prerequisite} other {# prerequisites}} · first lessons only · {time}"
-msgstr "{count, plural, other {#項目の前提知識}}・最初のレッスンのみ・{time}"
+msgstr "{count, plural, other {前提知識#項目・最初の数レッスンのみ・{time}}}"
 
 #: src/plan/use-change-sentence.ts
 msgctxt "vTRlTp"
@@ -11336,7 +11410,7 @@ msgstr "変更しました。今日のレッスンも変わりました。"
 #: src/plan/use-change-sentence.ts
 msgctxt "jcVQPK"
 msgid "Done. The change starts on your next study day."
-msgstr "完了しました。変更は次の学習日から始まります。"
+msgstr "完了しました。変更は次の学習日に適用されます。"
 
 #: src/plan/use-change-sentence.ts
 msgctxt "r84WhO"
@@ -11384,7 +11458,7 @@ msgstr "{subjects}を重点的に学びますか？"
 #: src/plan/use-operation-question.ts
 msgctxt "IhILju"
 msgid "Remove your focus?"
-msgstr "重点的に学ぶ科目の指定を解除しますか？"
+msgstr "重点科目の指定をやめますか？"
 
 #: src/plan/use-operation-question.ts
 msgctxt "WL0WWw"
@@ -11445,7 +11519,7 @@ msgstr "{dateKind, select, exam {試験日を{date}に変更しますか？} goa
 #: src/plan/use-operation-question.ts
 msgctxt "2s-lg0"
 msgid "Study without an end date?"
-msgstr "終了予定日を決めずに学習しますか？"
+msgstr "終了日なしで学習しますか？"
 
 #: src/plan/use-operation-question.ts
 msgctxt "oACP53"
@@ -11495,7 +11569,7 @@ msgstr "{activities}をレッスンに戻しますか？"
 #: src/plan/use-operation-question.ts
 msgctxt "JcSj1Q"
 msgid "Change your prerequisites?"
-msgstr "前提知識の学び方を変更しますか？"
+msgstr "前提知識の学習量を変更しますか？"
 
 #: src/plan/use-operation-question.ts
 msgctxt "Rbgsrw"
@@ -11537,7 +11611,7 @@ msgstr "これからは、よりやさしいレッスンになります。"
 #: src/plan/use-operation-statement.ts
 msgctxt "z8OoV5"
 msgid "Lessons at the usual difficulty from now on."
-msgstr "これからのレッスンは通常の難易度になります。"
+msgstr "これからは通常の難易度のレッスンに戻ります。"
 
 #. In the "notice" form the document is the exam's public notice (Brazil's "edital"); otherwise it is an official guide.
 #: src/plan/use-operation-statement.ts
@@ -11553,17 +11627,17 @@ msgstr "{count, plural, other {{topics}が学習計画に加わります。}}"
 #: src/plan/use-operation-statement.ts
 msgctxt "rl5o-A"
 msgid "Your focus: {subjects}."
-msgstr "重点的に学ぶのは{subjects}です。"
+msgstr "{subjects}を重点的に学習します。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "eEjhoj"
 msgid "Your plan has no focus."
-msgstr "学習計画に重点分野は設定されていません。"
+msgstr "学習計画に重点科目はありません。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "izZeA3"
 msgid "Less time for {subjects}."
-msgstr "{subjects}の学習時間を減らします。"
+msgstr "{subjects}の学習時間が減ります。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "WfEaF5"
@@ -11593,7 +11667,7 @@ msgstr "{count, plural, other {#項目はすべてのレッスンを学習}}"
 #: src/plan/use-operation-statement.ts
 msgctxt "LC1sYj"
 msgid "{count, plural, one {# with the first lessons only} other {# with the first lessons only}}"
-msgstr "{count, plural, other {#項目は最初のレッスンのみ学習}}"
+msgstr "{count, plural, other {#項目は最初の数レッスンだけ学習}}"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "32u5L7"
@@ -11615,7 +11689,7 @@ msgstr "前提知識：{parts}。"
 #: src/plan/use-operation-statement.ts
 msgctxt "8KCSND"
 msgid "You now study {time} a day."
-msgstr "1日の学習時間が{time}になります。"
+msgstr "1日の学習時間を{time}に変更しました。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "gGz2WP"
@@ -11630,12 +11704,12 @@ msgstr "{days}は1日{time}学習します。"
 #: src/plan/use-operation-statement.ts
 msgctxt "nybPwt"
 msgid "A lighter week from {date}, at half the time."
-msgstr "{date}からの1週間は、学習時間を半分にします。"
+msgstr "{date}からの1週間は、学習時間が半分になります。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "acLp-D"
 msgid "This week's challenge moved to {date}."
-msgstr "今週のチャレンジは{date}に変わります。"
+msgstr "今週のチャレンジは{date}に変更されました。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "EYPoni"
@@ -11660,7 +11734,7 @@ msgstr "学習計画は試験日までです。"
 #: src/plan/use-operation-statement.ts
 msgctxt "0qr5y7"
 msgid "Your lessons no longer have {activities}."
-msgstr "レッスンに{activities}が含まれなくなります。"
+msgstr "レッスンに{activities}は含まれなくなりました。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "SHExgI"
@@ -11670,12 +11744,12 @@ msgstr "{activities}がレッスンに戻ります。"
 #: src/plan/use-operation-statement.ts
 msgctxt "izrQV6"
 msgid "More practice from now on."
-msgstr "これからは練習を増やします。"
+msgstr "これからは練習が多めになります。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "Uk3JNb"
 msgid "More explanation from now on."
-msgstr "これからは解説を増やします。"
+msgstr "これからは解説が多めになります。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "0Ar6uy"
@@ -11695,12 +11769,12 @@ msgstr "学習計画では、リーディング、リスニング、ライティ
 #: src/plan/use-operation-statement.ts
 msgctxt "IQ6KGj"
 msgid "Lessons added to your plan."
-msgstr "学習計画にレッスンを追加しました。"
+msgstr "学習計画にレッスンが追加されます。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "zC0937"
 msgid "Your phase dates moved."
-msgstr "各フェーズの日程を変更しました。"
+msgstr "各フェーズの終了日が変わりました。"
 
 #: src/plan/use-operation-statement.ts
 msgctxt "ydxIUz"
@@ -11720,7 +11794,7 @@ msgstr "{group}：{subject}。"
 #: src/plan/use-phase-dates-sentence.ts
 msgctxt "5B12nE"
 msgid "Move your phase dates later?"
-msgstr "各フェーズの終了日を延ばしますか？"
+msgstr "各フェーズの終了日を遅らせますか？"
 
 #: src/plan/use-phase-dates-sentence.ts
 msgctxt "hMsz2_"
@@ -11730,7 +11804,7 @@ msgstr "各フェーズのレッスンを終える時間が取れます。"
 #: src/plan/use-phase-dates-sentence.ts
 msgctxt "dpv6iX"
 msgid "{days, plural, one {Move the end of {phase} # day later?} other {Move the end of {phase} # days later?}}"
-msgstr "{days, plural, other {{phase}の終了日を#日延ばしますか？}}"
+msgstr "{phase}の終了日を{days, plural, other {#日}}遅らせますか？"
 
 #: src/plan/use-phase-dates-sentence.ts
 msgctxt "HGzql1"
@@ -11772,10 +11846,11 @@ msgctxt "planPhases.PFt14a"
 msgid "Fill the gaps"
 msgstr "知識の穴を埋める"
 
+#. [noun] Names the practice phase of the plan.
 #: src/plan/use-phase-name.ts
 msgctxt "planPhases.KV-O0y"
 msgid "Practice"
-msgstr "演習"
+msgstr "練習"
 
 #: src/plan/use-phase-name.ts
 msgctxt "planPhases.QyaAtA"
@@ -11810,7 +11885,7 @@ msgstr "リンクをコピーしました"
 #: src/plan/use-short-list.ts
 msgctxt "WeWUAR"
 msgid "{names} and {count, number} more"
-msgstr "{names}、ほか{count, number}レッスン"
+msgstr "{names}、ほか{count, number}語"
 
 #: src/plan/use-short-plan.ts
 msgctxt "s9_mXG"
@@ -11892,9 +11967,9 @@ msgstr "休んだ日数を補うため、学習計画を調整しました。"
 #: src/plan/use-system-change-sentence.ts
 msgctxt "gU3R5_"
 msgid "Your plan changed to match the time your lessons take."
-msgstr "レッスンにかかる時間に合わせて、学習計画を変更しました。"
+msgstr "レッスンにかかる時間に合わせて、学習計画を調整しました。"
 
-#. One day's plan change: {skipped} says the lessons it skipped, {back} the topics that came back.
+#. [joined-parts] One day's plan change: {skipped} says the lessons it skipped, {back} the topics that came back.
 #: src/plan/use-system-change-sentence.ts
 msgctxt "uMtUNQ"
 msgid "{skipped} {back}"
@@ -11955,12 +12030,12 @@ msgstr "変更内容を見る"
 #: src/plan/use-tool-sentence.ts
 msgctxt "MYXHu2"
 msgid "A lesson to set up {tools} on {device} comes before you need it."
-msgstr "{tools}を{device}で使う準備は、使い始める前のレッスンで行います。"
+msgstr "{tools}を{device}で使う準備のレッスンが、必要になる前に組まれています。"
 
 #: src/plan/use-tool-sentence.ts
 msgctxt "mO_dm5"
 msgid "You have {tools}, so there's nothing to set up."
-msgstr "{tools}はすでにあるので、設定は不要です。"
+msgstr "すでに{tools}があるので、準備は不要です。"
 
 #: src/plan/use-tool-sentence.ts
 msgctxt "YDyhWr"
@@ -11975,7 +12050,7 @@ msgstr "隔週"
 #: src/plan/written-cadence.tsx
 msgctxt "txpgZ5"
 msgid "Only the final weeks"
-msgstr "試験前の数週間のみ"
+msgstr "最後の数週間だけ"
 
 #: src/plan/written-cadence.tsx
 msgctxt "g7bjQR"
@@ -11985,17 +12060,17 @@ msgstr "毎週"
 #: src/plan/written-cadence.tsx
 msgctxt "XN8aC-"
 msgid "Writing practice every other week from now on."
-msgstr "今後は隔週で書く練習をします。"
+msgstr "今後は2週間に1回、ライティングの練習をします。"
 
 #: src/plan/written-cadence.tsx
 msgctxt "NCZM_0"
 msgid "Writing practice only in the final weeks from now on."
-msgstr "今後は試験前の数週間だけ書く練習をします。"
+msgstr "今後は最後の数週間だけライティングの練習をします。"
 
 #: src/plan/written-cadence.tsx
 msgctxt "nik_-i"
 msgid "Writing practice every week from now on."
-msgstr "今後は毎週、書く練習をします。"
+msgstr "今後は毎週ライティングの練習をします。"
 
 #: src/plan/written-cadence.tsx
 msgctxt "u6mbz4"
@@ -12020,7 +12095,7 @@ msgstr "利用データを共有する"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "BV0cQk"
 msgid "Your day"
-msgstr "今日の学習"
+msgstr "普段の生活"
 
 #. A group of questions about the learner's hobbies and interests.
 #: src/profile-questions/about-you-names.tsx
@@ -12082,7 +12157,7 @@ msgstr "健康状態・障がい"
 #: src/profile-questions/about-you-names.tsx
 msgctxt "hguHsn"
 msgid "What helps you learn"
-msgstr "学びやすくなるサポート"
+msgstr "学習の助けになること"
 
 #. Which grammatical forms (feminine, masculine or neutral wording) the app uses for words about the learner.
 #: src/profile-questions/about-you-names.tsx
@@ -12144,7 +12219,7 @@ msgstr "例：Star Trek、Formula 1"
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "YRYwsW"
 msgid "Favorite artists or podcasts (optional)"
-msgstr "好きなアーティスト・ポッドキャスト（任意）"
+msgstr "好きなアーティストやポッドキャスト（任意）"
 
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "X5qfRF"
@@ -12221,7 +12296,7 @@ msgstr "例：ジャーナリズム"
 #: src/profile-questions/profile-chips.tsx
 msgctxt "VKAcMO"
 msgid "Remove {tool}"
-msgstr "{tool}を削除"
+msgstr "{tool}を取り除く"
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "XnRQI7"
@@ -12272,12 +12347,12 @@ msgstr "どんなことをするのが好きですか？"
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "tbsHp9"
 msgid "Do any of these apply to you?"
-msgstr "当てはまるものはありますか？"
+msgstr "次のうち、当てはまるものはありますか？"
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "W7cEaa"
 msgid "What helps you learn?"
-msgstr "どんな工夫があると学びやすいですか？"
+msgstr "どんなことがあると学びやすいですか？"
 
 #. Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as 'you're right'. Not a question about pronouns or identity. Translate as a natural, friendly question.
 #: src/profile-questions/profile-question-copy.ts
@@ -12304,12 +12379,12 @@ msgstr "任意です。選んだ内容に合わせてレッスンが変わりま
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "zJoq3-"
 msgid "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings."
-msgstr "任意です。選んだ内容に合わせて、学習内容を調整します。設定からいつでも削除できます。"
+msgstr "任意です。選んだ項目をもとに、学びやすいように内容を調整します。設定でいつでも削除できます。"
 
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "FfWAhT"
 msgid "Pick anything that helps."
-msgstr "役立ちそうなものを選んでください。"
+msgstr "学びやすくなるものを自由に選んでください。"
 
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "_UlXsX"
@@ -12324,7 +12399,7 @@ msgstr "ほかに役立つこと"
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "tYICNi"
 msgid "What helps you, in your words (optional)"
-msgstr "学びやすくなる工夫を自分の言葉で（任意）"
+msgstr "学びやすくなることを自分の言葉で（任意）"
 
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "dcwrhI"
@@ -12339,7 +12414,7 @@ msgstr "この内容を覚えておきます。いつでも削除できます。
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "mM7GRS"
 msgid "We'll remember this. You can delete it anytime in Settings."
-msgstr "この内容を覚えておきます。設定からいつでも削除できます。"
+msgstr "この内容を覚えておきます。設定でいつでも削除できます。"
 
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "opT2q1"
@@ -12465,7 +12540,7 @@ msgstr "テストを始める"
 #: src/questions/test-out-preparing.tsx
 msgctxt "gb32bG"
 msgid "We're writing a few questions on this chapter. The test opens here when they're ready."
-msgstr "この章の内容から問題をいくつか作成しています。準備ができると、ここにテストが表示されます。"
+msgstr "この章の問題をいくつか作成しています。準備ができたら、ここでテストを受けられます。"
 
 #: src/questions/test-out-run.tsx
 msgctxt "1ovpGI"
@@ -12501,7 +12576,7 @@ msgstr "正しい"
 #: src/questions/use-true-false-labels.ts
 msgctxt "rxqs5U"
 msgid "False"
-msgstr "間違っている"
+msgstr "誤り"
 
 #: src/reminders/reminder-offer.tsx
 msgctxt "zSzHqS"
@@ -12565,7 +12640,7 @@ msgstr "資料をアップロードする"
 #: src/research/upload-request-card.tsx
 msgctxt "1RCaK0"
 msgid "Your teacher's test isn't published anywhere. Upload the slides, notes or list of topics so your plan follows your class."
-msgstr "先生が作るテストは公開されていません。授業に合った学習計画にするために、スライドやノート、トピックの一覧をアップロードしてください。"
+msgstr "先生が作るテストは公開されていません。授業に沿った学習計画を作れるように、スライドやノート、トピックの一覧をアップロードしてください。"
 
 #: src/research/upload-request-card.tsx
 msgctxt "iIEOCK"
@@ -12615,7 +12690,7 @@ msgstr "{document, select, notice {公式の要項が見つかりませんでし
 #: src/research/upload-request-card.tsx
 msgctxt "osDDWB"
 msgid "Thanks. We're reading it now, and your plan will update in a few minutes."
-msgstr "ありがとうございます。今、資料を読み込んでいます。数分で学習計画が更新されます。"
+msgstr "ありがとうございます。資料の内容を確認しています。数分後に学習計画が更新されます。"
 
 #: src/research/upload-request-card.tsx
 msgctxt "n1aLEA"
@@ -12705,13 +12780,13 @@ msgctxt "WIPDp7"
 msgid "vector {base}"
 msgstr "ベクトル{base}"
 
-#. Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.
+#. [lesson-bookmark] Read aloud for the bookmark on a saved lesson's row, which removes it: says the lesson {title} is saved.
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "lessonSavedTitle"
 msgid "Saved {title}"
 msgstr "「{title}」は保存済み"
 
-#. Says the lesson is saved to do again later: the bookmark's state.
+#. [item-status] Says the lesson is saved to do again later: the bookmark's state.
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "lessonSaved"
 msgid "Saved"
@@ -12745,7 +12820,7 @@ msgstr "このレッスンを保存できませんでした。もう一度お試
 #: src/today/today-action.tsx
 msgctxt "yQ15dh"
 msgid "We couldn't open the next step. Try again."
-msgstr "次のステップを開けませんでした。もう一度お試しください。"
+msgstr "次のステップに進めませんでした。もう一度試してください。"
 
 #: src/session/action-failed.tsx
 msgctxt "8i8j-M"
@@ -12806,7 +12881,7 @@ msgctxt "4Wktrz"
 msgid "Your lesson is ready"
 msgstr "レッスンの準備ができました"
 
-#. {title} is the name of one of the day's challenges, such as "The Trickster", never a course.
+#. [challenge-button] {title} is the name of one of the day's challenges, such as "The Trickster", never a course.
 #: src/session/next-stop-wait.tsx
 msgctxt "RBw4AC"
 msgid "Start {title}"
@@ -12848,11 +12923,13 @@ msgctxt "nFVuBO"
 msgid "Chart"
 msgstr "図表"
 
+#. [question-material] Label for the map that accompanies a question.
 #: src/session/question-block/block-aside.tsx
 msgctxt "zuqMfZ"
 msgid "Map"
 msgstr "マップ"
 
+#. [reading-passage] Label for the passage that accompanies a question.
 #: src/session/question-block/block-aside.tsx
 msgctxt "aA8bDw"
 msgid "Text"
@@ -12891,7 +12968,7 @@ msgstr "すでに知っていることを確かめています"
 #: src/session/question-block/placement-note.tsx
 msgctxt "0z8Wa1"
 msgid "Not today"
-msgstr "今日はスキップする"
+msgstr "今日はスキップ"
 
 #: src/session/question-block/question-block-header.tsx
 msgctxt "2vhowQ"
@@ -12916,12 +12993,12 @@ msgstr "自分の手順"
 #: src/session/question-block/quoted-source.tsx
 msgctxt "cLxgIi"
 msgid "Past exam question · {source}"
-msgstr "過去問 · {source}"
+msgstr "過去問・{source}"
 
 #: src/session/question-block/swipe-score.tsx
 msgctxt "jgqLSK"
 msgid "{count, plural, =0 {# right} one {# right} other {# right}}"
-msgstr "{count, plural, =0 {正解は#問} other {#問正解}}"
+msgstr "{count, plural, =0 {#問正解} other {#問正解}}"
 
 #: src/session/question-block/swipe-score.tsx
 msgctxt "ASTLn9"
@@ -12931,12 +13008,12 @@ msgstr "{count, plural, =0 {不正解は#問} other {#問不正解}}"
 #: src/session/question-block/swipe-score.tsx
 msgctxt "HLAWU9"
 msgid "net {net}"
-msgstr "差し引き {net}"
+msgstr "差し引き{net}"
 
 #: src/session/question-block/swipe-score.tsx
 msgctxt "ICrWm9"
 msgid "A wrong answer cancels a right one. Not sure? Leave it blank."
-msgstr "1問間違えると、正解1問分が差し引かれます。自信がないときは、空欄のままにしてください。"
+msgstr "1問間違えると、正解1問分が差し引かれます。自信がないときは空欄にしておきましょう。"
 
 #: src/session/review-intro.tsx
 msgctxt "6UUFQv"
@@ -12998,10 +13075,11 @@ msgctxt "_Jliky"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}} · more as you go"
 msgstr "{completed, plural, =0 {# / {total} 完了} other {# / {total} 完了}} · 進めるとレッスンが追加されます"
 
+#. [session-progress] Number of completed steps out of the total for today’s study session.
 #: src/session/session-header.tsx
 msgctxt "Qv3p-N"
 msgid "{completed, plural, =0 {# of {total} done} one {# of {total} done} other {# of {total} done}}"
-msgstr "{completed, plural, =0 {# / {total} 完了} other {# / {total} 完了}}"
+msgstr "{completed, plural, =0 {#件完了（全{total}件）} other {#件完了（全{total}件）}}"
 
 #. The study time left today, such as “25 min left”: {time} is always a duration, drawn large wherever your language puts it.
 #: src/session/session-queue.tsx
@@ -13024,7 +13102,7 @@ msgstr "コース修了！"
 #: src/session/story/story-done.tsx
 msgctxt "XHHt5U"
 msgid "You already knew this"
-msgstr "もともと知っていた内容でした"
+msgstr "もともと知っていました"
 
 #: src/session/story/story-done.tsx
 msgctxt "_DUim9"
@@ -13147,12 +13225,24 @@ msgstr "今日はこのライティングをスキップ"
 #: src/session/study-block-skip-menu.tsx
 msgctxt "yqUuSv"
 msgid "Put back today"
-msgstr "今日の計画に戻す"
+msgstr "今日の予定に戻す"
+
+#. [readiness-summary] The learner’s readiness for the exam in the session summary.
+#: src/session/summary/day-screens.tsx
+msgctxt "Kus9gk"
+msgid "Preparation"
+msgstr "準備状況"
 
 #: src/session/summary/day-screens.tsx
 msgctxt "sIMS7i"
 msgid "Progress"
 msgstr "進み具合"
+
+#. [duration-caption] Under a duration such as "14 min": how long the learner studied today.
+#: src/session/summary/day-screens.tsx
+msgctxt "F8phHs"
+msgid "studied"
+msgstr "学習済み"
 
 #: src/session/summary/day-screens.tsx
 #: src/today/today-heading.tsx
@@ -13160,7 +13250,7 @@ msgctxt "zVkOWC"
 msgid "Done for today"
 msgstr "今日の学習は完了"
 
-#. After an up arrow, under the goal's progress: how many percentage points today added.
+#. [progress-gain] After an up arrow, under the goal's progress: how many percentage points today added.
 #: src/session/summary/day-screens.tsx
 msgctxt "blgaPT"
 msgid "{points} today"
@@ -13169,7 +13259,7 @@ msgstr "今日の増加：{points}"
 #: src/session/summary/day-stopped.tsx
 msgctxt "YwxEGP"
 msgid "Done for now"
-msgstr "ひとまず終了"
+msgstr "今日はここまで"
 
 #: src/session/summary/summary-actions.tsx
 msgctxt "0gmQJH"
@@ -13254,13 +13344,13 @@ msgctxt "kjsfD5"
 msgid "Practice: {subject}"
 msgstr "練習：{subject}"
 
-#. One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2".
+#. [block-label] One of the day's practice blocks, numbered in the order the day lists them, like "Practice 2".
 #: src/session/use-block-copy.ts
 msgctxt "5-NTPa"
 msgid "Practice {number, number}"
 msgstr "練習{number, number}"
 
-#. A block of the day's practice questions, when it's the day's only one
+#. [noun] A block of the day's practice questions, when it's the day's only one
 #: src/session/use-block-copy.ts
 msgctxt "practiceBlock.KV-O0y"
 msgid "Practice"
@@ -13274,7 +13364,7 @@ msgstr "{count, plural, other {特に苦手な内容から#問}}"
 #: src/session/use-block-copy.ts
 msgctxt "JIVhM1"
 msgid "{count, plural, one {# question} other {# questions}} · {titles}"
-msgstr "{count, plural, other {#問}} · {titles}"
+msgstr "{count, plural, other {#問}}・{titles}"
 
 #: src/session/use-block-copy.ts
 msgctxt "BeE-47"
@@ -13291,11 +13381,13 @@ msgctxt "stepKinds.PJivSX"
 msgid "Lesson"
 msgstr "レッスン"
 
+#. [noun] Title or type label for a review activity.
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.R-J5ox"
 msgid "Review"
 msgstr "復習"
 
+#. [noun] Names the practice kind of study step.
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.KV-O0y"
 msgid "Practice"
@@ -13331,6 +13423,7 @@ msgctxt "stepKinds.Z9Sg5E"
 msgid "Mind maps"
 msgstr "マインドマップ"
 
+#. [noun] Names a review activity.
 #: src/session/use-review-title.ts
 #: src/today/today-weekly.tsx
 msgctxt "R-J5ox"
@@ -13357,7 +13450,7 @@ msgstr "無料アカウントで始められます"
 #: src/shell/goal-menu-row.tsx
 msgctxt "goalSwitcher.zbkRbA"
 msgid "Ready to start"
-msgstr "開始できます"
+msgstr "すぐに始められます"
 
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.aefUZL"
@@ -13369,6 +13462,7 @@ msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
 msgstr "完了"
 
+#. [goal-tag] Status beside a paused goal in the goal picker.
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.C2iTEH"
 msgid "Paused"
@@ -13479,7 +13573,7 @@ msgstr "停止"
 #: src/speech/record-button.tsx
 msgctxt "7Y6Yvq"
 msgid "Record"
-msgstr "録音"
+msgstr "録音する"
 
 #. Shown the moment the microphone is on: an instruction to start talking now, not a button.
 #: src/speech/record-cue.tsx
@@ -13623,7 +13717,13 @@ msgstr "問題数・{exam}"
 #: src/syllabus/subject-aside.tsx
 msgctxt "_7RyZo"
 msgid "Next date"
-msgstr "次回の学習日"
+msgstr "次の学習日"
+
+#. [lesson-count-label] Labels how many lessons the learner skipped by testing out.
+#: src/syllabus/subject-aside.tsx
+msgctxt "skippedLessonsLabel"
+msgid "Skipped"
+msgstr "スキップ"
 
 #: src/syllabus/subject-aside.tsx
 #: src/syllabus/subject-written-standing.tsx
@@ -13662,7 +13762,7 @@ msgstr "扱う内容"
 #: src/syllabus/subject-more.tsx
 msgctxt "eNbJHf"
 msgid "{count, plural, one {# topic} other {# topics}}"
-msgstr "{count, plural, other {#個のトピック}}"
+msgstr "{count, plural, other {#トピック}}"
 
 #: src/syllabus/subject-matrix.tsx
 msgctxt "f1GnB3"
@@ -13733,7 +13833,7 @@ msgstr "この科目はまだ学習計画に入っていません。"
 #: src/syllabus/subject-readouts.tsx
 msgctxt "1mxf2N"
 msgid "{correct, number} of {answered, number} right"
-msgstr "{correct, number} / {answered, number}問正解"
+msgstr "{correct, number}問正解（全{answered, number}問）"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "BZdkSg"
@@ -13788,9 +13888,9 @@ msgstr "、学習予定"
 #: src/syllabus/subject-topics.tsx
 msgctxt "sUFAfD"
 msgid "{total, plural, one {{done, number} of # topic studied} other {{done, number} of # topics studied}}"
-msgstr "{total, plural, other {{done, number} / #トピックを学習済み}}"
+msgstr "{total, plural, other {{done, number}トピックを学習済み（全#トピック）}}"
 
-#. The number of questions in an exam's written test.
+#. [assessment-count] The number of questions in an exam's written test.
 #: src/syllabus/subject-write-bar.tsx
 msgctxt "writtenTestQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
@@ -13799,7 +13899,7 @@ msgstr "{count, plural, other {#問}}"
 #: src/syllabus/subject-written-score.tsx
 msgctxt "Ycseyb"
 msgid "{count, plural, one {last answer} other {last # answers}}"
-msgstr "{count, plural, =1 {直近の解答} other {直近の#件の解答}}"
+msgstr "{count, plural, =1 {最後の回答} other {最後の#件の回答}}"
 
 #: src/syllabus/subject-written-score.tsx
 #: src/writing/writing-points-header.tsx
@@ -13853,7 +13953,7 @@ msgstr "評価基準{total}項目のうち{complete}項目を達成"
 #: src/syllabus/subject-written-score.tsx
 msgctxt "a0Vmlb"
 msgid "{count, plural, one {# version} other {# versions}}"
-msgstr "{count, plural, other {#件}}"
+msgstr "{count, plural, other {#回分}}"
 
 #: src/syllabus/subject-written-score.tsx
 msgctxt "5m07cc"
@@ -13916,7 +14016,7 @@ msgstr "学習計画に含まれていません・この科目を外しました
 #: src/syllabus/topic-note.tsx
 msgctxt "VPnXIm"
 msgid "Skipped · you already know it"
-msgstr "スキップ済み・もともと知っていた内容"
+msgstr "スキップ・もともと知っていた内容"
 
 #: src/syllabus/topic-note.tsx
 msgctxt "Wz9Y3H"
@@ -13934,7 +14034,7 @@ msgctxt "drQU7C"
 msgid "Not in your plan · other topics come first"
 msgstr "学習計画に含まれていません・ほかのトピックが優先されます"
 
-#. On a topic's row in the plan: its lessons aren't ready yet.
+#. [topic-status] On a topic's row in the plan: its lessons aren't ready yet.
 #: src/syllabus/topic-note.tsx
 msgctxt "topicNotReady"
 msgid "Not ready yet"
@@ -13997,13 +14097,14 @@ msgstr "、無料レッスンが戻るまでロック中"
 #: src/today/today-change-notice.tsx
 msgctxt "ZoDO4s"
 msgid "What changed"
-msgstr "変更内容"
+msgstr "変更点"
 
 #: src/today/today-coming-lessons.tsx
 msgctxt "FAEHQ7"
 msgid "Your next lessons"
 msgstr "次のレッスン"
 
+#. [upcoming-lessons] Status while upcoming lessons are still being prepared.
 #: src/today/today-coming-lessons.tsx
 #: src/today/today-segment-popover.tsx
 #: src/topic-outline/use-far-topic-line.ts
@@ -14011,10 +14112,11 @@ msgctxt "5CkyMG"
 msgid "Not ready yet"
 msgstr "まだ準備ができていません"
 
+#. [session-progress] Number of completed steps out of the total for today’s study session.
 #: src/today/today-day-progress.tsx
 msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
-msgstr "{done, plural, =0 {#件完了、残り{total, number}件} other {#件完了（全{total, number}件）}}"
+msgstr "{done, plural, =0 {#件完了（全{total, number}件）} other {#件完了（全{total, number}件）}}"
 
 #: src/today/today-day-progress.tsx
 #: src/today/today-week-day.tsx
@@ -14050,7 +14152,7 @@ msgstr "学習計画を完了しました。"
 #: src/today/today-day-status.tsx
 msgctxt "brhjJ2"
 msgid "You're all caught up."
-msgstr "予定のところまで学習が終わりました。"
+msgstr "ここまでのレッスンはすべて終わっています。"
 
 #: src/today/today-earlier-lessons.tsx
 msgctxt "JMtLiG"
@@ -14075,7 +14177,7 @@ msgstr "結果を入力する"
 #: src/today/today-exam-moment.tsx
 msgctxt "0LZY2s"
 msgid "See your exam"
-msgstr "試験を確認する"
+msgstr "試験を見る"
 
 #: src/today/today-exam-moment.tsx
 msgctxt "9HjIgh"
@@ -14120,6 +14222,7 @@ msgctxt "44Z30Y"
 msgid "Noted. You can take the test from your plan."
 msgstr "わかりました。テストは学習計画から受けられます。"
 
+#. [fold-row] Counts additional lessons already in today's list that are hidden until the row is expanded.
 #: src/today/today-fold-row.tsx
 msgctxt "AHBKOX"
 msgid "{count, plural, one {# more lesson} other {# more lessons}}"
@@ -14134,12 +14237,12 @@ msgstr "残り時間に合わせて学習計画を調整しましょう。"
 #: src/today/today-heading.tsx
 msgctxt "v5e5kt"
 msgid "Adjust your plan"
-msgstr "学習計画の調整"
+msgstr "学習計画を調整する"
 
 #: src/today/today-heading.tsx
 msgctxt "jgcSVI"
 msgid "{exam} in {days, plural, one {~# day} other {~# days}}"
-msgstr "{exam}まであと{days, plural, other {約#日}}"
+msgstr "{days, plural, other {{exam}まであと約#日}}"
 
 #: src/today/today-heading.tsx
 msgctxt "Viq1rs"
@@ -14175,7 +14278,7 @@ msgstr "見送る"
 #: src/today/today-insight.tsx
 msgctxt "xNg7nj"
 msgid "Keep it"
-msgstr "このままにする"
+msgstr "そのままにする"
 
 #: src/today/today-insight.tsx
 #: src/today/today-notice-followed.tsx
@@ -14227,7 +14330,7 @@ msgstr "{document, select, notice {学習計画が公式要項に沿った内容
 #: src/today/today-plan-change.tsx
 msgctxt "BxNBZP"
 msgid "Keep mine"
-msgstr "今のままにする"
+msgstr "今の計画のままにする"
 
 #: src/today/today-practice.tsx
 msgctxt "8Ax9BM"
@@ -14288,13 +14391,14 @@ msgstr "忘れる前に、学んだことを復習します。"
 #: src/today/today-segment-popover.tsx
 msgctxt "G-gCWb"
 msgid "{answered, number} of {count, plural, one {# question} other {# questions}}"
-msgstr "{answered, number}問に回答済み（{count, plural, other {全#問}}）"
+msgstr "{count, plural, other {#問中{answered, number}問}}"
 
 #: src/today/today-segment-popover.tsx
 msgctxt "ZR3dAX"
 msgid "Locked until more free lessons come back"
 msgstr "無料レッスンが戻るまでロック中"
 
+#. [session-step-count] Number of steps the learner has completed in today’s session.
 #: src/today/today-session-card.tsx
 msgctxt "RrxniK"
 msgid "{count, plural, one {# done} other {# done}}"
@@ -14314,7 +14418,7 @@ msgstr "今日のまとめ"
 #: src/today/today-status-rows.tsx
 msgctxt "0gBkBl"
 msgid "Missions done"
-msgstr "ミッション達成"
+msgstr "ミッション完了"
 
 #: src/today/today-status-rows.tsx
 msgctxt "6Fd8_d"
@@ -14339,7 +14443,7 @@ msgstr "答える"
 #: src/today/today-suggested-goal.tsx
 msgctxt "Ie2Ije"
 msgid "Build a plan in 1 minute."
-msgstr "1分で学習計画を作れます。"
+msgstr "1分で学習計画が作れます。"
 
 #. Read after a writing block's title on Today when the learner has a draft saved, as in “Write the 30-line question, draft saved”.
 #: src/today/today-title-marks.tsx
@@ -14362,7 +14466,7 @@ msgstr "追加分"
 #: src/today/today-up-next.tsx
 msgctxt "oAkgEE"
 msgid "Up next in your plan"
-msgstr "学習計画の次の予定"
+msgstr "学習計画の次のレッスン"
 
 #: src/today/today-week-day.tsx
 msgctxt "v_Mk8I"
@@ -14392,7 +14496,7 @@ msgstr "学習なし"
 #: src/today/today-weekly.tsx
 msgctxt "bJtf06"
 msgid "review"
-msgstr "復習"
+msgstr "総復習"
 
 #: src/today/today-weekly.tsx
 msgctxt "VNs9hR"
@@ -14495,7 +14599,7 @@ msgstr "最初のレッスン"
 #: src/wait/first-lesson-row.tsx
 msgctxt "zbkRbA"
 msgid "Ready to start"
-msgstr "開始できます"
+msgstr "すぐに始められます"
 
 #: src/wait/lesson-wait-status.tsx
 msgctxt "uaZ--2"
@@ -14511,7 +14615,7 @@ msgstr "待ち時間にクイズ"
 #: src/wait/wait-quiz.tsx
 msgctxt "LroSLM"
 msgid "Just for fun. Your answers don't count."
-msgstr "気軽に楽しめるクイズです。回答は評価に影響しません。"
+msgstr "気軽にどうぞ。答えは成績に影響しません。"
 
 #. The quiz is a short side game of questions shown while the learner waits for their course. Use the same word for it in every string about it.
 #: src/wait/wait-screen.tsx
@@ -14533,12 +14637,12 @@ msgstr "今回はここまでです。"
 #: src/wait/wait-screen.tsx
 msgctxt "e4FgxF"
 msgid "Next guess"
-msgstr "次も予想する"
+msgstr "次の予想"
 
 #: src/wait/wait-status.tsx
 msgctxt "YgBrpA"
 msgid "Your first lesson is ready"
-msgstr "最初のレッスンができました"
+msgstr "最初のレッスンの準備ができました"
 
 #: src/wait/wait-status.tsx
 msgctxt "FZtFoB"
@@ -14548,7 +14652,7 @@ msgstr "最初のレッスンを作成しています：<lesson>{title}</lesson>
 #: src/week/logbook-sections.tsx
 msgctxt "H2q9r9"
 msgid "{count, plural, =0 {# days studied} one {# day studied} other {# days studied}}"
-msgstr "{count, plural, =0 {#日間学習しました} other {#日間学習しました}}"
+msgstr "{count, plural, =0 {#日学習} other {#日学習}}"
 
 #: src/week/logbook-sections.tsx
 msgctxt "E0UW5r"
@@ -14585,13 +14689,13 @@ msgctxt "Cm3HO1"
 msgid "Every week starts fresh."
 msgstr "毎週が新しいスタートです。"
 
-#. Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
+#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
 #: src/week/logbook-sections.tsx
 msgctxt "oXgNDY"
 msgid "{time} more"
 msgstr "{time}増"
 
-#. Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
+#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
 #: src/week/logbook-sections.tsx
 msgctxt "_DUZki"
 msgid "{count, number} more"
@@ -14633,7 +14737,7 @@ msgstr "{topic}・{from}から{to}へ"
 #: src/writing/points-readout.tsx
 msgctxt "1OFkqD"
 msgid "<big>{score}</big> of {max}"
-msgstr "<big>{score}</big>／{max}点"
+msgstr "<big>{score}</big>/{max}"
 
 #. Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.
 #: src/writing/writing-choice.tsx
@@ -14692,7 +14796,7 @@ msgstr "採点基準と配点は試験要項に記載されています。解答
 #: src/writing/writing-criteria.tsx
 msgctxt "LLXwbj"
 msgid "{score} of {max}"
-msgstr "{score} / {max}"
+msgstr "{score}/{max}"
 
 #: src/writing/writing-criteria.tsx
 msgctxt "xZdNA0"
@@ -14873,7 +14977,7 @@ msgstr "{points}点"
 #: src/writing/writing-question.tsx
 msgctxt "1g9mZ7"
 msgid "about {time}"
-msgstr "{time}ほど"
+msgstr "約{time}"
 
 #: src/writing/writing-question.tsx
 msgctxt "h5Dspx"
@@ -15067,6 +15171,7 @@ msgctxt "9GNJHe"
 msgid "You wrote “{quote}” ({kind})"
 msgstr "「{quote}」と書いています（{kind}）"
 
+#. [writing-prompt] The essay prompt.
 #: src/writing/writing-write-screen.tsx
 msgctxt "kgOBET"
 msgid "Question"
@@ -15075,7 +15180,7 @@ msgstr "問題"
 #: src/writing/writing-write-screen.tsx
 msgctxt "xNSBn4"
 msgid "Keep writing"
-msgstr "書き続ける"
+msgstr "続きを書く"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "0kG74Q"

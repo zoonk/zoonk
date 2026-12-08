@@ -92,7 +92,8 @@ struct BuddyPickerSections: View {
 
     Section {
       FormField(
-        title: Text("Name", tableName: "Buddy", comment: "The buddy's custom name"),
+        title: Text(
+          "Name", tableName: "Buddy", comment: "[profile-or-buddy-name] The buddy's custom name"),
         isFocused: isNameFocused
       ) {
         FittedTextInput(text: $name, limit: buddyNameMaxLength) { text, selection in
@@ -100,7 +101,9 @@ struct BuddyPickerSections: View {
             text: text, selection: selection,
             prompt: Text(buddyName(kind: kind, name: nil)).fieldPrompt()
           ) {
-            Text("Name", tableName: "Buddy", comment: "The buddy's custom name")
+            Text(
+              "Name", tableName: "Buddy", comment: "[profile-or-buddy-name] The buddy's custom name"
+            )
           }
           .textInputAutocapitalization(.sentences)
           .submitLabel(.done)

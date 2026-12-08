@@ -42,7 +42,7 @@
   "language_unit_mistakes": "cbff1f6bd6f0b7341e34339eebff0a4a7baa21466d9332e27886d6c1304ded8d",
   "language_unit_number": "8447351cc2b3ac6907203c8d01e48b3016b8546c2df7d95541cedc70f7308460",
   "language_unit_objectives": "36cb30b5bb4759b6fdc2114915ceca6e17d60ed66c6fbe2169df209785aecdf5",
-  "language_unit_practice": "612cd15b62b3afec1114a024ac2b080aa2b3024ea74162fe70ff399986ca35e5",
+  "language_unit_practice": "d6c16b37cfb554d9ead1f42071fb54822a6706bac5e498b860f19700aa2747e9",
   "language_unit_practice_nothing": "fc84ed21838a82255f7df87d45078fbed4c3afe4fb64a3f8f070502680dd2b6f",
   "language_unit_reference": "544b480127c0c4d58dad2a8141bffebdb948524ac37ffc8470e224274990659c",
   "language_unit_start": "490d6c6ad8f021fc5b915069e471d8f4a72452958613475ac4ea8f3489f40208",
@@ -54,10 +54,12 @@
 <resources>
     <!-- Under a unit's lessons meter: where it sits in the course, like "Unit 3". -->
     <string name="language_unit_number">Unità %1$s</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="language_unit_start">Inizia</string>
     <string name="language_unit_continue">Continua</string>
     <string name="language_unit_objectives">Alla fine di questa unità</string>
-    <string name="language_unit_practice">Esercitazione</string>
+    <!-- [noun] Name of a practice section, phase, block, or study step. -->
+    <string name="language_unit_practice">Esercizi</string>
     <string name="language_unit_practice_nothing">Non c’è ancora niente da esercitare in questa unità.</string>
     <string name="language_unit_mistakes">I tuoi errori</string>
     <!-- Heading over material to look things up in, such as grammar tips and words, rather than lessons to do. -->
@@ -107,7 +109,7 @@
     </plurals>
     <!-- Heads the list of things the learner is now able to do in the language, from the units they finished. -->
     <string name="language_can_already">So già…</string>
-    <!-- Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
+    <!-- [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet. -->
     <string name="language_can_do_not_yet">Non ancora</string>
     <!-- What TalkBack says for a level and the level the learner aims for, shown as "B1 → B2": "B1, goal B2". -->
     <string name="language_level_toward_goal">%1$s, obiettivo %2$s</string>
@@ -129,6 +131,6 @@
     <string name="language_alphabet_skip_failed">Il salvataggio non è riuscito. Riprova.</string>
     <!-- Button that opens the words to say aloud again; "them" is those words. -->
     <string name="language_say_them">Dille</string>
-    <!-- Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
+    <!-- [script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin -->
     <string name="language_reading_script">Alfabeto</string>
 </resources>

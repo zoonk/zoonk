@@ -83,7 +83,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     robots: { follow: false, index: false },
-    title: course ? t("Start {course}", { course: course.title }) : t("Start a course"),
+    title: course
+      ? t({
+          description:
+            "[course-heading] Page title for starting the named course as a learning goal.",
+          message: "Start {course}",
+          values: { course: course.title },
+        })
+      : t("Start a course"),
   };
 }
 

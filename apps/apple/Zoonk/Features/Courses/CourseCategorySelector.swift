@@ -19,7 +19,7 @@ struct CourseCategorySelector: View {
         Text(
           "All",
           tableName: "Courses",
-          comment: "Category option that shows courses from every category.")
+          comment: "[catalog-filter] Category option that shows courses from every category.")
       }
     }
   }

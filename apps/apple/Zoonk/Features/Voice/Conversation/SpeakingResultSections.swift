@@ -388,7 +388,7 @@ private struct SpeakingMockBandStep: View {
             Text(
               "\(ConversationTitle(conversation: conversation).text) \(band)", tableName: "Voice",
               comment:
-                "Spoken as a speaking mock's result title: its name, then its estimated band, as “IELTS speaking mock 6.0–6.5”."
+                "[joined-parts] Spoken as a speaking mock's result title: its name, then its estimated band, as “IELTS speaking mock 6.0–6.5”."
             )
           )
           .resultStepTitle()

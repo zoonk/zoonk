@@ -396,7 +396,7 @@ private fun PreparationParts(
                 PreparationComponentsMocks.Kind.MOCK_EXAMS -> {
                     DetailRow(
                         stringResource(R.string.plan_mock_exams),
-                        pluralStringResource(R.plurals.plan_tests_taken, taken, taken),
+                        pluralStringResource(R.plurals.plan_mocks_taken, taken, taken),
                         mono = true,
                     )
                 }

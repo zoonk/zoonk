@@ -274,7 +274,11 @@ export function SourceComparisonActivity({
         {missed && (
           <span className="flex items-center gap-1.5">
             <span className="border-success w-4 border-b-2 border-dashed" />
-            {t("Missed")}
+            {t({
+              description:
+                "[unmarked-passage] A passage the learner should have marked during source comparison.",
+              message: "Missed",
+            })}
           </span>
         )}
         {wrong && (

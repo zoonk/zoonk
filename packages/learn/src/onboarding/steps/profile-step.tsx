@@ -88,7 +88,10 @@ function LessonOffer({
           opening.open(href);
         }}
       >
-        {t("Start")}
+        {t({
+          description: "[start-button] Button that starts a learning activity.",
+          message: "Start",
+        })}
         <ChevronRightIcon aria-hidden="true" data-icon="inline-end" />
       </LearnLink>
     </div>

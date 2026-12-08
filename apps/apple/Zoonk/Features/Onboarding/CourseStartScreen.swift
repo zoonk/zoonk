@@ -65,7 +65,9 @@ struct CourseStartScreen: View {
     if let course = catalog.course(id: startCourseID).value?.course {
       Text(
         "Start \(course.title)", tableName: "Onboarding",
-        comment: "Names the screen that starts a course as a goal; the argument is the course")
+        comment:
+          "[course-heading] Names the screen that starts a course as a goal; the argument is the course"
+      )
     } else {
       Text(
         "Start a course", tableName: "Onboarding",

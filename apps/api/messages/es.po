@@ -140,7 +140,7 @@ msgstr "Volver a enviar"
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "ChATeO"
 msgid "Change email"
-msgstr "Cambiar correo electrónico"
+msgstr "Cambiar correo"
 
 #: src/app/auth/[locale]/otp/page.tsx
 msgctxt "xNDAQj"
@@ -167,6 +167,7 @@ msgctxt "bz5AYp"
 msgid "We couldn't save your profile. Try again."
 msgstr "No pudimos guardar tu perfil. Inténtalo de nuevo."
 
+#. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"

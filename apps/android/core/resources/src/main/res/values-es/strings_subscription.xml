@@ -11,7 +11,7 @@
   "subscription_already_plus_apple": "ebcffc1ffafadcdddf5d535a988157340f8a0ebcc4b548072a03e97b0028b1ba",
   "subscription_already_plus_google": "35f64a285070a45d297f4179bfd275383717e5664f2703bf3f53c07ca421a167",
   "subscription_already_plus_website": "1ecdb459c7ede4d935ce058a6a036542741543ba0e600a8f838afd5c5b44a1bd",
-  "subscription_answer_cancel": "71232a8142ca857a23e1ff5c56ade36458e9d677a5a6ddb5f8bc0643440cf12c",
+  "subscription_answer_cancel": "af73b4334ee71c38f2e69dbd09190da9ded98ff677da8e17ef976621d26f27d1",
   "subscription_answer_fair_use": "e7291d7e4bd03f34716e4faf766c88bced805ceca5a4af83e8629f595660e571",
   "subscription_answer_free_calls": "820343a015782c8c342200601f5c42e2e6ecfd7c4ebea9592258d10dc3297cd7",
   "subscription_answer_free_goals": "e0f92a3734362aab7acc55aaa6f66c2014f474907fa13a01f392d42ea2dca6df",
@@ -33,7 +33,7 @@
   "subscription_current_plan": "8b841e3e82fb6d291d12e040517af5283d1b69c1885a35bfc662fa36eb3bf801",
   "subscription_date_renews": "511b366739bf1c2d2925910b6befc1b19815dcf3ff66c0e7f85b6afde6b134c0",
   "subscription_date_until": "3e992218116ae2e375cff65a827b0e227b66b83efc8eb4c7bd98c9a3794ca589",
-  "subscription_days_left": "46ba6f9c9d5c220698fcf08f08a497da6881a40d8546e623b605c9e2538d2dd0",
+  "subscription_days_left": "d6461cd27b097986a3601b4531da824f14774ca7720fd9b3c89ac0fdfed40b28",
   "subscription_deletion_app_store": "3143a82b396545120be72e26e8fe9cf624b33f0f913be1ec9af5050d0c2f4c7b",
   "subscription_deletion_google_play": "adb259f46d7fcaff22801af8e3bca94d969e7097da98e2a8680d7e124afe8b2a",
   "subscription_deletion_notice": "53da16b7521f22ef0b050d5deb202434658eb894825f8e3d586a17f8254a665f",
@@ -202,7 +202,7 @@
     <!-- Link to the policy on Plus's usage limits, which stop bots and automated tools. Not copyright fair use. -->
     <string name="subscription_answer_fair_use">Leer nuestra política de uso justo</string>
     <string name="subscription_question_cancel">¿Qué pasa si cancelo?</string>
-    <string name="subscription_answer_cancel">Conservas Plus hasta que termine el periodo que ya pagaste. Después vuelves al plan gratis y mantienes tus objetivos y tu progreso.</string>
+    <string name="subscription_answer_cancel">Conservas Plus hasta el final del periodo que ya pagaste. Después vuelves a usar Zoonk gratis y conservas tus objetivos y tu progreso.</string>
     <string name="subscription_question_refund">¿Puedo obtener un reembolso?</string>
     <string name="subscription_answer_refund">Google Play se encarga de los reembolsos si compraste Plus ahí: solicita uno en Google Play. Si te suscribiste en nuestro sitio web, escríbenos a contacto@zoonk.com y revisaremos tu caso.</string>
     <!-- On the subscription page, labels Plus bought in Google Play, where it's managed. -->
@@ -227,9 +227,9 @@
     <string name="subscription_date_until">Hasta</string>
     <!-- On the Plus card of the subscription page, beside the big date: how many days are left until it. -->
     <plurals name="subscription_days_left">
-        <item quantity="one">%d día restante</item>
-        <item quantity="many">%d días restantes</item>
-        <item quantity="other">%d días restantes</item>
+        <item quantity="one">Queda %d día</item>
+        <item quantity="many">Quedan %d días</item>
+        <item quantity="other">Quedan %d días</item>
     </plurals>
     <!-- Beside Plus on the subscription page when the last renewal payment didn't go through. -->
     <string name="subscription_payment_failed">Pago fallido</string>

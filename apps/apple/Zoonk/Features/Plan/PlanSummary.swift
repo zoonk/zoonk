@@ -245,7 +245,8 @@ struct PlanSummary: View {
         localized: "~\(day)", table: "Plan", comment: "An estimated day or month, like '~Nov 20'"),
       String(
         localized: "About \(day)", table: "Plan",
-        comment: "An estimated day, read aloud; the argument is a day like 'Nov 20'")
+        comment:
+          "[date-estimate] An estimated day, read aloud; the argument is a day like 'Nov 20'")
     )
   }
 }

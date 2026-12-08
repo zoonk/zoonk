@@ -2,10 +2,10 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_music_answer_on_guitar": "94a931d79b8139e7a7082b44e827d74261f101aa8c68d11d3afe90fce3ff8e05",
-  "activities_music_badge_ear_training": "fc809b047211b184e3bf9de0fad20a78b59c83d38aa10702f926da6b13b7d84b",
+  "activities_music_badge_ear_training": "75267010554dcecc84c5966a9e2d540be622054fd7130c4286af916ba99819d4",
   "activities_music_badge_play_it": "7b1a3a50efb6bd6044fe71c8229607c8ab10eed24fec92a267a3def7193167bc",
   "activities_music_badge_read_listen": "09432bfadcf2c5d9a4c7b121fd32e64008f693426f460880794dabe445e1f45f",
-  "activities_music_badge_tap_along": "c23e3f9673b4896fc248827d4c70585dae6625ee66b8ed444913ef5f90b8bd86",
+  "activities_music_badge_tap_along": "9c8c819401607f312618c0bdffdef15f100da8f34fd577af8f71cd93f6f5d450",
   "activities_music_bar_notes": "03444888b423595632c486e913b211068ca4c1af9d39528d426ed091776e8116",
   "activities_music_bar_of": "a96133244b254b02156ad61b9452ea4539973bc934cb20cf027cf51a12af1bb1",
   "activities_music_bars": "12e0ae8f7b9dd37f04dbafc8307f0a8db00e1352e17c11a75088ddf5cfd37b7a",
@@ -17,12 +17,12 @@
   "activities_music_chord_diminished": "46baf0e37f8847d407e52f28d6ac64edbdf4059e66fc2e5b83bda9d9d9dcac38",
   "activities_music_chord_dominant7": "0a3ffc335a16b8bd914592499b9ad3cd4e37d599f21476b48110c4eba9336375",
   "activities_music_chord_major": "90517d17278128a3d24ea18a29db866ce61f4afd8822fee39302c891b66ea0b1",
-  "activities_music_chord_major7": "e0676cc0de171e5b0b98829dedc080b1ac6472f93bf1d5686917a79a27098d02",
+  "activities_music_chord_major7": "a12e8964b8f279ab66076f59e67a65dab90ade44cc64ae710ca557266c19a5de",
   "activities_music_chord_minor": "b5e2f8588bbaff18d6bb99a1aa2735ceb0d8111dfead596afabfc5880c4bf9a7",
-  "activities_music_chord_minor7": "a2ddd9f72838b9736936b0ca26811aaaa99279f23192271a5b8d09c53aadd448",
+  "activities_music_chord_minor7": "123567146672a59f479a38e07dd191452cf2ee1db918d356559868a2584542d0",
   "activities_music_continue": "c21498ff49791c881f109601c07edb9b3f4d49b3d26aca15392c01962e333cfd",
   "activities_music_early_or_late": "3cc0bc30dc006fe91a0bfa92d6c1f99b1cd3f7e6e233d05eabb2bcfd6522b0c3",
-  "activities_music_extra_taps": "30519af4691dab62e385ff12548425ea81e201f1151e4e480415f2587749a0c0",
+  "activities_music_extra_taps": "c50cd2f3a764bda0c557107f6ef0dabf843896132b04634d91abb5080018e0ec",
   "activities_music_fret": "e82e046f8f146227916f213a8411ed7be7da77a5342fdd188ac029560d666777",
   "activities_music_frets": "7b76f1d4b98599e7fd6db5f029f0abd50888911f8c2eedde57f9f32f35b476fd",
   "activities_music_get_ready": "c8c4a4ac5aa55571ee9f50ef4dea6d88e8a1378013a3aa9730338c9018f9728f",
@@ -34,16 +34,16 @@
   "activities_music_listen_first": "5dd2baacb8107398f90eb5774d6b7504e1e33a8db7f4cc20cd93cddd82ad0e34",
   "activities_music_lower_frets": "a881c01ac6a2d542cd9c0aca6273414563999c8641a4b7b2db972b20a90f9976",
   "activities_music_melody": "ba8da305ea8f50c6bece19170d6beea6e9e020a1e697696a67554769555ed44f",
-  "activities_music_no_hand_shape": "5f58c34b2d5b2c54798946497d1d81b5f6e1de1fa445c7ce5fedb8cc85cae9eb",
+  "activities_music_no_hand_shape": "73f3f4fd5c6b25e48f8f896391b7c4fdfd07874cd49282f9ffdec68432110ec7",
   "activities_music_no_notes": "ba0aa86ae6c8791dec15ee3a6ace7e23917521283fe39c9c88963b56665e3205",
   "activities_music_not_played": "5a8e02ce5cbf3abc94404101a6cdad410c3084185c8fb2acf31240014a931369",
   "activities_music_note_count": "f64ca41f84ec82821169577e64fa7cb681756e186e3922ac104d912addd6b178",
   "activities_music_note_flat": "55f6794c77f6587aadb429c2d773677e815ad895070856f468a0bfb264e327ea",
-  "activities_music_note_sharp": "809292c244227263a53295f2e4c76ee8d81d673ec1adabaa506592f7816acb65",
+  "activities_music_note_sharp": "99f1fbe4935ca304c2c16a683ed26d58db31eca7a5021ba80ac0facd4bd1055c",
   "activities_music_on_the_keys": "3fb46f1839a1b945f33a8121392fb3cf8ba8fdc298ea373114f8815dcdf91a57",
   "activities_music_on_time": "e6cefa28cfc66b6f14bbdcdb572a2ab117b7173a684889ed3c53597cd92eceb5",
   "activities_music_open_string": "fddf4d16e3a66adc462d556b40ade593262394c5284dc3e7d67fffe218d3f40c",
-  "activities_music_or_space": "5c3de7a478c7f89c09e334c396fc7ff49ed64de77eb05fc698a265b1576b8aa2",
+  "activities_music_or_space": "8bf246c5c6bc9699909c66bde92cc207ba1e2dab111a1e2df4960ef921123f78",
   "activities_music_piano_keys": "4df075d6dae15648a8fb1814fc2fa47747ee6d089bca10db6befd35f1d05cab8",
   "activities_music_piano_nothing_pressed": "0eab1cedb448f5435696594a623dcdeeb2aede7dead8775659a48afc162f80e3",
   "activities_music_piano_pressed": "83d119c978bd6d27e88f7ca67df2028b5c6162d12e696b25df955780918a4930",
@@ -59,13 +59,13 @@
   "activities_music_show_as": "696341eee34ff6dd805a765bec3f4920e07423fb9727df1d947332e7befa2e9b",
   "activities_music_skip_for_now": "66e8385897b4b827780881621bc29daec7ab940aee9387becd54b5df92902254",
   "activities_music_sound_check_done": "66a93eb47832b942f343fac6a9767974334a3c1a3bae376d840da4a66ab93d65",
-  "activities_music_sound_check_failed": "9d5fc806099810531077998d644c83a6fac0f10bb333e7aab7146a685fadd3b7",
+  "activities_music_sound_check_failed": "1ba77e4577d20975c7aae64b837b3de54c14f1ebfcf991a767783464fe4b16de",
   "activities_music_sound_check_intro": "ddec57220f5fa3f4a3ddc8c9dd768897212981ca20440a0ec9154f641f17b846",
   "activities_music_sound_check_listen": "40892c575fc99d78767c9af7cf1112b7c4066632164448ac51755f0c17aeccf6",
   "activities_music_sound_check_start": "c55be4c0d68afbacedd6eaa7f83eb81805e8241b7c45901f1b384d26cd8988f8",
-  "activities_music_sound_check_tap": "659b9b2208ba4f9a4c01bab6177821e46e319586ab90468ba45d2bfb1ce07186",
+  "activities_music_sound_check_tap": "a95b0d42e5c0103fe3a452e94b2ab18da78527bfe8c37678cbfd5f132af7d9df",
   "activities_music_sound_check_title": "a35ccce8d2b8472bbd2cdd57ea4400051ac93b99f7a82d0f2c11b93f2e26acf4",
-  "activities_music_sound_notes": "cac9f388b9a990198798bb74bbb91b9d49097792bbd06482a90019939cebdd44",
+  "activities_music_sound_notes": "7986a78348025ff22428f8dc68f103ec0ac1019aa344a1064b01e155548f5772",
   "activities_music_sound_unavailable": "766856c264d88d5f0b4726ca7dc261b958207da9b8e26f1295118f700abb54c8",
   "activities_music_staff": "e4c5141318bf244d38e039aeb4f78e6cfcceef50da1878f8d10c46cf0810e1ad",
   "activities_music_start_tapping": "9a5a25ce4ff7f3d315b1c579ead8d1b3895868d6bfce225560356bbeedc54eaf",
@@ -87,19 +87,19 @@
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_music_badge_play_it">Spiel es</string>
-    <string name="activities_music_badge_ear_training">Trainiere dein Gehör</string>
+    <string name="activities_music_badge_ear_training">Gehörbildung</string>
     <!-- Reading music while it plays. -->
     <string name="activities_music_badge_read_listen">Lesen und hören</string>
-    <string name="activities_music_badge_tap_along">Tipp im Takt mit</string>
-    <string name="activities_music_note_sharp">%1$s erhöht</string>
+    <string name="activities_music_badge_tap_along">Mittippen</string>
+    <string name="activities_music_note_sharp">%1$sis</string>
     <string name="activities_music_note_flat">%1$s erniedrigt</string>
     <string name="activities_music_chord_major">%1$s-Dur</string>
     <string name="activities_music_chord_minor">%1$s-Moll</string>
     <string name="activities_music_chord_augmented">Übermäßiger %1$s-Akkord</string>
     <string name="activities_music_chord_diminished">Verminderter %1$s-Akkord</string>
     <string name="activities_music_chord_dominant7">%1$s-Dominantseptakkord</string>
-    <string name="activities_music_chord_major7">%1$s-Dur-Septakkord</string>
-    <string name="activities_music_chord_minor7">%1$s-Moll-Septakkord</string>
+    <string name="activities_music_chord_major7">%1$s-Dur mit großer Septime</string>
+    <string name="activities_music_chord_minor7">%1$s-Moll mit kleiner Septime</string>
     <!-- The title while the notes to find are only heard, not named. -->
     <!-- How many notes the target has, like "2 notes". -->
     <plurals name="activities_music_note_count">
@@ -115,7 +115,7 @@
     <string name="activities_music_your_notes">Deine Noten</string>
     <string name="activities_music_cant_listen_now">Ich kann gerade nicht zuhören</string>
     <string name="activities_music_can_listen_now">Ich kann wieder zuhören</string>
-    <string name="activities_music_sound_notes">Der Ton spielt: %1$s</string>
+    <string name="activities_music_sound_notes">Die Tonfolge lautet: %1$s</string>
     <string name="activities_music_sound_unavailable">Der Ton konnte nicht geladen werden. Du kannst weiterhin alle Noten sehen.</string>
     <string name="activities_music_piano_keys">Klaviertasten</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
@@ -126,7 +126,7 @@
     <string name="activities_music_same_chord_guitar">Derselbe Akkord auf der Gitarre</string>
     <string name="activities_music_same_notes_guitar">Dieselben Töne auf der Gitarre</string>
     <string name="activities_music_answer_on_guitar">Eine Möglichkeit, die Antwort zu spielen</string>
-    <string name="activities_music_no_hand_shape">Diese Töne lassen sich auf der Gitarre nicht mit einem Griff spielen.</string>
+    <string name="activities_music_no_hand_shape">Diese Töne lassen sich auf der Gitarre nicht mit einem einzigen Griff spielen.</string>
     <string name="activities_music_lower_frets">Tiefere Bünde</string>
     <string name="activities_music_higher_frets">Höhere Bünde</string>
     <string name="activities_music_frets">Bünde %1$d bis %2$d</string>
@@ -173,7 +173,7 @@
     <string name="activities_music_early_or_late">Zu früh oder zu spät</string>
     <string name="activities_music_get_ready">Mach dich bereit…</string>
     <string name="activities_music_tap_here">Hier tippen</string>
-    <string name="activities_music_or_space">oder Leertaste drücken</string>
+    <string name="activities_music_or_space">oder drück die Leertaste</string>
     <string name="activities_music_listen_first">Erst anhören</string>
     <string name="activities_music_try_again">Noch einmal versuchen</string>
     <string name="activities_music_start_tapping">Tippen starten</string>
@@ -191,8 +191,8 @@
     <string name="activities_music_tap_missed">Schlag %1$s hat gefehlt.</string>
     <!-- Taps that matched none of the rhythm's steps. -->
     <plurals name="activities_music_extra_taps">
-        <item quantity="one">%d zusätzlicher Klopfer.</item>
-        <item quantity="other">%d zusätzliche Klopfer.</item>
+        <item quantity="one">%d zusätzlicher Schlag.</item>
+        <item quantity="other">%d zusätzliche Schläge.</item>
     </plurals>
     <string name="activities_music_sound_check_title">Ton einrichten</string>
     <plurals name="activities_music_sound_check_intro">
@@ -200,9 +200,10 @@
         <item quantity="other">Lautsprecher und Kopfhörer können Töne leicht verzögert wiedergeben. Tippe bei %1$d Klicks mit, damit deine Schläge zeitlich richtig erfasst werden.</item>
     </plurals>
     <string name="activities_music_sound_check_listen">Hör dir die Klicks an…</string>
-    <string name="activities_music_sound_check_tap">Tippe bei jedem Klick · %1$d von %2$d</string>
-    <string name="activities_music_sound_check_failed">Wir konnten nicht genug deiner Tippbewegungen den Klicks zuordnen. Versuch es noch einmal und tipp bei jedem Klick.</string>
+    <string name="activities_music_sound_check_tap">Tippe bei jedem Klick · %1$d von %2$d</string>
+    <string name="activities_music_sound_check_failed">Wir konnten den Klicks nicht genug Schläge zuordnen. Versuch es noch einmal und tippe bei jedem Klick mit.</string>
     <string name="activities_music_sound_check_done">Alles bereit.</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="activities_music_sound_check_start">Starten</string>
     <string name="activities_music_skip_for_now">Vorerst überspringen</string>
     <string name="activities_music_continue">Weiter</string>

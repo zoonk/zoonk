@@ -218,13 +218,13 @@ function buildMocks({
 
 function getPhaseMinutes({
   estimateMinutes,
-  index,
   items,
+  listed,
   phase,
 }: {
   estimateMinutes: number | null;
-  index: number;
   items: readonly PlanReadItem[];
+  listed: readonly PlanReadItem[];
   phase: PlanPhase;
 }): number {
   const lessons = items.filter((item) => item.kind === "lesson");
@@ -233,8 +233,7 @@ function getPhaseMinutes({
     return phase.minutes;
   }
 
-  const inPhase = lessons.filter((item) => item.phase === index).length;
-  return (estimateMinutes * inPhase) / lessons.length;
+  return (estimateMinutes * listed.length) / lessons.length;
 }
 
 export function buildPhaseViews({
@@ -299,9 +298,15 @@ export function buildPhaseViews({
   });
 
   return phases.map((phase, index) => {
+    const state = states[index] ?? "upcoming";
     const inPhase = items.filter((item) => item.phase === index);
-    const lessons = inPhase.filter((item) => item.kind === "lesson");
-    const minutes = getPhaseMinutes({ estimateMinutes, index, items, phase });
+
+    // A phase out of the plan keeps only the lessons finished in it, as the syllabus does.
+    const lessons = inPhase.filter(
+      (item) => item.kind === "lesson" && (state !== "leftOut" || isWorkFinished(item.status)),
+    );
+
+    const minutes = getPhaseMinutes({ estimateMinutes, items, listed: lessons, phase });
 
     const reason = phaseReasons.has(index) ? (phaseReasons.get(index) ?? null) : "time";
 
@@ -328,9 +333,9 @@ export function buildPhaseViews({
       ...countLessonProgress(lessons, deferredLessons.get(index)),
       mocks: buildMocks({ items: inPhase, mocksRequirePlus, today }),
       name: phase.name,
-      notPlannedReason: states[index] === "leftOut" && !phase.later ? reason : null,
+      notPlannedReason: state === "leftOut" && !phase.later ? reason : null,
       short: toShortPhaseView({ phase, shape: shortPlan }),
-      state: states[index] ?? "upcoming",
+      state,
     };
   });
 }

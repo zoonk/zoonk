@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it, onTestFinished } from "vitest";
-import { CLEAN, kinds, sha256 } from "./check-fixture.mts";
+import { checkBody } from "./body-check.mts";
+import { CLEAN, kinds } from "./check-fixture.mts";
 import { checkPictures } from "./check.mts";
 import { resolveFinding } from "./findings.mts";
-import { type Finding, type ManifestItem, type Scan, readManifest, readOf } from "./media.mts";
+import { type Finding, type Scan, readManifest, readOf } from "./media.mts";
 import { parseFindings, parseScans, recordReads } from "./read.mts";
 import { formatCheck } from "./report.mts";
 import { FINE, capturedScreens, sketched } from "./scan-fixture.mts";
+import { writeSection } from "./section.mts";
 import { writeReadingSheet } from "./tiles.mts";
 
 function scans(entries: (Partial<Scan> & { file: string | string[] })[]) {
@@ -173,7 +175,7 @@ describe("pr:media check, on the scan and a new screen's sketch", () => {
     );
   });
 
-  it("fails a screen the reader found new until its sketch is recorded and shown with it", async () => {
+  it("fails a screen the reader found new until its sketch is recorded, and refuses a sketch in the PR body", async () => {
     const drawnNew = { ...CLEAN, scan: { ...FINE, new: true } };
 
     const { folder, repository } = await capturedScreens([
@@ -183,71 +185,37 @@ describe("pr:media check, on the scan and a new screen's sketch", () => {
 
     const shown = [join(folder, "update.png"), join(folder, "today.png")];
 
-    const check = async (manifests: string[], pictures = shown) =>
-      checkPictures({ manifests, pictures, repository });
-
-    const missing = await check([folder]);
+    const missing = await checkPictures({ manifests: [folder], pictures: shown, repository });
 
     assert.deepEqual(
       missing.problems.map(({ kind, picture }) => [kind, picture]),
       [["no-sketch", join(folder, "update.png")]],
     );
 
-    const sketches = sketched(repository, ["update"]);
-    const sketch = join(sketches, "sketch.png");
-    const hidden = await check([folder, sketches]);
+    const out = join(repository, "tmp/pr-media");
+    mkdirSync(out, { recursive: true });
+    renameSync(folder, join(out, "after"));
+    renameSync(sketched(repository, ["update"]), join(out, "sketch"));
 
-    assert.deepEqual(hidden.problems, [
-      { detail: sketch, kind: "sketch-not-shown", picture: join(folder, "update.png") },
-    ]);
+    const { report, written } = await writeSection({ out, repository });
+    const markdown = readFileSync(join(out, "media.md"), "utf8");
 
-    assert.deepEqual(kinds(await check([folder, sketches], [...shown, sketch])), []);
+    assert.equal(written, true);
+    assert.doesNotMatch(report, /sketch\.png/u);
+
+    const passed = await checkBody({ markdown, repository, root: repository });
+    assert.deepEqual(passed.problems, []);
 
     const copy = join(repository, "copy.png");
-    cpSync(sketch, copy);
+    cpSync(join(out, "sketch/sketch.png"), copy);
 
-    assert.deepEqual(kinds(await check([folder, sketches], [...shown, copy])), []);
-  });
+    const withSketch = await checkBody({
+      markdown: `${markdown}\n![Sketch](copy.png)\n`,
+      repository,
+      root: repository,
+    });
 
-  it("takes one sketch for a screen on several platforms, whatever order the folders load in", async () => {
-    const drawnNew = { ...CLEAN, scan: { ...FINE, new: true } };
-
-    const { folder, repository } = await capturedScreens([
-      { file: "web-next.png", read: drawnNew },
-      { file: "ios-next.png", read: drawnNew },
-    ]);
-
-    const sketchFolder = (name: string, sketches: Record<string, string[]>) => {
-      const to = join(repository, name);
-      mkdirSync(to, { recursive: true });
-
-      const items = Object.entries(sketches).map(([text, screens]): ManifestItem => {
-        writeFileSync(join(to, `${text}.png`), text);
-        return { file: `${text}.png`, kind: "shot", screens, sha256: sha256(text), side: "sketch" };
-      });
-
-      writeFileSync(join(to, "capture.json"), JSON.stringify(items));
-      return to;
-    };
-
-    const web = sketchFolder("web", { shared: ["web-next"] });
-    const ios = sketchFolder("ios", { leftover: ["ios-next"], shared: ["ios-next"] });
-    const screens = [join(folder, "web-next.png"), join(folder, "ios-next.png")];
-
-    const check = async (manifests: string[], shown: string[]) =>
-      kinds(await checkPictures({ manifests, pictures: [...screens, ...shown], repository }));
-
-    assert.deepEqual(await check([folder, web, ios], [join(web, "shared.png")]), []);
-
-    const orders = [
-      [ios, folder, web],
-      [folder, web, ios],
-    ];
-
-    const shown = [join(web, "shared.png"), join(ios, "leftover.png")];
-    const results = await Promise.all(orders.map(async (manifests) => check(manifests, shown)));
-
-    assert.deepEqual(results, [[], []]);
+    assert.deepEqual(withSketch.problems, [{ kind: "sketch-in-body", picture: copy }]);
   });
 });
 

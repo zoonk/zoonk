@@ -2,11 +2,11 @@
 <!-- eloqnt-fingerprints-v1
 {
   "steps_continue": "3a777568647294a9e1716720de0732997e7c478b59051d40d029564115da6e27",
-  "steps_progress": "6cd24f763abaa9da35f3e09059fb3bfc34f0642d1cf93f44645cbedf27f61404"
+  "steps_progress": "fd39decd70b07fc4be492c7bd48c6670ce0b543b0c8f3b16a196b936f1fa6eb4"
 }
 -->
 <resources>
     <string name="steps_continue">계속하기</string>
     <!-- Read by TalkBack for the step dots: "Step 2 of 4". -->
-    <string name="steps_progress">현재 %1$d단계, 전체 %2$d단계</string>
+    <string name="steps_progress">%1$d단계, 전체 %2$d단계</string>
 </resources>

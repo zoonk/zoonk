@@ -195,7 +195,12 @@ export function ExplainWaiting({
           ready && (
             <OnboardingActions>
               <OnboardingPrimaryButton autoFocus onClick={onStart}>
-                {t("Start")}
+                {t({
+                  description:
+                    "[playback-button] Opens the player for a prepared quick explanation.",
+                  id: "startQuickExplanation",
+                  message: "Start",
+                })}
               </OnboardingPrimaryButton>
             </OnboardingActions>
           )

@@ -98,7 +98,7 @@ struct DayProgressRow: View {
       .accessibilityLabel(
         Text(
           "\(session.sessionBar.completed) of \(session.sessionBar.total) done",
-          tableName: "Today", comment: "How far the day's session is"))
+          tableName: "Today", comment: "[session-progress] How far the day's session is"))
   }
 }
 
@@ -164,7 +164,11 @@ extension DaySegment {
 
     switch self {
     case .block(_, .done):
-      return [state(String(localized: "Done", table: "Today", comment: "A finished block"))]
+      return [
+        state(
+          String(localized: "Done", table: "Today", comment: "[completion-status] A finished block")
+        )
+      ]
     case .block(let block, _) where gettingReady:
       return [
         state(String(localized: "Getting ready…", table: "Today")),

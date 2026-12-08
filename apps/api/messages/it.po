@@ -115,7 +115,7 @@ msgstr "Troppi tentativi errati. Richiedi un nuovo codice."
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "vnORxw"
 msgid "That code isn't right. Try again."
-msgstr "Il codice non è corretto. Riprova."
+msgstr "Questo codice non è valido. Riprova."
 
 #: src/app/auth/[locale]/otp/otp-form.tsx
 msgctxt "5UeJRL"
@@ -167,6 +167,7 @@ msgctxt "bz5AYp"
 msgid "We couldn't save your profile. Try again."
 msgstr "Non siamo riusciti a salvare il tuo profilo. Riprova."
 
+#. [profile-or-buddy-name] Label for the learner’s name during account setup.
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"

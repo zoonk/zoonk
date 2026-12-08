@@ -166,7 +166,7 @@ struct LessonRow: View {
 
   private var state: Text {
     if lesson.state == .done {
-      Text("Done", tableName: "Plan", comment: "Spoken state of a lesson done")
+      Text("Done", tableName: "Plan", comment: "[completion-status] Spoken state of a lesson done")
     } else if isNext {
       Text("Up next", tableName: "Plan", comment: "Spoken state of the next lesson")
     } else {

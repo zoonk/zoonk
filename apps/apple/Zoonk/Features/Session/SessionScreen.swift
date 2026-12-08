@@ -760,7 +760,8 @@ private struct NextStopView: View {
     next?.status == .active
       ? Text("Continue", tableName: "Session", comment: "Opens the session's next block")
       : Text(
-        "Start", tableName: "Session", comment: "Opens the session's next block, not begun yet")
+        "Start", tableName: "Session",
+        comment: "[start-button] Opens the session's next block, not begun yet")
   }
 
   /// A verb for what the learner can do meanwhile; only a challenge needs its name.
@@ -768,7 +769,8 @@ private struct NextStopView: View {
     if block.checkpoint != nil {
       return Text(
         "Start \(block.displayTitle)", tableName: "Session",
-        comment: "Starts another of the day's steps instead; the argument is its name")
+        comment:
+          "[challenge-button] Starts another of the day's steps instead; the argument is its name")
     }
 
     return block.kind == .review

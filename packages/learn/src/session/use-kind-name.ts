@@ -12,9 +12,15 @@ export function useKindName() {
       case "lesson":
         return t("Lesson");
       case "review":
-        return t("Review");
+        return t({
+          description: "[noun] Title or type label for a review activity.",
+          message: "Review",
+        });
       case "practice":
-        return t("Practice");
+        return t({
+          description: "[noun] Names the practice kind of study step.",
+          message: "Practice",
+        });
       case "mistakes":
         return t("Mistakes");
       case "mock":

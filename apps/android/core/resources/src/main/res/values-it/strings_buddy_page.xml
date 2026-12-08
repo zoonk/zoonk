@@ -7,7 +7,7 @@
   "buddy_page_conversations_more_failed": "42f63cdb73de171e1f48c61ed38ad6baa61b37558d96632e2535f153ff36d543",
   "buddy_page_count": "f9362b7b47cdeed4688b032c5f4573e1f5ad81bae409712c2bd094dc03a72d01",
   "buddy_page_energy_named": "16b85af5e82f1c28154d186c6de838214a8467e19bb0f3e9deb0430219232941",
-  "buddy_page_glasses_description": "bc91e045ba5e1964f51d08528be27508c8ec3eedd1ffdff028c62077751d0afd",
+  "buddy_page_glasses_description": "ecf742b72fd4e8b2626561a8fdbbda6aa6cfbd7d413c32890d0569277f6c49a5",
   "buddy_page_glasses_named": "afb1b1ed30ef996ef956c303192e85c187647eb4862a20967de72a84e23caeb9",
   "buddy_page_goal_greeting": "5f2454576532bda43989fc3067004c1a793cdc62d60a3d34325b3f1687669b67",
   "buddy_page_goal_label": "1fbc37b57bb532fe7bb6954a463a0ef1b269d5dd6ba82b4a2138b5156e2e213a",
@@ -15,7 +15,7 @@
   "buddy_page_greeting": "079d69499bb861d733a966efcc949754c1cfe68ef890f4a5cb0bbda953d168fd",
   "buddy_page_new_conversation": "d3e66123ce34725b9f2c31024225cd87673ef2184eda7be067b2564b28f16b1a",
   "buddy_page_past_conversations": "5ce8c2cb46cb23e16d8bd36e1d8dcf6b47cea4ff37ffd08fef3336ccd0055bd5",
-  "buddy_page_placeholder": "5be72e8a7a7f8b6b6ac18506d79c0dc5b50ad0db8126d96638bc4c59de90fab2",
+  "buddy_page_placeholder": "0699d0e5cb6f55c8ef612f9a481dc932ec46efc193ee7c9c03dc4c5a761db271",
   "buddy_page_remembers": "9cb8a842738e37a4c3c1b9f0a858acf1edac716cad0fa3a41e54482cccffc917",
   "buddy_page_save_failed": "9960137f530a08385b3fbe910aaf4af870682f090571db5ca42f8aaf7f4c2655",
   "buddy_page_show_more": "a0d09efed7868497d3646ff411d7f1c196cc9e52322aac334d77e88b5a4f7fcc",
@@ -40,7 +40,7 @@
     <string name="buddy_page_goal_placeholder">Cosa vuoi imparare</string>
     <string name="buddy_page_goal_label">Il tuo obiettivo</string>
     <string name="buddy_page_goal_greeting">Ciao! Sono %1$s, il tuo socio di studio con l’IA. Dimmi cosa vuoi imparare e creerò il tuo piano.</string>
-    <string name="buddy_page_placeholder">Chiedimi quello che vuoi</string>
+    <string name="buddy_page_placeholder">Chiedi quello che vuoi</string>
     <string name="buddy_page_suggest_plan_today">Cosa prevede il mio piano per oggi?</string>
     <string name="buddy_page_suggest_lighter">Voglio studiare meno questa settimana</string>
     <string name="buddy_page_suggest_mistake">Spiegami il mio ultimo errore</string>
@@ -56,5 +56,5 @@
     <string name="buddy_page_energy_named">Energia di %1$s</string>
     <string name="buddy_page_remembers">Cosa ricorda %1$s</string>
     <!-- Under the buddy's glasses: the learner picks a pair they've earned, and the buddy wears it. -->
-    <string name="buddy_page_glasses_description">Scegli un paio che hai conquistato.</string>
+    <string name="buddy_page_glasses_description">Scegli un paio tra quelli che hai conquistato.</string>
 </resources>

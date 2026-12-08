@@ -6,7 +6,7 @@
   "settings_account_deleted": "33347416de15d07d33a93dfe86370352777b445611ad05c1fb168ce20113cb4c",
   "settings_account_deleted_title": "c555066c777269bafc0e4acfb0ce939542974d52efcb8b79779525ecbaeadc88",
   "settings_apple_not_revoked": "bec4b899cbdc02676767526c12bf904ce76716554040c6c93866e6be37c4cb5e",
-  "settings_cancel": "fda3ace47d02bfec75a2a05030d3beb1de0b154ad04287512e497d94ed2bd6bc",
+  "settings_cancel": "bd3f9e320ab73446c9bceb4ff700a0496a03ecff52e08e9e24a88d2608eb4aa8",
   "settings_delete_account": "31bc45042cf5e8e2e9150fa261b2fcc37517af0cfdac5f8e11d2510100f794b4",
   "settings_delete_code_description": "65ca7d7683844ff31420e15e400c77df70d42d3b49e48c08a8b1f6766599c8f3",
   "settings_delete_code_title": "54b54e3f5a4242fdcb75fe76c9f67f0cd4c9280384be75b1685483e05df56397",
@@ -26,7 +26,7 @@
   "settings_licenses": "fbe7585e243de3d879cab9bc628e1a0ae9a39efac5b33ae30a1aa3f1ee15f5db",
   "settings_licenses_read": "140a819a1e6a448e833657273c88187a9ff532e27ddd432fb4d173f96eb267c1",
   "settings_licenses_website": "769ef0aeb62f23ff2895af6ba281781c64cad8ce029d70bc0dea31d58f45d395",
-  "settings_manage_apple": "036f7e6be956870d33736b745cbadc5c836036ff17013c1eb2d16537a82ccd66",
+  "settings_manage_apple": "c29fcbf2b4a60bc30076eb974be648b478f953b02f672e305e3bc2153472bbb8",
   "settings_memory": "3911f0bcf46d81a7f61300e0afcd096f009fdfcfd2f616c8ce41cc41315bcd32",
   "settings_preferences": "31384c1f613bc71225fe5af0806fcad5a6ddf7f106a452866e619028c1c75d37",
   "settings_preferences_app_language": "227c6274a735a8e8918de0c568bf4a6d7dd414a2755ebb426938b9ae57505afd",
@@ -49,10 +49,10 @@
 }
 -->
 <resources>
-    <!-- A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
+    <!-- [app-settings] A page inside Settings for the buddy, sounds and app language: use a word other than “Settings”. -->
     <string name="settings_preferences">Tercihler</string>
     <string name="settings_memory">Bellek</string>
-    <!-- The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
+    <!-- [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy. -->
     <string name="settings_privacy">Gizlilik</string>
     <!-- Beside "Reminders" in Settings when neither email nor push reminders are on. -->
     <string name="settings_reminders_off">Kapalı</string>
@@ -73,7 +73,7 @@
     <string name="settings_delete_ellipsis">Sil…</string>
     <string name="settings_delete_confirm_title">Hesabın silinsin mi?</string>
     <string name="settings_delete_confirm_description">Hedeflerin, planların, ilerlemen, bellekteki bilgilerin ve yüklediğin dosyalar kalıcı olarak silinir. Bu işlem geri alınamaz.</string>
-    <string name="settings_cancel">Vazgeç</string>
+    <string name="settings_cancel">İptal et</string>
     <string name="settings_delete_code_title">Kimliğini doğrula</string>
     <!-- %1$s is the account's email address. -->
     <string name="settings_delete_code_description">Güvenliğin için %1$s adresine gönderdiğimiz kodu gir.</string>
@@ -82,7 +82,8 @@
     <string name="settings_account_deleted">Hesabın silindi.</string>
     <string name="settings_account_deleted_title">Hesap silindi</string>
     <string name="settings_apple_not_revoked">Zoonk verilerin silindi, ancak Apple, Zoonk’un Apple ID hesabından kaldırıldığını doğrulayamadı. İşlemi tamamlamak için Sign in with Apple ayarlarından Zoonk’u kaldır.</string>
-    <string name="settings_manage_apple">Sign in with Apple ayarlarını yönet</string>
+    <string name="settings_manage_apple">Apple ile Giriş Yap ayarlarını yönet</string>
+    <!-- [button] Closes the confirmation after the learner has deleted their account. -->
     <string name="settings_done">Tamam</string>
     <string name="settings_preferences_buddy">Arkadaşın</string>
     <string name="settings_preferences_change">Değiştir</string>

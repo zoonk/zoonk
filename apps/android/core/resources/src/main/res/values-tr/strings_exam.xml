@@ -4,14 +4,14 @@
   "exam_about": "d2c406e03d0337dc59c46ec6ca230d851676380c32cf55b4358d76db631681f0",
   "exam_add_result": "875ba839a0230e3fceb7c06244a2202cb8c257ecd2c954d7f5431d13c411b87a",
   "exam_add_result_detail": "7f09f7eb97a82f6d8bddcf67084fb1c1324d2c23a7c6af9542d42648be20474d",
-  "exam_by_subject": "d360bf3337e032a3d559d35a837884dbfa656ba8320d572ac7c05e9714f39c07",
+  "exam_by_subject": "b80249d3fac2b6afadaf9e9e534a0bcbffdea0b24074809bfa7fb986f067ec7c",
   "exam_calibration": "a943ffffa2373c1527098e7787cf7b380ecb74ea378340f9f43bbbee9aa55f89",
   "exam_calibration_blank_unsure": "407255ac7f05ad1f4040a1c8b76c83ee1a494e30579f75bd7b1e594df264f9d6",
   "exam_calibration_keep_answering": "b900feb63f48b0f99207e160b175acd27d202dd95dcda2bd71c332d77840d64d",
-  "exam_calibration_right": "ffb41c274794f6deeb2458adec8d7321367da44d935428acb211200c516c07e0",
+  "exam_calibration_right": "7ca819966628b42d815824a774ec5d25d7c6cfd99e3d248e19e6e54767fd64d8",
   "exam_checklist_black_pen": "256f44facd86c790d9cea6c88ba8ed17392ccc83dcf7c5dc726f7879d8f9bcee",
   "exam_checklist_count": "037c04b72636847ab44f74d0dba758d882c111ea7bfb2bda78f32d9bcb1c3e27",
-  "exam_checklist_documents": "fc66920fecf10dd4df91065dd4661280d9f6f1289f1dff36e853c271628917cc",
+  "exam_checklist_documents": "6956f81d617e604c22fd29827c6a75d32c68e9bfe6357368741836f3a476b976",
   "exam_checklist_exam_time": "fc45a3a99920cc12e070d7fc0c3303af59a1ce25e2744bde28d8565a6e861221",
   "exam_checklist_materials": "08cceca84c4d6bee635d65b231b2f306b307b8c723143e690e29e62f58bd5ac6",
   "exam_checklist_route": "6feb043e8e38368ce6106b7e30a58f560365a72a5e45bdcbc9c0323d815a872e",
@@ -23,15 +23,15 @@
   "exam_current": "37286b2b1e9d0170af07b5ed75f79c3bb330fc89a47630f159b2392a74dba818",
   "exam_cutoff_goal": "7d94770549c76becf3fb901976926e4e232d3daff2de412c1d0ae283fb3e24d7",
   "exam_cutoff_score": "30138925892f6aca62ad4b8f75116f1781348eacd6af0b958dca8aedcb01927e",
-  "exam_cutoff_source": "87fd3b84a4c87543dfd4336e06ed360f44f114997b3b4612c36207f7841e2eff",
-  "exam_cutoff_title": "ab47e4fe16af3d836604ce635944fef5aa654383b8bf344dfaa47f275a1bc661",
+  "exam_cutoff_source": "5cbe5bc729dc2318a2127ed06434044019507c0aa81e18b5d2a0be02de8be518",
+  "exam_cutoff_title": "5e916ca288d3c4eaf489c4061a9f63b5e56c07004c5985dbf5a48af98bbefc4c",
   "exam_date_tag_day_not_set": "c010a871b01179b433bb5b7d62231680f2b711cbee514ed5048bc6639bc4a043",
   "exam_date_tag_day_not_set_detail": "6dff36e68a5feff47b3deae12f5e89e4fe5aa734eff5aee6d77f9c49e26b1253",
   "exam_date_tag_estimated": "4a0bc91cd2a99b778531671a31571a65999af507db8d7b66192befc79ac56f2b",
   "exam_date_tag_estimated_detail": "20915e3d6c964875020ce3feaca703d5b32d75d0cb53aacc308dc6fbc39cc769",
   "exam_day_time": "d837a667cc6cd56abdfbdbc25ab6846eaa5eb32ba5301a4081858e10d5bcbb2b",
   "exam_days": "3674b507e88e844fe86b1583296c4d91320de761c8e49c63ec3dee97e74d8140",
-  "exam_did_you_pass": "d2e8d17e887a74004edae3099ede903d567ae152571e28907a735d4d274aeac5",
+  "exam_did_you_pass": "c9d0fe38805066376220275d602ddbaaeb0b73196ec94e91f6c033374aa9d3e2",
   "exam_final_stretch": "8bf8c79f484166e213957d14370f369fceb789836644f2b3ebaebd6963a68021",
   "exam_final_stretch_detail": "e63f4691a0ab17830e348b81a4fb5133e1eade851591de8aad5012275198468e",
   "exam_format_day": "601b2b9df2522f75ec55cfc26512306b59cb1392f91bb1514ed8b7ffa52d1d02",
@@ -41,35 +41,35 @@
   "exam_how_did_it_go": "5f1cbc7ef2042effd91354ec569400615787d1945e0d338ad2841275431b528b",
   "exam_mock_continue_label": "f56a5f6bcc1dec69fd01246d4daf7f275c3ca1d46f478874064442d994944bef",
   "exam_mocks": "42f9aeafa0972c49589556e2fe3773f48c2a09af80ab2a052061582ba87a3ab7",
-  "exam_mocks_planned": "63ad4aceef8d18880ca025c63f9fe7087fbdd7cf7c708739fa681a67398505ea",
+  "exam_mocks_planned": "5470f9fe4ef2440f17c60b9147a743c99ff470357529a5394938fe71759e9cdd",
   "exam_mocks_right_answers": "9bb6c9e6da34cffa15b11418124c26d691285cf68da802b92d81465dcae929a4",
   "exam_mocks_score": "442033572d9c3292912cd2dbcb92cb23f0d7179c698a3c194e577cb9bbe99b17",
-  "exam_mocks_taken": "ceae6bda1fba3cdcedab6754946bb8f2c8029cdbdef059734cc6f352db939c41",
+  "exam_mocks_taken": "c80788738efd55d2be983d8931a74e251fdbf7f64edeed93efebf5dbd7bd41b2",
   "exam_mocks_title": "bd1cdb5ac5368cd2ff9854bbf5a2f5654410358ab9f2656416191d3b579181f8",
   "exam_next_mock": "827c0e226f0804231b47bfc57ce22c49c93e5f27b6be0bd131ad8ecbed58753e",
-  "exam_no_sitting_detail_one": "eea16695fcb4832fcddad24deeeed2e8ea09997ec91f5a2386c8a2bed7ead32c",
-  "exam_no_sitting_detail_several": "3f455eabe7084cac7275a8ce7bf999aee5a8d242789884cb973d3e17be5a4c17",
+  "exam_no_sitting_detail_one": "2777786d1bc29eeab1a7f7904fc9c6b04d47fd0f5a58e3f9313840e2814ba1f7",
+  "exam_no_sitting_detail_several": "0befa6783108c698acc17a11abcd5887fda78a34b32ff9d6fc4cb7e6f3c4f09d",
   "exam_no_sitting_title": "8cae48517e522d7664f39c8df8efe8e8d233c447a57667fb2ca8feed67b8f909",
   "exam_out_of": "9decc8fddecd4691cce19f921395f0338997ed6a46ef33363cc3d9d34aced3b0",
   "exam_passed_no": "abee8d8ca9c4024c14f3b92d205d84bda36e80552a199ba619d283af5ab5109f",
-  "exam_passed_unknown": "aeb042ee416b949c6bafd269e63a99b223320e019acc9dad0b76503c7cf6dc20",
+  "exam_passed_unknown": "dd12a69e6edf3735c4f58d67ff522acbd059403c1fbb8ed9d7d0bc8c625849cf",
   "exam_passed_yes": "20f7e197845dc8b713393983ddaf5a479adf44afbbd6dea468801003a1b79f22",
   "exam_prepared": "1c99133751dfb3e1dbb1fe1cd5911447f2d788cf9e297f49efac3f06a632aaf9",
   "exam_questions": "95aaa24f97f67770bd7c1dd04083144aa2ef0eb4d8aef8f58dec188c41914918",
   "exam_result_detail": "f0b102e13a676ae588db0096fc9b6a4255a57e4495e0837afedbe72f7e3d0307",
   "exam_result_saved": "a13c8395d7c6e7bfb0de277a9da0e0a3625cca7bd4c279ac0e381c3fd6c0ad26",
   "exam_result_saved_score": "a1693830d8260b77d3122ee16192d1cc53e6584f68c9d6452f9bdf771c3a098e",
-  "exam_rule_irt": "93081988e318d37ed48059653c729ad92bfc153691bc30f3e8c174eea84f08c8",
+  "exam_rule_irt": "d39829e6376706b8f53680c24a9cfdfd1340aa5e8f6a97d1d3df0e75c394fe45",
   "exam_rule_irt_title": "e49f75cefcb170c6458d15aa31758d35f3c0fd2638b5de3fe6a1ac4fa303c27e",
-  "exam_rule_net": "22f7eb15162581dc12427c804eeaeaaff50455771cf6754050280f453bce5ced",
+  "exam_rule_net": "7791f6b1ffdfe1b1790289213ce10c46fdbddf69e8ce190452e5d9dc6f358962",
   "exam_rule_net_cancels": "a9f250c5b1646330d8946ec65eb3601e1a5230f982a1a58e77e29f0631bb137d",
-  "exam_rule_net_costs": "9885b4b09bbba557a76ddd50b38bb851563571d5a5d391cf8c0443e8568bb1dd",
+  "exam_rule_net_costs": "dd3377e5290a16fb4566ff204e4101af87032ccec6621de3fe858412c64b77e6",
   "exam_rule_raw": "6acd9023685a4a1babe52ec676fab36a4a364c80e683b0d0c0b624a84e8e1f0b",
   "exam_rule_raw_title": "7d1fd6ec4fc8f43e3dc747854c10e1e10af8ae8c2fed290eef11a839993e9dda",
   "exam_save_result": "8dc61de1616836f18c3e8d74b4faae92100b9ea7f03fc5f4ac2bec64f05fd5ed",
-  "exam_scale_named": "8c85a0dd893c1efb11b86ac4d0f0c6c9efe012fcd9817807105a497a1c073f95",
-  "exam_scale_own": "56ab19aad860d567ab722479e3e2856fcf9bad2309a882f6487612e1d539fb91",
-  "exam_scale_pass": "d35aaf16bd9d240777bc150038708c51c3160f32f711f533d20d0b850a936e8d",
+  "exam_scale_named": "b156aaccf429e7df8e2b7c2eafd2d77757df78f9eb34e1a4318e1032f76ad2d3",
+  "exam_scale_own": "8e604bd3e93632335c12d878b3709e92ef0ce706cf1982f71b8d523f52ec869d",
+  "exam_scale_pass": "a3018739871cdd9bba8d446fb3d7cdb015ee6559205ff2ed39c1df2b33952e2c",
   "exam_scale_range": "b2659b588a9a64b0fc8d99feba9c233ac28df8ce40d7b458dd1d52e6341e294c",
   "exam_score": "c744502ce2b1037ff54e1db8784aecee8452cbb8d952ccb28834547e0e196924",
   "exam_score_ap": "fcb4222273c9a948169c08ec0d78303a9df109640ac2254a2ad83abab4628642",
@@ -119,7 +119,7 @@
     <string name="exam_checklist_title">Sınav günü için</string>
     <!-- How many of the exam day checklist's items the learner ticked: %1$d of %2$d. -->
     <string name="exam_checklist_count">%1$d / %2$d</string>
-    <string name="exam_checklist_documents">Fotoğraflı kimliğin ve sınav giriş belgen</string>
+    <string name="exam_checklist_documents">Fotoğraflı kimliğin ve sınava giriş belgen</string>
     <string name="exam_checklist_black_pen">Şeffaf gövdeli, siyah mürekkepli kalem</string>
     <string name="exam_checklist_route">Sınav yerine erken varmak için izleyeceğin yol</string>
     <string name="exam_checklist_exam_time">Kapıların kapanacağı ve sınavın başlayacağı saatler</string>
@@ -138,9 +138,9 @@
     <string name="exam_use_this_date">Bu tarihi kullan</string>
     <!-- %1$s is a month and year, such as "November 2027". -->
     <string name="exam_no_sitting_title">%1$s için sınav tarihi yok</string>
-    <string name="exam_no_sitting_detail_one">En yakın tarihe geçmediğin sürece planın seçtiğin tarihle devam eder.</string>
-    <string name="exam_no_sitting_detail_several">En yakın tarihlerden birine geçmediğin sürece planın seçtiğin tarihle devam eder.</string>
-    <!-- %1$s is a date, such as "November 8". -->
+    <string name="exam_no_sitting_detail_one">En yakın sınav tarihini seçmediğin sürece planındaki tarih değişmez.</string>
+    <string name="exam_no_sitting_detail_several">En yakın sınav tarihlerinden birini seçmediğin sürece planındaki tarih değişmez.</string>
+    <!-- [date-button] %1$s is a date, such as "November 8". -->
     <string name="exam_use_date">%1$s tarihini kullan</string>
     <string name="exam_result_detail">Resmî sonucun açıklanınca ekle. Daha sonra değiştirebilirsin.</string>
     <string name="exam_result_saved">Sonucun kaydedildi. Bize bildirdiğin için teşekkürler.</string>
@@ -156,19 +156,22 @@
     <string name="exam_score_invalid">Bir sayı gir.</string>
     <!-- %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT). -->
     <string name="exam_score_off_scale">Puanlar %1$s ile %2$s arasında %3$s puanlık aralıklarla değişir.</string>
-    <string name="exam_did_you_pass">Sınavı geçtin mi?</string>
+    <string name="exam_did_you_pass">Geçtin mi?</string>
+    <!-- [pass-option] Affirmative answer to whether the learner passed the exam. -->
     <string name="exam_passed_yes">Evet</string>
+    <!-- [pass-option] Negative answer to whether the learner passed the exam. -->
     <string name="exam_passed_no">Hayır</string>
-    <string name="exam_passed_unknown">Henüz değil</string>
+    <!-- [pass-status] The learner does not yet know whether they passed the exam. -->
+    <string name="exam_passed_unknown">Henüz bilmiyorum</string>
     <string name="exam_save_result">Sonucumu kaydet</string>
     <string name="exam_mocks_title">Deneme sınavları</string>
     <string name="exam_next_mock">Sıradaki deneme sınavı</string>
-    <!-- The number of questions in an exam or a mock exam. -->
+    <!-- [assessment-count] The number of questions in an exam or a mock exam. -->
     <plurals name="exam_questions">
         <item quantity="one">%d soru</item>
         <item quantity="other">%d soru</item>
     </plurals>
-    <string name="exam_by_subject">Branşlara göre</string>
+    <string name="exam_by_subject">Branşa göre</string>
     <string name="exam_format_one_day">Sınav günü</string>
     <string name="exam_format_two_days">İki gün</string>
     <!-- The title over an exam's days, for three or more: "The 3 days". -->
@@ -178,47 +181,47 @@
     </plurals>
     <string name="exam_format_day">%1$d. gün</string>
     <string name="exam_about">Sınav hakkında</string>
-    <!-- Said by screen readers on the mock the learner is on or is next. -->
+    <!-- [mock-status] Said by screen readers on the mock the learner is on or is next. -->
     <string name="exam_current">Şu anki</string>
     <string name="exam_scoring_title">Puan nasıl hesaplanır</string>
     <string name="exam_rule_net_cancels">Bir yanlış cevap bir doğru cevabı götürür</string>
     <!-- %1$s is a share, such as 25%. -->
-    <string name="exam_rule_net_costs">Bir yanlış yanıt, bir doğru yanıtın puanından %1$s götürür</string>
+    <string name="exam_rule_net_costs">Bir yanlış cevap, bir doğru cevabın puanını %1$s oranında azaltır</string>
     <!-- %1$s is a share, such as 50%. -->
-    <string name="exam_rule_net">Yalnızca doğru yanıt verme ihtimalin %1$s üzerindeyse yanıtla.</string>
+    <string name="exam_rule_net">Yalnızca cevabına güvenin %1$s üzerindeyse cevapla.</string>
     <string name="exam_rule_irt_title">Kolay sorular daha çok puan kazandırır</string>
-    <string name="exam_rule_irt">Kolay bir soruyu kaçırmak, zor bir soruyu kaçırmaktan daha çok puan kaybettirir, bu yüzden önce kolay soruları çöz.</string>
+    <string name="exam_rule_irt">Kolay bir soruyu yanlış yapmak, zor bir soruyu yanlış yapmaktan daha çok puan kaybettirir. Bu yüzden önce kolay soruları çöz.</string>
     <string name="exam_rule_raw_title">Her doğru cevap bir puan kazandırır</string>
     <string name="exam_rule_raw">Her soruyu cevapla.</string>
     <!-- How the learner did in mock exams on the answers they were sure of and on those they marked "Not sure". %1$s and %2$s are counts like "8 of 10 right". -->
     <string name="exam_calibration">Deneme sınavlarında: emin olduklarında %1$s, emin olmadıklarında %2$s.</string>
     <plurals name="exam_calibration_right">
-        <item quantity="one">%1$d/%2$d doğru</item>
-        <item quantity="other">%1$d/%2$d doğru</item>
+        <item quantity="one">%1$d / %2$d doğru</item>
+        <item quantity="other">%1$d / %2$d doğru</item>
     </plurals>
     <string name="exam_calibration_blank_unsure">Emin değilsen boş bırak: bu cevaplar kazandırdıklarından fazlasını kaybettiriyor.</string>
     <string name="exam_calibration_keep_answering">Emin olmasan da cevapla: bu cevaplar puan kazandırıyor.</string>
     <string name="exam_to_pass">Geçmek için</string>
     <!-- %1$s is a language's name, such as Spanish. -->
     <!-- %1$s is the scale's name, such as CEFR. -->
-    <string name="exam_scale_named">%1$s ölçeğinde puanlanır</string>
-    <string name="exam_scale_own">Kendi ölçeğiyle puanlanır</string>
+    <string name="exam_scale_named">%1$s ölçeğine göre puanlanır</string>
+    <string name="exam_scale_own">Kendi ölçeğine göre puanlanır</string>
     <string name="exam_scale_range">%1$s ile %2$s arasında.</string>
-    <string name="exam_scale_pass">Geçmek için: %1$s veya üzeri.</string>
+    <string name="exam_scale_pass">Geçmek için en az %1$s gerekiyor.</string>
     <!-- %1$s is exam_cutoff_score, such as "712.4 out of 1,000". -->
-    <string name="exam_cutoff_title">Son taban puan: %1$s</string>
+    <string name="exam_cutoff_title">Son taban puanı: %1$s</string>
     <string name="exam_cutoff_score">%1$s / %2$s</string>
     <!-- %1$s describes the cut-off (course, place, edition), %2$s is the website it comes from, such as sisu.mec.gov.br. -->
-    <string name="exam_cutoff_source">%1$s, %2$s verilerine göre</string>
+    <string name="exam_cutoff_source">%1$s (%2$s sitesine göre)</string>
     <!-- %1$s is the learner's goal, such as "Medicine at USP". -->
     <string name="exam_cutoff_goal">Hedefin: %1$s</string>
-    <!-- Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
+    <!-- [accuracy-rate] Over the mock exams' columns on the exam page, when each column is the share of right answers. -->
     <string name="exam_mocks_right_answers">Doğru cevaplar</string>
     <!-- Over the mock exams' columns on the exam page, when each column is the score, wrong answers costing points. -->
     <string name="exam_mocks_score">Puan</string>
     <plurals name="exam_mocks_planned">
-        <item quantity="one">Sınavdan önce %d deneme sınavı daha planlandı</item>
-        <item quantity="other">Sınavdan önce planlanan deneme sınavı sayısı: %d</item>
+        <item quantity="one">Sınavdan önce planlanan %d deneme sınavı daha var</item>
+        <item quantity="other">Sınavdan önce planlanan %d deneme sınavı daha var</item>
     </plurals>
     <!-- What TalkBack reads on a running mock's column. %1$s is the mock, like "Mock exam 3"; %2$d and %3$d are questions. -->
     <plurals name="exam_mock_continue_label">
@@ -227,10 +230,10 @@
     </plurals>
     <!-- Under a running mock's column on the exam page. -->
     <string name="exam_continue">Devam et</string>
-    <!-- How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
+    <!-- [mock-exam-count] How many mock exams the learner took, beside "Mock exams" on the exam page's last days. -->
     <plurals name="exam_mocks_taken">
-        <item quantity="one">%d deneme sınavına girildi</item>
-        <item quantity="other">Girilen deneme sınavı sayısı: %d</item>
+        <item quantity="one">%d çözüldü</item>
+        <item quantity="other">%d çözüldü</item>
     </plurals>
     <!-- Beside the exam day's calendar leaf, the day before it. -->
     <string name="exam_coming_tomorrow">Yarın</string>

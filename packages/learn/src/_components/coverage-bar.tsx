@@ -47,7 +47,13 @@ function LegendItem({ state }: { state: CoverageState }) {
   const marks: Record<CoverageState, { className: string; label: string }> = {
     known: { className: "bg-muted-foreground/70", label: t("Already knew") },
     new: { className: "ring-muted-foreground/70 ring-1 ring-inset", label: t("New") },
-    studied: { className: "bg-success", label: t("Studied") },
+    studied: {
+      className: "bg-success",
+      label: t({
+        description: "[coverage-label] Label for material covered by studying.",
+        message: "Studied",
+      }),
+    },
   };
 
   return (

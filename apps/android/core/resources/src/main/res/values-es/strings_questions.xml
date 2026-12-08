@@ -3,9 +3,9 @@
 {
   "questions_correct": "6b2890a1ed7a21646dfdc966af77660935f32b73f9ba643026fcc9b06ff5d45b",
   "questions_dont_know_yet": "cfa07450995d20e9f3a455009aa61e1aa6b2208119b08bf7b8db291361634835",
-  "questions_drill_no_guessing": "2d7442a353ffd534f9e15a2b28928afe3219c7a867ff67caeafa7ac7340cac70",
-  "questions_drill_not_sure": "e5ed71f2bf5f69a760aa6c262f1d0bbc9a7e12609d821483cc672bc0a33e1b0e",
-  "questions_drill_not_sure_praise": "1bc7b0fd0cc1b59f319301aa99e5947efb340bffe37d33ea872176e64eae57fe",
+  "questions_drill_no_guessing": "2527e39c7ddfd6ee24d81051a79af7929873e5e56cbffb4bcc43451d0e52c830",
+  "questions_drill_not_sure": "85c76e63063e85a515586b9bf982017442435cffcb0361dadc52b86c6c2bb1c4",
+  "questions_drill_not_sure_praise": "ee2db0858344e1598d9b42ccdc1dac1af4d9d2e2cfad4b8d1088790fce61a2b7",
   "questions_drill_open_lesson": "57ca868893639d92a4648fc01df4c73bdabcd27efaa0ba4ef55ba7fa3f1d805d",
   "questions_drill_redo": "2f7c55c05edff631b986ef79693ae12570bc582d5ac9f04ca475fa1010c30984",
   "questions_drill_spot_the_trap": "d04bb0f40673a72267ddd2e27e84a897944ce0e494a270dbdded0cf1d6bd1359",
@@ -22,7 +22,7 @@
   "questions_leave_blank": "6a2e9ab2f964ad50430106957b00ddbf6b49ccd07d1c70563ff33f36d5f4ce39",
   "questions_left_blank": "4514577168503460d06482efffc481da7058881ff515aac39368bc78cd6d8389",
   "questions_mark_correct": "45a73447264b8877fc597305791ee4bf6dd0b6db2ff06ea77d885b5796318a39",
-  "questions_mark_wrong": "618619a27630eb9466ba50a32f12d7fb07b8a86ceaa312d299f8e690d1fcb9d9",
+  "questions_mark_wrong": "ee44512055a5d18b27172044cd1d143ee299178184c64c484eec19997d1b4706",
   "questions_match_first_tries": "2c3695958046db77ebf79d98b964e436b7e6fa3f8b62190fc472f837a5079863",
   "questions_match_not_a_pair": "cc1021c05fb142fd71434e8a883d8924cdfa9d1710de432aa6238e2c56e064a6",
   "questions_match_paired": "305e04a4ec1b4e6464489345e077af6466dfad8f24b3a37e105edbcd54513b3e",
@@ -35,7 +35,7 @@
   "questions_place_right": "2d6591776863ba1f10e3a9c650048aa902369ca1273f9554641f9f0e95c37865",
   "questions_place_wrong": "18005a2a4785490f44b18695ab10b044a9fcb395bbf14da550abc4cdb8382be0",
   "questions_placement_note": "3b720a2c33b6e6e97a45e0d54dd9a16a53c67f0d74e547d14e8299c0cb8175d3",
-  "questions_quoted_source": "d85dad6660d612fbd72f623c3d02b6779988dbe37533db0d379e7b8e6e34263f",
+  "questions_quoted_source": "27675a50128a60222f68fd273bd3e680a96334e06de7c1f93c6dea7046b70e87",
   "questions_read_again": "328760e123c7fd4730cda8be468b086bf396618a51c6538d583a2695165a2c61",
   "questions_result": "49d4d62ad386d6ad4eb88d796647ecc46cb397ff50c7a164f9271054f91c21d7",
   "questions_right": "a6de96fdc470204f67467381174840309f3834b80e36ed6459f8f034fc2a59cf",
@@ -60,9 +60,9 @@
     </plurals>
     <string name="questions_true">Verdadero</string>
     <string name="questions_false">Falso</string>
-    <!-- An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement right, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_right">Correcto</string>
-    <!-- An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
+    <!-- [statement-option] An answer option judging a statement wrong, as exams like Cebraspe word it. Not feedback on the learner's answer. -->
     <string name="questions_wrong">Incorrecto</string>
     <string name="questions_leave_blank">Dejar en blanco</string>
     <!-- The place a step was put in, read aloud. -->
@@ -75,8 +75,10 @@
     <!-- Under a matching question's verdict, before the pairs of cards the learner first put together wrong, one per line as “card → card”. -->
     <string name="questions_match_first_tries">Las primeras parejas que formaste:</string>
     <string name="questions_your_answer">Tu respuesta</string>
+    <!-- [option-tag] Read by TalkBack for the icon confirming that the learner's entered answer is correct. -->
     <string name="questions_mark_correct">Correcta</string>
-    <string name="questions_mark_wrong">Incorrectas</string>
+    <!-- [answer-status] Read by TalkBack for the icon confirming that the learner's entered answer is wrong. -->
+    <string name="questions_mark_wrong">Incorrecta</string>
     <string name="questions_entry_round_to_whole">Redondea al número entero más cercano.</string>
     <plurals name="questions_entry_decimals">
         <item quantity="one">Redondea a %d decimal.</item>
@@ -110,13 +112,13 @@ Marks the learner's answer as wrong. -->
     <string name="questions_set_place_map">Pregunta %1$d de %2$d en este mapa</string>
     <string name="questions_set_place_text">Pregunta %1$d de %2$d sobre este texto</string>
     <string name="questions_placement_note">Afinando tu plan. Aquí, las respuestas incorrectas nunca se guardan como errores.</string>
-    <string name="questions_quoted_source">Pregunta de un examen anterior · %1$s</string>
+    <string name="questions_quoted_source">Pregunta de un examen anterior · %1$s</string>
     <string name="questions_drill_spot_the_trap">Aquí hay una trampa. Encuéntrala antes de responder.</string>
-    <string name="questions_drill_no_guessing">Responde solo cuando no tengas dudas. Está bien decir que no lo tienes claro.</string>
+    <string name="questions_drill_no_guessing">Responde solo si no tienes dudas. Está bien decir que tienes dudas.</string>
     <string name="questions_drill_start">Empezar con las preguntas</string>
-    <string name="questions_drill_not_sure_praise">Buena decisión. Es mejor decir que no lo tienes claro que hacer una suposición.</string>
+    <string name="questions_drill_not_sure_praise">Buena decisión. Es mejor decir que tienes dudas que hacer una suposición.</string>
     <string name="questions_drill_trap">La trampa:</string>
-    <string name="questions_drill_not_sure">No lo tengo claro</string>
+    <string name="questions_drill_not_sure">Tengo dudas</string>
     <string name="questions_drill_open_lesson">Repasar la lección</string>
     <!-- Over a missed idea's lesson, before its questions come back. %1$s is the formatted number. -->
     <plurals name="questions_drill_redo">

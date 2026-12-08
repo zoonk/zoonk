@@ -410,7 +410,7 @@ fun endWords(
         }
     val spoken =
         when {
-            !estimate -> stringResource(R.string.plan_ends, date)
+            !estimate -> line
             year -> stringResource(R.string.plan_ends_about_year, date)
             month -> stringResource(R.string.plan_ends_about_month, date)
             else -> stringResource(R.string.plan_ends_about, date)

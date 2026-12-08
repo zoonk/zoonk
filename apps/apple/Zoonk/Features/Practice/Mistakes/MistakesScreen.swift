@@ -93,9 +93,7 @@ struct MistakesScreen: View {
         Text("To fix", tableName: "Practice")
           .tag(false)
         Text(
-          "Fixed", tableName: "Practice",
-          comment:
-            "One word at a verdict's end: this mistake is fixed and leaves the notebook."
+          "Fixed", tableName: "Practice", comment: "[notebook-tab] Notebook list of fixed mistakes."
         )
         .tag(true)
       } label: {
@@ -134,9 +132,7 @@ struct MistakesScreen: View {
         comment: "Notebook list of fixed mistakes, with its count.")
     case (true, nil):
       Text(
-        "Fixed", tableName: "Practice",
-        comment:
-          "One word at a verdict's end: this mistake is fixed and leaves the notebook.")
+        "Fixed", tableName: "Practice", comment: "[notebook-tab] Notebook list of fixed mistakes.")
     }
   }
 

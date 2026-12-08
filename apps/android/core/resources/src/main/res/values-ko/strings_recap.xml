@@ -2,48 +2,48 @@
 <!-- eloqnt-fingerprints-v1
 {
   "recap_days_studied": "e1c429062614168120176e6e31fbcf7550aa2c59b313138692d2818336f8f28a",
-  "recap_first_summary": "eead06dcb9c4f04c380ebcb99e703736c4f0d7375d5e8fea2698160fe7e0f8e6",
+  "recap_first_summary": "9f50160640d664f9bd718024fcfe29c93b7e0657896a840f53767db205805141",
   "recap_fresh_week": "76452fb05fbb71f20967b84e72ae3a846ec6007ae4f7a8b202ad1db6fab897fa",
   "recap_mistakes_fixed": "66c1e0e493b30266391053d557cfab76fa085cddd3e4fda07f59b262cc41f878",
   "recap_most_improved": "d4289079c4c353928f9cf65124925cc6f65e0cfa703c96948c526c3525766605",
-  "recap_most_improved_value": "680269dfe715813e83a0218d28cb3b4c8be71e819739bfffa2886abf94b21e1b",
-  "recap_new_topics": "29a8f2b242024e16ac6f8bb5ce4b5ff31f7df2e752ff0883a5f040eef4f60653",
-  "recap_phase_finished": "b6bb892187e2b6d6dda7b6bf84b147fe2d1b2ab367577a01e68da7268df2ef85",
+  "recap_most_improved_value": "3f61459b2788f3bda301f1785559fe1115da8066ef735869e7938d685727493b",
+  "recap_new_topics": "9321c6bbe37775f31e644ba9b940c288c6df472de9b5218c30e5b32437d03bcb",
+  "recap_phase_finished": "c34b3e71b2757b15034641e970438701495ce0f7e48a64c1f686349ccfc61d8f",
   "recap_phase_finished_punctuated": "6c10a212676c118d29ad7f7de49bc166cbadc5b5c5d3a95a7e453ab66741b6b2",
   "recap_questions_count": "f019f6831344033c423702d1bf1600b36aeb774047194027e1a43019c2c93bad",
-  "recap_questions_more": "4d6f18061f19dc803f2912e9cd1e6cda20a3c1ae07225a79bc5cf21076db6823",
+  "recap_questions_more": "811ab983dceed8a754d3273c312594179fb2d807a939deda7fe92b00c298da66",
   "recap_quiet_week": "4f57495e2f9324f4ab00fb46fc495cf39b63064a8c0b72998460d4160efbfc98",
   "recap_reviews_done": "be296f68d782a12cdc241239c188458178d5d5d879a806cc78a548708a561cee",
-  "recap_start": "b4559be2acdc14f142b78ff667aa64c543d6991e0e3f491779bccd7d87bfd798",
+  "recap_start": "8386548229c033e1b80e354786a00ebac8b88854203a26267aa9c3007e833580",
   "recap_time_more": "9abdb372075b458a98c419032ab1acdf387022f7e58c5f1c3f42692bac3e9f83",
   "recap_trap_hunter_badge_count": "5bf2b379f043a70cd0c99311269fe0337971d7294ac1f66a9fed296b119599e0",
   "recap_up_next": "f0a49e3f470a78687846296a74a3e81cbd0b8f9a380385fbe1a861e9e7d88a8d",
   "recap_what_a_week": "1e4be2a3d649422a2b0c8c7a585dfeb2f644eb7171e8db5d7d06711f45145ecf",
-  "recap_what_a_week_name": "c3e0841c2d657761f7c8331adde325341498d0f3f4a9eadbb84b618a74368e93"
+  "recap_what_a_week_name": "48eb05b66b789612740e7de8595a2f99e6a1e25f7938d3c9cdfc1320a6c19c4a"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <plurals name="recap_days_studied">
         <item quantity="other">%d일 학습</item>
     </plurals>
-    <!-- Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”. -->
+    <!-- [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”. -->
     <string name="recap_time_more">%1$s 더</string>
-    <!-- Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”. -->
-    <string name="recap_questions_more">%1$s 더</string>
+    <!-- [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”. -->
+    <string name="recap_questions_more">%1$s개 더</string>
     <!-- The week's questions as a large number with its word, such as “106 questions”. -->
     <plurals name="recap_questions_count">
         <item quantity="other">%1$s개 문제</item>
     </plurals>
     <!-- %1$s is the name of a part of the learner's plan they finished this week, such as "Foundations". -->
-    <string name="recap_phase_finished">%1$s을(를) 끝냈어요.</string>
+    <string name="recap_phase_finished">%1$s을(를) 마쳤어요.</string>
     <string name="recap_phase_finished_punctuated">%1$s을(를) 완료했어요</string>
     <!-- %1$s is the learner's first name. -->
-    <string name="recap_what_a_week_name">멋진 한 주였어요, %1$s님!</string>
+    <string name="recap_what_a_week_name">%1$s님, 멋진 한 주였어요!</string>
     <string name="recap_what_a_week">멋진 한 주였어요!</string>
     <string name="recap_quiet_week">조용한 한 주</string>
-    <string name="recap_first_summary">첫 주간 요약은 이번 일요일에 볼 수 있어요</string>
+    <string name="recap_first_summary">첫 주간 요약은 이번 일요일에 나와요</string>
     <string name="recap_fresh_week">매주가 새로운 시작이에요.</string>
-    <string name="recap_new_topics">새 주제</string>
+    <string name="recap_new_topics">새로 배운 주제</string>
     <string name="recap_reviews_done">완료한 복습</string>
     <string name="recap_mistakes_fixed">고친 문제</string>
     <!-- A row's label, with how many were earned beside it: badges for catching the Trickster's traps. -->
@@ -52,7 +52,8 @@
     </plurals>
     <string name="recap_most_improved">실력이 가장 늘어난 주제</string>
     <!-- A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%". -->
-    <string name="recap_most_improved_value">%1$s · %2$s → %3$s</string>
+    <string name="recap_most_improved_value">%1$s · %2$s에서 %3$s로</string>
     <string name="recap_up_next">다음</string>
-    <string name="recap_start">시작하기</string>
+    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
+    <string name="recap_start">시작</string>
 </resources>

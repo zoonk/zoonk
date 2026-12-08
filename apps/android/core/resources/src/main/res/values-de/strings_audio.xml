@@ -26,14 +26,14 @@
   "audio_send_recording": "7fa910a649d5c3777fcccbfd000aa61ccea7c5d2879a5773823960121aacd244",
   "audio_send_recording_again": "256b07b1940d07e3083128fbc007e9b39f24bfce39fa300da0ff16693b6fbfa0",
   "audio_speak_now": "4cd6ef9099b74b0f4bd7548bb39661ed3922c4ee2c9a0c603ac44ae0daa73947",
-  "audio_stop": "79d2b473f193c0aa4c67d8ef0e4617f90d015e9b001e99ed6c779fc47fe49136",
+  "audio_stop": "831b933ba5a10364a48bddd6508168c4594a154b6438630eef67c6f9dc66f8a8",
   "audio_try_again": "0594074493363a428a05efacfe86e96cffea43db5366dd7d0d31e131bf9ccdad",
   "audio_try_again_label": "eef7e6cc4c38730f2957010b3a103363eba9e647ea592f6d6fc5d2c0e01d67e3"
 }
 -->
 <resources>
     <string name="audio_getting_ready">Wir bereiten die Audioaufnahme vor…</string>
-    <string name="audio_stop">Audio stoppen</string>
+    <string name="audio_stop">Wiedergabe stoppen</string>
     <string name="audio_try_again_label">Audio noch einmal abspielen</string>
     <string name="audio_did_not_play">Das Audio wurde nicht abgespielt.</string>
     <!-- %1$s is why the audio didn't play; the text it says follows on its own line. -->
@@ -59,6 +59,7 @@
     <string name="audio_microphone_blocked">Erlaube das Mikrofon in den Einstellungen und tippe dann auf „Aufnehmen“.</string>
     <!-- The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_unavailable">Wir können dein Mikrofon nicht verwenden. Überprüfe es und tippe dann auf „Aufnehmen“.</string>
+    <!-- [system-settings] Opens Android's app settings so the learner can allow microphone access. -->
     <string name="audio_open_settings">Einstellungen öffnen</string>
     <!-- Under a verdict that the learner's spoken answer was wrong: tapped when they believe they said it correctly, so it doesn't count against them. -->
     <string name="audio_said_it_right">Ich habe es richtig gesagt</string>

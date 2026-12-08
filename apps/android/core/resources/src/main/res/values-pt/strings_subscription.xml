@@ -4,25 +4,25 @@
   "subscription_active": "3dc9d545d611ca4c70c1ab8e9e588573f192e16ac9289df8f55d9e8186866273",
   "subscription_added_by_zoonk": "a471add27d487a2d2f4abef74e5ac3009850e012a144f2fa4681cae599676136",
   "subscription_allowance_goals": "3b184422d6d8cf152908c544f1ad04e6d9aa318a98b685ec1f837578265465a6",
-  "subscription_allowance_left": "fa6a68b80cd2413b692054dfe37e4d725a422e916b2bea41ba8b5957628c198d",
+  "subscription_allowance_left": "02e7d94ea32c884099ecedc2d0f3e3d304de776e775469c6005724b8bd493c81",
   "subscription_allowance_lessons": "d05b130aa70559696f767b75a1f60749d19504069f68d88b4fc2970c021c634f",
   "subscription_allowance_uploads": "58171387dafd0be2dc29ee73cc4da0a4c872716714b3218e28ddf052b336d062",
   "subscription_already_plus": "9f34b37becb0491c279b9da04445b25c6291734135e0ed0048bef232c587f40e",
   "subscription_already_plus_apple": "e145f20c9bd042a620dec624636e330acb32475effa0dfef767c9d658aacca6f",
   "subscription_already_plus_google": "a3a1b8eb73ca965bf8c260bcee097385e2b271e3dd3a9cc8e563a34e1bf8cb07",
   "subscription_already_plus_website": "8c56425ae6f28301db85ec1327ddf49104c62d0307a8d0044e4f0ef0ccfb6c1a",
-  "subscription_answer_cancel": "857ac369b5c6947fbfdf2b945b0878ad97f966e1c040c690a2d6f514434ab4c0",
+  "subscription_answer_cancel": "9b1b8c91755c71ba040ede9698be9d7fc200b409e90edc9164171670f07f4b16",
   "subscription_answer_fair_use": "32fff06623b9c38bdd6d5f02ff7590c2e8bc3ab95ebd9d34a5f5e07e29e93a45",
   "subscription_answer_free_calls": "646a6b1f8570e0d7c1bf8fecf70cf84c97e20c8046a5b74cdd35135b2452f945",
   "subscription_answer_free_goals": "051ee1e1106620124d9bca1133d51600d1855da63b3e820c594f75e95e44d976",
   "subscription_answer_free_guest_lead": "a362395b2cc13cefa8963fcda95f95fe0d105669e4dab33f418da7eb0aae348c",
   "subscription_answer_free_lead": "8b414bd321fc735d4017659be040ee9fa2aeebf7851a04eafc781d38e628b92d",
-  "subscription_answer_free_lessons": "9dbba7da5275c9829831f521b2ab9233e2aefc94bbaf3c5716f0b1fb4c32b0a6",
+  "subscription_answer_free_lessons": "1ba611d02ee3f3a00adcbdc2453c155ac353067ba7187fdc0c42f9f040837bda",
   "subscription_answer_free_material": "ce2b7d6a02c0960efe40545a3aa70da87103f8cfd3bdced930cad59c81e7f2f7",
   "subscription_answer_refund": "ce715ae36c20f5b14cbc1a1a80a270f16c7ca2490523d0b977ce29bd4dc562a2",
   "subscription_answer_unlimited": "348086c0f18e23221570bef578ac9a4d0a7963a506f459e178fb7843e8f729f9",
   "subscription_benefit_buddy": "03e61d1a317810552170c950ff38f48bc27591d95a6f81869cd569d95c1f1d0c",
-  "subscription_benefit_calls": "06c02222f23358b7380ec41b5f82c808a99b131204c5a60dae79ec583d00d832",
+  "subscription_benefit_calls": "4dbfc706a2aa20f33f23de2519cb4024e60f1df816c3a6c962c904b8bf7a375e",
   "subscription_benefit_certificates": "040bb6e0c49cf97ccdbbdc9ed9761aea9974702f615a4ada99fbb224dbff59db",
   "subscription_benefit_exam": "ec300c508a52dc8d6b5d7067a41025c83d33e4f9383561be8e5c875b882fd9cc",
   "subscription_benefit_mocks": "2bf1356cf63dcb82fc80c66fca336c3ae12526c818d1c9ced485267053fd69a4",
@@ -68,7 +68,7 @@
   "subscription_question_refund": "bdd44918fc942ba278c7ec572c5538f8d88c0ffcb7d6de78b8deaaf27519a3ce",
   "subscription_question_unlimited": "a5806beda549c118812a3739cf213c9b8afd304612d6ee780394e83be3910a29",
   "subscription_questions_email": "3291247dd4d0e8eacfaa54c4f48458f0d56932d281094020c10bd74a3cd36310",
-  "subscription_questions_title": "c5b5d9e55149773e296c18f25c52bc316c93906f24a20e43c44a61a247a34253",
+  "subscription_questions_title": "1486c03661cd8fe5b1384d256b98ac698ae8479162bf442ae74c5319b8d95773",
   "subscription_questions_unsure": "f2bfd023f229176779b84c25283f87be04c75d9875d7af8b4a87ad8ed0a94ef6",
   "subscription_renewal_failed": "5070e61e8df2c170c7cb4f53e49545d54594c65fd232318d3b3f1d943f14d8ea",
   "subscription_renews_on": "0c88feb024bd57964a6ae8cec7551b66f22b9a4762c7587bda09be1dce267692",
@@ -133,7 +133,7 @@
     <string name="subscription_benefit_exam">Seu plano completo de estudos, para cada dia até a prova</string>
     <string name="subscription_benefit_mocks">Simulados com tempo marcado, como na prova de verdade</string>
     <string name="subscription_benefit_buddy">Um colega de estudos com IA para quando você precisar de ajuda</string>
-    <string name="subscription_benefit_calls">Mais conversas para praticar</string>
+    <string name="subscription_benefit_calls">Mais conversas para praticar a fala</string>
     <string name="subscription_benefit_certificates">Um certificado para cada nível que você concluir</string>
     <string name="subscription_start_free">Começar grátis</string>
     <string name="subscription_no_card_needed">Não precisa de cartão.</string>
@@ -166,7 +166,7 @@
     </plurals>
     <!-- Calls are spoken practice conversations with an AI partner. -->
     <string name="subscription_free_calls">Conversas de prática</string>
-    <string name="subscription_questions_title">Dúvidas frequentes</string>
+    <string name="subscription_questions_title">Perguntas frequentes</string>
     <string name="subscription_questions_unsure">Ainda tem dúvidas?</string>
     <!-- Each language writes to its own support inbox: keep the address for this language's support (Portuguese: contato@zoonk.com). -->
     <string name="subscription_questions_email">contato@zoonk.com</string>
@@ -186,9 +186,9 @@
         <item quantity="other">%d objetivos por vez</item>
     </plurals>
     <plurals name="subscription_answer_free_lessons">
-        <item quantity="one">%d aula por mês para dividir entre todos os seus objetivos, incluindo provas</item>
-        <item quantity="many">%d aulas por mês para dividir entre todos os seus objetivos, incluindo provas</item>
-        <item quantity="other">%d aulas por mês para dividir entre todos os seus objetivos, incluindo provas</item>
+        <item quantity="one">%d aula por mês, somando todos os seus objetivos, incluindo provas</item>
+        <item quantity="many">%d aulas por mês, somando todos os seus objetivos, incluindo provas</item>
+        <item quantity="other">%d aulas por mês, somando todos os seus objetivos, incluindo provas</item>
     </plurals>
     <!-- What a learner without Plus gets: they can add files of their own (notes, a syllabus) for a goal to study from. %d is how many a day. -->
     <plurals name="subscription_answer_free_material">
@@ -202,7 +202,7 @@
     <!-- Link to the policy on Plus's usage limits, which stop bots and automated tools. Not copyright fair use. -->
     <string name="subscription_answer_fair_use">Leia nossa política de uso justo</string>
     <string name="subscription_question_cancel">O que acontece se eu cancelar?</string>
-    <string name="subscription_answer_cancel">Você continua com o Plus até o fim do período já pago. Depois, volta para o plano Grátis e mantém seus objetivos e seu progresso.</string>
+    <string name="subscription_answer_cancel">Você continua com o Plus até o fim do período que já pagou. Depois, volta a usar o Zoonk de graça e mantém seus objetivos e seu progresso.</string>
     <string name="subscription_question_refund">Posso receber um reembolso?</string>
     <string name="subscription_answer_refund">Google Play cuida dos reembolsos de quem assinou o Plus por lá: peça o seu no Google Play. Se você assinou pelo nosso site, escreva para contato@zoonk.com e a gente analisa seu caso.</string>
     <!-- On the subscription page, labels Plus bought in Google Play, where it's managed. -->
@@ -220,7 +220,7 @@
     <!-- On the Free card of the subscription page, names the files a learner can upload today. -->
     <string name="subscription_allowance_uploads">Envios de arquivos hoje</string>
     <!-- On the Free card of the subscription page, how much of an allowance is left, such as “6 of 20 left”. -->
-    <string name="subscription_allowance_left">Restam %1$s de %2$s</string>
+    <string name="subscription_allowance_left">%1$s de %2$s restantes</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the day Plus renews, as in “renews Nov 27 2027”. -->
     <string name="subscription_date_renews">Renova</string>
     <!-- Small word before the big date on the Plus card of the subscription page: the last day of Plus, as in “until Nov 27 2027”. -->
