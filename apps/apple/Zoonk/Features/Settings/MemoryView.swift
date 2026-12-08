@@ -284,6 +284,7 @@ private struct MemoryFactRow: View {
     // The list's shared row: its mark and its menu sit on the note's line, as main's do.
     RowLayout(valuePart: .declared) {
       RowSymbol(fact.source == .noticed ? "eye" : "bubble.left")
+        .foregroundStyle(.mutedForeground)
     } words: {
       Text(fact.statement)
         .typeStyle(.body)
@@ -315,6 +316,7 @@ private struct MemoryFactRow: View {
           Text("Options for “\(fact.statement)”", tableName: "Settings")
         } icon: {
           Image(systemName: "ellipsis")
+            .foregroundStyle(.mutedForeground)
         }
         .labelStyle(.iconOnly)
       }
