@@ -13,7 +13,9 @@ final class GoalSetupFlowTests: XCTestCase {
   private func flow(
     _ steps: [Step], server: HeldAnswers, deadline: Duration = .seconds(15)
   ) -> GoalSetupFlow {
-    GoalSetupFlow(answers: SetupAnswers(goalID: "goal", steps: steps), deadline: deadline) {
+    // Answers a test leaves out drop when it ends, so their waits can't fail a later test.
+    addTeardownBlock { server.dropHeld() }
+    return GoalSetupFlow(answers: SetupAnswers(goalID: "goal", steps: steps), deadline: deadline) {
       try await server.send($0, goalID: $1)
     }
   }
@@ -342,12 +344,14 @@ final class GoalSetupFlowTests: XCTestCase {
 private final class HeldAnswers {
   private(set) var sentQuestions: [String] = []
   private var held: [TestContinuation<SetupReply>] = []
+  private var isClosed = false
 
   var isHolding: Bool { !held.isEmpty }
 
   func send(_ answer: OnboardingAnswer, goalID: String) async throws -> SetupReply {
     let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(answer))
     sentQuestions.append((json as? [String: Any])?["question"] as? String ?? "")
+    if isClosed { throw CancellationError() }
     return try await withTestContinuation { held.append($0) }
   }
 
@@ -357,5 +361,11 @@ private final class HeldAnswers {
 
   func fail(_ error: Error) {
     held.removeFirst().resume(throwing: error)
+  }
+
+  /// Ends the test's server: what it still holds fails, and what comes after fails at once.
+  func dropHeld() {
+    isClosed = true
+    while !held.isEmpty { fail(CancellationError()) }
   }
 }
